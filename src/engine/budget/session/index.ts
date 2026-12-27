@@ -7,7 +7,15 @@ export type { Wake } from './pull';
 export type { Move, RecentMoves } from './recent-moves';
 export { createBudgets } from './session';
 export type {
+  BudgetBackups,
+  BudgetChanges,
+  BudgetDevices,
+  BudgetPlan,
+  BudgetReading,
+  BudgetRegisters,
+  BudgetReports,
   Budgets,
+  BudgetSettings,
   BudgetView,
   Changed,
   Choice,

@@ -212,15 +212,23 @@ export interface Changed {
   told: Receipt[];
 }
 
-/**
- * One of this phone's budgets, as the screens show and change it. Its path is fixed when it is made: a change reaches the
- * budget it is for, even after another budget has been opened (the screens only ever hold the open one).
- */
-export interface OpenBudget {
+/** What the screens read of the open budget: its folder, the view they draw, its records, and a category's Activity figure. */
+export interface BudgetReading {
   /** The budget's folder; '' for none. */
   readonly path: string;
   /** What the screens show now. The same object until something changes. */
   view(): BudgetView;
+  /** Every record of the budget as it stands, in plain shapes: what the view leaves out (ledger.ts). Empty before the budget is loaded. */
+  ledger(): Ledger;
+  /**
+   * What makes up a category's Activity figure in a month (yyyy-mm), as the budget's math counts it: its transactions,
+   * and on new YNAB's rules the card spending moved into a card's payment category. Adds up to the figure.
+   */
+  activity(categoryId: string, month: string): ActivityParts;
+}
+
+/** The registers past what the view lists, their running balances, and search over them. */
+export interface BudgetRegisters {
   /**
    * The next `count` older rows of a register after the row `before` (null for the first page): an account's past
    * what the view lists, or with 'all' the all-accounts register past `activity`, in whole days. Read on demand from the
@@ -240,35 +248,12 @@ export interface OpenBudget {
   searchSuggestions(register: string | 'all', text: string): SearchSuggestion[];
   /** The months a register's date filter chooses among: its first transaction's to its last's. */
   registerMonths(register: string | 'all'): MonthRange;
-  /**
-   * What makes up a category's Activity figure in a month (yyyy-mm), as the budget's math counts it: its transactions,
-   * and on new YNAB's rules the card spending moved into a card's payment category. Adds up to the figure.
-   */
-  activity(categoryId: string, month: string): ActivityParts;
-  /**
-   * YNAB's Recent Moves: money assigned to categories or moved between them, by every device, newest first, read from the
-   * diffs in the budget's folder without writing to it. An amount before a change is given only where the folder proves
-   * it. Changes still waiting on this browser are not in it until they are sent. Rejects offline.
-   */
-  recentMoves(): Promise<RecentMoves>;
   /** The search desktop opens a category's transactions with: "Category: Master: Name, ". */
   categorySearch(categoryId: string): string;
-  /**
-   * Desktop's File → Export, as the files it writes: 'csv' the register and the budget, 'budget-csv' the budget alone,
-   * 'qif' a file per account. With `view`, only that register view's transactions ("Export current register view only").
-   * Empty before the budget is loaded.
-   */
-  export(kind: ExportKind, view?: ExportView): ExportFile[];
-  /**
-   * Make a Fresh Start: a new budget from this one (fresh-start.ts), for Budgets.importBudget to write. Only reads this
-   * budget; null before it is loaded.
-   */
-  freshStart(): FreshStart | null;
-  /**
-   * Desktop's File → Export writes into the Exports folder beside the budget's folder in Dropbox; this saves `files`
-   * there, replacing a file of the same name, and resolves to the folder. Rejects, with words for the person, offline.
-   */
-  saveExports(files: ExportFile[]): Promise<string>;
+}
+
+/** Desktop's reports and exports, and the files they write. */
+export interface BudgetReports {
   /** What desktop's reports can be filtered by, and the months they cover; null before the budget is loaded. */
   reportChoices(): ReportChoices | null;
   /** One of desktop's reports, with its filters; null before the budget is loaded. */
@@ -277,10 +262,25 @@ export interface OpenBudget {
   reportItems(kind: ItemisedReport, filter: ReportFilter): ReportItem[];
   /** A report's Export..., as the file desktop writes. */
   exportReport(report: Report): ExportFile;
-  /** What importing `plan` would do (new, matched, already imported, before the account's start); null before loading. */
-  importPreview(plan: ImportPlan): Planned | null;
+  /**
+   * Desktop's File → Export, as the files it writes: 'csv' the register and the budget, 'budget-csv' the budget alone,
+   * 'qif' a file per account. With `view`, only that register view's transactions ("Export current register view only").
+   * Empty before the budget is loaded.
+   */
+  export(kind: ExportKind, view?: ExportView): ExportFile[];
+  /**
+   * Desktop's File → Export writes into the Exports folder beside the budget's folder in Dropbox; this saves `files`
+   * there, replacing a file of the same name, and resolves to the folder. Rejects, with words for the person, offline.
+   */
+  saveExports(files: ExportFile[]): Promise<string>;
+}
+
+/** Desktop's backups of the budget and its restore, and the Fresh Start that makes a new budget from it. */
+export interface BudgetBackups {
   /** Desktop's backups of this budget in Dropbox (Load Another Version), newest first. */
   backups(): Promise<Backup[]>;
+  /** Backs up the budget as last synced in its folder, as desktop does (its schedule thins older backups), unless this device made one in the last minute; resolves to the backup's file and folder. */
+  backupNow(): Promise<{ file: string; folder: string }>;
   /**
    * Makes `backup` the budget, as desktop's Load Another Version does: every device registers again and loads it. Rejects,
    * with words for the person, while changes wait on the phone or when the backup can't be read.
@@ -291,10 +291,27 @@ export interface OpenBudget {
    * Resolves to the backup restored, or null when there is none.
    */
   restoreLatest(): Promise<Backup | null>;
+  /**
+   * Make a Fresh Start: a new budget from this one (fresh-start.ts), for Budgets.importBudget to write. Only reads this
+   * budget; null before it is loaded.
+   */
+  freshStart(): FreshStart | null;
+}
+
+/** This browser's device in the budget, and joining the budget as a device. */
+export interface BudgetDevices {
+  /** This device's GUID in the budget, or null before it has synced. */
+  deviceGUID(): string | null;
+  /** This device's letter (or digit) in the budget, which starts every entityVersion it writes; null before it has synced. */
+  deviceLetter(): string | null;
   /** Makes this browser the device `deviceGUID`, one of this app's in the budget (a 'choose-device' problem lists them), and syncs. */
   adoptDevice(deviceGUID: string): Promise<void>;
   /** This browser is a new device in the budget: it registers on the sync this starts. */
   registerNewDevice(): Promise<void>;
+}
+
+/** The changes a person makes and undoes, what the sync sends and takes in, and the preview of an import. */
+export interface BudgetChanges {
   /** Saves a change to this budget on the phone and shows it at once. The sync starts shortly after. */
   change(c: Change): Saved;
   /**
@@ -302,28 +319,22 @@ export interface OpenBudget {
    * rejects, or `keep` is false (a rehearsal), none is. No sync runs meanwhile, so `work` must not wait for one.
    */
   draft<T>(work: () => Promise<T>, keep?: boolean): Promise<T>;
-  /** Chooses the account this budget's new transactions start in, or clears the choice (null, "Last Used") for this budget only. */
-  setDefaultAccount(accountId: string | null): void;
   /** Undoes a history entry of this budget that is in effect, or redoes one that was undone. Refused when desktop changed the same thing since. */
   undoOrRedo(entry: string): void;
   /** Sends what waits in this budget and takes in what other devices did. Never rejects; the view's status says how it went. */
   sync(): Promise<void>;
-  /** Every record of the budget as it stands, in plain shapes: what the view leaves out (ledger.ts). Empty before the budget is loaded. */
-  ledger(): Ledger;
-  /** This device's GUID in the budget, or null before it has synced. */
-  deviceGUID(): string | null;
-  /** This device's letter (or digit) in the budget, which starts every entityVersion it writes; null before it has synced. */
-  deviceLetter(): string | null;
-  /** Backs up the budget as last synced in its folder, as desktop does (its schedule thins older backups), unless this device made one in the last minute; resolves to the backup's file and folder. */
-  backupNow(): Promise<{ file: string; folder: string }>;
   /**
-   * Sets a category's target (new YNAB's), or removes it with null, for every device of the budget: written to this
-   * device's own targets file beside the budget, never to YNAB 4's files. Rejects, changing nothing, when offline, before
-   * this device has synced, or when Dropbox refuses.
+   * YNAB's Recent Moves: money assigned to categories or moved between them, by every device, newest first, read from the
+   * diffs in the budget's folder without writing to it. An amount before a change is given only where the folder proves
+   * it. Changes still waiting on this browser are not in it until they are sent. Rejects offline.
    */
-  setTarget(categoryId: string, target: Target | null): Promise<void>;
-  /** Sets several categories' targets at once, by category id, in one write; as setTarget otherwise. */
-  setTargets(changes: Record<string, Target | null>): Promise<void>;
+  recentMoves(): Promise<RecentMoves>;
+  /** What importing `plan` would do (new, matched, already imported, before the account's start); null before loading. */
+  importPreview(plan: ImportPlan): Planned | null;
+}
+
+/** The settings kept with the budget for every device, its formats, and the account new transactions start in. */
+export interface BudgetSettings {
   /** The settings kept with this budget for every device, by name, with those chosen here and not sent yet; empty when none is. */
   settings(): KeptSettings;
   /**
@@ -332,6 +343,27 @@ export interface OpenBudget {
    * along only when the budget has none kept yet.
    */
   keepSettings(changed: KeptSettings, others: KeptSettings): void;
+  /**
+   * Sets the currency and how amounts and dates are written, for every device of the budget. The YNAB 4 cultures are a
+   * change like any other (undoable, kept until it syncs); a look they don't have is written to this device's own formats
+   * file beside the budget, never to YNAB 4's files, and that needs a connection: it rejects as setLoan does, changing nothing.
+   * Resolves to the change's own result.
+   */
+  setFormats(formats: ImportFormats & { look: NumberLook }): Promise<Saved>;
+  /** Chooses the account this budget's new transactions start in, or clears the choice (null, "Last Used") for this budget only. */
+  setDefaultAccount(accountId: string | null): void;
+}
+
+/** The plan kept beside the budget for every device: targets, custom views, loans, payee modes and schedule reminders. */
+export interface BudgetPlan {
+  /**
+   * Sets a category's target (new YNAB's), or removes it with null, for every device of the budget: written to this
+   * device's own targets file beside the budget, never to YNAB 4's files. Rejects, changing nothing, when offline, before
+   * this device has synced, or when Dropbox refuses.
+   */
+  setTarget(categoryId: string, target: Target | null): Promise<void>;
+  /** Sets several categories' targets at once, by category id, in one write; as setTarget otherwise. */
+  setTargets(changes: Record<string, Target | null>): Promise<void>;
   /**
    * Saves custom views (by id; null removes one) and, with `order`, the order of the Budget screen's chips, for every
    * device of the budget: written to this device's own views file beside the budget, never to YNAB 4's files. Rejects,
@@ -355,14 +387,21 @@ export interface OpenBudget {
    * YNAB 4 enters it either way. Rejects as setLoan does.
    */
   setScheduleReminder(scheduleId: string, remind: boolean): Promise<void>;
-  /**
-   * Sets the currency and how amounts and dates are written, for every device of the budget. The YNAB 4 cultures are a
-   * change like any other (undoable, kept until it syncs); a look they don't have is written to this device's own formats
-   * file beside the budget, never to YNAB 4's files, and that needs a connection: it rejects as setLoan does, changing nothing.
-   * Resolves to the change's own result.
-   */
-  setFormats(formats: ImportFormats & { look: NumberLook }): Promise<Saved>;
 }
+
+/**
+ * One of this phone's budgets, as the screens show and change it. Its path is fixed when it is made: a change reaches the
+ * budget it is for, even after another budget has been opened (the screens only ever hold the open one).
+ */
+export interface OpenBudget
+  extends BudgetReading,
+    BudgetRegisters,
+    BudgetReports,
+    BudgetBackups,
+    BudgetDevices,
+    BudgetChanges,
+    BudgetSettings,
+    BudgetPlan {}
 
 /** What a budget made from another app's holds: YNAB 4's records, and what is kept beside them (sync/entries-file.ts). */
 export interface ImportContents {

@@ -6,7 +6,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { BudgetView, OpenBudget } from '../../src/engine/budget/session';
+import type { BudgetReports, BudgetView } from '../../src/engine/budget/session';
 import type { ReportChoices } from '../../src/engine/budget/reports';
 import { byDay, figures, lensRows, type Period } from '../../src/engine/budget/reports/spending';
 import type { Device } from '../../src/engine/prefs/device';
@@ -112,7 +112,7 @@ async function renderSpending(initial: ReportState = {}, io = sampleBudget()) {
 
 function sliceFigure(
   view: BudgetView,
-  open: OpenBudget,
+  open: BudgetReports,
   choices: ReportChoices,
   kind: 'spending-by-category' | 'spending-by-payee',
   by: 'category' | 'group' | 'payee',
