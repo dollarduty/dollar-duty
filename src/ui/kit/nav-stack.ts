@@ -117,6 +117,8 @@ export class IosNavStack extends HTMLElement {
   private barPage: HTMLElement | undefined;
   /** Each page past the first, as Back closes it; taking one off the list. */
   private unlist: (() => void)[] = [];
+  /** Ends a pop whose page the owner kept. */
+  private settling: ReturnType<typeof setTimeout> | undefined;
 
   connectedCallback() {
     if (this.shadowRoot) return this.sync();
@@ -164,11 +166,13 @@ export class IosNavStack extends HTMLElement {
   /** Tells the owner the top page is off. It stays off until the owner has removed it, so it never flashes back. */
   private leave(page: HTMLElement) {
     this.dispatchEvent(new CustomEvent('pop', { bubbles: false, detail: { page } }));
-    setTimeout(() => this.settle(), 300);
+    // Already over if the owner took the page off at once: a timer left running would end the next pop instead of this one.
+    if (this.hasAttribute('popping')) this.settling = setTimeout(() => this.settle(), 300);
   }
 
   /** Ends a pop: the pages go back to where their styles put them (a page the owner kept is back on top). */
   private settle() {
+    clearTimeout(this.settling);
     this.removeAttribute('popping');
     this.showBar(this.pages.length);
     for (const page of this.pages) for (const prop of ['transform', 'filter', 'visibility', 'transition', 'animation']) page.style.removeProperty(prop);
