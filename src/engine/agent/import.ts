@@ -25,6 +25,7 @@ import {
   nynabName,
   nynabToBudgetStaged,
   readImportFile,
+  usualRules,
   type YnabPlan,
 } from '../import';
 import { importWordsFor, NYNAB_IMPORT_WORDS as W } from '../words/nynab-import';
@@ -36,7 +37,7 @@ export interface ImportInput {
   name?: string;
   /** For an Actual budget: the currency's ISO code. Actual's export may name none. */
   currency?: string;
-  /** "ynab4" (default) or "new-ynab": whose numbers a budget from new YNAB follows. */
+  /** "new-ynab" (default) or "ynab4": whose numbers a budget from new YNAB follows. */
   rules?: string;
   /** For an Actual budget, which keeps no account types: each account's type, by its name or id. */
   types?: unknown;
@@ -127,8 +128,8 @@ export async function readYnabPlan(token: string, plan: string | undefined, fetc
   return { plan: await getPlan(token, found[0].id, fetchFn) };
 }
 
-function rulesOf(text: string | undefined): Rules {
-  const k = (text ?? 'ynab4')
+function rulesOf(text: string): Rules {
+  const k = text
     .trim()
     .toLowerCase()
     .replace(/[\s_-]+/g, '');
@@ -165,9 +166,9 @@ export async function prepareImport(input: ImportInput): Promise<PreparedImport>
   if (plan && input.currency !== undefined)
     throw new Error('--currency is for an Actual budget: a YNAB plan names its own.');
   if (actual && input.rules !== undefined) throw new Error('--rules is for a budget from nYNAB.');
-  const rules = rulesOf(input.rules);
   const types = actual ? typesOf(actual.accounts, input.types) : {};
   const budget = plan ?? actualToNynab(actual, input.today, types);
+  const rules = input.rules === undefined ? usualRules(budget) : rulesOf(input.rules);
 
   const suggested = nynabFormats(budget, input.language);
   let formats = suggested.formats;
@@ -244,6 +245,12 @@ export async function prepareImport(input: ImportInput): Promise<PreparedImport>
       `Actual doesn’t say what type an account is: ${guessed} of ${preview.accounts.length} are guesses. Set them with --types '{"<account>": "credit-card"}'.`,
     );
   if (report.problems.length) lines.push(`${W.preview.problems}:`, ...report.problems.map((p) => `  ${p}`));
+  // As the screens offer it (ReviewState.instead): only once it is known to work.
+  if (!report.ok && rules === 'nynab') {
+    const other = await nynabToBudgetStaged(budget, formats, input.today, 'ynab4').catch(() => null);
+    if (other?.report.ok)
+      lines.push('nYNAB’s own numbers can’t be kept for this plan. It can be imported on YNAB4’s: pass --rules ynab4.');
+  }
   if (report.dropped.length) lines.push(`${W.preview.dropped}:`, ...report.dropped.map((d) => `  ${d}`));
   if (report.changed.length) lines.push(`${W.preview.changed}:`, ...report.changed.map((c) => `  ${c}`));
   if (report.months.length || report.categories.length) {

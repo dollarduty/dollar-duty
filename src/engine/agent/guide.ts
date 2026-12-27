@@ -90,8 +90,8 @@ From nYNAB:
    show them what it found, tell them to delete it on the same YNAB page. Delete the token file, if there was one.
 4. After their yes, run the printed command, with the same --name and --rules. It deletes the plan's file once the budget is made; if they
    decide against it, delete that file yourself.
-- --rules ynab4 (the default) counts as YNAB4 does. --rules new-ynab keeps nYNAB's own numbers, with card payment
-  categories; YNAB4 on a computer would then show different ones. Ask which they want:
+- The budget keeps nYNAB's own numbers, with card payment categories (--rules new-ynab, the default); YNAB4 on a computer
+  would show different ones. --rules ynab4 counts as YNAB4 does. If they also use YNAB4 on a computer, ask which they want:
   a budget keeps this choice, and it can't be changed later.
 - A plan saved as .json from YNAB's API works too: \`import <plan.json>\`. YNAB's own "Export plan" (a zip of two CSV
   files) doesn't: it leaves out account types, targets and scheduled transactions. Use the token.

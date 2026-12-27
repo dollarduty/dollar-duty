@@ -137,6 +137,12 @@ export function parseNynab(text: string): NynabBudget {
 /** The source's own name for the budget. */
 export const nynabName = (b: NynabBudget) => (b.budget_name || b.name || 'Imported budget').trim();
 
+/**
+ * Whose numbers an import keeps unless told otherwise. A new YNAB plan keeps new YNAB's exactly: figures that differ from
+ * the ones the person left would not be trusted. Another app's budget (Actual's) counts as YNAB 4 does.
+ */
+export const usualRules = (b: NynabBudget): Rules => (b.from ? 'ynab4' : 'nynab');
+
 /** The number format and sign placement a plan is set to; null when it doesn't say. */
 function nynabLook(f: NynabBudget['currency_format']): NumberLook | null {
   if (!f || f.symbol_first === undefined) return null;

@@ -15,8 +15,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type CliDeps, runCli } from '../../src/cli/main';
 import { skillText } from '../../src/cli/setup';
-import type { ImportPreview } from '../../src/engine/agent/import';
+import { type ImportPreview, prepareImport } from '../../src/engine/agent/import';
 import { GUIDE } from '../../src/engine/agent/guide';
+import { budget } from '../import/household';
 
 const FIXTURES = join(__dirname, '..', 'fixtures');
 const ZIP = join(FIXTURES, 'actual', 'envelope.zip');
@@ -90,7 +91,7 @@ describe('import from Actual Budget', () => {
   it('a dry run shows what it would make and writes nothing', async () => {
     const { run, json, budgets } = setUp();
     const made = await json('import', ZIP, '--dry-run');
-    expect(made).toMatchObject({ ok: true, from: 'Actual', currency: 'USD', currencyGuessed: false });
+    expect(made).toMatchObject({ ok: true, from: 'Actual', rules: 'ynab4', currency: 'USD', currencyGuessed: false });
     expect(made.accounts.every((a) => a.typeGuessed)).toBe(true);
     expect(await run('import', ZIP, '--dry-run')).toMatch(
       /^Dry run, no budget made\.[\s\S]*are guesses[\s\S]*wait for their yes/,
@@ -133,10 +134,22 @@ describe('import from Actual Budget', () => {
 describe('import from nYNAB', () => {
   it('a plan file, on either app’s numbers', async () => {
     const { json, run } = setUp();
-    const made = await json('import', PLAN, '--name', 'Example', '--rules', 'new-ynab');
+    // Its own numbers unless asked, as on the import screens.
+    const made = await json('import', PLAN, '--name', 'Example');
     expect(made).toMatchObject({ ok: true, from: 'YNAB', name: 'Example', rules: 'nynab', monthsThatDiffer: 0 });
-    expect((await json('import', PLAN, '--dry-run')).rules).toBe('ynab4');
+    expect((await json('import', PLAN, '--dry-run', '--rules', 'new-ynab')).rules).toBe('nynab');
+    expect((await json('import', PLAN, '--dry-run', '--rules', 'ynab4')).rules).toBe('ynab4');
     await expect(run('import', PLAN, '--types', '{}')).rejects.toThrow(/Actual/);
+  });
+
+  it('says to pass --rules ynab4 where its own numbers can’t be kept and YNAB4’s can, as the screens offer', async () => {
+    const input = { file: { plan: budget() }, language: 'en-US', today: '2026-02-15' };
+    const { preview } = await prepareImport(input);
+    expect(preview).toMatchObject({ ok: false, rules: 'nynab' });
+    expect(preview.summary).toContain('pass --rules ynab4');
+    const other = await prepareImport({ ...input, rules: 'ynab4' });
+    expect(other.preview).toMatchObject({ ok: true, rules: 'ynab4' });
+    expect(other.preview.summary).not.toContain('pass --rules');
   });
 
   it('straight from YNAB, sending the token only to YNAB and never printing it', async () => {
@@ -213,8 +226,8 @@ describe('the token from the clipboard', () => {
 describe('an imported budget takes a new group, which goes before its first', () => {
   it.each([
     ['Actual', [ZIP]],
-    ['nYNAB, on its numbers', [PLAN, '--rules', 'new-ynab']],
-    ['nYNAB, on YNAB4’s', [PLAN]],
+    ['nYNAB, on its numbers', [PLAN]],
+    ['nYNAB, on YNAB4’s', [PLAN, '--rules', 'ynab4']],
   ])('%s', async (_, args) => {
     const { run } = setUp();
     await run('import', ...args);

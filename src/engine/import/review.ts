@@ -9,7 +9,7 @@ import type { NumberLook } from '../core/number-look';
 import type { ImportFormats, NynabBudget } from '../core/nynab-types';
 import { actualToNynab } from './actual-convert';
 import type { ImportFile } from './import-file';
-import { importSource, nynabFormats, nynabName, nynabToBudgetStaged } from './nynab';
+import { importSource, nynabFormats, nynabName, nynabToBudgetStaged, usualRules } from './nynab';
 import type { Converted } from './nynab-report';
 import { ImportCancelledError, type ImportProgress } from './progress';
 
@@ -23,8 +23,8 @@ export interface ReviewState {
   /** The types chosen for an Actual budget's accounts, by their ids there. */
   types: Readonly<Record<string, AccountType>>;
   /**
-   * Whose numbers it keeps. A new YNAB plan keeps new YNAB's exactly (the import checks every month), asked of nobody:
-   * figures that differ from the ones they left would not be trusted. Actual's are YNAB 4's.
+   * Whose numbers it keeps: the usual ones for where it comes from (usualRules), asked of nobody, and checked month by
+   * month.
    */
   rules: Rules;
   /** New YNAB's numbers can't be kept for this plan, but YNAB 4's can be used. */
@@ -53,7 +53,7 @@ export function createImportReview(file: ImportFile, today: string, language: st
     look: suggested.look,
     name: nynabName(source).replace(/[\\/:*?"<>|~]/g, '-'),
     types: {},
-    rules: source.from ? 'ynab4' : 'nynab',
+    rules: usualRules(source),
     instead: false,
     made: null,
     shown: null,
