@@ -1,0 +1,17 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/18/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$123.45,$0.00,U,-$123.45
+"Test Account",,,10/05/2025,"Phone Co","Monthly Bills:Phone","Monthly Bills","Phone",,$35.00,$0.00,U,-$158.45
+"Test Account",,,10/05/2025,"Transfer : Golden Loan","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$900.00,$0.00,U,-$1058.45
+"Test Account",,,10/09/2025,"Cafe",,,,,$12.90,$0.00,U,-$1071.35
+"Test Account",,,11/05/2025,"Transfer : Golden Loan","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$900.00,$0.00,U,-$1971.35
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,09/20/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel",,$80.75,$0.00,U,$169.75
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,-$40.30
+"Golden Loan",,,10/01/2025,"Starting Balance",,,,,$84000.00,$0.00,C,-$84000.00
+"Golden Loan",,,10/05/2025,"Transfer : Test Account",,,,,$0.00,$900.00,U,-$83100.00
+"Golden Loan",,,10/05/2025,"Interest",,,,"Interest and escrow",$620.00,$0.00,U,-$83720.00
+"Golden Loan",,,11/05/2025,"Transfer : Test Account",,,,,$0.00,$900.00,U,-$82820.00
+"Golden Loan",,,11/05/2025,"Interest",,,,"Interest and escrow",$618.60,$0.00,C,-$83438.60

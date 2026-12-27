@@ -1,0 +1,498 @@
+{
+	"fileMetaData": {
+		"entityType": "fileMetaData",
+		"currentKnowledge": "A-54",
+		"budgetDataVersion": "4.2"
+	},
+	"masterCategories": [
+		{
+			"subCategories": [],
+			"entityId": "MasterCategory/__Hidden__",
+			"name": "Hidden Categories",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-1",
+			"deleteable": false,
+			"sortableIndex": -1073741824,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A5",
+					"name": "Printing",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-3",
+					"sortableIndex": 0,
+					"masterCategoryId": "A4"
+				},
+				{
+					"entityId": "A6",
+					"name": "Online",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-4",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A4"
+				},
+				{
+					"entityId": "A7",
+					"name": "Referral Fees",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-5",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A4"
+				},
+				{
+					"entityId": "A8",
+					"name": "Commissions",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-6",
+					"sortableIndex": 1879048191,
+					"masterCategoryId": "A4"
+				}
+			],
+			"entityId": "A4",
+			"name": "Marketing",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-2",
+			"deleteable": true,
+			"sortableIndex": 1879048191,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A10",
+					"name": "Accounting",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-8",
+					"sortableIndex": 0,
+					"masterCategoryId": "A9"
+				},
+				{
+					"entityId": "A11",
+					"name": "Legal",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-9",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A9"
+				},
+				{
+					"entityId": "A12",
+					"name": "Contractors",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-10",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A9"
+				},
+				{
+					"entityId": "A13",
+					"name": "Other",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-11",
+					"sortableIndex": 1879048191,
+					"masterCategoryId": "A9"
+				}
+			],
+			"entityId": "A9",
+			"name": "Services",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-7",
+			"deleteable": true,
+			"sortableIndex": 2013265919,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A15",
+					"name": "Rent",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-13",
+					"sortableIndex": 0,
+					"masterCategoryId": "A14"
+				},
+				{
+					"entityId": "A16",
+					"name": "Telephone/Fax",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-14",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A14"
+				},
+				{
+					"entityId": "A17",
+					"name": "Internet",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-15",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A14"
+				}
+			],
+			"entityId": "A14",
+			"name": "Office",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-12",
+			"deleteable": true,
+			"sortableIndex": 2080374783,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A19",
+					"name": "Meals & Entertainment",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-17",
+					"sortableIndex": 0,
+					"masterCategoryId": "A18"
+				},
+				{
+					"entityId": "A20",
+					"name": "Office Supplies",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-18",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A18"
+				}
+			],
+			"entityId": "A18",
+			"name": "General",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-16",
+			"deleteable": true,
+			"sortableIndex": 2113929215,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A22",
+					"name": "Automobile",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-20",
+					"sortableIndex": 0,
+					"masterCategoryId": "A21"
+				},
+				{
+					"entityId": "A23",
+					"name": "Hotels/Lodging",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-21",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A21"
+				},
+				{
+					"entityId": "A24",
+					"name": "Airfare",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-22",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A21"
+				},
+				{
+					"entityId": "A25",
+					"name": "Other",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-23",
+					"sortableIndex": 1879048191,
+					"masterCategoryId": "A21"
+				}
+			],
+			"entityId": "A21",
+			"name": "Travel",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-19",
+			"deleteable": true,
+			"sortableIndex": 2130706431,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A27",
+					"name": "Unemployment",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-25",
+					"sortableIndex": 0,
+					"masterCategoryId": "A26"
+				},
+				{
+					"entityId": "A28",
+					"name": "Payroll",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-26",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A26"
+				},
+				{
+					"entityId": "A29",
+					"name": "Quarterlies",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-27",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A26"
+				}
+			],
+			"entityId": "A26",
+			"name": "Taxes & Licenses",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-24",
+			"deleteable": true,
+			"sortableIndex": 2139095039,
+			"expanded": true
+		}
+	],
+	"scheduledTransactions": [],
+	"accountMappings": [],
+	"payees": [],
+	"accounts": [],
+	"budgetMetaData": {
+		"entityId": "A2",
+		"entityType": "budgetMetaData",
+		"entityVersion": "A-0",
+		"currencyISOSymbol": null,
+		"currencyLocale": "en_US",
+		"dateLocale": "de_DE",
+		"budgetType": "Business",
+		"strictBudget": "TRUE"
+	},
+	"transactions": [],
+	"monthlyBudgets": [
+		{
+			"entityId": "MB/2026-11",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-28",
+			"month": "2026-11-01"
+		},
+		{
+			"entityId": "MB/2026-10",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-29",
+			"month": "2026-10-01"
+		},
+		{
+			"entityId": "MB/2026-09",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-30",
+			"month": "2026-09-01"
+		},
+		{
+			"entityId": "MB/2026-08",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-31",
+			"month": "2026-08-01"
+		},
+		{
+			"entityId": "MB/2026-07",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-32",
+			"month": "2026-07-01"
+		},
+		{
+			"entityId": "MB/2026-06",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-33",
+			"month": "2026-06-01"
+		},
+		{
+			"entityId": "MB/2026-05",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-34",
+			"month": "2026-05-01"
+		},
+		{
+			"entityId": "MB/2026-04",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-35",
+			"month": "2026-04-01"
+		},
+		{
+			"entityId": "MB/2026-03",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-36",
+			"month": "2026-03-01"
+		},
+		{
+			"entityId": "MB/2026-02",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-37",
+			"month": "2026-02-01"
+		},
+		{
+			"entityId": "MB/2026-01",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-38",
+			"month": "2026-01-01"
+		},
+		{
+			"entityId": "MB/2025-12",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-39",
+			"month": "2025-12-01"
+		},
+		{
+			"entityId": "MB/2025-11",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-40",
+			"month": "2025-11-01"
+		},
+		{
+			"entityId": "MB/2025-10",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-41",
+			"month": "2025-10-01"
+		},
+		{
+			"entityId": "MB/2026-12",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-42",
+			"month": "2026-12-01"
+		},
+		{
+			"entityId": "MB/2027-01",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-43",
+			"month": "2027-01-01"
+		},
+		{
+			"entityId": "MB/2027-02",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-44",
+			"month": "2027-02-01"
+		},
+		{
+			"entityId": "MB/2027-03",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-45",
+			"month": "2027-03-01"
+		},
+		{
+			"entityId": "MB/2027-04",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-46",
+			"month": "2027-04-01"
+		},
+		{
+			"entityId": "MB/2027-05",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-47",
+			"month": "2027-05-01"
+		},
+		{
+			"entityId": "MB/2027-06",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-48",
+			"month": "2027-06-01"
+		},
+		{
+			"entityId": "MB/2027-07",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-49",
+			"month": "2027-07-01"
+		},
+		{
+			"entityId": "MB/2027-08",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-50",
+			"month": "2027-08-01"
+		},
+		{
+			"entityId": "MB/2027-09",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-51",
+			"month": "2027-09-01"
+		},
+		{
+			"entityId": "MB/2027-10",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-52",
+			"month": "2027-10-01"
+		},
+		{
+			"entityId": "MB/2027-11",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-53",
+			"month": "2027-11-01"
+		},
+		{
+			"entityId": "MB/2027-12",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-54",
+			"month": "2027-12-01"
+		}
+	]
+}

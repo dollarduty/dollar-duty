@@ -1,0 +1,3 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$66317.99,C,$66317.99

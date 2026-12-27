@@ -1,0 +1,13 @@
+{
+	"YNABVersion": "Desktop version: Budget 4 Oracle v0.0.1 (com.budget4.oracle), AIR Version: 51.3.1.2",
+	"deviceGUID": "B2D66CA3-94D2-5AEA-1E25-79C86B582877",
+	"highestDataVersionImported": null,
+	"knowledge": "A-67,B-117",
+	"deviceType": "Desktop (AIR), OS:Mac OS 26.5.1",
+	"knowledgeInFullBudgetFile": "A-67,B-117",
+	"formatVersion": "1.2",
+	"friendlyName": "Test Mac",
+	"shortDeviceId": "B",
+	"lastDataVersionFullyKnown": "4.2",
+	"hasFullKnowledge": true
+}

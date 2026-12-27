@@ -1,0 +1,99 @@
+{
+ "name": "example-07",
+ "from": "Test~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "Checking",
+    "name": "Acc1",
+    "balance": 97691.52,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Savings",
+    "name": "Acc2",
+    "balance": 23992.72,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-06-09",
+    "payee": "P4",
+    "category": "Debt/Personal Loan Payment",
+    "amount": -1237.19
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Acc1",
+    "date": "2026-06-12",
+    "payee": "P1",
+    "lines": [
+     {
+      "category": "Monthly Bills/Phone",
+      "amount": -4565.62
+     },
+     {
+      "category": "Rainy Day Funds/Home Maintenance",
+      "amount": -4606.03
+     }
+    ]
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-06-01",
+    "category": "Everyday Expenses/Medical",
+    "amount": 9373.7
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-06-01",
+    "category": "Everyday Expenses/Spending Money",
+    "amount": 2775.5
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-05-01",
+    "category": "Rainy Day Funds/Car Insurance",
+    "amount": 6735.99
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Savings Goals/Car Replacement",
+    "amount": 13105.11
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Debt/Car Payment",
+    "amount": 19210.59
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-08-01",
+    "category": "Rainy Day Funds/Emergency Fund",
+    "amount": 16371.99
+   }
+  }
+ ],
+ "month": "2026-08",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

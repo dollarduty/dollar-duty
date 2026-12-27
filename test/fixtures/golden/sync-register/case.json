@@ -1,0 +1,93 @@
+{
+ "name": "sync-register",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden register phone",
+  "seed": 201,
+  "changes": [
+   {
+    "add": {
+     "accountId": "015C6BE1-E9DA-07E6-CDDB-4EC57045BBD9",
+     "transferAccountId": null,
+     "date": "2025-11-25",
+     "amount": 250.25,
+     "payee": {
+      "id": "3D240680-3246-4C94-02A5-4EC5705A1587",
+      "name": "Corner Market"
+     },
+     "categoryId": "Category/__ImmediateIncome__",
+     "memo": "phone inflow",
+     "cleared": false,
+     "flag": null
+    }
+   },
+   {
+    "edit": "CA417822-DD23-CF2E-8D1D-4EC5705A6192",
+    "set": {
+     "date": "2025-11-22",
+     "amount": -81.76,
+     "categoryId": "A16",
+     "memo": "phone edited",
+     "cleared": true
+    }
+   },
+   {
+    "remove": "92F9736E-B3F9-7EA0-D950-4EC570619CB9"
+   },
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357",
+     "date": "2025-11-20",
+     "amount": -77.77,
+     "payee": null,
+     "categoryId": null,
+     "memo": "phone transfer",
+     "cleared": false,
+     "flag": null
+    }
+   },
+   {
+    "addAccount": {
+     "name": "Golden Off",
+     "type": "Cash",
+     "onBudget": false
+    },
+    "balance": 50,
+    "date": "2025-11-01"
+   },
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": "$created:account:1",
+     "date": "2025-11-23",
+     "amount": -33.33,
+     "payee": null,
+     "categoryId": null,
+     "memo": "phone transfer off budget",
+     "cleared": false,
+     "flag": null
+    }
+   },
+   {
+    "edit": "$created:transaction:2",
+    "set": {
+     "amount": -88.88,
+     "memo": "phone transfer edited"
+    }
+   },
+   {
+    "remove": "$created:transaction:5"
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

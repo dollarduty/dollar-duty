@@ -1,0 +1,6 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$51070.19,C,$51070.19
+"Acc1",,,06/12/2026,"P6",,,,,$0.00,$19331.50,U,$70401.69
+"Acc2",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc2","Pre-YNAB Debt","Acc2",,$214.87,$0.00,C,-$214.87
+"Acc2",,,06/07/2026,"P1","Monthly Bills:Water","Monthly Bills","Water",,$772.29,$0.00,U,-$987.16

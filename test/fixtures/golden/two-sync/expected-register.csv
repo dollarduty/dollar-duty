@@ -1,0 +1,11 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/18/2025,"Corner Market","Everyday Expenses:Fuel","Everyday Expenses","Fuel","golden: amount and category edited",$124.56,$0.00,U,-$124.56
+"Test Account",,,10/05/2025,"Phone Co","Monthly Bills:Phone","Monthly Bills","Phone",,$35.00,$0.00,U,-$159.56
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,09/20/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel",,$80.75,$0.00,U,$169.75
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,-$40.30
+"Wallet",,,12/15/2025,"Golden Market",,,,"golden: uncategorized, future month, odd paise",$123.47,$0.00,U,-$163.77
+"Golden Cash",,,11/05/2025,"Starting Balance","Pre-YNAB Debt:Golden Cash","Pre-YNAB Debt","Golden Cash",,$0.01,$0.00,C,-$0.01

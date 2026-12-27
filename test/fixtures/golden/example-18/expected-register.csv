@@ -1,0 +1,13 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc1","Pre-YNAB Debt","Acc1",,$10526.50,$0.00,C,-$10526.50
+"Acc1",,,08/07/2026,"P5",,,,"(Split 1/3) ",$4707.87,$0.00,U,-$2893.82
+"Acc1",,,08/07/2026,"P5",,,,"(Split 2/3) ",$3813.50,$0.00,U,-$2893.82
+"Acc1",,,08/07/2026,"P5","Income:Available this month","Income","Available this month","(Split 3/3) ",$0.00,$16154.05,U,-$2893.82
+"Acc1",,,08/15/2026,"P1","Rainy Day Funds:Birthdays","Rainy Day Funds","Birthdays",,$2721.29,$0.00,U,-$5615.11
+"Acc2",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc2","Pre-YNAB Debt","Acc2",,$4186.99,$0.00,C,-$4186.99
+"Acc2",,,05/13/2026,"P5","Rainy Day Funds:Health Insurance","Rainy Day Funds","Health Insurance","(Split 1/4) ",$0.00,$8059.99,U,$15197.16
+"Acc2",,,05/13/2026,"P5","Debt:Car Payment","Debt","Car Payment","(Split 2/4) ",$4784.05,$0.00,U,$15197.16
+"Acc2",,,05/13/2026,"P5","Debt:Car Payment","Debt","Car Payment","(Split 3/4) ",$0.00,$16951.26,U,$15197.16
+"Acc2",,,05/13/2026,"P5","Everyday Expenses:Fuel","Everyday Expenses","Fuel","(Split 4/4) ",$843.05,$0.00,U,$15197.16
+"Acc2",,,07/12/2026,"P2","Income:Available next month","Income","Available next month",,$0.00,$9002.99,U,$24200.15

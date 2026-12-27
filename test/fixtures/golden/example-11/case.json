@@ -1,0 +1,97 @@
+{
+ "name": "example-11",
+ "from": "Test~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "CreditCard",
+    "name": "Acc1",
+    "balance": -12162.85,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Checking",
+    "name": "Acc2",
+    "balance": 53051.45,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc2",
+    "date": "2026-05-05",
+    "payee": "P2",
+    "category": "Everyday Expenses/Restaurants",
+    "amount": -2913.99
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc2",
+    "date": "2026-08-09",
+    "payee": "P4",
+    "category": "Giving/Charitable",
+    "amount": -3705.29
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc2",
+    "date": "2026-07-24",
+    "payee": "P1",
+    "category": "Savings Goals/Car Replacement",
+    "amount": -1923.01
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-07-21",
+    "payee": "P1",
+    "category": "Giving/Charitable",
+    "amount": -2223.98
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-07-12",
+    "payee": "P5",
+    "category": "Rainy Day Funds/Emergency Fund",
+    "amount": -1739.16
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Monthly Bills/Internet",
+    "amount": 7383.93
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Everyday Expenses/Medical",
+    "amount": 18376.43
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Giving/Tithing",
+    "amount": 17615.4
+   }
+  }
+ ],
+ "month": "2026-08",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

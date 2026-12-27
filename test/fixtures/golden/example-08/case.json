@@ -1,0 +1,122 @@
+{
+ "name": "example-08",
+ "from": "Test~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "CreditCard",
+    "name": "Acc1",
+    "balance": -6013.58,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Cash",
+    "name": "Acc2",
+    "balance": 23881.06,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-08-20",
+    "payee": "P1",
+    "category": null,
+    "amount": -196.44
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-06-15",
+    "payee": "P2",
+    "category": "Income/NextMonth",
+    "amount": 9720.89
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc2",
+    "date": "2026-06-08",
+    "payee": "P1",
+    "category": "Debt/Personal Loan Payment",
+    "amount": -2841.04
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-08-03",
+    "payee": "P4",
+    "category": "Monthly Bills/Cable TV",
+    "amount": -2027.01
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-08-17",
+    "payee": "P5",
+    "category": "Everyday Expenses/Clothing",
+    "amount": -153.3
+   }
+  },
+  {
+   "addTransfer": {
+    "account": "Acc2",
+    "date": "2026-06-28",
+    "to": "Acc1",
+    "amount": 8411.67
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Acc2",
+    "date": "2026-06-08",
+    "payee": "P6",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Spending Money",
+      "amount": -4462.54
+     },
+     {
+      "category": "Income/ThisMonth",
+      "amount": 14797.71
+     }
+    ]
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Everyday Expenses/Fuel",
+    "amount": 18731.99
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Monthly Bills/Internet",
+    "amount": 3814.5
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-05-01",
+    "category": "Rainy Day Funds/Emergency Fund",
+    "amount": 8807.26
+   }
+  }
+ ],
+ "month": "2026-08",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

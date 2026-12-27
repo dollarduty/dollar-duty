@@ -1,0 +1,20 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/19/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel","desktop edited a fixture spend",$125.55,$0.00,C,-$125.55
+"Test Account",,,10/05/2025,"Phone Co","Monthly Bills:Phone","Monthly Bills","Phone",,$35.00,$0.00,U,-$160.55
+"Test Account",,,11/08/2025,"Cafe","Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 1/2) line edited",$150.00,$0.00,U,-$285.55
+"Test Account",,,11/08/2025,"Cafe","Income:Available this month","Income","Available this month","(Split 2/2) ",$0.00,$25.00,U,-$285.55
+"Test Account",,,11/21/2025,"Transfer : Savings",,,,"transfer edited",$88.88,$0.00,U,-$374.43
+"Test Account",,,11/23/2025,"Transfer : Desk Off",,,,,$33.33,$0.00,U,-$407.76
+"Test Account",,,12/16/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","desktop edit",$13.45,$0.00,C,-$421.21
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Savings",,,11/21/2025,"Transfer : Test Account",,,,"transfer edited",$0.00,$88.88,U,$1024.78
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,09/20/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel",,$80.75,$0.00,U,$169.75
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,-$40.30
+"Wallet",,,11/09/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 1/2) ",$30.00,$0.00,U,-$40.30
+"Wallet",,,11/09/2025,"Corner Market","Income:Available this month","Income","Available this month","(Split 2/2) ",$0.00,$30.00,U,-$40.30
+"Wallet",,,11/28/2025,"Corner Market","Income:Available this month","Income","Available this month",,$0.00,$500.25,U,$459.95
+"Desk Off",,,11/01/2025,"Starting Balance",,,,,$0.00,$100.00,C,$100.00
+"Desk Off",,,11/23/2025,"Transfer : Test Account",,,,,$0.00,$33.33,U,$133.33

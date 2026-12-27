@@ -1,0 +1,174 @@
+{
+ "name": "sync-catalog",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden catalog phone",
+  "seed": 204,
+  "changes": [
+   {
+    "addGroup": {
+     "name": "Golden Group"
+    }
+   },
+   {
+    "addCategory": {
+     "name": "Golden Cat",
+     "masterId": "$created:masterCategory:1"
+    }
+   },
+   {
+    "editCategory": "$created:category:1",
+    "set": {
+     "name": "Golden Renamed"
+    }
+   },
+   {
+    "moveCategory": "$created:category:1",
+    "masterId": "A7",
+    "before": null
+   },
+   {
+    "editCategory": "$created:category:1",
+    "set": {
+     "hidden": true
+    }
+   },
+   {
+    "editCategory": "$created:category:1",
+    "set": {
+     "hidden": false
+    }
+   },
+   {
+    "addCategory": {
+     "name": "Groceries",
+     "masterId": "A7"
+    }
+   },
+   {
+    "budget": 12.34,
+    "month": "2025-11",
+    "categoryId": "$created:category:2"
+   },
+   {
+    "addCategory": {
+     "name": "Golden Gone",
+     "masterId": "A4"
+    }
+   },
+   {
+    "deleteCategory": "$created:category:3"
+   },
+   {
+    "addGroup": {
+     "name": "Golden Empty"
+    }
+   },
+   {
+    "deleteGroup": "$created:masterCategory:2"
+   },
+   {
+    "editGroup": "$created:masterCategory:1",
+    "set": {
+     "name": "Golden Renamed Group"
+    }
+   },
+   {
+    "moveGroup": "$created:masterCategory:1",
+    "before": "A7"
+   },
+   {
+    "editGroup": "$created:masterCategory:1",
+    "set": {
+     "hidden": true
+    }
+   },
+   {
+    "addPayeeRule": "97D980E0-2CEC-41F8-7903-4EC570691F1A",
+    "operator": "Contains",
+    "operand": "Corner"
+   },
+   {
+    "editPayeeRule": "$created:payeeStringCondition:1",
+    "operator": "Is",
+    "operand": "Cafe"
+   },
+   {
+    "removePayeeRule": "$created:payeeStringCondition:1"
+   },
+   {
+    "renamePayee": "2101EC42-5501-D823-1BA5-4EC5705E2F1F",
+    "name": "Petrol Pump 2"
+   },
+   {
+    "renamePayee": "2101EC42-5501-D823-1BA5-4EC5705E2F1F",
+    "name": "Cafe"
+   },
+   {
+    "hidePayee": "7F50F15E-1DC9-EF4D-2E7A-4EC570675348",
+    "hidden": true
+   },
+   {
+    "hidePayee": "7F50F15E-1DC9-EF4D-2E7A-4EC570675348",
+    "hidden": false
+   },
+   {
+    "payeeCategory": "7F50F15E-1DC9-EF4D-2E7A-4EC570675348",
+    "categoryId": "A9"
+   },
+   {
+    "addPayeeRule": "7F50F15E-1DC9-EF4D-2E7A-4EC570675348",
+    "operator": "Contains",
+    "operand": "Corner"
+   },
+   {
+    "renameExisting": "7F50F15E-1DC9-EF4D-2E7A-4EC570675348"
+   },
+   {
+    "budget": 400,
+    "month": "2025-10",
+    "categoryId": "A16"
+   },
+   {
+    "move": 25,
+    "month": "2025-10",
+    "from": "A16",
+    "to": "A9"
+   },
+   {
+    "budget": 50,
+    "month": "2025-12",
+    "categoryId": "A16"
+   },
+   {
+    "overspending": "Confined",
+    "month": "2025-11",
+    "categoryId": "A17"
+   },
+   {
+    "quickBudget": "budgeted-last-month",
+    "month": "2025-11",
+    "today": "2025-11-15"
+   },
+   {
+    "note": "November on the phone",
+    "month": "2025-11",
+    "categoryId": null
+   },
+   {
+    "note": "Groceries on the phone",
+    "month": "2025-11",
+    "categoryId": "A16"
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

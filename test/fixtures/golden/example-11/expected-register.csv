@@ -1,0 +1,9 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc1","Pre-YNAB Debt","Acc1",,$12162.85,$0.00,C,-$12162.85
+"Acc1",,,07/12/2026,"P5","Rainy Day Funds:Emergency Fund","Rainy Day Funds","Emergency Fund",,$1739.16,$0.00,U,-$13902.01
+"Acc1",,,07/21/2026,"P1","Giving:Charitable","Giving","Charitable",,$2223.98,$0.00,U,-$16125.99
+"Acc2",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$53051.45,C,$53051.45
+"Acc2",,,05/05/2026,"P2","Everyday Expenses:Restaurants","Everyday Expenses","Restaurants",,$2913.99,$0.00,U,$50137.46
+"Acc2",,,07/24/2026,"P1","Savings Goals:Car Replacement","Savings Goals","Car Replacement",,$1923.01,$0.00,U,$48214.45
+"Acc2",,,08/09/2026,"P4","Giving:Charitable","Giving","Charitable",,$3705.29,$0.00,U,$44509.16

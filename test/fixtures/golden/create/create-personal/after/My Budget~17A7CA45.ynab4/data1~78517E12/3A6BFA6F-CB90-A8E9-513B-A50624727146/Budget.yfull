@@ -1,0 +1,588 @@
+{
+	"fileMetaData": {
+		"entityType": "fileMetaData",
+		"currentKnowledge": "A-63",
+		"budgetDataVersion": "4.2"
+	},
+	"masterCategories": [
+		{
+			"subCategories": [],
+			"entityId": "MasterCategory/__Hidden__",
+			"name": "Hidden Categories",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-1",
+			"deleteable": false,
+			"sortableIndex": -1073741824,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A5",
+					"name": "Tithing",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-3",
+					"sortableIndex": 0,
+					"masterCategoryId": "A4"
+				},
+				{
+					"entityId": "A6",
+					"name": "Charitable",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-4",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A4"
+				}
+			],
+			"entityId": "A4",
+			"name": "Giving",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-2",
+			"deleteable": true,
+			"sortableIndex": 1879048191,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A8",
+					"name": "Rent/Mortgage",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-6",
+					"sortableIndex": 0,
+					"masterCategoryId": "A7"
+				},
+				{
+					"entityId": "A9",
+					"name": "Phone",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-7",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A7"
+				},
+				{
+					"entityId": "A10",
+					"name": "Internet",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-8",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A7"
+				},
+				{
+					"entityId": "A11",
+					"name": "Cable TV",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-9",
+					"sortableIndex": 1879048191,
+					"masterCategoryId": "A7"
+				},
+				{
+					"entityId": "A12",
+					"name": "Electricity",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-10",
+					"sortableIndex": 2013265919,
+					"masterCategoryId": "A7"
+				},
+				{
+					"entityId": "A13",
+					"name": "Water",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-11",
+					"sortableIndex": 2080374783,
+					"masterCategoryId": "A7"
+				},
+				{
+					"entityId": "A14",
+					"name": "Natural Gas/Propane/Oil",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-12",
+					"sortableIndex": 2113929215,
+					"masterCategoryId": "A7"
+				}
+			],
+			"entityId": "A7",
+			"name": "Monthly Bills",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-5",
+			"deleteable": true,
+			"sortableIndex": 2013265919,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A16",
+					"name": "Groceries",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-14",
+					"sortableIndex": 0,
+					"masterCategoryId": "A15"
+				},
+				{
+					"entityId": "A17",
+					"name": "Fuel",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-15",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A15"
+				},
+				{
+					"entityId": "A18",
+					"name": "Spending Money",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-16",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A15"
+				},
+				{
+					"entityId": "A19",
+					"name": "Restaurants",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-17",
+					"sortableIndex": 1879048191,
+					"masterCategoryId": "A15"
+				},
+				{
+					"entityId": "A20",
+					"name": "Medical",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-18",
+					"sortableIndex": 2013265919,
+					"masterCategoryId": "A15"
+				},
+				{
+					"entityId": "A21",
+					"name": "Clothing",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-19",
+					"sortableIndex": 2080374783,
+					"masterCategoryId": "A15"
+				},
+				{
+					"entityId": "A22",
+					"name": "Household Goods",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-20",
+					"sortableIndex": 2113929215,
+					"masterCategoryId": "A15"
+				}
+			],
+			"entityId": "A15",
+			"name": "Everyday Expenses",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-13",
+			"deleteable": true,
+			"sortableIndex": 2080374783,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A24",
+					"name": "Emergency Fund",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-22",
+					"sortableIndex": 0,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A25",
+					"name": "Car Repairs",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-23",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A26",
+					"name": "Home Maintenance",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-24",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A27",
+					"name": "Car Insurance",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-25",
+					"sortableIndex": 1879048191,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A28",
+					"name": "Life Insurance",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-26",
+					"sortableIndex": 2013265919,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A29",
+					"name": "Health Insurance",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-27",
+					"sortableIndex": 2080374783,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A30",
+					"name": "Birthdays",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-28",
+					"sortableIndex": 2113929215,
+					"masterCategoryId": "A23"
+				},
+				{
+					"entityId": "A31",
+					"name": "Christmas",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-29",
+					"sortableIndex": 2130706431,
+					"masterCategoryId": "A23"
+				}
+			],
+			"entityId": "A23",
+			"name": "Rainy Day Funds",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-21",
+			"deleteable": true,
+			"sortableIndex": 2113929215,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A33",
+					"name": "Car Replacement",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-31",
+					"sortableIndex": 0,
+					"masterCategoryId": "A32"
+				},
+				{
+					"entityId": "A34",
+					"name": "Vacation",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-32",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A32"
+				}
+			],
+			"entityId": "A32",
+			"name": "Savings Goals",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-30",
+			"deleteable": true,
+			"sortableIndex": 2130706431,
+			"expanded": true
+		},
+		{
+			"subCategories": [
+				{
+					"entityId": "A36",
+					"name": "Car Payment",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-34",
+					"sortableIndex": 0,
+					"masterCategoryId": "A35"
+				},
+				{
+					"entityId": "A37",
+					"name": "Student Loan Payment",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-35",
+					"sortableIndex": 1073741823,
+					"masterCategoryId": "A35"
+				},
+				{
+					"entityId": "A38",
+					"name": "Personal Loan Payment",
+					"entityType": "category",
+					"cachedBalance": null,
+					"type": "OUTFLOW",
+					"entityVersion": "A-36",
+					"sortableIndex": 1610612735,
+					"masterCategoryId": "A35"
+				}
+			],
+			"entityId": "A35",
+			"name": "Debt",
+			"entityType": "masterCategory",
+			"type": "OUTFLOW",
+			"entityVersion": "A-33",
+			"deleteable": true,
+			"sortableIndex": 2139095039,
+			"expanded": true
+		}
+	],
+	"scheduledTransactions": [],
+	"accountMappings": [],
+	"payees": [],
+	"accounts": [],
+	"budgetMetaData": {
+		"entityId": "A2",
+		"entityType": "budgetMetaData",
+		"entityVersion": "A-0",
+		"currencyISOSymbol": null,
+		"currencyLocale": "hi_IN",
+		"dateLocale": "en_GB",
+		"budgetType": "Personal",
+		"strictBudget": "TRUE"
+	},
+	"transactions": [],
+	"monthlyBudgets": [
+		{
+			"entityId": "MB/2026-11",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-37",
+			"month": "2026-11-01"
+		},
+		{
+			"entityId": "MB/2026-10",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-38",
+			"month": "2026-10-01"
+		},
+		{
+			"entityId": "MB/2026-09",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-39",
+			"month": "2026-09-01"
+		},
+		{
+			"entityId": "MB/2026-08",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-40",
+			"month": "2026-08-01"
+		},
+		{
+			"entityId": "MB/2026-07",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-41",
+			"month": "2026-07-01"
+		},
+		{
+			"entityId": "MB/2026-06",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-42",
+			"month": "2026-06-01"
+		},
+		{
+			"entityId": "MB/2026-05",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-43",
+			"month": "2026-05-01"
+		},
+		{
+			"entityId": "MB/2026-04",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-44",
+			"month": "2026-04-01"
+		},
+		{
+			"entityId": "MB/2026-03",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-45",
+			"month": "2026-03-01"
+		},
+		{
+			"entityId": "MB/2026-02",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-46",
+			"month": "2026-02-01"
+		},
+		{
+			"entityId": "MB/2026-01",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-47",
+			"month": "2026-01-01"
+		},
+		{
+			"entityId": "MB/2025-12",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-48",
+			"month": "2025-12-01"
+		},
+		{
+			"entityId": "MB/2025-11",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-49",
+			"month": "2025-11-01"
+		},
+		{
+			"entityId": "MB/2025-10",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-50",
+			"month": "2025-10-01"
+		},
+		{
+			"entityId": "MB/2026-12",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-51",
+			"month": "2026-12-01"
+		},
+		{
+			"entityId": "MB/2027-01",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-52",
+			"month": "2027-01-01"
+		},
+		{
+			"entityId": "MB/2027-02",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-53",
+			"month": "2027-02-01"
+		},
+		{
+			"entityId": "MB/2027-03",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-54",
+			"month": "2027-03-01"
+		},
+		{
+			"entityId": "MB/2027-04",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-55",
+			"month": "2027-04-01"
+		},
+		{
+			"entityId": "MB/2027-05",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-56",
+			"month": "2027-05-01"
+		},
+		{
+			"entityId": "MB/2027-06",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-57",
+			"month": "2027-06-01"
+		},
+		{
+			"entityId": "MB/2027-07",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-58",
+			"month": "2027-07-01"
+		},
+		{
+			"entityId": "MB/2027-08",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-59",
+			"month": "2027-08-01"
+		},
+		{
+			"entityId": "MB/2027-09",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-60",
+			"month": "2027-09-01"
+		},
+		{
+			"entityId": "MB/2027-10",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-61",
+			"month": "2027-10-01"
+		},
+		{
+			"entityId": "MB/2027-11",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-62",
+			"month": "2027-11-01"
+		},
+		{
+			"entityId": "MB/2027-12",
+			"entityType": "monthlyBudget",
+			"monthlySubCategoryBudgets": [],
+			"entityVersion": "A-63",
+			"month": "2027-12-01"
+		}
+	]
+}

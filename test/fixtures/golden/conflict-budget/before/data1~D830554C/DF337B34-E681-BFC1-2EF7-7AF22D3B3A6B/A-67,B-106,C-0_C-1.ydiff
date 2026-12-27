@@ -1,0 +1,25 @@
+{
+  "formatVersion": null,
+  "endVersion": "A-67,B-106,C-1",
+  "budgetDataGUID": null,
+  "shortDeviceId": "C",
+  "dataVersion": "4.2",
+  "deviceGUID": "DF337B34-E681-BFC1-2EF7-7AF22D3B3A6B",
+  "startVersion": "A-67,B-106,C-0",
+  "items": [
+    {
+      "parentMonthlyBudgetId": "MB/2025-11",
+      "note": null,
+      "entityType": "monthlyCategoryBudget",
+      "categoryId": "A16",
+      "isTombstone": false,
+      "entityVersion": "C-1",
+      "budgeted": 500,
+      "madeWithKnowledge": null,
+      "overspendingHandling": null,
+      "isResolvedConflict": false,
+      "entityId": "MCB/2025-11/A16"
+    }
+  ],
+  "publishTime": "Tue Oct 27 06:50:54 GMT+0530 2026"
+}

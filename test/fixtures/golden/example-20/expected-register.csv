@@ -1,0 +1,11 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$59761.05,C,$59761.05
+"Acc1",,,05/05/2026,"P2","Monthly Bills:Electricity","Monthly Bills","Electricity",,$1048.30,$0.00,U,$58712.75
+"Acc1",,,06/28/2026,"P3","Debt:Personal Loan Payment","Debt","Personal Loan Payment","(Split 1/2) ",$0.00,$16168.05,U,$74319.81
+"Acc1",,,06/28/2026,"P3","Debt:Student Loan Payment","Debt","Student Loan Payment","(Split 2/2) ",$560.99,$0.00,U,$74319.81
+"Acc1",,,08/06/2026,"P1","Everyday Expenses:Household Goods","Everyday Expenses","Household Goods",,$2702.01,$0.00,U,$71617.80
+"Acc1",,,08/13/2026,"P5","Debt:Student Loan Payment","Debt","Student Loan Payment","(Split 1/2) ",$0.00,$17978.30,U,$99940.11
+"Acc1",,,08/13/2026,"P5","Income:Available this month","Income","Available this month","(Split 2/2) ",$0.00,$10344.01,U,$99940.11
+"Acc1",,,08/14/2026,"P4","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$3503.01,$0.00,U,$96437.10
+"Acc1",,,08/21/2026,"P4","Rainy Day Funds:Life Insurance","Rainy Day Funds","Life Insurance",,$4519.14,$0.00,U,$91917.96

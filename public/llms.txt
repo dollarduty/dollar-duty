@@ -1,0 +1,17 @@
+# Dollar Duty
+
+> A free budget app, for phone and desktop browsers, that keeps your budget in your own Dropbox. It opens YNAB 4 budgets, imports from nYNAB and Actual Budget, or starts fresh. An AI assistant that can run commands can set it up and keep the budget through its command line, `dollar-duty` on npm.
+
+To set it up for someone, run `npx -y dollar-duty@latest setup`; they approve the Dropbox sign-in. It needs Node 18 or newer and a Dropbox account. When their browser is on another computer than yours, run `npx -y dollar-duty@latest setup --start`, give them the link it prints, and finish with the code they send back: `npx -y dollar-duty@latest setup --finish <code>`.
+
+Then run `npx -y dollar-duty@latest guide` and follow it: it says how to import, add transactions, assign money and undo.
+
+## Docs
+
+- [Command line](https://www.npmjs.com/package/dollar-duty): what setup does, what the commands can do, how to update and remove it
+- [Docs](https://dollarduty.org/docs): how the app works, by topic
+- [Privacy](https://dollarduty.org/privacy): what is kept where, and what an assistant's own company sees
+
+## Try it
+
+- [Demo](https://dollarduty.org/demo): the app on a sample budget, with no sign-in

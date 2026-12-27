@@ -1,0 +1,185 @@
+{
+ "name": "desktop-register",
+ "from": "Two~D293CE43.ynab4",
+ "actions": [
+  {
+   "addTransaction": {
+    "account": "Test Account",
+    "date": "2025-12-15",
+    "payee": "Cafe",
+    "category": null,
+    "amount": -12.34,
+    "id": "00000000-0000-4000-8000-0000000D0001"
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Wallet",
+    "date": "2025-11-28",
+    "payee": "Corner Market",
+    "category": "Income/ThisMonth",
+    "amount": 500.25,
+    "id": "00000000-0000-4000-8000-0000000D0002"
+   }
+  },
+  {
+   "editTransaction": {
+    "id": "00000000-0000-4000-8000-0000000D0001",
+    "date": "2025-12-16",
+    "payee": "Corner Market",
+    "category": "Everyday Expenses/Groceries",
+    "amount": -13.45,
+    "memo": "desktop edit",
+    "cleared": true
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Savings",
+    "date": "2025-11-29",
+    "payee": "Cafe",
+    "category": "Everyday Expenses/Restaurants",
+    "amount": -9.99,
+    "id": "00000000-0000-4000-8000-0000000D0003"
+   }
+  },
+  {
+   "deleteTransaction": {
+    "id": "00000000-0000-4000-8000-0000000D0003"
+   }
+  },
+  {
+   "editTransaction": {
+    "id": "B13F0982-D522-7D85-3B9E-4EC57057F0D7",
+    "date": "2025-09-19",
+    "payee": "Petrol Pump",
+    "category": "Everyday Expenses/Fuel",
+    "amount": -125.55,
+    "memo": "desktop edited a fixture spend",
+    "cleared": true
+   }
+  },
+  {
+   "deleteTransaction": {
+    "id": "152F3808-350E-5485-D157-4EC57067F282"
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Test Account",
+    "date": "2025-11-08",
+    "payee": "Cafe",
+    "id": "00000000-0000-4000-8000-0000000D0010",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "amount": -100
+     },
+     {
+      "category": "Income/ThisMonth",
+      "amount": 25
+     },
+     {
+      "category": null,
+      "amount": -5
+     }
+    ]
+   }
+  },
+  {
+   "editSplitLine": {
+    "id": "00000000-0000-4000-8000-0000000D0010",
+    "line": 0,
+    "category": "Everyday Expenses/Groceries",
+    "amount": -150,
+    "memo": "line edited"
+   }
+  },
+  {
+   "deleteSplitLine": {
+    "id": "00000000-0000-4000-8000-0000000D0010",
+    "line": 2
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Wallet",
+    "date": "2025-11-09",
+    "payee": "Corner Market",
+    "id": "00000000-0000-4000-8000-0000000D0011",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "amount": -30
+     },
+     {
+      "category": "Income/ThisMonth",
+      "amount": 30
+     }
+    ]
+   }
+  },
+  {
+   "addTransfer": {
+    "account": "Test Account",
+    "date": "2025-11-20",
+    "to": "Savings",
+    "amount": -77.77,
+    "id": "00000000-0000-4000-8000-0000000D0020"
+   }
+  },
+  {
+   "editTransaction": {
+    "id": "00000000-0000-4000-8000-0000000D0020",
+    "date": "2025-11-21",
+    "payee": null,
+    "category": null,
+    "amount": -88.88,
+    "memo": "transfer edited",
+    "cleared": false
+   }
+  },
+  {
+   "addTransfer": {
+    "account": "Test Account",
+    "date": "2025-11-22",
+    "to": "Wallet",
+    "amount": -11.11,
+    "id": "00000000-0000-4000-8000-0000000D0021"
+   }
+  },
+  {
+   "deleteTransaction": {
+    "id": "00000000-0000-4000-8000-0000000D0021"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Cash",
+    "name": "Desk Off",
+    "balance": 100,
+    "date": "2025-11-01",
+    "onBudget": false,
+    "id": "00000000-0000-4000-8000-0000000D0022"
+   }
+  },
+  {
+   "addTransfer": {
+    "account": "Test Account",
+    "date": "2025-11-23",
+    "to": "Desk Off",
+    "amount": -33.33,
+    "id": "00000000-0000-4000-8000-0000000D0023"
+   }
+  }
+ ],
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

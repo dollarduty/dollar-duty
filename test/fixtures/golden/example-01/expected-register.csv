@@ -1,0 +1,19 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$52745.96,C,$52745.96
+"Acc1",,,05/12/2026,"P4","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$1027.54,$0.00,U,$51718.42
+"Acc1",,,05/28/2026,"P2","Rainy Day Funds:Car Insurance","Rainy Day Funds","Car Insurance","(Split 1/2) ",$0.00,$2336.52,U,$73135.94
+"Acc1",,,05/28/2026,"P2","Income:Available next month","Income","Available next month","(Split 2/2) ",$0.00,$19081.00,U,$73135.94
+"Acc1",,,06/10/2026,"P4","Savings Goals:Vacation","Savings Goals","Vacation","(Split 1/2) ",$2550.70,$0.00,U,$90143.29
+"Acc1",,,06/10/2026,"P4","Monthly Bills:Internet","Monthly Bills","Internet","(Split 2/2) ",$0.00,$19558.05,U,$90143.29
+"Acc1",,,06/14/2026,"P1","Monthly Bills:Water","Monthly Bills","Water",,$772.06,$0.00,U,$89371.23
+"Acc1",,,07/26/2026,"P6","Debt:Personal Loan Payment","Debt","Personal Loan Payment","(Split 1/4) ",$1196.15,$0.00,U,$113629.48
+"Acc1",,,07/26/2026,"P6","Income:Available this month","Income","Available this month","(Split 2/4) ",$0.00,$14522.12,U,$113629.48
+"Acc1",,,07/26/2026,"P6",,,,"(Split 3/4) ",$0.00,$12445.23,U,$113629.48
+"Acc1",,,07/26/2026,"P6","Everyday Expenses:Restaurants","Everyday Expenses","Restaurants","(Split 4/4) ",$1512.95,$0.00,U,$113629.48
+"Acc1",,,08/08/2026,"P1","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$0.00,$4312.54,U,$117942.02
+"Acc1",,,08/23/2026,"P5","Income:Available this month","Income","Available this month",,$0.00,$12260.28,U,$130202.30
+"Acc1",,,08/23/2026,"P1","Rainy Day Funds:Life Insurance","Rainy Day Funds","Life Insurance","(Split 1/4) ",$1173.30,$0.00,U,$131762.13
+"Acc1",,,08/23/2026,"P1","Debt:Personal Loan Payment","Debt","Personal Loan Payment","(Split 2/4) ",$0.00,$3197.07,U,$131762.13
+"Acc1",,,08/23/2026,"P1","Income:Available this month","Income","Available this month","(Split 3/4) ",$0.00,$2968.30,U,$131762.13
+"Acc1",,,08/23/2026,"P1","Everyday Expenses:Medical","Everyday Expenses","Medical","(Split 4/4) ",$3432.24,$0.00,U,$131762.13

@@ -1,0 +1,7 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$97691.52,C,$97691.52
+"Acc1",,,06/09/2026,"P4","Debt:Personal Loan Payment","Debt","Personal Loan Payment",,$1237.19,$0.00,U,$96454.33
+"Acc1",,,06/12/2026,"P1","Monthly Bills:Phone","Monthly Bills","Phone","(Split 1/2) ",$4565.62,$0.00,U,$87282.68
+"Acc1",,,06/12/2026,"P1","Rainy Day Funds:Home Maintenance","Rainy Day Funds","Home Maintenance","(Split 2/2) ",$4606.03,$0.00,U,$87282.68
+"Acc2",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$23992.72,C,$23992.72

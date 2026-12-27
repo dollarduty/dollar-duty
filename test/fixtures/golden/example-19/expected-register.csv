@@ -1,0 +1,13 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$45252.98,C,$45252.98
+"Acc1",,,05/04/2026,"P4","Monthly Bills:Cable TV","Monthly Bills","Cable TV",,$4408.50,$0.00,U,$40844.48
+"Acc1",,,05/14/2026,"P4","Rainy Day Funds:Car Repairs","Rainy Day Funds","Car Repairs",,$424.99,$0.00,U,$40419.49
+"Acc1",,,05/18/2026,"P4","Income:Available next month","Income","Available next month","(Split 1/4) ",$0.00,$18600.22,U,$74844.59
+"Acc1",,,05/18/2026,"P4","Rainy Day Funds:Birthdays","Rainy Day Funds","Birthdays","(Split 2/4) ",$0.00,$17770.05,U,$74844.59
+"Acc1",,,05/18/2026,"P4",,,,"(Split 3/4) ",$1789.18,$0.00,U,$74844.59
+"Acc1",,,05/18/2026,"P4",,,,"(Split 4/4) ",$155.99,$0.00,U,$74844.59
+"Acc1",,,05/24/2026,"P6","Debt:Car Payment","Debt","Car Payment",,$771.55,$0.00,U,$74073.04
+"Acc1",,,08/19/2026,"P6","Everyday Expenses:Medical","Everyday Expenses","Medical","(Split 1/2) ",$2627.29,$0.00,U,$68537.14
+"Acc1",,,08/19/2026,"P6",,,,"(Split 2/2) ",$2908.61,$0.00,U,$68537.14
+"Acc1",,,08/25/2026,"P1","Debt:Student Loan Payment","Debt","Student Loan Payment",,$4692.39,$0.00,U,$63844.75

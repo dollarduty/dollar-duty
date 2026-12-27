@@ -1,0 +1,957 @@
+{
+ "madeWith": "@actual-app/api 26.12.0",
+ "ids": {
+  "checking": "f08574e2-082d-4a2e-89e9-ff735165711b",
+  "savings": "41e8e9d0-c182-461d-9def-0d87010c375c",
+  "visa": "288f169d-5348-43fe-ae74-30d7a99741c5",
+  "broker": "2b96270f-0e12-4d05-a898-3544bc4fd8e1",
+  "loan": "ca1888ca-d44d-4bf9-b881-d75b1e9d5946",
+  "old": "1c3c97fb-7e73-4fe2-ab37-110c262a44a5",
+  "salary": "693a46f5-f438-4bb8-8ce4-30ae4cae6c67",
+  "opening": "506e8d9d-7ed0-4397-84e4-07a9185dc6b2",
+  "interest": "31e2e1bb-8537-429d-882c-848ba91c95bf",
+  "rent": "544394ee-acc8-4603-b282-9d17d54a4803",
+  "power": "623dfdf1-8fce-493d-9191-cdd583a05b86",
+  "food": "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b",
+  "out_": "8b4bc69d-edae-4837-bf5b-40b7774ff96b",
+  "work": "32ecdbfa-d888-4592-8945-8984e43c29ad",
+  "gifts": "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a",
+  "invest": "76558b51-97d9-4407-87d8-6f6460f1973b"
+ },
+ "accounts": {
+  "2b96270f-0e12-4d05-a898-3544bc4fd8e1": 1027345,
+  "f08574e2-082d-4a2e-89e9-ff735165711b": 1162411,
+  "ca1888ca-d44d-4bf9-b881-d75b1e9d5946": -778456,
+  "41e8e9d0-c182-461d-9def-0d87010c375c": 692517,
+  "288f169d-5348-43fe-ae74-30d7a99741c5": -176167,
+  "1c3c97fb-7e73-4fe2-ab37-110c262a44a5": 0
+ },
+ "months": [
+  {
+   "month": "2026-03",
+   "toBudget": 0,
+   "forNextMonth": 0,
+   "incomeAvailable": 0,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": 0,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     0,
+     0,
+     0
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     0,
+     0,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     0,
+     0
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     0,
+     0,
+     0
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     0,
+     0,
+     0
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     0,
+     0,
+     0
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     0,
+     0,
+     0
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 0,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 0,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-04",
+   "toBudget": 0,
+   "forNextMonth": 0,
+   "incomeAvailable": 0,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": 0,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     0,
+     0,
+     0
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     0,
+     0,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     0,
+     0
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     0,
+     0,
+     0
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     0,
+     0,
+     0
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     0,
+     0,
+     0
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     0,
+     0,
+     0
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 0,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 0,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-05",
+   "toBudget": 0,
+   "forNextMonth": 0,
+   "incomeAvailable": 0,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": 0,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     0,
+     0,
+     0
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     0,
+     0,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     0,
+     0
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     0,
+     0,
+     0
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     0,
+     0,
+     0
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     0,
+     0,
+     0
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     0,
+     0,
+     0
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 0,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 0,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-06",
+   "toBudget": 864362,
+   "forNextMonth": 0,
+   "incomeAvailable": 1040362,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": -176000,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     -5021,
+     979
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     120000,
+     -120000,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     -9000,
+     -9000
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     -6000,
+     1000
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     22000,
+     -21037,
+     963
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     20000,
+     0,
+     20000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     0,
+     1000
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 417,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 320000,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 719945
+   }
+  },
+  {
+   "month": "2026-07",
+   "toBudget": 959391,
+   "forNextMonth": 50000,
+   "incomeAvailable": 1185891,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": -176500,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     -5754,
+     1225
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     120000,
+     -120000,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     -9100,
+     -18100
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     -7507,
+     493
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     22500,
+     -29456,
+     -5993
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     20000,
+     -15000,
+     25000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     -2500,
+     -500
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 418,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 321111,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-08",
+   "toBudget": 826317,
+   "forNextMonth": 0,
+   "incomeAvailable": 1397032,
+   "lastMonthOverspent": -6493,
+   "totalBudgeted": -177000,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     -6487,
+     738
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     120000,
+     -120000,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     -14200,
+     -32300
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     -9014,
+     -1521
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     23000,
+     -22875,
+     125
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     20000,
+     -25000,
+     20000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     0,
+     1000
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 419,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 387222,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-09",
+   "toBudget": 1002138,
+   "forNextMonth": 0,
+   "incomeAvailable": 1537292,
+   "lastMonthOverspent": -33821,
+   "totalBudgeted": -178000,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     -7220,
+     -482
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     120000,
+     -120000,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     17700,
+     17700
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     -10521,
+     -3521
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     24000,
+     -23794,
+     331
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     20000,
+     0,
+     40000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     0,
+     2000
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 420,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 323333,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-10",
+   "toBudget": 1491833,
+   "forNextMonth": 1000,
+   "incomeAvailable": 1650336,
+   "lastMonthOverspent": -4003,
+   "totalBudgeted": -153500,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     -7953,
+     -1953
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     120000,
+     -120000,
+     0
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     -9400,
+     8300
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     -12028,
+     -5028
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     24500,
+     -24713,
+     118
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     -5000,
+     0,
+     35000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     0,
+     3000
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 421,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 324444,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-11",
+   "toBudget": 1752829,
+   "forNextMonth": 0,
+   "incomeAvailable": 1818810,
+   "lastMonthOverspent": -6981,
+   "totalBudgeted": -59000,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     -8686,
+     -2686
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     0,
+     -120000,
+     -120000
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     -9500,
+     -1200
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     -13535,
+     -6535
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     25000,
+     -25632,
+     -514
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     20000,
+     0,
+     55000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     0,
+     4000
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 422,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 325555,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2026-12",
+   "toBudget": 1442394,
+   "forNextMonth": 0,
+   "incomeAvailable": 1752829,
+   "lastMonthOverspent": -130935,
+   "totalBudgeted": -179500,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     6000,
+     0,
+     6000
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     120000,
+     0,
+     120000
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     0,
+     0
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     7000,
+     0,
+     7000
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     25500,
+     0,
+     25500
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     20000,
+     0,
+     75000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     1000,
+     0,
+     5000
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 0,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 0,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2027-01",
+   "toBudget": 1439894,
+   "forNextMonth": 0,
+   "incomeAvailable": 1442394,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": -2500,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     0,
+     0,
+     6000
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     0,
+     0,
+     120000
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     0,
+     0
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     0,
+     0,
+     7000
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     0,
+     0,
+     25500
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     0,
+     0,
+     75000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     2500,
+     0,
+     7500
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 0,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 0,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  },
+  {
+   "month": "2027-02",
+   "toBudget": 1439894,
+   "forNextMonth": 0,
+   "incomeAvailable": 1439894,
+   "lastMonthOverspent": 0,
+   "totalBudgeted": 0,
+   "categories": {
+    "623dfdf1-8fce-493d-9191-cdd583a05b86": [
+     0,
+     0,
+     6000
+    ],
+    "544394ee-acc8-4603-b282-9d17d54a4803": [
+     0,
+     0,
+     120000
+    ],
+    "32ecdbfa-d888-4592-8945-8984e43c29ad": [
+     0,
+     0,
+     0
+    ],
+    "8b4bc69d-edae-4837-bf5b-40b7774ff96b": [
+     0,
+     0,
+     7000
+    ],
+    "b58fdec5-b0b5-4979-9502-faeb5bbdbd6b": [
+     0,
+     0,
+     25500
+    ],
+    "76558b51-97d9-4407-87d8-6f6460f1973b": [
+     0,
+     0,
+     75000
+    ],
+    "b8eefb40-f3c9-48d9-81bc-21a49ed52d6a": [
+     0,
+     0,
+     7500
+    ]
+   },
+   "income": {
+    "31e2e1bb-8537-429d-882c-848ba91c95bf": 0,
+    "693a46f5-f438-4bb8-8ce4-30ae4cae6c67": 0,
+    "3c1699a5-522a-435e-86dc-93d900a14f0e": 0,
+    "506e8d9d-7ed0-4397-84e4-07a9185dc6b2": 0
+   }
+  }
+ ],
+ "schedules": [
+  {
+   "id": "eccc59ed-9fcf-4519-a187-420031b5ef88",
+   "name": "Cleaner",
+   "rule": "970e27ea-cca9-4b83-9828-61887ccc6ec1",
+   "next_date": "2026-12-25",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -4000,
+   "amountOp": "is",
+   "date": {
+    "frequency": "weekly",
+    "interval": 2,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2026-12-25",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "8686263e-2fd9-4efb-ad73-77b964cdf58b",
+   "name": "Weekly",
+   "rule": "ccd6ab2e-93b8-4e20-9c64-304dee62b1b8",
+   "next_date": "2026-12-26",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -1500,
+   "amountOp": "is",
+   "date": {
+    "frequency": "weekly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2026-12-26",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "592b3ac3-9341-45ab-b49c-38b01207b416",
+   "name": "Daily coffee",
+   "rule": "eebb8402-f549-4771-8b8f-a60fdab80542",
+   "next_date": "2026-12-28",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -300,
+   "amountOp": "is",
+   "date": {
+    "frequency": "daily",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2026-12-28",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "84ca8851-bffc-404b-806f-9b6b727d4e97",
+   "name": "First Friday",
+   "rule": "3f4b383f-bcf3-4407-ab27-1508220523f4",
+   "next_date": "2027-01-01",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -800,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [
+     {
+      "type": "FR",
+      "value": 1
+     }
+    ],
+    "skipWeekend": false,
+    "start": "2027-01-01",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "afca41ef-a8cd-4ae0-b4d1-fc442da2463a",
+   "name": "Rent",
+   "rule": "9d0e9fdf-9c37-4f0c-b3ae-eee8d643c333",
+   "next_date": "2027-01-02",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -120000,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-01-02",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "cae030c2-8e77-424d-9055-4d843920cfc5",
+   "name": "Every 5 weeks",
+   "rule": "94c5e41a-f5c2-440a-8e09-02fb07e24b5e",
+   "next_date": "2027-01-08",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -700,
+   "amountOp": "is",
+   "date": {
+    "frequency": "weekly",
+    "interval": 5,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-01-08",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "5b4e9197-f4d9-45e3-b4a3-b02c53fd0e03",
+   "name": "Ends",
+   "rule": "5392ab2b-140a-4118-a36b-7e37d2cde8f5",
+   "next_date": "2027-01-10",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -2100,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-01-10",
+    "endMode": "after_n_occurrences",
+    "endOccurrences": 3
+   }
+  },
+  {
+   "id": "3b3db574-dbe5-48a6-9f71-cc0c180c878e",
+   "name": "Mid and end",
+   "rule": "b9c2df63-4ac6-4b25-ad05-1332353dce3a",
+   "next_date": "2027-01-15",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "032c235e-1683-4b19-8aa1-83488624c313",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": 100000,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [
+     {
+      "type": "day",
+      "value": 15
+     },
+     {
+      "type": "day",
+      "value": -1
+     }
+    ],
+    "skipWeekend": false,
+    "start": "2027-01-01",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "472febd4-d24f-484b-9450-5a71d45db0b9",
+   "name": "Weekend skip",
+   "rule": "bf8f82b9-5507-4558-9721-77fd82cf49e2",
+   "next_date": "2027-01-18",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -2200,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": true,
+    "start": "2027-01-16",
+    "endMode": "never",
+    "weekendSolveMode": "after"
+   }
+  },
+  {
+   "id": "f568e74d-8a95-435f-96e7-0ef59b0f1744",
+   "name": "About",
+   "rule": "e4a3a704-ea28-4eae-a7d4-ccf05bacace9",
+   "next_date": "2027-01-20",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -7000,
+   "amountOp": "isapprox",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-01-20",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "aecda795-128f-4405-9456-63bc6f3670cb",
+   "name": "To savings",
+   "rule": "ce13e047-8cde-4797-bd6a-4ff2477d1444",
+   "next_date": "2027-01-20",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "609ae577-52c1-4b70-8e11-e414459c065f",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -30000,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-01-20",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "3fc42b53-5810-476e-8f05-3382131f0e9f",
+   "name": "Between",
+   "rule": "0c150c44-df43-418f-a803-973da142b33d",
+   "next_date": "2027-01-21",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": {
+    "num1": -8000,
+    "num2": -6000
+   },
+   "amountOp": "isbetween",
+   "date": {
+    "frequency": "monthly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-01-21",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "f06c14a1-1c53-443f-a8c1-e6e8542fe368",
+   "name": "Quarter",
+   "rule": "16c1982c-f956-4f42-b533-960669fe9c9a",
+   "next_date": "2027-02-01",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -9000,
+   "amountOp": "is",
+   "date": {
+    "frequency": "monthly",
+    "interval": 3,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-02-01",
+    "endMode": "never"
+   }
+  },
+  {
+   "id": "e3116ddf-0f7c-459e-b6a6-5a29dad44b73",
+   "name": "Once",
+   "rule": "6c4278ef-c637-4ed8-b2e6-26ee5c05110b",
+   "next_date": "2027-02-14",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -5500,
+   "amountOp": "is",
+   "date": "2027-02-14"
+  },
+  {
+   "id": "4bbb14c0-83cd-4231-b348-404393f4942f",
+   "name": "Insurance",
+   "rule": "631dbc99-4d89-48a6-a908-8f93d1cb6b49",
+   "next_date": "2027-03-04",
+   "completed": false,
+   "posts_transaction": false,
+   "payee": "b8538d21-8f72-4245-8931-7883806c5bdb",
+   "account": "f08574e2-082d-4a2e-89e9-ff735165711b",
+   "amount": -60000,
+   "amountOp": "is",
+   "date": {
+    "frequency": "yearly",
+    "interval": 1,
+    "patterns": [],
+    "skipWeekend": false,
+    "start": "2027-03-04",
+    "endMode": "never"
+   }
+  }
+ ]
+}

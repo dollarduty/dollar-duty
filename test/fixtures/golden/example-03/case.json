@@ -1,0 +1,47 @@
+{
+ "name": "example-03",
+ "from": "Test~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "Checking",
+    "name": "Acc1",
+    "balance": 45619.5,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Savings",
+    "name": "Acc2",
+    "balance": 16180.99,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc2",
+    "date": "2026-08-10",
+    "payee": "P5",
+    "category": "Rainy Day Funds/Life Insurance",
+    "amount": -2632.53
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-06-01",
+    "category": "Debt/Student Loan Payment",
+    "amount": 15388.71
+   }
+  }
+ ],
+ "month": "2026-08",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

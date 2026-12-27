@@ -1,0 +1,96 @@
+{
+ "name": "example-09",
+ "from": "Test~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "Cash",
+    "name": "Acc1",
+    "balance": 14176.72,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Savings",
+    "name": "Acc2",
+    "balance": 91946.99,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "CreditCard",
+    "name": "Acc3",
+    "balance": -5668.28,
+    "date": "2026-05-01"
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc3",
+    "date": "2026-08-13",
+    "payee": "P6",
+    "category": "Rainy Day Funds/Life Insurance",
+    "amount": -1668.5
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc1",
+    "date": "2026-08-20",
+    "payee": "P2",
+    "category": null,
+    "amount": -2444.65
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc2",
+    "date": "2026-05-15",
+    "payee": "P2",
+    "category": "Rainy Day Funds/Christmas",
+    "amount": -2885.53
+   }
+  },
+  {
+   "addTransaction": {
+    "account": "Acc3",
+    "date": "2026-07-18",
+    "payee": "P4",
+    "category": "Debt/Personal Loan Payment",
+    "amount": -4588.99
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Debt/Personal Loan Payment",
+    "amount": 14691.79
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-07-01",
+    "category": "Debt/Student Loan Payment",
+    "amount": 2454.68
+   }
+  },
+  {
+   "budget": {
+    "date": "2026-06-01",
+    "category": "Rainy Day Funds/Birthdays",
+    "amount": 6455.85
+   }
+  }
+ ],
+ "month": "2026-08",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

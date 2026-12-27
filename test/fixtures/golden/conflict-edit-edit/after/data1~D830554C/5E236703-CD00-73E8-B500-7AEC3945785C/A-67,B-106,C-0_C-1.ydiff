@@ -1,0 +1,40 @@
+{
+  "formatVersion": null,
+  "endVersion": "A-67,B-106,C-1",
+  "budgetDataGUID": null,
+  "shortDeviceId": "C",
+  "dataVersion": "4.2",
+  "deviceGUID": "5E236703-CD00-73E8-B500-7AEC3945785C",
+  "startVersion": "A-67,B-106,C-0",
+  "items": [
+    {
+      "subTransactions": null,
+      "matchedTransactions": null,
+      "targetAccountId": null,
+      "transferTransactionId": null,
+      "categoryId": "A16",
+      "memo": "desktop edit",
+      "cleared": "Uncleared",
+      "payeeId": "3D240680-3246-4C94-02A5-4EC5705A1587",
+      "dateEnteredFromSchedule": null,
+      "parentTransactionIdIfMatched": null,
+      "date": "2025-09-18",
+      "checkNumber": null,
+      "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+      "entityType": "transaction",
+      "flag": null,
+      "entityId": "B13F0982-D522-7D85-3B9E-4EC57057F0D7",
+      "importedPayee": null,
+      "isTombstone": false,
+      "entityVersion": "C-1",
+      "madeWithKnowledge": null,
+      "source": null,
+      "isResolvedConflict": false,
+      "YNABID": null,
+      "amount": -200,
+      "FITID": null,
+      "accepted": true
+    }
+  ],
+  "publishTime": "Tue Oct 27 06:44:24 GMT+0530 2026"
+}

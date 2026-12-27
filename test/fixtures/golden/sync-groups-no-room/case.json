@@ -1,0 +1,179 @@
+{
+ "name": "sync-groups-no-room",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden groups phone",
+  "seed": 231,
+  "changes": [
+   {
+    "addGroup": {
+     "name": "Golden Group 1"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 2"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 3"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 4"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 5"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 6"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 7"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 8"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 9"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 10"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 11"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 12"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 13"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 14"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 15"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 16"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 17"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 18"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 19"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 20"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 21"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 22"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 23"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 24"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 25"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 26"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 27"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 28"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 29"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 30"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 31"
+    }
+   },
+   {
+    "addGroup": {
+     "name": "Golden Group 32"
+    }
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "bc1e2b5ad45b40bf169ac384c2f4436f2c356cc4",
+  "date": "2026-12-27",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

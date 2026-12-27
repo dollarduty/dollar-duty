@@ -1,0 +1,14 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$21976.08,C,$21976.08
+"Acc2",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc2","Pre-YNAB Debt","Acc2",,$9162.22,$0.00,C,-$9162.22
+"Acc2",,,06/19/2026,"Transfer : Acc3",,,,,$799.52,$0.00,U,-$9961.74
+"Acc2",,,06/25/2026,"Transfer : Acc3",,,,,$0.00,$1752.27,U,-$8209.47
+"Acc2",,,07/09/2026,"P5","Giving:Tithing","Giving","Tithing","(Split 1/4) ",$3968.05,$0.00,U,-$16515.84
+"Acc2",,,07/09/2026,"P5","Monthly Bills:Water","Monthly Bills","Water","(Split 2/4) ",$0.00,$1618.31,U,-$16515.84
+"Acc2",,,07/09/2026,"P5","Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 3/4) ",$1930.50,$0.00,U,-$16515.84
+"Acc2",,,07/09/2026,"P5","Everyday Expenses:Household Goods","Everyday Expenses","Household Goods","(Split 4/4) ",$4026.13,$0.00,U,-$16515.84
+"Acc3",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc3","Pre-YNAB Debt","Acc3",,$13211.05,$0.00,C,-$13211.05
+"Acc3",,,06/19/2026,"Transfer : Acc2",,,,,$0.00,$799.52,U,-$12411.53
+"Acc3",,,06/25/2026,"Transfer : Acc2",,,,,$1752.27,$0.00,U,-$14163.80
+"Acc3",,,08/08/2026,"P4","Rainy Day Funds:Car Repairs","Rainy Day Funds","Car Repairs",,$0.00,$28695.54,U,$14531.74

@@ -1,0 +1,62 @@
+{
+ "name": "desktop-schedules",
+ "from": "Two~D293CE43.ynab4",
+ "actions": [
+  {
+   "addSchedule": {
+    "account": "Test Account",
+    "date": "2025-12-01",
+    "payee": "Corner Market",
+    "category": "Everyday Expenses/Groceries",
+    "amount": -20,
+    "frequency": "Monthly",
+    "id": "00000000-0000-4000-8000-0000000D0030"
+   }
+  },
+  {
+   "editSchedule": {
+    "id": "00000000-0000-4000-8000-0000000D0030",
+    "date": "2025-12-02",
+    "payee": "Cafe",
+    "category": "Everyday Expenses/Fuel",
+    "amount": -25,
+    "frequency": "Monthly"
+   }
+  },
+  {
+   "enterSchedule": {
+    "id": "00000000-0000-4000-8000-0000000D0030"
+   }
+  },
+  {
+   "addSchedule": {
+    "account": "Wallet",
+    "date": "2025-12-03",
+    "payee": "Corner Market",
+    "category": null,
+    "amount": -5,
+    "frequency": "Weekly",
+    "id": "00000000-0000-4000-8000-0000000D0031"
+   }
+  },
+  {
+   "skipSchedule": {
+    "id": "00000000-0000-4000-8000-0000000D0031"
+   }
+  },
+  {
+   "deleteSchedule": {
+    "id": "00000000-0000-4000-8000-0000000D0031"
+   }
+  }
+ ],
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

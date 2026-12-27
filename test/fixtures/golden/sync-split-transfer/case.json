@@ -1,0 +1,245 @@
+{
+ "name": "sync-split-transfer",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden split transfer phone",
+  "seed": 215,
+  "changes": [
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": null,
+     "date": "2025-11-08",
+     "amount": -100,
+     "payee": {
+      "id": "97D980E0-2CEC-41F8-7903-4EC570691F1A",
+      "name": "Cafe"
+     },
+     "categoryId": null,
+     "memo": "phone split transfer",
+     "cleared": false,
+     "flag": null,
+     "lines": [
+      {
+       "id": null,
+       "categoryId": "A16",
+       "amount": -40,
+       "memo": "groceries"
+      },
+      {
+       "id": null,
+       "categoryId": null,
+       "amount": -60,
+       "memo": "to savings",
+       "transferAccountId": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357"
+      }
+     ]
+    }
+   },
+   {
+    "edit": "$created:transaction:1",
+    "set": {
+     "lines": [
+      {
+       "id": "$created:subTransaction:1",
+       "categoryId": "A16",
+       "amount": -40,
+       "memo": "groceries"
+      },
+      {
+       "id": "$created:subTransaction:2",
+       "categoryId": null,
+       "amount": -50,
+       "memo": "to wallet",
+       "transferAccountId": "015C6BE1-E9DA-07E6-CDDB-4EC57045BBD9"
+      },
+      {
+       "id": null,
+       "categoryId": null,
+       "amount": -10,
+       "memo": "",
+       "transferAccountId": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357"
+      }
+     ]
+    }
+   },
+   {
+    "edit": "$created:transaction:1",
+    "set": {
+     "date": "2025-11-09"
+    }
+   },
+   {
+    "edit": "$created:subTransaction:3_T_0",
+    "set": {
+     "date": "2025-11-10",
+     "memo": "from the savings side"
+    }
+   },
+   {
+    "edit": "$created:transaction:1",
+    "set": {
+     "lines": [
+      {
+       "id": "$created:subTransaction:1",
+       "categoryId": null,
+       "amount": -40,
+       "memo": "groceries",
+       "transferAccountId": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357"
+      },
+      {
+       "id": "$created:subTransaction:2",
+       "categoryId": "A16",
+       "amount": -50,
+       "memo": "no longer a transfer"
+      }
+     ]
+    }
+   },
+   {
+    "add": {
+     "accountId": "015C6BE1-E9DA-07E6-CDDB-4EC57045BBD9",
+     "transferAccountId": null,
+     "date": "2025-11-11",
+     "amount": -7,
+     "payee": null,
+     "categoryId": null,
+     "memo": "split deleted",
+     "cleared": false,
+     "flag": null,
+     "lines": [
+      {
+       "id": null,
+       "categoryId": "A16",
+       "amount": -3,
+       "memo": ""
+      },
+      {
+       "id": null,
+       "categoryId": null,
+       "amount": -4,
+       "memo": "",
+       "transferAccountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B"
+      }
+     ]
+    }
+   },
+   {
+    "remove": "$created:transaction:2"
+   },
+   {
+    "addAccount": {
+     "name": "Golden Brokerage",
+     "type": "InvestmentAccount",
+     "onBudget": false
+    },
+    "balance": 0,
+    "date": "2025-11-01"
+   },
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": null,
+     "date": "2025-11-12",
+     "amount": -17,
+     "payee": null,
+     "categoryId": null,
+     "memo": "to brokerage",
+     "cleared": false,
+     "flag": null,
+     "lines": [
+      {
+       "id": null,
+       "categoryId": "A16",
+       "amount": -8,
+       "memo": "",
+       "transferAccountId": "$created:account:1"
+      },
+      {
+       "id": null,
+       "categoryId": null,
+       "amount": -9,
+       "memo": "",
+       "transferAccountId": "$created:account:1"
+      }
+     ]
+    }
+   },
+   {
+    "addSchedule": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": null,
+     "date": "2026-11-20",
+     "amount": -50,
+     "payee": {
+      "id": null,
+      "name": "Golden Rent"
+     },
+     "categoryId": null,
+     "memo": "scheduled split transfer",
+     "flag": null,
+     "frequency": "Monthly",
+     "lines": [
+      {
+       "id": null,
+       "categoryId": "A16",
+       "amount": -20,
+       "memo": ""
+      },
+      {
+       "id": null,
+       "categoryId": null,
+       "amount": -30,
+       "memo": "to savings",
+       "transferAccountId": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357"
+      }
+     ]
+    }
+   },
+   {
+    "enterSchedule": "$created:scheduledTransaction:1",
+    "today": "2026-10-27"
+   },
+   {
+    "addSchedule": {
+     "accountId": "015C6BE1-E9DA-07E6-CDDB-4EC57045BBD9",
+     "transferAccountId": null,
+     "date": "2026-10-25",
+     "amount": -5,
+     "payee": null,
+     "categoryId": null,
+     "memo": "due split transfer",
+     "flag": null,
+     "frequency": "Monthly",
+     "lines": [
+      {
+       "id": null,
+       "categoryId": "A16",
+       "amount": -2,
+       "memo": ""
+      },
+      {
+       "id": null,
+       "categoryId": null,
+       "amount": -3,
+       "memo": "",
+       "transferAccountId": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357"
+      }
+     ]
+    }
+   },
+   {
+    "enterDue": "2026-10-27"
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "e0da908e5ec6042f3b371981c872d4f063a9c7b9",
+  "date": "2026-11-18",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "dollar-duty",
+  "version": "2.0.0",
+  "description": "Keep your Dollar Duty budget from the command line, or let your AI assistant do it. Your budget stays on your computer and in your own Dropbox.",
+  "keywords": ["budget", "budgeting", "ynab", "ynab4", "actual-budget", "cli", "ai-assistant"],
+  "homepage": "https://dollarduty.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dollarduty/dollar-duty.git",
+    "directory": "npm"
+  },
+  "bugs": "https://github.com/dollarduty/dollar-duty/issues",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "bin": {
+    "duty": "duty.mjs"
+  },
+  "files": ["duty.mjs"],
+  "engines": {
+    "node": ">=18"
+  }
+}

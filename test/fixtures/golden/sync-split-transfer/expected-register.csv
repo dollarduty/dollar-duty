@@ -1,0 +1,27 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/18/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$123.45,$0.00,U,-$123.45
+"Test Account",,,10/05/2025,"Phone Co","Monthly Bills:Phone","Monthly Bills","Phone",,$35.00,$0.00,U,-$158.45
+"Test Account",,,10/09/2025,"Cafe",,,,,$12.90,$0.00,U,-$171.35
+"Test Account",,,11/10/2025,"Cafe / Transfer : Savings",,,,"(Split 1/2) groceries / phone split transfer",$40.00,$0.00,U,-$261.35
+"Test Account",,,11/10/2025,"Cafe","Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 2/2) no longer a transfer / phone split transfer",$50.00,$0.00,U,-$261.35
+"Test Account",,,11/11/2025,"Transfer : Wallet",,,,,$0.00,$4.00,U,-$257.35
+"Test Account",,,11/12/2025,"null / Transfer : Golden Brokerage","Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 1/2) to brokerage",$8.00,$0.00,U,-$274.35
+"Test Account",,,11/12/2025,"null / Transfer : Golden Brokerage",,,,"(Split 2/2) to brokerage",$9.00,$0.00,U,-$274.35
+"Test Account",,,11/20/2026,"Golden Rent","Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 1/2) scheduled split transfer",$20.00,$0.00,U,-$324.35
+"Test Account",,,11/20/2026,"Golden Rent / Transfer : Savings",,,,"(Split 2/2) to savings / scheduled split transfer",$30.00,$0.00,U,-$324.35
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Savings",,,11/10/2025,"Transfer : Test Account",,,,"groceries",$0.00,$40.00,U,$975.90
+"Savings",,,10/25/2026,"Transfer : Wallet",,,,,$0.00,$3.00,U,$978.90
+"Savings",,,11/20/2026,"Transfer : Test Account",,,,"to savings",$0.00,$30.00,U,$1008.90
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,09/20/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel",,$80.75,$0.00,U,$169.75
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,-$40.30
+"Wallet",,,11/11/2025,,"Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 1/2) split deleted",$3.00,$0.00,U,-$47.30
+"Wallet",,,11/11/2025,"null / Transfer : Test Account",,,,"(Split 2/2) split deleted",$4.00,$0.00,U,-$47.30
+"Wallet",,,10/25/2026,,"Everyday Expenses:Groceries","Everyday Expenses","Groceries","(Split 1/2) due split transfer",$2.00,$0.00,U,-$52.30
+"Wallet",,,10/25/2026,"null / Transfer : Savings",,,,"(Split 2/2) due split transfer",$3.00,$0.00,U,-$52.30
+"Golden Brokerage",,,11/01/2025,"Starting Balance",,,,,$0.00,$0.00,C,$0.00
+"Golden Brokerage",,,11/12/2025,"Transfer : Test Account",,,,,$0.00,$9.00,U,$9.00
+"Golden Brokerage",,,11/12/2025,"Transfer : Test Account",,,,,$0.00,$8.00,U,$17.00

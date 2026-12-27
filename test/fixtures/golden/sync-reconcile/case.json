@@ -1,0 +1,30 @@
+{
+ "name": "sync-reconcile",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden reconcile phone",
+  "seed": 205,
+  "changes": [
+   {
+    "reconcile": "015C6BE1-E9DA-07E6-CDDB-4EC57045BBD9",
+    "date": "2025-11-30",
+    "balance": -50,
+    "adjust": true
+   },
+   {
+    "adjustBalance": "ED8C0FE6-EFD7-C230-C5FF-4EC570412357",
+    "balance": 1200,
+    "date": "2025-11-30"
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

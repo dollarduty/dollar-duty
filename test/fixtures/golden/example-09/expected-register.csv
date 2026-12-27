@@ -1,0 +1,9 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$14176.72,C,$14176.72
+"Acc1",,,08/20/2026,"P2",,,,,$2444.65,$0.00,U,$11732.07
+"Acc2",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$91946.99,C,$91946.99
+"Acc2",,,05/15/2026,"P2","Rainy Day Funds:Christmas","Rainy Day Funds","Christmas",,$2885.53,$0.00,U,$89061.46
+"Acc3",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc3","Pre-YNAB Debt","Acc3",,$5668.28,$0.00,C,-$5668.28
+"Acc3",,,07/18/2026,"P4","Debt:Personal Loan Payment","Debt","Personal Loan Payment",,$4588.99,$0.00,U,-$10257.27
+"Acc3",,,08/13/2026,"P6","Rainy Day Funds:Life Insurance","Rainy Day Funds","Life Insurance",,$1668.50,$0.00,U,-$11925.77

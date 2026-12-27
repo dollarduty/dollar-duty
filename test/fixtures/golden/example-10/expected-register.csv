@@ -1,0 +1,6 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$69132.45,C,$69132.45
+"Acc1",,,06/20/2026,"P4","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$1712.51,$0.00,U,$67419.94
+"Acc2",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$8356.50,C,$8356.50
+"Acc3",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$39277.44,C,$39277.44

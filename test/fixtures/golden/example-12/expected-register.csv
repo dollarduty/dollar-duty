@@ -1,0 +1,13 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$58016.15,C,$58016.15
+"Acc1",,,05/02/2026,"P4","Debt:Student Loan Payment","Debt","Student Loan Payment",,$3762.99,$0.00,U,$54253.16
+"Acc1",,,05/26/2026,"P2","Rainy Day Funds:Birthdays","Rainy Day Funds","Birthdays",,$3262.79,$0.00,U,$50990.37
+"Acc1",,,07/10/2026,"P2","Everyday Expenses:Medical","Everyday Expenses","Medical","(Split 1/2) ",$1176.05,$0.00,U,$53215.93
+"Acc1",,,07/10/2026,"P2","Income:Available this month","Income","Available this month","(Split 2/2) ",$0.00,$3401.61,U,$53215.93
+"Acc1",,,07/11/2026,"P2","Giving:Charitable","Giving","Charitable",,$3785.01,$0.00,U,$49430.92
+"Acc1",,,07/15/2026,"P1",,,,,$3534.14,$0.00,U,$45896.78
+"Acc1",,,08/15/2026,"P2","Income:Available next month","Income","Available next month","(Split 1/4) ",$0.00,$1359.50,U,$48987.30
+"Acc1",,,08/15/2026,"P2","Income:Available next month","Income","Available next month","(Split 2/4) ",$0.00,$7877.12,U,$48987.30
+"Acc1",,,08/15/2026,"P2","Debt:Car Payment","Debt","Car Payment","(Split 3/4) ",$4843.05,$0.00,U,$48987.30
+"Acc1",,,08/15/2026,"P2","Savings Goals:Vacation","Savings Goals","Vacation","(Split 4/4) ",$1303.05,$0.00,U,$48987.30

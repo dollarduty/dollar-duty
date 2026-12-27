@@ -1,0 +1,183 @@
+{
+ "name": "desktop-catalog",
+ "from": "Two~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "Checking",
+    "name": "Desk Checking",
+    "balance": 1000.01,
+    "date": "2025-11-01",
+    "id": "00000000-0000-4000-8000-0000000D0040"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Savings",
+    "name": "Desk Savings",
+    "balance": -50.5,
+    "date": "2025-11-01",
+    "id": "00000000-0000-4000-8000-0000000D0041"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Cash",
+    "name": "Desk Cash",
+    "balance": 0,
+    "date": "2025-11-01",
+    "id": "00000000-0000-4000-8000-0000000D0042"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "CreditCard",
+    "name": "Desk Card",
+    "balance": -200.25,
+    "date": "2025-11-01",
+    "id": "00000000-0000-4000-8000-0000000D0043"
+   }
+  },
+  {
+   "addAccount": {
+    "type": "Checking",
+    "name": "Desk OffBudget",
+    "balance": 75,
+    "date": "2025-11-01",
+    "onBudget": false,
+    "id": "00000000-0000-4000-8000-0000000D0044"
+   }
+  },
+  {
+   "editAccount": {
+    "account": "Desk Cash",
+    "name": "Desk Cash Closed",
+    "type": "Cash",
+    "onBudget": false,
+    "hidden": true
+   }
+  },
+  {
+   "addCategory": {
+    "master": "Giving",
+    "name": "Desk Cat",
+    "id": "00000000-0000-4000-8000-0000000D0050"
+   }
+  },
+  {
+   "renameCategory": {
+    "category": "Giving/Desk Cat",
+    "name": "Desk Renamed"
+   }
+  },
+  {
+   "moveCategory": {
+    "category": "Giving/Desk Renamed",
+    "master": "Monthly Bills"
+   }
+  },
+  {
+   "addCategory": {
+    "master": "Monthly Bills",
+    "name": "Groceries",
+    "id": "00000000-0000-4000-8000-0000000D0051"
+   }
+  },
+  {
+   "budget": {
+    "date": "2025-11-01",
+    "category": "Monthly Bills/Groceries",
+    "amount": 12.34
+   }
+  },
+  {
+   "addCategory": {
+    "master": "Giving",
+    "name": "Desk Hidden",
+    "id": "00000000-0000-4000-8000-0000000D0052"
+   }
+  },
+  {
+   "hideCategory": {
+    "category": "Giving/Desk Hidden"
+   }
+  },
+  {
+   "addPayee": {
+    "name": "Desk Payee",
+    "category": "Everyday Expenses/Groceries",
+    "amount": -12.34,
+    "memo": "desk memo",
+    "id": "00000000-0000-4000-8000-0000000D0060"
+   }
+  },
+  {
+   "editPayee": {
+    "name": "Desk Payee",
+    "rename": "Desk Payee 2",
+    "hidden": true,
+    "category": "Everyday Expenses/Fuel",
+    "amount": -5.67,
+    "memo": "desk memo 2"
+   }
+  },
+  {
+   "budget": {
+    "date": "2025-10-01",
+    "category": "Everyday Expenses/Groceries",
+    "amount": 400
+   }
+  },
+  {
+   "budget": {
+    "date": "2025-10-01",
+    "category": "Monthly Bills/Phone",
+    "amount": 40
+   }
+  },
+  {
+   "budget": {
+    "date": "2025-11-01",
+    "category": "Everyday Expenses/Fuel",
+    "amount": 25
+   }
+  },
+  {
+   "budget": {
+    "date": "2025-12-01",
+    "category": "Everyday Expenses/Groceries",
+    "amount": 50
+   }
+  },
+  {
+   "setOverspending": {
+    "date": "2025-09-01",
+    "category": "Everyday Expenses/Fuel",
+    "handling": "Confined"
+   }
+  },
+  {
+   "note": {
+    "date": "2025-11-01",
+    "category": null,
+    "text": "November in desktop"
+   }
+  },
+  {
+   "note": {
+    "date": "2025-11-01",
+    "category": "Everyday Expenses/Groceries",
+    "text": "Groceries in desktop"
+   }
+  }
+ ],
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

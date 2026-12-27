@@ -1,0 +1,81 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/18/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$123.45,$0.00,U,-$123.45
+"Test Account",,,10/05/2025,"Phone Co","Monthly Bills:Phone","Monthly Bills","Phone",,$35.00,$0.00,U,-$158.45
+"Test Account",,,10/09/2025,"Cafe",,,,,$12.90,$0.00,U,-$171.35
+"Test Account",,,12/03/2025,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$176.35
+"Test Account",,,12/10/2025,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$181.35
+"Test Account",,,12/17/2025,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$186.35
+"Test Account",,,12/24/2025,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$191.35
+"Test Account",,,12/31/2025,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$196.35
+"Test Account",,,01/07/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$201.35
+"Test Account",,,01/14/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$206.35
+"Test Account",,,01/21/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$211.35
+"Test Account",,,01/28/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$216.35
+"Test Account",,,02/04/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$221.35
+"Test Account",,,02/11/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$226.35
+"Test Account",,,02/18/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$231.35
+"Test Account",,,02/25/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$236.35
+"Test Account",,,03/04/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$241.35
+"Test Account",,,03/11/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$246.35
+"Test Account",,,03/18/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$251.35
+"Test Account",,,03/25/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$256.35
+"Test Account",,,04/01/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$261.35
+"Test Account",,,04/08/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$266.35
+"Test Account",,,04/15/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$271.35
+"Test Account",,,04/22/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$276.35
+"Test Account",,,04/29/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$281.35
+"Test Account",,,05/06/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$286.35
+"Test Account",,,05/13/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$291.35
+"Test Account",,,05/20/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$296.35
+"Test Account",,,05/27/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$301.35
+"Test Account",,,06/03/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$306.35
+"Test Account",,,06/10/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$311.35
+"Test Account",,,06/17/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$316.35
+"Test Account",,,06/24/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$321.35
+"Test Account",,,07/01/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$326.35
+"Test Account",,,07/08/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$331.35
+"Test Account",,,07/15/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$336.35
+"Test Account",,,07/22/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$341.35
+"Test Account",,,07/29/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$346.35
+"Test Account",,,08/05/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$351.35
+"Test Account",,,08/12/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$356.35
+"Test Account",,,08/19/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$361.35
+"Test Account",,,08/26/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$366.35
+"Test Account",,,09/02/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$371.35
+"Test Account",,,09/09/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$376.35
+"Test Account",,,09/16/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$381.35
+"Test Account",,,09/23/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$386.35
+"Test Account",,,09/30/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$391.35
+"Test Account",,,10/07/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$396.35
+"Test Account",,,10/14/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$401.35
+"Test Account",,,10/21/2026,"Cafe",,,,"phone schedule 2",$5.00,$0.00,U,-$406.35
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,09/20/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel",,$80.75,$0.00,U,$169.75
+"Wallet",,,11/01/2025,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,$162.75
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,-$47.30
+"Wallet",,,12/01/2025,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$54.30
+"Wallet",,,12/01/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$74.30
+"Wallet",,,01/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$81.30
+"Wallet",,,01/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$101.30
+"Wallet",,,02/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$108.30
+"Wallet",,,02/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$128.30
+"Wallet",,,03/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$135.30
+"Wallet",,,03/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$155.30
+"Wallet",,,04/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$162.30
+"Wallet",,,04/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$182.30
+"Wallet",,,05/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$189.30
+"Wallet",,,05/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$209.30
+"Wallet",,,06/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$216.30
+"Wallet",,,06/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$236.30
+"Wallet",,,07/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$243.30
+"Wallet",,,07/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$263.30
+"Wallet",,,08/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$270.30
+"Wallet",,,08/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$290.30
+"Wallet",,,09/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$297.30
+"Wallet",,,09/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$317.30
+"Wallet",,,10/01/2026,"Corner Market","Monthly Bills:Phone","Monthly Bills","Phone","due schedule",$7.00,$0.00,U,-$324.30
+"Wallet",,,10/01/2026,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone schedule",$20.00,$0.00,U,-$344.30
+"Wallet",,,11/01/2026,"Corner Market","Everyday Expenses:Fuel","Everyday Expenses","Fuel","phone schedule edited",$25.00,$0.00,U,-$369.30

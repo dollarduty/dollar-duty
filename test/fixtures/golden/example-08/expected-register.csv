@@ -1,0 +1,13 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Pre-YNAB Debt:Acc1","Pre-YNAB Debt","Acc1",,$6013.58,$0.00,C,-$6013.58
+"Acc1",,,06/15/2026,"P2","Income:Available next month","Income","Available next month",,$0.00,$9720.89,U,$3707.31
+"Acc1",,,06/28/2026,"Transfer : Acc2",,,,,$8411.67,$0.00,U,-$4704.36
+"Acc1",,,08/03/2026,"P4","Monthly Bills:Cable TV","Monthly Bills","Cable TV",,$2027.01,$0.00,U,-$6731.37
+"Acc1",,,08/17/2026,"P5","Everyday Expenses:Clothing","Everyday Expenses","Clothing",,$153.30,$0.00,U,-$6884.67
+"Acc1",,,08/20/2026,"P1",,,,,$196.44,$0.00,U,-$7081.11
+"Acc2",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$23881.06,C,$23881.06
+"Acc2",,,06/08/2026,"P6","Everyday Expenses:Spending Money","Everyday Expenses","Spending Money","(Split 1/2) ",$4462.54,$0.00,U,$34216.23
+"Acc2",,,06/08/2026,"P6","Income:Available this month","Income","Available this month","(Split 2/2) ",$0.00,$14797.71,U,$34216.23
+"Acc2",,,06/08/2026,"P1","Debt:Personal Loan Payment","Debt","Personal Loan Payment",,$2841.04,$0.00,U,$31375.19
+"Acc2",,,06/28/2026,"Transfer : Acc1",,,,,$0.00,$8411.67,U,$39786.86

@@ -1,0 +1,49 @@
+{
+ "name": "sync-split-existing-payee",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden split payee phone",
+  "seed": 208,
+  "changes": [
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": null,
+     "date": "2025-11-22",
+     "amount": -150.5,
+     "payee": {
+      "id": "97D980E0-2CEC-41F8-7903-4EC570691F1A",
+      "name": "Cafe"
+     },
+     "categoryId": null,
+     "memo": "split with an existing payee",
+     "cleared": false,
+     "flag": null,
+     "lines": [
+      {
+       "id": null,
+       "categoryId": "A16",
+       "amount": -200.5,
+       "memo": ""
+      },
+      {
+       "id": null,
+       "categoryId": "Category/__ImmediateIncome__",
+       "amount": 50,
+       "memo": ""
+      }
+     ]
+    }
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "8eb6cbaab0a33aa6597c178c703a0ddaab1438e6",
+  "date": "2026-12-21",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

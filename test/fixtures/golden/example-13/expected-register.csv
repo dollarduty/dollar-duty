@@ -1,0 +1,10 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Acc1",,,05/01/2026,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$7059.01,C,$7059.01
+"Acc1",,,05/07/2026,"P1","Income:Available this month","Income","Available this month","(Split 1/2) ",$0.00,$15181.01,U,$24822.06
+"Acc1",,,05/07/2026,"P1","Rainy Day Funds:Birthdays","Rainy Day Funds","Birthdays","(Split 2/2) ",$0.00,$2582.04,U,$24822.06
+"Acc1",,,05/11/2026,"P2","Giving:Tithing","Giving","Tithing",,$2649.01,$0.00,U,$22173.05
+"Acc1",,,06/03/2026,"P5","Monthly Bills:Phone","Monthly Bills","Phone",,$1574.01,$0.00,U,$20599.04
+"Acc1",,,06/20/2026,"P6","Rainy Day Funds:Life Insurance","Rainy Day Funds","Life Insurance",,$3585.53,$0.00,U,$17013.51
+"Acc1",,,07/06/2026,"P2","Everyday Expenses:Restaurants","Everyday Expenses","Restaurants",,$561.50,$0.00,U,$16452.01
+"Acc1",,,07/22/2026,"P2","Rainy Day Funds:Car Repairs","Rainy Day Funds","Car Repairs",,$1826.61,$0.00,U,$14625.40

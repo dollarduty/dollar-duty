@@ -1,0 +1,17 @@
+{
+  "name": "create-business",
+  "create": {
+    "name": "Shop & Co (2)",
+    "type": "Business",
+    "currencyLocale": "en_US",
+    "dateLocale": "de_DE"
+  },
+  "month": "2026-11",
+  "madeBy": {
+    "commit": "9a69e5918be824656bcd9e9638e3c7a7fbb989f7",
+    "date": "2026-11-04",
+    "oracleSha256": "85e0b05d17601f07b730993049f79c086a1439da00944f5ba9ed0c1b088b4885",
+    "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+    "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+  }
+}

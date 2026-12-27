@@ -1,0 +1,178 @@
+{
+ "name": "desktop-split-transfer",
+ "from": "Two~D293CE43.ynab4",
+ "actions": [
+  {
+   "addAccount": {
+    "type": "InvestmentAccount",
+    "name": "Golden Brokerage",
+    "balance": 0,
+    "date": "2025-11-01",
+    "onBudget": false,
+    "id": "00000000-0000-4000-8000-0000000D0040"
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Test Account",
+    "date": "2025-11-08",
+    "payee": "Cafe",
+    "id": "00000000-0000-4000-8000-0000000D0041",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "amount": -40
+     },
+     {
+      "category": null,
+      "to": "Savings",
+      "amount": -60
+     }
+    ]
+   }
+  },
+  {
+   "setSplit": {
+    "id": "00000000-0000-4000-8000-0000000D0041",
+    "lines": [
+     {
+      "keep": 0,
+      "category": "Everyday Expenses/Groceries",
+      "amount": -40,
+      "memo": null
+     },
+     {
+      "keep": 1,
+      "category": null,
+      "to": "Wallet",
+      "amount": -50,
+      "memo": "to wallet"
+     },
+     {
+      "keep": null,
+      "category": null,
+      "to": "Savings",
+      "amount": -10,
+      "memo": null
+     }
+    ]
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Wallet",
+    "date": "2025-11-09",
+    "payee": "Corner Market",
+    "id": "00000000-0000-4000-8000-0000000D0042",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "amount": -5
+     },
+     {
+      "category": null,
+      "to": "Test Account",
+      "amount": -7
+     }
+    ]
+   }
+  },
+  {
+   "setSplit": {
+    "id": "00000000-0000-4000-8000-0000000D0042",
+    "lines": [
+     {
+      "keep": 0,
+      "category": "Everyday Expenses/Groceries",
+      "amount": -5,
+      "memo": null
+     },
+     {
+      "keep": 1,
+      "category": "Everyday Expenses/Groceries",
+      "amount": -7,
+      "memo": "no longer a transfer"
+     }
+    ]
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Test Account",
+    "date": "2025-11-10",
+    "payee": "Cafe",
+    "id": "00000000-0000-4000-8000-0000000D0043",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "amount": -3
+     },
+     {
+      "category": null,
+      "to": "Savings",
+      "amount": -4
+     }
+    ]
+   }
+  },
+  {
+   "deleteTransaction": {
+    "id": "00000000-0000-4000-8000-0000000D0043"
+   }
+  },
+  {
+   "addSplit": {
+    "account": "Test Account",
+    "date": "2025-11-12",
+    "payee": "Cafe",
+    "id": "00000000-0000-4000-8000-0000000D0044",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "to": "Golden Brokerage",
+      "amount": -8
+     },
+     {
+      "category": null,
+      "to": "Golden Brokerage",
+      "amount": -9
+     }
+    ]
+   }
+  },
+  {
+   "addScheduledSplit": {
+    "account": "Test Account",
+    "date": "2025-11-20",
+    "payee": "Cafe",
+    "frequency": "Monthly",
+    "id": "00000000-0000-4000-8000-0000000D0045",
+    "lines": [
+     {
+      "category": "Everyday Expenses/Groceries",
+      "amount": -20
+     },
+     {
+      "category": null,
+      "to": "Savings",
+      "amount": -30
+     }
+    ]
+   }
+  },
+  {
+   "enterSchedule": {
+    "id": "00000000-0000-4000-8000-0000000D0045"
+   }
+  }
+ ],
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "e0da908e5ec6042f3b371981c872d4f063a9c7b9",
+  "date": "2026-11-18",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

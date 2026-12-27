@@ -1,0 +1,1057 @@
+{
+	"example-plan.json": {
+		"ynab4": {
+			"name": "Test Budget",
+			"formats": {
+				"currencyLocale": "en_US",
+				"dateLocale": "en_US"
+			},
+			"knowledge": "A-492",
+			"fullSha256": "1aa405186d0ab305f4282a72625e7b3342ce0740d50e57e18212afe83ce6ec95",
+			"fullLength": 136814,
+			"targetsSha256": "1b312dec0580bf4700b025b59222f154687e438311766bf70791c394e2215932",
+			"report": {
+				"ok": true,
+				"problems": [],
+				"accounts": [
+					{
+						"name": "Checking",
+						"source": {
+							"cleared": 12263.51,
+							"uncleared": -490,
+							"transactions": 73
+						},
+						"ours": {
+							"cleared": 12263.51,
+							"uncleared": -490,
+							"transactions": 73
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E8 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E7 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E6 card",
+						"source": {
+							"cleared": -30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": -30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E5 card",
+						"source": {
+							"cleared": 20,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 20,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E4 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E3 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E1 card",
+						"source": {
+							"cleared": -70,
+							"uncleared": 0,
+							"transactions": 4
+						},
+						"ours": {
+							"cleared": -70,
+							"uncleared": 0,
+							"transactions": 4
+						},
+						"ok": true
+					},
+					{
+						"name": "Test Card",
+						"source": {
+							"cleared": -660,
+							"uncleared": 600,
+							"transactions": 5
+						},
+						"ours": {
+							"cleared": -660,
+							"uncleared": 600,
+							"transactions": 5
+						},
+						"ok": true
+					},
+					{
+						"name": "Savings",
+						"source": {
+							"cleared": 8000,
+							"uncleared": 1000,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 8000,
+							"uncleared": 1000,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Cash",
+						"source": {
+							"cleared": 250,
+							"uncleared": 0,
+							"transactions": 2
+						},
+						"ours": {
+							"cleared": 250,
+							"uncleared": 0,
+							"transactions": 2
+						},
+						"ok": true
+					},
+					{
+						"name": "Visa Credit Card",
+						"source": {
+							"cleared": -575,
+							"uncleared": 35.51,
+							"transactions": 22
+						},
+						"ours": {
+							"cleared": -575,
+							"uncleared": 35.51,
+							"transactions": 22
+						},
+						"ok": true
+					},
+					{
+						"name": "Home Mortgage",
+						"source": {
+							"cleared": -210000,
+							"uncleared": 2900,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": -210000,
+							"uncleared": 2900,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Brokerage",
+						"source": {
+							"cleared": 46250,
+							"uncleared": 200,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 46250,
+							"uncleared": 200,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Old Checking",
+						"source": {
+							"cleared": 0,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 0,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD Loan",
+						"source": {
+							"cleared": -5000,
+							"uncleared": 150,
+							"transactions": 2
+						},
+						"ours": {
+							"cleared": -5000,
+							"uncleared": 150,
+							"transactions": 2
+						},
+						"ok": true
+					}
+				],
+				"months": [
+					{
+						"month": "2026-09",
+						"source": 0,
+						"ours": 4854.52
+					},
+					{
+						"month": "2026-10",
+						"source": 715.34,
+						"ours": 8084.97
+					},
+					{
+						"month": "2026-11",
+						"source": 18192.84,
+						"ours": 18822.34
+					},
+					{
+						"month": "2026-12",
+						"source": 17462.84,
+						"ours": 17977.34
+					},
+					{
+						"month": "2027-01",
+						"source": 17462.84,
+						"ours": 17877.34
+					},
+					{
+						"month": "2027-02",
+						"source": 17462.84,
+						"ours": 17877.34
+					}
+				],
+				"categories": [],
+				"walks": [
+					{
+						"month": "2026-11",
+						"source": 18192.84,
+						"ours": 18822.34,
+						"lines": [
+							{
+								"kind": "card-payments",
+								"amount": -116.01
+							},
+							{
+								"kind": "pre-ynab-debt",
+								"amount": 500
+							},
+							{
+								"kind": "later-months",
+								"amount": 750
+							},
+							{
+								"kind": "card-debt",
+								"amount": -504.49
+							}
+						]
+					},
+					{
+						"month": "2026-12",
+						"source": 17462.84,
+						"ours": 17977.34,
+						"lines": [
+							{
+								"kind": "card-payments",
+								"amount": 613.99
+							},
+							{
+								"kind": "pre-ynab-debt",
+								"amount": 500
+							},
+							{
+								"kind": "later-months",
+								"amount": 100
+							},
+							{
+								"kind": "card-debt",
+								"amount": -699.49
+							}
+						]
+					}
+				],
+				"counts": {
+					"accounts": 16,
+					"categories": 57,
+					"payees": 58,
+					"transactions": 138,
+					"schedules": 5,
+					"months": 6
+				},
+				"dropped": [
+					"Targets of 1 credit card payment category: they need nYNAB’s numbers.",
+					"Amounts budgeted to credit card payment categories in 2 category-months (YNAB4 has no such categories)."
+				],
+				"changed": []
+			}
+		},
+		"nynab": {
+			"name": "Test Budget",
+			"formats": {
+				"currencyLocale": "en_US",
+				"dateLocale": "en_US"
+			},
+			"knowledge": "A-520",
+			"fullSha256": "4f3acb7f9b88b956a8590bb97d6ae42771e207b37365617bf48056789a441602",
+			"fullLength": 142847,
+			"targetsSha256": "35c670d18cc4d66082aa15e731916a3036423e788f838725d01bff66323aaaa1",
+			"report": {
+				"ok": true,
+				"problems": [],
+				"accounts": [
+					{
+						"name": "Checking",
+						"source": {
+							"cleared": 12263.51,
+							"uncleared": -490,
+							"transactions": 73
+						},
+						"ours": {
+							"cleared": 12263.51,
+							"uncleared": -490,
+							"transactions": 73
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E8 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E7 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E6 card",
+						"source": {
+							"cleared": -30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": -30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E5 card",
+						"source": {
+							"cleared": 20,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 20,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E4 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E3 card",
+						"source": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 30,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD E1 card",
+						"source": {
+							"cleared": -70,
+							"uncleared": 0,
+							"transactions": 4
+						},
+						"ours": {
+							"cleared": -70,
+							"uncleared": 0,
+							"transactions": 4
+						},
+						"ok": true
+					},
+					{
+						"name": "Test Card",
+						"source": {
+							"cleared": -660,
+							"uncleared": 600,
+							"transactions": 5
+						},
+						"ours": {
+							"cleared": -660,
+							"uncleared": 600,
+							"transactions": 5
+						},
+						"ok": true
+					},
+					{
+						"name": "Savings",
+						"source": {
+							"cleared": 8000,
+							"uncleared": 1000,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 8000,
+							"uncleared": 1000,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Cash",
+						"source": {
+							"cleared": 250,
+							"uncleared": 0,
+							"transactions": 2
+						},
+						"ours": {
+							"cleared": 250,
+							"uncleared": 0,
+							"transactions": 2
+						},
+						"ok": true
+					},
+					{
+						"name": "Visa Credit Card",
+						"source": {
+							"cleared": -575,
+							"uncleared": 35.51,
+							"transactions": 22
+						},
+						"ours": {
+							"cleared": -575,
+							"uncleared": 35.51,
+							"transactions": 22
+						},
+						"ok": true
+					},
+					{
+						"name": "Home Mortgage",
+						"source": {
+							"cleared": -210000,
+							"uncleared": 2900,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": -210000,
+							"uncleared": 2900,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Brokerage",
+						"source": {
+							"cleared": 46250,
+							"uncleared": 200,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 46250,
+							"uncleared": 200,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Old Checking",
+						"source": {
+							"cleared": 0,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": 0,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "DD Loan",
+						"source": {
+							"cleared": -5000,
+							"uncleared": 150,
+							"transactions": 2
+						},
+						"ours": {
+							"cleared": -5000,
+							"uncleared": 150,
+							"transactions": 2
+						},
+						"ok": true
+					}
+				],
+				"months": [],
+				"categories": [],
+				"walks": [],
+				"counts": {
+					"accounts": 16,
+					"categories": 57,
+					"payees": 58,
+					"transactions": 138,
+					"schedules": 5,
+					"months": 6
+				},
+				"dropped": [],
+				"changed": []
+			}
+		}
+	},
+	"dd-eval-plan.json": {
+		"ynab4": {
+			"name": "DD Eval",
+			"formats": {
+				"currencyLocale": "en_US",
+				"dateLocale": "en_US"
+			},
+			"knowledge": "A-675",
+			"fullSha256": "47d886d67b58405aa92e5bc40802d7184ab66640e29601553ca92bb18da7f8fc",
+			"fullLength": 178729,
+			"targetsSha256": "c7fabec6dcbf0aa12292d5da5ec66342f0ebc64b625c05d7087d7225d1529507",
+			"report": {
+				"ok": true,
+				"problems": [],
+				"accounts": [
+					{
+						"name": "Checking",
+						"source": {
+							"cleared": 8300,
+							"uncleared": -122.04,
+							"transactions": 120
+						},
+						"ours": {
+							"cleared": 8300,
+							"uncleared": -122.04,
+							"transactions": 120
+						},
+						"ok": true
+					},
+					{
+						"name": "Family Loan",
+						"source": {
+							"cleared": -2500,
+							"uncleared": 2500,
+							"transactions": 2
+						},
+						"ours": {
+							"cleared": -2500,
+							"uncleared": 2500,
+							"transactions": 2
+						},
+						"ok": true
+					},
+					{
+						"name": "Brokerage Account",
+						"source": {
+							"cleared": 23600,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ours": {
+							"cleared": 23600,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ok": true
+					},
+					{
+						"name": "Travel Rewards Card",
+						"source": {
+							"cleared": -280.97,
+							"uncleared": -161.05,
+							"transactions": 39
+						},
+						"ours": {
+							"cleared": -280.97,
+							"uncleared": -161.05,
+							"transactions": 39
+						},
+						"ok": true
+					},
+					{
+						"name": "Everyday Card",
+						"source": {
+							"cleared": -841.1,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -841.1,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					},
+					{
+						"name": "Cash Wallet",
+						"source": {
+							"cleared": 120.5,
+							"uncleared": 0,
+							"transactions": 10
+						},
+						"ours": {
+							"cleared": 120.5,
+							"uncleared": 0,
+							"transactions": 10
+						},
+						"ok": true
+					},
+					{
+						"name": "High-Yield Savings",
+						"source": {
+							"cleared": 9900,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ours": {
+							"cleared": 9900,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ok": true
+					},
+					{
+						"name": "Line of Credit",
+						"source": {
+							"cleared": -400,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": -400,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Home Mortgage",
+						"source": {
+							"cleared": -285000,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -285000,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					},
+					{
+						"name": "Auto Loan",
+						"source": {
+							"cleared": -12898.3,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -12898.3,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					},
+					{
+						"name": "Student Loan",
+						"source": {
+							"cleared": -17690.16,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -17690.16,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					}
+				],
+				"months": [
+					{
+						"month": "2026-09",
+						"source": 0,
+						"ours": 5692
+					},
+					{
+						"month": "2026-10",
+						"source": 0,
+						"ours": 8804
+					},
+					{
+						"month": "2026-11",
+						"source": 0,
+						"ours": 7881
+					},
+					{
+						"month": "2026-12",
+						"source": 92.52,
+						"ours": 5030.52
+					},
+					{
+						"month": "2027-01",
+						"source": 52.52,
+						"ours": 1024.52
+					},
+					{
+						"month": "2027-02",
+						"source": 52.52,
+						"ours": 824.52
+					},
+					{
+						"month": "2027-03",
+						"source": 52.52,
+						"ours": 824.52
+					}
+				],
+				"categories": [],
+				"walks": [
+					{
+						"month": "2026-11",
+						"source": 0,
+						"ours": 7881,
+						"lines": [
+							{
+								"kind": "card-payments",
+								"amount": 931.87
+							},
+							{
+								"kind": "pre-ynab-debt",
+								"amount": 1850
+							},
+							{
+								"kind": "later-months",
+								"amount": 7231
+							},
+							{
+								"kind": "card-debt",
+								"amount": -2131.87
+							}
+						]
+					},
+					{
+						"month": "2026-12",
+						"source": 92.52,
+						"ours": 5030.52,
+						"lines": [
+							{
+								"kind": "card-payments",
+								"amount": 605.12
+							},
+							{
+								"kind": "pre-ynab-debt",
+								"amount": 1850
+							},
+							{
+								"kind": "later-months",
+								"amount": 4138
+							},
+							{
+								"kind": "card-debt",
+								"amount": -1655.12
+							}
+						]
+					}
+				],
+				"counts": {
+					"accounts": 11,
+					"categories": 25,
+					"payees": 49,
+					"transactions": 220,
+					"schedules": 10,
+					"months": 7
+				},
+				"dropped": [
+					"Targets of 2 credit card payment categories: they need nYNAB’s numbers.",
+					"Amounts budgeted to credit card payment categories in 6 category-months (YNAB4 has no such categories)."
+				],
+				"changed": [
+					"4 transactions for the interest and escrow YNAB charged on Home Mortgage, which its export leaves out of the account’s transactions.",
+					"4 transactions for the interest and escrow YNAB charged on Auto Loan, which its export leaves out of the account’s transactions.",
+					"4 transactions for the interest and escrow YNAB charged on Student Loan, which its export leaves out of the account’s transactions."
+				]
+			}
+		},
+		"nynab": {
+			"name": "DD Eval",
+			"formats": {
+				"currencyLocale": "en_US",
+				"dateLocale": "en_US"
+			},
+			"knowledge": "A-687",
+			"fullSha256": "6db49a557aa64de2d3fb52521de37499f08b6eaad0353273994d1f4a5d497f50",
+			"fullLength": 181550,
+			"targetsSha256": "290dd4f4966def553b40cc045facf9395e8f154bf79b6af68da20811a2a40ac0",
+			"report": {
+				"ok": true,
+				"problems": [],
+				"accounts": [
+					{
+						"name": "Checking",
+						"source": {
+							"cleared": 8300,
+							"uncleared": -122.04,
+							"transactions": 120
+						},
+						"ours": {
+							"cleared": 8300,
+							"uncleared": -122.04,
+							"transactions": 120
+						},
+						"ok": true
+					},
+					{
+						"name": "Family Loan",
+						"source": {
+							"cleared": -2500,
+							"uncleared": 2500,
+							"transactions": 2
+						},
+						"ours": {
+							"cleared": -2500,
+							"uncleared": 2500,
+							"transactions": 2
+						},
+						"ok": true
+					},
+					{
+						"name": "Brokerage Account",
+						"source": {
+							"cleared": 23600,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ours": {
+							"cleared": 23600,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ok": true
+					},
+					{
+						"name": "Travel Rewards Card",
+						"source": {
+							"cleared": -280.97,
+							"uncleared": -161.05,
+							"transactions": 39
+						},
+						"ours": {
+							"cleared": -280.97,
+							"uncleared": -161.05,
+							"transactions": 39
+						},
+						"ok": true
+					},
+					{
+						"name": "Everyday Card",
+						"source": {
+							"cleared": -841.1,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -841.1,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					},
+					{
+						"name": "Cash Wallet",
+						"source": {
+							"cleared": 120.5,
+							"uncleared": 0,
+							"transactions": 10
+						},
+						"ours": {
+							"cleared": 120.5,
+							"uncleared": 0,
+							"transactions": 10
+						},
+						"ok": true
+					},
+					{
+						"name": "High-Yield Savings",
+						"source": {
+							"cleared": 9900,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ours": {
+							"cleared": 9900,
+							"uncleared": 0,
+							"transactions": 5
+						},
+						"ok": true
+					},
+					{
+						"name": "Line of Credit",
+						"source": {
+							"cleared": -400,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ours": {
+							"cleared": -400,
+							"uncleared": 0,
+							"transactions": 3
+						},
+						"ok": true
+					},
+					{
+						"name": "Home Mortgage",
+						"source": {
+							"cleared": -285000,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -285000,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					},
+					{
+						"name": "Auto Loan",
+						"source": {
+							"cleared": -12898.3,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -12898.3,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					},
+					{
+						"name": "Student Loan",
+						"source": {
+							"cleared": -17690.16,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ours": {
+							"cleared": -17690.16,
+							"uncleared": 0,
+							"transactions": 9
+						},
+						"ok": true
+					}
+				],
+				"months": [],
+				"categories": [],
+				"walks": [],
+				"counts": {
+					"accounts": 11,
+					"categories": 25,
+					"payees": 49,
+					"transactions": 220,
+					"schedules": 10,
+					"months": 7
+				},
+				"dropped": [],
+				"changed": [
+					"4 transactions for the interest and escrow YNAB charged on Home Mortgage, which its export leaves out of the account’s transactions.",
+					"4 transactions for the interest and escrow YNAB charged on Auto Loan, which its export leaves out of the account’s transactions.",
+					"4 transactions for the interest and escrow YNAB charged on Student Loan, which its export leaves out of the account’s transactions."
+				]
+			}
+		}
+	}
+}

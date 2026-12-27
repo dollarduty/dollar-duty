@@ -1,0 +1,23 @@
+{
+  "name": "dollar-duty-source",
+  "private": true,
+  "type": "module",
+  "description": "The Dollar Duty budget engine and command line",
+  "license": "AGPL-3.0-or-later",
+  "scripts": {
+    "duty": "vite-node src/cli/main.ts --",
+    "test": "vitest run",
+    "types": "tsc --noEmit",
+    "lint": "biome check",
+    "build": "vite build --config vite.cli.config.ts",
+    "build:npm": "npm run build && cp dist/cli/duty.mjs npm/duty.mjs"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.5.15",
+    "@types/node": "^26.6.5",
+    "fast-check": "^4.10.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.4",
+    "vitest": "^3.2.7"
+  }
+}

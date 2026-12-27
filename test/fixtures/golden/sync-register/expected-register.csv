@@ -1,0 +1,13 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/18/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$123.45,$0.00,U,-$123.45
+"Test Account",,,10/09/2025,"Cafe",,,,,$12.90,$0.00,U,-$136.35
+"Test Account",,,11/20/2025,"Transfer : Savings",,,,"phone transfer edited",$88.88,$0.00,U,-$225.23
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Savings",,,11/20/2025,"Transfer : Test Account",,,,"phone transfer edited",$0.00,$88.88,U,$1024.78
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,$40.45
+"Wallet",,,11/22/2025,"Petrol Pump","Everyday Expenses:Groceries","Everyday Expenses","Groceries","phone edited",$81.76,$0.00,C,-$41.31
+"Wallet",,,11/25/2025,"Corner Market","Income:Available this month","Income","Available this month","phone inflow",$0.00,$250.25,U,$208.94
+"Golden Off",,,11/01/2025,"Starting Balance",,,,,$0.00,$50.00,C,$50.00
