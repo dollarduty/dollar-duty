@@ -140,7 +140,7 @@ export function lettersWarning(usage: LetterUsage): string | null {
   return `${usage.used} of ${usage.limit} devices are used. When all ${usage.limit} are, YNAB4 on a new computer can't open this budget. To free the unused ones, ${COMPACT}`;
 }
 
-/** Every device in the budget, by letter. */
+/** Every device in the budget, by letter (docs/sync/05-single-writer.md, W2). */
 export function DevicesPage({ usage }: { usage: LetterUsage }) {
   if (!usage.used) {
     return (
@@ -184,7 +184,7 @@ export function bankValue(budget: string): string {
 }
 
 /**
- * Bank Import: the SimpleFIN setup token, claimed and kept on this phone only, and each bank
+ * Bank Import (docs/bank-import.md): the SimpleFIN setup token, claimed and kept on this phone only, and each bank
  * account linked to an account of this budget. Desktop's Settings → Bank import has the same.
  */
 export function BankPage({ path: budget, accounts }: { path: string; accounts: readonly Account[] }) {

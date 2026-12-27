@@ -311,8 +311,10 @@ export function ReportBar({ choices, filter, go, filters, exporter }: { choices:
           <Icon name="chevron-left" size={14} className="dd-mirror" />
         </Button>
         <Button ref={trigger} variant="normal" className="dd-filter-menu" aria-haspopup="dialog" aria-expanded={picking} onPress={() => setPicking(true)} aria-label={`Months: ${datesLabel(range, presets, view.currency.dates)}`}>
-          {datesLabel(range, presets, view.currency.dates)}
-          <Icon name="chevron-down" size={12} />
+          <span className="dd-filter-label">
+            <bdi>{datesLabel(range, presets, view.currency.dates)}</bdi>
+          </span>
+          <Icon name="caret" size={8} />
         </Button>
         <Button variant="normal" className="dd-bar-button dd-period-step" aria-label="Next months (N)" isDisabled={!next} onPress={() => next && setMonths(next)}>
           <Icon name="chevron-right" size={14} className="dd-mirror" />

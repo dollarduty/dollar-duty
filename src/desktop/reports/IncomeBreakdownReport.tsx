@@ -403,7 +403,7 @@ function OptionsMenu({ options, onChange }: { options: IncomeBreakdownOptions; o
         <span className="dd-filter-label">
           <bdi>Display</bdi>
         </span>
-        <Icon name="chevron-down" size={12} />
+        <Icon name="caret" size={8} />
       </Button>
       <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start" style={{ padding: 10, minWidth: 220 }}>
         <Stack className="dd-ib-options" style={{ gap: 8, flexShrink: 0 }}>

@@ -1,0 +1,101 @@
+// Feedback (src/feedback, worker/index.ts): what the Worker takes and stores, and how the app reads its answers.
+import { describe, expect, it } from 'vitest';
+import { type Context, deviceKind, type Feedback, readFeedback } from '../src/feedback/message';
+import { reportDetails, sendFeedback } from '../src/feedback/send';
+import { type D1, storeFeedback } from '../worker/index';
+
+const good: Feedback = { text: 'Love it', version: '1.2.0', commit: 'abc1234', built: '2026-10-27', device: 'iphone', homeScreen: true };
+
+const context: Context = { view: 'phone', screen: 'budget', window: '390x844', rules: 'nynab', sync: 'error-offline', error: 'TypeError at index-ab12.js:1:2345', recent: [{ what: 'money-moved', ago: 12 }] };
+
+describe('a feedback message', () => {
+  it('keeps only its own fields, so nothing else from the page is stored', () => {
+    expect(readFeedback({ ...good, text: '  Love it  ', budget: 'My Budget', amount: 400 })).toEqual(good);
+  });
+
+  it('is refused when empty, too long or of an unknown device', () => {
+    expect(readFeedback({ ...good, text: '   ' })).toBeNull();
+    expect(readFeedback({ ...good, text: 'x'.repeat(4001) })).toBeNull();
+    expect(readFeedback({ ...good, device: 'toaster' })).toBeNull();
+    expect(readFeedback(null)).toBeNull();
+  });
+
+  it('names the device coarsely, telling an iPad that asks for the desktop site by its touch screen', () => {
+    expect(deviceKind('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)', 5)).toBe('iphone');
+    expect(deviceKind('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe('ipad');
+    expect(deviceKind('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe('desktop');
+    expect(deviceKind('Mozilla/5.0 (Linux; Android 15)', 5)).toBe('android');
+  });
+});
+
+describe('a problem report’s context', () => {
+  it('goes through with only its own fields', () => {
+    expect(readFeedback({ ...good, context: { ...context, budget: 'My Budget' } })?.context).toEqual(context);
+  });
+
+  it('is refused when anything in it could be someone’s words', () => {
+    for (const bad of [
+      { screen: 'My Budget' },
+      { sync: 'Can’t read Groceries' },
+      { error: 'TypeError: Groceries is not a function' },
+      { recent: [{ what: 'Paid Acme $40', ago: 1 }] },
+      { recent: Array.from({ length: 21 }, () => ({ what: 'undone', ago: 1 })) },
+    ])
+      expect(readFeedback({ ...good, context: { ...context, ...bad } })).toBeNull();
+  });
+
+  it('is shown in full before it is sent', () => {
+    const shown = reportDetails({ ...good, context }).map((d) => d.value).join('\n');
+    for (const part of ['1.2.0', 'abc1234', '2026-10-27', 'iPhone', 'installed app', 'budget', 'phone view', '390x844', 'nYNAB', 'error offline', 'TypeError at index-ab12.js:1:2345', 'money moved (12s)']) expect(shown).toContain(part);
+  });
+});
+
+describe('the Worker', () => {
+  const post = (body: unknown, method = 'POST') => new Request('https://site/feedback', { method, body: method === 'POST' ? JSON.stringify(body) : undefined });
+  const fakeDb = (full = false) => {
+    const rows: unknown[][] = [];
+    const db: D1 = { prepare: () => ({ bind: (...values) => ({ run: async () => {
+      if (full) return { meta: { changes: 0 } };
+      rows.push(values);
+      return { meta: { changes: 1 } };
+    } }) }) };
+    return { db, rows };
+  };
+
+  it('stores good feedback with only its fields', async () => {
+    const { db, rows } = fakeDb();
+    expect((await storeFeedback(post(good), db)).status).toBe(204);
+    expect(rows).toHaveLength(1);
+    expect(rows[0].slice(1, 8)).toEqual(['Love it', '1.2.0', 'abc1234', '2026-10-27', 'iphone', 1, null]);
+  });
+
+  it('stores a report’s context as JSON, and answers 429 once an hour holds its limit', async () => {
+    const { db, rows } = fakeDb();
+    expect((await storeFeedback(post({ ...good, context }), db)).status).toBe(204);
+    expect(JSON.parse(rows[0][7] as string)).toEqual(context);
+    expect((await storeFeedback(post(good), fakeDb(true).db)).status).toBe(429);
+  });
+
+  it('refuses bad feedback, other methods, and answers 503 before the database exists', async () => {
+    const { db, rows } = fakeDb();
+    expect((await storeFeedback(post({ text: '' }), db)).status).toBe(400);
+    expect((await storeFeedback(post(null, 'GET'), db)).status).toBe(405);
+    expect((await storeFeedback(post(good), undefined)).status).toBe(503);
+    expect(rows).toHaveLength(0);
+  });
+});
+
+describe('sending from the app', () => {
+  const answering = (status: number) => (async () => new Response(null, { status })) as typeof fetch;
+
+  it('says when too much is coming in', async () => {
+    expect(await sendFeedback(good, answering(429))).toBe('busy');
+  });
+
+  it('tells sent, not set up, failed and offline apart', async () => {
+    expect(await sendFeedback(good, answering(204))).toBe('sent');
+    expect(await sendFeedback(good, answering(503))).toBe('not-set-up');
+    expect(await sendFeedback(good, answering(500))).toBe('failed');
+    expect(await sendFeedback(good, (async () => { throw new TypeError('offline'); }) as typeof fetch)).toBe('offline');
+  });
+});

@@ -8,6 +8,10 @@
   flex-shrink: 0;
   border-bottom: 1px solid var(--d-line);
 }
+/* The title bar's line over the tabs is the same as the one under them, or the two read as different widths. */
+.dd-frame:has(.dd-reports-head) .dd-titlebar {
+  border-bottom-color: var(--d-line);
+}
 
 /* The page; narrower than its least width, it scrolls sideways. */
 .dd-spend-wrap {
@@ -47,26 +51,29 @@
   margin-inline: 4px;
   background: var(--d-line);
 }
-/* The report's filter menus: quiet compact Selects, the kit Select's family (screen, hairline, a small lift, a stroke
-   chevron). The words stay ink at rest; a filter on fills the control and edges it in the accent, and an open menu
-   turns the chevron. */
-/* The bar's other buttons (the months' arrows, Export) are drawn as the filters are. */
-.dd-bar-button {
-  font-weight: var(--fw-regular);
-}
-.dd-period-step {
-  padding: 0 7px;
-}
+/* The report's bar: its filter menus, the months' arrows and Export are one kind of button, worded as the budget's name
+   in the title bar is (the accent, medium, a small caret), on a card with a hairline and a small lift. A filter that is
+   on fills the control and edges it in the accent, and an open menu turns the caret. */
 .dd-filter-menu {
   max-inline-size: 100%;
-  gap: 6px;
-  padding: 0 8px 0 10px;
-  font-weight: var(--fw-regular);
 }
-.dd-filter-menu[data-on] {
+.k-btn:is(.dd-bar-button, .dd-filter-menu) {
+  gap: 5px;
+  padding: 3px 8px;
+  background-color: var(--d-card);
+  font-weight: var(--fw-medium);
+  color: var(--d-accent);
+}
+.k-btn.dd-bar-button[data-disabled] {
+  color: var(--d-disabled);
+}
+/* At the first or last month an arrow keeps its lift, so the pair still match. */
+.k-btn.dd-period-step[data-disabled] {
+  box-shadow: var(--d-elevation-1);
+}
+.k-btn.dd-filter-menu[data-on] {
   background-color: var(--d-selected);
   border-color: var(--d-accent-edge);
-  font-weight: var(--fw-medium);
 }
 .dd-filter-menu .k-icon {
   flex: none;
@@ -388,7 +395,7 @@ th[aria-sort='ascending'] > .dd-sort:first-child::after {
   justify-content: space-between;
   gap: 16px;
 }
-/* The lens: the budget's rows control (budget.css .dd-rows-control), with words where it has icons. */
+/* The lens: the plain switch (budget.css .dd-rows-control), with words where the budget's has icons. */
 .dd-spend-lens button {
   width: auto;
   height: 30px;

@@ -717,6 +717,10 @@ button.dd-side-add:focus-visible {
   /* The accent, as everything you can press is. */
   color: var(--d-accent);
 }
+/* Over the budget's table, whose corner starts 4px nearer the edge than other pages' content (budget.css .dd-corner-line). */
+.dd-titlebar:has(.dd-strip) .dd-budget-name:first-child {
+  margin-inline-start: -4px;
+}
 /* The budget's name on one line, cut short when it is longer than its cap; the whole path is in the tooltip. */
 .dd-budget-path {
   display: flex;

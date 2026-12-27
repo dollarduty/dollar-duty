@@ -7,7 +7,7 @@
 // A change as made ('do') writes its values whatever the budget holds: it is made with knowledge of everything
 // imported, so desktop sees it as newer. An undo or redo writes the other side, and only where the budget
 // still holds the side it replaces; elsewhere it is refused, so it never overwrites what desktop did meanwhile
-//. The steps apply in order, so an undo of a change not uploaded yet finds the budget
+// (docs/undo-redo-spec.md). The steps apply in order, so an undo of a change not uploaded yet finds the budget
 // exactly as that change left it, and an undo straight after the change it undoes cancels it instead.
 import { type Editing, type Entity, Replica } from '../sync';
 import { FIELDS } from './fields';
@@ -112,7 +112,7 @@ export function apply(replica: Editing, log: Log): Outcome[] {
     const c = context(replica, `payee/${act.id}/${step.dir}/${step.id ?? ''}`);
     const plan = facts.map(({ f, id }): { refused: boolean; write: false | (() => string | undefined) } => {
         const field = FIELDS[f.field] as Field<unknown>;
-        // A move as made is relative. Its undo and redo stay strict: they write only where the
+        // A move as made is relative. Its undo and redo stay strict (docs/undo-redo-spec.md): they write only where the
         // cells still hold what the move left, so they never undo what desktop budgeted since.
         if (f.relative && f.field === 'budgeted' && step.dir === 'do') {
           const by = f.after - f.before;

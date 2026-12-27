@@ -1,4 +1,4 @@
-// Import from Bank: SimpleFIN's token and answers read, its transactions mapped to a file
+// Import from Bank (docs/bank-import.md): SimpleFIN's token and answers read, its transactions mapped to a file
 // account for Import Transactions, and what this device keeps (the access URL, the links), never sent in a URL.
 import { describe, expect, it } from 'vitest';
 import { memoryKeyValue } from '../../src/engine/kv';

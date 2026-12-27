@@ -704,9 +704,9 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   gap: 2px;
   justify-content: space-between;
   min-height: 28px;
-  /* Add group's + is centred on the chevrons' column under it (10px in, 20px wide), as the strip's first arrow and
-     Collapse all are. */
-  margin-inline: -5px -7px;
+  /* Everything at the names' near edge starts 16px in: the budget's name, the first chip, Add group's + (which has 7px
+     of its button before it) and the chevrons. */
+  margin-inline: -3px -7px;
 }
 /* The names' column head: the chevron in the groups' chevrons' column (10px in, 20px wide), the box in the checkboxes'
    column, then "Category" where the group names start (CategoryTable NAME_INDENT). */
@@ -715,17 +715,37 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   align-items: center;
   padding-inline: 10px;
 }
-/* The rows' switch, three buttons at the head's far end (progress bars, rows, compact), and the reports' switches: no
-   tray, the pressed one marked as a chosen chip is (kit.css .k-chip; 2026-12-24). */
+/* A switch: the rows' at the head's far end (progress bars, rows, compact) and the reports'. No tray, the pressed one
+   marked as a chosen chip is (kit.css .k-chip; 2026-12-24); the rows' own has a tray (below, 2026-12-27). */
 .dd-rows-control {
   display: inline-flex;
   flex: none;
   margin-inline-start: auto;
   gap: 2px;
 }
-/* The last button's icon nearer the column's edge, now no tray ends there. */
+/* In the budget's head, YNAB's segmented control: a rounded tray with the chosen segment a card on it. */
 .dd-names-head .dd-rows-control {
-  margin-inline-end: -7px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--d-chip-line);
+}
+.dd-names-head .dd-rows-control button {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  /* A quiet white in dark, where the accent on the tray is too loud. */
+  color: light-dark(var(--d-accent), var(--d-text-2));
+}
+.dd-names-head .dd-rows-control button[aria-pressed='true'] {
+  background: var(--d-card);
+  box-shadow: var(--d-elevation-1);
+}
+/* The tray's colour is the words' there, so it is drawn as a line instead, and the icons keep the page under them. */
+@media (forced-colors: active) {
+  .dd-names-head .dd-rows-control {
+    outline: 1px solid CanvasText;
+    background: Canvas;
+  }
 }
 .dd-rows-control button {
   all: unset;
@@ -794,7 +814,8 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   /* A line under the chips, edge to edge across the corner, sets them apart from Add group and the search. */
   margin-inline: -10px;
   /* 5px under, with the 1px line: an even room left (28px of 34) for the 22px chips, centred on whole pixels. */
-  padding: 0 10px 5px;
+  padding-block: 0 5px;
+  padding-inline: 16px 4px;
   border-bottom: 1px solid var(--d-card-line);
 }
 /* Undo, Redo and Recent Moves, after Add group; the search keeps the far edge. */
@@ -2145,7 +2166,7 @@ mark.dd-found {
 .dd-corner-box .dd-views-menu {
   flex: none;
   /* As far past the box as Add group's line under it goes (.dd-corner-actions-line). */
-  margin-inline: auto -7px;
+  margin-inline: auto -1px;
 }
 
 /* New and Edit Custom View (ViewDialogs.tsx): the categories in a box of their own that scrolls, groups bold, their

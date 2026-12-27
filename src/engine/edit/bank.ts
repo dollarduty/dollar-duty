@@ -1,4 +1,4 @@
-// Import from Bank: a bank's transactions pulled through SimpleFIN Bridge, straight from the
+// Import from Bank (docs/bank-import.md): a bank's transactions pulled through SimpleFIN Bridge, straight from the
 // browser, and handed to Import Transactions as one file account per linked bank account, so a pull writes nothing
 // an imported file wouldn't: the person sees the preview and presses Import, and `{ import }` writes the rows,
 // unapproved, matched and deduplicated (src/engine/budget/importing.ts, `fromBank`).

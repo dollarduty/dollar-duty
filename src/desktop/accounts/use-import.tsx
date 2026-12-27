@@ -12,7 +12,7 @@ export function useImport(account: Account | null | undefined) {
   const picker = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState<{ files: FileAccount[]; problems: string[] } | null>(null);
   const [pulling, setPulling] = useState(false);
-  // Import from Bank: the linked bank accounts pulled, then the same Import Transactions as a file's.
+  // Import from Bank (docs/bank-import.md): the linked bank accounts pulled, then the same Import Transactions as a file's.
   const pullBank = async () => {
     setPulling(true);
     const got = await importFromBank(open.path, view.currency, account?.id);

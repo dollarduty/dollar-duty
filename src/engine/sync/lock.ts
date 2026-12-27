@@ -1,4 +1,4 @@
-// One sync at a time across every tab of this origin.
+// One sync at a time across every tab of this origin (docs/sync/05-single-writer.md, L1–L6).
 //
 // Tabs share localStorage, so they share the device identity and the outbox. YNAB 4 assumes one
 // writer per device; two tabs syncing at once reuse version stamps, and desktop can skip one tab's

@@ -1,4 +1,4 @@
-// Device letters.
+// Device letters (docs/sync/05-single-writer.md, W).
 
 import type { DeviceFile } from './formats';
 import { isOurDevice } from './client';

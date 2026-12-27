@@ -1,0 +1,56 @@
+// Cloudflare Workers static-assets site. Build it (npm run build), then: npx wrangler deploy
+// One origin for both views (src/engine/prefs/site.ts): dollarduty.org, the phone's app at /, the desktop's
+// at /budget, each with its demo under /demo. So one browser is one sign-in and one device, whichever view it shows.
+// One old host stays only to send its links on: demo.dollarduty.org to dollarduty.org/demo/…
+{
+  "name": "dollar-duty",
+  "compatibility_date": "2026-10-01",
+  // Serves the assets, stores feedback on POST /feedback, and answers the paths that are not a file (worker/index.ts).
+  "main": "worker/index.ts",
+  "routes": [
+    { "pattern": "dollarduty.org", "custom_domain": true },
+    { "pattern": "demo.dollarduty.org", "custom_domain": true }
+  ],
+  // The workers.dev URL is off: every host is one above. No per-version preview URLs.
+  "workers_dev": false,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // The paths the Worker answers (worker/index.ts): feedback, the old demo address, the demo and the desktop's pages, which are
+    // src/desktop/model/routes.ts's DESKTOP_PAGES (test/worker/routing.test.ts checks the two agree). Every other path
+    // is a static asset and never runs the Worker.
+    "run_worker_first": [
+      "/feedback",
+      "/",
+      "/privacy",
+      "/privacy/",
+      "/agents",
+      "/agents/",
+      "/docs",
+      "/docs/*",
+      "/help",
+      "/help/",
+      "/desktop",
+      "/desktop/",
+      "/demo",
+      "/demo/*",
+      "/budget",
+      "/budget/*",
+      "/accounts",
+      "/accounts/*",
+      "/reports",
+      "/reports/*",
+      "/schedules",
+      "/schedules/*",
+      "/payees",
+      "/payees/*",
+      "/settings",
+      "/settings/*"
+    ]
+  }
+  ,
+  // Feedback store for POST /feedback. Schema changes: npx wrangler d1 migrations apply dollar-duty-feedback --remote
+  "d1_databases": [{ "binding": "FEEDBACK", "database_name": "dollar-duty-feedback", "database_id": "750a1c94-7bda-4714-9d3c-0d6813eab8ef", "migrations_dir": "worker/migrations" }]
+}

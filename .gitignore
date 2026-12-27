@@ -4,3 +4,15 @@ dist/
 .env*
 .public-export
 npm/duty.mjs
+storybook-static/
+.wrangler/
+reports/
+# A maintainer's own tools and settings, kept elsewhere.
+/private
+/.claude
+/CLAUDE.local.md
+/opencode.json
+/.ui-notes
+/.local-budget
+/.local-budget-example
+/scratchpad

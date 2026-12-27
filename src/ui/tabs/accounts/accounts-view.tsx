@@ -194,7 +194,7 @@ export function AccountsTab({
                         label: pulling ? BANK_WORDS.pulling : BANK_WORDS.pull,
                         icon: menuIcon('M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18'),
                         disabled: pulling,
-                        // Import from Bank: the linked bank accounts pulled, then the same Import Transactions as a file's.
+                        // Import from Bank (docs/bank-import.md): the linked bank accounts pulled, then the same Import Transactions as a file's.
                         onSelect: async () => {
                           setPulling(true);
                           const got = await importFromBank(budget.path, currency, open.id);

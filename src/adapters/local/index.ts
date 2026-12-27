@@ -3,7 +3,7 @@
 // src/engine/sync/io.ts (test/support/storage-contract.ts) with what the file system itself guarantees: a file is replaced by
 // renaming a finished one over it, and `create` links a finished one to its name, which fails when the name is taken. Two
 // devices can never both create the same file on this one machine. A sync tool that copies the folder to another machine can
-// still keep both as a conflicted copy, exactly as it can for YNAB 4 desktop.
+// still keep both as a conflicted copy, exactly as it can for YNAB 4 desktop (docs/storage.md).
 import { randomUUID } from 'node:crypto';
 import type { Dirent, Stats } from 'node:fs';
 import { link, mkdir, open, readdir, readFile, rename, rm, stat, unlink } from 'node:fs/promises';

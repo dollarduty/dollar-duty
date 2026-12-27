@@ -142,7 +142,7 @@ describe("the Budget page's pills read", () => {
 
 /** Where the Budget page draws text of its own, on what, both themes. Translucent fills are laid over what is under them. */
 describe("the Budget page's own text reads", () => {
-  const pairs: { name: string; fg: string; on: string[] }[] = [
+  const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
     { name: 'Available to Budget, positive', fg: drawn(DESKTOP, '.dd-atb.pos', 'color'), on: [drawn(DESKTOP, '.dd-atb.pos', 'background')] },
     { name: 'Overbudgeted', fg: drawn(DESKTOP, '.dd-atb.neg', 'color'), on: [drawn(DESKTOP, '.dd-atb.neg', 'background')] },
     { name: 'Available to Budget, zero', fg: drawn(DESKTOP, '.dd-atb.zero', 'color'), on: [drawn(DESKTOP, '.dd-atb.zero', 'background')] },
@@ -160,8 +160,11 @@ describe("the Budget page's own text reads", () => {
     { name: "a month card's Overbudgeted", fg: drawn(DESKTOP, '.dd-atb-figure.neg .amount', 'color'), on: [drawn(DESKTOP, '.dd-month-card', 'background')] },
     { name: "a month card's label", fg: drawn(DESKTOP, '.dd-atb-figure .label', 'color'), on: [drawn(DESKTOP, '.dd-month-card', 'background')] },
     { name: 'a month not on show in the strip', fg: drawn(DESKTOP, '.dd-strip-month', 'color'), on: ['--d-page'] },
-    { name: "a rows' switch button not chosen", fg: drawn(DESKTOP, '.dd-rows-control button', 'color'), on: [drawn(DESKTOP, 'table.dd-budget thead.dd-head :is(th, td).dd-col-head', 'background')] },
-    { name: "the rows' switch's chosen button", fg: drawn(DESKTOP, '.dd-rows-control button', 'color'), on: [drawn(DESKTOP, ".dd-rows-control button[aria-pressed='true']", 'background')] },
+    { name: "a switch's button not chosen", fg: drawn(DESKTOP, '.dd-rows-control button', 'color'), on: ['--d-card'] },
+    { name: "a switch's chosen button", fg: drawn(DESKTOP, '.dd-rows-control button', 'color'), on: ['--d-card', drawn(DESKTOP, ".dd-rows-control button[aria-pressed='true']", 'background')] },
+    // The rows' switch has icons only: 3:1 (WCAG 1.4.11).
+    { name: "a rows' switch icon on its tray", fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'), on: [drawn(DESKTOP, '.dd-names-head .dd-rows-control', 'background')], min: 3 },
+    { name: "the rows' switch's chosen icon", fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'), on: [drawn(DESKTOP, ".dd-names-head .dd-rows-control button[aria-pressed='true']", 'background')], min: 3 },
     { name: 'a shown month in the strip', fg: drawn(DESKTOP, '.dd-strip-month[data-shown]', 'color'), on: ['--d-page', drawn(DESKTOP, '.dd-strip-month[data-shown]', 'background')] },
     // 2026-12-05: this month is the accent ink, shown or not.
     { name: "this month in the strip, not shown", fg: drawn(DESKTOP, ".dd-strip-month[aria-current='date']", 'color'), on: ['--d-page'] },
@@ -170,13 +173,13 @@ describe("the Budget page's own text reads", () => {
     { name: "a column's name", fg: drawn(DESKTOP, '.dd-col-label', 'color'), on: [drawn(DESKTOP, 'table.dd-budget thead.dd-head :is(th, td).dd-col-head', 'background')] },
   ];
   for (const theme of ['light', 'dark'] as const)
-    for (const { name, fg, on } of pairs)
-      it(`${name} is at least 4.5:1, ${theme}`, () => {
+    for (const { name, fg, on, min = 4.5 } of pairs)
+      it(`${name} is at least ${min}:1, ${theme}`, () => {
         const t = desktop[theme];
         const [base, ...layers] = on.map((c) => rgba(c, t));
         expect(base[3], `${on[0]} must be opaque`).toBe(1);
         const bg = layers.reduce((under, top) => over(top, under), base);
-        expect(ratio(over(rgba(fg, t), bg), bg)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(over(rgba(fg.replace(/^light-dark\((.+), (.+)\)$/, theme === 'light' ? '$1' : '$2'), t), bg), bg)).toBeGreaterThanOrEqual(min);
       });
 });
 
@@ -367,6 +370,11 @@ describe('forced colours: every colour role is a system colour', () => {
   // (ButtonFace on a ButtonText fill) vanishes into it: the primary button is the system's own button, edged.
   it('a primary button keeps its label: ButtonText on ButtonFace, a ButtonText edge', () => {
     expect([FORCED['--d-on-accent'], FORCED['--d-accent-fill'], FORCED['--d-accent-edge']]).toEqual(['ButtonText', 'ButtonFace', 'ButtonText']);
+  });
+  it("the rows' switch's tray is the page there, not the colour of the icons on it", () => {
+    const tray = parse(readStyles(ROOT, DESKTOP).css).flatMap((r) => (r.kind === 'style' && r.contexts.some((c) => c.includes('forced-colors')) && r.selector === '.dd-names-head .dd-rows-control' ? r.declarations : []));
+    expect(tray.find((d) => d.prop === 'background')?.value).toBe('Canvas');
+    expect(tray.some((d) => d.prop === 'outline')).toBe(true);
   });
   it('a switch or checkbox that is on shows: Highlight, not the knob or the page', () => {
     expect(FORCED['--d-control-on']).toBe('Highlight');

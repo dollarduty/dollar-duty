@@ -49,7 +49,7 @@ describe('money moved while desktop budgets the same categories', () => {
     expect(await onDesktop(io, GROCERIES)).toBe(groceries - 100);
   });
 
-  it('its undo still refuses once desktop budgeted those categories since, and is fine otherwise', async () => {
+  it('its undo still refuses once desktop budgeted those categories since (docs/undo-redo-spec.md), and is fine otherwise', async () => {
     const { io, budget } = await phone();
     const groceries = await onDesktop(io, GROCERIES);
     const receipts = listen(budget);

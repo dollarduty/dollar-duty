@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Settings → Devices in Budget.
+// Settings → Devices in Budget (docs/sync/05-single-writer.md, W2 and W3).
 import '../support/dom';
 import { afterEach, expect, it } from 'vitest';
 import type { LetterUsage } from '../../src/engine/budget';

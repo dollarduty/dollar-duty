@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "test", "harness", "vite.config.ts"]
+  "include": ["src", "test", "harness", "worker", "tools", "vite.config.ts", ".storybook", ".storybook-desktop"]
 }

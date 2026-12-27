@@ -47,6 +47,8 @@ The demo needs no account. To sign in to Dropbox, [make a Dropbox app](https://w
 | `src/views` | What both views share |
 | `src/ui` | The phone's view: `kit` its controls, `tabs` its pages, `sheets` what opens over them |
 | `src/desktop` | The desktop's view: `kit` its controls, a folder for each page, `model` what they work out |
+| `worker` | The site's server: it takes the feedback people send |
+| `test`, `harness` | The tests: `npm test`, `npm run test:stories`, `npm run test:e2e` |
 | `plugins` | Example plugins |
 | `docs` | What the engine must do, in plain rules |
 

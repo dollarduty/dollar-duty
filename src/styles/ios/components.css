@@ -815,7 +815,7 @@ ios-page.with-save {
   }
 }
 
-/* Settings → Devices: few device letters left */
+/* Settings → Devices: few device letters left (docs/sync/05-single-writer.md, W3) */
 .ios-section-footer.warning,
 .ios-section-header.warning {
   color: var(--ios-red);

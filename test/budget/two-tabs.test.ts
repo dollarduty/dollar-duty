@@ -1,7 +1,7 @@
 // Two tabs of Dollar Duty open at once (two Safari tabs, or two windows on a Mac). They share one
 // localStorage, so one deviceGUID and one outbox, but each has its own copy of src/engine/sync.ts and so
 // its own "one run at a time" guard. Without a lock shared between tabs, both sync as device B
-// together.
+// together (docs/sync/05-single-writer.md).
 //
 // This file drives the app's real sync (src/engine/budget/session.ts) twice, as two tabs sharing one
 // origin's storage and Web Locks, against one in-memory Dropbox, and checks what desktop would load

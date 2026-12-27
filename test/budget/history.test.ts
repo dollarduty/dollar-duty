@@ -1,4 +1,4 @@
-// Undo and redo as new edits, and the guard that keeps them from overwriting desktop.
+// Undo and redo as new edits, and the guard that keeps them from overwriting desktop (docs/undo-redo-spec.md).
 //
 // A phone with a small budget open, driven through the budget's public door. It stays offline between uploads,
 // so changes wait as on a phone with no signal; `flush` is a sync. A desktop edit is a diff desktop writes after

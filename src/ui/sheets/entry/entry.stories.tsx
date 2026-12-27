@@ -1,0 +1,86 @@
+// The New Transaction sheet, opened from the dock over the demo budget as a person opens it. The amount fills from the
+// right like a till (1 is 0.01), the type menu sets its sign, and Save records exactly that amount, signed, for the
+// engine to send (sheets/entry/entry.tsx, sheets/entry/entry-form.ts).
+import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { settled } from '../../fixtures/gestures';
+import { demoLoader, type Loaded, onBudget } from '../../fixtures/screen';
+import { EntrySheet } from './entry';
+
+const meta = {
+  title: 'Sheets/Entry',
+  component: EntrySheet,
+  ...onBudget(demoLoader),
+  play: async ({ canvasElement }) => {
+    await settled();
+    await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Add Transaction' }));
+    await waitFor(() => expect(sheet(canvasElement)).not.toBeNull());
+  },
+} satisfies Meta;
+export default meta;
+// The stories draw from their loaders (render), not from args, so no story names every prop of `component`.
+type Story = StoryObj;
+
+/** The sheet's own <dialog> is in its shadow root, out of Testing Library's reach; its contents are not. */
+const sheet = (root: HTMLElement) => root.ownerDocument.querySelector('ios-sheet[label="New Transaction"]');
+const body = (root: HTMLElement) => within(root.ownerDocument.body);
+const amount = (root: HTMLElement) => body(root).getByRole('button', { name: /^Amount\b/ });
+
+/** Opens the pad if it is not open, and types `keys` on it. */
+async function type(root: HTMLElement, keys: string) {
+  if (!body(root).queryByRole('button', { name: 'Done' })) await userEvent.click(amount(root));
+  await body(root).findByRole('button', { name: 'Done' });
+  for (const k of keys) await userEvent.click(body(root).getByRole('button', { name: k === '<' ? 'back' : k }));
+}
+
+/** Saves the sheet as it is, past the no-category question, and waits for it to close. */
+async function save(root: HTMLElement) {
+  if (body(root).queryByRole('button', { name: 'Done' })) await userEvent.click(body(root).getByRole('button', { name: 'Done' }));
+  await userEvent.click(body(root).getByRole('button', { name: 'Save' }));
+  const anyway = await body(root).findByRole('button', { name: 'Save Without Category' }).catch(() => null);
+  if (anyway) await userEvent.click(anyway);
+  await waitFor(() => expect(sheet(root)).toBeNull());
+}
+
+export const New: Story = {
+  play: async (context) => {
+    await meta.play(context);
+    await expect(amount(context.canvasElement)).toHaveAccessibleName(/^Amount, minus \$/);
+  },
+};
+
+export const TillEntry: Story = {
+  play: async (context) => {
+    await meta.play(context);
+    const root = context.canvasElement;
+    await type(root, '1');
+    await expect(amount(root)).toHaveAccessibleName('Amount, minus $0.01');
+    await type(root, '2345');
+    await expect(amount(root)).toHaveAccessibleName('Amount, minus $123.45');
+    // The delete key is named by its code, not its word (UI-08).
+    await type(root, '<');
+    await expect(amount(root)).toHaveAccessibleName('Amount, minus $12.34');
+  },
+};
+
+/** Spending saves as money out, Inflow as money in: the same digits, the sign the menu shows. */
+export const SignAndSave: Story = {
+  play: async (context) => {
+    await meta.play(context);
+    const root = context.canvasElement;
+    const { budgets } = context.loaded.app as Loaded;
+    const unsent = () => budgets.opened().view().unsent.map((t) => t.amount);
+
+    await type(root, '1');
+    await save(root);
+    await waitFor(() => expect(unsent()).toEqual([-0.01]));
+
+    await meta.play(context);
+    await type(root, '1');
+    await userEvent.click(body(root).getByRole('button', { name: 'Done' }));
+    await userEvent.selectOptions(body(root).getByRole('combobox', { name: 'Transaction type' }), 'Inflow');
+    await expect(amount(root)).toHaveAccessibleName('Amount, plus $0.01');
+    await save(root);
+    await waitFor(() => expect(unsent().sort()).toEqual([-0.01, 0.01]));
+  },
+};

@@ -1,4 +1,5 @@
 import react from '@vitejs/plugin-react';
+import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
@@ -12,7 +13,12 @@ import { touchIcons } from './vite.touch-icon';
 // (desktop/index.html, src/desktop/main.tsx) at its own paths (/budget, /accounts/…; src/desktop/model/routes.ts).
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
-const { version } = JSON.parse(readFileSync(here('./npm/package.json'), 'utf8')) as { version: string };
+// The site's version is its release day; the npm package has a number of its own (npm/package.json).
+const { version } = JSON.parse(readFileSync(here('./package.json'), 'utf8')) as { version: string };
+let commit = process.env.APP_COMMIT ?? 'unknown';
+try {
+  commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+} catch {}
 
 // Relative paths by default, so the phone's build works from any folder on any web server.
 const BASE = process.env.BASE_PATH ?? './';
@@ -47,7 +53,7 @@ function desktopPages(): Plugin {
 
 export default defineConfig({
   base: BASE,
-  define: { __APP_VERSION__: JSON.stringify(version), __APP_COMMIT__: JSON.stringify(process.env.APP_COMMIT ?? 'unknown'), __APP_BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
+  define: { __APP_VERSION__: JSON.stringify(version), __APP_COMMIT__: JSON.stringify(commit), __APP_BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
   plugins: [desktopPages(), demoDropbox(), react(), firstPaintValues(), touchIcons(), serviceWorker()],
   experimental: {
     renderBuiltUrl: (filename: string, { hostId, hostType }: { hostId: string; hostType: string }) => (hostType === 'html' && ROOTED.some((page) => hostId.replaceAll('\\', '/').endsWith(page)) ? `${ROOT_BASE}${filename}` : undefined),

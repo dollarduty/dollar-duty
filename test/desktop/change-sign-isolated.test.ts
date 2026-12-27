@@ -1,5 +1,5 @@
 // A change's sign and its figure are isolated together ("+$212.40 more"), so right to left the sign stays left of the
-// digits, as every money figure's (.claude/rules/ui.md). The desktop's Spending once drew the sign in a <bdi> of its own beside the
+// digits, as every money figure's. The desktop's Spending once drew the sign in a <bdi> of its own beside the
 // figure, which a right-to-left line put after the digits; the phone's story (SpendingRightToLeft) measures its own.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

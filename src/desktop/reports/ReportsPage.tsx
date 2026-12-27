@@ -206,7 +206,7 @@ function ListFilter({ list, filter, choices, groups, all, one, many = `${one}s`,
         <span className="dd-filter-label">
           <bdi>{label}</bdi>
         </span>
-        <Icon name="chevron-down" size={12} />
+        <Icon name="caret" size={8} />
       </Button>
       <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start" style={{ padding: 10, minWidth: 240, maxHeight: 420, overflowY: 'auto' }}>
         {/* The rows keep their height and the popover scrolls: shrunk to fit its 420px, they drew over each other. */}

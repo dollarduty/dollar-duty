@@ -1,4 +1,4 @@
-// Import from Bank through `{ import }`: a SimpleFIN pull lands as an imported file does
+// Import from Bank through `{ import }` (docs/bank-import.md): a SimpleFIN pull lands as an imported file does
 // (unapproved, matched with the one entered by hand, desktop's YNABIDs), and a repeat pull, however its window
 // overlaps the last, brings in only what is new, even a second same-amount charge on a day already pulled.
 import { describe, expect, it } from 'vitest';

@@ -379,7 +379,7 @@ function PlanCard() {
 }
 
 /**
- * Bank Import: the SimpleFIN setup token, claimed and kept in this browser only, and each bank
+ * Bank Import (docs/bank-import.md): the SimpleFIN setup token, claimed and kept in this browser only, and each bank
  * account linked to an account of this budget. The phone's Settings → Bank Import has the same.
  */
 function BankCard() {

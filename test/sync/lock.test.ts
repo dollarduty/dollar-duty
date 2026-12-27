@@ -1,4 +1,4 @@
-// The cross-tab sync lock, against a fake Web Locks API.
+// The cross-tab sync lock (docs/sync/05-single-writer.md, L1–L6), against a fake Web Locks API.
 import { describe, expect, it, vi } from 'vitest';
 import { grantingLocks, withSyncLock } from '../../src/engine/sync';
 import { FakeLocks } from '../support/fake-locks';
