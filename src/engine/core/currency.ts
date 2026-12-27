@@ -293,12 +293,12 @@ export interface Currency {
 /** How a typed sum comes to whole cents. 'ynab4', desktop's roundAmount: half away from zero, so 1.005 is 1.01.
  *  'nynab', new YNAB's field: the figure as the computer holds it, rounded to cents (toFixed), so 1.005, held as
  *  1.00499…, is 1.00; 1.015 is 1.01, 1.006 is 1.01 and 2.675 (2.67499…) is 2.67, and only whole cents are kept
- *  (measured 2026-11-29 on YNAB; Math.round of ×100 would give 2.68, since 2.675 × 100 comes to 267.5). */
+ *  (measured on YNAB; Math.round of ×100 would give 2.68, since 2.675 × 100 comes to 267.5). */
 export type SumRounding = 'ynab4' | 'nynab';
 
 /**
  * Works out "1200+300-50" style input, and "120×3÷4" from the budget cell's calculator, × and ÷ first as new YNAB's
- * does (2026-11-29; it went left to right before), rounded as the budget rounds amounts. Null if it is not a valid sum, divides by 0, or comes to
+ * does, rounded as the budget rounds amounts. Null if it is not a valid sum, divides by 0, or comes to
  * AMOUNT_LIMIT or more either way.
  */
 function parseAmount(text: string, digits: number, rounding: SumRounding = 'ynab4'): number | null {

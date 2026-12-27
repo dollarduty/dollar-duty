@@ -9,7 +9,7 @@ import { Button, Icon, Popover, Stack } from '../kit';
 
 /**
  * The month picker's face: the year with its arrows, and the year's twelve months, marked as the strip marks them
- * (2026-12-05): the shown ones filled, this month in the accent ink; months outside the budget are dimmed.
+ *: the shown ones filled, this month in the accent ink; months outside the budget are dimmed.
  */
 function MonthGrid({ month, count = 1, current, dates, year, onYear, onPick, from, to }: { month: string; count?: number; current: string; dates: string; year: string; onYear: (year: string) => void; onPick: (month: string) => void; from?: string; to?: string }) {
   const yearNumber = Number(year);
@@ -98,15 +98,15 @@ function YearButton({ year, open, setOpen, triggerRef }: { year: string; open: b
 }
 
 /**
- * The month strip, laid out as YNAB 4's (2026-12-05): the previous arrow, the year (which opens a month picker), the
+ * The month strip, laid out as YNAB 4's: the previous arrow, the year (which opens a month picker), the
  * year's twelve months, January to December, then the next arrow. The year is the selected month's (stripAnchor), and
  * the twelve never slide across a new year: only the shown months in that year are lit, so December to February,
  * December selected, lights December alone (model/budget-grid.ts stripMonths).
- * Three marks, each with one meaning (2026-12-05), as calendars draw them (Google's, Apple's, Outlook's):
+ * Three marks, each with one meaning, as calendars draw them (Google's, Apple's, Outlook's):
  * - the lit run: the months on the page;
  * - the dot under a name: the selected month among them (the one the inspector reads, its card capped), where more than one shows;
  * - the accent ink: this month, today's, wherever it is.
- * Today, after the next arrow, is there only while this month isn't shown (2026-12-22): it shows the months from it and
+ * Today, after the next arrow, is there only while this month isn't shown: it shows the months from it and
  * selects it, as the 0 key does. Its room is always kept, so the months never move as it comes and goes.
  * A click on a month shows the months from it and selects it, and
  * pointing at one marks the months a click would show. Where twelve short names don't fit the title bar's

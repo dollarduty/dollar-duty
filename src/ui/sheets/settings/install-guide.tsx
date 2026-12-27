@@ -1,4 +1,4 @@
-// The install guide chosen from the playground: one sheet with the phone's own three steps, over the budget.
+// The install guide: one sheet with the phone's own three steps, over the budget.
 // iOS Safari and Android Chrome each get their own steps, icons and closing note; Settings shows the same page.
 import { useRef } from 'react';
 import appIcon from '../../../assets/brand/icon.svg';

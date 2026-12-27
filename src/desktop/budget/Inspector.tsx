@@ -620,7 +620,7 @@ function TargetEditor({ category, month, target, busy, problem, onSave, onCancel
 
 /**
  * The categories a filter or search leaves in the table, and its name: the month's figures add up those alone, as YNAB's
- * summary does under a filter (2026-11-29: under Overspent it said Available $2,000.67 while YNAB's said −$925.00).
+ * summary does under a filter (without this, under Overspent it said Available $2,000.67 while YNAB's said −$925.00).
  */
 export type InView = { ids: readonly string[]; name: string };
 

@@ -3,7 +3,7 @@
 // the months still shown are seen to move over and the new one slides in from the edge, under the pinned names or past the
 // frame's end. Only what is in the cells moves: the names, the row bands and the lines between stay, as they are the same
 // rows. With one month shown nothing moves: it only faded, which said nothing the month strip doesn't, and cost more than
-// drawing the new figures (2026-12-22).
+// drawing the new figures.
 // Played on the cells on screen, from script: as a mark on the page that CSS animated every cell by, it restyled the whole
 // table twice a step, 27ms where this takes 7.
 import { type RefObject, useLayoutEffect, useRef } from 'react';

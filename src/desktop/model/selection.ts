@@ -30,7 +30,7 @@ export type PickedFrom = 'name' | 'figure' | 'available' | 'box';
 /**
  * Whether picking from there opens a shut inspector. Only a click on the name opens it, since that asks to see
  * the category. A figure, the Available pill or a checkbox leaves it shut, so the page's width doesn't
- * change around the field or popover the click just opened (2026-12-11: docking the inspector on a figure's click
+ * change around the field or popover the click just opened (without this, docking the inspector on a figure's click
  * reflowed the columns under the field being typed in). When the inspector is open, it shows the row picked.
  */
 export function picksOpenInspector(from: PickedFrom): boolean {

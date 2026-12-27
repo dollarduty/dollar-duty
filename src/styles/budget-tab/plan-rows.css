@@ -257,7 +257,7 @@
    money (flex-grow, so it reads from the line's start in either direction). What is left solid in green or, while a
    target falls short, yellow; spent in that colour's paler tint with a fine stripe; overspent red with the same stripe
    (amber when owed on a card); what a target still needs this month a faint wash of its yellow; the rest of what it asks
-   bare track. New YNAB's bar (measured 2026-12-11): 4px, a round-ended capsule on a warm track ringed a step darker,
+   bare track. New YNAB's bar (measured): 4px, a round-ended capsule on a warm track ringed a step darker,
    its weeks cut 4px apart. */
 .cat-bar {
   --cb-fill: var(--pr-bar-fill);

@@ -496,7 +496,7 @@
 
 /* ---------- Which device is this? (ChooseDevice.tsx) ---------- */
 
-/* The device playground's "In page": the question is the page's empty state, a card where the budget will be, rising
+/* The question is the page's empty state, a card where the budget will be, rising
    in. */
 .dd-device-dock {
   flex: 1;

@@ -1,4 +1,4 @@
-// The register's Scheduled Transactions group, above its transactions, as YNAB web draws it (measured 2026-12-10): a
+// The register's Scheduled Transactions group, above its transactions, as YNAB web draws it (measured): a
 // beige band with a calendar, the group's name and a chevron that folds it away, then each schedule desktop will enter
 // (model/scheduled.ts) on a quieter band, in grey upright type, its repeat mark after its date, and a thin beige gap
 // before the transactions. They are not transactions yet, so never selected and left out of running balances; clicking

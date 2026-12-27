@@ -80,7 +80,7 @@ export function useShownMonths(view: BudgetView, page: RefObject<HTMLDivElement 
   const pageLeast = tableMinWidth(1, FIGURE_MIN, names) + PAGE_PADDING;
   // The selected month, which the inspector and the filters read: the one last clicked or tabbed into, else this month while it is on the page, else the first
   // shown (inspectedMonth). With more than one month shown, its card wears the accent cap (MonthCard), the inspector open or
-  // not (2026-12-04: it showed only while the inspector was open).
+  // not (without this, it showed only while the inspector was open).
   const [chosenMonth, setChosenMonth] = useState<string | null>(null);
   const inspected = inspectedMonth(months, chosenMonth, thisMonth);
   // Money taken from the future: the first future month below zero is warned by the active month's Ready to Assign

@@ -62,8 +62,7 @@
   border-radius: var(--k-radius);
   border: 1px solid transparent;
   background-color: transparent;
-  /* The accent, as everything you can press is: one colour says "this does something" (2026-12-07, from the title
-     bar's rule of 2026-12-04). A primary button takes its own label colour, a disabled one the fainter one, below. */
+  /* The accent, as everything you can press is: one colour says "this does something". A primary button takes its own label colour, a disabled one the fainter one, below. */
   color: var(--d-accent);
   outline: none;
   white-space: nowrap;

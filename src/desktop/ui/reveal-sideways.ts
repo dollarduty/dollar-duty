@@ -1,7 +1,7 @@
 // Brings an element into view sideways only, in each scroll area around it that scrolls sideways. scrollIntoView has no
 // "leave the block axis alone": block 'nearest' on an element in a pinned header, inside a scroller whose
 // scroll-padding-block-start is that header's height (budget.css .dd-budget-page), finds it "under" the padding and
-// scrolls up by the header's height on every call (2026-12-05: each month paged moved the budget table up 106px).
+// scrolls up by the header's height on every call (without this, each month paged moved the budget table up 106px).
 
 /** How far to scroll a view [start, end) so [from, to) is in it, as scrollIntoView's 'nearest' does: 0 when it is already in, or wider than the view and covering it. */
 export function nearestDelta(from: number, to: number, start: number, end: number): number {

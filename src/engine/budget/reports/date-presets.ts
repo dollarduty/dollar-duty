@@ -9,7 +9,7 @@ export interface DatePreset extends MonthRange {
 }
 
 /**
- * A month's short name, the same on the phone and the desktop (2026-12-05): "Sep", never "Sept". Some English locales
+ * A month's short name, the same on the phone and the desktop: "Sep", never "Sept". Some English locales
  * (en-GB, en-IN) give September four letters where every other month has three. It was the widest name in the desktop's
  * month strip, so every month's slot was a letter wider.
  */

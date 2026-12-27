@@ -76,12 +76,12 @@ export interface Env {
   network: { online(): boolean; onWake(wake: (reason: Wake) => void): void };
   /**
    * Whether this browser keeps a Budget.yfull of its own in the folder as it syncs, which YNAB 4 then loads the budget
-   * from. On where a host leaves it out; the oracle judged it on 2026-11-17.
+   * from. On where a host leaves it out; YNAB 4 was tested opening one.
    */
   fullFiles?(): boolean;
   /**
    * Whether a new device of this app registers as a digit (0..9), spending none of YNAB 4's 26 letters (sync letters.ts
-   * pickNewDeviceId). On where a host leaves it out; the oracle judged it on 2026-11-19.
+   * pickNewDeviceId). On where a host leaves it out; YNAB 4 was tested reading one.
    */
   digitIds?(): boolean;
   /**

@@ -58,7 +58,7 @@ export function useRegisterRows(accountId: string, account: Account | null | und
   const paged = useMemo(() => (older ? [...first, ...older.rows] : first), [first, older]);
   const listed = ordered ?? (searched ? searched.rows : paged);
   // However many are listed, only the first of them are drawn, and more as the end comes near (ReadAhead): a search that
-  // found 5,456 rows drew them all, and held the page 6 to 12 seconds a letter (2026-12-22). A new filter or sort starts
+  // found 5,456 rows drew them all, and held the page 6 to 12 seconds a letter. A new filter or sort starts
   // from the first again. `rows` is what the page acts on: everything a search found, a sorted register's as far as drawn.
   const list = `${filterKey}|${sort.key}|${sort.dir}|${hiding}`;
   const [reach, setReach] = useState({ list, rows: DRAWN });

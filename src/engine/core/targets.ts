@@ -99,7 +99,7 @@ export interface TargetProgress {
 export interface TargetContext {
   /**
    * The month is after the one we are in. YNAB's screen then counts nothing left over towards a weekly or monthly
-   * "Refill up to", as it may yet be spent (its API still counts it; checked on screen with the DD Eval plan, 2026-12-22).
+   * "Refill up to", as it may yet be spent (its API still counts it; checked on screen with the DD Eval plan).
    */
   notBegun?: boolean;
   /** For a card's payment category, what the card owes, in the currency's units. */

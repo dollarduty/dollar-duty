@@ -14,7 +14,7 @@ export function createPhoneStorage(env: Env) {
   /**
    * How many changes wait in a budget's record. The screens ask on every redraw (the view's snapshot), so the count is
    * kept by the record's text and the record is parsed again only when it changed: parsing a real budget's record on each
-   * redraw cost ~200ms an edit (audit P1-2, 2026-11-29).
+   * redraw cost ~200ms an edit (audit P1-2).
    */
   const counted = new Map<string, { text: string; waiting: number }>();
   const waitingOf = (at: string) => {

@@ -1,5 +1,5 @@
-/* The state matrix (StateMatrix.tsx). Every colour is a look.css role; a frame picks its theme with color-scheme, as
-   the toast playground's do, so light and dark are drawn at once from the same roles. */
+/* The state matrix (StateMatrix.tsx). Every colour is a look.css role; a frame picks its theme with color-scheme,
+   so light and dark are drawn at once from the same roles. */
 .sm-root {
   box-sizing: border-box;
   min-height: 100vh;

@@ -75,7 +75,7 @@ body {
   --ls-title: -0.01em;
 }
 
-/* The hierarchy, measured against YNAB's own (2026-12-05): content outranks chrome. A category's name (16) is larger
+/* The hierarchy, measured against YNAB's own: content outranks chrome. A category's name (16) is larger
    than the sidebar's accounts (14) and their balances (12); a name is a step larger than its figures; every figure in
    one column is one size, and weight alone marks a total. Medium is the resting weight; semibold marks a heading or a
    total; bold is kept for the one figure a page is about and for today. A label is caption, medium, in capitals,

@@ -33,7 +33,7 @@ textarea,
   -webkit-user-select: none;
   user-select: none;
 }
-/* Everything you can press shows the hand, as YNAB's does (2026-12-04): links, buttons, chips, menu items, tabs, the
+/* Everything you can press shows the hand, as YNAB's does: links, buttons, chips, menu items, tabs, the
    options of a list, checkboxes and switches, and the rows that open something. Not when it is off. Fields keep the text
    cursor and the panes' edges their resize cursor. At no specificity, so a control's own rule can still say otherwise;
    a control drawn with `all: unset` (which takes the cursor too) sets the hand itself. */
@@ -77,7 +77,7 @@ textarea,
   /* The line between the sidebar and the page, as claude.ai draws it (a card's own line, so it follows the theme). */
   border-inline-end: 1px solid var(--d-side-line);
   color: var(--d-side-text);
-  /* The accounts at 14px, as YNAB's (measured 2026-12-05): its pages are 16px, its accounts 14 and their balances 12,
+  /* The accounts at 14px, as YNAB's (measured): its pages are 16px, its accounts 14 and their balances 12,
      so the sidebar sits under the budget's 16px names rather than over them. */
   font-size: var(--fs-body);
   /* The kit's 8% hover barely showed on the navy: the sidebar's rows lift a step more under the pointer. */
@@ -656,7 +656,7 @@ button.dd-side-add:focus-visible {
 .dd-titlebar {
   display: grid;
   /* The start never under its least (bar-least.ts startLeast sets --dd-start-least): Back and Forward, and the budget's
-     name whole up to about 25 letters (2026-12-04: a narrow window cut it to its first letters). The frame scrolls
+     name whole up to about 25 letters (without this, a narrow window cut it to its first letters). The frame scrolls
      before the name is cut; only a longer name is, its whole in the tooltip. */
   grid-template-columns: minmax(var(--dd-start-least, 4.5rem), 1fr) auto minmax(auto, 1fr);
   column-gap: 12px;
@@ -734,14 +734,13 @@ button.dd-side-add:focus-visible {
   flex: 0 1 auto;
 }
 
-/* The title bar's controls, worded or icons, in the accent: one colour says "this does something" (2026-12-04, the
-   Clear actions playground). It stays under the pointer, pressed or open, the kit's state layer darkening it. Enabled
+/* The title bar's controls, worded or icons, in the accent: one colour says "this does something". It stays under the pointer, pressed or open, the kit's state layer darkening it. Enabled
    only: a disabled one keeps the kit's fainter colour, so it still looks unavailable. */
 .dd-titlebar :is(.dd-quiet, .k-icon-btn):not([data-disabled], :disabled) {
   color: var(--d-accent);
 }
 /* A toggle that is on (Hide amounts) is selected: the chosen fill (--d-selected). The inspector's button is a plain button,
-   never held down: the panel beside it already shows whether it is open (2026-12-05). */
+   never held down: the panel beside it already shows whether it is open. */
 .dd-titlebar .k-icon-btn[aria-pressed='true'] {
   background-color: var(--d-selected);
 }

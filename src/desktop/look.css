@@ -2,8 +2,8 @@
  * The desktop's design tokens: the only file in the desktop that writes a colour. In light, a
  * nYNAB user's frame: a navy sidebar, a white page and cards with warm stone-grey bands and lines,
  * lime and salmon money pills; in dark, Ink Black. Thin progress lines and one accent for all you can press: navy in
- * light, a coral in dark (picked 2026-12-07 over a saturated blue, itself in place of a navy tint, which lightened to
- * read was a pale lavender that passed for text). Duty Orange for warnings in light, amber in dark; dark's red figures
+ * light, a coral in dark (a navy tint, lightened to
+ * read, would be a pale lavender that passed for text). Duty Orange for warnings in light, amber in dark; dark's red figures
  * sit on their pill, apart from the coral. What is chosen (a picked row, a selected one, a chip that is on) is lavender
  * in light and Note Sage in dark, as each theme's sidebar marks its chosen page.
  * test/desktop/theme-roles.test.ts holds these apart, and the Desktop/Theme roles story shows them. Desktop
@@ -207,7 +207,7 @@
   --d-side: light-dark(var(--d-b-side), var(--d-n-side));
   --d-card: light-dark(var(--d-n-white), var(--d-n-card));
   --d-band: light-dark(var(--d-f-band), var(--d-n-band));
-  /* A register's Scheduled Transactions group, as YNAB web draws it (measured 2026-12-10): its heading on a warm beige
+  /* A register's Scheduled Transactions group, as YNAB web draws it (measured): its heading on a warm beige
      band (#f3eee2) and each schedule on the frame's band (YNAB's #f8f6f2), a step apart; dark lifts the heading a step
      over the band. */
   --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-n-line));
@@ -227,7 +227,7 @@
   --d-side-press: light-dark(var(--d-n-97), var(--d-u-79));
   /* An overdrawn account or card in the sidebar, as YNAB flags it: in light a white pill, red figures, on the navy. In
      dark the overspent pill's red and white: a white pill was the brightest thing on the screen (16:1 on the sidebar, brighter than
-     its text) and glared (2026-12-07). In dark the pill stands out by its colour, not by its light
+     its text) and glared. In dark the pill stands out by its colour, not by its light
      (test/desktop/theme-roles.test.ts). */
   --d-side-neg-pill: light-dark(var(--d-n-white), var(--d-p-bar));
   --d-side-neg-pill-fg: light-dark(var(--d-r-52), var(--d-n-white));
@@ -288,7 +288,7 @@
   --d-credit-ink: light-dark(var(--d-y-pill-ink), var(--d-y-pill-ink-dark));
   --d-credit-fg: light-dark(var(--d-a-32), var(--d-a-95));
   --d-zero-bg: light-dark(var(--d-f-line), var(--d-n-band));
-  /* A zero Available pill: new YNAB's warm beige in light (2026-12-11), the zero fill in dark. */
+  /* A zero Available pill: new YNAB's warm beige in light, the zero fill in dark. */
   --d-zero-pill: light-dark(var(--d-f-scheduled-head), var(--d-n-band));
   --d-zero-fg: var(--d-text-2);
   /* A zero figure in the budget grid: the second text colour, as YNAB greys its zeros, so rows of ₹0.00 carry less ink.
@@ -305,7 +305,7 @@
   --d-neg-text: light-dark(var(--d-p-text), var(--d-r-84));
   --d-atb-bg: light-dark(var(--d-l-atb), var(--d-g-26));
   --d-atb-fg: light-dark(var(--d-c-text), var(--d-g-84));
-  /* Ready to Assign's ink (--d-atb-fg) is the text's in light, as new YNAB's is (2026-12-11), and green in dark.
+  /* Ready to Assign's ink (--d-atb-fg) is the text's in light, as new YNAB's is, and green in dark.
      An Available pill, green or red: YNAB's own in each theme, dark's its bar's (palette.ts desktopLime). The month
      card's Available to Budget is a lime box in light and, in dark, a green figure on the band. */
   --d-avail-pos-bg: light-dark(var(--d-l-pill), var(--d-l-bar));
@@ -315,14 +315,14 @@
   --d-avail-pos-fg: light-dark(var(--d-l-pill-text), var(--d-g-84));
   --d-atb-figure-bg: light-dark(var(--d-l-atb), var(--d-n-band));
   /* A warning: a sync that needs you, a file that will not read. Duty Orange in light; amber in dark, where Duty Orange
-     is the coral accent's own hue (2026-12-07). */
+     is the coral accent's own hue. */
   --d-warn-bg: light-dark(var(--d-o-95), var(--d-a-32));
   --d-warn-fg: light-dark(var(--d-o-44), var(--d-a-90));
   --d-warn-line: light-dark(var(--d-o-74), var(--d-a-70));
 
   /* Progress: a grey track; money green, or yellow while a target falls short, each with a soft partner its spent part
      is striped with; red past what there was money for; what a target still needs outlined in yellow. */
-  /* A category's bar: in light new YNAB's own (measured off app.ynab.com, 2026-12-11), a warm beige track ringed a
+  /* A category's bar: in light new YNAB's own (measured off app.ynab.com), a warm beige track ringed a
      step darker, its green and its yellow, and each one's paler tint for what was spent from it. */
   --d-bar-track: light-dark(var(--d-f-scheduled-head), var(--d-n-line));
   --d-bar-ring: light-dark(var(--d-c-track), var(--d-n-line));

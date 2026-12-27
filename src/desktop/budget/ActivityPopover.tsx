@@ -36,7 +36,7 @@ export function ActivityPopover({ month, categoryId, name, amount, children }: {
       <a
         ref={trigger}
         // The category's own transactions, as Show in All accounts opens them, so ⌘-click or a new tab finds the same list
-        // (2026-11-29: the address had the month alone, and a new tab listed every category's).
+        // (without this, the address had the month alone, and a new tab listed every category's).
         href={hrefFor({ page: 'accounts', accountId: 'all', search: open.categorySearch(categoryId), months: { from: month, to: month } })}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;

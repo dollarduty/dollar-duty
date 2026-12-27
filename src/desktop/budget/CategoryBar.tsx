@@ -9,7 +9,7 @@ import { useAmountsHidden } from '../ui/amounts';
 /**
  * A row's caption (engine rowCaption, captionChunks) in whole pieces: a figure that leads it, the words of what matters,
  * then what adds to it. Each piece shows whole or not at all, so a short row shows the figure alone, or nothing, never a
- * cut word ("Oversp…" said less than the red bar and pill; 2026-12-04). Its tooltip and the bar's say it whole.
+ * cut word ("Oversp…" said less than the red bar and pill). Its tooltip and the bar's say it whole.
  */
 function RowCaptionText({ caption, amount }: { caption: RowCaption | null; amount: (n: number) => ReactNode }) {
   if (!caption) return null;
@@ -45,7 +45,7 @@ export function WithBar({ cell, target, bills, debt, month, children }: { cell: 
   return (
     <div style={{ flex: 1, minWidth: 0, padding: '6px 0', display: 'flex', flexDirection: 'column' }}>
       {/* One line, always, as YNAB's: the name takes its whole width first, trimming with "…" only when it alone is wider
-          than the line, and the caption takes what is left, in whole pieces (2026-12-04: both were cut, "Dining / G…
+          than the line, and the caption takes what is left, in whole pieces (without this, both were cut, "Dining / G…
           Oversp…"). The name's tooltip, the Available pill's and the inspector still say each whole. */}
       <div className="dd-name-line">
         <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flex: '0 1 auto', minWidth: '5em' }}>{children}</div>

@@ -1,10 +1,10 @@
 // What the page shows while a budget is read: the budget page itself, its toolbar, month cards, column heads and the
 // inspector's frame drawn as they are, with a grey bar only where the budget's own words or figures will be, from the
-// first frame, as the sidebar's bars are (2026-11-29: the page stayed blank for its first 300 ms beside the sidebar's
+// first frame, as the sidebar's bars are (without this, the page stayed blank for its first 300 ms beside the sidebar's
 // bars, and read as broken). It has the layout the page will have (the months and the inspector the reader last chose,
 // Compact rows), so the budget arrives as data filling in, not a page rearranging. The budget's is drawn in the page's
 // own markup and classes, its columns sized by the page's rules from what the page measured last, so every line,
-// control and title-bar button is where the page's will be to the pixel (2026-12-15: measured identical at 1440px). It fades in over that time
+// control and title-bar button is where the page's will be to the pixel. It fades in over that time
 // (reading.css), so a read from this computer's copy never flashes a hard placeholder, and once up it stays a
 // moment (useReadingHold). No figure is drawn that is not the budget's. Past 5 s it says it is still reading and
 // offers a way out. Reduce Motion stills the shimmer (reading.css).

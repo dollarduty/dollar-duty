@@ -89,7 +89,7 @@ export function BudgetCorner({ list, find, moves, monthNamed, addingGroup, onAdd
             <span className="dd-add-text">Add group</span>
           </Button>
           {/* Icons alone at every width, their tooltips and names saying the rest: words that came and went with the names'
-              column's room changed the toolbar whenever the inspector opened or shut (2026-12-04). */}
+              column's room changed the toolbar whenever the inspector opened or shut. */}
           <span className="dd-corner-undo" data-searching={searching || undefined}>
             <Tooltip text={undoText}>
               <Button variant="bare" className="dd-tool" aria-label={undoText} isDisabled={!undoId} onPress={() => undoId && open.undoOrRedo(undoId)}>

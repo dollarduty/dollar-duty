@@ -37,7 +37,7 @@ export function useListed(view: BudgetView, months: Month[], inspected: Month | 
   // Desktop's Uncategorized row, listed first while a month shown has uncategorised activity or money, so the rows add up
   // to the header's Available; the filter and search choose it as they choose any category.
   // What each card owes, by its payment category: the filters' Underfunded and Overfunded read it, as Auto-Assign does.
-  // The month the filter reads: the selected one, as the Inspector and the bars do (2026-12-05: it read any month shown,
+  // The month the filter reads: the selected one, as the Inspector and the bars do (without this, it read any month shown,
   // so overspending settled in a past month counted on the Overspent chip and the count moved as the months scrolled).
   const filterMonths = inspected ? [inspected] : months;
   const owed = useMemo(() => (view.rules === 'nynab' ? cardsOwe(view.accounts) : {}), [view.rules, view.accounts]);

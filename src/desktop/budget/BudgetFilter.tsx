@@ -163,7 +163,7 @@ export function BudgetFilter({
   fitLatest.current = fit;
   const observer = useRef<ResizeObserver | null>(null);
   // Only when what the chips say changes, or which show; the observer sees their room change. Reading widths on every
-  // redraw laid the whole table out again each time, three times a month's step (2026-12-22: 55 of its 150ms). Once
+  // redraw would lay the whole table out again each time, a third of the time a month's step takes. Once
   // drawn, the observer is asked to look again, which it does after the frame's own layout and before its paint.
   const drawnAs = [chosen, overspent, splits, full, split.shown.join(), offered.join(), views.map((v) => v.name).join('\n')].join('|');
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again for what the chips are drawn from, not for each redraw's new functions

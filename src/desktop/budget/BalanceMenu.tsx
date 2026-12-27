@@ -25,7 +25,7 @@ type Mode = 'transfer' | 'cover' | 'note' | null;
 
 /**
  * `tip`: what the pill's colour or arrow means, in words; the tooltip shows it, with the category's note, on hover and on
- * focus. A click opens what YNAB's does, with no menu first (2026-11-29: a menu of Transfer and Add note came first):
+ * focus. A click opens what YNAB's does, with no menu first:
  * Cover for an overspent category, else Move. Under the form, the rest: the category's note, and YNAB 4's overspending
  * choice. The row is picked as it opens, so the inspector shows the category the money leaves.
  */

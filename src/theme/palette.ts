@@ -18,13 +18,12 @@ export const BRAND = {
   /** Ink Black: text, and the dark page. */
   navy: '#111111',
   /** Duty Orange: the brand's mark and pictures, light's warnings and the second chart series. Never on
-   *  something you can press in light (2026-12-04: the accent moved to navy); dark's coral accent is of its hue. */
+   *  something you can press in light, whose accent is navy; dark's coral accent is of its hue. */
   orange: '#e2531b',
   /** The accent, in both views: everything you can press, the focus ring and a control that is on. Dark
    *  takes MORE.coral instead, in both views. What is chosen is a soft fill of it in light, Note Sage in dark
    *  (--d-selected, --d-pick-bg).
-   *  A brighter tint of the sidebar's navy, as YNAB's one blue: apart from the red and amber money pills (picked in the
-   *  Clear actions playground, 2026-12-04). Links and buttons take a deeper or lighter step of its hue that reads. */
+   *  A brighter tint of the sidebar's navy, as YNAB's one blue: apart from the red and amber money pills. Links and buttons take a deeper or lighter step of its hue that reads. */
   accent: '#4b4fcc',
   /** Note Sage: quiet fills only, never text (the desktop's chosen page in its sidebar). */
   sage: '#8da18a',
@@ -54,7 +53,7 @@ export const MORE = {
   dusk: '#1d2433',
   /**
    * The accent in dark, in both views (the desktop's u ramp, the phone's tint): everything you can press there. A coral,
-   * picked 2026-12-07 over the saturated blue (a navy tint light enough to read on Ink Black is a pale lavender that
+   * picked over the saturated blue (a navy tint light enough to read on Ink Black is a pale lavender that
    * passes for text). It is drawn at full colour (derive.ts, u), so it stays apart from the cream text; dark's red figures
    * are deeper and redder on the phone and sit on their pill on the desktop, and dark's warnings are amber, so none is
    * taken for it. test/desktop/theme-roles.test.ts and test/theme/phone-accent.test.ts hold this.
@@ -185,13 +184,13 @@ function shades(brand: Brand, money: Money, more: More) {
     },
     /**
      * Money's pills (the l, y and p steps): nYNAB's lime for money there, as pills under dark text of their own hue. The
-     * pill and the Ready to Assign box are new YNAB's own (measured off app.ynab.com, 2026-12-11): the pill a deeper lime
+     * pill and the Ready to Assign box are new YNAB's own (measured off app.ynab.com): the pill a deeper lime
      * than the box. Text on the box is the ink, as YNAB's is; pillText is the desktop's green figure where one stands bare.
-     * bar is new YNAB's funded bar (2026-12-11); spent money in it is the pill's lime.
+     * bar is new YNAB's funded bar; spent money in it is the pill's lime.
      *
      * A category's pill in dark is its bar's colour: YNAB's iPhone app fills dark's pills with the same green, yellow and
      * red as its bars. pillInk and pillInkDark are the figure on the pill in each theme, and the red pill is the app's
-     * salmon under a dark red (all from its Display Options screen, 2026-12-26, read as sRGB: the shots are Display P3).
+     * salmon under a dark red (all from its Display Options screen, read as sRGB: the shots are Display P3).
      */
     desktopLime: {
       pill: shade(green, 0.245, 0.923, -0.4), // #aee865
@@ -202,7 +201,7 @@ function shades(brand: Brand, money: Money, more: More) {
       bar: shade(green, -0.126, 1.001, 1.8), // #77ba21
     },
     /**
-     * New YNAB's yellow pill (2026-12-11): a target still short this month, and credit overspending, in light. bar and
+     * New YNAB's yellow pill: a target still short this month, and credit overspending, in light. bar and
      * barSpent are its progress bar's yellow and the paler yellow of what was spent from it, measured off app.ynab.com.
      */
     desktopAmber: {
@@ -212,7 +211,7 @@ function shades(brand: Brand, money: Money, more: More) {
       bar: shade(amber, 0.58, 1.236, 22.3), // #f6c91d
       barSpent: shade(amber, 0.772, 0.796, 25.4), // #fbe48e
     },
-    /** bar and barStripe: new YNAB’s overspent bar, a red with a pale stripe (2026-12-11). On the bar's red in dark, white. */
+    /** bar and barStripe: new YNAB’s overspent bar, a red with a pale stripe. On the bar's red in dark, white. */
     desktopRed: {
       pill: shade(red, 0.564, 0.463, 0.5), // #faaea4
       pillText: shade(red, -0.56, 0.51, -3), // #490308
@@ -222,16 +221,16 @@ function shades(brand: Brand, money: Money, more: More) {
     },
     /**
      * A picked row in the budget's table in light (--d-pick-bg): YNAB's lavender wash for its checked rows, a tint of the
-     * accent, well apart from the red and amber pills, so a picked row never reads as overspent (2026-11-29: the old orange
-     * accent's peach did). Dark picks in Note Sage, as its sidebar marks the chosen page (2026-12-07: the dark lavender read
+     * accent, well apart from the red and amber pills, so a picked row never reads as overspent (an orange
+     * accent's peach would). Dark picks in Note Sage, as its sidebar marks the chosen page (a dark lavender reads
      * as a muddy purple).
      */
     desktopPick: { wash: shade(accent, 0.86, 0.15, 6) }, // #e4e6fb
     /**
      * The desktop's light frame (the f steps; the phone keeps desktopLight's): one white sheet, as a document is drawn. The
      * page behind the table and the inspector is white like the cards, and the bands, lines, zero pills and the page's
-     * bare-button hover are one warm stone grey, less cream than desktopLight's. Picked in the Surface playground (preset
-     * All white) on 2026-11-30, replacing the cool grey page whose blue fought the cream.
+     * bare-button hover are one warm stone grey, less cream than desktopLight's. A cool grey page's
+     * blue would fight the cream.
      */
     desktopFrame: {
       page: more.white,

@@ -27,7 +27,7 @@ export function clampFirstMonth(months: Pick<Month, 'month'>[], wanted: string, 
 /**
  * The first month to show when `count` months are chosen, `first` shown now and `selected` the selected month: the
  * same first month while `selected` still fits after it, else moved only as far as brings `selected` into view, so a
- * change of how many months show never drops the selected month (2026-12-05: from three to one with February selected,
+ * change of how many months show never drops the selected month (without this, from three to one with February selected,
  * December showed and was selected instead).
  */
 export function keptFirstMonth(months: Pick<Month, 'month'>[], first: string, selected: string | undefined, count: number): string {
@@ -67,7 +67,7 @@ export function monthOfCell(index: number, monthCard: boolean): number | null {
 /**
  * The month whose Budgeted figure a name's click opens: the inspected one while its figure is in view, else the first
  * month whose figure is wholly in view, so a click while reading a month scrolled to never carries the page off to
- * another (2026-12-04: with October in view, a click opened December's and scrolled there). `cells` are each shown
+ * another (without this, with October in view, a click opened December's and scrolled there). `cells` are each shown
  * month's figure, `view` the part of the page not under the names; edges in px, either direction.
  */
 export function openedMonth(cells: readonly { month: string; start: number; end: number }[], view: { start: number; end: number }, inspected: string | undefined): string | undefined {
@@ -132,7 +132,7 @@ export const CATEGORY_WIDTH = 200;
 /**
  * The names column's least width in a page `room` wide: NAMES_ROOMY, so a name and its caption both fit beside the
  * months, which scroll under it; but no more than NAMES_SHARE of the page, so in a narrow window the pinned names leave
- * room for a month; and never under CATEGORY_WIDTH (2026-12-04: at 200px, names and captions were both cut).
+ * room for a month; and never under CATEGORY_WIDTH (without this, at 200px, names and captions were both cut).
  */
 export const NAMES_ROOMY = 260;
 export const NAMES_SHARE = 0.35;
@@ -145,7 +145,7 @@ export const CORNER_INSET = 22;
 
 /**
  * One month's three figure columns (Assigned, Activity, Available): all `figure` wide, in every month shown, whatever
- * their amounts (2026-12-05: Budgeted 114px, Activity 106px, Available 140px read as uneven).
+ * their amounts (without this, Budgeted 114px, Activity 106px, Available 140px read as uneven).
  */
 export function columnWidths(figure: number): [number, number, number] {
   const w = Math.round(figure);
@@ -156,7 +156,7 @@ export function columnWidths(figure: number): [number, number, number] {
  * The names column's least width: CATEGORY_WIDTH, or wider when the corner's lines need more at the reader's text size:
  * the filter's first two chips whole (`chipsWidth`, the two and their gap), and Add group, Undo, Redo, Recent Moves and
  * the search's icon (`actionsWidth`, the line at its least: the tools as icons), so the search never sits past the
- * column's edge, over the months (2026-12-04).
+ * column's edge, over the months.
  */
 export function namesWidth(chipsWidth: number, actionsWidth = 0, room = 0): number {
   return Math.max(namesRoom(room), Math.ceil(chipsWidth) + CORNER_INSET, Math.ceil(actionsWidth) + CORNER_INSET);
@@ -172,7 +172,7 @@ export function actionsLeast(widths: readonly number[], words: number, gap: numb
 
 /**
  * The narrowest a figure column goes. The columns' width comes from the window alone (figureWidth), never from the
- * figures in them, as YNAB's does (its three columns are a share of its table, measured 2026-12-16): a figure wider than
+ * figures in them, as YNAB's does (its three columns are a share of its table, measured): a figure wider than
  * its column ends in "…" (budget.css, figures cut at their end) rather than widen every month. At this width a pill with
  * its target mark holds −$9,999.99 whole, and the strip over one month (STRIP_MIN / 3) fits too.
  */
@@ -187,13 +187,13 @@ export const MOVES_GLYPH = 11;
 export const MOVES_GAP = 3;
 
 /** The share of the table the months' figure columns take together once the page is wide, as YNAB lays its one month
- *  out at every width (its three columns are 45% of the table, the names the rest, measured 2026-11-27): the table
+ *  out at every width (its three columns are 45% of the table, the names the rest, measured): the table
  *  fills the window and its columns grow with it, so the names never sit a screen away from their figures. */
 export const MONTHS_SHARE = 0.45;
 
 /**
  * The share of the table the months take together: MONTHS_SHARE for one month, as YNAB lays it out, and more for each
- * month beside it, so the names keep MONTHS_SHARE's other 55% split among them (2026-11-30: three months took 45% of a
+ * month beside it, so the names keep MONTHS_SHARE's other 55% split among them (without this, three months took 45% of a
  * 1483px page and left the names 448px, mostly empty).
  */
 export function monthsShare(count: number): number {
@@ -216,7 +216,7 @@ export function tableMinWidth(count: number, figure: number, names = CATEGORY_WI
   return Math.max(STRIP_MIN, names + count * 3 * figure);
 }
 
-/** What the budget page takes beside the table: no padding, the table runs edge to edge as YNAB's does (2026-11-29),
+/** What the budget page takes beside the table: no padding, the table runs edge to edge as YNAB's does,
  *  only its scrollbar's stable gutter, 11px (budget.css .dd-budget-page). */
 export const PAGE_PADDING = 11;
 
@@ -229,7 +229,7 @@ export const STRIP_TIGHT_SAVES = 24;
 
 /**
  * The months the strip lists: `month`'s year, January to December, as YNAB 4's strip did, and never anything else
- * (2026-12-05: no strip that slides across a new year, no "2026–27"). Shown months in another year are simply not on
+ * (no strip that slides across a new year, no "2026–27"). Shown months in another year are simply not on
  * it: December to February, December selected, lights December alone.
  */
 export function stripMonths(month: string): string[] {
@@ -253,7 +253,7 @@ export function stripForm(available: number, fixed: number, slot: number): 'shor
 
 /**
  * Whether the strip is drawn tight: where the title bar, its middle off the centre by now, has not the `needed` px for
- * the year, the arrows, Today's room and twelve letters. Tight, Today goes and the padding shrinks (2026-12-27: the
+ * the year, the arrows, Today's room and twelve letters. Tight, Today goes and the padding shrinks (without this, the
  * folded sidebar's rail took 56px of a half-width window, and the budget scrolled sideways).
  */
 export function stripTight(available: number, needed: number): boolean {
@@ -274,7 +274,7 @@ export const MOST_MONTHS = 3;
 /**
  * The months shown: what was chosen, up to MOST_MONTHS, and always one, whatever the window's width. A desktop page
  * keeps the months asked for: where they don't fit, the page scrolls sideways under the names column, which stays put,
- * as a spreadsheet's does (2026-12-04; until then a narrow window dropped months).
+ * as a spreadsheet's does, rather than drop months.
  */
 export function shownMonths(chosen: number): number {
   return Math.max(1, Math.min(MOST_MONTHS, Math.floor(chosen) || 1));
@@ -284,8 +284,8 @@ export function shownMonths(chosen: number): number {
  * Each figure column's width for `count` months across `width` pixels: the months' share of the width (MONTHS_SHARE),
  * the names taking the rest, as YNAB lays its table out at every width, never more than the room the names leave, nor
  * under FIGURE_MIN. The figures in the columns take no part: a large one ends in "…" in a column of this width, as
- * YNAB's does, so one figure never widens every month (2026-12-16). On a narrow page the columns stay at FIGURE_MIN and
- * the names keep the room (2026-11-29: at 692px they were 152px each, leaving the names 236px, so "G11 DD Loan" read
+ * YNAB's does, so one figure never widens every month. On a narrow page the columns stay at FIGURE_MIN and
+ * the names keep the room (without this, at 692px they were 152px each, leaving the names 236px, so "G11 DD Loan" read
  * "G11 DD L…"; YNAB's names had 55% of the same width). Narrower than STRIP_MIN the columns share STRIP_MIN, not the
  * window: else the names would widen again as the window narrows.
  */

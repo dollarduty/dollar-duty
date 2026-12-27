@@ -1,6 +1,6 @@
 // Record payment: what a payment to a card starts with, the same on the phone and on desktop. It is only a suggestion for
 // the new transaction's form; what is saved is an ordinary transfer, which YNAB 4 reads as any other.
-// Checked against new YNAB's own Record Payment (web app, the DD Eval plan, 2026-12-22): it opens a new row on the card
+// Checked against new YNAB's own Record Payment (web app, the DD Eval plan): it opens a new row on the card
 // with Inflow filled in from the payment category's Available ($191.10 on a card owing $841.10), and blank when that is
 // $0.00 (a line of credit owing $400.00). Ours differs in two ways, on purpose: never more than the card owes, so money
 // set aside ahead isn't sent as an overpayment, and the paying account is filled in from the card's last payment.

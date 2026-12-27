@@ -1,7 +1,7 @@
 // How each register (an account, or All accounts) is shown, as YNAB 4 keeps it for each: the columns
 // that can be turned off (at first, Flag, Cleared and Memo on, Check and Running
 // Balance off), and whether reconciled transactions show (at first they do). On under new YNAB's rules too, though its own
-// register starts with them hidden: one that leaves rows out unasked looks like missing data (2026-12-27). Kept in this
+// register starts with them hidden: one that leaves rows out unasked looks like missing data. Kept in this
 // browser, not in the budget, as desktop keeps them on its computer.
 import { createContext, useContext, useState } from 'react';
 

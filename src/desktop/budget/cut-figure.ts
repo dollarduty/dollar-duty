@@ -1,7 +1,7 @@
 // A figure in the budget table wider than its column (the columns' width comes from the window, never from the
 // figures: budget-grid figureWidth) is cut at the column's end and fades out there (budget.css .money[data-cut]), so
 // its last digit sits on the same edge as every whole figure's, as YNAB's do, while the fade says there is more
-// (2026-12-16: a "…" left a cut figure 6-8px short of that edge). A cut figure also says itself whole in its tooltip,
+// (without this, a "…" left a cut figure 6-8px short of that edge). A cut figure also says itself whole in its tooltip,
 // and a screen reader always hears it whole. A pill keeps its "…": it fills its column, so it lines up anyway.
 
 /** Whether `el` draws less than its text: its content runs past its box. An inline box (no width of its own) never is. */
@@ -10,7 +10,7 @@ export function isCut(el: Element): boolean {
 }
 
 /** The plain figures in `root` that can be cut: every figure cell's, but a pill's, and a month's Ready to Assign
- *  (2026-12-18: at 1024px a ₹10,00,00,01,151.40 lost its last digits to a plain clip, with nothing to say so). */
+ *  (without this, at 1024px a ₹10,00,00,01,151.40 lost its last digits to a plain clip, with nothing to say so). */
 const figures = (root: ParentNode) =>
   [...root.querySelectorAll<HTMLElement>('td.num .money, .dd-atb-figure > .money')].filter((m) => !m.closest('.dd-avail'));
 

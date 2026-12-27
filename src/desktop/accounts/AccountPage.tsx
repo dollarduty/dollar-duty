@@ -79,7 +79,7 @@ export function AccountPage({ accountId, search = '', months, txn, loanChart, sc
   const running = useMemo(() => (columns.balance ? open.runningBalances(accountId) : {}), [open, view, accountId, columns.balance]);
   const schedules = registerSchedules(view, accountId, { filtering: Boolean(list.searched) });
   // Outflow and Inflow one width, as wide as the longest figure in either (a split's lines are never longer than its
-  // whole), so the two never differ whatever their amounts, as the budget's figure columns (2026-12-05: 101px and 96px).
+  // whole), so the two never differ whatever their amounts, as the budget's figure columns (without this, 101px and 96px).
   const figures = useMemo(() => rows.map((r) => view.currency.format(Math.abs(r.amount))), [rows, view.currency]);
   const amountWidth = amountColumnWidth([...figures, ...schedules.map((s) => view.currency.format(Math.abs(s.amount)))]);
   // A row that changes place under the same sort and filter glides there (flip.ts), so an edited date is seen to go.

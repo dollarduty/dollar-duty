@@ -188,8 +188,7 @@ function useRowMode() {
     setCompactState(on);
     remember(COMPACT_KEY, on);
   };
-  // 2026-12-04: bars showed with one month only, for the names column's room; the table scrolls now, so the names keep it
-  // whatever the months, and the bars follow the chosen month (the one whose card wears the accent cap).
+  // The table scrolls, so the names keep the bars' room whatever the months, and the bars follow the chosen month (the one whose card wears the accent cap).
   const withBars = bars && !compact;
   // One row mode at a time, as YNAB's segmented control. Neither pressed means plain rows; pressing the pressed one again gives plain rows.
   const mode: RowMode = compact ? 'compact' : bars ? 'bars' : 'plain';

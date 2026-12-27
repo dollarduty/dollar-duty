@@ -36,7 +36,7 @@ export function GroupBody({ group, months, bars, fresh, onReveal, collapsed, onT
   const view = useView();
   const { currency } = view;
   // New YNAB's Credit Card Payments: its total is what the cards' payment categories hold toward paying them, labelled
-  // so, in the text's colour, as YNAB's "PAYMENT" (2026-11-29: a bare red −$730.00 read as overspending); its rows carry
+  // so, in the text's colour, as YNAB's "PAYMENT" (without this, a bare red −$730.00 read as overspending); its rows carry
   // no bar or caption, as YNAB's don't.
   const cards = view.rules === 'nynab' && group.debt;
   const { selected, month } = usePicked();

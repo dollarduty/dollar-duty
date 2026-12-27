@@ -21,7 +21,7 @@ export function useElementWidth(ref: RefObject<HTMLElement | null>): number {
     };
     read();
     // Committed before the paint: a ResizeObserver runs after layout but before paint, and a plain update there renders
-    // after the frame is painted, so for one frame the old widths are drawn on the new room (2026-12-05: opening the
+    // after the frame is painted, so for one frame the old widths are drawn on the new room (without this, opening the
     // inspector gave its 300px to the names alone, 796→496px, and a frame later the figure columns took their share,
     // 496→631px; each toggle moved the table twice).
     const observer = resizeBeforePaint(read);

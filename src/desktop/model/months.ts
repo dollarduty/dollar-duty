@@ -12,7 +12,7 @@ export function monthName(month: string, dates: string, withYear = true): string
 
 /**
  * One Intl.DateTimeFormat per locale and options, kept: every figure's label asks for a month's name, and making a
- * formatter on each call cost ~40ms an edit on a real budget (audit P1-2, 2026-11-29).
+ * formatter on each call cost ~40ms an edit on a real budget (audit P1-2).
  */
 const formats = new Map<string, Intl.DateTimeFormat>();
 export function dateFormat(dates: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {

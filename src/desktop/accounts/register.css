@@ -72,7 +72,7 @@
 }
 
 /* The toolbar and the table, filling the page end to end under the header, as the budget's table does: every column
-   keeps the room a card's margins took (TODO 2026-12-10). The same edge as Schedules' and Payees' tables (.dd-page-table). */
+   keeps the room a card's margins took. The same edge as Schedules' and Payees' tables (.dd-page-table). */
 .dd-reg-card {
   flex: 1;
   min-height: 0;
@@ -110,8 +110,7 @@ table.dd-register th,
 table.dd-register td {
   padding: 0 8px;
 }
-/* A row's words and figures at the budget's figures' size and weight, as YNAB's register is (14, medium; measured
-   2026-12-05): one table type across the app. */
+/* A row's words and figures at the budget's figures' size and weight, as YNAB's register is (14, medium): one table type across the app. */
 table.dd-register td {
   height: 42px;
   font-size: var(--fs-body);
@@ -240,8 +239,7 @@ table.dd-register td.num {
   text-overflow: clip;
 }
 
-/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), as YNAB web draws it (measured
-   2026-12-10): a beige band naming it in the rows' type, semibold, then each schedule on the frame's band in grey upright
+/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), as YNAB web draws it: a beige band naming it in the rows' type, semibold, then each schedule on the frame's band in grey upright
    type with its repeat mark after its date, and a 4px beige gap before the transactions. */
 .dd-register tr.dd-scheduled-head {
   cursor: pointer;
@@ -415,7 +413,7 @@ table.dd-register td.num {
    pressed, takes a neutral fill and an edge: a cue that is not colour. The figure is coloured by its sign only
    (red when negative, green when positive, ink at zero), never by the state. Focus is an
    outline outside the box, so it never looks pressed. The padding is taken back by the margin, so the figures sit where
-   they did. (Chosen in the balance figures playground, 2026-12-15.) */
+   they did. */
 .dd-balances button.dd-fig-filter {
   font: inherit;
   color: inherit;

@@ -1,5 +1,5 @@
 // The budget numbers as new YNAB works them out, from the same YNAB 4 entities, for a budget made on new YNAB's
-// rules. The rules were found by testing against YNAB's own month figures (its API, 2026-11-21):
+// rules. The rules were found by testing against YNAB's own month figures (its API):
 //
 // - A negative category balance never carries: next month it starts at 0. Cash overspending comes out of Ready to
 //   Assign then; credit overspending doesn't (it stays as card debt).

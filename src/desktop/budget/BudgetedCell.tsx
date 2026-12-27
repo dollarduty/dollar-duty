@@ -17,10 +17,10 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
   const { select } = useInspect();
   const [editing, setEditingState] = useState(false);
   // The key that opened the field from the figure ("5", "+", "."), which the field starts with in place of the figure,
-  // so nothing typed is lost (2026-11-29: "57" assigned 7). Null when opened by a click or Enter.
+  // so nothing typed is lost (without this, "57" assigned 7). Null when opened by a click or Enter.
   const [first, setFirst] = useState<string | null>(null);
   // Typing in a row's figure picks that row, as YNAB's does: the inspector follows the field down the column with Tab or
-  // Enter, so what it shows is always the row being typed in (2026-11-29: it stayed on the row first clicked).
+  // Enter, so what it shows is always the row being typed in (without this, it stayed on the row first clicked).
   const setEditing = (on: boolean, key: string | null = null) => {
     if (on) select(categoryId, 'figure');
     setFirst(on ? key : null);
@@ -55,8 +55,8 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
     const c = budgetChange(text, budgeted, month, categoryId, currency, true, rules);
     if (c === 'invalid') {
       // Enter, Tab or an arrow keep the field open on the sum, with why under it. Leaving it by a click elsewhere puts
-      // the figure back as it was, closed, and says so, rather than leave a field open behind the next one (2026-11-29:
-      // "abc", a click away and a click on the next row left two fields open).
+      // the figure back as it was, closed, and says so, rather than leave a field open behind the next one ("abc", a click
+      // away and a click on the next row would leave two fields open).
       if (move === 0) {
         setProblem(false);
         setEditing(false);

@@ -1,8 +1,8 @@
 // What the desktop's colour roles (src/desktop/look.css) must keep apart, in each theme, beyond text contrast: a
-// change of accent or of a fill can pass every contrast check and still break a look. On 2026-12-04 the accent moved
-// to navy; its dark side, lightened to read on Ink Black, was a pale lavender that passed for text, and the picked
-// row's dark lavender read as a muddy purple beside the dark sidebar's sage. These rules fail on that. On 2026-12-07
-// dark's accent became a coral: its red figures, close to it, sit on their pill (PILLED_IN_DARK).
+// change of accent or of a fill can pass every contrast check and still break a look. A navy accent,
+// lightened to read on Ink Black, is a pale lavender that passes for text, and a picked row in dark lavender reads as a
+// muddy purple beside the dark sidebar's sage: these rules fail on both. Dark's accent is a coral, so its red figures,
+// close to it, sit on their pill (PILLED_IN_DARK).
 //
 // One set of rules, run twice: test/desktop/theme-roles.test.ts on the tokens as written, and the Desktop/Theme roles
 // story on the colours the browser draws, both themes side by side. Plain functions on colours, no imports but the maths.
@@ -48,7 +48,7 @@ export const LIMITS = {
   apart: 0.12,
   /** Or, nearer than `apart` to a text colour, how much more colourful it is. Lightness ΔE alone misjudges this: navy's
    *  dark lavender sat 0.112 off the cream captions and read as text (0.045 more chroma); the coral sits 0.105 off them
-   *  and reads as a colour (0.095 more) (2026-12-07). */
+   *  and reads as a colour (0.095 more). */
   textChromaGap: 0.08,
   /** A chosen fill shows on the surfaces it sits on. */
   chosenShows: 1.1,

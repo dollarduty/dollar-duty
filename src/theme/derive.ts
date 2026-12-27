@@ -323,7 +323,7 @@ function phoneTheme(p: Palette, theme: Theme, more: boolean): Tokens {
   set('--pr-neg-fg', negFg);
   set('--pr-credit-bg', creditBg);
   set('--pr-credit-fg', creditFg);
-  // A category's bar: in light new YNAB's (2026-12-11), a warm beige track ringed a step darker, its green, its yellow
+  // A category's bar: in light new YNAB's, a warm beige track ringed a step darker, its green, its yellow
   // while a target falls short, and each one's paler tint for what was spent from it. Dark keeps the derived colours.
   set('--pr-bar-track', light ? lch(p.fixed.desktopFrame.scheduledHead) : pressed);
   set('--pr-bar-ring', light ? dk.track : pressed);
