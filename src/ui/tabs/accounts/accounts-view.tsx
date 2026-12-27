@@ -21,6 +21,7 @@ import {
   useKeptScroll,
   usePages,
   useReorder,
+  useTappedAgain,
 } from '../../kit';
 import {
   type Account,
@@ -30,7 +31,7 @@ import {
   type Scheduled,
   type Transaction,
 } from '../../../engine/budget/model';
-import { type CardPayment, cardPayment, isLoanAccount, LOAN_WORDS } from '../../../engine/budget/plan';
+import type { CardPayment } from '../../../engine/budget/plan';
 import type { BudgetView, Saved, OpenBudget } from '../../../engine/budget/session';
 import type { Change } from '../../../engine/budget/changes';
 import {
@@ -58,6 +59,7 @@ import {
 } from '../../sheets/entry/register-search';
 import { useDevice, useOpenBudget, useUiMemory } from '../../context';
 import { BANK_WORDS, type FileAccount, importFromBank, readFiles } from '../../../engine/edit';
+import { accountActions } from './account-actions';
 import { ImportSheet } from './import-sheet';
 import { AddAccountSheet } from '../../sheets/entry/add-account-sheet';
 import { EditAccountSheet } from './edit-account-sheet';
@@ -70,14 +72,6 @@ import { OpenProblemCard } from '../../sheets/entry/open-problem';
 import { SyncStatus } from '../../sheets/entry/sync-status';
 
 const CREDIT = new Set(['CreditCard', 'LineofCredit']);
-/** The icons of an account's actions, in its bar's menu and in the menu a hold on its row opens. */
-const icons = {
-  add: menuIcon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v8M8 12h8'),
-  reconcile: menuIcon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8 12.5l2.7 2.7L16 9.5'),
-  adjust: menuIcon('M12 4v8M8 8h8M8 18h8'),
-  edit: menuIcon('M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4'),
-  loan: menuIcon('M6 3h12v18H6zM9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01'),
-};
 /** The kept list's totals: none is shown (its amounts are hidden), so none is kept. */
 const NO_TOTALS: BudgetData['accountTotals'] = { onBudget: 0, offBudget: 0, all: 0, hidden: 0 };
 
@@ -139,26 +133,8 @@ export function AccountsTab({
   const [adding, setAdding] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [balancing, setBalancing] = useState<{ kind: 'reconcile' | 'adjust' | 'loan'; account: Account } | null>(null);
-  /** An account's Loan item, for a loan account only (engine/budget/plan/loans.ts). */
-  const loanItem = (account: Account): MenuItem[] =>
-    isLoanAccount(account, view.loans)
-      ? [{ label: LOAN_WORDS.title, icon: icons.loan, onSelect: () => setBalancing({ kind: 'loan', account }) }]
-      : [];
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [paying, setPaying] = useState<CardPayment | null>(null);
-  /** A card's Record Payment item (engine/budget/plan/card-payment.ts). */
-  const paymentItem = (account: Account): MenuItem[] => {
-    const payment = cardPayment(view, account.id);
-    return payment
-      ? [
-          {
-            label: 'Record Payment',
-            icon: menuIcon('M3 5.5h18v13H3zM3 10h18M7 15h4'),
-            onSelect: () => setPaying(payment),
-          },
-        ]
-      : [];
-  };
   const budget = useOpenBudget();
   const picker = useRef<HTMLInputElement>(null);
   const [importing, setImporting] = useState<{ files: FileAccount[]; problems: string[] } | null>(null);
@@ -177,33 +153,14 @@ export function AccountsTab({
   const haptic = () => {
     if (settings.prefs.get().haptics) tap();
   };
-  // A hold on an account in the list: the actions of its register's bar menu that need no register open, and a new
-  // transaction in it. A hidden account has none: its register's bar menu edits it.
-  const menuFor = (account: Account): MenuItem[][] => [
-    [
-      { label: 'Add Transaction', icon: icons.add, onSelect: () => setAddingTo(account.id) },
-      ...paymentItem(account),
-      {
-        label: 'Reconcile Account',
-        icon: icons.reconcile,
-        onSelect: () => setBalancing({ kind: 'reconcile', account }),
-      },
-      { label: 'Adjust Balance', icon: icons.adjust, onSelect: () => setBalancing({ kind: 'adjust', account }) },
-      ...loanItem(account),
-    ],
-    [{ label: 'Edit Account', icon: icons.edit, onSelect: () => setEditingAccount(account) }],
-  ];
+  const actions = (account: Account) =>
+    accountActions(account, view, { add: setAddingTo, pay: setPaying, balance: setBalancing, edit: setEditingAccount });
   // Back from another tab, the list and the open account are where they were left.
   const listPage = useRef<HTMLElement>(null);
   const registerPage = useRef<HTMLElement>(null);
   useKeptScroll(listPage, memory.scrollPlace, view.loaded ? `${view.path}|accounts` : null);
   useKeptScroll(registerPage, memory.scrollPlace, view.loaded && open ? `${view.path}|account:${open.id}` : null);
-  const seen = useRef(reselect);
-  useEffect(() => {
-    if (reselect === seen.current) return;
-    seen.current = reselect;
-    nav.current?.pop();
-  }, [reselect]);
+  useTappedAgain(reselect, () => nav.current?.pop());
   if (!view.loaded)
     return (
       <ios-nav-stack className="tab-stack">
@@ -268,26 +225,11 @@ export function AccountsTab({
           <div slot="deep-trailing">
             <BarActions
               groups={[
-                // A closed account takes no new transactions (reconciling, adjusting and importing add them): it is read, and
-                // edited to reopen it.
+                actions(open).bar,
+                // Importing adds transactions, which a closed account does not take.
                 ...(open.hidden
-                  ? [[{ label: 'Edit Account', icon: icons.edit, onSelect: () => setEditingAccount(open) }]]
+                  ? []
                   : [
-                      [
-                        ...paymentItem(open),
-                        {
-                          label: 'Reconcile Account',
-                          icon: icons.reconcile,
-                          onSelect: () => setBalancing({ kind: 'reconcile', account: open }),
-                        },
-                        {
-                          label: 'Adjust Balance',
-                          icon: icons.adjust,
-                          onSelect: () => setBalancing({ kind: 'adjust', account: open }),
-                        },
-                        ...loanItem(open),
-                        { label: 'Edit Account', icon: icons.edit, onSelect: () => setEditingAccount(open) },
-                      ],
                       [
                         {
                           label: 'Import Transactions',
@@ -324,7 +266,7 @@ export function AccountsTab({
             onOpen={show}
             onAdd={() => setAdding(true)}
             onMove={(id, before) => onChange({ moveAccount: id, before })}
-            menuFor={menuFor}
+            menuFor={(account) => actions(account).hold}
             haptic={haptic}
           />
         </ios-page>

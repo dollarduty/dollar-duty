@@ -41,6 +41,7 @@ export { SearchBox } from './search-box';
 export { installStatusBar } from './status-bar';
 export { pullToRefresh } from './pull-refresh';
 export { swipePages } from './swipe-pages';
+export { useTappedAgain } from './tapped-again';
 export { reorderable, useReorder } from './reorder';
 export { type FileToShare, shareFiles } from './share-files';
 

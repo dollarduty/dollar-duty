@@ -2,11 +2,19 @@
 // month's money went by master category, one category's budgeted against spent over the last year, and desktop's five
 // reports with their filters and Export.... Tapping one pushes it, and it swipes back. Read-only: nothing here changes
 // the budget.
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { BudgetView } from '../../../engine/budget/session';
 import { noTransactions, REPORTS_EMPTY } from '../../../engine/words/reports';
 import { useHideAmounts } from '../../context/hide-amounts';
-import { BarActions, hideAmountsItem, type IosNavStack, type MenuItem, settingsItem, useElementEvent } from '../../kit';
+import {
+  BarActions,
+  hideAmountsItem,
+  type IosNavStack,
+  type MenuItem,
+  settingsItem,
+  useElementEvent,
+  useTappedAgain,
+} from '../../kit';
 import { AddTransaction } from '../../sheets/entry/add-transaction';
 import { OpenProblemCard } from '../../sheets/entry/open-problem';
 import { SyncStatus } from '../../sheets/entry/sync-status';
@@ -49,12 +57,7 @@ export function ReportsTab({
     nav.current?.pop();
   };
   const push = (page: Page) => setPages((p) => [...p, page]);
-  const seen = useRef(reselect);
-  useEffect(() => {
-    if (reselect === seen.current) return;
-    seen.current = reselect;
-    nav.current?.pop();
-  }, [reselect]);
+  useTappedAgain(reselect, () => nav.current?.pop());
 
   const reports = useReports(view);
   const { month, category, setCategory, choices, setKind, setInside, setBy } = reports;

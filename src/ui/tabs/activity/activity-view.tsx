@@ -4,13 +4,13 @@
 // transaction opens it in the entry sheet to review or change, as an account's register does. The bar carries the "…" menu, as Budget's does.
 // The list is read a page at a time as it scrolls,
 // each day under a heading that stays at the top while its rows go by, and the tab comes back where it was left.
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { Autofill, Change } from '../../../engine/budget/changes';
 import type { BudgetView, OpenBudget } from '../../../engine/budget/session';
 import type { Currency, Scheduled, Transaction } from '../../../engine/budget/model';
 import { CappedMoney, FLAG_COLORS, LockGlyph } from '../../kit';
 import { PendingRows, SearchBox } from '../../kit';
-import { inCategories } from './category-filter';
+import { type Only, useActivityList } from './activity-list';
 import { CategoryFilterSheet, filterLabel } from './category-filter-sheet';
 import { EditPayeesSheet, type SetPayeeMode } from './edit-payees-sheet';
 import { AddTransaction, TransactionSheet } from '../../sheets/entry/add-transaction';
@@ -22,14 +22,10 @@ import {
   SearchSuggestions,
   SearchSummary,
   type Searcher,
-  useRegisterDates,
-  useRegisterSearch,
-  useSearchSuggestions,
 } from '../../sheets/entry/register-search';
 import { useHideAmounts } from '../../context/hide-amounts';
 import {
   BarActions,
-  byDay,
   dayHeading,
   hideAmountsItem,
   type MenuItem,
@@ -39,21 +35,18 @@ import {
   settingsItem,
   tap,
   useHoldMenu,
-  usePages,
+  useTappedAgain,
 } from '../../kit';
 import { useDevice } from '../../context';
 import { transactionMenu } from '../../sheets/entry/transaction-menu';
 import { OpenProblemCard } from '../../sheets/entry/open-problem';
 import { SyncStatus } from '../../sheets/entry/sync-status';
 
-/** What the list can be narrowed to from its head: the uncleared transactions, or those waiting for review. */
-type Only = 'uncleared' | 'review';
-const ONLY: Record<Only, { keep: (t: Transaction) => boolean; on: string }> = {
-  uncleared: { keep: (t) => !t.cleared, on: 'Uncleared only · Show all' },
-  review: { keep: (t) => Boolean(t.review), on: 'To review only · Show all' },
+/** What the button that says what the list is narrowed to reads. */
+const ONLY: Record<Only, string> = {
+  uncleared: 'Uncleared only · Show all',
+  review: 'To review only · Show all',
 };
-/** Search results, or uncleared transactions, drawn at a time. */
-const RESULTS_PAGE = 100;
 
 function ActivityRow({ t, currency, onDelete }: { t: Transaction; currency: Currency; onDelete?: () => void }) {
   return (
@@ -345,8 +338,6 @@ export function ActivityTab({
   /** The Install App row of the bar's "…" menu, when this phone can install the app. */
   installItem?: MenuItem;
 }) {
-  const [query, setQuery] = useState('');
-  const [only, setOnly] = useState<Only | null>(null);
   const [choosing, setChoosing] = useState(false);
   const [editingPayees, setEditingPayees] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -355,51 +346,19 @@ export function ActivityTab({
   const loadFailed = !view.loaded && view.status.kind === 'error';
   const { unsent: queue, sent, currency } = view;
   const hideAmounts = useHideAmounts();
-  // The view lists the start of the all-accounts register; the pages carry on from its last row, in desktop's order.
   const place = places.get(view.path);
-  const older = usePages((count) => olderRows('all', null, count), 'all', view, view.activityMore, place?.count);
-  const rows = useMemo(
-    () => (older.rows.length ? [...view.activity, ...older.rows] : view.activity),
-    [view.activity, older.rows],
-  );
+  const list = useActivityList(view, olderRows, search, categories, place?.count);
+  const { query, only, dates, suggest, found } = list;
   const unclearedCount = view.uncleared.length;
   const reviewCount = view.review.length;
-  const dates = useRegisterDates(search, 'all', view, view.today, currency.dates);
   const [choosingDates, setChoosingDates] = useState(false);
-  const suggest = useSearchSuggestions(search, 'all', query, view);
-  const filtering = only !== null || categories.size > 0 || query.trim() !== '' || dates.range !== null;
-  // A search runs over every transaction, older pages too; the category and uncleared filters narrow it further. The
-  // uncleared ones are all in the view, however old, so narrowing to them needs no pages.
-  const found = useRegisterSearch(search.search, 'all', query, view, dates.range);
-  const shown = useMemo(
-    () =>
-      inCategories(found?.rows ?? (only ? view[only] : rows), categories).filter((r) => !only || ONLY[only].keep(r)),
-    [found, rows, view.uncleared, view.review, only, categories],
-  );
-  // Search results and the uncleared ones are all at hand; they are drawn a page at a time. The register is read so.
-  const capped = !!found || only !== null;
-  const [limit, setLimit] = useState(RESULTS_PAGE);
-  const narrow = (to: Only | null) => {
-    setOnly(to);
-    setLimit(RESULTS_PAGE);
-  };
-  const more = capped ? shown.length > limit : older.more;
-  const days = useMemo(
-    () => byDay(capped ? shown.slice(0, limit) : shown, view.today),
-    [shown, capped, limit, view.today],
-  );
-  // With a category chosen, a page of the register may add nothing to show; the next read is then as large again.
-  const seen = useRef(shown.length);
-  const readMore = () => {
-    if (capped) return setLimit((n) => n + RESULTS_PAGE);
-    older.showMore(categories.size > 0 && shown.length === seen.current);
-    seen.current = shown.length;
-  };
 
   // The tab comes back where it was left, with the rows that were read to get there; tapped again, it goes to the top.
+  // Not useKeptScroll, which keeps where the list really is: this opens before the budget is read, with nothing to scroll
+  // to yet, and left then, it still knows its place.
   const page = useRef<HTMLElement>(null);
-  const kept = useRef({ top: place?.top ?? 0, count: older.count });
-  kept.current.count = older.count;
+  const kept = useRef({ top: place?.top ?? 0, count: list.olderCount });
+  kept.current.count = list.olderCount;
   useLayoutEffect(() => {
     const el = page.current;
     if (!el) return;
@@ -413,15 +372,12 @@ export function ActivityTab({
       places.set(view.path, { ...kept.current });
     };
   }, []);
-  const tapped = useRef(reselect);
-  useEffect(() => {
-    if (reselect === tapped.current) return;
-    tapped.current = reselect;
+  useTappedAgain(reselect, () =>
     page.current?.scrollTo({
       top: 0,
       behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
-    });
-  }, [reselect]);
+    }),
+  );
 
   const money = useMemo(() => (n: number) => currency.format(n || 0), [currency]);
   const onEdit = useRef(edit);
@@ -440,7 +396,7 @@ export function ActivityTab({
     }),
     [],
   );
-  const empty = queue.length === 0 && sent.length === 0 && rows.length === 0 && view.scheduled.length === 0;
+  const empty = queue.length === 0 && sent.length === 0 && list.empty && view.scheduled.length === 0;
   const editPayeesItem: MenuItem = {
     label: 'Edit Payees',
     detail: 'Rename, combine, hide',
@@ -484,7 +440,7 @@ export function ActivityTab({
               <section className="ios-section activity-head">
                 <div className="ios-group">
                   {reviewCount > 0 && (
-                    <button type="button" className="ios-row" onClick={() => narrow('review')}>
+                    <button type="button" className="ios-row" onClick={() => list.narrow('review')}>
                       <span className="ios-row-label grow">
                         <b className="activity-count">{reviewCount}</b>{' '}
                         {reviewCount === 1 ? 'transaction' : 'transactions'} to review
@@ -493,7 +449,7 @@ export function ActivityTab({
                     </button>
                   )}
                   {unclearedCount > 0 && (
-                    <button type="button" className="ios-row" onClick={() => narrow('uncleared')}>
+                    <button type="button" className="ios-row" onClick={() => list.narrow('uncleared')}>
                       <span className="ios-row-label grow">
                         Show <b className="activity-count">{unclearedCount}</b> uncleared{' '}
                         {unclearedCount === 1 ? 'transaction' : 'transactions'}
@@ -516,15 +472,12 @@ export function ActivityTab({
                 onOpen={setEditing}
               />
             )}
-            {rows.length > 0 && (
+            {!list.empty && (
               <div className="spend-tools">
                 <SearchBox
                   value={query}
                   label="Search transactions"
-                  onInput={(q) => {
-                    setQuery(q);
-                    setLimit(RESULTS_PAGE);
-                  }}
+                  onInput={list.search}
                   onFocus={suggest.focus}
                   onBlur={suggest.blur}
                 />
@@ -550,22 +503,27 @@ export function ActivityTab({
                   </svg>
                 </button>
                 {only && (
-                  <button type="button" className="spend-filter on" aria-pressed="true" onClick={() => narrow(null)}>
-                    {ONLY[only].on}
+                  <button
+                    type="button"
+                    className="spend-filter on"
+                    aria-pressed="true"
+                    onClick={() => list.narrow(null)}
+                  >
+                    {ONLY[only]}
                   </button>
                 )}
               </div>
             )}
-            <SearchSuggestions suggestions={suggest.suggestions} onPick={(text) => setQuery(suggest.pick(text))} />
+            <SearchSuggestions suggestions={suggest.suggestions} onPick={suggest.pick} />
             {found && (
               <SearchSummary
                 found={found}
                 query={query}
                 money={money}
-                narrowed={categories.size || only ? shown.length : undefined}
+                narrowed={categories.size || only ? list.matches : undefined}
               />
             )}
-            {days.map((d, i) => (
+            {list.days.map((d, i) => (
               <DaySection
                 key={d.date}
                 path={view.path}
@@ -579,15 +537,15 @@ export function ActivityTab({
                 rowMenu={rowMenu}
               />
             ))}
-            {rows.length > 0 && (
+            {!list.empty && (
               <MorePages
-                more={more}
-                onMore={readMore}
-                shown={capped ? limit : rows.length}
-                end={shown.length ? (filtering ? 'No more matches' : 'No older transactions') : undefined}
+                more={list.more}
+                onMore={list.readMore}
+                shown={list.reached}
+                end={list.matches ? (list.filtering ? 'No more matches' : 'No older transactions') : undefined}
               />
             )}
-            {rows.length > 0 && filtering && shown.length === 0 && !more && (
+            {!list.empty && list.filtering && list.matches === 0 && !list.more && (
               <div className="ios-empty">
                 <strong>No matches</strong>
                 Nothing found in any account.
