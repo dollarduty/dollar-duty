@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem, or a lost or damaged budget
+    url: https://github.com/dollarduty/dollar-duty/security/advisories/new
+    about: Report it privately, not in a public issue.
+  - name: Docs
+    url: https://dollarduty.org/docs
+    about: How the app works, by topic.

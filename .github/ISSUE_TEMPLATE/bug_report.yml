@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Dollar Duty does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **If it lost or damaged a budget, or is a security problem, don't open an issue.** [Report it privately](https://github.com/dollarduty/dollar-duty/security/advisories/new), as [SECURITY.md](https://github.com/dollarduty/dollar-duty/blob/main/SECURITY.md) says.
+
+        Never attach your real budget: make the problem happen on [the demo](https://dollarduty.org/demo) or a new budget.
+  - type: textarea
+    id: did
+    attributes:
+      label: What you did
+      description: The steps, in order.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: |
+        Phone view: the ••• menu, then Settings, at the bottom. Desktop view: the menu at the foot of the sidebar, then Settings, This device, About. Command line: the number after `dollar-duty@` in the skill that setup added. Leave it empty if you can't find it.
+  - type: dropdown
+    id: where
+    attributes:
+      label: Where
+      options:
+        - Phone view
+        - Desktop view
+        - Command line
+        - Website
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Browser and device
+      placeholder: Safari on an iPhone, Chrome on a Mac
+  - type: checkboxes
+    id: private
+    attributes:
+      label: Before you send it
+      options:
+        - label: No real budget, sign-in or token is attached.
+          required: true

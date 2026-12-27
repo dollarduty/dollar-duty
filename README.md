@@ -1,6 +1,25 @@
 # Dollar Duty
 
-The app at [dollarduty.org](https://dollarduty.org), for the phone and the desktop, with its budget engine and command line. It reads and writes YNAB 4 budgets in your own Dropbox, so YNAB 4 and Dollar Duty can share one, and imports from nYNAB and Actual Budget.
+Dollar Duty is a free budget app for phone and desktop browsers that keeps your budget in your own Dropbox. It is for people who use YNAB 4, are moving from nYNAB or Actual Budget, or are starting fresh.
+
+**[Try the demo](https://dollarduty.org/demo)** on a made-up budget, with no account. The app is at [dollarduty.org](https://dollarduty.org); this repository holds it, with its budget engine and command line.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/assets/landing/budget-desktop-dark.png">
+    <img src="src/assets/landing/budget-desktop-light.png" width="620" alt="The demo budget on a desktop: accounts at the side, categories in groups with what each has available, and one category's target">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="src/assets/landing/budget-phone-dark.png">
+    <img src="src/assets/landing/budget-phone-light.png" width="162" alt="The demo budget on a phone: the Budget tab, with Available to Budget above the categories">
+  </picture>
+</p>
+
+- **YNAB 4 budgets:** it reads and writes the budget in your Dropbox, so YNAB 4 and Dollar Duty can share one.
+- **Moving over:** import from nYNAB or Actual Budget, and bring in bank files (CSV, QIF, OFX, QFX).
+- **Budgeting:** targets, scheduled transactions, reports, and undo and redo.
+- **Phone and desktop:** add it to your Home Screen; transactions you add offline upload when you're back online.
+- **Command line:** you, or an AI assistant that can run commands, can keep the budget with [`dollar-duty`](npm/README.md). Every change is backed up first and can be undone.
 
 An independent project, not made by, affiliated with or endorsed by YNAB or Dropbox.
 
