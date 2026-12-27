@@ -69,6 +69,39 @@ describe('the Worker', () => {
     expect(rows[0].slice(1, 8)).toEqual(['Love it', '1.2.0', 'abc1234', '2026-10-27', 'iphone', 1, null]);
   });
 
+  it('stops reading a body past its limit, whatever size the sender states or leaves out', async () => {
+    const { db, rows } = fakeDb();
+    let sent = 0;
+    const endless = new ReadableStream<Uint8Array>({
+      pull(to) {
+        sent += 1000;
+        if (sent > 1_000_000) to.close();
+        else to.enqueue(new Uint8Array(1000).fill(32));
+      },
+    });
+    const request = new Request('https://site/feedback', { method: 'POST', body: endless, duplex: 'half' } as RequestInit);
+    expect(request.headers.get('Content-Length')).toBeNull();
+    expect((await storeFeedback(request, db)).status).toBe(413);
+    expect(sent).toBeLessThan(40_000);
+    expect(rows).toEqual([]);
+  });
+
+  it('refuses what is not JSON, and reads a letter split between two pieces', async () => {
+    const { db, rows } = fakeDb();
+    expect((await storeFeedback(new Request('https://site/feedback', { method: 'POST', body: '{' }), db)).status).toBe(400);
+    const bytes = new TextEncoder().encode(JSON.stringify({ ...good, text: 'é' }));
+    const at = bytes.indexOf(0xc3) + 1;
+    const pieces = new ReadableStream<Uint8Array>({
+      start(to) {
+        to.enqueue(bytes.slice(0, at));
+        to.enqueue(bytes.slice(at));
+        to.close();
+      },
+    });
+    expect((await storeFeedback(new Request('https://site/feedback', { method: 'POST', body: pieces, duplex: 'half' } as RequestInit), db)).status).toBe(204);
+    expect(rows[0][1]).toBe('é');
+  });
+
   it('stores a report’s context as JSON, and answers 429 once an hour holds its limit', async () => {
     const { db, rows } = fakeDb();
     expect((await storeFeedback(post({ ...good, context }), db)).status).toBe(204);

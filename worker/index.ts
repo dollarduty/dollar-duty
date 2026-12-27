@@ -85,11 +85,39 @@ export function route(request: Request, assets: Env['ASSETS']): Promise<Response
 const HOURLY = 60;
 const MAX_BODY = 32_000;
 
+/** The request's body, or null once it passes `most` bytes: counted as it arrives, since the size a sender states may be missing. */
+async function textUpTo(request: Request, most: number): Promise<string | null> {
+  const reader = request.body?.getReader();
+  if (!reader) return '';
+  const decoder = new TextDecoder();
+  let text = '';
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) return text + decoder.decode();
+    size += value.byteLength;
+    if (size > most) {
+      await reader.cancel();
+      return null;
+    }
+    text += decoder.decode(value, { stream: true });
+  }
+}
+
+function parsed(json: string): unknown {
+  try {
+    return JSON.parse(json);
+  } catch {
+    return null;
+  }
+}
+
 export async function storeFeedback(request: Request, db: D1 | undefined): Promise<Response> {
   if (request.method !== 'POST') return new Response(null, { status: 405, headers: { Allow: 'POST' } });
   if (!db) return new Response('Feedback is not set up yet.', { status: 503 });
-  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY) return new Response('That is too long.', { status: 413 });
-  const feedback = readFeedback(await request.json().catch(() => null));
+  const body = await textUpTo(request, MAX_BODY);
+  if (body === null) return new Response('That is too long.', { status: 413 });
+  const feedback = readFeedback(parsed(body));
   if (!feedback) return new Response('That is not feedback this site takes.', { status: 400 });
   const now = Date.now();
   // The limit is on everyone together: telling senders apart would mean keeping their addresses, which the privacy page
