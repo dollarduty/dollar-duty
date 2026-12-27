@@ -1,0 +1,32 @@
+/* The import tour (ImportTour.tsx): a card beside the part of the page a step explains, that part outlined. A step
+   whose part isn't on the page shows its card in the window's middle. Every colour is a look.css role. */
+
+.dd-tour-pop {
+  user-select: text;
+}
+.dd-tour-card {
+  width: min(360px, calc(100vw - 32px));
+  box-sizing: border-box;
+  padding: 14px 16px 12px;
+  color: var(--d-text);
+}
+.dd-tour-alone {
+  position: fixed;
+  inset: 0;
+  z-index: 2998;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.dd-tour-alone > .dd-tour-card {
+  pointer-events: auto;
+  background: var(--d-card);
+  border: 1px solid var(--d-card-line);
+  border-radius: 10px;
+  box-shadow: var(--d-elevation-2);
+}
+.dd-tour-target {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}

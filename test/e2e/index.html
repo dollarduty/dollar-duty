@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="__THEME_LIGHT_COLOR__" />
+    <script>
+      // Before the first paint, so a dark phone never flashes light. Same rules as src/ui/shell/appearance.ts. The key and
+      // the colors are the app's own, filled in at build and serve time (vite.first-paint.ts).
+      (() => {
+        var saved = null;
+        try { saved = localStorage.getItem('__APPEARANCE_KEY__'); } catch (_e) {}
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '__THEME_DARK_COLOR__' : '__THEME_LIGHT_COLOR__');
+      })();
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Dollar Duty" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials" />
+    <title>Dollar Duty</title>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module">
+      // The app, after the in-page checks (test/e2e/*.e2e.ts) it is run with: ?e2e runs those of the transaction
+      // flows and ?e2e=budget those of the Budget screen's pager and display controls. They start from an empty queue.
+      const e2e = new URLSearchParams(location.search).get('e2e');
+      if (e2e === 'budget') await import('/test/e2e/budget.e2e.ts');
+      else if (e2e !== null) await import('/test/e2e/entry.e2e.ts');
+      await import('/src/main.tsx');
+    </script>
+  </body>
+</html>

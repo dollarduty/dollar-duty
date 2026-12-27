@@ -1,0 +1,26 @@
+{
+  "budget-phone": {
+    "w": 390,
+    "h": 844
+  },
+  "budget-desktop": {
+    "w": 1440,
+    "h": 810
+  },
+  "carry-desktop": {
+    "w": 992,
+    "h": 408
+  },
+  "carry-phone": {
+    "w": 390,
+    "h": 180
+  },
+  "nynab-desktop": {
+    "w": 992,
+    "h": 408
+  },
+  "nynab-phone": {
+    "w": 390,
+    "h": 180
+  }
+}

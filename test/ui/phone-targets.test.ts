@@ -1,0 +1,139 @@
+// @vitest-environment happy-dom
+// New YNAB's targets on the phone, in desktop's words: a short target ambers a category's pill and says what it needs
+// under its bar; the Views sheet offers Underfunded, Overfunded and Snoozed only to a budget with targets; and a
+// category's screen shows its target and makes, edits and removes one through the budget (setTarget).
+import '../support/dom';
+import { act, render } from '../support/render';
+import { createElement } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Month, Target, TargetProgress } from '../../src/engine/budget';
+import { FilterSheet } from '../../src/ui/tabs/budget/budget-chrome';
+import { CategoryRow } from '../../src/ui/tabs/budget/category-list';
+import { CategoryTransactionsSheet } from '../../src/ui/tabs/budget/category-transactions-sheet';
+import { category, currency, monthOf } from '../support/plan';
+import { clearPhone, withBudget } from '../support/provider';
+
+let root: HTMLElement | null = null;
+afterEach(() => {
+  if (root) render(null, root);
+  root?.remove();
+  root = null;
+  for (const s of document.querySelectorAll('ios-sheet')) s.remove();
+  clearPhone();
+});
+const mountEl = (el: ReturnType<typeof createElement>) => {
+  root = document.createElement('div');
+  document.body.append(root);
+  render(withBudget(el), root);
+  return root;
+};
+const text = (el: Element | null) => el?.textContent?.replace(/[\s⁨⁩]+/g, ' ').trim();
+const short = (underfunded: number): TargetProgress => ({ need: 50, asks: 50, over: 0, underfunded, funded: 50 - underfunded, left: underfunded, percent: 40, state: underfunded > 0 ? 'underfunded' : 'funded', due: 'month', day: 30 });
+const amount = (n: number) => ({ full: currency.format(n), whole: null });
+
+describe('a category row with a target', () => {
+  const row = (target?: TargetProgress, available = 20) =>
+    mountEl(createElement(CategoryRow, { name: 'Fun', v: [20, 0, available], amount, currency, bar: true, target, editing: null, pending: false, onTap: () => {} }));
+
+  it('ambers its pill and says what the month still needs, while the target is short', () => {
+    const el = row(short(30));
+    expect(el.querySelector('.avail')?.classList.contains('under')).toBe(true);
+    expect(text(el.querySelector('.cat-bar-caption'))).toBe('$30.00 more needed by the 30th');
+  });
+
+  it('is as before once the target is met, or when it has none', () => {
+    for (const el of [row(short(0)), row(undefined)]) {
+      expect(el.querySelector('.avail')?.classList.contains('under')).toBe(false);
+      root?.remove();
+    }
+  });
+
+  it('draws its bar as desktop does: yellow while short, with what the month still needs outlined, and the weeks marked off', () => {
+    const el = row({ ...short(30), week: 10 });
+    const bar = el.querySelector('.cat-bar')!;
+    expect(bar.classList.contains('t-short')).toBe(true);
+    expect([...bar.children].map((c) => [c.className, (c as HTMLElement).style.flexGrow || (c as HTMLElement).style.insetInlineStart])).toEqual([
+      ['cat-bar-available', '20'],
+      ['cat-bar-needed', '30'],
+      ['cat-bar-tick', '20%'],
+      ['cat-bar-tick', '40%'],
+      ['cat-bar-tick', '60%'],
+      ['cat-bar-tick', '80%'],
+    ]);
+    expect(text({ textContent: bar.getAttribute('aria-label') } as Element)).toBe('$20.00 left · $30.00 needed by the 30th');
+  });
+
+  it('keeps an overspent pill red', () => {
+    expect(row(short(30), -5).querySelector('.avail')?.classList.contains('under')).toBe(false);
+  });
+});
+
+describe('the Views sheet', () => {
+  const labels = (targets: boolean) => [...mountEl(createElement(FilterSheet, { open: true, filter: 'all', targets, onPick: () => {}, onClose: () => {} })).querySelectorAll('.views-row .ios-row-label')].map(text);
+  it('offers the target filters only to a budget with targets', () => {
+    expect(labels(false)).not.toContain('Underfunded');
+    root?.remove();
+    expect(labels(true)).toEqual(expect.arrayContaining(['Underfunded', 'Overfunded', 'Snoozed']));
+  });
+});
+
+describe('a category’s screen', () => {
+  const monthly: Target = { type: 'NEED', amount: 45, cadence: 1, cadenceFrequency: 1, day: null, wholeAmount: true, targetMonth: null, created: '2026-10-01', snoozed: null };
+  function screen(target?: Target, startOnTarget = false) {
+    const setTarget = vi.fn(async () => {});
+    const months: Month[] = [{ ...monthOf('2026-10', { C1: [1500, 0, 1500] }), targets: target ? { C1: short(30) } : {} }];
+    const budget = { activity: () => ({ rows: [], amounts: {}, moved: [], total: 0 }), setTarget };
+    const el = mountEl(
+      createElement(CategoryTransactionsSheet, {
+        budget,
+        view: { currency, months, targets: target ? { C1: target } : {}, today: '2026-10-15' },
+        month: '2026-10',
+        category: category('C1', 'Fun', 'Fun'),
+        startOnTarget,
+        onChange: () => undefined,
+        onClose: () => {},
+      }),
+    );
+    return { el, setTarget };
+  }
+  // By what a screen reader hears: the target ring's percent is hidden from it.
+  const heard = (b: Element) => {
+    const copy = b.cloneNode(true) as Element;
+    for (const hidden of copy.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
+    return text(copy);
+  };
+  const button = (el: Element, words: string) => [...el.querySelectorAll('button')].find((b) => heard(b) === words || heard(b)?.startsWith(words)) as HTMLButtonElement;
+
+  it('says what its target asks and what the month still needs', () => {
+    const { el } = screen(monthly);
+    expect(text(el.querySelector('.ios-row-title'))).toBe('Set aside another $45.00 each month');
+    expect(text(el.querySelector('.ios-row-subtitle'))).toBe('$30.00 more needed');
+  });
+
+  it('makes a target from its page, through the budget', async () => {
+    const { el, setTarget } = screen(undefined, true);
+    expect(el.querySelector('ios-page[heading="Create Target"]')).not.toBeNull();
+    const field = el.querySelector<HTMLInputElement>('input[aria-label="Amount"]');
+    if (!field) throw new Error('no amount field');
+    await act(async () => {
+      field.value = '60';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await act(async () => button(el, 'Save Target').click());
+    expect(setTarget).toHaveBeenCalledWith('C1', { ...monthly, amount: 60, created: '2026-10-15' });
+  });
+
+  it('says what is missing instead of saving half a target', async () => {
+    const { el, setTarget } = screen(undefined, true);
+    await act(async () => button(el, 'Save Target').click());
+    expect(setTarget).not.toHaveBeenCalled();
+    expect(text(el.querySelector('[role="alert"]'))).toBe('Type how much the target needs.');
+  });
+
+  it('snoozes a target for the month', async () => {
+    const { el, setTarget } = screen(monthly);
+    await act(async () => button(el, 'Set aside another').click());
+    await act(async () => button(el, 'Snooze for').click());
+    expect(setTarget).toHaveBeenCalledWith('C1', { ...monthly, snoozed: '2026-10' });
+  });
+});

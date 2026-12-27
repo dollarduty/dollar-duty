@@ -1,0 +1,103 @@
+// @vitest-environment happy-dom
+// Importing an Actual Budget export through its own step, on both views: the words name Actual, new YNAB's numbers aren't
+// offered, each account's type can be chosen, and the budget is made with it.
+import '../support/dom';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DesktopProvider } from '../../src/desktop/data/context';
+import { ImportBudget } from '../../src/desktop/app/ImportBudget';
+import { RULES_WORDS } from '../../src/engine/budget';
+import type { Device } from '../../src/engine/prefs/device';
+import { SITE } from '../../src/engine/prefs/site';
+import { MemoryIO, openFolder } from '../../src/engine/sync';
+import { importWordsFor, NYNAB_IMPORT_WORDS as W } from '../../src/engine/words/nynab-import';
+import { BudgetProvider, DeviceProvider } from '../../src/ui/context';
+import { installIos } from '../../src/ui/kit';
+import { ImportBudgetPages } from '../../src/ui/sheets/pickers/import-budget';
+import { importTourStore } from '../../src/ui/sheets/pickers/import-tour-store';
+import { createBudget } from '../support/one-budget';
+import { Origin } from '../support/origin';
+import { act, render } from '../support/render';
+
+installIos();
+const EXPORT = readFileSync(join(__dirname, '../fixtures/actual/envelope.zip'));
+const P = importWordsFor('Actual');
+
+function setup() {
+  const io = new MemoryIO();
+  const origin = new Origin(io);
+  origin.now = new Date(2026, 11, 22, 12).getTime();
+  const budget = createBudget(origin.tab(io));
+  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => true, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+  return { io, origin, budget, device };
+}
+
+let host: HTMLElement;
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 11, 22, 12) });
+  host = document.body.appendChild(document.createElement('div'));
+});
+afterEach(async () => {
+  await act(() => render(null, host));
+  host.remove();
+  vi.useRealTimers();
+});
+
+const button = (words: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(words));
+
+async function pickExport() {
+  await act(() => button(W.sources.actual.title)?.click());
+  const input = host.querySelector<HTMLInputElement>('input[type="file"]');
+  if (!input) throw new Error('no file input');
+  Object.defineProperty(input, 'files', { configurable: true, value: [new File([EXPORT], 'export.zip')] });
+  await act(async () => {
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  await vi.waitFor(() => expect(host.textContent).toContain(P.match(6)));
+}
+
+async function chooseType(select: HTMLSelectElement | null | undefined, type: string) {
+  if (!select) throw new Error('no type menu');
+  await act(() => {
+    select.value = type;
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+}
+
+async function typeOfVisa(io: MemoryIO, path: string) {
+  const { entities } = await openFolder(io, path, { as: 'desktop' });
+  return [...entities.values()].find((e) => e.accountName === 'Visa')?.accountType;
+}
+
+describe('importing from Actual Budget', () => {
+  it('on desktop, shows Actual’s figures and makes the budget with the type chosen', async () => {
+    const { io, budget, device } = setup();
+    const made = vi.spyOn(budget, 'importBudget');
+    await act(() => render(createElement(DesktopProvider, { budgets: budget, device } as never, createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} })), host));
+    await pickExport();
+    expect(host.textContent).not.toContain(RULES_WORDS.importInstead.button);
+    expect(host.textContent).toContain(P.differenceTitle(7, 9, 0));
+    expect(host.textContent).toContain('Nothing changes in Actual');
+    await chooseType(host.querySelector<HTMLSelectElement>(`select[aria-label="${W.preview.typeOf('Visa')}"]`), 'CreditCard');
+    await act(() => button(W.preview.importButton)?.click());
+    await vi.waitFor(() => expect(made).toHaveBeenCalled());
+    const path = await made.mock.results[0].value;
+    expect(await typeOfVisa(io, path)).toBe('CreditCard');
+  });
+
+  it('on the phone, the same', async () => {
+    const { io, origin, budget, device } = setup();
+    let path = '';
+    await act(() => render(createElement(DeviceProvider, { value: device }, createElement(BudgetProvider, { value: budget }, createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: (p) => (path = p) }))), host));
+    await pickExport();
+    expect(host.textContent).not.toContain(RULES_WORDS.importInstead.button);
+    expect(host.textContent).toContain(P.differenceTitle(7, 9, 0));
+    await chooseType(host.querySelector<HTMLSelectElement>('select[aria-label="Visa"]'), 'CreditCard');
+    await act(() => button(W.preview.importButton)?.click());
+    await vi.waitFor(() => expect(path).not.toBe(''));
+    expect(await typeOfVisa(io, path)).toBe('CreditCard');
+    expect(importTourStore(origin.settings).kept(path)).toMatchObject({ app: 'Actual', accounts: 6 });
+  });
+});

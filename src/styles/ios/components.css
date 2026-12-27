@@ -1,0 +1,1273 @@
+/* Light-DOM styles for content inside the iOS components: inset grouped lists, bar buttons, search. */
+
+ios-sheet {
+  font: var(--ios-text-body)/1.29 -apple-system, system-ui, sans-serif;
+  font: -apple-system-body;
+  color: var(--ios-label);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+ios-sheet input,
+ios-sheet textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+ios-nav-stack {
+  height: 100%;
+  --page-bg: var(--ios-sheet-bg);
+}
+/* A sheet's title bar is frosted glass with a hairline. The tabs' bars stay opaque (nav-stack.ts). */
+ios-sheet ios-nav-stack {
+  --bar-fill: linear-gradient(color-mix(in srgb, var(--ios-white) 14%, transparent), color-mix(in srgb, var(--ios-white) 4%, transparent));
+  --bar-blur: blur(24px) saturate(1.8);
+  --bar-rule: 1;
+}
+ios-page {
+  -webkit-overflow-scrolling: touch;
+}
+/* A tab header's quiet sync line under its title, as the Budget tab's under the month (ui/sheets/entry/sync-status.tsx). */
+ios-nav-stack.tab-stack .nav-caption {
+  display: flex;
+  justify-content: center;
+  max-width: 100%;
+  min-width: 0;
+}
+ios-nav-stack.tab-stack .nav-caption .sync-status {
+  margin-top: -4px;
+  padding: 0 8px 2px;
+}
+.ios-page-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 4px var(--ios-inset) calc(28px + env(safe-area-inset-bottom));
+}
+ios-page.with-pad .ios-page-body {
+  padding-bottom: calc(var(--pad-height, 330px) + 16px);
+}
+/* The entry sheet's floating Save pill (56px, 16px off the bottom) sits over the bottom of the page */
+ios-page.with-save .ios-page-body {
+  padding-bottom: calc(56px + 16px + 16px + env(safe-area-inset-bottom));
+}
+/* On a short phone rows pass under Save: they fade into the sheet there instead of showing cut through by it. */
+ios-page.with-save {
+  --save-fade: linear-gradient(to top, transparent, black calc(56px + 16px + 16px + env(safe-area-inset-bottom)));
+  -webkit-mask-image: var(--save-fade);
+  mask-image: var(--save-fade);
+}
+
+/* Inset grouped list */
+.ios-section {
+  display: flex;
+  flex-direction: column;
+}
+.ios-section-header {
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+  padding: 0 16px 7px;
+  margin: 0;
+}
+.ios-group {
+  background: var(--ios-grouped-cell);
+  border-radius: var(--ios-group-radius);
+  overflow: hidden;
+}
+.ios-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: max(44px, var(--ios-row-height));
+  padding: 6px 16px;
+  border: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--ios-label);
+  font: inherit;
+  text-align: start;
+  /* A row that is a link looks like the rows beside it. */
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  transition: background-color var(--ios-duration-slide) ease-out;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.ios-row.pressed {
+  background: var(--ios-grouped-cell-pressed);
+  transition: none;
+}
+.ios-row:disabled {
+  cursor: default;
+  opacity: 1;
+}
+/* Separators start where the text does, like UIKit's */
+.ios-row + .ios-row::before,
+.ios-row + .ios-expand::before,
+.ios-expand + .ios-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: var(--separator-inset, 16px);
+  height: 0.5px;
+  background: var(--ios-separator);
+}
+.ios-group.with-icons {
+  --separator-inset: 58px;
+}
+.ios-row-icon {
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  color: var(--ios-secondary-label);
+}
+.ios-row-icon .field-icon {
+  width: 24px;
+  height: 24px;
+  color: inherit;
+}
+.ios-row-label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+.ios-row-label.grow {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ios-row-value {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: right;
+  color: var(--ios-secondary-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* A money figure as a row's value is never cut to an ellipsis: the label gives way, wrapping, and the figure is
+   capped to the row (kit/capped-money.tsx), half each when the row holds two ("$5.00 of $20.00"). */
+.ios-row.figure-row {
+  container-type: inline-size;
+}
+.ios-row.figure-row .ios-row-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ios-row-value.figure {
+  flex: 0 0 auto;
+  overflow: visible;
+}
+.ios-row.figure-pair .money-cap {
+  --room: calc(50cqi - 24px);
+}
+.ios-row-value.strong {
+  color: var(--ios-label);
+}
+.ios-row.tinted {
+  color: var(--ios-tint);
+}
+.ios-row.destructive {
+  color: var(--ios-red);
+  justify-content: center;
+}
+.ios-row.tinted:disabled,
+.ios-row.destructive:disabled {
+  color: var(--ios-tertiary-label);
+}
+.ios-chevron {
+  flex: 0 0 auto;
+  color: var(--ios-tertiary-label);
+  margin-inline-end: -4px;
+}
+/* An icon that points along the line (a forward chevron, an arrow, Back) points the other way in a right-to-left
+   language, as iOS mirrors them (test/ui/rtl-icons.test.ts). `scale`, not `transform`, so a rotation still applies. */
+.rtl-mirror:dir(rtl) {
+  scale: -1 1;
+}
+.ios-check {
+  flex: 0 0 auto;
+  color: var(--ios-tint);
+}
+.ios-row input.ios-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  border: 0;
+  outline: none;
+  padding: 0;
+  background: none;
+  color: var(--ios-label);
+  font: inherit;
+  font-size: var(--ios-text-body);
+}
+.ios-row input.ios-field::placeholder {
+  color: var(--ios-tertiary-label);
+}
+/* The native switch keeps its own drawing; its box is the 44pt hit area the row already reserves. */
+.ios-row input[switch] {
+  flex: 0 0 auto;
+  width: 51px;
+  height: 44px;
+  margin: 0;
+}
+/* Where the browser has no native switch (anything but recent Safari), draw iOS's: a 51x31 green track with a white knob. */
+@supports not (appearance: switch) {
+  .ios-row input[switch] {
+    position: relative;
+    -webkit-appearance: none;
+    appearance: none;
+    align-self: center;
+    width: 51px;
+    height: 31px;
+    border: 0;
+    border-radius: var(--ios-radius-capsule);
+    background: var(--ios-switch-off);
+    transition: background var(--ios-duration-slide) ease;
+    cursor: pointer;
+  }
+  .ios-row input[switch]::before {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 27px;
+    height: 27px;
+    border-radius: var(--ios-radius-circle);
+    background: var(--ios-white);
+    box-shadow: 0 3px 8px color-mix(in srgb, var(--ios-black) 15%, transparent), 0 1px 1px color-mix(in srgb, var(--ios-black) 16%, transparent);
+    transition: transform var(--ios-duration-slide) var(--ios-spring-bouncy), width var(--ios-duration-fade) ease;
+  }
+  .ios-row input[switch]:checked {
+    background: var(--ios-green);
+  }
+  .ios-row input[switch]:checked::before {
+    transform: translateX(20px);
+  }
+  .ios-row input[switch]:active::before {
+    width: 33px;
+  }
+  .ios-row input[switch]:checked:active::before {
+    transform: translateX(14px);
+  }
+  .ios-row input[switch]:focus-visible {
+    outline: 2px solid var(--ios-tint);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ios-row input[switch],
+    .ios-row input[switch]::before {
+      transition: none;
+    }
+  }
+}
+/* A native select laid over the row, so tapping anywhere opens iOS's own menu */
+.ios-row select.ios-overlay,
+.ios-overlay-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  font-size: var(--ios-text-callout);
+  cursor: pointer;
+}
+.ios-row input[type='checkbox'] {
+  margin: 0 0 0 auto;
+  accent-color: var(--ios-green);
+  flex: 0 0 auto;
+}
+.ios-row input[type='checkbox']:not([switch]) {
+  width: 22px;
+  height: 22px;
+}
+
+/* A section's rows open and close with the spring (kit/collapse.tsx): the grid row goes from its full height to none, so
+   the rows below move with it, and the rows fade and lift as they go. The track is minmax(0, 1fr), not 1fr: a bare 1fr's
+   floor is the rows' cached height, which WebKit doesn't measure again after a rotation, so a name that wraps in portrait
+   but not landscape left the group short (collapse-grid-rotate.test.ts). */
+.ios-collapse {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  transition: grid-template-rows var(--ios-spring-duration) var(--ios-spring), visibility 0s;
+}
+.ios-collapse.closed {
+  grid-template-rows: minmax(0, 0fr);
+  visibility: hidden;
+  transition: grid-template-rows var(--ios-spring-duration) var(--ios-spring), visibility 0s linear var(--ios-spring-duration);
+}
+.ios-collapse-inner {
+  min-height: 0;
+  overflow: hidden;
+  transition: opacity var(--ios-spring-duration) var(--ios-spring), translate var(--ios-spring-duration) var(--ios-spring);
+}
+/* A row lifted to be reordered rides past the group's edge with its shadow, as .ios-group.reordering lets it. */
+.ios-collapse:not(.closed) .ios-collapse-inner:has(.reordering) {
+  overflow: visible;
+}
+.ios-collapse.closed .ios-collapse-inner {
+  opacity: 0;
+  translate: 0 -12px;
+}
+
+/* An inline expansion inside a group, like UIDatePicker's .inline style. minmax(0, …) tracks, as
+   .ios-collapse: a bare 1fr keeps its content's height from before a rotation. */
+.ios-expand {
+  position: relative;
+  display: grid;
+  grid-template-rows: minmax(0, 0fr);
+  transition: grid-template-rows var(--ios-spring-duration) var(--ios-spring);
+}
+.ios-expand.open {
+  grid-template-rows: minmax(0, 1fr);
+}
+.ios-expand > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* Keyboard focus: a tint ring that follows each control's own rounding. A row's ring is drawn inside it, rounded, so its
+   group's corners never clip it. Only the keyboard shows it; a tap never does. */
+:where(button, a, [role='button'], select, textarea, input:not([switch])):focus-visible {
+  outline: 2px solid var(--ios-tint);
+  outline-offset: 2px;
+}
+.ios-row:focus-visible {
+  outline-offset: -2px;
+  border-radius: var(--ios-group-radius);
+}
+
+/* Bar buttons: glass circles, the confirming one tinted (iOS 26). 38pt drawn, the 44pt touch target kept by ::after. */
+.ios-bar-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ios-radius-circle);
+  color: var(--ios-label);
+  background: var(--ios-glass-fill);
+  /* A thin edge and no shadow: the bar is part of the page. What floats over the list (the tab bar, +) keeps its shadow. */
+  box-shadow: inset 0 0 0 0.5px var(--ios-separator);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  isolation: isolate;
+  transition: scale var(--ios-duration-release) var(--ios-spring-bouncy), opacity var(--ios-duration-fade);
+}
+.ios-bar-button::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+}
+/*
+ * Pressed, a control grows a little and fills with light, as iOS 26's glass does, and springs back when let go. The
+ * light comes on at once and fades out; scale and opacity only, so a press never repaints. Bar buttons, the Budget
+ * tab's month and Available to Budget, and the add button share it.
+ */
+.ios-bar-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ios-press-glow);
+  opacity: 0;
+  transition: opacity var(--ios-duration-highlight) ease-out;
+  pointer-events: none;
+}
+.ios-bar-button:active:not(:disabled) {
+  scale: 1.12;
+}
+.ios-bar-button:active:not(:disabled)::before {
+  opacity: 1;
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-bar-button:active:not(:disabled) {
+    scale: none;
+  }
+}
+.ios-bar-button.prominent {
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+}
+.ios-bar-button:disabled {
+  cursor: default;
+  /* As iOS greys a bar button it can't press, so it doesn't look pressable (Edit while a budget loads). */
+  color: var(--ios-tertiary-label);
+}
+.ios-bar-button.prominent:disabled {
+  background: var(--ios-fill);
+  color: var(--ios-tertiary-label);
+  box-shadow: none;
+}
+
+/* Search field */
+.ios-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-secondary-label);
+}
+.ios-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ios-label);
+  font: inherit;
+  font-size: var(--ios-text-body);
+  -webkit-appearance: none;
+  appearance: none;
+}
+/* The field's words in its stand-in while the Budget list is pulled (budget/gestures.ts) */
+.ios-search-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  font-size: var(--ios-text-body);
+}
+.ios-search-text.typed {
+  color: var(--ios-label);
+}
+.ios-search input::placeholder {
+  color: var(--ios-secondary-label);
+}
+.ios-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+
+.ios-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--ios-secondary-label);
+}
+
+/* Action sheet (UIAlertController .actionSheet) inside a sheet */
+.ios-action-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: var(--ios-dim);
+}
+.ios-action-sheet {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: calc(8px + env(safe-area-inset-bottom));
+  z-index: 21;
+}
+/* The same over a page (budget-tab.tsx PageConfirm): the whole screen, over the tab bar, and out of the way while shut. */
+.page-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+}
+.page-confirm > * {
+  pointer-events: auto;
+}
+/* The action card and the Cancel card are separate groups, 8pt apart, as in UIAlertController */
+.ios-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ios-action-sheet .ios-group {
+  border-radius: 28px;
+  background: var(--ios-glass);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+}
+.ios-action-sheet .ios-row {
+  justify-content: center;
+  min-height: 56px;
+  font-size: 1.06em;
+}
+.ios-action-sheet .ios-action-title {
+  padding: 14px 16px;
+  text-align: center;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+.ios-action-sheet .cancel {
+  font-weight: 600;
+  color: var(--ios-tint);
+}
+
+/* Footer text under a group (a table section footer) */
+.ios-section-footer {
+  margin: 0;
+  padding: 7px 16px 0;
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+
+/* The landing tip's share icon and the install guide (ios-install.tsx, install-guide.tsx): the Steps sheet over the
+   budget and the same guide as a Settings page. */
+.install-share-icon {
+  width: 17px;
+  height: 17px;
+  vertical-align: -3px;
+}
+.ios-page-body.ios-install-body {
+  gap: 18px;
+}
+.ios-install-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  border-radius: 24px;
+  background: var(--ios-grouped-cell);
+  box-shadow: inset 0 0 0 0.5px var(--ios-glass-edge);
+}
+.ios-install-hero > img {
+  flex: none;
+  width: 62px;
+  height: 62px;
+  border-radius: 15px;
+  box-shadow: 0 0 0 0.5px var(--ios-glass-edge);
+}
+.ios-install-hero-text {
+  flex: 1;
+  min-width: 0;
+}
+.ios-install-hero-text h2 {
+  margin: 0;
+  color: var(--ios-label);
+  font: 700 var(--ios-text-title3)/1.15 -apple-system, system-ui, sans-serif;
+  font: -apple-system-title3;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.ios-install-hero-text p {
+  margin: 3px 0 0;
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-footnote)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+}
+.ios-install-chip {
+  flex: none;
+  padding: 6px 9px;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-tint-soft);
+  color: var(--ios-tint);
+  font: 700 var(--ios-text-caption2)/1 -apple-system, system-ui, sans-serif;
+  font: -apple-system-caption2;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.ios-install-section .ios-section-footer {
+  padding-top: 9px;
+}
+.ios-install-steps {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  border-radius: var(--ios-group-radius);
+  background: var(--ios-grouped-cell);
+  box-shadow: inset 0 0 0 0.5px var(--ios-glass-edge);
+}
+.ios-install-step {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.ios-install-step + .ios-install-step::before {
+  position: absolute;
+  top: 0;
+  inset-inline: 16px 0;
+  height: 0.5px;
+  background: var(--ios-separator);
+  content: '';
+}
+.ios-install-step-num {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--ios-radius-circle);
+  background: var(--ios-tint-soft);
+  color: var(--ios-tint);
+  font: 700 var(--ios-text-footnote)/1 -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  font-weight: 700;
+}
+.ios-install-step-copy {
+  flex: 1;
+  min-width: 0;
+}
+.ios-install-step-copy strong {
+  display: block;
+  color: var(--ios-label);
+  font: 600 var(--ios-text-callout)/1.25 -apple-system, system-ui, sans-serif;
+  font: -apple-system-callout;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.ios-install-step-copy p {
+  margin: 3px 0 0;
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-subheadline)/1.38 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+}
+.ios-install-step-glyph {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: var(--ios-tint-soft);
+  color: var(--ios-tint);
+}
+.ios-install-step > img {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  box-shadow: 0 0 0 0.5px var(--ios-glass-edge);
+}
+/* English copy keeps its punctuation and word order in a mirrored (RTL) phone. */
+.ios-install-hero h2,
+.ios-install-hero p,
+.ios-install-section .ios-section-header,
+.ios-install-section .ios-section-footer,
+.ios-install-step strong,
+.ios-install-step p {
+  unicode-bidi: plaintext;
+}
+.ios-install-done {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 50px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ios-tint) 28%, transparent);
+  font: 600 var(--ios-text-headline)/1 -apple-system, system-ui, sans-serif;
+  font: -apple-system-headline;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ios-duration-quick) ease;
+}
+.ios-install-done:active {
+  transform: scale(0.97);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-install-done {
+    transition: none;
+  }
+  .ios-install-done:active {
+    transform: none;
+  }
+}
+/* Short phones (iPhone SE): tighten the guide so all three steps and Done fit without scrolling. */
+@media (max-height: 700px) {
+  .ios-page-body.ios-install-body {
+    gap: 12px;
+  }
+  .ios-install-hero {
+    padding: 10px 14px;
+  }
+  .ios-install-step {
+    padding: 10px 16px;
+  }
+}
+
+/* Settings → What's New: a release's changes, under New and Fixed. */
+.whats-new {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 14px 16px;
+  font: var(--ios-text-subheadline)/1.45 -apple-system, system-ui, sans-serif;
+}
+.whats-new h3 {
+  margin: 0 0 4px;
+  font: inherit;
+  font-weight: 600;
+}
+.whats-new ul {
+  margin: 0;
+  padding: 0;
+  padding-inline-start: 18px;
+}
+.whats-new li + li {
+  margin-top: 6px;
+}
+
+/* A row with a title and a subtitle under it (UIListContentConfiguration.subtitleCell) */
+.ios-row-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 4px 0;
+}
+.ios-row-text.grow {
+  flex: 1 1 auto;
+}
+.ios-row-title {
+  overflow-wrap: anywhere;
+}
+.ios-row-subtitle {
+  font: var(--ios-text-subheadline)/20px -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+  color: var(--ios-secondary-label);
+}
+/* The app's mark beside its name (Settings, Dollar Duty and its version): a small rounded tile, as iOS draws an app. */
+.ios-row-icon.app-mark {
+  width: 29px;
+  height: 29px;
+  border-radius: 7px;
+}
+
+.ios-row-icon.folder-icon {
+  width: 26px;
+  height: 26px;
+  color: var(--ios-tint);
+}
+
+/* ContentUnavailableView: a glyph, a title, a line of explanation and maybe a button */
+.ios-empty-icon {
+  align-self: center;
+  margin-bottom: 6px;
+  color: var(--ios-tertiary-label);
+}
+.ios-empty strong {
+  color: var(--ios-label);
+  font: 600 var(--ios-text-title3)/25px -apple-system, system-ui, sans-serif;
+  font: -apple-system-title3;
+  font-weight: 600;
+}
+.ios-empty-button {
+  align-self: center;
+  margin-top: 12px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--ios-radius-control);
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-tint);
+  font: 600 var(--ios-text-headline)/22px -apple-system, system-ui, sans-serif;
+  font: -apple-system-headline;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+.ios-empty-button:active {
+  opacity: 0.6;
+}
+
+/* UIActivityIndicatorView, medium */
+.ios-spinner-wrap {
+  display: grid;
+  place-items: center;
+  padding: 48px 0;
+  color: var(--ios-secondary-label);
+}
+.ios-spinner {
+  animation: ios-spinner 0.8s steps(8) infinite;
+}
+@keyframes ios-spinner {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Settings → Devices: few device letters left */
+.ios-section-footer.warning,
+.ios-section-header.warning {
+  color: var(--ios-red);
+}
+.device-letter {
+  min-width: 1.5em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+/* Settings → Send Feedback's text box, as a row of the group. */
+.feedback-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 0.5px solid var(--ios-separator);
+  background: transparent;
+  color: var(--ios-label);
+  font: inherit;
+  font-size: var(--ios-text-body);
+  resize: vertical;
+}
+.feedback-text:focus {
+  outline: none;
+}
+/* Report a Problem: everything sent with the words, and the form opened in place where something failed. */
+.report-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 16px;
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  color: var(--ios-secondary-label);
+}
+.report-details > div {
+  display: flex;
+  gap: 10px;
+}
+.report-details dt {
+  flex: 0 0 92px;
+}
+.report-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.report-inline {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  text-align: start;
+}
+.ios-section > .report-link {
+  margin-inline-start: 12px;
+}
+/* A row lifted to be reordered rides above the others, which slide aside as it passes (src/ui/kit/reorder.ts). */
+.ios-group.reordering {
+  overflow: visible;
+}
+.reordering {
+  transition: transform var(--ios-duration-fade) ease;
+}
+.lifted {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--ios-black) 18%, transparent);
+  scale: 1.02;
+}
+.ios-row.lifted {
+  background: var(--ios-grouped-cell);
+}
+
+/* iOS's scroll indicator (scroll-indicator.ts) stands in for the browser's scrollbar, which takes a column of the page. */
+* {
+  scrollbar-width: none;
+}
+.ios-scroll-thumb {
+  position: fixed;
+  inset: 0 auto auto 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  overflow: visible;
+  width: 3px;
+  border-radius: var(--ios-radius-capsule);
+  background: color-mix(in srgb, var(--ios-label) 40%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ios-duration-highlight) ease;
+}
+.ios-scroll-thumb.on {
+  opacity: 1;
+  transition-duration: var(--ios-duration-tap);
+}
+
+/*
+ * The summary pill (kit/summary-pill.tsx) and Budget's Available to Budget, which it is drawn as: the figure a tab leads
+ * with. Where Budget pins it under the bar stays in budget-tab.css.
+ */
+.atb {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  width: 100%;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  padding: 12px 14px 12px 20px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  text-align: start;
+  position: relative;
+  isolation: isolate;
+  transition: scale var(--ios-duration-release) var(--ios-spring-bouncy);
+}
+
+/* Pressed, as the bar buttons are (above); the stand-in for it near the top of the list (gestures.ts) is
+   pressed with it. Its width grows least, so it grows by a smaller step. */
+.atb::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ios-press-glow);
+  opacity: 0;
+  transition: opacity var(--ios-duration-highlight) ease-out;
+  pointer-events: none;
+}
+.atb:active,
+.atb.pressed {
+  scale: 1.03;
+}
+.atb:active::before,
+.atb.pressed::before {
+  opacity: 1;
+  transition-duration: 0s;
+}
+
+/* The amount gives way before the label does: it is fitted to the space the label leaves. */
+.atb-money {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+
+.atb.pos {
+  background: var(--pr-atb-bg);
+  color: var(--pr-atb-fg);
+}
+
+.atb.neg {
+  background: var(--ios-red-fill);
+  color: var(--ios-white);
+}
+
+.atb.zero {
+  background: var(--ios-card);
+  color: var(--ios-label);
+  box-shadow: var(--ios-shadow);
+}
+
+/* White on red needs all of its contrast: at the label's 85% it is 4.09:1 in light. */
+.atb.neg .atb-label {
+  opacity: 1;
+}
+
+.atb-amount {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  font-size: var(--ios-text-title3);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.atb-label {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--ios-text-subheadline);
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0.85;
+}
+
+/* The figure kit/fit-text-box.tsx draws to fit its column: here in the pill, and in the Budget rows. */
+.fit-text {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+/* A narrow phone trades a little size for the one-line label. FitText shrinks the figure further if it must. */
+@media (max-width: 360px) {
+  .atb {
+    gap: 16px;
+    padding: 12px 16px;
+  }
+  .atb-amount {
+    font-size: 18px;
+  }
+  .atb-label {
+    font-size: 14px;
+  }
+}
+
+/* Narrow (an SE-sized 320px phone, or a folded one): the figure takes the pill's whole first row and the label
+   drops under it, rather than squeezing a six-figure amount to 13px beside the label. */
+@media (max-width: 340px) {
+  .atb {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .atb-money {
+    flex-basis: 100%;
+  }
+}
+
+/* The "…" menu under a bar's button (kit/bar-menu.tsx). */
+.bar-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+}
+
+.bar-menu {
+  position: fixed;
+  top: calc(var(--safe-top, env(safe-area-inset-top)) + 52px);
+  right: max(12px, calc((100vw - var(--ios-column)) / 2 + 12px));
+  max-height: calc(100dvh - var(--safe-top, env(safe-area-inset-top)) - 64px - env(safe-area-inset-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 51;
+  width: min(300px, calc(100vw - 24px));
+  padding: 8px 0;
+  border-radius: 26px;
+  color: var(--ios-label);
+  background: var(--ios-glass);
+  box-shadow: inset 0 0 0 0.5px var(--ios-glass-edge), 0 8px 40px color-mix(in srgb, var(--ios-black) 22%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  transform-origin: top right;
+  animation: ios-menu-in var(--ios-duration-menu) var(--ios-spring);
+}
+
+/* The exit: it shrinks back toward the "…" and fades, and its rows take no taps until it has gone (kit/presence.ts keeps it
+   in the page for 200ms). */
+.bar-menu.closing {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar-menu.closing {
+    animation: ios-menu-out var(--ios-duration-fade) ease-in forwards;
+  }
+}
+
+/* A row's own menu, opened by touch and hold (kit/hold-menu.tsx): the page dims and blurs, the row lifts out of it, and
+   the "…" menu's card grows from the row's edge. All three settle with the system spring and go back the same way. */
+.hold-menu-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+}
+.hold-menu-dim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ios-black) 18%, transparent);
+  -webkit-backdrop-filter: blur(8px) saturate(1.2);
+  backdrop-filter: blur(8px) saturate(1.2);
+  animation: hold-dim-in var(--ios-duration-highlight) ease-out both;
+  transition: opacity var(--ios-duration-fade) ease-in;
+}
+:root[data-theme='dark'] .hold-menu-dim {
+  background: color-mix(in srgb, var(--ios-black) 42%, transparent);
+}
+.hold-menu-lift {
+  position: fixed;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--pr-row);
+  box-shadow: 0 0 0 0.5px var(--ios-glass-edge), 0 12px 36px color-mix(in srgb, var(--ios-black) 22%, transparent);
+  transform: translateY(var(--lift-y, 0)) scale(var(--lift-scale, 1));
+  animation: hold-lift-in var(--ios-duration-release) var(--ios-spring-bouncy) both;
+  transition:
+    transform var(--ios-duration-slide) var(--ios-spring),
+    box-shadow var(--ios-duration-slide) ease-out,
+    border-radius var(--ios-duration-slide) ease-out;
+  pointer-events: none;
+}
+/* The copy stands for the row as it is: no line under it, nothing slid open, no press. */
+.hold-menu-lift > * {
+  width: 100%;
+  height: 100%;
+  translate: none;
+  transform: none;
+}
+/* Over the copy's baked-in style (hold-menu.tsx), so !important. */
+.hold-menu-lift .cat-line {
+  border-bottom: 0 !important;
+}
+.hold-menu-lift .cat-row::after {
+  display: none;
+}
+/* The row stays in its list, unseen, holding its place while its copy is lifted. */
+.hold-lifted {
+  visibility: hidden;
+}
+/* No text selection or callout: on the row, on the menu's layer, or anywhere while a finger holds (hold-menu.tsx). */
+.holdable,
+.hold-menu-layer,
+:root.holding,
+:root.holding * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.bar-menu.hold-menu {
+  right: auto;
+  width: min(260px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  animation: hold-menu-in var(--ios-duration-release) var(--ios-spring-bouncy) both;
+}
+.bar-menu-item.destructive {
+  color: var(--ios-red);
+}
+/* Under a sliding finger an item lights as a tapped one does. */
+.bar-menu-item.hot {
+  background: var(--ios-fill-tertiary);
+}
+
+.hold-menu-layer.closing {
+  pointer-events: none;
+}
+.hold-menu-layer.closing .hold-menu-dim {
+  opacity: 0;
+}
+.hold-menu-layer.closing .hold-menu-lift {
+  transform: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+.hold-menu-layer.closing .hold-menu {
+  animation: hold-menu-out var(--ios-duration-fade) ease-in forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hold-menu-lift {
+    animation: hold-dim-in var(--ios-duration-fade) ease-out both;
+    transform: translateY(var(--lift-y, 0));
+    transition: opacity var(--ios-duration-fade) ease-in;
+  }
+  .bar-menu.hold-menu {
+    animation: hold-dim-in var(--ios-duration-fade) ease-out both;
+  }
+  .hold-menu-layer.closing .hold-menu {
+    animation: ios-menu-out var(--ios-duration-fade) ease-in forwards;
+  }
+}
+
+@keyframes hold-dim-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes hold-lift-in {
+  from {
+    transform: scale(0.965);
+    box-shadow: 0 0 0 0 transparent;
+    border-radius: 0;
+  }
+}
+@keyframes hold-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  40% {
+    opacity: 1;
+  }
+}
+@keyframes hold-menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.bar-menu-group + .bar-menu-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 0.5px solid var(--ios-separator);
+}
+
+.bar-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 48px;
+  padding: 6px 20px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: var(--ios-text-body)/22px -apple-system, system-ui, sans-serif;
+  text-align: start;
+  cursor: pointer;
+}
+
+.bar-menu-item:active {
+  background: var(--ios-fill-tertiary);
+}
+
+.bar-menu-item:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.bar-menu-item:disabled:active {
+  background: transparent;
+}
+
+.bar-menu-icon {
+  display: grid;
+  place-items: center;
+  width: 24px;
+}
+
+.bar-menu-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.bar-menu-detail {
+  font-size: var(--ios-text-footnote);
+  color: var(--ios-secondary-label);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atb:active,
+  .atb.pressed {
+    scale: none;
+  }
+  .bar-menu {
+    animation: none;
+  }
+}
+
+

@@ -1,0 +1,617 @@
+/*
+ * The desktop register in YNAB's layout, from the approved Phase 0 mock (since removed): Cleared +
+ * Uncleared = Working over the table, light
+ * row lines, and the "C" marker. Scoped to the register: the Payees, Schedules and Reports tables share its base table.
+ * test/desktop/theme-contrast.test.ts holds its text to 4.5:1 in both themes.
+ */
+
+.dd-reg-head {
+  padding: 14px 20px 16px;
+  flex-shrink: 0;
+}
+.dd-reg-head h1 {
+  margin: 0 0 12px;
+  font-size: var(--fs-display);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-title);
+  color: var(--d-text);
+}
+.dd-balances {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 6px 14px;
+}
+.dd-balances .fig {
+  display: flex;
+  /* The caption comes first to a screen reader ("Cleared, ₹…"), and sits under its figure as YNAB draws it. */
+  flex-direction: column-reverse;
+}
+.dd-balances .fig strong {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dd-balances .fig strong.neg {
+  color: var(--d-neg-text);
+}
+/* Positive, by sign as the negative is; zero stays ink. */
+.dd-balances .fig strong.pos {
+  color: var(--d-pos-fg);
+}
+.dd-balances .fig.selected {
+  /* The Selected Total sits at the right, away from the sum it is not part of. */
+  margin-inline-start: auto;
+  align-items: flex-end;
+}
+.dd-balances .dd-cleared {
+  zoom: 0.8;
+}
+.dd-balances .cap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--d-text-2);
+}
+.dd-balances .op {
+  color: var(--d-text-2);
+  padding-bottom: 15px;
+}
+/* YNAB's small line under the name: "Reconciled 19 days ago". */
+.dd-reg-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: -8px 0 12px;
+  font-size: var(--fs-small);
+  color: var(--d-text-2);
+}
+
+/* The toolbar and the table, filling the page end to end under the header, as the budget's table does: every column
+   keeps the room a card's margins took (TODO 2026-12-10). The same edge as Schedules' and Payees' tables (.dd-page-table). */
+.dd-reg-card {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--d-card);
+  border-top: 1px solid var(--d-card-line);
+  overflow: hidden;
+}
+.dd-reg-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-card);
+  flex-shrink: 0;
+}
+
+/* The table: YNAB's quiet capitals over the columns, a light line under each row, no stripes. A row's own head (the
+   budget's category and group names, th scope=row) is not a column's; the budget's toolbar cells over the columns are. */
+table.dd-register th:where(:not([scope='row'])),
+table.dd-register thead td {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+  color: var(--d-text-2);
+  background: var(--d-band);
+  border-bottom: 0;
+  height: 34px;
+}
+table.dd-register th,
+table.dd-register td {
+  padding: 0 8px;
+}
+/* A row's words and figures at the budget's figures' size and weight, as YNAB's register is (14, medium; measured
+   2026-12-05): one table type across the app. */
+table.dd-register td {
+  height: 42px;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+/* Money in, in the inflow green: colour only, the figure is the same. */
+table.dd-register td.inflow {
+  color: var(--d-inflow);
+  font-weight: var(--fw-medium);
+}
+table.dd-register td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The cleared column (ClearedMark.tsx): YNAB's "C", filled once cleared, a padlock once reconciled. */
+.dd-cleared {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-none);
+  border: 1.5px solid var(--d-text-2);
+  color: var(--d-text-2);
+  vertical-align: middle;
+  /* Its fill is its state: kept in forced colours, in the roles' system colours (look.css). */
+  forced-color-adjust: none;
+}
+/* Drawn with all: unset, so it sets the hand itself. */
+button.dd-cleared {
+  cursor: pointer;
+}
+.dd-cleared.on {
+  background: var(--d-cleared);
+  border-color: var(--d-cleared);
+  color: var(--d-on-cleared);
+}
+/* Reconciled: the padlock alone, in the cleared green, in the C's box so the column stays aligned. */
+.dd-cleared.locked {
+  border-color: transparent;
+  color: var(--d-cleared);
+}
+button.dd-cleared:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+}
+
+/* Start and end, not left and right, so a right-to-left budget reads from its own side. */
+table.dd-register th {
+  text-align: start;
+}
+table.dd-register th.num,
+table.dd-register td.num {
+  text-align: end;
+}
+
+/* Payee and Category: their share of the table, more of it on a wide window, where Memo would otherwise take it all. */
+table.dd-register th.col-payee {
+  width: 14%;
+}
+table.dd-register th.col-payee.all {
+  width: 12%;
+}
+table.dd-register th.col-category {
+  width: 21%;
+}
+table.dd-register th.col-category.all {
+  width: 16%;
+}
+@media (min-width: 1400px) {
+  table.dd-register th.col-payee,
+  table.dd-register th.col-payee.all {
+    width: 16%;
+  }
+  table.dd-register th.col-category {
+    width: 26%;
+  }
+  table.dd-register th.col-category.all {
+    width: 23%;
+  }
+}
+
+/* Narrower than a 1100px window's page (sidebar open), the table scrolls sideways rather than squeeze Memo to nothing.
+   --dd-reg-extra is the width of the optional columns shown (Check Number, Running Balance: AccountPage.tsx). */
+table.dd-register {
+  min-width: calc(896px + var(--dd-reg-extra, 0px));
+}
+/* A narrow window (src/desktop/ui/narrow.ts) has no Memo column, so Payee and Category take its room
+   and the table fits half of a 1512px MacBook's screen (756px) with the sidebar collapsed to its rail. A memo shows as a note before the payee. */
+@media (max-width: 1100px) {
+  table.dd-register {
+    min-width: calc(696px + var(--dd-reg-extra, 0px));
+  }
+  table.dd-register th.col-payee,
+  table.dd-register th.col-payee.all,
+  table.dd-register th.col-category,
+  table.dd-register th.col-category.all {
+    width: auto;
+  }
+}
+.dd-memo-note {
+  display: inline-flex;
+  margin-inline-end: 5px;
+  vertical-align: -1px;
+  color: var(--d-text-2);
+}
+/* A URL in a memo (MemoText.tsx), readable in either text direction; clicking it opens it, clicking the rest edits. */
+.dd-register .dd-memo-link {
+  color: var(--d-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.dd-register .dd-memo-link:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+table.dd-register td.num {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), as YNAB web draws it (measured
+   2026-12-10): a beige band naming it in the rows' type, semibold, then each schedule on the frame's band in grey upright
+   type with its repeat mark after its date, and a 4px beige gap before the transactions. */
+.dd-register tr.dd-scheduled-head {
+  cursor: pointer;
+}
+.dd-register tr.dd-scheduled-head td,
+.dd-register tr.dd-scheduled-head:hover td,
+.dd-register tr.dd-scheduled-gap td {
+  background: var(--d-scheduled-head);
+}
+.dd-register tr.dd-scheduled-head button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+}
+.dd-register tr.dd-scheduled-head button > svg:first-child {
+  color: var(--d-muted);
+}
+.dd-register tr.dd-scheduled-head button > svg:last-child {
+  color: var(--d-text-2);
+  margin-inline-start: 2px;
+}
+.dd-register tr.dd-scheduled-head button:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+.dd-register tr.dd-scheduled-gap td {
+  height: 4px;
+  padding: 0;
+}
+/* A scheduled row opens its schedule; under the pointer it stays on its band, as YNAB's does. */
+.dd-register tr.dd-scheduled {
+  cursor: pointer;
+}
+.dd-register tr.dd-scheduled td,
+.dd-register tr.dd-scheduled:hover td {
+  color: var(--d-text-2);
+  background: var(--d-scheduled-row);
+}
+/* Inside the group the rows' line is a card's edge: the light line between rows is the band's own colour in dark, and
+   would be lost on it. */
+.dd-register tr.dd-scheduled-head td,
+.dd-register tr.dd-scheduled td {
+  border-bottom-color: var(--d-card-line);
+}
+.dd-register tr.dd-scheduled td.inflow {
+  color: var(--d-inflow);
+}
+/* The box a transaction has, kept as room so a schedule's flag sits where a transaction's does. */
+.dd-register tr.dd-scheduled .box {
+  display: inline-block;
+  width: 13px;
+  margin-inline: 4px 3px;
+}
+.dd-register tr.dd-scheduled .flag {
+  display: inline-flex;
+  padding: 3px 5px;
+  vertical-align: middle;
+}
+/* The review mark's column (ReviewMark.tsx), as new YNAB's: a 16px "i" and its room, centred, headed by the "i" in the
+   headings' grey. */
+.dd-register .dd-info-col {
+  width: 28px;
+  padding: 0;
+  text-align: center;
+}
+.dd-register th.dd-info-col > svg {
+  vertical-align: middle;
+  color: var(--d-muted);
+}
+/* The Flag column (FlagMenu.tsx), as new YNAB's: the width of a 16px pennant and its button's room, centred, headed by
+   the outline in the headings' grey. */
+.dd-register .dd-flag-col {
+  width: 40px;
+  padding: 0;
+  text-align: center;
+}
+.dd-register th.dd-flag-col > svg {
+  vertical-align: middle;
+  color: var(--d-muted);
+}
+/* The date, then the repeat mark at the cell's far side, as YNAB sets it. */
+.dd-register tr.dd-scheduled td.when {
+  position: relative;
+  padding-inline-end: 26px;
+}
+.dd-register tr.dd-scheduled .repeat {
+  position: absolute;
+  inset-inline-end: 8px;
+  top: 50%;
+  translate: 0 -50%;
+  display: inline-flex;
+  color: var(--d-muted);
+}
+.dd-register tr.dd-scheduled:focus-visible td {
+  outline: 0;
+  box-shadow: inset 0 1px 0 var(--d-focus), inset 0 -1px 0 var(--d-focus);
+}
+
+/* The selected rows' actions (SelectionMenu.tsx): the count, the common actions as buttons, Delete set apart. */
+.dd-selection {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-inline-end: 8px;
+  padding-inline-end: 8px;
+  border-inline-end: 1px solid var(--d-line);
+}
+.dd-selection-count {
+  font-weight: var(--fw-semibold);
+  margin-inline: 4px 6px;
+}
+.dd-selection .dd-selection-delete {
+  color: var(--d-neg-fg);
+  margin-inline-start: 14px;
+}
+
+/* A transaction for review (ReviewMark.tsx), as new YNAB marks one: a blue "i" in its own column, and the row's text a
+   weight heavier. */
+.dd-register .dd-review {
+  all: unset;
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 20px;
+  justify-content: center;
+  vertical-align: middle;
+}
+.dd-register button.dd-review {
+  cursor: pointer;
+  color: var(--d-accent);
+  border-radius: 50%;
+}
+.dd-register button.dd-review:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 1px;
+}
+.dd-register tr.review > td {
+  font-weight: var(--fw-semibold);
+}
+/* A row that just changed (TransactionRow's useChanged) is lit in the accent's soft tint, which fades to its own colour,
+   as the budget lights a group or category just added (budget.css dd-fresh). Two names, so a second change restarts it.
+   Reduced motion makes it nothing (look.css's --d-dur-settle). */
+.dd-register tr[data-changed='a'] > td {
+  animation: dd-row-changed-a var(--d-dur-settle) var(--d-ease-out);
+}
+.dd-register tr[data-changed='b'] > td {
+  animation: dd-row-changed-b var(--d-dur-settle) var(--d-ease-out);
+}
+@keyframes dd-row-changed-a {
+  from {
+    background-color: var(--d-accent-soft);
+  }
+}
+@keyframes dd-row-changed-b {
+  from {
+    background-color: var(--d-accent-soft);
+  }
+}
+
+/* A flag's pennant (FlagMenu.tsx) points the way the text runs: its notched tail at the line's end in right-to-left. */
+[dir='rtl'] .dd-pennant {
+  scale: -1 1;
+}
+
+/* A header balance is the filter for what it adds up (AccountPage.tsx Figure): a quiet box with no edge at rest (the pointer, the
+   hover layer and the title say it is pressable), that answers the pointer with the kit's state layer (.k-layer) and,
+   pressed, takes a neutral fill and an edge: a cue that is not colour. The figure is coloured by its sign only
+   (red when negative, green when positive, ink at zero), never by the state. Focus is an
+   outline outside the box, so it never looks pressed. The padding is taken back by the margin, so the figures sit where
+   they did. (Chosen in the balance figures playground, 2026-12-15.) */
+.dd-balances button.dd-fig-filter {
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--k-radius);
+  padding: 4px 8px;
+  margin: -4px -8px;
+  cursor: pointer;
+}
+.dd-balances button.dd-fig-filter:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+}
+.dd-balances button.dd-fig-filter[aria-pressed='true'] {
+  background-color: color-mix(in oklch, var(--d-text) 7%, transparent);
+}
+.dd-balances button.dd-fig-filter[aria-pressed='true'] .cap {
+  color: var(--d-text);
+}
+
+/* The register's filters as chips (FilterBar.tsx): what each keeps in words, pressed to change it, × to take it off. */
+.dd-filter-chips {
+  display: contents;
+  list-style: none;
+}
+.dd-filter-chips > li {
+  display: flex;
+}
+.dd-filter-chip {
+  display: inline-flex;
+  align-items: stretch;
+  height: 22px;
+  margin-inline-start: 4px;
+  border-radius: var(--d-radius-pill);
+  background: var(--d-selected);
+  box-shadow: inset 0 0 0 1px var(--d-chip-line, var(--d-line));
+  color: var(--d-text);
+  font-size: var(--fs-caption);
+  overflow: hidden;
+}
+.dd-filter-chip.quiet {
+  background: var(--d-zero-bg);
+  box-shadow: none;
+}
+.dd-filter-chip-body {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: inherit;
+  color: inherit;
+  background-color: transparent;
+  border: 0;
+  padding-inline: 8px 4px;
+  white-space: nowrap;
+  max-width: 260px;
+}
+button.dd-filter-chip-body {
+  color: var(--d-accent);
+  cursor: pointer;
+}
+/* Under the pointer each half takes the kit's state layer (.k-layer, kit.css): a see-through tint over the chip's own
+   fill, so the half stays the chip's colour and its outline shows through. An opaque fill here hid both. */
+.dd-filter-chip-body:not(button) .kind {
+  color: var(--d-text-2);
+}
+.dd-filter-chip-body .value {
+  font-weight: var(--fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dd-filter-chip-x {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  padding: 0;
+  padding-inline-end: 2px;
+  border: 0;
+  background-color: transparent;
+  color: var(--d-accent);
+  cursor: pointer;
+}
+.dd-filter-chip-body:focus-visible,
+.dd-filter-chip-x:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 2px var(--d-focus);
+}
+.dd-reg-tools .dd-filter-clear {
+  font-size: var(--fs-small);
+  margin-inline-start: 2px;
+}
+
+/* A row changed so it no longer matches the filters (cleared under Uncleared): kept in place, in the quieter text
+   colour (still 4.5:1), until they change. */
+table.dd-register tr.left td,
+table.dd-register tr.left td .money {
+  color: var(--d-text-2);
+}
+
+/* The filters on, under the toolbar (AccountPage.tsx): the chips, then what they find at the row's end. */
+.dd-reg-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 6px 20px 6px 16px;
+  border-bottom: 1px solid var(--d-line);
+  background: var(--d-card);
+  flex-shrink: 0;
+}
+.dd-reg-found {
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+/* A category guessed for the payee (engine/budget/category-guess.ts), until one is picked: the same capsule as the
+   phone's (src/styles/entry-sheet/entry.css). */
+.dd-suggested {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 0 6px;
+  border-radius: 99px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: 16px;
+  color: var(--d-accent);
+  background: var(--d-accent-soft);
+  /* Its edge keeps it a capsule on a row tinted the same, as the register's new row is. */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--d-accent) 40%, transparent);
+}
+/* The guessed name gives way to an ellipsis; the mark never does. */
+.dd-guessed {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+.dd-guessed > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-guessed > .dd-suggested {
+  flex: none;
+}
+
+/* Under a card's payment (PaymentHint.tsx): its figures as worded actions, then what there is to know. */
+.dd-pay-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 14px;
+  margin-inline-end: auto;
+  color: var(--d-text-2);
+}
+.dd-pay-hint .dd-pay-pick {
+  gap: 4px;
+  padding: 0;
+  min-height: 0;
+}
+
+/* Find matches, from the reconcile bar (Reconcile.tsx): one match's transactions, a long one scrolling in place. */
+.dd-matches {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 340px;
+  padding: 10px;
+}
+.dd-match-rows {
+  max-height: 220px;
+  overflow-y: auto;
+}
+.dd-match-rows table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.dd-match-rows td {
+  padding: 3px 0;
+}
+.dd-match-rows .date {
+  width: 84px;
+  color: var(--d-text-2);
+  font-variant-numeric: tabular-nums;
+}
+.dd-match-rows .payee {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-match-rows .amount {
+  width: 100px;
+  text-align: end;
+}

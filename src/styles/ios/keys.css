@@ -1,0 +1,89 @@
+/* The number pad (keys.tsx) and the caret that blinks after a typed amount. */
+.caret-bar {
+  width: 2px;
+  height: 20px;
+  margin-left: 1px;
+  background: var(--ios-tint);
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+/* Three digit columns and two operator columns, each half a digit column wide. */
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) repeat(2, 0.5fr);
+  gap: 6px 4px;
+}
+/* Narrower than a phone (iPad Slide Over, 320pt): the operator columns take a little more, so their keys still reach
+   44pt with the gap. */
+@media (max-width: 359px) {
+  .keys {
+    grid-template-columns: repeat(3, 1fr) repeat(2, 0.62fr);
+  }
+}
+/* Calculator Keys off: three wide digit columns and no operator columns, after the narrow-screen rule so it holds there. */
+.keys.plain {
+  grid-template-columns: repeat(3, 1fr);
+}
+/* There, a pad's own key (the budget pad's Cancel) and Delete halve the cell before 0. */
+.key-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+.key {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 54px;
+  border: 0;
+  border-radius: var(--ios-radius-small);
+  background: none;
+  color: var(--ios-label);
+  font-size: var(--ios-text-title1);
+  font-weight: 400;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Each key takes a tap over half the gap around it, so the short keys of a landscape phone (40pt) and an operator
+   column on an iPhone SE (42pt) still reach the 44pt minimum, as the bar buttons do (test/e2e/responsive.test.ts). */
+.key::after {
+  content: '';
+  position: absolute;
+  inset: -3px -2px;
+}
+.key:active {
+  background: var(--ios-key-bg);
+}
+.key.op {
+  color: var(--ios-tint);
+}
+.key.done {
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  font-size: var(--ios-text-title3);
+  font-weight: 700;
+}
+.key.done:disabled {
+  opacity: 0.4;
+}
+
+/* A short screen (a phone in landscape): smaller keys, so the pad leaves the amount and the row it edits in view. */
+@media (max-height: 560px) {
+  .key {
+    height: 40px;
+    font-size: var(--ios-text-title2);
+  }
+}
+.key.wide {
+  grid-column: span 2;
+}
+/* 0 sits under the 2, with the gap before it. */
+.keys .key.zero {
+  grid-column: 2;
+}

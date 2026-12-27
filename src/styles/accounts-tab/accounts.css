@@ -1,0 +1,442 @@
+/* The Accounts tab as a full-screen navigation stack (see accounts-view.tsx). */
+
+ios-nav-stack.tab-stack {
+  position: fixed;
+  inset: 0;
+  max-width: var(--ios-column);
+  margin-inline: auto;
+  z-index: 1;
+  height: auto;
+  --page-bg: var(--ios-grouped-bg);
+  /* Tight to the status bar: the bar's buttons sit 6px under the safe area, as the Budget tab's do. */
+  --ios-bar-top: var(--safe-top, env(safe-area-inset-top));
+  font: var(--ios-text-body)/1.29 -apple-system, system-ui, sans-serif;
+  font: -apple-system-body;
+  color: var(--ios-label);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+:root[data-theme='dark'] ios-nav-stack.tab-stack {
+  /* Not raised like a sheet: one step over the navy page, as a card is */
+  --ios-grouped-cell: var(--ios-card);
+  --ios-grouped-cell-pressed: var(--pr-line);
+}
+/* The bar's buttons (Settings, sync) sit side by side */
+.tab-stack > [slot='trailing'] {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Room for the floating tab bar and the + Transaction button */
+.tab-stack .ios-page-body {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 170px);
+}
+.tab-stack .ios-large-title {
+  margin: 0 4px -8px;
+  font: 700 var(--ios-text-large-title)/41px -apple-system, system-ui, sans-serif;
+  font-size: 2em;
+  letter-spacing: 0.01em;
+  color: var(--ios-label);
+}
+.tab-stack .ios-caption {
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+.tab-stack .ios-footnote {
+  margin: 0;
+  padding: 0 16px;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+
+/* The tabs' pages look like Budget's: the lead pill (SummaryPill), then lists that run edge to edge, each under a band
+   like a master category's, the bands meeting with no gap between them. Not the budget picker, which shares the stack. */
+.tab-stack:not(.picker-stack) .ios-page-body {
+  gap: 12px;
+}
+.tab-stack:not(.picker-stack) .ios-section,
+.tab-stack:not(.picker-stack) .ios-page-body > .ios-group {
+  margin-inline: calc(-1 * var(--ios-inset, 16px));
+}
+.tab-stack:not(.picker-stack) .ios-group {
+  border-radius: 0;
+}
+.tab-stack:not(.picker-stack) .ios-section + .ios-section {
+  margin-top: -12px;
+}
+.tab-stack:not(.picker-stack) .ios-section-header,
+.tab-stack .acct-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 16px;
+  box-sizing: border-box;
+  border-bottom: 1px solid var(--pr-band-line);
+  background: var(--pr-band);
+  color: var(--pr-text);
+  font: 700 var(--ios-text-subheadline)/20px -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+  font-weight: 700;
+  text-transform: none;
+  letter-spacing: 0;
+}
+/* Act and positive in Budget's green; the bar's selected tab keeps the tint. */
+.tab-stack:not(.picker-stack) .ios-row.tinted:not(:disabled) {
+  color: var(--ios-inflow);
+}
+
+/* Accounts list */
+.tab-stack .total-amount {
+  font-size: 1.76em;
+  font-weight: 700;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tab-stack .total-amount.neg {
+  color: var(--ios-red);
+}
+.tab-stack .acct-group {
+  width: 100%;
+  border-width: 0 0 1px;
+  text-align: start;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Pressed, a section's band darkens as the Budget tab's group bands do (.cat-group.pressed); kit/press.ts sets it. */
+.tab-stack .acct-group.pressed {
+  filter: brightness(0.94);
+}
+.tab-stack .acct-group-name {
+  flex: 1;
+  /* The name gives way, wrapping, so the total beside it is never pushed out of the row and cut. */
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font: inherit;
+}
+.tab-stack .acct-group-sum {
+  flex-shrink: 0;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.tab-stack .acct-group-sum.neg {
+  color: var(--ios-red);
+}
+.tab-stack .with-account-icons {
+  --separator-inset: 58px;
+}
+.tab-stack .acct-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border-radius: var(--ios-radius-circle);
+  background: var(--ios-inflow-soft);
+  color: var(--ios-inflow);
+}
+.tab-stack .acct-icon.credit {
+  background: var(--ios-fill);
+  color: var(--ios-secondary-label);
+}
+.tab-stack .acct-icon svg {
+  width: 18px;
+  height: 18px;
+}
+.tab-stack .acct-balance {
+  font-size: inherit;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-secondary-label);
+}
+.tab-stack .acct-balance.pos {
+  color: var(--ios-inflow);
+}
+.tab-stack .acct-balance.neg {
+  color: var(--ios-red);
+}
+
+/* Register */
+.tab-stack .register-balance {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 0 0;
+}
+.tab-stack .balance-split {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+  font-variant-numeric: tabular-nums;
+}
+/* Cleared, Uncleared and Reconciled Balance are the filters they add up (accounts-view.tsx), so drawn as the filter chips
+   are (.spend-filter): the caption in grey, the figure after it, or under it at the largest text sizes, where the two are
+   wider than the screen; the figure then has the chip's whole width. */
+.tab-stack .balance-split > .balance-filter {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 6px;
+  max-width: 100%;
+  padding-block: 6px;
+}
+.tab-stack .balance-filter > .ios-caption {
+  font: inherit;
+  font-weight: 400;
+  color: var(--ios-secondary-label);
+}
+.tab-stack .balance-filter.on > .ios-caption {
+  color: inherit;
+}
+.tab-stack .balance-split > .balance-filter:focus-visible {
+  outline: 2px solid var(--ios-tint);
+  outline-offset: 2px;
+}
+.tab-stack .reg-row {
+  min-height: 3.6em;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.tab-stack .reg-row.waiting {
+  cursor: default;
+}
+/* The row's tap (UI-15): a clear button over the whole row, under its dot, so the dot is a button beside it and not
+   inside it. The text under it is drawn as before; the button is named by it. */
+.tab-stack .reg-open {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: inherit;
+  cursor: pointer;
+}
+.tab-stack .reg-open:disabled {
+  cursor: default;
+}
+/* The dot sits over the row's button; the row isolates that, so the dot never lifts above the bar the list scrolls under. */
+.tab-stack .reg-row:has(> .reg-open) {
+  isolation: isolate;
+}
+.tab-stack .reg-row > button.cleared-dot {
+  position: relative;
+  z-index: 1;
+}
+/* A reconciled row's padlock takes the button's room, so its payee lines up with the rows round it. */
+.tab-stack .reg-row > .cleared-dot.locked {
+  width: 28px;
+  height: 28px;
+}
+.tab-stack .tx-payee {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.tab-stack .tx-detail {
+  font: -apple-system-subheadline;
+  color: var(--ios-secondary-label);
+  overflow-wrap: anywhere;
+}
+/* A URL in a memo: over the row's own tap so it opens instead of the transaction, and LTR in either direction. */
+.tab-stack .tx-detail a {
+  position: relative;
+  z-index: 1;
+  color: var(--ios-tint);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.tab-stack .reg-row .amount {
+  font-weight: 400;
+}
+.tab-stack .reg-row .amount.inflow {
+  color: var(--ios-inflow);
+}
+
+/* Swipe actions on register rows */
+.tab-stack .swipe-row {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: auto;
+}
+.tab-stack .swipe-row::-webkit-scrollbar {
+  display: none;
+}
+.tab-stack .swipe-row > .ios-row {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  background: var(--ios-grouped-cell);
+}
+.tab-stack .swipe-row > .ios-row.pressed {
+  background: var(--ios-grouped-cell-pressed);
+}
+.tab-stack .swipe-actions {
+  display: flex;
+  flex: 0 0 auto;
+  scroll-snap-align: end;
+}
+.tab-stack .swipe-action {
+  width: 84px;
+  border: 0;
+  padding: 0 8px;
+  color: var(--ios-white);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.tab-stack .swipe-action.tint {
+  background: var(--ios-tint);
+}
+.tab-stack .swipe-action.destructive {
+  background: var(--ios-red);
+}
+/* Separators between wrapped rows */
+.tab-stack .swipe-row + .swipe-row > .ios-row::before,
+.tab-stack .swipe-row + .ios-row::before,
+.tab-stack .ios-row + .swipe-row > .ios-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 16px;
+  height: 0.5px;
+  background: var(--ios-separator);
+}
+
+/* The budget list before a budget is chosen: no tab bar under it */
+.picker-stack .ios-page-body {
+  padding-bottom: calc(env(safe-area-inset-bottom) + 32px);
+}
+
+/* The register's cleared and flag dots. */
+.cleared-dot {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 auto;
+  border-radius: var(--ios-radius-circle);
+  border: 1.5px solid var(--ios-secondary-label);
+  color: var(--ios-secondary-label);
+  font-size: var(--ios-text-caption2);
+  font-weight: 700;
+}
+.cleared-dot.on {
+  background: var(--ios-cleared);
+  border-color: var(--ios-cleared);
+  color: var(--ios-on-inflow);
+}
+/* Reconciled: the padlock alone, in the cleared green, in the dot's box so the rows stay aligned. */
+.cleared-dot.locked {
+  border-color: transparent;
+  color: var(--ios-cleared);
+}
+/* A row's flag: the pennant the entry sheet and the desktop's Flag column draw (ui/kit/icon.tsx), not a dot, so a flag
+   reads as one at a glance. */
+.flag-dot {
+  display: inline-block;
+  width: 15px;
+  height: 10px;
+  clip-path: polygon(0 0, 100% 0, 78% 50%, 100% 100%, 0 100%);
+  margin-inline-end: 6px;
+  vertical-align: 0;
+}
+[dir='rtl'] .flag-dot {
+  scale: -1 1;
+}
+button.cleared-dot {
+  position: relative;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+  width: 28px;
+  height: 28px;
+}
+/* 28pt drawn, the 44pt touch target kept by ::after, as the bar buttons do (test/e2e/responsive.test.ts). */
+button.cleared-dot::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+button.cleared-dot.on {
+  background: var(--ios-cleared);
+}
+button.cleared-dot:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* The rows a whole figure is capped to (kit/capped-money.tsx), and the room each leaves it beside its icon, chevron
+   or cleared mark, so at the largest text sizes a balance shrinks before it is cut. */
+.tab-stack .acct-group,
+.tab-stack .ios-row.acct,
+.tab-stack .reg-row,
+.tab-stack .register-balance {
+  container-type: inline-size;
+}
+.tab-stack .acct-group .money-cap {
+  --room: calc(100cqi - 24px);
+}
+.tab-stack .ios-row.acct .money-cap {
+  --room: calc(100cqi - 72px);
+}
+.tab-stack .reg-row .money-cap {
+  --room: calc(100cqi - 52px);
+}
+.tab-stack .balance-split .money-cap {
+  --room: calc(100cqi - 32px);
+}
+
+/* A header balance turned on scrolls the register's search here (accounts-view.tsx): the field stays clear of the bar. */
+.tab-stack .register .spend-tools {
+  scroll-margin-top: 72px;
+}
+
+/* The Scheduled Transactions band (scheduled-section.tsx), folded as an account group is: on its right how many are due,
+   in the tint, else when the next comes, quieter than a group's total since it is not a sum. */
+.tab-stack .scheduled-when {
+  font-weight: 400;
+  color: var(--ios-secondary-label);
+}
+.tab-stack .scheduled-when.due {
+  font-weight: 600;
+  color: var(--ios-tint);
+}
+
+/* The Loan sheet's fields (loan-sheet.tsx): label at the start, the typed figure at the end of its row, as a
+   value sits in iOS Settings. The figure stays left-to-right in a right-to-left page. */
+.ios-row input.ios-field.loan-field {
+  flex: 0 1 9em;
+  text-align: end;
+  unicode-bidi: isolate;
+}
+
+/* Reconcile's Find Matches: the arrows between one match and the next (reconcile-sheet.tsx). */
+.match-steps {
+  justify-content: center;
+  gap: 12px;
+  color: var(--ios-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+.match-step {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ios-tint);
+}
+.match-step:disabled {
+  opacity: 0.35;
+}

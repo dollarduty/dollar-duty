@@ -1,0 +1,175 @@
+/*
+ * The launch screen (ui/shell/launch). He and the name sit exactly where the iPhone's launch image has them
+ * (tools/launch): the name's middle 26% down the screen, 82% of its width; him on the bottom edge. index.html holds these
+ * rules too, for the still it draws before the app loads (vite.first-paint.ts). The colours are the picture's own.
+ *   --launch-screen  the whole screen's height: more than the page's where iOS keeps the status bar out of it
+ *   --launch-room    what is free between the name and the painter's brush
+ *   --launch-need    what the words under the name take
+ */
+.launch {
+  --launch-page: 100vh;
+  --launch-room: calc(0.74 * var(--launch-screen, var(--launch-page)) - 120.4vw);
+  --launch-need: 0px;
+  /* He drops away slowly, then fast. */
+  --launch-sinks: cubic-bezier(0.5, 0, 0.75, 0);
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  color: var(--launch-ink);
+}
+@supports (height: 100dvh) {
+  .launch {
+    --launch-page: 100dvh;
+  }
+}
+.launch[hidden] {
+  display: none;
+}
+.launch-paper {
+  position: absolute;
+  inset: 0;
+  background: var(--launch-paper);
+}
+.launch-top {
+  position: absolute;
+  inset-inline: 9vw;
+  top: calc(var(--launch-page) - 0.74 * var(--launch-screen, var(--launch-page)) - 6.392vw);
+  /* Up only as far as the words need: on a tall phone the name stays put. */
+  transform: translateY(min(0px, calc(var(--launch-room) - var(--launch-need))));
+  transition: transform var(--ios-spring-duration) var(--ios-spring);
+}
+.launch[data-up='checking'] {
+  --launch-need: 62px;
+}
+.launch[data-up='reading'] {
+  --launch-need: 88px;
+}
+.launch[data-up='slow'] {
+  --launch-need: 122px;
+}
+.launch[data-up='fails'] {
+  --launch-need: 128px;
+}
+.launch-name {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.launch-words {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-top: 12px;
+  text-align: center;
+}
+.launch-line {
+  width: 132px;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--launch-ink) 18%, transparent);
+  animation: launch-in var(--ios-duration-medium) ease-out;
+}
+.launch-line span {
+  display: block;
+  width: 45%;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--launch-line);
+  animation: launch-run 1.25s ease-in-out infinite;
+}
+.launch-line span:dir(rtl) {
+  animation-direction: reverse;
+}
+.launch-words p,
+.launch-words small {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 22px;
+  unicode-bidi: plaintext;
+}
+.launch-words small {
+  margin-top: -6px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+}
+.launch-button {
+  min-height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--ios-radius-capsule, 999px);
+  background: color-mix(in srgb, var(--launch-ink) 12%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  animation: launch-in var(--ios-duration-medium) ease-out;
+}
+.launch-button:active {
+  background: color-mix(in srgb, var(--launch-ink) 22%, transparent);
+}
+.launch-guy {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  display: block;
+  width: 100%;
+  height: calc(100vw * 1165 / 1024);
+  overflow: visible;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The numbers can be read and tapped at once; he is only on his way out over them. */
+.launch[data-leaving] {
+  pointer-events: none;
+}
+.launch[data-leaving] :is(.launch-paper, .launch-top) {
+  opacity: 0;
+  transition: opacity var(--ios-duration-fade) ease-out;
+}
+.launch[data-leaving] .launch-guy {
+  animation: launch-sink var(--launch-goes) var(--launch-sinks) var(--launch-stays) both;
+}
+.launch[data-still] :is(.launch-line, .launch-line span, .launch-button) {
+  animation: none;
+}
+/* A line that can't run says nothing: the words do. */
+.launch[data-still] .launch-line {
+  visibility: hidden;
+}
+.launch[data-still] .launch-top {
+  transition: none;
+}
+.launch[data-still][data-leaving] .launch-guy {
+  animation: launch-out var(--ios-duration-fade) ease-out both;
+}
+
+@keyframes launch-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes launch-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes launch-sink {
+  to {
+    transform: translateY(102%);
+  }
+}
+@keyframes launch-run {
+  from {
+    transform: translateX(-110%);
+  }
+  to {
+    transform: translateX(240%);
+  }
+}

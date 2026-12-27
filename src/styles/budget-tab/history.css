@@ -1,0 +1,36 @@
+/* Recent Moves */
+.history-row {
+  align-items: center;
+  gap: 12px;
+}
+.history-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+  text-align: start;
+}
+.history-text .ios-row-label {
+  /* A long move wraps above its status rather than running under Undo. */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.history-undone {
+  color: var(--ios-secondary-label);
+  text-decoration: line-through;
+}
+.history-status {
+  font-size: var(--ios-text-footnote);
+  color: var(--ios-secondary-label);
+}
+.history-status.warn {
+  color: var(--ios-red);
+}
+.history-action {
+  flex: none;
+  color: var(--ios-tint);
+  font-weight: 600;
+}

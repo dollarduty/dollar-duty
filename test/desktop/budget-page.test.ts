@@ -1,0 +1,140 @@
+// @vitest-environment happy-dom
+// The desktop Budget page as a person works it: the corner's buttons and search, the rows' switch, the view's keys, and
+// the months. Drawn whole, over a budget made here.
+import { act } from '../support/render';
+import { closePage, click as press, key, openPage, settle } from '../support/desktop-page';
+import { createElement } from 'react';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BudgetPage } from '../../src/desktop/budget/BudgetPage';
+import { FIGURE_MIN, namesWidth, PAGE_PADDING, tableMinWidth } from '../../src/desktop/model/budget-grid';
+
+const ENTITIES: Record<string, unknown>[] = [
+  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
+  { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
+  { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Rent', sortableIndex: 0 },
+  { entityType: 'category', entityId: 'C2', masterCategoryId: 'M1', name: 'Power', sortableIndex: 1 },
+  { entityType: 'masterCategory', entityId: 'MasterCategory/__Hidden__', name: 'Hidden Categories', sortableIndex: 9 },
+  { entityType: 'category', entityId: 'H1', masterCategoryId: 'MasterCategory/__Hidden__', name: 'Bills ` Old rent ` M1', sortableIndex: 0 },
+  { entityType: 'category', entityId: 'H2', masterCategoryId: 'MasterCategory/__Hidden__', name: 'Bills ` Older ` M1', sortableIndex: 1 },
+  { entityType: 'payee', entityId: 'P1', name: 'Landlord' },
+  ...['09', '10', '11', '12'].map((m) => ({ entityType: 'monthlyBudget', entityId: `MB/2026-${m}`, month: `2026-${m}-01`, monthlySubCategoryBudgets: [] })),
+  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-10-01', amount: -10, payeeId: 'P1', categoryId: 'C1', cleared: 'Uncleared', accepted: true },
+  ...[['T2', 'C2', -7], ['T3', 'H1', -3], ['T4', 'H2', -4]].map(([entityId, categoryId, amount]) => ({ entityType: 'transaction', entityId, accountId: 'CHK', date: '2026-10-02', amount, payeeId: 'P1', categoryId, cleared: 'Uncleared', accepted: true })),
+];
+
+let host: HTMLElement;
+const $ = <E extends HTMLElement>(selector: string) => host.querySelector<E>(selector);
+const button = (name: string) => $<HTMLButtonElement>(`button[aria-label^="${name}"]`);
+const capped = () => [...host.querySelectorAll('.dd-month-card[data-inspected]')].map((c) => c.getAttribute('data-month'));
+
+const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+const showThree = () => key({ key: '3', code: 'Digit3', altKey: true, metaKey: mac, ctrlKey: !mac });
+
+beforeEach(async () => {
+  host = await openPage(ENTITIES, createElement(BudgetPage));
+});
+afterEach(closePage);
+
+describe('the corner', () => {
+  it('names Undo, Redo and Recent Moves, which are icons alone', () => {
+    for (const name of ['Nothing to undo', 'Nothing to redo', 'Recent Moves']) {
+      expect(button(name)?.textContent, name).toBe('');
+      expect(button(name)?.querySelector('svg'), name).not.toBeNull();
+    }
+  });
+  it('has no View options button', () => {
+    expect(button('View options')).toBeNull();
+  });
+  it('searches with no drop-down, and gives the keyboard back to its icon when the field folds', async () => {
+    await press(button('Search categories'));
+    const field = $<HTMLInputElement>('.dd-corner input[type="search"]');
+    expect(field?.placeholder).toBe('Search categories');
+    expect(field?.getAttribute('role')).not.toBe('combobox');
+    expect(document.activeElement).toBe(field);
+    await key({ key: 'Escape' }, field!);
+    expect($('.dd-corner input[type="search"]')).toBeNull();
+    expect(document.activeElement).toBe($('.dd-corner-find'));
+  });
+});
+
+describe('a search', () => {
+  it('chooses rows, never a figure: each total is of all its group has', async () => {
+    // Available is the last of a month's three figures.
+    const totals = () => [...host.querySelectorAll('tr.dd-group')].map((r) => r.querySelectorAll('td.num')[2]?.textContent);
+    const rows = () => [...host.querySelectorAll<HTMLElement>('tr[data-category-row]')].map((r) => r.dataset.categoryRow);
+    const before = totals();
+    expect(before).toEqual(['−$17.00', '−$7.00']);
+    await press(button('Search categories'));
+    const field = $<HTMLInputElement>('.dd-corner input[type="search"]')!;
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'rent');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await settle();
+    expect(rows()).toEqual(['C1', 'H1']);
+    expect(totals()).toEqual(before);
+  });
+});
+
+describe('the rows', () => {
+  it('list the hidden categories by their own row’s arrow', async () => {
+    const hidden = () => $('tr[data-category-row="H1"]');
+    expect(hidden()).toBeNull();
+    await press(button('Expand Hidden Categories'));
+    expect(hidden()).not.toBeNull();
+    await press(button('Collapse Hidden Categories'));
+    expect(hidden()).toBeNull();
+  });
+  it('show the selected month’s bar however many months show', async () => {
+    const said = () => $('tr[data-category-row="C1"] .dd-bar')?.getAttribute('aria-label');
+    if (!said()) await press(button('Progress bars'));
+    await showThree();
+    expect(said()).toMatch(/^October/);
+    await act(() => $('.dd-month-card[data-month="2026-11"]')!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })));
+    await settle();
+    const cell = host.querySelectorAll('tr[data-category-row="C1"] td.num')[3];
+    await act(() => cell.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })));
+    await settle();
+    expect(said()).toMatch(/^November/);
+  });
+  it('are drawn one of three ways', async () => {
+    const pressed = () => [...host.querySelectorAll('.dd-rows-control button')].map((b) => `${b.getAttribute('aria-label')} ${b.getAttribute('aria-pressed')}`);
+    await press(button('Compact'));
+    expect(pressed()).toEqual(['Progress bars false', 'Rows false', 'Compact true']);
+    await press(button('Rows'));
+    expect(pressed()).toEqual(['Progress bars false', 'Rows true', 'Compact false']);
+    await press(button('Progress bars'));
+    expect(pressed()).toEqual(['Progress bars true', 'Rows false', 'Compact false']);
+  });
+});
+
+describe('the keys', () => {
+  it('⇧⌘. opens and shuts the hidden categories', async () => {
+    const toggle = () => key({ key: '.', code: 'Period', shiftKey: true, metaKey: mac, ctrlKey: !mac });
+    await toggle();
+    expect(localStorage.getItem('dd.desktop.showHidden')).toBe('1');
+    await toggle();
+    expect(localStorage.getItem('dd.desktop.showHidden')).not.toBe('1');
+  });
+});
+
+describe('the months', () => {
+  it('cap the selected one while several show, the inspector open or not', async () => {
+    expect(capped()).toEqual([]);
+    await showThree();
+    expect(host.querySelectorAll('.dd-month-card[data-month]')).toHaveLength(3);
+    expect(capped()).toEqual(['2026-10']);
+  });
+  it('are paged without scrolling the page up or down', async () => {
+    const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
+    const before = $('.dd-month-card[data-month]')?.dataset.month;
+    await key({ key: 'ArrowRight' });
+    expect($('.dd-month-card[data-month]')?.dataset.month).not.toBe(before);
+    expect(scrolled).not.toHaveBeenCalled();
+    scrolled.mockRestore();
+  });
+  it('take their least width from the names’ column and the least a figure may be, never from the figures', () => {
+    // Nothing is laid out here, so the page is 0 wide.
+    expect($('.dd-budget-wrap')?.style.getPropertyValue('--dd-page-least')).toBe(`${tableMinWidth(1, FIGURE_MIN, namesWidth(0, 0, 0)) + PAGE_PADDING}px`);
+  });
+});

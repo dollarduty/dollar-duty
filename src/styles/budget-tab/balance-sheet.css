@@ -1,0 +1,375 @@
+/*
+ * The sheet a category's balance pill opens (src/ui/tabs/budget/category-transactions-sheet.tsx): a bar of what the
+ * month had with its spending taken out, then the transactions as a tape, oldest first, each with the spending so far.
+ *
+ * Its own tokens, built from the shared palette:
+ *   --bal-carried   money brought in from last month (amber: "from before")
+ *   --bal-budgeted  money budgeted this month (the Budget tab's green bar fill)
+ *   --bal-over      red text where spending passed what there was, lifted in dark to read at 4.5:1 on the card
+ */
+.balance-sheet {
+  --bal-carried: var(--money-carried);
+  --bal-budgeted: var(--pr-bar-fill);
+  --bal-over: var(--ios-red);
+  padding-inline: 16px;
+  padding-bottom: 24px;
+}
+:root[data-theme='dark'] .balance-sheet {
+  --bal-over: color-mix(in srgb, var(--ios-red) 82%, var(--ios-white));
+}
+.balance-sheet .money {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.balance-sheet .ios-section-header {
+  margin-top: 22px;
+  padding-inline: 16px;
+}
+.bal-card {
+  background: var(--ios-grouped-cell);
+  border-radius: var(--ios-group-radius);
+}
+
+/* ── The bar: carried and budgeted as one bar, spending bitten out of it ── */
+.bal-summary {
+  padding: 10px 14px 14px;
+}
+.bal-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 17px;
+}
+.bal-bar {
+  position: relative;
+  display: flex;
+  height: 22px;
+  margin: 14px 0 10px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--pr-bar-track);
+}
+.bal-bar .seg {
+  height: 100%;
+  transform-origin: left;
+  animation: ios-grow-x var(--ios-duration-reveal) var(--ios-spring) both;
+}
+.bal-bar .seg.carried {
+  background: var(--bal-carried);
+}
+.bal-bar .seg.budgeted {
+  background: var(--bal-budgeted);
+  animation-delay: var(--ios-reveal-stagger);
+}
+.bal-bar .bite {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  max-width: 100%;
+  background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ios-black) 28%, transparent) 0 4px, color-mix(in srgb, var(--ios-black) 12%, transparent) 4px 8px);
+  border-inline-end: 2px solid var(--ios-label);
+  box-sizing: border-box;
+  transform-origin: left;
+  animation: ios-grow-x var(--ios-duration-reveal) var(--ios-reveal-follow) var(--ios-spring) both;
+}
+.bal-bar .bite.over {
+  background: repeating-linear-gradient(-45deg, var(--pr-neg-bg) 0 4px, transparent 4px 8px);
+}
+[dir='rtl'] .bal-bar .seg,
+[dir='rtl'] .bal-bar .bite {
+  transform-origin: right;
+}
+.bal-legend {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ios-secondary-label);
+}
+.bal-legend b {
+  display: block;
+  margin-top: 1px;
+  color: var(--ios-label);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bal-legend .dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  vertical-align: 0;
+}
+.bal-legend .dot.carried {
+  background: var(--bal-carried);
+}
+.bal-legend .dot.budgeted {
+  background: var(--bal-budgeted);
+}
+.bal-legend .dot.spent {
+  border-radius: 2px;
+  background: repeating-linear-gradient(-45deg, var(--ios-secondary-label) 0 2px, transparent 2px 4px);
+}
+
+/* ── The tape: roomy rows with a date tile; a tap edits ── */
+.tape-sort {
+  margin: 12px 16px 4px;
+}
+.bal-tape {
+  padding: 4px 14px 12px;
+}
+.bal-tape .row {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  grid-template-columns: 40px 1fr auto 10px;
+  gap: 12px;
+  align-items: center;
+  width: calc(100% + 16px);
+  min-height: 60px;
+  margin-inline: -8px;
+  padding: 12px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background var(--ios-duration-quick);
+  animation: ios-rise-in var(--ios-duration-slide) var(--ios-spring) both;
+  animation-delay: calc(var(--i) * var(--ios-reveal-stagger));
+}
+/* Straight hairlines inset from the rounded press highlight. */
+.bal-tape .row + .row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 8px;
+  border-top: 0.5px solid var(--ios-separator);
+}
+.bal-tape .row:active::before,
+.bal-tape .row:active + .row::before {
+  opacity: 0;
+}
+@media (hover: hover) {
+  .bal-tape .row:hover {
+    background: color-mix(in srgb, var(--ios-label) 5%, transparent);
+  }
+}
+.bal-tape .row:active {
+  background: color-mix(in srgb, var(--ios-label) 12%, transparent);
+}
+/* Card spending moved in from a category: not a transaction, so nothing to tap and no date tile. */
+.bal-tape .row.moved {
+  cursor: default;
+}
+.bal-tape .row.moved:hover,
+.bal-tape .row.moved:active {
+  background: none;
+}
+.bal-tape .row.moved .tile {
+  background: none;
+}
+.bal-tape .row:focus-visible {
+  outline: 2px solid var(--ios-tint);
+  outline-offset: -2px;
+}
+.bal-tape .tile {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--ios-label) 9%, transparent);
+  line-height: 1.05;
+}
+.bal-tape .tile b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.bal-tape .tile small {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.bal-tape .who {
+  min-width: 0;
+}
+.bal-tape .who b,
+.bal-tape .who small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bal-tape .who b {
+  font-size: 17px;
+  font-weight: 500;
+}
+.bal-tape .who small {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--ios-secondary-label);
+}
+.bal-tape .fig {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.bal-tape .amt {
+  font-size: 17px;
+  font-weight: 500;
+}
+.bal-tape .amt.in {
+  color: var(--ios-inflow);
+}
+.bal-tape .chev {
+  color: var(--ios-secondary-label);
+  font-size: 17px;
+  line-height: 1;
+  text-align: end;
+}
+[dir='rtl'] .bal-tape .chev {
+  transform: scaleX(-1);
+}
+/* The money line: where the spending passed what there was. */
+.bal-tape .cut {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--bal-over);
+}
+.bal-tape .cut::before,
+.bal-tape .cut::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--bal-over);
+}
+.bal-tape .cut::before {
+  flex: 0 0 12px;
+}
+.bal-tape .cut span {
+  white-space: nowrap;
+}
+.bal-tape .tot {
+  display: grid;
+  grid-template-columns: 1fr auto 10px;
+  gap: 12px;
+  align-items: baseline;
+  margin-top: 6px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ios-label);
+}
+.bal-tape .tot span {
+  font-weight: 600;
+}
+.bal-tape .tot b {
+  grid-column: 2;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+.bal-tape .tot.over b {
+  color: var(--bal-over);
+}
+.bal-tape .note {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ios-secondary-label);
+  text-align: end;
+}
+
+/* Back from an edit: the edited row flashes, and the total nudges as it rolls. */
+.bal-tape .row.flash {
+  animation: bal-flash var(--ios-duration-flash) var(--ios-spring) both;
+}
+.bal-tape .tot.ripple b {
+  animation: bal-nudge var(--ios-duration-release) var(--ios-spring) both;
+  animation-delay: calc(var(--d, 0) * var(--ios-reveal-stagger));
+}
+@keyframes bal-flash {
+  0%,
+  30% {
+    background: color-mix(in srgb, var(--ios-tint) 22%, transparent);
+  }
+  100% {
+    background: transparent;
+  }
+}
+@keyframes bal-nudge {
+  40% {
+    transform: translateY(-2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balance-sheet * {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat inline animation styles */
+    animation: none !important;
+  }
+}
+
+/* ── The Target card: a ring of how far the month has got, and Assign for what it still needs ── */
+.target-row {
+  gap: 12px;
+}
+.target-ring {
+  position: relative;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  inline-size: 40px;
+  block-size: 40px;
+}
+.target-ring svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.target-ring circle {
+  fill: none;
+  stroke-width: 3.5;
+}
+.target-ring-track {
+  stroke: var(--pr-zero-bg);
+}
+.target-ring-done {
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: ios-draw var(--ios-duration-reveal) var(--ios-spring) both;
+  transition: stroke-dashoffset var(--ios-spring-duration) var(--ios-spring);
+}
+.target-ring.short .target-ring-done {
+  stroke: var(--pr-credit-bg);
+}
+.target-ring.met .target-ring-done {
+  stroke: var(--pr-pos-bg);
+}
+.target-ring.snoozed .target-ring-done {
+  stroke: var(--ios-secondary-label);
+}
+.target-ring-pct {
+  font-size: 9px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-secondary-label);
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+/* The ring fills clockwise from the top; right to left, anticlockwise, as the bars mirror. */
+[dir='rtl'] .target-ring svg {
+  transform: rotate(-90deg) scaleY(-1);
+}
+.target-assign {
+  justify-content: center;
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  .target-ring-done {
+    animation: none;
+    transition: none;
+  }
+}

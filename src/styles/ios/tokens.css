@@ -1,0 +1,108 @@
+/* The form-control reset comes first and has element specificity, so any component rule outranks it. */
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/*
+ * iOS system values for the native-looking components: the Dynamic Type text styles, iOS 26 list metrics, and the
+ * spring the system uses for pushes and sheets (measured in the simulator: critically damped, about 20 rad/s, settled
+ * in ~380 ms). The colours, UIKit's semantic palette among them, are in ../tokens-shared.css, which the desktop shares.
+ */
+:root {
+  /* iOS 26 inset grouped lists */
+  --ios-row-height: 3.06em; /* 52 pt at the default 17 pt body size, grows with Dynamic Type */
+  --ios-group-radius: 26px;
+  --ios-inset: 16px;
+  --ios-sheet-radius: 38px;
+
+  /* The content column every screen and overlay is centred in, and the width a sheet floats at on a wide screen (the same, so a sheet never overhangs the page under it) */
+  --ios-column: 520px;
+  --ios-sheet-width: var(--ios-column);
+
+  /* Critically damped spring, ω = 20 rad/s, sampled over 500 ms */
+  --ios-spring: linear(0, 0.0265 2.5%, 0.0902 5%, 0.1734 7.5%, 0.2642 10%, 0.3554 12.5%, 0.4422 15%, 0.5221 17.5%, 0.594 20%, 0.6575 22.5%, 0.7127 25%, 0.7603 27.5%, 0.8009 30%, 0.8352 32.5%, 0.8641 35%, 0.8883 37.5%, 0.9084 40%, 0.9251 42.5%, 0.9389 45%, 0.9503 47.5%, 0.9596 50%, 0.9672 52.5%, 0.9734 55%, 0.9785 57.5%, 0.9826 60%, 0.986 62.5%, 0.9887 65%, 0.9909 67.5%, 0.9927 70%, 0.9941 72.5%, 0.9953 75%, 0.9962 77.5%, 0.997 80%, 0.9976 82.5%, 0.9981 85%, 0.9985 87.5%, 0.9988 90%, 0.999 92.5%, 0.9992 95%, 0.9994 97.5%, 1);
+  --ios-spring-duration: 500ms;
+  /* A press's spring: under-damped (ζ = 0.6, ω = 24 rad/s), so a control let go of overshoots its size by a tenth of
+     the change and settles, as iOS 26's glass controls do. */
+  --ios-spring-bouncy: linear(0, 0.0398 2.5%, 0.1395 5%, 0.2737 7.5%, 0.4218 10%, 0.5685 12.5%, 0.7032 15%, 0.8194 17.5%, 0.9141 20%, 0.9866 22.5%, 1.0382 25%, 1.0713 27.5%, 1.089 30%, 1.0947 32.5%, 1.0916 35%, 1.0826 37.5%, 1.0701 40%, 1.0561 42.5%, 1.0421 45%, 1.0292 47.5%, 1.018 50%, 1.0089 52.5%, 1.0018 55%, 0.9967 57.5%, 0.9935 60%, 0.9917 62.5%, 0.991 65%, 0.9913 67.5%, 0.9921 70%, 0.9932 72.5%, 0.9946 75%, 0.9959 77.5%, 0.9971 80%, 0.9982 82.5%, 0.9991 85%, 0.9998 87.5%, 1.0003 90%, 1.0006 92.5%, 1.0008 95%, 1.0008 97.5%, 1);
+  /* Dynamic Type's text styles at the default size: the px a rule writes before its -apple-system-* keyword, and
+     the size Chromium keeps. Off the ramp, and written as they are: 14, 18, 24, 44 and 52 px. */
+  --ios-text-large-title: 34px;
+  --ios-text-title1: 28px;
+  --ios-text-title2: 22px;
+  --ios-text-title3: 20px;
+  --ios-text-headline: 17px;
+  --ios-text-body: 17px;
+  --ios-text-callout: 16px;
+  --ios-text-subheadline: 15px;
+  --ios-text-footnote: 13px;
+  --ios-text-caption1: 12px;
+  --ios-text-caption2: 11px;
+
+  /* Durations of fades and presses. Pushes, sheets and pages use --ios-spring-duration, which reduced motion cuts
+     to 1 ms; these it does not, since each rule that moves answers reduced motion itself. */
+  --ios-duration-tap: 0.08s; /* a press going down */
+  --ios-duration-quick: 0.15s;
+  --ios-duration-fade: 0.2s;
+  --ios-duration-medium: 0.25s;
+  --ios-duration-highlight: 0.3s; /* a press's highlight fading after it is let go */
+  --ios-duration-slide: 0.35s;
+  --ios-duration-release: 0.5s; /* a control let go springing back, on --ios-spring-bouncy */
+
+  /* The phone's motion language, by role (src/styles/ios/motion.css holds the keyframes):
+     - press: a row tints (.ios-row), a glass control grows (.ios-bar-button), a card shrinks to --ios-press-shrink;
+       each lets go on --ios-spring-bouncy over --ios-duration-release.
+     - navigate, fold and sheets: --ios-spring over --ios-spring-duration (nav-stack, .ios-collapse, ios-sheet).
+       A push slides over the page behind, which moves a third and dims; a tab switch is a pager instead: the tabs sit
+       side by side and slide a whole width together under the dock, which holds still (shell/tab-slide.ts).
+     - reveal: a chart's bars grow, its lines draw and its rows come in once as it first shows, on --ios-spring over
+       --ios-duration-reveal; what follows the first marks waits --ios-reveal-follow, and rows step by
+       --ios-reveal-stagger. Only screens opened now and then reveal (Reports, a category's sheet, a target); the
+       Budget list, used all day, never does.
+     - confirm: a value just set pops on --ios-spring-bouncy.
+     A money figure changes at once and only its bars move; the one count is the save toast's pill (shell/toast.tsx),
+     which shows a change just made and ends on the true figure. Scripts that time their own motion (presence.ts,
+     pull-refresh.ts, sheet-drag.ts) keep to these same values. */
+  --ios-press-shrink: 0.98;
+  --ios-duration-reveal: 0.6s;
+  --ios-reveal-follow: 0.2s;
+  --ios-reveal-stagger: 40ms;
+  /* A menu or popover grows out of what opened it (ios-menu-in), and shrinks back into it (ios-menu-out). */
+  --ios-duration-menu: 0.28s;
+  /* An edited row's flash fades over --ios-duration-flash. */
+  --ios-duration-flash: 1.4s;
+
+  /* Corners beside --ios-group-radius and --ios-sheet-radius. */
+  --ios-radius-capsule: 999px;
+  --ios-radius-circle: 50%;
+  --ios-radius-control: 22px; /* a 44 px bar button's pill */
+  --ios-radius-small: 12px;
+
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* Dynamic Type: Safari maps these keywords to the user's text size setting. */
+/* The text styles (the `font: -apple-system-*` keywords) are kept one rule at a time, not as shared classes: the
+   17px/... fallbacks before each keyword differ from site to site, and several sites have none, so a shared class
+   would change some site's Chrome fallback. Blink computes the keyword to unset, so it can't go behind var(). */
+
+/* A theme change snaps; colour transitions are for presses (src/ui/shell/appearance.ts). */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: a theme switch must not animate anything, inline styles included */
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ios-spring-duration: 1ms;
+  }
+}

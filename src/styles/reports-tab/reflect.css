@@ -1,0 +1,357 @@
+/* The Reports tab's cards (src/ui/tabs/reports/reflect-cards.tsx), after YNAB's iPhone Reflect tab: rounded cards on the
+   grouped background, each headed by its report's name in the tint, a large figure, and a chart that grows in once. */
+:root {
+  /* The series colours are the palette's (src/theme/palette.ts, FIXED.reflect), written by npm run theme. */
+  --reflect-t1: var(--ios-tint);
+  --reflect-rest: var(--ios-fill);
+  --reflect-income: var(--reflect-t2);
+  --reflect-spending: var(--ios-tint);
+  --reflect-assets: var(--ios-tint);
+  --reflect-age-fill: color-mix(in srgb, var(--reflect-age-area) 30%, transparent);
+}
+:root[data-theme='dark'] {
+  --reflect-age-fill: color-mix(in srgb, var(--reflect-age-area) 70%, transparent);
+}
+
+.reflect-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0 0 24px;
+}
+.reflect-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--ios-grouped-cell);
+  color: var(--ios-label);
+  font: inherit;
+  text-align: start;
+  overflow: hidden;
+}
+/* A card that opens its report presses as every card does (.ios-card-press, ios/motion.css). */
+button.reflect-card {
+  cursor: pointer;
+}
+.reflect-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 4px;
+  color: var(--ios-tint);
+  font: var(--ios-text-subheadline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+  font-weight: 600;
+}
+.reflect-head .grow {
+  flex: 1;
+}
+.reflect-head .ios-chevron {
+  color: var(--ios-tertiary-label);
+}
+.reflect-sub {
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-subheadline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+}
+.reflect-figure {
+  container-type: inline-size;
+  display: block;
+  font: var(--ios-text-title1)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-title1;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+.reflect-sentence {
+  font: var(--ios-text-headline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-headline;
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 2px 0 4px;
+}
+.reflect-empty {
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-subheadline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+}
+
+/* The month's spending as one bar split by its largest categories */
+.reflect-split {
+  display: flex;
+  gap: 2px;
+  height: 22px;
+  margin: 10px 0 8px;
+  border-radius: 7px;
+  overflow: hidden;
+}
+.reflect-split i {
+  flex-basis: 0;
+  min-width: 3px;
+  transform-origin: left;
+  animation: ios-grow-x var(--ios-duration-reveal) var(--ios-spring) both;
+}
+:root[dir='rtl'] .reflect-split i {
+  transform-origin: right;
+}
+.reflect-tone-t1 { background: var(--reflect-t1); }
+.reflect-tone-t2 { background: var(--reflect-t2); }
+.reflect-tone-t3 { background: var(--reflect-t3); }
+.reflect-tone-t4 { background: var(--reflect-t4); }
+.reflect-tone-t5 { background: var(--reflect-t5); }
+.reflect-tone-rest { background: var(--reflect-rest); }
+
+.reflect-table {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font: var(--ios-text-body)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-body;
+}
+.reflect-table-head {
+  display: flex;
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-footnote)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+}
+.reflect-table-row,
+.reflect-pair {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+/* At the largest text sizes a row's figure wraps under its name rather than run off the card, capped to the row. */
+.reflect-table-row {
+  flex-wrap: wrap;
+  container-type: inline-size;
+}
+.reflect-table-row .grow,
+.reflect-pair .grow,
+.reflect-table-head .grow {
+  flex: 1;
+  min-width: 0;
+}
+.reflect-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.reflect-pill {
+  flex: none;
+  width: 5px;
+  height: 14px;
+  border-radius: 3px;
+}
+.reflect-pairs {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 2px;
+  font: var(--ios-text-subheadline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+  color: var(--ios-secondary-label);
+}
+.reflect-pair .money {
+  color: var(--ios-label);
+}
+.reflect-assets-text {
+  color: var(--reflect-assets);
+}
+.reflect-debts-text {
+  color: var(--ios-red);
+}
+
+/* Charts */
+.reflect-plot {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.reflect-plot svg {
+  display: block;
+  overflow: visible;
+}
+.reflect-grid {
+  stroke: var(--ios-separator);
+  stroke-width: 1;
+}
+.reflect-axis {
+  fill: var(--ios-secondary-label);
+  font-size: var(--ios-text-caption1);
+  font-variant-numeric: tabular-nums;
+}
+.reflect-axis.now {
+  fill: var(--ios-tint);
+  font-weight: 600;
+}
+.reflect-income { fill: var(--reflect-income); background: var(--reflect-income); }
+.reflect-spending { fill: var(--reflect-spending); background: var(--reflect-spending); }
+.reflect-assets { fill: var(--reflect-assets); opacity: 0.85; }
+.reflect-debts { fill: var(--reflect-debts); opacity: 0.85; }
+.reflect-line {
+  fill: none;
+  stroke: var(--ios-label);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.reflect-area {
+  fill: var(--reflect-age-fill);
+}
+.reflect-point {
+  fill: var(--ios-grouped-cell);
+  stroke: var(--ios-label);
+  stroke-width: 2;
+  animation: ios-pop var(--ios-duration-release) var(--ios-spring-bouncy) both;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.reflect-point.now {
+  fill: var(--ios-tint);
+  stroke: var(--ios-grouped-cell);
+}
+.reflect-point.now.age {
+  fill: var(--reflect-age);
+}
+.reflect-now {
+  stroke: var(--ios-tint);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+.reflect-now.age {
+  stroke: var(--reflect-age);
+}
+/* Picking a month on a report page's chart */
+.reflect-pickable {
+  touch-action: pan-y;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.reflect-pickable:focus {
+  outline: none;
+}
+.reflect-pickable:focus-visible {
+  outline: 2px solid var(--ios-tint);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.reflect-month,
+.reflect-point {
+  transition: opacity var(--ios-duration-quick) ease;
+}
+.reflect-month.dim,
+.reflect-point.dim {
+  opacity: 0.3;
+}
+.reflect-pick {
+  fill: var(--ios-fill-tertiary);
+}
+/* Toolkit's dashed average overlay on an Age of Money chart (Outflow Over Time's average forecast, Balance Over Time's
+   trendline), in the phone's secondary ink. */
+.reflect-average {
+  animation: ios-fade-in var(--ios-duration-reveal) var(--ios-reveal-follow) ease both;
+}
+.reflect-average line {
+  stroke: var(--ios-secondary-label);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+.reflect-average text {
+  font-weight: 600;
+}
+.reflect-axis.picked {
+  fill: var(--ios-label);
+  font-weight: 600;
+}
+.reflect-point.picked {
+  fill: var(--ios-label);
+  stroke: var(--ios-grouped-cell);
+}
+.reflect-income-text {
+  color: var(--reflect-income-text);
+}
+.reflect-spending-text {
+  color: var(--reflect-spending);
+}
+.reflect-net-text {
+  color: var(--ios-label);
+}
+.reflect-legend {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 4px;
+  font: var(--ios-text-footnote)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+.reflect-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-inline-end: 4px;
+  vertical-align: 0;
+}
+
+/* Motion: once, as the card first draws */
+.reflect-grow,
+.reflect-grow-down {
+  transform-box: fill-box;
+  animation: ios-grow-y var(--ios-duration-reveal) var(--ios-spring) both;
+}
+.reflect-grow {
+  transform-origin: bottom;
+}
+.reflect-grow-down {
+  transform-origin: top;
+}
+.reflect-draw {
+  stroke-dasharray: 1;
+  animation: ios-draw var(--ios-duration-reveal) var(--ios-reveal-follow) var(--ios-spring) both;
+}
+.reflect-fade {
+  animation: ios-fade-in var(--ios-duration-reveal) var(--ios-reveal-follow) ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reflect-grow,
+  .reflect-grow-down,
+  .reflect-draw,
+  .reflect-fade,
+  .reflect-average,
+  .reflect-point,
+  .reflect-split i {
+    animation: none;
+  }
+  .reflect-month,
+  .reflect-point {
+    transition: none;
+  }
+}
+
+/* The other reports, listed in a card like the rest */
+.reflect-list {
+  padding: 14px 0 0;
+  gap: 0;
+}
+.reflect-list .reflect-head {
+  padding: 0 16px;
+  margin-bottom: 2px;
+}
+.reflect-list .ios-row {
+  border-radius: 0;
+  background: transparent;
+}
+.reflect-list .ios-row + .ios-row {
+  box-shadow: inset 16px 0.5px 0 0 var(--ios-grouped-cell), inset 0 0.5px 0 0 var(--ios-separator);
+}

@@ -1,0 +1,2234 @@
+/*
+ * The desktop Budget page: master categories under a grey band, each month a panel with its card
+ * on top, Available in green or grey and a red pill when overspent, and a thin progress line. Drawn with the
+ * desktop's own tokens (look.css); test/desktop/theme-contrast.test.ts holds every text colour to 4.5:1.
+ */
+@import '../../styles/money.css';
+
+/* A category's Available, as nYNAB draws it: a lime pill when there is money, amber when a target falls short or a card
+   is owed, a grey pill at zero, salmon when overspent; 20px tall, medium weight, a dark ink of the pill's own hue (white on dark's red). */
+.dd-avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  min-height: 20px;
+  padding: 2px 7px;
+  box-sizing: border-box;
+  border-radius: 999px;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  background-color: var(--dd-pill);
+}
+.dd-avail.pos {
+  --dd-pill: var(--d-avail-pos-bg);
+  color: var(--d-avail-pos-ink);
+}
+.dd-avail.zero {
+  --dd-pill: var(--d-zero-pill);
+  color: var(--d-zero-fg);
+}
+.dd-avail.neg {
+  --dd-pill: var(--d-avail-neg-bg);
+  /* It deepens in dark too: lighter, its white figure would no longer read. */
+  --d-pill-lift: -0.04;
+  color: var(--d-avail-neg-ink);
+}
+/* New YNAB's rules: overspent on a credit card, owed on the card rather than taken from next month. */
+.dd-avail.neg.credit {
+  --dd-pill: var(--d-credit-bg);
+  color: var(--d-credit-ink);
+}
+/* A target's mark inside its pill (CategoryTable TargetMark), in the pill's own ink. */
+.dd-target-mark {
+  flex: none;
+}
+/* A pill's figure wider than its column ends in "…", as YNAB's does: the pill keeps its mark and arrow, the figure gives
+   way. The columns' width comes from the window, never from the figures (budget-grid figureWidth). */
+.dd-avail > .money {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Its target falls short this month (new YNAB's amber "needs money"): the credit pill's colours, their contrast tested. */
+.dd-avail.under {
+  --dd-pill: var(--d-credit-bg);
+  color: var(--d-credit-ink);
+}
+
+/* Available to Budget, or Overbudgeted: the phone's headline pill (components.css .atb). */
+.dd-atb {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  min-width: 300px;
+  max-width: 100%;
+  border-radius: 12px;
+  padding: 10px 18px 10px 20px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+.dd-atb .amount {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-semibold);
+  white-space: nowrap;
+}
+.dd-atb .label {
+  font-size: var(--fs-body);
+  white-space: nowrap;
+}
+.dd-atb.pos {
+  background-color: var(--d-atb-bg);
+  color: var(--d-atb-fg);
+}
+.dd-atb.neg {
+  background-color: var(--d-neg-bg);
+  color: var(--d-neg-fg);
+}
+.dd-atb.zero {
+  background-color: var(--d-card);
+  color: var(--d-text);
+  box-shadow: 0 0 0 1px var(--d-card-line);
+}
+/* Available to Budget on a month's card: a big coloured figure with its label under it, the same button and menu. */
+.dd-atb.dd-atb-figure {
+  flex-direction: column;
+  justify-content: center;
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+  padding: 2px 6px;
+  border-radius: 8px;
+  background-color: transparent;
+  box-shadow: none;
+  color: var(--d-text);
+  text-align: center;
+}
+.dd-atb-figure .amount {
+  font-size: var(--fs-display);
+  font-weight: var(--fw-bold);
+  letter-spacing: var(--ls-title);
+  line-height: var(--lh-tight);
+  max-width: 100%;
+  overflow: hidden;
+}
+/* Money to budget: nYNAB's lime box in light under the ink, the figure in green on the card's band in dark. */
+.dd-atb.dd-atb-figure.pos {
+  padding: 6px 18px;
+  background-color: var(--d-atb-figure-bg);
+}
+.dd-atb-figure.pos .amount {
+  color: var(--d-atb-fg);
+}
+.dd-atb-figure.pos .label {
+  color: var(--d-atb-fg);
+}
+.dd-atb-figure.neg .amount {
+  color: var(--d-neg-text);
+}
+/* Centred on its card, not on a column's edge: in dark its pill's padding widens the card rather than being pulled back
+   by the red figure's negative margin (end of this file), which would leave the card a pill too narrow and cut it. */
+:root[data-theme='dark'] .dd-atb-figure.neg .amount {
+  margin-inline: 0;
+}
+.dd-atb-figure .label {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--d-text-2);
+}
+/* With more than one month shown (CategoryTable's data-tense), a month gone by keeps its figure quiet, in the secondary
+   ink with no box: a record, its money already carried into the next month. A month ahead draws it as this month does,
+   the lime box: money to plan with (2026-12-05; it was an outline). Overbudgeted keeps its red in every month (the month
+   marker playground's sibling, month tense). */
+.dd-month-head[data-tense='past'] .dd-atb-figure.pos {
+  background-color: transparent;
+}
+.dd-month-head[data-tense='past'] .dd-atb-figure:not(.neg) :is(.amount, .label) {
+  color: var(--d-text-2);
+}
+/* A pill that opens a menu says so under the pointer, as YNAB's do: a category's Available goes a deeper, richer tone of
+   its own colour (more chroma, and darker in light, lighter in dark, --d-pill-lift), and more so pressed or open, so
+   amber reads as a stronger amber and never as a greyed one. No ring is drawn round it. Available to Budget, which can
+   be a bare figure on the month's card, takes the kit's state layer (kit.css) of its own ink instead. It reads as a
+   readout until then. */
+button > .dd-avail {
+  transition: background-color var(--d-dur-quick) var(--d-ease-out);
+}
+button:hover > .dd-avail {
+  background-color: var(--dd-pill-hover);
+  transition-duration: 0s;
+}
+button:active > .dd-avail,
+button[aria-expanded='true'] > .dd-avail {
+  background-color: var(--dd-pill-press);
+}
+/* From the keyboard, the ring follows the pill's own shape, 1px clear of it, rather than a box round the cell
+   (BalanceMenu's button leaves 5px either side for it). */
+button[data-focus-visible] > .dd-avail,
+button.dd-atb:focus-visible {
+  /* Already ringed by the focus: a changed mark would fade it out and snap it back. */
+  animation: none;
+}
+button[data-focus-visible] > .dd-avail {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 1px;
+}
+/* A figure that has just changed (an edit, a move, an undo, a sync) is ringed for a moment in the accent, which then
+   fades, so the eye lands on the effect of what was just done. Only the ring moves: the figure is never redrawn
+   or animated, so it reads true the whole time. CategoryTable's useChanged restarts it; reduced motion makes it nothing. */
+.dd-avail[data-changed],
+.dd-atb[data-changed] {
+  animation: dd-changed-a var(--d-dur-settle) var(--d-ease-out);
+}
+/* Two names for one animation: a second change while the first still fades swaps the name, which restarts it. */
+.dd-avail[data-changed='b'],
+.dd-atb[data-changed='b'] {
+  animation-name: dd-changed-b;
+}
+@keyframes dd-changed-a {
+  from {
+    outline: 2px solid var(--d-accent);
+    outline-offset: 1px;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+  }
+}
+@keyframes dd-changed-b {
+  from {
+    outline: 2px solid var(--d-accent);
+    outline-offset: 1px;
+  }
+  to {
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+  }
+}
+button.dd-atb {
+  background-image: linear-gradient(color-mix(in oklch, currentColor var(--d-layer), transparent), color-mix(in oklch, currentColor var(--d-layer), transparent));
+  transition: --d-layer var(--d-dur-quick) var(--d-ease-out);
+}
+button.dd-atb:hover {
+  --d-layer: var(--d-layer-hover);
+  transition-duration: 0s;
+}
+button.dd-atb:active,
+button.dd-atb[aria-expanded='true'] {
+  --d-layer: var(--d-layer-press);
+}
+/* Its lime box, where one is drawn (not a month gone by), deepens as a category's pill does instead: the same
+   tones (look.css --dd-pill-hover), so the two read as one kind of thing to press, and lime never greys. */
+.dd-atb.dd-atb-figure.pos {
+  --dd-pill: var(--d-atb-figure-bg);
+}
+.dd-month-head:not([data-tense='past']) button.dd-atb-figure.pos {
+  background-image: none;
+  transition: background-color var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-month-head:not([data-tense='past']) button.dd-atb-figure.pos:hover {
+  background-color: var(--dd-pill-hover);
+  transition-duration: 0s;
+}
+.dd-month-head:not([data-tense='past']) button.dd-atb-figure.pos:is(:active, [aria-expanded='true']) {
+  background-color: var(--dd-pill-press);
+}
+@media (forced-colors: active) {
+  button.dd-atb:hover,
+  button:hover > .dd-avail {
+    outline: 1px solid ButtonText;
+    outline-offset: 2px;
+  }
+}
+.dd-atb:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+}
+
+/* A category's bar under its name (CategoryTable CategoryBar), its parts side by side, each as long as its money (flex-grow,
+   so it reads from the line's start in either direction): what was left solid in the tone's colour, spent in its paler
+   tint with a fine stripe, overspent red with the same stripe; what a target still needs this month a faint wash of its
+   yellow; the rest of what it asks bare track. New YNAB's bar (measured 2026-12-11): 4px, a round-ended capsule on a
+   warm track ringed a step darker, its weeks cut 4px apart. The stripes are shapes, so no part is told by hue alone. */
+.dd-bar {
+  --dd-fill: var(--d-bar-spent);
+  --dd-fill-soft: var(--d-bar-spent-soft);
+  position: relative;
+  display: flex;
+  height: 4px;
+  /* 4px under the name's line, as YNAB's; the 2px under it keep the row the height it had with the 6px bar. */
+  margin-block: 5px 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--d-bar-track);
+  /* Its parts paint over the ring, as YNAB's segments over its section's. */
+  box-shadow: inset 0 0 0 1px var(--d-bar-ring);
+  /* Drawn in the roles' system colours in forced colours (look.css), not dropped: the bar is the only picture of it. */
+  forced-color-adjust: none;
+  outline: 1px solid var(--d-mark);
+}
+.dd-bar.t-short {
+  --dd-fill: var(--d-bar-short);
+  --dd-fill-soft: var(--d-bar-short-soft);
+}
+.dd-bar > span {
+  flex-basis: 0;
+  flex-shrink: 0;
+  min-width: 0;
+  transition: flex-grow 0.3s ease-out;
+}
+.dd-bar-available {
+  background: var(--dd-fill);
+}
+/* YNAB's spending stripe: 5px of the pale tint, 1px of it paler still, at 135°. */
+.dd-bar-spent {
+  --dd-stripe: color-mix(in oklab, var(--dd-fill-soft) 25%, var(--d-card));
+  background: repeating-linear-gradient(135deg, var(--dd-fill-soft) 0 5px, var(--dd-stripe) 5px 6px);
+}
+.dd-bar-over {
+  background: repeating-linear-gradient(135deg, var(--d-bar-over) 0 5px, var(--d-bar-over-soft) 5px 6px);
+}
+/* Overspending is red in the bar whichever way it is owed, as YNAB draws it (2026-11-29: T-E1-X's bar is red beside its
+   yellow pill); the pill says whether it is owed on a card. */
+/* Stripes lean with the reading direction. */
+.dd-bar-spent:dir(rtl) {
+  background: repeating-linear-gradient(45deg, var(--dd-fill-soft) 0 5px, var(--dd-stripe) 5px 6px);
+}
+.dd-bar-over:dir(rtl) {
+  background: repeating-linear-gradient(45deg, var(--d-bar-over) 0 5px, var(--d-bar-over-soft) 5px 6px);
+}
+/* What to fill this month: the track washed with the target's yellow, quieter than any money in the bar, so the eye
+   finds the month's goal without a box drawn round it (YNAB shows no such stretch). */
+.dd-bar-needed {
+  background: color-mix(in oklab, var(--d-bar-needed) 28%, var(--d-bar-track));
+}
+/* Where a weekly target's week ends: a 4px cut of the card through the bar, as YNAB's weeks sit 4px apart. */
+.dd-bar > .dd-bar-tick {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-inline-start: -2px;
+  background: var(--d-card);
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-bar > span {
+    transition: none;
+  }
+}
+/* The name's line: one line high, the name and the caption side by side. The name takes its own width first (from a
+   few letters, CategoryTable WithBar) and the caption grows from none into what is left, to its own width. */
+.dd-name-line {
+  display: flex;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  /* One line of the figures' size (21px), not the name's: the 16px name fits it, and the rows keep their height. */
+  height: calc(var(--fs-body) * 1.5);
+}
+.dd-name-line > :first-child {
+  max-width: max-content;
+}
+/* The caption's pieces (a leading figure, the words of what matters, what adds to it) are each whole or gone: with no
+   room for one, it wraps onto a second line that is clipped away, and every piece after it with it (the empty first item
+   gives even the first piece a line to wrap from). 2026-12-04: the caption no longer takes room ahead of the name. */
+.dd-bar-caption {
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 1.5em;
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: max-content;
+  height: 1.5em;
+  align-items: center;
+  overflow: clip;
+  margin-inline-start: auto;
+  /* What a target still needs is the row's news, read beside the name: the secondary text's size and ink, not a footnote's. */
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dd-bar-caption::before {
+  content: '';
+}
+.dd-bar-caption-piece + .dd-bar-caption-piece {
+  margin-inline-start: 0.3em;
+}
+.dd-bar-caption .money {
+  display: inline-block;
+}
+.dd-bar-caption.over {
+  color: var(--d-neg-text);
+}
+
+/*
+ * The categories table: the register's table (accounts/register.css), with a master category's band over its
+ * categories, and each month's three figures beside them, one solid line between each month and the next. The names take
+ * the room the figures leave (model/budget-grid.ts figureWidth: from the window, never the figures, a figure wider than
+ * its column ends in "…"). Its least width is set on it (tableMinWidth): narrower
+ * than that, the page scrolls sideways, as YNAB's does, and nothing is squeezed.
+ */
+table.dd-register.dd-budget {
+  --dd-figure-edge: 10px;
+  /* Where a category's Available pill ends its digits: the cell's padding (--dd-figure-edge less 5px), the pill's 1px
+     margin and its 7px padding. The Available column's other figures and its name end there too, so every figure in
+     the column shares one right edge (2026-12-04: group totals sat 3px past the pills' digits). */
+  --dd-avail-edge: calc(var(--dd-figure-edge) + 3px);
+  width: 100%;
+  table-layout: fixed;
+  /* Separate borders, none between cells: each line is one cell's own (a month's end, the names' sides). */
+  border-collapse: separate;
+  border-spacing: 0;
+}
+table.dd-budget th,
+table.dd-budget td {
+  padding: 0 5px;
+}
+
+/* The rows' height is the page's --dd-row (41px, 30px when Compact). The budget's table is a register too, so this
+   must outrank table.dd-register td's 42px: the child selectors make it so. */
+table.dd-budget > tbody > tr > :is(td, th) {
+  height: var(--dd-row);
+  vertical-align: middle;
+}
+table.dd-budget tr.dd-group > :is(td, th) {
+  height: 40px;
+  padding: 0;
+  background: var(--d-band);
+  border-bottom: 1px solid var(--d-line);
+  color: var(--d-text);
+  font-weight: var(--fw-semibold);
+  font-size: var(--fs-heading);
+}
+/* A group's name never wraps: it is cut short with an ellipsis instead, whichever group it is. */
+table.dd-budget tr.dd-group > :is(td, th).dd-name [data-name-row] > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* A group's totals are drawn as its categories' figures are, in size and weight, so neither stands out over the other:
+   the band and the group's name, larger and bolder, tell a group's row. */
+table.dd-budget tr.dd-group > :is(td, th).num {
+  padding: 0 calc(var(--dd-figure-edge) - 5px);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+/* A group's Available total ends where its categories' pills end their digits (--dd-avail-edge). */
+table.dd-budget tr.dd-group > :is(td, th).num.m-end {
+  padding-inline-end: calc(var(--dd-avail-edge) - 5px);
+}
+table.dd-budget tr.dd-cat > :is(td, th) {
+  padding: 0;
+  border-bottom: 1px solid var(--d-line);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+/* A category's name a step over its figures and the size of its group's, as YNAB's (16 over 14): the names are what
+   is read down the page; weight alone tells a group from its categories. */
+table.dd-budget tr.dd-cat > :is(td, th).dd-name {
+  font-size: var(--fs-heading);
+}
+/* A category's figures sit in from the column's edge as a master category's do, so the two lines of figures share one right edge. */
+table.dd-budget tr.dd-cat > :is(td, th).num {
+  padding: 0 calc(var(--dd-figure-edge) - 5px);
+}
+/* A drop's line: above or below the row it would go by, drawn on its cells (a table row has no box of its own). */
+table.dd-budget tr[data-drop='above'] > :is(td, th) {
+  box-shadow: inset 0 2px 0 var(--d-focus);
+}
+table.dd-budget tr[data-drop='below'] > :is(td, th) {
+  box-shadow: inset 0 -2px 0 var(--d-focus);
+}
+/* A row a finger has lifted (budget/drag.ts): faded where it was, as the browser's own drag leaves it. */
+table.dd-budget tr[data-lifted] > :is(td, th) {
+  opacity: 0.5;
+}
+/* A row's head (a category's or group's name, th scope=row so a screen reader says whose figures it is in): drawn and
+   selected as the cell it was, not as a column head. */
+table.dd-budget th[scope='row'] {
+  font-weight: inherit;
+  text-align: start;
+  -webkit-user-select: auto;
+  user-select: auto;
+}
+table.dd-budget :is(td, th).dd-name {
+  min-width: 0;
+}
+/* Sideways scroll (a narrow window, several months): the names column stays put under the title bar, so a figure never
+   loses its row. Every cell in it paints an opaque colour, so the figures slide under it. The start offset is logical, for RTL. */
+table.dd-budget :is(td, th).dd-name,
+table.dd-budget thead.dd-head :is(th, td).dd-corner,
+table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 2;
+}
+/* A group's name sits on its band, as its figures do, so the band runs the row's full width, as YNAB's does. The
+   band is opaque, so the figures still slide under it. */
+table.dd-budget tr.dd-group > :is(td, th).dd-name {
+  background-color: var(--d-band);
+}
+/* Hidden categories: dimmed as a whole. */
+tbody.dd-hidden > tr {
+  opacity: 0.6;
+}
+/* A category's Available: the pill's menu button takes its own room, flush to the cell's end, so the pill never runs past the column. */
+table.dd-budget td.num > button {
+  padding: 0;
+  margin-inline-start: auto;
+  /* The pill keeps 6-7px clear of the month's edge, as YNAB's does (measured there: 6-7px), so months do not run together. */
+  margin-inline-end: 1px;
+  max-width: 100%;
+}
+/* Uncategorized's pill opens no menu, so it is no button: it sits the same distance from the edge. */
+table.dd-budget td.num > .dd-avail {
+  margin-inline-end: 1px;
+}
+
+/*
+ * The page: one scroll area, the table's header sticky at its top. The header is the table's own <thead>
+ * (CategoryTable), so every part of it sits over its own columns: the corner over the names, each month's card over
+ * its three columns, and the columns' names. The month strip is in the title bar.
+ */
+.dd-budget-page {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+  /* No gutter, no card: the table runs from the sidebar to the inspector (or the window's edge) as YNAB's does
+     (2026-11-29), the rows' own 10px inset all there is. Only the scrollbar's stable gutter beside it. */
+  padding: 0;
+  scrollbar-gutter: stable;
+  /* A row moved to by the keyboard stops below the pinned header, never under it (--dd-pinned, CategoryTable), as YNAB's
+     does; sideways, past the pinned names (BudgetPage's scroll-padding-inline-start). */
+  scroll-padding-block-start: var(--dd-pinned, 0px);
+}
+/* The scrollbar is YNAB's (2026-11-29, checked again 2026-11-30): a track the table's full height, from the title bar's
+   line down (2026-11-30: one starting at the column names left a channel under the card with the inspector open), set off from the table by a line of its own, so the header's lines end on it rather than short of the
+   inspector. 11px, a rounded thumb 7px wide. Firefox has no ::-webkit-scrollbar and keeps a thin bar the window's
+   height. A standard scrollbar-width or scrollbar-color would turn these off in Chromium, so they are Firefox's only. */
+.dd-budget-page::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+  background: transparent;
+}
+/* Under the scrollbar, the page's own background, which stays put as the rows scroll: the rows' colour, all the way up. */
+.dd-budget-page {
+  background: var(--d-card);
+}
+/* The track's line is the table's last; the table draws none of its own there. */
+table.dd-budget :is(td, th).m-end:last-child,
+table.dd-budget thead.dd-head .dd-month-head:last-child .dd-month-card {
+  border-inline-end: 0;
+}
+/* YNAB 4's (2026-11-30): the track starts at the first category row, under the pinned header (--dd-pinned,
+   CategoryTable), so the scrollbar runs beside the rows alone. */
+.dd-budget-page::-webkit-scrollbar-track:vertical {
+  margin-top: var(--dd-pinned, 0px);
+  border-inline-start: 1px solid var(--d-card-line);
+}
+/* And sideways (2026-12-04): only the months scroll, so the track starts past the pinned names column
+   (--dd-names-edge, scroll-edges.ts), its thumb the months in view against all of them, as a spreadsheet's does past its
+   frozen columns. Physical sides: a scrollbar's track takes no logical margins. */
+.dd-budget-page::-webkit-scrollbar-track:horizontal {
+  margin-left: var(--dd-names-edge, 0px);
+}
+.dd-budget-page:dir(rtl)::-webkit-scrollbar-track:horizontal {
+  margin-left: 0;
+  margin-right: var(--dd-names-edge, 0px);
+}
+/* Above the track, beside the card and the column names: a box the scrollbar's width (BudgetPage), over the page so it
+   never scrolls. Its edge carries the track's line up and its foot carries the header's last line on to the
+   inspector; nothing crosses it in between, so it reads as one box (2026-11-30). Chromium repaints a scrollbar's own styling only on a
+   relayout, so the box is an element, not paint on the scrollbar. Firefox's thin bar has no track to start lower. */
+.dd-budget-pane {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-width: var(--dd-page-least, 0px);
+  min-height: 0;
+}
+.dd-budget-pane > .dd-budget-page {
+  min-width: 0;
+}
+.dd-scroll-plug {
+  position: absolute;
+  top: 0;
+  inset-inline-end: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  width: var(--dd-gutter, var(--dd-own-scrollbar, 0px));
+  height: var(--dd-pinned, 0px);
+  border-inline-start: 1px solid var(--d-card-line);
+  border-bottom: 1px solid var(--d-card-line);
+  background: var(--d-card);
+  pointer-events: none;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .dd-scroll-plug {
+    display: none;
+  }
+}
+/* The edge cues (scroll-edges.ts): with months under the pinned names, a soft shade off the names column's edge; with
+   more months past the far edge, one inside it, short of the vertical scrollbar. Both stop above the sideways
+   scrollbar, run under the header too, and fade in and out. YNAB's table shows neither. */
+.dd-edge-shade {
+  position: absolute;
+  top: 0;
+  bottom: var(--dd-hbar, 0px);
+  z-index: 4;
+  width: 10px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.dd-edge-start {
+  inset-inline-start: var(--dd-names-edge, 0px);
+  background: linear-gradient(to right, var(--d-shade), transparent);
+}
+.dd-edge-end {
+  inset-inline-end: var(--dd-gutter, var(--dd-own-scrollbar, 0px));
+  background: linear-gradient(to left, var(--d-shade), transparent);
+}
+.dd-edge-start:dir(rtl) {
+  background: linear-gradient(to left, var(--d-shade), transparent);
+}
+.dd-edge-end:dir(rtl) {
+  background: linear-gradient(to right, var(--d-shade), transparent);
+}
+.dd-budget-pane[data-edge-start] > .dd-edge-start,
+.dd-budget-pane[data-edge-end] > .dd-edge-end {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-edge-shade {
+    transition: none;
+  }
+}
+.dd-budget-page::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  min-width: 24px;
+  border: 2px solid transparent;
+  border-radius: 30px;
+  background-clip: padding-box;
+  background-color: var(--d-scroll-thumb);
+}
+.dd-budget-page::-webkit-scrollbar-corner {
+  background: transparent;
+}
+@supports not selector(::-webkit-scrollbar) {
+  .dd-budget-page {
+    scrollbar-width: thin;
+    scrollbar-color: var(--d-scroll-thumb) transparent;
+  }
+}
+table.dd-budget > thead.dd-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  /* Measured by CategoryTable and set on the element, which wins over this. */
+  --dd-head-lift: 0px;
+}
+/* A short window (a laptop's at 125% zoom or more): a pinned card would leave a couple of rows to scroll. The header
+   rises by --dd-head-lift (CategoryTable), so the cards scroll away and the column names stay pinned. Scrolling back to the top brings the card back. */
+@media (max-height: 640px) {
+  table.dd-budget > thead.dd-head {
+    top: calc(-1 * var(--dd-head-lift));
+  }
+}
+/* The header's cells are the page's colour, between the cards, not the register's band. */
+table.dd-budget thead.dd-head :is(th, td) {
+  height: auto;
+  padding: 0;
+  background: var(--d-page);
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: start;
+  vertical-align: bottom;
+}
+/* The app's toolbar tool (budget's Undo, Redo, Recent Moves, search and views menu, and the registers', reports' and
+   dialogs' tools): a bare button a control tall in the accent, its icon and word 4px apart. Disabled takes the kit's
+   fainter colour. */
+.dd-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 0;
+  height: var(--k-control);
+  padding: 0 6px;
+  color: var(--d-accent);
+  white-space: nowrap;
+}
+/* The corner closes the names' frame at the top: the same thin line as the names' sides and the month cards' top. It
+   holds the filter chips and, under them, Add group's line (28px each, with 4px above, between and below: as tall as a
+   month card's 70px), so the corner and the cards start level; one line sits in its middle. No line at its foot: the line under it is
+   the actions cell's top, drawn in the same row as the line over the months' column names, so the two run on as one. */
+table.dd-budget thead.dd-head :is(th, td).dd-corner {
+  /* A height of its own, however small (the rows still stretch it), so .dd-corner-box's 100% has one to fill. */
+  height: 1px;
+  padding: 4px 0;
+  vertical-align: middle;
+  /* The rows' colour, as the month cards are, so the corner, the cards and the rows under them read as one surface. No
+     line over it: the title bar's hairline is just above. */
+  background: var(--d-card);
+  border-inline-end: 1px solid var(--d-card-line);
+}
+
+/* Under the line, level with the months' column names: Add group, and Expand or Collapse all at the far edge. Framed as
+   the column heads are (th.dd-col-head), with the names' sides. 3px over and under its 24px controls: 32px in all, a
+   column head no taller than the rows it names (2026-11-30). */
+table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
+  padding: 3px 0;
+  background: var(--d-card);
+  border-top: 1px solid var(--d-card-line);
+  border-bottom: 1px solid var(--d-card-line);
+  border-inline-end: 1px solid var(--d-card-line);
+  vertical-align: middle;
+}
+/* A container (a table cell can't be one), so Undo, Redo and Recent Moves show their words only where it has the room. */
+.dd-corner-actions-line {
+  container: dd-names-head / inline-size;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-content: space-between;
+  min-height: 28px;
+  /* Add group's + is centred on the chevrons' column under it (10px in, 20px wide), as the strip's first arrow and
+     Collapse all are. */
+  margin-inline: -5px -7px;
+}
+/* The names' column head: the chevron in the groups' chevrons' column (10px in, 20px wide), the box in the checkboxes'
+   column, then "Category" where the group names start (CategoryTable NAME_INDENT). */
+.dd-names-head {
+  display: flex;
+  align-items: center;
+  padding-inline: 10px;
+}
+/* The rows' switch, three buttons at the head's far end (progress bars, rows, compact), and the reports' switches: no
+   tray, the pressed one marked as a chosen chip is (kit.css .k-chip; 2026-12-24). */
+.dd-rows-control {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: auto;
+  gap: 2px;
+}
+/* The last button's icon nearer the column's edge, now no tray ends there. */
+.dd-names-head .dd-rows-control {
+  margin-inline-end: -7px;
+}
+.dd-rows-control button {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 20px;
+  border-radius: 5px;
+  color: var(--d-accent);
+  cursor: pointer;
+}
+.dd-rows-control button:hover:not(:disabled, [aria-pressed='true']) {
+  background: var(--d-hover);
+}
+.dd-rows-control button[aria-pressed='true'] {
+  background: var(--d-selected);
+  /* Forced colours drop the fill: a line says which is chosen, as on a chip. */
+  outline: 2px solid var(--d-mark);
+  outline-offset: -2px;
+}
+.dd-rows-control button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.dd-rows-control button:focus-visible {
+  outline: 2px solid var(--d-focus);
+}
+.dd-fold-all {
+  all: unset;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  /* 24px to hit (WCAG 2.5.8), laid out as the 20px it was. */
+  width: 24px;
+  margin-inline: -2px;
+  height: 24px;
+  color: var(--d-text-2);
+  cursor: pointer;
+}
+.dd-fold-all:focus-visible {
+  outline: 2px solid var(--d-focus);
+  border-radius: 4px;
+}
+
+/* The corner over the names: the search, then the filter. */
+.dd-corner-box {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* The names sit 10px off the card's edge; the corner's content sits on the same inset. */
+  padding-inline: 10px;
+  /* The corner's full height (the cards'): the chips' line takes what Add group's leaves. */
+  height: 100%;
+}
+.dd-corner-line {
+  display: flex;
+  /* One line each: the chips cut their words rather than wrap (BudgetFilter). */
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  min-height: 28px;
+  /* All the room over Add group, the chips in its middle. */
+  flex: 1 1 auto;
+  /* A line under the chips, edge to edge across the corner, sets them apart from Add group and the search. */
+  margin-inline: -10px;
+  /* 5px under, with the 1px line: an even room left (28px of 34) for the 22px chips, centred on whole pixels. */
+  padding: 0 10px 5px;
+  border-bottom: 1px solid var(--d-card-line);
+}
+/* Undo, Redo and Recent Moves, after Add group; the search keeps the far edge. */
+.dd-corner-undo {
+  display: flex;
+  margin-inline-end: auto;
+  align-items: center;
+  /* The accent, as every control is; Undo and Redo with nothing to do take the kit's disabled colour. */
+  color: var(--d-accent);
+}
+
+/* Undo's arrow points back along the reading line, so right-to-left turns both arrows round, as macOS does. */
+.dd-corner-undo:dir(rtl) svg {
+  transform: scaleX(-1);
+}
+
+/* Add group, worded, smaller than the tools. */
+.dd-corner-add {
+  gap: 3px;
+  padding-inline: 6px;
+  min-height: 0;
+  height: var(--k-control);
+  color: var(--d-accent);
+  font-size: var(--fs-small);
+  white-space: nowrap;
+}
+
+/* A new group's or category's field, in the row where it will appear. Its text starts where the names do (groups' past
+   the chevron's column, categories' at the same inset: CategoryTable NAME_INDENT 52px, less the field's own 7px of padding
+   and edge). A group's is typed at a group name's size and weight, a category's at a category's. */
+.dd-new-name {
+  min-width: 0;
+  margin: 0;
+  border: 0;
+  padding-block: 6px;
+  padding-inline: 45px 10px;
+}
+.dd-new-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dd-new-name input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+  background: var(--d-card);
+  border: 1px solid var(--d-focus);
+  border-radius: 4px;
+  outline: 0;
+}
+.dd-new-name[data-kind='category'] input {
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+}
+.dd-new-name input::placeholder {
+  color: var(--d-muted);
+  font-weight: var(--fw-regular);
+}
+.dd-new-name input[aria-invalid] {
+  border-color: var(--d-neg-text);
+}
+.dd-new-name-why:empty {
+  display: none;
+}
+.dd-new-name-why {
+  padding: 4px 7px 0;
+  font-size: var(--fs-caption);
+  color: var(--d-neg-text);
+}
+/* A step to another month shows which way it went: month-step.ts plays it. A figure that links to its activity is an inline
+   <a> around a block, and an inline box takes no translate: drawn as the block it already lays out as (no pixel moves), it
+   moves with the rest instead of being passed over. */
+.dd-budget-page :is(td.num, td.dd-month-head) > a {
+  display: block;
+}
+/* A column's word is kept inside its column (overflow, below), which would cut it off as it slides out of its own cell. */
+.dd-budget-page[data-step-slide] table.dd-budget thead.dd-head :is(th, td).dd-col-head {
+  overflow: visible;
+}
+/* The group or category just added is lit for a moment where it landed, then fades to its own colour. */
+table.dd-budget tr[data-fresh] > :is(td, th) {
+  animation: dd-fresh 1.6s ease-out;
+}
+@keyframes dd-fresh {
+  from {
+    background: var(--d-accent-soft);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  table.dd-budget tr[data-fresh] > :is(td, th) {
+    animation-duration: 0.01s;
+  }
+}
+/* The filter chips sit at 11px, the corner's smallest text. */
+.dd-corner-box .k-chips {
+  --k-chip-font: var(--fs-caption);
+}
+/* Each chip keeps the kit's hairline, as YNAB's filter pills have; the chosen one is filled. More keeps its caret to say
+   it opens a menu. */
+/* The chips take the line over Add group (BudgetFilter's CHIP_LINES): More flows after the last chip, since the group
+   lends its chips to the row (display: contents). The chips that don't fit whole go into More (chipsShown); a chip
+   still wider than the line cuts its text with an ellipsis. */
+.dd-corner-box .k-chips {
+  flex-wrap: nowrap;
+}
+.dd-corner-box .k-chips-group {
+  display: contents;
+}
+.dd-corner-box .k-chips-group .k-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.dd-corner-box .k-chips-group .k-chip:nth-child(-n + 2) {
+  flex: none;
+}
+
+/* The month strip, centred in the title bar on the Budget page (BudgetPage's portal into Titlebar's slot): the year,
+   then the arrows either side of every month of that year, the shown ones lit, as YNAB 4's strip was (2026-12-04). No
+   frame and no lines between the months, so it reads as a way to move. Short names where they fit, else a letter each
+   (stripForm); never narrower than its least (MonthStrip sets min-width), below which the title bar scrolls. */
+.dd-strip {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+.dd-strip .dd-strip-year,
+.dd-strip .dd-strip-arrow,
+.dd-strip .dd-strip-today {
+  flex-shrink: 0;
+  height: 28px;
+  border-radius: 6px;
+}
+/* The year's menu and the arrows in the accent, as every control is; the months are choices, marked by their fill. */
+.dd-strip :is(.dd-strip-year, .dd-strip-arrow, .dd-strip-today):not([data-disabled]) {
+  color: var(--d-accent);
+}
+/* The year and its months are one piece (2026-12-05): only the year's own padding sits between it and January, no
+   margin and no slack from a fixed width. Digits of equal width, so every year is as wide as the next and turning to
+   it never moves the months. */
+.dd-strip .dd-strip-year {
+  padding: 0 10px;
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+.dd-strip .dd-strip-arrow {
+  padding: 0 8px;
+}
+.dd-strip .dd-strip-today {
+  padding: 0 10px;
+  font-weight: var(--fw-medium);
+}
+/* Its room is kept while this month shows; hidden, it is out of the tab order and unread too. */
+.dd-strip .dd-strip-today:not([data-away]) {
+  visibility: hidden;
+}
+/* Previous points back and Next forward in the reader's direction. */
+.dd-strip .dd-strip-arrow svg:dir(rtl) {
+  transform: scaleX(-1);
+}
+.dd-strip-months {
+  display: flex;
+  flex-shrink: 0;
+}
+/* A month takes the kit's state layer (.k-layer) under the pointer, like every other control; so it resets the button
+   by hand, as all: unset would take the layer away too. */
+.dd-strip-month {
+  position: relative;
+  box-sizing: border-box;
+  height: 28px;
+  margin: 0;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  font: inherit;
+  /* A month not on show steps back, in the quieter text ink; pointed at, or shown, it takes the text's (2026-12-24). */
+  color: var(--d-text-2);
+  /* Every month as wide as the widest name in the form drawn, so the run doesn't wobble (STRIP_MONTH_PADDING). */
+  padding: 0 4px;
+  min-width: calc(var(--dd-strip-slot, 0px));
+  line-height: 28px;
+  text-align: center;
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+/* Outside the budget's months: fainter, and lighter too, as the two inks are close in dark. */
+.dd-strip-month[data-outside] {
+  color: var(--d-muted);
+  font-weight: var(--fw-regular);
+}
+/* One letter each where twelve short names don't fit (STRIP_NARROW_PADDING). */
+.dd-strip[data-form='narrow'] .dd-strip-month {
+  padding: 0 5px;
+}
+/* Tight, in a window too narrow for that (budget-grid.ts stripTight): STRIP_TIGHT_PADDING a month, STRIP_TIGHT_SAVES off
+   the arrows and the year, and Today out of the row, unseen but still there to be measured. */
+.dd-strip[data-form='tight'] .dd-strip-arrow {
+  padding: 0 4px;
+}
+.dd-strip[data-form='tight'] .dd-strip-year {
+  padding: 0 6px;
+}
+.dd-strip[data-form='tight'] .dd-strip-today {
+  position: absolute;
+  visibility: hidden;
+}
+/* A run (the shown months, or the marked ones) is one piece: square inside, rounded at its ends (below). */
+.dd-strip-month:is([data-shown], [data-marked]) {
+  border-radius: 0;
+}
+/* The months a click would show, while pointing at one: the hover's layer over the whole run. */
+.dd-strip-month[data-marked] {
+  --d-layer: var(--d-layer-hover);
+  color: var(--d-text);
+  transition-duration: 0s;
+}
+/* The shown months: one lit run. The fill says it; the ink stays the text's, so among the months the accent ink means today alone. */
+.dd-strip-month[data-shown] {
+  background-color: var(--d-selected);
+  color: var(--d-text);
+}
+.dd-strip-month[data-run-start] {
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+}
+.dd-strip-month[data-run-end] {
+  border-start-end-radius: 6px;
+  border-end-end-radius: 6px;
+}
+/* This month, today's: the accent ink and bold, lit or not, as calendars mark today (2026-12-05). */
+.dd-strip-month[aria-current='date'] {
+  color: var(--d-accent);
+  font-weight: var(--fw-bold);
+}
+/* The selected month among the shown ones: a dot under its name. */
+.dd-strip-month[data-selected]::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  inset-inline-start: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--d-text);
+}
+/* Forced colours drop the fills and the ink: a line says which months are shown, an underline which is today, and the
+   dot takes the text's colour. */
+@media (forced-colors: active) {
+  .dd-strip-month[data-shown] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .dd-strip-month[aria-current='date'] {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+  .dd-strip-month[data-selected]::after {
+    background: currentColor;
+  }
+}
+.dd-strip-month:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+/* The twelve short names, drawn unseen so the widest can be measured (MonthStrip). */
+.dd-strip-measure {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  white-space: nowrap;
+  font-weight: var(--fw-bold);
+}
+
+/* A month's card, joined to the top of its panel: the rows' colour, the panel's edge lines, no line at its foot. */
+.dd-month-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--d-card);
+  color: var(--d-text);
+  border: 1px solid var(--d-card-line);
+  border-bottom: 0;
+  overflow: hidden;
+}
+/* With more than one month shown, the one last clicked or tabbed into (the one the inspector reads, open or not) wears an
+   accent cap along its card's top, as a chosen tab
+   (MonthCard's data-inspected; chosen in the month marker playground). */
+.dd-month-card[data-inspected]::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  height: 3px;
+  background: var(--d-accent-fill);
+  pointer-events: none;
+}
+@media (forced-colors: active) {
+  .dd-month-card[data-inspected]::after {
+    background: Highlight;
+  }
+}
+.dd-month-card-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  /* 9px over and under Ready to Assign: the card is the corner's 70px, which Add group's line sets. */
+  padding: 9px 12px;
+  /* The tools' glyphs end on the Available column's figures below (--dd-avail-edge, less the buttons' own 5px). */
+  padding-inline-end: calc(var(--dd-avail-edge) - 5px);
+}
+/* Bolt and note in the accent, as every control is. The accent says "press", not "there is a note": a month with a
+   note shows a dot at the icon's corner. */
+.dd-month-tools .k-btn:not([data-disabled]) {
+  color: var(--d-accent);
+}
+.dd-month-note:not([data-empty]) {
+  position: relative;
+}
+.dd-month-note:not([data-empty])::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-end: 3px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.dd-month-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  flex-shrink: 0;
+  line-height: var(--lh-tight);
+}
+/* Quieter than Available to Budget beside it, which leads the card: the year's ink, a step under bold. */
+.dd-month-date strong {
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  color: var(--d-text-2);
+  letter-spacing: var(--ls-caps);
+}
+.dd-month-date span {
+  font-size: var(--fs-caption);
+  color: var(--d-text-2);
+}
+/* Available to Budget is centred in the room between the date and the tools, even space either side. 2026-12-04: centred on
+   the Activity column instead, a narrow window's wide Available column pulled it to 17px from the date and 65px from the
+   tools. */
+.dd-month-hero {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+}
+/* Money taken from a future month: a warning chip under the card, by Ready to Assign, naming the month and its own
+   figure. The row takes the card's width so the month's name is never cut short. */
+.dd-future-warning-row {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 12px 9px;
+  margin-top: -4px;
+}
+.dd-future-warning.k-btn {
+  max-width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-shrink: 1;
+  gap: 4px;
+  padding: 2px 8px;
+  border-color: var(--d-warn-line);
+  border-radius: var(--d-radius-pill);
+  background-color: var(--d-warn-bg);
+  color: var(--d-warn-fg);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-ui);
+}
+.dd-future-warning-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-future-warning > .money {
+  flex: none;
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* Bolt and note, one over the other, in the card's middle. */
+.dd-month-tools {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-self: center;
+  flex-shrink: 0;
+}
+
+/* The figure's breakdown: it floats under the figure, so the rows under the card never move. It drops a few pixels into
+   place as it fades in (transform and opacity only; colours never animate). The figure open is told by its pressed tone
+   alone, as a pill is: no ring. */
+.dd-atb-pop[data-entering] {
+  animation: dd-atb-in var(--d-dur-enter) var(--d-ease-out);
+}
+.dd-atb-pop[data-exiting] {
+  animation: dd-atb-in var(--d-dur-quick) var(--d-ease-out) reverse;
+}
+@keyframes dd-atb-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-atb-pop[data-entering],
+  .dd-atb-pop[data-exiting] {
+    animation: none;
+  }
+}
+.dd-atb-math {
+  display: grid;
+  gap: 8px;
+  min-width: 300px;
+  max-width: 380px;
+  padding: 12px 14px;
+}
+.dd-atb-math-head,
+.dd-breakdown-head {
+  margin: 0;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+}
+.dd-atb-move {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid var(--d-card-line);
+  font-size: var(--fs-small);
+}
+
+/* What adds, under a +; what takes away, under a −; then the sum. The sign is drawn and named, so colour is never the
+   only cue. */
+.dd-breakdown {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--d-band);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.dd-breakdown-group + .dd-breakdown-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--d-card-line);
+}
+.dd-breakdown-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.dd-breakdown-row,
+.dd-breakdown-sum {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dd-breakdown-row {
+  color: var(--d-text-2);
+}
+.dd-breakdown bdi {
+  white-space: nowrap;
+}
+/* The sign is drawn, not typed: a font's + and − sit off the circle's centre. Bars on the circle's exact middle. */
+.dd-breakdown-sign {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--d-text-2);
+  color: var(--d-card);
+}
+.dd-breakdown-sign[data-sign='pos'] {
+  background: var(--d-pos-fg);
+}
+.dd-breakdown-sign::before,
+.dd-breakdown-sign[data-sign='pos']::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: currentColor;
+  border-radius: 1px;
+}
+.dd-breakdown-sign::before {
+  width: 8px;
+  height: 2px;
+  margin: -1px 0 0 -4px;
+}
+.dd-breakdown-sign[data-sign='pos']::after {
+  width: 2px;
+  height: 8px;
+  margin: -4px 0 0 -1px;
+}
+@media (forced-colors: active) {
+  .dd-breakdown-sign {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+  }
+}
+.dd-breakdown-age {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  font-size: var(--fs-caption);
+}
+button.dd-breakdown-age {
+  margin-inline: -6px;
+  padding: 3px 5px;
+  min-height: 0;
+  color: var(--d-text-2);
+  text-align: start;
+}
+.dd-breakdown-sum {
+  padding-top: 8px;
+  border-top: 1px solid var(--d-card-line);
+  font-weight: var(--fw-semibold);
+}
+.dd-breakdown-sum[data-kind='pos'] bdi {
+  color: var(--d-pos-fg);
+}
+.dd-breakdown-sum[data-kind='neg'] bdi {
+  color: var(--d-neg-text);
+}
+
+/* The columns' names, each over its own column. */
+table.dd-budget thead.dd-head :is(th, td).dd-col-head {
+  padding: 3px var(--dd-figure-edge);
+  background: var(--d-card);
+  border-top: 1px solid var(--d-card-line);
+  border-bottom: 1px solid var(--d-card-line);
+  text-align: end;
+  vertical-align: middle;
+  font-weight: var(--fw-semibold);
+  overflow: hidden;
+}
+/* Available's name ends on its column's figures, the pills' digits (--dd-avail-edge). */
+table.dd-budget thead.dd-head :is(th, td).dd-col-head.m-end {
+  padding-inline-end: var(--dd-avail-edge);
+}
+.dd-col-label {
+  display: block;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  color: var(--d-text-2);
+}
+
+/* The months sit side by side with no gap, as one card with the names: each month's cells in the card's colour, and one
+   solid line at each month's end, the same line as the names' own end, so every month is divided from the next as the
+   names are from the first. Inside a month, dotted rules. */
+table.dd-budget tr.dd-cat > :is(td, th).num {
+  background-color: var(--d-card);
+}
+table.dd-budget td.m-end,
+table.dd-budget th.m-end {
+  border-inline-end: 1px solid var(--d-card-line);
+}
+/* No rules between a month's three columns, as YNAB has none (2026-11-29): the figures' alignment keeps them apart. */
+/* The names' end is the one line before the first month; at the window's edge there is none. */
+table.dd-budget tr.dd-cat > :is(td, th).dd-name {
+  background-color: var(--d-card);
+}
+table.dd-budget :is(td, th).dd-name {
+  border-inline-end: 1px solid var(--d-card-line);
+}
+/* Each card's start line is the line before it (the corner's end, or the card before's end), and its top line is the
+   title bar's, right above it: a line of its own there would draw two. */
+table.dd-budget thead.dd-head .dd-month-card {
+  border-inline-start: 0;
+  border-top: 0;
+}
+/* The row under the pointer or holding the keyboard's focus (not a mouse-clicked button's) is lit from its name to its last month, so the eye keeps to it across
+   the figures, as the menu bar and the sidebar light theirs: the kit's state layer (kit.css), here on each cell, over
+   its card colour (a cell paints over its row). The layer is the text's colour, not the cell's, so a red or green
+   figure doesn't tint the row. In at once, fading out. test/desktop/budget-row-hover.test.ts */
+table.dd-budget tr.dd-cat > :is(td, th) {
+  --k-layer-ink: var(--d-text);
+  background-image: linear-gradient(color-mix(in oklch, var(--k-layer-ink) var(--d-layer), transparent), color-mix(in oklch, var(--k-layer-ink) var(--d-layer), transparent));
+  transition: --d-layer var(--d-dur-quick) var(--d-ease-out);
+}
+/* Only across several months: one month's three figures sit too close to the name to lose the row, and a tint
+   following the pointer there is only motion (YNAB's plan page lights no row on hover). */
+table.dd-budget:not([data-months='1']) tr.dd-cat:hover > :is(td, th),
+table.dd-budget:not([data-months='1']) tr.dd-cat:has(:focus-visible) > :is(td, th) {
+  --d-layer: var(--d-layer-hover);
+  transition-duration: 0s;
+}
+/* A picked category is tinted (YNAB's lavender in light, sage in dark) from its name to its last month, as YNAB tints its checked rows, so what
+   the inspector adds up is plain in the table, and never in a hue a pill uses for money. The tint alone marks it at rest;
+   under the pointer its layer is the pick's own ink (--d-pick-ink), so the tint moves rather than greying, and picked-and-pointed differs
+   from picked. */
+table.dd-budget tr.dd-cat[data-selected] > :is(td, th).dd-name,
+table.dd-budget tr.dd-cat[data-selected] > :is(td, th).num {
+  --k-layer-ink: var(--d-pick-ink);
+  background-color: var(--d-pick-bg);
+}
+/* The Budgeted figure is a field: hovering anywhere in its cell gives it a field's accent edge on the card's colour, as
+   YNAB's does, so the whole cell reads as the place to type. Typing opens it (CategoryTable BudgetedCell). */
+table.dd-budget tr.dd-cat > :is(td, th).num:hover [data-budget-cell] {
+  border-color: var(--d-focus);
+  background-color: var(--d-card);
+}
+/* Forced colours drop the layer: the lit row is lined in Highlight instead. */
+@media (forced-colors: active) {
+  table.dd-budget tr.dd-cat:hover,
+  table.dd-budget tr.dd-cat:has(:focus-visible),
+  table.dd-budget tr.dd-cat[data-selected] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+/* A line under the last row, square: the table is no card. */
+table.dd-budget > tbody:last-child > tr:last-child:not(.dd-empty-row) > :is(td, th) {
+  border-bottom: 1px solid var(--d-card-line);
+}
+/* Nothing to list: the reason, under the header, across the table. */
+table.dd-budget tr.dd-empty-row > :is(td, th) {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: var(--d-page);
+}
+
+/* A name's chevron and a group's +: Actual's bare buttons, hidden until the row is hovered (or the button has keyboard
+   focus, or its menu is open), then the kit's state layer under the pointer so each reads as a button: the accent
+   seen through, so it shows on a group's band and on a category's white row, light or dark. */
+table.dd-budget .k-btn-bare.dd-name-btn {
+  flex-shrink: 0;
+  margin-inline-start: 2px;
+  padding: 4px;
+  color: var(--d-accent);
+  opacity: 0;
+}
+table.dd-budget [data-name-row]:hover .k-btn-bare.dd-name-btn,
+table.dd-budget .k-btn-bare.dd-name-btn[data-focus-visible],
+table.dd-budget .k-btn-bare.dd-name-btn[aria-expanded='true'] {
+  opacity: 1;
+}
+/* A name's note (CategoryNames NameNote): shown for good once there is one, as YNAB 4's note icon is; the chevron after
+   it still waits for the hover. */
+table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
+  opacity: 1;
+}
+
+/* The page and the inspector beside it (Inspector.tsx): the page's width is what is left, so the months that fit are
+   counted without the inspector. Each keeps its own width and neither ever covers the other: the page never goes
+   under one whole month (--dd-page-least, BudgetPage), the inspector never under its least (chrome.css .dd-panel).
+   The frame is never narrower than both (data-least-row, ui/bar-least.ts), so this row never scrolls on its own:
+   where the window is narrower, the frame scrolls, title bar and all. Two levels of sideways scroll, as YNAB's: the
+   frame's, and the page's own under its names. Clipped, not hidden, so it is no scroll area for scrollIntoView to move. */
+.dd-budget-wrap {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow: clip;
+}
+/* The inspector keeps its width in a narrow window: the frame makes room for it (data-least-row) and scrolls, where
+   elsewhere a panel gives way to the page (chrome.css .dd-panel). Dragging it still never takes the page under one month
+   (PanelEdge.tsx). */
+.dd-budget-wrap > .dd-panel {
+  max-width: 22.5rem;
+}
+/* The inspector's head draws no rule: one at its foot could never meet the table's lines, which move with Compact rows,
+   the months shown and a short window. Its cards set it apart. */
+.dd-inspector .dd-panel-head {
+  border-bottom: 0;
+}
+.dd-insp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--d-card);
+  border: 1px solid var(--d-card-line);
+  border-radius: 10px;
+}
+.dd-insp-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--d-muted);
+}
+.dd-insp-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.dd-insp-line[data-strong] {
+  font-weight: var(--fw-semibold);
+  padding-top: 4px;
+  border-top: 1px solid var(--d-line);
+}
+/* The target's meter: the row's bar (.dd-bar), its track, ring and colours: green, yellow while short. */
+.dd-insp-meter {
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--d-bar-track);
+  box-shadow: inset 0 0 0 1px var(--d-bar-ring);
+  overflow: hidden;
+  forced-color-adjust: none;
+}
+.dd-insp-meter > span {
+  display: block;
+  block-size: 100%;
+  background: var(--d-bar-spent);
+}
+.dd-insp-meter[data-state='underfunded'] > span {
+  background: var(--d-bar-short);
+}
+.dd-insp-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+.dd-insp-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dd-insp-field > span {
+  font-size: var(--fs-caption);
+  color: var(--d-muted);
+}
+/* A line that is a button: the card's full width, its text level with the plain lines' (the hover wash reaches past it),
+   a long name cut short and the amount always whole. */
+.dd-insp-pick {
+  display: flex;
+  justify-content: space-between;
+  flex-shrink: 1;
+  gap: 8px;
+  min-width: 0;
+  margin-inline: -6px;
+  /* 5px and the button's 1px border: its text level with the plain lines'. */
+  padding: 3px 5px;
+  font-size: inherit;
+  text-align: start;
+}
+.dd-insp-pick > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* The figure at the end keeps its width; a line that is one text alone (a note) wraps or is cut instead. */
+.dd-insp-pick > :last-child:not(:first-child) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+/* The filter chips measured whole, out of sight (BudgetFilter.tsx): which fit, and which go into More. */
+.dd-filter-measure {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+  inline-size: max-content;
+  visibility: hidden;
+  pointer-events: none;
+}
+.dd-filter-measure .k-chips-group,
+.dd-filter-measure .k-chips-group .k-chip {
+  flex: none;
+}
+/* Its box takes no room, so the copy never hangs past the corner into the month card; the chips in it keep their whole
+   widths (flex: none above), which is all that is measured. */
+.dd-filter-measure {
+  inline-size: 0;
+  overflow: hidden;
+}
+.dd-filter-measure > .k-chips {
+  inline-size: max-content;
+}
+/* More, after the filter chips that fit, stays whole: the names column holds it (BudgetFilter's onLeading). */
+.dd-corner-box .k-chips > .k-btn.k-chip {
+  flex: none;
+}
+
+/* A category's Activity, opened in place (ActivityPopover.tsx): its transactions that month, newest first, and their total. */
+.dd-activity {
+  width: 340px;
+  user-select: text;
+}
+.dd-activity-body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  outline: none;
+}
+.dd-activity-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 14px 8px;
+  border-bottom: 1px solid var(--d-card-line);
+}
+.dd-activity-head h2 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-activity-head span {
+  flex: none;
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+}
+.dd-activity-rows {
+  margin: 0;
+  padding: 4px 0;
+  list-style: none;
+  overflow: auto;
+}
+.dd-activity-rows li {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 8px;
+  padding: 5px 14px;
+}
+.dd-activity-rows .when {
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+  font-variant-numeric: tabular-nums;
+}
+.dd-activity-rows .who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.dd-activity-rows .who > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-activity-rows .who b {
+  font-weight: var(--fw-medium);
+}
+.dd-activity-rows .who small {
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+.dd-activity-empty {
+  margin: 0;
+  padding: 14px;
+  color: var(--d-text-2);
+}
+.dd-activity-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 6px;
+  padding-inline: 14px 8px;
+  border-top: 1px solid var(--d-card-line);
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+}
+
+/* Recent Moves (RecentMoves.tsx): the Activity popover's card, head and foot, with All / Moved / Assigned under the
+   head and the moves by day, each day's date at the start and how long ago at the end. */
+.dd-moves {
+  width: 380px;
+  user-select: text;
+}
+.dd-moves .dd-activity-body {
+  flex: 1;
+}
+.dd-moves-show {
+  padding: 8px 14px;
+  border-bottom: 1px solid var(--d-card-line);
+}
+.dd-moves-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: var(--d-shade-soft);
+}
+.dd-moves-day h3 {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 14px 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+.dd-moves-day h3 span + span {
+  font-weight: var(--fw-regular);
+}
+/* Each move a card, as YNAB's: its icon at the start, then the move's words. */
+.dd-moves-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0 10px 6px;
+  list-style: none;
+}
+.dd-moves-rows li {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 9px 12px;
+  background: var(--d-card);
+  border-radius: 8px;
+}
+/* The kind of move as a filled disc, as YNAB's: the glyph in the card's colour on the muted one. */
+.dd-moves-badge {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background: var(--d-muted);
+  color: var(--d-card);
+}
+/* The plus and minus icons are drawn in a ring; the disc is the ring here, so only the sign shows. */
+.dd-moves-badge circle {
+  display: none;
+}
+.dd-moves-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dd-moves-head {
+  font-size: var(--fs-body);
+}
+.dd-moves-line {
+  min-width: 0;
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+  line-height: var(--lh-chips);
+}
+/* The category and its month, one chip that flows with the line (a long name wraps inside it): the name in the text's colour, the month small after it. */
+.dd-moves-chip {
+  padding: 1px 7px;
+  background: var(--d-chip);
+  border: 1px solid var(--d-chip-line);
+  border-radius: 5px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: var(--d-text);
+  font-weight: var(--fw-medium);
+}
+.dd-moves-chip small {
+  margin-inline-start: 6px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  white-space: nowrap;
+}
+.dd-moves-text > small {
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+.dd-moves-more {
+  padding: 0 8px 6px;
+}
+.dd-moves-note {
+  margin: 0;
+  padding: 6px 14px 10px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+
+/* The checkboxes' column (CategoryTable PickBox, PICK_COLUMN): a group's after its chevron, its categories' under it. */
+.dd-pick-slot {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  width: 22px;
+}
+/* The box's label: the whole 24px square around the 14px box picks (WCAG 2.5.8), laid out as the 22px slot it was in. */
+.dd-pick-hit {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  margin-inline: -1px;
+  padding-inline-start: 1px;
+}
+.dd-pick {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--d-accent);
+}
+/* The picked categories' names in the inspector, over what they add up to. */
+.dd-insp-names {
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+}
+
+/* Under the Available pill's Move or Cover form: what else the pill does (BalanceMenu), apart from the form's action. */
+.dd-form-more {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--d-line);
+}
+.dd-form-more > .k-btn {
+  text-align: start;
+  white-space: normal;
+}
+
+/* Under a list a filter or search cut down (BudgetPage): that some categories are left out, and Show all. */
+.dd-view-hint {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 12px 0 0;
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+}
+
+/* Credit Card Payments' total (CategoryTable GroupBody), as YNAB's: a small "PAYMENT" over the figure, in the text's colour. */
+.dd-payment-total {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 5px;
+  line-height: var(--lh-tight);
+  min-height: 40px;
+}
+.dd-payment-word {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--ls-caps);
+  text-transform: uppercase;
+}
+
+/* The Budgeted field (CategoryTable BudgetedCell): a calculator's mark at its start, as YNAB's, saying it does sums; its
+   tooltip says how. The row's clock (RecentMoves MovesMark) steps aside while the field is open, so the two never overlap. */
+.dd-budget-field {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.dd-calc-hint {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 7px;
+  display: flex;
+  align-items: center;
+  color: var(--d-muted);
+  pointer-events: none;
+}
+/* Why the field can't take what is typed in it, under the field, over the row below, until it can. */
+.dd-budget-problem {
+  position: absolute;
+  inset-block-start: calc(100% + 2px);
+  inset-inline-end: 0;
+  z-index: 3;
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--d-card);
+  border: 1px solid var(--d-neg-text);
+  color: var(--d-neg-text);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  box-shadow: var(--d-elevation-1);
+}
+/* The clock shows when the cell is under the pointer or holds the keyboard's focus, as YNAB's. Not on mouse focus
+   (:focus-within): a clicked clock keeps focus once its popover shuts, and stayed lit on that row while the pointer
+   went on down the table. Its glyph has room of its own (ASSIGNED_LEAD): a figure that reaches it ends in "…" (below).
+   Still in the tab order and read by a screen reader. test/desktop/moves-mark-hover.test.ts */
+[data-budgeted] > .dd-moves-mark {
+  opacity: 0;
+}
+[data-budgeted]:hover > .dd-moves-mark,
+td.num:has(:focus-visible) [data-budgeted] > .dd-moves-mark {
+  opacity: 1;
+}
+[data-budgeted]:has(> .dd-budget-field) > .dd-moves-mark {
+  display: none;
+}
+/* The Assigned figure is cut on its own, left to right like every figure (.money), so a right-to-left page cuts its end
+   too, never its start (2026-12-16: the button cut it, at its line's end, the figure's start: "…,456,789.12"). */
+[data-budget-cell] > .money {
+  display: block;
+  overflow: hidden;
+}
+/* A plain figure wider than its column (cut-figure.ts marks it) is cut at its content's end, the edge every whole figure
+   in the column ends on, as YNAB's are, and fades out over its last 14px to say there is more; "…" left it 6-8px short
+   of that edge (2026-12-16). A figure is always left to right (.money), so its end is the right. The mask is clipped to
+   the content box: the text that runs on into the cell's padding is never drawn. A pill keeps its "…" (.dd-avail). A
+   month's Ready to Assign figure is cut the same way. */
+table.dd-budget td.num .money[data-cut],
+table.dd-budget .dd-atb-figure > .money[data-cut] {
+  text-overflow: clip;
+  mask: linear-gradient(to right, black calc(100% - 14px), transparent) content-box;
+}
+/* While the chevron shows (and the clock, where the month had moves), the Assigned figure keeps clear of them and ends
+   in "…" if it reaches them (budget-grid ASSIGNED_LEAD, ASSIGNED_LEAD_CHEVRON, plus the figure's own 4px padding). At
+   rest it has the cell's whole width. test/desktop/fixed-figure-columns.test.ts */
+[data-budgeted]:is(:hover, :has([aria-expanded='true'])) > [data-budget-cell],
+td.num:has(:focus-visible) [data-budgeted] > [data-budget-cell] {
+  padding-inline-start: 25px;
+}
+[data-budgeted]:has(> .dd-moves-mark):is(:hover, :has([aria-expanded='true'])) > [data-budget-cell],
+td.num:has(:focus-visible) [data-budgeted]:has(> .dd-moves-mark) > [data-budget-cell] {
+  padding-inline-start: 38px;
+}
+
+/* The month picker's twelve months (MonthPicker's MonthGrid): the kit's state layer under the pointer, the shown month in
+   the accent as the strip lights it, today's outlined, the budget's outside months dimmed. */
+.dd-month-grid {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.dd-month-cell {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 7px 4px;
+  border: 0;
+  border-radius: 6px;
+  background-color: transparent;
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-medium);
+  color: var(--d-text);
+}
+.dd-month-cell[data-outside] {
+  color: var(--d-muted);
+}
+/* As the strip marks them (2026-12-05): the shown months filled, this month in the accent ink. */
+.dd-month-cell[data-shown] {
+  background-color: var(--d-selected);
+}
+.dd-month-cell[aria-current='date'] {
+  color: var(--d-accent);
+  font-weight: var(--fw-bold);
+}
+.dd-month-cell:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+@media (forced-colors: active) {
+  .dd-month-cell[data-shown] {
+    outline: 2px solid CanvasText;
+    outline-offset: -2px;
+  }
+  .dd-month-cell[aria-current='date'] {
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
+  }
+}
+
+/* The budget's search, open: Add group, Undo, Redo and Recent Moves stay, and the field grows out of the search icon's
+   place over the rest of the line (BudgetPage corner). Add group keeps its words while they and the field both fit. */
+@container dd-names-head (max-width: 380px) {
+  .dd-corner-actions-line[data-searching] .dd-add-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+/* Narrow (the inspector beside, or several months), Undo, Redo and Recent Moves step aside while the field is open, so it
+   has the room to say what it searches; ⌘Z and the Edit menu still undo. Add group stays. */
+@container dd-names-head (max-width: 320px) {
+  .dd-corner-undo[data-searching] {
+    display: none;
+  }
+}
+.dd-corner-search {
+  flex: 1 1 28px;
+  min-width: 0;
+  margin-inline-start: 4px;
+  animation: dd-search-open var(--d-dur-move) var(--d-ease-out);
+}
+/* From the icon's own width, its far edge still, to all the line has. */
+@keyframes dd-search-open {
+  from {
+    flex-grow: 0;
+  }
+}
+/* What the search found in a name: a soft amber band, as a find in a page draws, the name's own colour on it; a line
+   where fills are dropped (forced colours). */
+mark.dd-found {
+  background: var(--d-warn-bg);
+  color: inherit;
+  border-radius: 2px;
+  outline: 1px solid var(--d-mark);
+}
+
+/* The Move and Cover forms' category choice (CategoryPick.tsx), as YNAB's dropdown: names on the left, what each holds
+   on the right, green above zero, red below, faded at zero; group names as headings over their categories. */
+.dd-catpick-button {
+  display: flex;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 8px;
+  text-align: start;
+  cursor: pointer;
+}
+.dd-catpick-value {
+  flex: 1;
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  min-width: 0;
+  color: var(--d-text);
+}
+.dd-catpick-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-catpick-placeholder {
+  color: var(--d-muted);
+}
+.dd-catpick-amount {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dd-catpick-amount[data-tone='pos'] {
+  color: var(--d-avail-pos-fg);
+}
+.dd-catpick-amount[data-tone='neg'] {
+  color: var(--d-neg-text);
+}
+.dd-catpick-amount[data-tone='zero'] {
+  color: var(--d-zero-text);
+}
+.dd-catpick-popover {
+  /* As wide as its field, so it stays over its card; its height is CategoryPick's (react-aria sets it inline). */
+  width: var(--trigger-width);
+}
+.dd-catpick-section {
+  display: contents;
+}
+.dd-catpick-heading {
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+  padding-top: 8px;
+}
+.dd-catpick-item {
+  gap: 12px;
+  padding-inline-start: 18px;
+  cursor: pointer;
+}
+.dd-catpick-item[data-disabled] .dd-catpick-amount {
+  color: var(--d-disabled);
+}
+
+/* A red figure drawn bare (no pill of its own) in dark sits on the red pill's fill. Dark's coral accent and its
+   red figures are close in colour (ΔE under 0.1, and closer still to a red-green colour-blind eye), so the fill,
+   not the hue, says "short" and a figure never reads as a link (2026-12-07; src/theme/look-rules.ts, PILLED_IN_DARK).
+   Light's red figures are a deep red far from the navy accent and stay bare. The negative inline margin keeps the
+   figure on its column's edge; it is written at no specificity, so a figure placed by its own margin (the sidebar's,
+   pushed to the row's end by an auto margin) stays where it is. Words in red (an error, "overspent") carry their
+   meaning in words and stay bare. Not the sidebar's balances: its owed money is already a pill of its own and a loan's
+   keeps the row's colour (app/chrome.css, .dd-acct .neg.flag). Nor a group's Available total: its figure is a block
+   the band's full height, so a fill would paint the whole cell (2026-12-11); bold on the band, it stays bare. */
+:root[data-theme='dark'] :is(
+    .money.neg:not(.dd-side *, tr.dd-group *),
+    .dd-atb-figure.neg .amount,
+    .dd-breakdown-sum[data-kind='neg'] bdi,
+    .dd-catpick-amount[data-tone='neg'],
+    .dd-balances .fig strong.neg
+  ) {
+  background-color: var(--d-neg-bg);
+  color: var(--d-neg-fg);
+  border-radius: 6px;
+  padding: 1px 6px;
+  box-decoration-break: clone;
+}
+:where(:root[data-theme='dark']) :where(
+    .money.neg:not(.dd-side *, tr.dd-group *),
+    .dd-atb-figure.neg .amount,
+    .dd-breakdown-sum[data-kind='neg'] bdi,
+    .dd-catpick-amount[data-tone='neg'],
+    .dd-balances .fig strong.neg
+  ) {
+  margin-inline: -6px;
+}
+
+/* The views menu (BudgetFilter's ViewsMenu): a .dd-tool, as Undo, Redo and Recent Moves are, at the line's far end
+   whatever chips fit, straight over the search icon (2026-12-24). */
+.dd-corner-box .dd-views-menu {
+  flex: none;
+  /* As far past the box as Add group's line under it goes (.dd-corner-actions-line). */
+  margin-inline: auto -7px;
+}
+
+/* New and Edit Custom View (ViewDialogs.tsx): the categories in a box of their own that scrolls, groups bold, their
+   categories under them. */
+.dd-view-label {
+  font-weight: var(--fw-semibold);
+}
+.dd-view-count {
+  color: var(--d-muted);
+  font-size: var(--fs-caption);
+}
+.dd-view-picks {
+  margin: 0;
+  padding: 8px 10px;
+  block-size: min(46vh, 340px);
+  overflow-y: auto;
+  border: 1px solid var(--d-card-line);
+  border-radius: 8px;
+}
+.dd-view-group + .dd-view-group {
+  margin-block-start: 6px;
+}
+.dd-view-group > .dd-view-check {
+  font-weight: var(--fw-semibold);
+}
+.dd-view-cat {
+  padding-inline-start: 22px;
+}
+.dd-view-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-block: 2px;
+}
+.dd-view-check > input {
+  margin: 0;
+  accent-color: var(--d-accent);
+}
+
+/* Manage Views: each chip a row with its grip, name and buttons; dragged, the row under it shows where it lands. */
+.dd-manage-views {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  outline: none;
+}
+.dd-manage-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: 36px;
+  padding: 0 6px;
+  border: 1px solid var(--d-card-line);
+  border-radius: 8px;
+  background: var(--d-card);
+  outline: none;
+}
+.dd-manage-row[data-focus-visible] {
+  outline: 2px solid var(--d-accent);
+  outline-offset: 1px;
+}
+.dd-manage-row[data-dragging] {
+  opacity: 0.5;
+}
+.dd-manage-views .react-aria-DropIndicator[data-drop-target] {
+  outline: 1px solid var(--d-accent);
+}
+.dd-manage-grip {
+  display: inline-grid;
+  place-items: center;
+  padding: 4px;
+  border: 0;
+  background: none;
+  color: var(--d-muted);
+  cursor: grab;
+}
+.dd-manage-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-manage-up svg {
+  transform: rotate(180deg);
+}

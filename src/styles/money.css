@@ -1,0 +1,25 @@
+/* Every money figure, phone and desktop: kept in the order it is written ("-₹374.30"), whatever the page's direction.
+   Without it a right-to-left page draws the minus sign after the digits (UI-30). Put on the inline element that holds
+   only the figure; a block would flip its own alignment. */
+.money {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+
+/* Hide Amounts, phone (ui/context/hide-amounts.ts) and desktop (desktop/ui/amounts.ts): every figure blurred past
+   reading, for a screen someone else can see. Not selectable either, so a drag can't copy what is hidden. The
+   phone's amount fields hide what they hold until they are tapped; what is being typed stays readable. A list still
+   loading has bars in place of figures (shell/pending.css). */
+:root[data-hide-amounts] :is(.money, .ios-field[inputmode='decimal']):not(:focus, :placeholder-shown, .typing, .figures-pending *) {
+  filter: blur(0.45em);
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* A figure that must stay whole in a row it may outgrow at the largest text sizes (kit/capped-money.tsx): no larger
+   than --room, the width its row leaves it (by default all of the nearest size container), shared out over its
+   --chars characters at 0.62em each, a little over a tabular digit's width, so it always fits. */
+.money-cap {
+  font-size: min(1em, calc(var(--room, 100cqi) / (var(--chars) * 0.62)));
+  white-space: nowrap;
+}

@@ -1,0 +1,46 @@
+// The categories' search: its words, and its field, which folds into an icon.
+import { useCallback, useEffect, useState } from 'react';
+import { onFind } from '../ui/commands';
+import { focusBack } from '../ui/focus-back';
+
+export function useCategorySearch() {
+  const [search, setSearch] = useState('');
+  // The search folds into an icon in the corner, beside Add group: its click, ⌘F, / and Edit → Find open the field in
+  // that line and put the cursor in it; Escape, or leaving it empty, folds it away again. On a short window the line
+  // scrolls away with the cards (CategoryTable's useHeadLift); then the page goes back to its top first, so the field is
+  // seen as it's typed in.
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searching = searchOpen || search !== '';
+  const openSearch = useCallback(() => {
+    setSearchOpen(true);
+    requestAnimationFrame(() => {
+      const field = document.querySelector<HTMLInputElement>('.dd-corner input[type="search"]');
+      const scroller = field?.closest<HTMLElement>('.dd-budget-page');
+      if (!field) return;
+      if (scroller && field.getBoundingClientRect().top < scroller.getBoundingClientRect().top) scroller.scrollTop = 0;
+      field.focus({ preventScroll: true });
+    });
+  }, []);
+
+  // Escape in an empty field folds it away and gives the keyboard back to the icon that opened it.
+  const foldSearch = useCallback(() => {
+    setSearchOpen(false);
+    focusBack(() => document.querySelector<HTMLElement>('.dd-corner-find'));
+  }, []);
+
+  // Find (commands.ts): the same as ⌘F.
+  useEffect(() => onFind(openSearch), [openSearch]);
+
+  return {
+    search,
+    setSearch,
+    /** The field is open. */
+    searching,
+    openSearch,
+    foldSearch,
+    /** Left empty, the field folds away. */
+    leaveSearch: () => search === '' && setSearchOpen(false),
+  };
+}
+
+export type CategorySearch = ReturnType<typeof useCategorySearch>;

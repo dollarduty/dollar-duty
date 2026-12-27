@@ -1,0 +1,109 @@
+/*
+ * The desktop's stylesheet: its tokens (look.css), its components (kit/kit.css) and each page's own sheet. Every colour
+ * is a look.css role. Dark follows <html data-theme>, which src/ui/shell/appearance.ts paints from the same setting the
+ * phone uses; the roles hold both themes (light-dark()). test/desktop/theme-contrast.test.ts holds every figure to its
+ * contrast on every row it can sit on.
+ */
+/* The desktop's own tokens: ramps, roles, and forced colours. */
+@import './look.css';
+/* The component kit: buttons, menus, popovers, selects, fields, dialogs. */
+@import './kit/kit.css';
+/* The app's icon in dark, the same as the phone's. */
+@import '../styles/brand-icon.css';
+/* The Budget page's own look: pills, bars, the View control and the month summary. */
+@import './budget/budget.css';
+/* The register's: Cleared + Uncleared = Working, row lines, the C marker. */
+@import './accounts/register.css';
+/* The Reports page: the Spending report's ranked rows and its inspector. */
+@import './reports/reports.css';
+/* The sidebar and title bar: the phone's band, symbols on balances. */
+@import './app/chrome.css';
+/* The notifications: what the budget reports doing, at the bottom of the reading end. */
+@import './app/notifications.css';
+/* The phone view, offered to a window too narrow for the desktop. */
+@import './app/view-offer.css';
+/* Before a budget is open, and Switch budget: the chooser over the app. */
+@import './app/launch.css';
+@import './app/budget-chooser.css';
+/* The tour after an import from YNAB: a card beside what each step explains. */
+@import './app/tour.css';
+/* While a budget is read: the page's shape in grey bars. */
+@import './app/reading.css';
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+/* The page never rubber-bands: an inner scroller (the budget's rows) hitting its top must not drag the whole window
+   down over the bare canvas behind it, which showed a white strip in Chrome. */
+html,
+body {
+  overscroll-behavior: none;
+  background: var(--d-page);
+}
+
+/* The type scale. Every size, weight and line height in the desktop app is one of these, named by its role, so the
+   app reads as one hierarchy rather than a run of near-equal sizes (test/desktop/type-literals.test.ts holds it).
+   Sizes are in rem, so a reader's browser text size setting scales the text (WCAG 1.4.4); at the default 16px they
+   are 12, 13, 14, 16, 18 and 22 px. Nothing is under 12px. */
+:root {
+  --fs-caption: 0.75rem; /* 12px: labels, chips, captions, notes, the sidebar's balances */
+  --fs-small: 0.8125rem; /* 13px: secondary text, buttons, the page's own default */
+  --fs-body: 0.875rem; /* 14px: the sidebar's accounts, every figure in a table, menus */
+  --fs-heading: 1rem; /* 16px: category and group names, the sidebar's pages, card and section headings */
+  --fs-title: 1.125rem; /* 18px: the month, dialog titles */
+  --fs-display: 1.375rem; /* 22px: page titles, Available to Budget */
+
+  /* Line heights: tight for big figures and titles, ui for one-line controls, prose for anything that wraps
+     (1.5, as WCAG 1.4.12 asks of paragraphs). A row of fixed height centres its text with a px line height instead. */
+  --lh-none: 1;
+  --lh-tight: 1.15;
+  --lh-ui: 1.25;
+  --lh-prose: 1.5;
+  --lh-chips: 1.7;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* Letter spacing: a label in capitals is spaced open (caps set tight read as a block); a title is drawn a touch tight. */
+  --ls-caps: 0.05em;
+  --ls-title: -0.01em;
+}
+
+/* The hierarchy, measured against YNAB's own (2026-12-05): content outranks chrome. A category's name (16) is larger
+   than the sidebar's accounts (14) and their balances (12); a name is a step larger than its figures; every figure in
+   one column is one size, and weight alone marks a total. Medium is the resting weight; semibold marks a heading or a
+   total; bold is kept for the one figure a page is about and for today. A label is caption, medium, in capitals,
+   spaced --ls-caps. In a run of names (the sidebar's pages, the months) being chosen is a fill, not a heavier weight,
+   so no name changes width. */
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+  font-size: var(--fs-small);
+  color: var(--d-text);
+  background: var(--d-page);
+  -webkit-font-smoothing: antialiased;
+  /* Checkboxes and radios in the accent. */
+  accent-color: var(--d-control-on);
+}
+
+/* Emphasis in words is semibold, the app's weight for a stress, not the browser's bold. A rule of a component's own
+   (the month's name, today) still says otherwise. */
+:where(b, strong) {
+  font-weight: var(--fw-semibold);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+@keyframes dd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

@@ -1,0 +1,639 @@
+/* iOS system colours (UIKit's grouped palette), with YNAB's green for money left to budget. */
+
+* {
+  box-sizing: border-box;
+}
+
+/* Every size here is set on purpose: iOS Safari must not enlarge some text in landscape (test/ui/text-size-adjust.test.ts). */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--ios-grouped-bg);
+  color: var(--ios-label);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  /* Two quick taps are two taps, not a double-tap zoom. Panning and pinching still work. */
+  touch-action: manipulation;
+}
+
+.app {
+  max-width: var(--ios-column);
+  margin: 0 auto;
+  padding: calc(var(--safe-top, env(safe-area-inset-top)) + 12px) 16px calc(env(safe-area-inset-bottom) + 32px);
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.screen.center {
+  min-height: 80vh;
+  justify-content: center;
+  align-items: stretch;
+  text-align: center;
+}
+
+h1 {
+  font-size: var(--ios-text-title1);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+h2 {
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+h3 {
+  font-size: var(--ios-text-footnote);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ios-secondary-label);
+  margin: 8px 4px 8px;
+}
+
+.muted {
+  color: var(--ios-secondary-label);
+}
+.small {
+  font-size: var(--ios-text-footnote);
+}
+.center {
+  text-align: center;
+}
+
+.logo {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto;
+  border-radius: 18px;
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  font-size: 44px;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+}
+
+.banner {
+  border-radius: 14px;
+  padding: 12px 14px;
+  font-size: 14px;
+}
+/* A sign-in error is a flush strip across the top of the landing page, like a browser or app alert bar: square
+   corners, a real red fill, a warning glyph and a close button, with the words in plain language. */
+.banner.error {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 10px 16px;
+  border-radius: 0;
+  background: var(--ios-error-bg);
+  color: var(--ios-error-fg);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.banner.error .banner-icon {
+  flex: none;
+}
+.banner.error .banner-words {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.banner.warn {
+  background: var(--ios-warn-bg);
+  color: var(--ios-warn-text);
+}
+
+.card {
+  background: var(--ios-card);
+  border-radius: 16px;
+  box-shadow: var(--ios-shadow);
+  padding: 24px 16px;
+}
+
+.key-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: start;
+  font-size: 14px;
+  font-weight: 600;
+}
+.key-field input {
+  border: 1px solid var(--pr-line);
+  background: var(--ios-card);
+  border-radius: var(--ios-radius-small);
+  padding: 12px 14px;
+}
+
+.primary {
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  font-weight: 700;
+  font-size: var(--ios-text-headline);
+  padding: 15px 20px;
+  cursor: pointer;
+  transition: transform var(--ios-duration-tap) ease, opacity var(--ios-duration-quick) ease;
+}
+.primary:active {
+  transform: scale(0.98);
+}
+.primary:disabled {
+  opacity: 0.4;
+}
+.field-icon {
+  width: 26px;
+  height: 26px;
+  flex: 0 0 auto;
+  color: var(--ios-tint);
+}
+.field-icon.muted-icon {
+  color: var(--ios-secondary-label);
+}
+/* Native pickers sit invisibly over the row so tapping anywhere opens them. */
+
+.switch {
+  position: relative;
+  width: 64px;
+  height: 36px;
+  flex: 0 0 auto;
+}
+.switch input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+  z-index: 1;
+}
+.switch .track {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--ios-radius-capsule);
+  border: 2px solid var(--ios-secondary-label);
+  background: var(--ios-card);
+  transition: background var(--ios-duration-fade) ease, border-color var(--ios-duration-fade) ease;
+  pointer-events: none;
+}
+.switch .track::after {
+  content: '';
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--ios-radius-circle);
+  background: var(--ios-secondary-label);
+  transition: transform var(--ios-duration-fade) ease, background var(--ios-duration-fade) ease, width var(--ios-duration-fade) ease, height var(--ios-duration-fade) ease, top var(--ios-duration-fade) ease;
+}
+.switch input:checked + .track {
+  background: var(--ios-tint);
+  border-color: var(--ios-tint);
+}
+.switch input:checked + .track::after {
+  background: var(--ios-white);
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  transform: translateX(24px);
+}
+
+/* Transaction rows */
+.tx-main {
+  flex: 1;
+  min-width: 0;
+}
+.tx .muted.small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.amount {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.amount.inflow {
+  color: var(--ios-inflow);
+}
+.icon {
+  border: 0;
+  background: var(--ios-grouped-bg);
+  color: var(--ios-secondary-label);
+  width: 28px;
+  height: 28px;
+  border-radius: var(--ios-radius-circle);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* A tab's page while it slides (shell/tab-slide.ts): the whole screen, so the fixed parts inside move with it and keep
+   their places. At rest it draws no box of its own, and its sheets stand above the dock. */
+.tab-page.sliding {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  will-change: translate;
+}
+
+/* The dock at the foot of the screen: the floating tab bar across the content column, like the YNAB iPhone app's, and
+   the + lifted above its end, set apart as iOS 26 sets a tab bar's one action apart. It shrinks and expands with the
+   screen: a 57px bar with 10.5px labels and 22px icons at 320px, growing to 70px with 13px labels and 26px icons. */
+.screen,
+.dock,
+.app:has(.tabbar) {
+  --dock-h: clamp(57px, calc(7.5vw + 30.5px), 70px);
+  --dock-plus: clamp(48px, calc(7.5vw + 24.5px), 64px);
+  --dock-gap: 10px;
+}
+.dock {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  /* Sits 22 pt above the screen's bottom edge on an iPhone, clear of the home indicator; 10 px where there is no inset. */
+  bottom: max(10px, calc(env(safe-area-inset-bottom) - 12px));
+  /* The content column's width (its 16px side padding left out), so the dock lines up with the list above it. */
+  width: min(calc(100vw - 32px), calc(var(--ios-column) - 32px));
+  z-index: 20;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: var(--dock-gap);
+  /* The room beside the lifted + belongs to the rows under it. */
+  pointer-events: none;
+  transition: transform var(--ios-duration-medium) var(--ios-spring);
+}
+.dock > * {
+  pointer-events: auto;
+}
+/* Tucked away as the list scrolls down: slid below the screen's edge, then out of sight and out of the tab order once it has gone. */
+.dock.away {
+  transform: translate(-50%, calc(100% + env(safe-area-inset-bottom) + 24px));
+  visibility: hidden;
+  transition:
+    transform var(--ios-duration-medium) var(--ios-spring),
+    visibility 0s linear var(--ios-duration-medium);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dock,
+  .dock.away {
+    transition: none;
+  }
+}
+.tabbar {
+  flex: 0 0 auto;
+  align-self: stretch;
+  min-width: 0;
+  height: var(--dock-h);
+  box-sizing: border-box;
+  display: flex;
+  gap: clamp(2px, calc(5vw - 14px), 6px);
+  padding: 4px clamp(4px, calc(5vw - 12px), 8px);
+  border-radius: var(--ios-radius-capsule);
+}
+/* The glass of the tab bar, and of the + beside it */
+.tabbar,
+.dock .add-fab {
+  background: var(--ios-glass-fill);
+  backdrop-filter: blur(24px) saturate(1.8);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow: var(--ios-glass-shadow), 0 6px 24px color-mix(in srgb, var(--ios-black) 20%, transparent);
+}
+.tabbar button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  position: relative;
+  flex: 1 1 0;
+  min-width: 44px;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  background: none;
+  color: var(--ios-label);
+  font-size: clamp(10.5px, calc(1.25vw + 6.6px), 13px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+  /* Two pixels higher than centred: the label clears the capsule pill's lower corners. */
+  padding: 2px 4px 6px;
+  cursor: pointer;
+}
+/* At iPad Slide Over's 320pt: the side padding steps in and the label rises a pixel more so the wider words clear the
+   chosen tab's capsule pill. */
+@media (max-width: 359px) {
+  .tabbar button {
+    padding: 1px 2px 7px;
+  }
+}
+.tabbar button .field-icon {
+  width: clamp(22px, calc(2.5vw + 13px), 26px);
+  height: clamp(22px, calc(2.5vw + 13px), 26px);
+  color: inherit;
+}
+.tabbar button.on {
+  color: var(--ios-tint);
+  background: var(--ios-glass-on);
+}
+/* Its sliding thumb (kit/segmented.ts, budget-tab.css): the glass of the chosen tab, a capsule as before. */
+.tabbar {
+  --thumb-inset: 4px;
+  --thumb-bg: var(--ios-glass-on);
+  --thumb-shadow: none;
+}
+.app:has(.tabbar) {
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--dock-h) - 2px + var(--dock-lift, 0px));
+}
+/* Where the screen has a +, what stands above the dock and the list's end clear it too. */
+.app:has(.dock .add-fab) {
+  --dock-lift: calc(var(--dock-plus) + var(--dock-gap));
+}
+
+/* The Budget list's groups, rows and pills: src/ui/tabs/budget/plan-rows.css. */
+.chevron {
+  flex: 0 0 auto;
+  /* Turns with its section's fold (.ios-collapse), on the same spring; reduced motion cuts the spring to 1 ms. */
+  transition: transform var(--ios-spring-duration) var(--ios-spring);
+}
+.chevron.closed {
+  transform: rotate(-90deg);
+}
+
+/* The toast's live region (shell/toast.tsx): out of the screen's flow, and on top as the toast was. */
+.toast-region {
+  position: fixed;
+  z-index: 50;
+}
+/* Above the dock, in the dock's own glass: iOS banners take the scheme's material, and the Budget tab's pills read on it
+   as they do on the list. Where the dock is tucked away it still sits clear of the screen's edge. */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(max(10px, env(safe-area-inset-bottom) - 12px) + var(--dock-h, 57px) + var(--dock-lift, 0px) + 12px);
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 8px;
+  padding-inline: 20px 8px;
+  border-radius: 22px;
+  background-color: var(--ios-glass);
+  background-image: var(--ios-glass-fill);
+  -webkit-backdrop-filter: blur(24px) saturate(1.8);
+  backdrop-filter: blur(24px) saturate(1.8);
+  color: var(--ios-label);
+  font-weight: 600;
+  box-shadow: var(--ios-glass-shadow), 0 10px 30px color-mix(in srgb, var(--ios-black) 16%, transparent);
+  animation: toast-in var(--ios-duration-medium) var(--ios-spring) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+}
+/* What a save changed: each category's name, and its Available pill counting to the new figure. */
+.toast-figures {
+  flex: 1 1 auto;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-width: 0;
+}
+.toast-figure {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.toast-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.toast-more {
+  color: var(--ios-secondary-label);
+  font-size: var(--ios-text-footnote);
+}
+.toast-pill {
+  transition:
+    background-color var(--ios-duration-quick) linear,
+    color var(--ios-duration-quick) linear;
+}
+.toast-pill.landed {
+  animation: toast-land var(--ios-duration-slide) var(--ios-spring);
+}
+@keyframes toast-land {
+  40% {
+    transform: scale(1.08);
+  }
+}
+/* The toast's words for a screen reader, read once as the count ends. */
+.toast-said {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast,
+  .toast-pill.landed {
+    animation: none;
+  }
+}
+.badge {
+  position: absolute;
+  top: 0;
+  /* On the icon's top-right corner, whatever the tab's width. */
+  right: calc(50% - 6px);
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-badge-bg);
+  color: var(--ios-white);
+  font-size: var(--ios-text-caption2);
+  line-height: 18px;
+}
+
+[hidden] {
+  /* biome-ignore lint/complexity/noImportantStyles: the hidden attribute must win over any display rule */
+  display: none !important;
+}
+
+/* Native-feeling touches across the app: no text selection or callout on controls, and a highlight
+   on touch-down (src/ui/kit/press.ts adds .pressed). */
+.app button,
+.app [role='button'] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* The update-waiting notice above the dock (shell/update-notice.tsx): the toast's glass, wrapping its sentence, with
+   its Reopen action. It gives way while a shorter transaction toast is showing. */
+.toast.update-ready {
+  z-index: 49;
+}
+.toast-region:has(.toast) ~ .update-ready {
+  display: none;
+}
+/* Figures are never cut or squeezed: with no room beside them, the buttons go on a line below. */
+.toast.has-figures,
+.toast.has-two {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  padding-inline-start: 16px;
+}
+.toast-buttons {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.toast-words {
+  min-width: 0;
+}
+/* Two answers: the words take a line of their own when the buttons leave them no room. */
+.toast.has-two .toast-words {
+  margin-inline-end: auto;
+}
+/* The toast's Undo or Redo: a grey capsule on the glass, in the label's colour. */
+.toast-action {
+  flex: none;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  padding: 6px 14px;
+  background: var(--ios-fill);
+  color: var(--ios-label);
+  font: inherit;
+  font-weight: 700;
+}
+/* Every toast's close button, the same round tap target as the tip's. */
+.toast-close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.toast-close:active {
+  background: var(--ios-fill-tertiary);
+}
+
+/* The warning for changes an earlier version never sent: it stands over the app until the person discards them. */
+
+.earlier-warning {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--ios-black) 40%, transparent);
+}
+
+.earlier-card {
+  max-width: 340px;
+  padding: 20px;
+  border-radius: 14px;
+  background: Canvas;
+  color: CanvasText;
+  font: var(--ios-text-subheadline)/1.4 -apple-system, system-ui, sans-serif;
+}
+
+.earlier-card h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+.earlier-card p {
+  margin: 0 0 16px;
+}
+
+/* The desktop view, offered to a computer's window wide enough again (view-offer-bar.tsx): a tinted bar across the top, as
+   YNAB's notices are. It slides down and the page moves down with it, so nothing is covered. --offer-room is the height
+   it takes (views/view-offer.ts). */
+@property --offer-room {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+:root[data-view-offer] {
+  transition: --offer-room var(--ios-spring-duration) var(--ios-spring);
+}
+/* The top inset itself, held as hold-safe-top.ts holds it, for where --safe-top also has the offer's room in it. */
+:root {
+  --inset-top: var(--safe-top, env(safe-area-inset-top));
+}
+/* Every bar at the top starts below --safe-top. Set on the body, it stands whatever hold-safe-top.ts sets on the root
+   while the window is resized, which is just when the offer comes. */
+[data-view-offer] body {
+  --safe-top: max(var(--inset-top), var(--offer-room));
+}
+/* A sheet covers the offer, so it needs no room for it. */
+[data-view-offer] ios-sheet {
+  --safe-top: var(--inset-top);
+}
+.view-offer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  padding-block: calc(var(--inset-top) + 8px) 8px;
+  padding-inline: 16px 8px;
+  color: var(--ios-label);
+  background: var(--ios-tint-soft);
+  font-size: var(--ios-text-subheadline);
+  animation: view-offer-in var(--ios-spring-duration) var(--ios-spring) backwards;
+}
+.view-offer-words {
+  flex: 1;
+}
+.view-offer-switch {
+  font-size: var(--ios-text-subheadline);
+  padding: 8px 16px;
+}
+.view-offer[data-leaving] {
+  animation: view-offer-out var(--ios-spring-duration) var(--ios-spring) forwards;
+}
+@keyframes view-offer-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes view-offer-out {
+  to {
+    transform: translateY(-100%);
+  }
+}

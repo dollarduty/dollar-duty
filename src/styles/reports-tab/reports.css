@@ -1,0 +1,332 @@
+/* The Reports tab (src/ui/tabs/reports/reports-view.tsx): the month stepper, the SVG charts and their legend. */
+.report-month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 4px 0 16px;
+  text-align: center;
+}
+/* Plain chevrons, not glass circles, so they never read as a second Back button under the bar's */
+.report-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ios-radius-small);
+  background: none;
+  color: var(--ios-label);
+  cursor: pointer;
+}
+.report-step:active {
+  background: var(--ios-fill-tertiary);
+}
+.report-step:disabled {
+  color: var(--ios-tertiary-label);
+  cursor: default;
+}
+.report-month-name {
+  font: var(--ios-text-headline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-headline;
+  font-weight: 600;
+  color: var(--ios-label);
+}
+/* The month's name and total take the room between the chevrons; the total capped to it at large text sizes. */
+.report-month > div {
+  flex: 1;
+  min-width: 0;
+}
+.report-total {
+  container-type: inline-size;
+  font: var(--ios-text-subheadline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+  color: var(--ios-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+.report-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 0 20px;
+}
+.report-label {
+  font-size: var(--ios-text-footnote);
+  fill: var(--ios-label);
+}
+.report-amount {
+  font-size: var(--ios-text-footnote);
+  fill: var(--ios-secondary-label);
+  font-variant-numeric: tabular-nums;
+}
+.report-axis {
+  font-size: var(--ios-text-caption2);
+  fill: var(--ios-secondary-label);
+}
+.report-track {
+  fill: var(--ios-fill);
+}
+/* Budget's colours: what was budgeted in its green, what was spent in plain grey, overspending in red */
+.report-spent {
+  fill: var(--pr-text-2);
+  background: var(--pr-text-2);
+}
+.report-budgeted {
+  fill: var(--pr-pos-bg);
+  background: var(--pr-pos-bg);
+}
+.report-over {
+  fill: var(--ios-red);
+}
+.report-over-text {
+  color: var(--ios-red);
+}
+.report-legend {
+  display: flex;
+  gap: 16px;
+  margin: -8px 0 20px;
+  font: var(--ios-text-footnote)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+.report-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  vertical-align: -1px;
+}
+/* Desktop's reports (desktop-report.tsx): a grid that scrolls sideways, its first column kept in view. */
+.report-table-wrap {
+  overflow-x: auto;
+  margin: 0 0 20px;
+  border-radius: var(--ios-group-radius);
+  background: var(--ios-grouped-cell);
+}
+.report-table {
+  border-collapse: collapse;
+  font: var(--ios-text-footnote)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-label);
+  white-space: nowrap;
+}
+.report-table th,
+.report-table td {
+  padding: 8px 10px;
+  border-bottom: 0.5px solid var(--ios-separator);
+  text-align: right;
+}
+.report-table th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  max-width: 40vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+  font-weight: 400;
+  background: inherit;
+}
+.report-table thead th {
+  font-weight: 600;
+  color: var(--ios-secondary-label);
+}
+.report-table tr {
+  background: var(--ios-grouped-cell);
+}
+.report-row-line th:first-child {
+  padding-left: 22px;
+}
+.report-row-header th,
+.report-row-group th,
+.report-row-group td,
+.report-row-summary th,
+.report-row-summary td,
+.report-row-total th,
+.report-row-total td {
+  font-weight: 600;
+}
+
+/* Spending (spending-page.tsx): under each row's name, its share and its change on a line of their own, wrapping rather
+   than cutting, its figure capped to the line; a change worth pointing at in the over colour, as the desktop's. The lens switch sits between the filters and the rows. */
+.report-change {
+  display: block;
+  container-type: inline-size;
+  margin-top: 2px;
+  color: var(--ios-secondary-label);
+  font-size: 0.8em;
+  white-space: normal;
+}
+.report-summary {
+  container-type: inline-size;
+}
+.report-change[data-flag] {
+  color: var(--ios-red);
+  font-weight: 600;
+}
+.report-lens {
+  margin: 12px 16px 4px;
+}
+.report-summary .money {
+  font-weight: 600;
+}
+/* Include, in the line that says what the total leaves out: a word to tap, its reach a full 44px. The dot before it wraps with it. */
+.report-include-end {
+  white-space: nowrap;
+}
+.report-include {
+  position: relative;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ios-tint);
+}
+.report-include::after {
+  content: '';
+  position: absolute;
+  inset: -14px -10px;
+}
+
+/* Spending, after Reflect's Spending Breakdown: the quick spans and a month stepper over a Total Spending card split
+   by its largest rows, and under each row a thin bar of its share in the same colour as its piece of the split. */
+.report-spans {
+  margin: 4px 16px 0;
+}
+/* Fixed size, as the List by control's: six spans never fit one row at the largest text sizes. */
+.report-spans button {
+  padding: 7px 0;
+  font-size: var(--ios-text-subheadline);
+  font-variant-numeric: tabular-nums;
+}
+.report-spans button:disabled {
+  color: var(--ios-tertiary-label);
+  cursor: default;
+}
+/* The range's stepper is the month page's (.report-month above), its name a button that opens Dates. */
+.report-range {
+  margin: 8px 8px 10px;
+}
+.report-step-label {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: var(--ios-radius-small);
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.report-step-label:active {
+  background: var(--ios-fill-tertiary);
+}
+.reflect-card.report-spent-card,
+.reflect-card.report-overview {
+  width: auto;
+  margin: 0 16px 4px;
+}
+
+/* Net Worth and Income vs. Expense: the head follows the month picked on the chart. */
+.report-overview-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.report-pick-hint {
+  margin-top: 2px;
+  text-align: center;
+  font: var(--ios-text-caption1)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-caption1;
+  color: var(--ios-secondary-label);
+}
+.ios-row.figure-row:has(.report-share) {
+  flex-wrap: wrap;
+  row-gap: 7px;
+}
+.report-share {
+  flex: 1 0 100%;
+  order: 9;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--ios-fill-tertiary);
+  overflow: hidden;
+}
+.report-share i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  transform-origin: left;
+  animation: ios-grow-x var(--ios-duration-reveal) var(--ios-spring) both;
+}
+:root[dir='rtl'] .report-share i {
+  transform-origin: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .report-share i {
+    animation: none;
+  }
+}
+
+/* A report's takeaway under its name on the More Reports list: its figures capped to the line. */
+.report-takeaway {
+  display: block;
+  container-type: inline-size;
+}
+
+/* Age of Money report page (report-overview.tsx AgePage), after YNAB's Reflect report: the chart card over the
+   explanation card, the same words as the desktop. */
+.reflect-card.report-age-card {
+  gap: 10px;
+}
+.report-age-top {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.report-age-windows {
+  width: 100%;
+  margin: 0;
+}
+.report-age-windows button {
+  padding: 7px 0;
+  font-size: var(--ios-text-subheadline);
+}
+.report-age-empty-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  max-width: 300px;
+  margin: 6px auto 2px;
+  padding: 16px;
+  border-radius: var(--ios-radius-small);
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-secondary-label);
+  text-align: center;
+}
+.report-age-empty-box h4,
+.report-age-info h2 {
+  margin: 0;
+  color: var(--ios-label);
+  font: var(--ios-text-headline)/1.3 -apple-system, system-ui, sans-serif;
+  font: -apple-system-headline;
+  font-weight: 600;
+}
+.report-age-empty-box p,
+.report-age-info p {
+  margin: 0;
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-subheadline)/1.4 -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+}
+.reflect-card.report-age-info {
+  width: auto;
+  gap: 8px;
+  margin: 0 16px 4px;
+  padding: 14px 16px 16px;
+}

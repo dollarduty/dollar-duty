@@ -1,0 +1,149 @@
+{
+  "next": [],
+  "releases": [
+    {
+      "version": "2026.12.26",
+      "changes": [
+        { "kind": "new", "text": "On your phone, the tab bar spans the full width, with the + above it." },
+        { "kind": "new", "text": "On your phone, you can tap another tab while the screen is still sliding." },
+        { "kind": "new", "text": "A new starter budget is called Example Budget, and a short tour on your phone shows its swipe, hold and pull gestures." },
+        { "kind": "new", "text": "The home page has a new look, with drawings and a light and dark switch at the top." },
+        { "kind": "fixed", "text": "On your phone, the tab bar no longer turns see-through while you switch tabs." },
+        { "kind": "fixed", "text": "If signing in to Dropbox fails, the message says so in plain words." },
+        { "kind": "fixed", "text": "On your phone, the advice to add Dollar Duty to your Home Screen first now shows when you tap to open or create a budget, once per device." },
+        { "kind": "fixed", "text": "On your phone, the mascot launch screen is off for now." }
+      ]
+    },
+    {
+      "version": "2026.12.25",
+      "changes": [
+        { "kind": "new", "text": "On your phone, the Dollar Duty mascot keeps you company while your budget opens. If the sync is slow, you can show the saved numbers right away." },
+        { "kind": "new", "text": "If the app opens without internet, a notice over your budget says the numbers are saved ones." },
+        { "kind": "new", "text": "On your phone, a bar at the top of the budget counts your overspent categories. Tap Cover to pick one and move money to it." },
+        { "kind": "new", "text": "On your phone, Install App shows the steps for your iPhone or Android phone." },
+        { "kind": "new", "text": "On desktop, everything you can press is in the accent colour." },
+        { "kind": "fixed", "text": "On your phone, the budget’s search stays in place as it fades when you scroll." },
+        { "kind": "fixed", "text": "On your phone, the sync status under the month is plain text. Pull down to sync." }
+      ]
+    },
+    {
+      "version": "2026.12.24-4",
+      "changes": [
+        { "kind": "new", "text": "On desktop, your budget’s name and menu are back at the start of the title bar." },
+        { "kind": "new", "text": "The offer to switch between the phone and desktop views slides down from the top, and you can close it." },
+        { "kind": "fixed", "text": "On iOS 27, adding Dollar Duty to your Home Screen shows its icon, not a letter. If yours shows a letter, let it sync, then remove it and add it again." },
+        { "kind": "fixed", "text": "On desktop, the budget fits a half-width window." },
+        { "kind": "fixed", "text": "On desktop, the Reports tabs stay on one line." },
+        { "kind": "fixed", "text": "In Reports, the spending ring lights a slice only while the pointer is on the ring." }
+      ]
+    },
+    {
+      "version": "2026.12.24-3",
+      "changes": [
+        { "kind": "new", "text": "On desktop, your budget’s name and menu are at the top of the sidebar. Folded, the sidebar leaves the page its full width and slides over it when you need it." },
+        { "kind": "new", "text": "On desktop, Settings opens as a window over the page you were on, with sections and a search." },
+        { "kind": "new", "text": "Keyboard shortcuts has a search." },
+        { "kind": "new", "text": "In Reports, press a part of a Trends bar, a flow in Income Breakdown or Everything else to list its transactions." },
+        { "kind": "new", "text": "In Reports, an eye excludes a row, which stays greyed in the list so you can bring it back." },
+        { "kind": "new", "text": "Help has its own pages at dollarduty.org/docs, with search." },
+        { "kind": "new", "text": "Importing from nYNAB keeps nYNAB’s numbers, without asking about YNAB4." },
+        { "kind": "new", "text": "The Total row is gone from the budget; the month’s summary has those numbers." },
+        { "kind": "fixed", "text": "On your phone, Budget and Reports open faster." },
+        { "kind": "fixed", "text": "Moving money out of a category starts at 0, not at everything it has." },
+        { "kind": "fixed", "text": "In Reports, a slice’s transactions scroll inside their card, so the chart stays in sight." }
+      ]
+    },
+    {
+      "version": "2026.12.24-2",
+      "changes": [
+        { "kind": "new", "text": "A Total row now ends the month’s budget." },
+        { "kind": "new", "text": "Hidden categories look muted, and on your phone they are a quiet line at the foot of the budget." },
+        { "kind": "new", "text": "Hiding a category or group that holds money now offers to move it back first." },
+        { "kind": "new", "text": "On your phone, touch and hold a category to hide or delete it." },
+        { "kind": "fixed", "text": "On your phone, Back closes what’s on top, then goes to Budget, and asks before leaving the app." },
+        { "kind": "fixed", "text": "The budget opens on the month you last used." },
+        { "kind": "fixed", "text": "Collapse All and Expand All now offer whichever changes more." }
+      ]
+    },
+    {
+      "version": "2026.12.24",
+      "changes": [
+        { "kind": "new", "text": "Schedules imported from Actual that only remind you stay due until you enter or skip them, instead of entering themselves. Open one to change it." },
+        { "kind": "new", "text": "On your phone, Move Money goes either way, opens on its list and includes Ready to Assign." },
+        { "kind": "new", "text": "Deleting a category or group now offers to hide it instead." },
+        { "kind": "new", "text": "On your phone, a pencil opens Edit and a row’s details." },
+        { "kind": "new", "text": "On your phone, the budget menu is shorter; export, rename and delete are in Plan Settings." },
+        { "kind": "fixed", "text": "On your phone, Back in Import goes one step at a time." },
+        { "kind": "fixed", "text": "On your phone, Open Budgets opens a budget in another folder without going through Settings." },
+        { "kind": "fixed", "text": "On your phone, dragging Move Money’s list no longer drags the whole sheet." },
+        { "kind": "fixed", "text": "On your phone, the tab bar and + button stay solid as you switch tabs." },
+        { "kind": "fixed", "text": "On your phone, amounts in category lists show the currency sign." },
+        { "kind": "new", "text": "A new app icon: the dollar in a hard hat, with a darker version for dark mode and a matching launch screen on iPhone." },
+        { "kind": "new", "text": "Dark mode is equally dark on phone and desktop, and its buttons on your phone match the desktop’s coral." },
+        { "kind": "new", "text": "How you like to work with a budget, such as what a payee fills in and progress bars, is kept with the budget, so it survives signing out." },
+        { "kind": "new", "text": "The home page has a setup prompt to copy into your AI assistant." }
+      ]
+    },
+    {
+      "version": "2026.12.23-3",
+      "changes": [
+        { "kind": "new", "text": "On your phone, a category’s Details has its note and Edit Category." },
+        { "kind": "new", "text": "Help has its own menu, with answers to common questions, What’s New, feedback and problem reports. On desktop, press ? to open it." },
+        { "kind": "new", "text": "Move Money says what’s missing when you can’t tap Done yet." },
+        { "kind": "fixed", "text": "The number pad in Assign Money says Done, like the others." },
+        { "kind": "fixed", "text": "Split transactions imported from Actual keep their payee." },
+        { "kind": "fixed", "text": "Scheduled transactions are entered on their day without a message each time." }
+      ]
+    },
+    {
+      "version": "2026.12.23-2",
+      "changes": [
+        { "kind": "fixed", "text": "Adding a group works even when there’s no room above your first one." },
+        { "kind": "fixed", "text": "Messages show on top of an open sheet, with Undo and Close in reach." },
+        { "kind": "fixed", "text": "Buttons you can’t use yet are grey." },
+        { "kind": "fixed", "text": "In Reports, the period you tap is the one highlighted, even when several cover the same months." },
+        { "kind": "fixed", "text": "Income vs. Expense shows the same monthly average in the list and in the report." }
+      ]
+    },
+    {
+      "version": "2026.12.23",
+      "changes": [
+        { "kind": "new", "text": "Open a budget on desktop works like a file window: browse any Dropbox folder, search and sort." },
+        { "kind": "new", "text": "Import asks which app your budget is in, then shows only the steps for that app." },
+        { "kind": "fixed", "text": "Setting up with an AI assistant uses only the published npm package, so it should set off fewer safety warnings." },
+        { "kind": "fixed", "text": "Touch and hold on a category opens its menu again after you change month." },
+        { "kind": "fixed", "text": "A row’s menu stays open when you lift your finger, instead of closing or picking an item by itself." }
+      ]
+    },
+    {
+      "version": "2026.12.22-2",
+      "changes": [
+        { "kind": "new", "text": "Set up Dollar Duty with an AI assistant that runs in the cloud, using a link and a code." },
+        { "kind": "fixed", "text": "Long transaction lists no longer stop loading partway down." },
+        { "kind": "fixed", "text": "Notices on desktop always show their close button, and no longer slide away." },
+        { "kind": "fixed", "text": "On desktop, the total in a category’s activity list is called Activity when it includes card funding." },
+        { "kind": "fixed", "text": "Undo and Redo no longer get stuck on a change that couldn’t be undone." },
+        { "kind": "new", "text": "The History panel is gone from desktop. Undo, Redo and Recent Moves in the budget cover it." }
+      ]
+    },
+    {
+      "version": "2026.12.22",
+      "changes": [
+        { "kind": "new", "text": "Bring in a whole budget from new YNAB or Actual Budget." },
+        { "kind": "new", "text": "Keep a loan’s details, see when it will be paid off, and get its interest and escrow offered on each payment." },
+        { "kind": "new", "text": "Record a credit card payment, filled in from what you’ve set aside and what you owe." },
+        { "kind": "new", "text": "Leave a category, group or payee out of your reports." },
+        { "kind": "new", "text": "Reconcile finds the uncleared transactions that make up the difference." },
+        { "kind": "new", "text": "A transaction dated ahead can wait for its day as a one-time schedule." },
+        { "kind": "new", "text": "Choose how each payee fills in its category." },
+        { "kind": "new", "text": "Report a problem from Settings in the phone view or the account menu on desktop, and see exactly what is sent." },
+        { "kind": "new", "text": "Choose how your budget writes money and dates, with more currencies and number formats." },
+        { "kind": "new", "text": "Start with a ready-made budget if you don’t have one yet." },
+        { "kind": "fixed", "text": "Hide Amounts hides every amount in the phone view, not only on the Budget tab." },
+        { "kind": "fixed", "text": "Reopen finishes a waiting update, and every notice can be closed." },
+        { "kind": "fixed", "text": "Searching, sorting and selecting transactions on desktop is much faster in large budgets." },
+        { "kind": "fixed", "text": "Moving a transaction to a future date now tells you it counts right away, and offers to schedule it." }
+      ]
+    }
+  ]
+}

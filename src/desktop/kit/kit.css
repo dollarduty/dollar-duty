@@ -1,0 +1,546 @@
+/*
+ * The desktop's component kit: buttons, menus, popovers, selects, fields, dialogs. Every colour is a
+ * look.css role, so the kit follows the theme and forced colours the way the pages do. Controls share one height,
+ * one corner and one focus ring.
+ */
+
+:root {
+  --k-radius: 6px;
+  --k-control: 28px;
+}
+
+/* Layout */
+.k-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  position: relative;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 0;
+}
+.k-row {
+  flex-direction: row;
+}
+
+/* Text */
+.k-p {
+  margin: 0 0 15px;
+  line-height: var(--lh-prose);
+}
+.k-tone-primary {
+  color: var(--d-text);
+}
+.k-tone-secondary {
+  color: var(--d-text-2);
+}
+.k-tone-muted {
+  color: var(--d-muted);
+}
+.k-tone-error {
+  color: var(--d-neg-fg);
+}
+.k-tone-positive {
+  color: var(--d-pos-fg);
+}
+.k-icon {
+  flex-shrink: 0;
+}
+
+/* Buttons */
+.k-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 5px 10px;
+  min-height: var(--k-control);
+  font: inherit;
+  font-size: var(--fs-small);
+  line-height: var(--lh-ui);
+  border-radius: var(--k-radius);
+  border: 1px solid transparent;
+  background-color: transparent;
+  /* The accent, as everything you can press is: one colour says "this does something" (2026-12-07, from the title
+     bar's rule of 2026-12-04). A primary button takes its own label colour, a disabled one the fainter one, below. */
+  color: var(--d-accent);
+  outline: none;
+  white-space: nowrap;
+  -webkit-app-region: no-drag;
+}
+/* Focus: the one ring, 1px clear of the button. A raised button keeps its lift under it. */
+.k-btn[data-focus-visible] {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 1px;
+}
+.k-btn-normal {
+  background-color: var(--d-card);
+  border-color: var(--d-chip-line);
+  box-shadow: var(--d-elevation-1);
+}
+.k-btn-primary {
+  /* Its state layer is a dark ink, deeper, so its white label (in light) keeps 4.5:1 (look.css, --d-accent-layer). */
+  --k-layer-ink: var(--d-accent-layer);
+  --d-layer-hover: var(--d-layer-hover-fill);
+  --d-layer-press: var(--d-layer-press-fill);
+  background-color: var(--d-accent-fill);
+  border-color: var(--d-accent-edge);
+  color: var(--d-on-accent);
+  font-weight: var(--fw-medium);
+  box-shadow: var(--d-elevation-1);
+}
+.k-btn-bare {
+  padding: 5px;
+}
+.k-btn[data-disabled] {
+  color: var(--d-disabled);
+  box-shadow: none;
+}
+.k-btn-primary[data-disabled] {
+  background-color: var(--d-zero-bg);
+  border-color: var(--d-zero-bg);
+  color: var(--d-muted);
+}
+.k-icon-btn {
+  min-height: 0;
+  padding: 6px;
+}
+
+/* Chips: one choice of a few (Chips.tsx), and a chip that opens a menu (a Button with .k-chip). A pill with a hairline;
+   the chosen one filled with the chosen fill (--d-selected), its fill growing in. Colours never animate, only the fill's scale
+   and opacity. */
+.k-chips {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: var(--k-chip-font, var(--fs-caption));
+}
+.k-chips-group {
+  display: flex;
+  flex: none;
+  gap: 4px;
+}
+.k-chip,
+.k-btn.k-chip {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  box-sizing: border-box;
+  height: 22px;
+  min-height: 0;
+  padding: 0 8px;
+  border: 1px solid var(--d-chip-line);
+  border-radius: var(--d-radius-pill);
+  background-color: transparent;
+  /* On or off, a chip is a command, so its words are the accent; the chosen one is told by its fill. */
+  color: var(--d-accent);
+  font: inherit;
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-none);
+  white-space: nowrap;
+  outline: none;
+}
+/* A chip that opens a menu gives way first when the row is short: its text is cut, the chips before it stay whole. */
+.k-btn.k-chip[aria-haspopup] {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+.k-chip-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.k-chip::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--d-selected);
+  opacity: 0;
+  transform: scale(0.85);
+  transition:
+    opacity var(--d-dur-move) var(--d-ease-out),
+    transform var(--d-dur-move) var(--d-ease-out);
+}
+/* A disabled chip looks it, as a disabled button does. */
+.k-chip[data-disabled] {
+  color: var(--d-disabled);
+}
+.k-chip[data-selected],
+.k-chip[data-on] {
+  border-color: transparent;
+  /* Forced colours drop the fill: a line says which is chosen. */
+  outline: 2px solid var(--d-mark);
+  outline-offset: -2px;
+}
+.k-chip[data-selected]::before,
+.k-chip[data-on]::before {
+  opacity: 1;
+  transform: none;
+}
+.k-chip[data-focus-visible],
+.k-btn.k-chip[data-focus-visible] {
+  box-shadow: none;
+  outline: 2px solid var(--d-focus);
+  outline-offset: 1px;
+}
+.k-chip-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 16px;
+  /* Even, as the chip it sits in (22px), so it centres on a whole pixel. */
+  height: 16px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--d-radius-pill);
+  /* A step darker than a band: the chips and buttons it sits on are white (a card in dark), where --d-band all but vanished. */
+  background: light-dark(var(--d-f-card-line), var(--d-n-edge));
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+  animation: k-pop var(--d-dur-enter) var(--d-ease-spring);
+}
+.k-chip-count[data-tone='negative'] {
+  background: var(--d-neg-bg);
+  color: var(--d-neg-fg);
+}
+@keyframes k-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+/* Popovers, menus and lists */
+.k-popover {
+  /* Its children stack, as text and rows in a card do. */
+  display: flex;
+  flex-direction: column;
+  min-width: 160px;
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--d-card);
+  color: var(--d-text);
+  border: 1px solid var(--d-card-line);
+  border-radius: 10px;
+  box-shadow: var(--d-elevation-2);
+  outline: none;
+  user-select: none;
+}
+/* A control's name beside it (Tooltip.tsx): a small card, in the popover's colours, so its text is the card's tested pair. */
+.k-tooltip {
+  max-width: 260px;
+  padding: 4px 8px;
+  background: var(--d-card);
+  color: var(--d-text);
+  border: 1px solid var(--d-card-line);
+  border-radius: 6px;
+  box-shadow: var(--d-elevation-1);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-ui);
+  pointer-events: none;
+}
+/* Where a card comes from. A popover or menu grows out of the control that opened it (react-aria's
+   --trigger-anchor-point: the trigger's edge, on the side it opened from) and shrinks back into it when it closes, so
+   the eye sees which control it belongs to. Short and without overshoot, as a Mac menu: it must never make a person
+   wait to read it. A tooltip only fades, as it says something and points at nothing new. React-aria marks the
+   frames it is coming or going (data-entering, data-exiting) and keeps a closing card drawn until its animation ends.
+   Reduced motion makes these 1ms (look.css). */
+.k-popover {
+  transform-origin: var(--trigger-anchor-point, top);
+}
+.k-popover[data-entering] {
+  animation: k-grow var(--d-dur-move) var(--d-ease-out);
+}
+.k-popover[data-exiting] {
+  animation: k-grow var(--d-dur-quick) var(--d-ease-out) reverse;
+}
+@keyframes k-grow {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+.k-tooltip[data-entering] {
+  animation: k-fade var(--d-dur-quick) var(--d-ease-out);
+}
+.k-tooltip[data-exiting] {
+  animation: k-fade var(--d-dur-quick) var(--d-ease-out) reverse;
+}
+@keyframes k-fade {
+  from {
+    opacity: 0;
+  }
+}
+.k-confirm {
+  width: 300px;
+}
+.k-confirm-body {
+  padding: 14px;
+  outline: none;
+}
+/* Answers too long for one line go on a second rather than past the edge. */
+.k-confirm-body > :last-child {
+  flex-wrap: wrap;
+}
+.k-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 4px;
+  outline: none;
+}
+.k-menu-section {
+  display: contents;
+}
+.k-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 10px;
+  border-radius: var(--k-radius);
+  color: var(--d-text);
+  outline: none;
+  white-space: nowrap;
+}
+.k-menu-item[data-selected] {
+  font-weight: var(--fw-semibold);
+}
+.k-menu-item[data-disabled] {
+  color: var(--d-disabled);
+}
+.k-menu-icon {
+  display: inline-flex;
+  /* A tick's width, or a larger icon's own (a flag's 16px pennant), so it never runs into the text. */
+  min-width: 10px;
+}
+.k-menu-text {
+  flex: 1;
+}
+.k-menu-key {
+  font: inherit;
+  font-size: var(--fs-caption);
+  color: var(--d-muted);
+  font-variant-numeric: tabular-nums;
+}
+.k-menu-heading {
+  padding: 6px 10px 3px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--d-text-2);
+}
+.k-menu-line {
+  margin: 4px 6px;
+  border: 0;
+  border-top: 1px solid var(--d-card-line);
+}
+.k-autocomplete {
+  position: fixed;
+  max-height: 280px;
+  z-index: 3000;
+}
+.k-autocomplete-option {
+  padding-inline-start: 20px;
+}
+
+/* Select */
+.k-select {
+  display: inline-flex;
+}
+.k-select-button {
+  flex: 1;
+  justify-content: space-between;
+  min-width: 0;
+}
+.k-select-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: start;
+}
+
+/* Fields */
+.k-field,
+.k-money-field {
+  font: inherit;
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  padding: 0 8px;
+  border-radius: var(--k-radius);
+  border: 1px solid var(--d-input-line);
+  background: var(--d-card);
+  color: var(--d-text);
+  outline: none;
+}
+.k-field::placeholder {
+  color: var(--d-muted);
+}
+.k-field[data-focused],
+.k-field:focus-visible {
+  border-color: var(--d-focus);
+  box-shadow: 0 0 0 3px var(--d-accent-soft);
+}
+.k-field:disabled {
+  color: var(--d-muted);
+}
+.k-field[aria-invalid='true'] {
+  border-color: var(--d-neg-text);
+}
+.k-money-field {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A search over a list (SearchField.tsx): the kit's field with its magnifier at the start. */
+.k-search {
+  position: relative;
+  flex: none;
+}
+.k-search svg {
+  position: absolute;
+  inset-inline-start: 10px;
+  inset-block-start: calc(50% - 7px);
+  color: var(--d-muted);
+  pointer-events: none;
+}
+.k-search input {
+  padding-inline-start: 32px;
+}
+
+/* Dialogs */
+.k-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: safe center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: var(--d-scrim);
+}
+.k-modal {
+  max-width: calc(100vw - 40px);
+  outline: none;
+}
+/* A dialog belongs to the whole window, not to a control: the dimmed window fades and the card settles in from its
+   centre, then both go the way they came. */
+.k-overlay[data-entering] {
+  animation: k-fade var(--d-dur-move) var(--d-ease-out);
+}
+.k-overlay[data-exiting] {
+  animation: k-fade var(--d-dur-quick) var(--d-ease-out) reverse;
+}
+.k-modal[data-entering] {
+  animation: k-grow var(--d-dur-move) var(--d-ease-out);
+}
+.k-modal[data-exiting] {
+  animation: k-grow var(--d-dur-quick) var(--d-ease-out) reverse;
+}
+.k-dialog {
+  background: var(--d-card);
+  color: var(--d-text);
+  border: 1px solid var(--d-card-line);
+  border-radius: 14px;
+  box-shadow: var(--d-elevation-2);
+  padding: 14px 22px 22px;
+  outline: none;
+}
+.k-dialog-head {
+  margin: 5px 0 15px;
+}
+.k-dialog-title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-title);
+}
+
+/* State layer: one way for every control to show it is under the pointer, pressed or open. A layer of the control's
+   own text colour lies over whatever it sits on (its fill, a tint, the page), so it shows on any surface in either
+   theme without a fill of its own (a filled button lays a dark ink instead, --k-layer-ink): --d-layer-hover (8%) under the pointer, --d-layer-press (14%) pressed or while its
+   menu is open. It comes in at once and fades out. A menu row's keyboard highlight is its hover. Controls outside the
+   kit take it by adding .k-layer; react-aria's (data-rac) report their own states, so touch stays theirs, and native
+   ones use :hover and :active. A state never sets a background, a shadow or a transform of its own
+   (test/desktop/state-layer.test.ts), and a layered control sets background-color, never the shorthand. */
+:is(.k-btn, .k-chip, .k-menu-item, .k-layer) {
+  background-image: linear-gradient(color-mix(in oklch, var(--k-layer-ink, currentColor) var(--d-layer), transparent), color-mix(in oklch, var(--k-layer-ink, currentColor) var(--d-layer), transparent));
+  transition:
+    --d-layer var(--d-dur-quick) var(--d-ease-out),
+    color var(--d-dur-quick) var(--d-ease-out);
+}
+:is(.k-btn, .k-chip, .k-menu-item, .k-layer):is([data-hovered], :not([data-rac]):hover),
+.k-menu-item[data-focused] {
+  --d-layer: var(--d-layer-hover);
+  transition-duration: 0s;
+}
+:is(.k-btn, .k-chip, .k-menu-item, .k-layer):is([data-pressed], :not([data-rac]):active, [aria-expanded='true'], [data-open]) {
+  --d-layer: var(--d-layer-press);
+  transition-duration: 0s;
+}
+
+/* Forced colours drop shadows and fills: the item under the keyboard or pointer gets an outline instead, and a
+   disabled button is the system's GrayText, edge and all. */
+@media (forced-colors: active) {
+  .k-menu-item[data-focused],
+  .k-menu-item[data-hovered] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .k-btn[data-disabled],
+  .k-btn-primary[data-disabled] {
+    color: GrayText;
+    border-color: GrayText;
+  }
+  .k-btn[data-focus-visible] {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
+  /* No layer is drawn: a hovered, pressed or open control gets a Highlight line instead (a focus ring or a chosen
+     chip's line stays as it is). */
+  :is(.k-btn, .k-chip, .k-layer):is([data-hovered], :not([data-rac]):hover, [data-pressed], :not([data-rac]):active, [aria-expanded='true'], [data-open]):not([data-focus-visible], :focus-visible, [data-selected], [data-on]) {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+}
+
+/* An arrow along the line points the other way in a right-to-left language, as on the phone (components.css). */
+.rtl-mirror {
+  display: inline-block;
+}
+.rtl-mirror:dir(rtl) {
+  scale: -1 1;
+}
+
+/* A sortable table's column head (kit/sort.tsx): its arrow sits at the inline end (mirrored right to left), full ink for
+   the column the list is sorted by, muted for the table's own natural order, and faint on hover or keyboard focus on the
+   other heads. The reports draw their own arrow over .dd-sort (reports.css), so this head's arrow replaces their ::after. */
+.dd-sort-head {
+  gap: 4px;
+}
+th[aria-sort] > .dd-sort.dd-sort-head:first-child::after {
+  content: none;
+}
+.dd-sort-head .dd-sort-arrow {
+  color: var(--d-muted);
+  opacity: 0;
+  transition: opacity var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-sort-head:hover .dd-sort-arrow,
+.dd-sort-head:focus-visible .dd-sort-arrow {
+  opacity: 0.45;
+}
+th[data-sort='natural'] > .dd-sort-head .dd-sort-arrow {
+  opacity: 1;
+}
+th[data-sort='sorted'] > .dd-sort-head .dd-sort-arrow {
+  color: currentColor;
+  opacity: 1;
+}

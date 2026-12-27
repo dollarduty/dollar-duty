@@ -1,0 +1,4 @@
+/* The app's icon in dark (tools/icon), in place of the light one its <img> names. Both views and the pages use it. */
+:root[data-theme='dark'] .brand-icon {
+  content: url('../assets/brand/icon-dark.svg');
+}

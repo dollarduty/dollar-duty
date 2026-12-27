@@ -1,0 +1,287 @@
+/* Open a budget (BudgetChooser.tsx): a file dialog on the launch overlays' card (launch.css). Every colour is a look.css
+   role; logical properties throughout, for right to left. */
+
+.dd-launch-card:has(> .dd-files) {
+  padding: 0;
+  overflow: hidden;
+}
+.dd-files {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 80px);
+  font-size: var(--fs-body);
+}
+.dd-files-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 20px 12px;
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-files-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-title);
+}
+/* One height whatever the folder holds: going through folders never moves the window. */
+.dd-files-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: 152px minmax(0, 1fr);
+  height: 380px;
+  min-height: 0;
+}
+.dd-files-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--d-line);
+}
+
+.dd-files-foot p {
+  margin: 0;
+  color: var(--d-text-2);
+}
+
+/* ---------- The places ---------- */
+
+.dd-files-places {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 8px;
+  overflow: auto;
+  border-inline-end: 1px solid var(--d-line);
+}
+.dd-files-places button {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 12px;
+  font: inherit;
+  color: var(--d-text);
+  text-align: start;
+  background: none;
+  border: 0;
+  border-radius: 8px;
+}
+.dd-files-places button:hover:enabled:not([aria-current]) {
+  background: var(--d-hover);
+}
+.dd-files-places button[aria-current] {
+  font-weight: var(--fw-medium);
+  background: var(--d-selected);
+}
+.dd-files-places button:focus-visible {
+  outline: 2px solid var(--d-focus);
+}
+
+/* ---------- The path and the search ---------- */
+
+.dd-files-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.dd-files-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding-block: 8px 4px;
+  padding-inline: 6px 12px;
+}
+.dd-files-path {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+}
+.dd-files-step {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  min-width: 0;
+  color: var(--d-text-2);
+}
+.dd-files-step:last-child {
+  flex: 0 1 auto;
+}
+.dd-files-step .k-icon {
+  flex: none;
+}
+.dd-files-step .k-btn {
+  padding-inline: 6px;
+  color: var(--d-text-2);
+}
+.dd-files-step [aria-current] {
+  padding-inline: 6px;
+  overflow: hidden;
+  font-weight: var(--fw-medium);
+  color: var(--d-text);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-files-search {
+  position: relative;
+  flex: 0 1 190px;
+}
+.dd-files-search .k-icon {
+  position: absolute;
+  inset-inline-start: 9px;
+  top: 50%;
+  color: var(--d-muted);
+  transform: translateY(-50%);
+}
+.dd-files-search .k-field {
+  padding-inline-start: 30px;
+}
+
+/* ---------- The list ---------- */
+
+.dd-files-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  outline: none;
+}
+.dd-files table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+}
+.dd-files thead > tr > * {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 30px;
+  padding: 0 12px;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  color: var(--d-text-2);
+  text-align: start;
+  background: var(--d-card);
+  box-shadow: inset 0 -1px var(--d-line);
+}
+.dd-files tr > :last-child {
+  width: 128px;
+}
+.dd-file {
+  position: relative;
+}
+.dd-file > td {
+  padding: 0;
+}
+.dd-file > td:last-child {
+  padding-inline: 12px;
+}
+.dd-file button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 4px 12px;
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  background: none;
+  border: 0;
+  outline: none;
+}
+.dd-file button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.dd-file:hover,
+.dd-file[data-pin='hover'] {
+  background: var(--d-hover);
+}
+.dd-file:active,
+.dd-file[data-pin='press'],
+.dd-file[data-opening] {
+  background: var(--d-selected);
+}
+.dd-file[data-here] {
+  background: none;
+}
+.dd-file:has(button:focus-visible),
+.dd-file[data-pin='focus'] {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-file-glyph {
+  flex: none;
+  color: var(--d-text-2);
+}
+.dd-file-names {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.dd-file-name,
+.dd-file-folder {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-file-name {
+  font-weight: var(--fw-medium);
+}
+.dd-file-folder {
+  font-size: var(--fs-caption);
+  color: var(--d-text-2);
+}
+.dd-file-end {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-small);
+  color: var(--d-text-2);
+  white-space: nowrap;
+}
+.dd-file-into {
+  display: block;
+  margin-inline-start: auto;
+  color: var(--d-text-2);
+}
+
+/* In place of the rows: reading, a problem, or nothing here. */
+.dd-files-message {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 12px;
+  margin: 0;
+  line-height: var(--lh-prose);
+}
+.dd-files-message p {
+  margin: 0;
+}
+.dd-files-problem {
+  color: var(--d-neg-fg);
+}
+.dd-files-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* A narrow window: the places in a row over the list. */
+@media (max-width: 640px) {
+  .dd-files-body {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dd-files-places {
+    flex-direction: row;
+    border-inline-end: 0;
+    border-bottom: 1px solid var(--d-line);
+  }
+}

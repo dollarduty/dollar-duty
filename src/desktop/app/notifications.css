@@ -1,0 +1,226 @@
+/* The desktop's notifications (Notifications.tsx): the "Quiet" design from the toast playground (stories/toast-playground).
+   A plain card like every other card, the status only in a small badge, an outlined Undo, close always shown.
+   Every colour is a look.css role. They rise in from the bottom edge and leave faster than they came. */
+
+.dd-notes {
+  --dd-note-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --dd-note-in: 260ms;
+  --dd-note-out: 180ms;
+  --dd-note-origin: left;
+  position: fixed;
+  bottom: 20px;
+  inset-inline-end: 13px;
+  z-index: 2999;
+  width: min(400px, calc(100vw - 26px));
+  transition: height var(--dd-note-in) var(--dd-note-ease);
+}
+:root[dir='rtl'] .dd-notes {
+  --dd-note-origin: right;
+}
+
+.dd-note-slot {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  transform-origin: 50% 100%;
+  transition:
+    transform var(--dd-note-in) var(--dd-note-ease),
+    opacity var(--dd-note-in) ease;
+}
+.dd-note-slot[data-out] {
+  pointer-events: none;
+}
+
+.dd-note {
+  position: relative;
+  overflow: clip;
+  color: var(--d-text);
+  background: var(--d-card);
+  border: 1px solid var(--d-card-line);
+  border-radius: 12px;
+  box-shadow: var(--d-elevation-2);
+  transition: height var(--dd-note-in) var(--dd-note-ease);
+}
+
+/* Tones: the status colour for the timer line (--dd-note-mark), and a glyph's ink over its badge. */
+.dd-note[data-tone='positive'] {
+  --dd-note-mark: var(--d-bar-spent);
+  --dd-note-ink: var(--d-pos-fg);
+  --dd-note-soft: var(--d-pos-bg);
+}
+.dd-note[data-tone='warning'] {
+  --dd-note-mark: var(--d-warn-line);
+  --dd-note-ink: var(--d-warn-fg);
+  --dd-note-soft: var(--d-warn-bg);
+}
+.dd-note[data-tone='error'] {
+  --dd-note-mark: var(--d-bar-over);
+  --dd-note-ink: var(--d-neg-fg);
+  --dd-note-soft: var(--d-neg-bg);
+}
+
+.dd-note-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 14px;
+  padding-inline: 16px 42px;
+  transition: opacity 160ms ease;
+}
+/* A card folded behind the front one shows only its top edge. */
+.dd-note[data-behind] .dd-note-row {
+  opacity: 0;
+}
+
+.dd-note-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--dd-note-ink);
+  background: var(--dd-note-soft);
+}
+.dd-note-glyph svg {
+  width: 16px;
+  height: 16px;
+}
+.dd-note-glyph path {
+  stroke-dasharray: 40;
+}
+
+.dd-note-words {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-regular);
+  line-height: var(--lh-prose);
+  text-wrap: pretty;
+}
+
+.dd-note-offer {
+  flex: none;
+  min-height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: currentColor;
+  background: transparent;
+  border: 1px solid color-mix(in oklch, currentColor 35%, transparent);
+  border-radius: 7px;
+  transition: transform 120ms ease;
+}
+.dd-note-offer:hover {
+  background: color-mix(in oklch, currentColor 8%, transparent);
+}
+.dd-note-offer:active {
+  transform: scale(0.96);
+}
+
+.dd-note-close {
+  position: absolute;
+  top: 50%;
+  inset-inline-end: 8px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  color: var(--d-text-2);
+  background: transparent;
+  border: 0;
+  border-radius: 6px;
+}
+.dd-note-close:hover {
+  color: var(--d-text);
+  background: color-mix(in oklch, currentColor 10%, transparent);
+}
+.dd-note-offer:focus-visible,
+.dd-note-close:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+}
+
+/* How long it has left: a hairline that drains toward the reading start, held while the stack is. */
+.dd-note-timer {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--dd-note-mark);
+  opacity: 0.75;
+  transform-origin: var(--dd-note-origin);
+  animation: dd-note-drain linear forwards;
+}
+
+/* Arriving: the card rises from the edge, its badge pops and the glyph draws itself a beat after. */
+.dd-note-slot[data-fresh] .dd-note {
+  animation: dd-note-in var(--dd-note-in) var(--dd-note-ease) backwards;
+}
+.dd-note-slot[data-fresh] .dd-note-glyph {
+  animation: dd-note-pop calc(var(--dd-note-in) * 1.4) var(--dd-note-ease) backwards;
+}
+.dd-note-slot[data-fresh] .dd-note-glyph path {
+  animation: dd-note-draw calc(var(--dd-note-in) * 1.6) var(--dd-note-ease) calc(var(--dd-note-in) * 0.4) backwards;
+}
+/* Leaving: sinks a little and fades. */
+.dd-note-slot[data-out] .dd-note {
+  --dd-note-to: translate(0, 6px) scale(0.96);
+  animation: dd-note-out var(--dd-note-out) cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+@keyframes dd-note-in {
+  from {
+    opacity: 0;
+    transform: translate(0, 18px) scale(0.96);
+  }
+}
+@keyframes dd-note-out {
+  to {
+    opacity: 0;
+    transform: var(--dd-note-to);
+  }
+}
+@keyframes dd-note-drain {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes dd-note-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+@keyframes dd-note-draw {
+  from {
+    stroke-dashoffset: 40;
+  }
+}
+
+/* Reduced motion: a short fade in place; nothing travels, nothing draws itself. */
+@media (prefers-reduced-motion: reduce) {
+  .dd-note-slot {
+    transition: opacity 150ms ease;
+  }
+  .dd-note-slot[data-fresh] .dd-note {
+    animation-name: dd-note-fade;
+    animation-duration: 150ms;
+  }
+  .dd-note-slot[data-out] .dd-note {
+    --dd-note-to: none;
+    animation-duration: 150ms;
+  }
+  .dd-note-slot[data-fresh] :is(.dd-note-glyph, .dd-note-glyph path) {
+    animation: none;
+  }
+}
+@keyframes dd-note-fade {
+  from {
+    opacity: 0;
+  }
+}

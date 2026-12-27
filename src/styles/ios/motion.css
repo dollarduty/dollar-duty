@@ -1,0 +1,76 @@
+/*
+ * The keyframes of the phone's motion language (the roles are in tokens.css). Each animated rule names one of these with
+ * a duration and easing from the tokens, so a chart in Reports and one in a category's sheet arrive alike.
+ */
+
+/* Reveal: a bar grows from its start (scaleX; set transform-origin, and mirror it right to left) */
+@keyframes ios-grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+/* Reveal: a column grows from its base (scaleY) */
+@keyframes ios-grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+/* Reveal: a line draws along itself, to the offset it rests at (the path has pathLength="1" and stroke-dasharray: 1) */
+@keyframes ios-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+/* Reveal: a fill or a label fades in after the marks it belongs to */
+@keyframes ios-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Reveal: a row comes in from just below */
+@keyframes ios-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+/* Reveal and confirm: a point or a just-set value pops in */
+@keyframes ios-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+/* A menu or popover grows out of what opened it, and shrinks back into it (set transform-origin to that corner) */
+@keyframes ios-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+@keyframes ios-menu-out {
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Press, for a card that opens something: it shrinks and tints under the finger (kit/press.ts sets .pressed after a
+   short delay, so a scroll never flashes it) and springs back when let go. */
+.ios-card-press {
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    scale var(--ios-duration-release) var(--ios-spring-bouncy),
+    background-color var(--ios-duration-highlight) ease-out;
+}
+.ios-card-press.pressed {
+  scale: var(--ios-press-shrink);
+  background-color: var(--ios-grouped-cell-pressed);
+  transition-duration: var(--ios-duration-tap), 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ios-card-press,
+  .ios-card-press.pressed {
+    scale: none;
+  }
+}

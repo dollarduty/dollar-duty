@@ -1,0 +1,127 @@
+<!doctype html>
+<!-- DRAFT: owner to review -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="__THEME_LIGHT_COLOR__" />
+    <script>
+      // Same first-paint look as index.html (src/ui/shell/appearance.ts), filled in by vite.first-paint.ts at build and serve time.
+      (() => {
+        var saved = null;
+        try { saved = localStorage.getItem('__APPEARANCE_KEY__'); } catch (_e) {}
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '__THEME_DARK_COLOR__' : '__THEME_LIGHT_COLOR__');
+      })();
+    </script>
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/src/styles.css" />
+    <title>Privacy — Dollar Duty</title>
+  </head>
+  <body>
+    <div class="landing landing-privacy">
+      <header class="landing-nav">
+        <div class="landing-nav-in">
+          <a class="landing-brand" href="/">
+            <img class="brand-icon" src="/src/assets/brand/icon.svg" alt="" width="30" height="30" />
+            <span>Dollar Duty</span>
+          </a>
+        </div>
+      </header>
+
+      <main>
+        <section class="landing-start">
+          <div class="landing-wrap">
+            <h1 class="landing-start-title">Privacy</h1>
+            <div class="landing-start-card">
+              <h3>Dropbox access</h3>
+              <p>
+                Dollar Duty signs in to Dropbox with OAuth 2 (PKCE) and offline access, so it can read and write your budget folder in your own Dropbox. The sign-in request asks for
+                only the four permissions below, and Dropbox&rsquo;s consent screen lists them before you agree.
+              </p>
+              <p>
+                The app only calls Dropbox to read your basic account info (email and account id), list folders, download files, upload files, delete files or folders, move folders, and
+                revoke its token when you sign out. Those calls need Dropbox&rsquo;s <code>account_info.read</code>, <code>files.metadata.read</code>, <code>files.content.read</code> and
+                <code>files.content.write</code> scopes. It does not ask for sharing, file requests, contacts or account-writing permissions.
+              </p>
+              <p>
+                Dropbox can&rsquo;t limit an app to one folder except by giving it its own app folder, and YNAB4 keeps budgets in <code>/YNAB</code>, outside any app folder. So these
+                permissions cover your whole Dropbox, and Dollar Duty only opens the YNAB folder and any other folder you choose with &ldquo;Choose Another Folder&hellip;&rdquo;.
+              </p>
+
+              <h3>Where your budget goes</h3>
+              <p>
+                Your budget stays in your own Dropbox and on your device. No Dollar Duty server receives or stores budget data: the browser talks directly to Dropbox&rsquo;s API. The site&rsquo;s
+                Worker only serves the pages and handles the optional feedback form described below.
+              </p>
+
+              <h3>The command line for AI assistants</h3>
+              <p>
+                The <code>duty</code> command line (<a href="https://www.npmjs.com/package/dollar-duty">dollar-duty on npm</a>) runs on your computer and talks to Dropbox directly, as the app does. It signs in the same way:
+                Dropbox sends the browser back to this site with a one-time code, and the site&rsquo;s Worker passes it straight on to the command line waiting on your own computer
+                (<code>127.0.0.1</code>), keeping nothing. The code can&rsquo;t be used without a secret only that command line holds. The token is kept in
+                <code>~/.dollar-duty</code>, readable only by you. If your assistant runs in the cloud, that folder is on its computer, not yours. Whatever your assistant reads of your budget goes to the company that runs it.
+              </p>
+
+              <h3>What stays on this device</h3>
+              <p>
+                <strong>localStorage</strong> keeps your settings and appearance, the chosen view, the open budget, this browser&rsquo;s device identity in each budget, changes waiting to sync,
+                and desktop layout choices. It also keeps the Dropbox token, and the SimpleFIN access URL and account links if you connect bank import.
+              </p>
+              <p><strong>sessionStorage</strong> keeps the Dropbox sign-in verifier while you sign in, and the desktop view&rsquo;s Back and Forward page trail for the tab.</p>
+              <p>
+                <strong>IndexedDB</strong> keeps a cache of your budget (<code>dollar-duty</code>) and the last files downloaded from Dropbox (<code>dollar-duty-dropbox</code>). The production
+                build&rsquo;s service worker also caches the app files so the app opens offline.
+              </p>
+              <p>
+                Signing out revokes the Dropbox token and clears the app&rsquo;s storage and IndexedDB caches, except the device identity it keeps to recognise this browser in a budget next time.
+              </p>
+
+              <h3>Optional features that contact other services</h3>
+              <p>
+                If you import a plan from nYNAB with an access token, your browser sends that token and reads your plan directly from YNAB&rsquo;s API. The token is discarded once the plan
+                is read. If you use Import from Bank, your browser talks directly to SimpleFIN Bridge using the access URL kept in this browser.
+              </p>
+
+              <h3>Analytics and third-party requests</h3>
+              <p>
+                There are no analytics, trackers, ads, or third-party scripts, fonts or images. Dollar Duty makes network requests only to Dropbox, and to YNAB or SimpleFIN when you use
+                those optional features.
+              </p>
+
+              <h3>Feedback</h3>
+              <p>
+                The Feedback link at the foot of the homepage and Send Feedback in the app&rsquo;s Help both post your text to this site&rsquo;s <code>/feedback</code> endpoint, which stores it with the app version,
+                commit, build date, kind of device and whether the app is on a Home Screen. It stores no name, email or IP address, and never your budget, amounts or payees.
+              </p>
+              <p>
+                Report a Problem sends the same, plus what helps find the bug: which view and screen you were on, the window&rsquo;s size, whether the budget follows YNAB4&rsquo;s or nYNAB&rsquo;s rules, how
+                the sync stood, the last 20 screens and kinds of change (such as &ldquo;money moved&rdquo;, with how long ago), and the kind of the last error and where in the app&rsquo;s code it happened. It never
+                includes names, amounts, notes or an error&rsquo;s own message. The app shows you all of it before you send, and nothing is sent unless you press Send.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="landing-foot">
+        <div class="landing-wrap landing-foot-in">
+          <div class="landing-foot-brand">
+            <a class="landing-brand" href="/">
+              <img class="brand-icon" src="/src/assets/brand/icon.svg" alt="" width="30" height="30" />
+              <span>Dollar Duty</span>
+            </a>
+            <p>An independent project: not made by, affiliated with or endorsed by YNAB or Dropbox. YNAB is a trademark of its owner.</p>
+          </div>
+          <nav class="landing-foot-links" aria-label="Footer">
+            <h3>Explore</h3>
+            <a href="/">Home</a>
+            <a href="/docs">Docs</a>
+            <a href="/privacy">Privacy</a>
+          </nav>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

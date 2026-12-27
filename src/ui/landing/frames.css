@@ -1,0 +1,24 @@
+/* The Side by side stories' frames (landing.stories.tsx): the page at three widths in one canvas. Stories only. */
+.landing-frames {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 32px;
+  padding: 24px;
+  background: var(--ios-grouped-cell-pressed);
+  min-height: 100vh;
+}
+.landing-frame {
+  display: grid;
+  gap: 8px;
+}
+.landing-frame-label {
+  margin: 0;
+  font: 600 13px/1.3 -apple-system, system-ui, sans-serif;
+  color: var(--ios-label);
+}
+.landing-frame-box {
+  overflow: auto;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px -12px color-mix(in srgb, var(--ios-black) 40%, transparent);
+}

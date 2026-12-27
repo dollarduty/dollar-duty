@@ -1,0 +1,1690 @@
+/*
+ * The landing page: the first screen with no budget open (src/ui/landing/landing.tsx), laid out after actualbudget.org.
+ *
+ * Responsive on the page's own width: `.landing` is a size container and every breakpoint is an @container rule, so the
+ * stories can show the phone page and the desktop page side by side in one canvas.
+ *
+ *   < 640px   phone: one column, hamburger nav, phone screenshot in the hero, features one per row
+ *   ≥ 640px   tablet: zig-zag rows go two-up, features two-up
+ *   ≥ 900px   desktop: inline nav links, desktop + phone screenshot pair, features three-up
+ *
+ * Every colour is an app token (src/styles/tokens-shared.css), so the page follows the theme and Increase Contrast with
+ * the rest of the app, and a new palette reaches it with no edit here. `npm run landing` retakes its
+ * screenshots. Duty Orange is for shapes only. Layout uses logical properties so a right-to-left
+ * page mirrors; money is isolated.
+ */
+.landing {
+  --landing-bg: var(--ios-grouped-bg);
+  --landing-surface: var(--ios-grouped-cell);
+  --landing-raised: var(--ios-card);
+  --landing-text: var(--ios-label);
+  --landing-text-2: var(--ios-secondary-label);
+  --landing-line: var(--ios-separator);
+  /* The filled button: the text colour as its fill, so it is navy in light and cream in dark */
+  --landing-ink: var(--ios-label);
+  --landing-on-ink: var(--ios-grouped-cell);
+  /* What a button lies on, for its tints */
+  --landing-behind: var(--landing-bg);
+  --landing-accent: var(--brand-orange);
+  /* The footer is the hero's navy, as is every panel the app is shown on */
+  --landing-band: var(--hero-bg);
+  --landing-on-band: var(--hero-text);
+  --landing-on-band-2: var(--hero-text-2);
+  --landing-shadow: 0 1px 2px color-mix(in srgb, var(--ios-dusk) 6%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--ios-dusk) 35%, transparent);
+  /* The page tells a story, slower than the app moves: a move to watch (the hat's landing, a film's camera), and one
+     beat of a film (a tap, a start coming in). Everything else takes the app's own durations. */
+  --landing-duration-story: 0.9s;
+  --landing-duration-beat: 0.45s;
+  --landing-duration-press: 0.15s;
+  --landing-duration-nav: 280ms;
+  /* "Dollar" rolling into the next money: its letters leave, the next ones follow, and the line's width glides. */
+  --landing-duration-money: 0.5s;
+  --landing-duration-money-out: 0.45s;
+  --landing-delay-money-narrow: 0.32s; /* the longer word has left */
+  --landing-delay-money-in: 60ms;
+  --landing-stagger-money: 35ms; /* from one letter to the next */
+  --landing-ease-money: cubic-bezier(0.3, 0.9, 0.3, 1);
+  --landing-ease-press: cubic-bezier(0.4, 0, 0.2, 1);
+  --landing-ease-camera: cubic-bezier(0.45, 0, 0.15, 1);
+  /* The phone frame round a screenshot */
+  --landing-bezel: var(--ios-card);
+  /* The room between two sections: one measure for the whole page. */
+  --landing-between: 88px;
+  --landing-gutter: 16px;
+  /* The top bar's height: its row, its line and what the phone's status bar takes. */
+  --landing-bar: calc(61px + var(--safe-top, env(safe-area-inset-top)));
+  container: landing / inline-size;
+  min-height: 100dvh;
+  background: var(--landing-bg);
+  color: var(--landing-text);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  text-align: start;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] .landing {
+  /* The page is the hero's night, further on: its panels are the lighter ones. */
+  --landing-bg: color-mix(in srgb, var(--hero-bg) 58%, var(--ios-black));
+  --landing-line: color-mix(in srgb, var(--hero-text) 16%, var(--landing-bg));
+  --landing-shadow: 0 1px 2px color-mix(in srgb, var(--ios-black) 30%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--ios-black) 70%, transparent);
+}
+
+/*
+ * Light: the hero turned round. Its cream is the paper and its navy is the ink, for words, buttons and drawings alike.
+ * All tokens, so a palette change reaches the page.
+ */
+:root:not([data-theme='dark']) .landing {
+  --landing-bg: var(--pr-band);
+  --landing-raised: var(--ios-grouped-cell);
+  --landing-text: var(--brand-navy);
+  --landing-text-2: color-mix(in srgb, var(--brand-navy) 76%, var(--pr-band));
+  --landing-line: color-mix(in srgb, var(--brand-navy) 16%, var(--pr-band));
+  --landing-ink: var(--brand-navy);
+  --landing-on-ink: var(--ios-grouped-cell);
+  --landing-bezel: var(--ios-label);
+  --landing-shadow: 0 1px 2px color-mix(in srgb, var(--hero-bg) 6%, transparent), 0 18px 40px -18px color-mix(in srgb, var(--hero-bg) 30%, transparent);
+}
+
+/* The page fills the window edge to edge, so the shell's own padding and width step aside for it. */
+.app.app-landing {
+  max-width: none;
+  padding: 0;
+}
+:root:has(.landing),
+:root:has(.landing) body {
+  background: color-mix(in srgb, var(--hero-bg) 58%, var(--ios-black));
+}
+:root:not([data-theme='dark']):has(.landing),
+:root:not([data-theme='dark']):has(.landing) body {
+  background: var(--pr-band);
+}
+
+.landing *,
+.landing *::before,
+.landing *::after {
+  box-sizing: border-box;
+}
+.landing :where(h1, h2, h3, p, figure, ul) {
+  margin: 0;
+}
+/* The app's own stylesheet styles bare headings; the page sets its own. */
+.landing :where(h1, h2, h3) {
+  color: inherit;
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.landing a {
+  color: inherit;
+}
+.landing :focus-visible {
+  outline: 2px solid var(--ios-tint);
+  outline-offset: 2px;
+}
+.landing-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.landing-wrap {
+  max-width: 1120px;
+  margin-inline: auto;
+  padding-inline: var(--landing-gutter);
+}
+@container landing (min-width: 640px) {
+  .landing-wrap {
+    --landing-gutter: 32px;
+  }
+}
+
+@container landing (min-width: 900px) {
+  /* Inside, not on the container itself, which its own query can't reach. */
+  .landing > * {
+    --landing-between: 144px;
+  }
+}
+
+/* ------------------------------------------------ the small drawings, and the app's panels */
+.landing-sketch {
+  display: block;
+  width: 128px;
+  height: auto;
+  margin: 0 auto 8px;
+  overflow: visible;
+}
+:is(.landing-row, .landing-from) .landing-sketch {
+  margin-inline: -8px 0;
+}
+.landing-reports .landing-sketch {
+  margin-inline: auto;
+}
+.landing-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+  padding: 20px;
+  border-radius: 24px;
+  background:
+    linear-gradient(color-mix(in srgb, var(--hero-bg) 45%, transparent), color-mix(in srgb, var(--hero-bg) 45%, transparent)),
+    url('../../assets/landing/stage.svg') 50% 50% / auto,
+    var(--hero-bg);
+}
+@container landing (min-width: 900px) {
+  .landing-stage {
+    padding: 48px;
+    border-radius: 32px;
+  }
+}
+
+/* ------------------------------------------------ buttons */
+.landing-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  font: inherit;
+  font-weight: 600;
+  font-size: 15px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--landing-duration-press) var(--landing-ease-press);
+  transition-property: background-color, scale;
+}
+.landing-btn-lg {
+  min-height: 48px;
+  padding-inline: 22px;
+  font-size: 16px;
+}
+.landing-btn-primary {
+  background: var(--landing-ink);
+  color: var(--landing-on-ink);
+}
+.landing .landing-btn-primary {
+  color: var(--landing-on-ink);
+}
+.landing-btn-primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.landing-btn-primary:hover:enabled {
+  background: color-mix(in srgb, var(--landing-ink) 86%, var(--landing-behind));
+}
+/* The second button of a pair: the same pill, in a pale tint of what is behind it. */
+.landing-btn-soft {
+  background: color-mix(in srgb, var(--landing-ink) 13%, var(--landing-behind));
+  color: var(--landing-text);
+}
+.landing-btn-soft:hover {
+  background: color-mix(in srgb, var(--landing-ink) 22%, var(--landing-behind));
+}
+.landing-btn:active:not(:disabled) {
+  scale: 0.97;
+}
+.landing-key {
+  max-width: 320px;
+  margin: 16px auto 0;
+  text-align: start;
+}
+/* The box keeps the page's own colours on the navy hero. */
+.landing-key input {
+  color: var(--ios-label);
+}
+
+/* ------------------------------------------------ nav */
+/* Registered, so the bar's colours can fade from the hero's to the page's: an unregistered property only jumps. */
+@property --landing-text {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --landing-text-2 {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --landing-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --landing-on-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+@property --landing-line {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: transparent;
+}
+/* Glass, over the hero and past it. The page runs up under it, so there is always something behind the glass. */
+.landing-nav {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin-block-end: calc(-1 * var(--landing-bar));
+  padding-block-start: var(--safe-top, env(safe-area-inset-top));
+  background: color-mix(in srgb, var(--landing-bg) 74%, transparent);
+  backdrop-filter: blur(18px) saturate(1.6);
+  border-block-end: 1px solid var(--landing-line);
+  color: var(--landing-text);
+  transition: var(--landing-duration-nav) ease-out;
+  transition-property: --landing-text, --landing-text-2, --landing-ink, --landing-on-ink, --landing-line, background-color;
+}
+/* Over the hero the bar is tinted its navy; below, it takes the page's colours back (landing.tsx). */
+.landing-nav[data-over-hero] {
+  --landing-text: var(--hero-text);
+  --landing-text-2: var(--hero-text-2);
+  --landing-ink: var(--hero-text);
+  --landing-on-ink: var(--hero-bg);
+  --landing-behind: var(--hero-bg);
+  --landing-line: color-mix(in srgb, var(--hero-text) 14%, transparent);
+  background: color-mix(in srgb, var(--hero-bg) 74%, transparent);
+}
+/* The menu is a list to read, so its glass is nearly solid. */
+.landing-nav:has(.landing-menu) {
+  background: color-mix(in srgb, var(--landing-bg) 96%, transparent);
+}
+.landing-nav[data-over-hero]:has(.landing-menu) {
+  background: color-mix(in srgb, var(--hero-bg) 96%, transparent);
+}
+.landing-nav[data-over-hero] :focus-visible {
+  outline-color: var(--landing-ink);
+}
+.landing-nav-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 60px;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 8px 16px;
+}
+.landing-burger {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.landing-burger svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.landing-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 17px;
+  text-decoration: none;
+}
+/* Beside the name on the home page only, until the app is out of beta. */
+.landing-beta {
+  padding: 1px 7px;
+  border: 1px solid var(--landing-line);
+  border-radius: 999px;
+  /* Small, and what is behind the glass can be dark: the full text colour stays readable on it. */
+  color: var(--landing-text);
+  font-weight: 600;
+  font-size: 12px;
+}
+/* Phones narrower than 390px: the bar has room for the name and the label, not for the picture too. */
+@media (max-width: 389px) {
+  .landing-brand:has(.landing-beta) {
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .landing-brand:has(.landing-beta) img {
+    display: none;
+  }
+  .landing-beta {
+    padding: 0;
+    border: 0;
+  }
+}
+.landing-links {
+  display: none;
+}
+.landing-nav-cta {
+  margin-inline-start: auto;
+}
+/* The light/dark switch: at the landing bar's right edge at every width; on the docs bar before Get started from 640px, in the menu below that (docs.css). */
+.landing-theme {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-inline-start: auto;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.landing-theme + .landing-nav-cta {
+  margin-inline-start: 0;
+}
+.landing-theme:hover {
+  background: color-mix(in srgb, var(--landing-text) 8%, transparent);
+}
+.landing-theme svg,
+.landing-menu-theme svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+@container landing (min-width: 640px) {
+  .landing-menu-theme {
+    display: none;
+  }
+}
+.landing-menu {
+  display: grid;
+  padding: 4px 8px 12px;
+  border-block-start: 1px solid var(--landing-line);
+}
+.landing-menu a,
+.landing-menu-theme {
+  padding: 12px;
+  border-radius: 8px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.landing-menu-theme {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  cursor: pointer;
+}
+@container landing (min-width: 900px) {
+  .landing-nav-in {
+    gap: 28px;
+    padding-inline: 32px;
+  }
+  .landing-burger,
+  .landing-menu {
+    display: none;
+  }
+  .landing-links {
+    display: flex;
+    gap: 24px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .landing-links a {
+    text-decoration: none;
+  }
+  .landing-links a:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ------------------------------------------------ hero */
+/*
+ * Navy, deeper in dark, under a sheet of dollars at work (npm run hero). From 900px the sheet hangs from the hero's top
+ * centre and leaves room for the words and the app's window; a wider screen shows more of it. Below that it hangs from
+ * the phone's picture instead, so however tall the words get, the row of agents stands right on top of it.
+ * The veil is the hero's own colour laid thinly over the sheet: in dark it quiets the pale lines and the orange hats.
+ */
+.landing-hero,
+.landing-close {
+  --landing-veil: linear-gradient(transparent, transparent);
+}
+.landing-hero {
+  /* A border, not padding, so the sheet still hangs from under the bar. */
+  border-block-start: var(--landing-bar) solid var(--hero-bg);
+  padding-block: 56px 0;
+  background: var(--hero-bg);
+  text-align: center;
+}
+:root[data-theme='dark'] .landing :is(.landing-hero, .landing-close) {
+  --landing-veil: linear-gradient(color-mix(in srgb, var(--hero-bg) 20%, transparent), color-mix(in srgb, var(--hero-bg) 20%, transparent));
+}
+.landing-hero-words,
+.landing-over,
+.landing-close {
+  --landing-text: var(--hero-text);
+  --landing-text-2: var(--hero-text-2);
+  --landing-ink: var(--hero-text);
+  --landing-on-ink: var(--hero-bg);
+  --landing-behind: var(--hero-bg);
+  color: var(--landing-text);
+}
+:is(.landing-hero-words, .landing-close) :focus-visible {
+  outline-color: var(--landing-ink);
+}
+.landing-hero h1 {
+  font-size: clamp(40px, 11cqi, 72px);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+/* Where the longest word leaves no room for one line, the break stands here for every word, so a short one ("yen")
+   never pulls the line up and moves the page. */
+@container landing (max-width: 799px) {
+  .landing-has {
+    display: block;
+  }
+}
+/* "Dollar", which rolls through other money (headline.tsx). */
+.landing-money {
+  position: relative;
+  display: inline-block;
+  width: var(--w, auto);
+  color: var(--landing-accent);
+  white-space: nowrap;
+  text-align: start;
+  clip-path: inset(-0.1em -1em -0.2em -0.1em);
+  transition: width var(--landing-duration-money) var(--landing-ease-money);
+}
+.landing-money[data-narrows='true'] {
+  transition-delay: var(--landing-delay-money-narrow);
+}
+.landing-money-measure {
+  position: absolute;
+  visibility: hidden;
+}
+.landing-money-out {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+.landing-money :is(.landing-money-up, .landing-money-rise) {
+  display: inline-block;
+}
+.landing-money-up {
+  animation: landing-money-up var(--landing-duration-money-out) calc(var(--i) * var(--landing-stagger-money)) var(--landing-ease-money) both;
+}
+.landing-money-rise {
+  animation: landing-money-rise var(--landing-duration-money) calc(var(--i) * var(--landing-stagger-money) + var(--landing-delay-money-in)) var(--landing-ease-money) both;
+}
+@keyframes landing-money-up {
+  to {
+    transform: translateY(-1em);
+    opacity: 0;
+  }
+}
+@keyframes landing-money-rise {
+  from {
+    transform: translateY(1em);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-money,
+  .landing-money * {
+    animation: none;
+    transition: none;
+  }
+  .landing-money-out {
+    display: none;
+  }
+}
+/* The o of "job" wears the mascot's hat, which drops on once as the page opens. */
+.landing-job {
+  white-space: nowrap;
+}
+.landing-job-o {
+  display: inline-block;
+  direction: ltr;
+}
+/* It stands on the baseline and is raised by the height of the font's own small letters, so it rests on the o in any font
+   and size; the last bit down is the brim's slope and the o's round top. It takes no width: its margins cancel it. */
+.landing-job-o img {
+  width: 0.5em;
+  height: auto;
+  margin: 0 -0.55em 0 0.05em;
+  vertical-align: calc(1ex - 0.035em);
+  rotate: 7deg;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-job-o img {
+    animation: landing-hat var(--landing-duration-story) var(--ios-duration-slide) both;
+  }
+}
+@keyframes landing-hat {
+  0% {
+    opacity: 0;
+    transform: translateY(-1.6em) rotate(-24deg);
+    animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.6);
+  }
+  45% {
+    opacity: 1;
+    transform: translateY(0) scale(1.1, 0.8);
+  }
+  62% {
+    transform: translateY(-0.16em) rotate(-7deg);
+  }
+  80% {
+    transform: translateY(0) rotate(3deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.landing-lead {
+  max-width: 40em;
+  margin: 20px auto 0;
+  color: var(--landing-text-2);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.landing-lead[role='status'] {
+  text-wrap: balance;
+}
+.landing-lead strong {
+  color: var(--landing-text);
+}
+.landing-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  max-width: 320px;
+  margin: 28px auto 0;
+}
+.landing-agent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 16px;
+  margin-block-start: 12px;
+  font-size: 15px;
+}
+/* Copies the prompt for an AI assistant (copy-prompt.tsx). */
+.landing-copy {
+  display: inline-flex;
+}
+/* The same, in a line of words: in the hero, under the two buttons, which keep their weight. */
+.landing .landing-assistant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+  margin-block-start: 6px;
+  color: var(--landing-text-2);
+  font-size: 15px;
+}
+.landing-copy-line {
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--landing-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.landing-copy-line .landing-copy-says > span {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 4px;
+}
+/* No room is kept for its longer label: nothing is drawn round it to change size, and the icon follows the words. */
+.landing-copy-line .landing-copy-says::after {
+  content: none;
+}
+.landing-copy-line svg {
+  order: 1;
+}
+.landing-copy-line:hover .landing-copy-says > span {
+  text-decoration-color: currentColor;
+}
+.landing-copy-line:active {
+  scale: 0.97;
+}
+/* As wide as the longer of its two labels, so pressing it moves nothing: the other is laid out unseen. */
+.landing-copy-says {
+  display: grid;
+}
+.landing-copy-says::after {
+  content: attr(data-other);
+  height: 0;
+  visibility: hidden;
+}
+.landing-copy svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Pressed: the words roll up as they change, and the tick draws itself. */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-copy [data-changed] {
+    animation: landing-copy-roll calc(var(--landing-duration-press) * 1.6) ease-out;
+  }
+  .landing-copy path[data-changed='copied'] {
+    stroke-dasharray: 22;
+    animation: landing-copy-draw calc(var(--landing-duration-press) * 2.4) ease-out;
+  }
+}
+@keyframes landing-copy-roll {
+  from {
+    opacity: 0;
+    translate: 0 0.7em;
+  }
+}
+@keyframes landing-copy-draw {
+  from {
+    stroke-dashoffset: 22;
+  }
+}
+
+/* The one-time iPhone/iPad Home Screen warning, raised as a portal over the landing page after Open or create a budget
+   (ios-install.tsx). It sits outside `.landing` so the page's size container cannot hold its fixed position. It takes
+   the hero's own tokens in both themes, so its navy card, cream words and stacked pills look like the page behind it. */
+.landing-install {
+  --landing-install-card: color-mix(in srgb, var(--hero-bg) 86%, var(--hero-text));
+  --landing-text: var(--hero-text);
+  --landing-text-2: var(--hero-text-2);
+  --landing-ink: var(--hero-text);
+  --landing-on-ink: var(--hero-bg);
+  --landing-behind: var(--landing-install-card);
+  --landing-line: color-mix(in srgb, var(--hero-text) 14%, transparent);
+  --landing-shadow:
+    0 1px 2px color-mix(in srgb, var(--hero-bg) 30%, transparent),
+    0 18px 40px -18px color-mix(in srgb, var(--hero-bg) 70%, transparent);
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 20px;
+  background: color-mix(in srgb, var(--hero-bg) 72%, transparent);
+  color: var(--landing-text);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif;
+  text-align: start;
+  overscroll-behavior: contain;
+  -webkit-font-smoothing: antialiased;
+}
+.landing-install,
+.landing-install *,
+.landing-install *::before,
+.landing-install *::after {
+  box-sizing: border-box;
+}
+.landing-install :where(h2, p) {
+  margin: 0;
+}
+.landing-install :focus-visible {
+  outline: 2px solid var(--landing-ink);
+  outline-offset: 2px;
+}
+.landing-install-card {
+  width: min(420px, 100%);
+  padding: 22px;
+  border: 1px solid var(--landing-line);
+  border-radius: 16px;
+  background: var(--landing-install-card);
+  color: var(--landing-text);
+  box-shadow: var(--landing-shadow);
+  text-align: start;
+}
+.landing-install-title {
+  font-weight: 700;
+  font-size: 19px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.landing-install-body {
+  margin-block-start: 8px;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.landing-install-body strong {
+  font-weight: 700;
+}
+.landing-install-why {
+  margin-block-start: 10px;
+  color: var(--landing-text-2);
+  font-size: 13px;
+  line-height: 1.45;
+}
+.landing-install-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-block-start: 18px;
+}
+.landing-hero-shot {
+  position: relative;
+  /* The room over the phone is the sheet's own (BAND in tools/hero/sheets.ts). */
+  padding-block: 148px 48px;
+  background:
+    var(--landing-veil),
+    url('../../assets/landing/hero-narrow.svg') 50% 0 / 900px auto no-repeat;
+}
+/* Hangs on the top edge of the picture, his fingers over it. A phone has him a little right of its middle; the desktop's
+   window, near its far corner. */
+.landing-peek {
+  position: absolute;
+  inset-block-end: calc(100% - 5px);
+  inset-inline-start: calc(50% + 20px);
+  width: 61px;
+  height: auto;
+  fill: none;
+  stroke: color-mix(in srgb, var(--brand-sketch) 80%, var(--hero-bg));
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.landing-peek-body {
+  fill: var(--hero-bg);
+}
+.landing-peek-hat {
+  fill: var(--brand-orange);
+  stroke: none;
+}
+.landing-hero-pair {
+  position: relative;
+}
+.landing-hero-pair .landing-shot-desktop {
+  display: none;
+}
+/* With a mouse, the picture is a way into the demo: pointing at it tints it and brings up the hero's own button. */
+.landing-over {
+  display: none;
+  position: absolute;
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.landing-over > .landing-btn {
+  opacity: 0;
+  transition-property: background-color, scale, opacity;
+}
+.landing-over:hover > .landing-btn {
+  opacity: 1;
+}
+.landing-over:active > .landing-btn {
+  scale: 0.97;
+}
+.landing-hero-pair .landing-shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hero-bg);
+  opacity: 0;
+  transition: opacity var(--landing-duration-press) var(--landing-ease-press);
+  pointer-events: none;
+}
+.landing-hero-pair:has(.landing-over:hover) .landing-shot::after {
+  opacity: 0.45;
+}
+@media (hover: hover) and (pointer: fine) {
+  .landing-over {
+    display: flex;
+  }
+}
+@container landing (min-width: 640px) {
+  .landing-actions {
+    flex-flow: row wrap;
+    justify-content: center;
+    max-width: none;
+  }
+}
+@container landing (min-width: 900px) {
+  .landing-hero {
+    padding-block: 88px 64px;
+    background:
+      var(--landing-veil),
+      url('../../assets/landing/hero-wide.svg') 50% 0 / max(2560px, 100%) auto no-repeat,
+      var(--hero-bg);
+  }
+  .landing-hero-shot {
+    /* Room for the agent looking over the top, and little more. */
+    margin-block-start: 48px;
+    padding-block: 0;
+    background: none;
+  }
+  .landing-peek {
+    inset-inline: auto 24px;
+  }
+  .landing-lead {
+    font-size: 19px;
+  }
+  .landing-hero-pair .landing-shot-desktop {
+    display: block;
+  }
+  .landing-hero-pair .landing-shot-phone {
+    position: absolute;
+    inset-block-end: -24px;
+    inset-inline-end: -8px;
+    width: 220px;
+  }
+}
+
+/* ------------------------------------------------ pictures */
+/* Each picture comes twice, light and dark; the theme picks one. width/height on the <img> reserve its space. */
+.landing-pic {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.landing-pic-dark {
+  display: none;
+}
+:root[data-theme='dark'] .landing .landing-pic-light {
+  display: none;
+}
+:root[data-theme='dark'] .landing .landing-pic-dark {
+  display: block;
+}
+.landing-brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+.landing-shot {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--landing-line);
+  border-radius: 14px;
+  background: var(--landing-surface);
+  box-shadow: var(--landing-shadow);
+}
+/* A Mac draws them from the left in a right-to-left language too. */
+.landing-win-bar {
+  direction: ltr;
+  display: flex;
+  gap: 6px;
+  padding: 10px 12px;
+  border-block-end: 1px solid var(--landing-line);
+  background: var(--landing-raised);
+}
+.landing-win-bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+.landing-win-bar i:nth-child(1) {
+  background: var(--mac-close);
+}
+.landing-win-bar i:nth-child(2) {
+  background: var(--mac-minimise);
+}
+.landing-win-bar i:nth-child(3) {
+  background: var(--mac-zoom);
+}
+.landing-shot-phone {
+  width: min(280px, 78%);
+  margin-inline: auto;
+  padding: 10px;
+  border: 0;
+  border-radius: 36px;
+  background: var(--landing-bezel);
+}
+.landing-phone-screen {
+  overflow: hidden;
+  border-radius: 26px;
+}
+
+/* Beside a panel a title has less than half the page: a little smaller, so it keeps to two lines. */
+@container landing (min-width: 900px) {
+  .landing :is(.landing-from .landing-start-title, .landing-row .landing-row-text h2) {
+    font-size: 42px;
+  }
+}
+
+/* ------------------------------------------------ start with the budget you have */
+.landing-start {
+  padding-block: var(--landing-between) 0;
+}
+.landing-start-title {
+  /* A link to it stops clear of the bar at the top. */
+  scroll-margin-block-start: 184px;
+  margin-block-end: 24px;
+  text-align: center;
+}
+/* Every section's title speaks in the headline's voice, a size down. */
+.landing :is(.landing-start-title, .landing-row-text h2) {
+  font-size: clamp(32px, 5cqi, 52px);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  text-wrap: balance;
+}
+.landing-start-card {
+  padding: 20px;
+  border: 1px solid var(--landing-line);
+  border-radius: 14px;
+  background: var(--landing-surface);
+}
+.landing-start-card h3 {
+  font-size: 17px;
+  font-weight: 700;
+}
+.landing-start-card p {
+  margin-block-start: 8px;
+  color: var(--landing-text-2);
+  font-size: 15px;
+  text-wrap: pretty;
+}
+
+/* "I have…": what you have now, and the one start that fits it */
+.landing-have {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.landing-have button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 16px;
+  border: 1.5px solid var(--landing-line);
+  border-radius: 999px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.landing-have button:has(img) {
+  padding-inline-start: 10px;
+}
+.landing-have button[aria-pressed='true'] {
+  border-color: var(--landing-ink);
+  background: var(--landing-ink);
+  color: var(--landing-on-ink);
+}
+.landing-have img {
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+}
+.landing :is(.landing-from .landing-start-title) {
+  margin-block-end: 0;
+  text-align: start;
+}
+.landing-from .landing-have {
+  justify-content: flex-start;
+  margin-block-start: 24px;
+}
+.landing-begin {
+  --from: -40px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: center;
+  margin-block-start: 32px;
+}
+.landing-begin:dir(rtl) {
+  --from: 40px;
+}
+.landing-from-words h3 {
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+.landing-from-words > p {
+  margin-block-start: 6px;
+  color: var(--landing-text-2);
+  font-size: 18px;
+}
+.landing-from-words > .landing-agent {
+  justify-content: flex-start;
+  margin-block-start: 24px;
+}
+.landing-from-words ul {
+  display: grid;
+  gap: 10px;
+  margin-block-start: 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 17px;
+}
+.landing-from-words li {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  gap: 10px;
+}
+.landing-from-words li svg {
+  width: 22px;
+  height: 26px;
+  fill: none;
+  stroke: var(--landing-accent);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* As tall as the tallest screen, so a pick moves nothing below it. */
+.landing-from-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 530px;
+}
+.landing-from-held {
+  margin-block-start: 48px;
+  position: relative;
+  max-width: 100%;
+}
+.landing-from-screen {
+  max-width: 100%;
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: var(--landing-shadow), 0 0 0 1px var(--landing-line);
+}
+.landing-from-screen img {
+  width: 100%;
+  height: auto;
+  vertical-align: top;
+}
+.landing-from-chat {
+  width: min(440px, 100%);
+  padding: 24px;
+  border-radius: 16px;
+  background: var(--landing-surface);
+  box-shadow: var(--landing-shadow);
+}
+.landing-from-badge {
+  position: absolute;
+  inset-block-start: -52px;
+  inset-inline-start: 12px;
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  box-shadow: var(--landing-shadow);
+}
+/* On a phone the words are enough: the screens are the desktop app's. An assistant's chat stays. */
+@container landing (max-width: 639px) {
+  .landing-from-stage {
+    min-height: 0;
+  }
+  .landing-from-stage:has(.landing-from-screen) {
+    display: none;
+  }
+}
+@container landing (min-width: 900px) {
+  /* The words in one column, the screen beside them all: a pick changes only what is under the buttons. */
+  .landing-from-in {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 64px;
+  }
+  .landing-begin {
+    display: contents;
+  }
+  .landing-from-words {
+    margin-block-start: 32px;
+  }
+  .landing-from-stage {
+    grid-area: 1 / 2 / span 3;
+    min-height: 700px;
+  }
+  .landing-from-held {
+    margin-block-start: 0;
+  }
+  .landing-from-badge {
+    inset-block-start: -40px;
+    inset-inline-start: -24px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.landing-from-words, .landing-from-held) {
+    animation: landing-from-land var(--landing-duration-beat) var(--landing-ease-camera) both;
+  }
+}
+@keyframes landing-from-land {
+  from {
+    opacity: 0;
+    transform: translateX(var(--from));
+  }
+}
+.landing-chat {
+  display: grid;
+  gap: 10px;
+  font-size: 16px;
+  line-height: 1.4;
+  text-align: start;
+  text-wrap: pretty;
+}
+.landing-chat p {
+  max-width: 84%;
+  padding: 9px 14px;
+  border-radius: 18px;
+}
+.landing-chat-me {
+  justify-self: end;
+  border-end-end-radius: 5px;
+  background: var(--landing-ink);
+  color: var(--landing-on-ink);
+}
+.landing-chat-ai {
+  justify-self: start;
+  border-end-start-radius: 5px;
+  background: var(--landing-raised);
+}
+
+/* Named icons in a line, dotted where the budget travels between them */
+.landing-trip {
+  --stop: 76px;
+  width: min(100%, 540px);
+  padding: 40px;
+  /* The panel's drawings fade out behind it, so nothing lies under its words. */
+  background: radial-gradient(closest-side, var(--hero-bg) 70%, transparent);
+  color: var(--hero-text);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 12px;
+}
+@container landing (min-width: 900px) {
+  .landing-trip {
+    --stop: 112px;
+    gap: 20px;
+    padding: 64px 56px;
+    font-size: 17px;
+  }
+}
+.landing-stop {
+  display: grid;
+  flex: 0 1 calc(var(--stop) + 24px);
+  justify-items: center;
+  gap: 10px;
+  font-size: max(14px, calc(var(--stop) / 7));
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  text-wrap: balance;
+}
+.landing-stop-pic {
+  display: grid;
+  place-items: center;
+  width: var(--stop);
+  height: var(--stop);
+}
+.landing-stop-pic img {
+  width: var(--stop);
+  height: var(--stop);
+  border-radius: calc(var(--stop) * 0.22);
+}
+/* The other apps' icons are made for a light page: in dark they step back a little. Ours has a dark one (brand-icon.css). */
+:root[data-theme='dark'] .landing :is(.landing-stop-pic img, .landing-have img, .landing-from-badge):not(.brand-icon) {
+  filter: brightness(0.85);
+}
+/* As tall as the icons it runs between, so its line is level with their middles. */
+.landing-way {
+  display: flex;
+  flex: 0 1 calc(var(--stop) * 1.1);
+  align-items: center;
+  min-width: 28px;
+  height: var(--stop);
+}
+.landing-way i {
+  flex: 1;
+  border-block-start: 4px dotted var(--landing-accent);
+}
+.landing-way svg {
+  flex: none;
+  width: 10px;
+  height: 16px;
+  fill: none;
+  stroke: var(--landing-accent);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing-way svg:first-child,
+.landing-way:dir(rtl) svg:last-child {
+  scale: -1 1;
+}
+.landing-way:dir(rtl) svg:first-child {
+  scale: 1 1;
+}
+.landing-drawing {
+  width: var(--stop);
+  height: var(--stop);
+  fill: none;
+  stroke: var(--hero-text);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing-drawing .is-front {
+  fill: var(--hero-bg);
+}
+.landing-row .landing-have {
+  justify-content: flex-start;
+  margin-block-start: 20px;
+}
+/* Room for the longer line, so a pick moves nothing below it. */
+.landing-row .landing-numbers {
+  min-height: 3lh;
+}
+
+/* ------------------------------------------------ zig-zag rows */
+/* Each row stands alone: the room between two is well over the room inside one, as on actualbudget.org (80px and up). */
+.landing-rows {
+  display: grid;
+  gap: var(--landing-between);
+  padding-block: var(--landing-between) 0;
+}
+.landing-row {
+  display: grid;
+  gap: 24px;
+  align-items: center;
+}
+.landing-row p {
+  margin-block-start: 12px;
+  color: var(--landing-text-2);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+@container landing (min-width: 640px) {
+  .landing-row {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 64px;
+  }
+  .landing-row.is-flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .landing-row > .landing-stage {
+    min-height: 420px;
+  }
+  .landing-row > .landing-stage:has(.landing-shot) {
+    padding: 28px;
+  }
+  .landing-row.is-flip .landing-row-text {
+    order: 2;
+  }
+  .landing-row .landing-numbers {
+    min-height: 2lh;
+  }
+}
+
+/* The desktop's reports in turn (reports.tsx): as wide as the page, so a chart can be read. */
+.landing-reports {
+  width: 100%;
+  display: grid;
+  gap: 24px;
+  text-align: center;
+}
+.landing-reports .landing-row-text {
+  min-width: 0;
+}
+.landing-reports p {
+  margin-block-start: 12px;
+  color: var(--landing-text-2);
+  font-size: 17px;
+  text-wrap: balance;
+}
+.landing-reports .landing-flows-foot {
+  margin-block-start: 0;
+}
+.landing-reports-window {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1240 / 776;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--landing-surface);
+  box-shadow: 0 0 0 1px var(--landing-line), var(--landing-shadow);
+}
+.landing-report {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+}
+.landing-report[data-on] {
+  visibility: visible;
+}
+.landing-report :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.landing-report:not([data-film]) video {
+  visibility: hidden;
+}
+.landing-reports-pointer {
+  position: absolute;
+  width: clamp(16px, 2.4cqi, 26px);
+  fill: var(--landing-accent);
+  stroke: var(--landing-surface);
+  stroke-width: 1.5;
+  transition: left var(--landing-duration-story) var(--landing-ease-camera);
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-reports-pointer {
+    transition: none;
+  }
+}
+/* On a phone the line can wrap: room for two, so a turn moves nothing below it. */
+@container landing (max-width: 639px) {
+  .landing-reports p {
+    min-height: 2lh;
+  }
+}
+
+/* As wide as its panel before its picture has arrived, so nothing moves when it does. */
+.landing-show-shot {
+  width: 100%;
+}
+/* The one shown is a desktop's on a wide page and a phone's on a phone. */
+.landing-show-shot .landing-shot-wide {
+  display: none;
+}
+@container landing (min-width: 640px) {
+  .landing-show-shot .landing-shot-wide {
+    display: block;
+  }
+  .landing-show-shot .landing-shot-crop {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------ questions */
+.landing-faq {
+  padding-block: 0 var(--landing-between);
+}
+
+.landing-questions {
+  max-width: 760px;
+  margin-inline: auto;
+  border-block-end: 1px solid var(--landing-line);
+  interpolate-size: allow-keywords;
+}
+.landing-questions details {
+  border-block-start: 1px solid var(--landing-line);
+}
+.landing-questions summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 56px;
+  padding-block: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+.landing-questions summary::-webkit-details-marker {
+  display: none;
+}
+.landing-questions h3 {
+  font-size: 17px;
+  font-weight: 650;
+}
+.landing-questions summary svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--landing-text-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing-questions [open] > summary svg {
+  rotate: 180deg;
+}
+.landing-questions p {
+  padding-block-end: 20px;
+  padding-inline-end: 36px;
+  color: var(--landing-text-2);
+  font-size: 16px;
+  text-wrap: pretty;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-questions summary svg {
+    transition: rotate var(--ios-duration-medium) ease;
+  }
+  .landing-questions details::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height var(--ios-duration-medium) ease,
+      content-visibility var(--ios-duration-medium) allow-discrete;
+  }
+  .landing-questions [open]::details-content {
+    height: auto;
+  }
+}
+
+/* ------------------------------------------------ features */
+.landing-features {
+  padding-block: var(--landing-between);
+}
+.landing-features .landing-start-title {
+  margin-block-end: 48px;
+}
+.landing-grid {
+  display: grid;
+  gap: 32px 48px;
+  padding: 0;
+  list-style: none;
+}
+.landing-grid li {
+  display: grid;
+  grid-template-columns: 84px 1fr;
+  gap: 16px;
+  align-items: center;
+}
+.landing-grid .landing-sketch {
+  width: 84px;
+  margin: 0;
+}
+.landing-grid h3 {
+  font-weight: 700;
+  font-size: 18px;
+}
+.landing-grid p {
+  margin-block-start: 4px;
+  color: var(--landing-text-2);
+  font-size: 16px;
+  text-wrap: pretty;
+}
+@container landing (min-width: 640px) {
+  .landing-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@container landing (min-width: 900px) {
+  .landing-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 56px 48px;
+  }
+  .landing-grid li {
+    grid-template-columns: 1fr;
+    align-content: start;
+  }
+  .landing-grid .landing-sketch {
+    width: 112px;
+    margin-inline-start: -8px;
+  }
+}
+
+/* ------------------------------------------------ the buttons once more */
+/* The page ends on the navy it began on. The crew walks home along the top of the footer (npm run hero). */
+.landing-close {
+  padding-block: var(--landing-between) 168px;
+  background:
+    var(--landing-veil),
+    url('../../assets/landing/parade.svg') 50% 100% / auto repeat-x,
+    var(--hero-bg);
+}
+.landing-close .landing-start-title {
+  max-width: 15em;
+  margin-inline: auto;
+}
+
+/* ------------------------------------------------ footer */
+.landing-foot {
+  padding-block: 48px calc(48px + env(safe-area-inset-bottom));
+  background: var(--landing-band);
+  color: var(--landing-on-band);
+  border-block-start: 1px solid color-mix(in srgb, var(--landing-on-band) 12%, transparent);
+  font-size: 14px;
+}
+.landing-foot-in {
+  display: grid;
+  gap: 32px;
+}
+.landing-foot-brand p {
+  max-width: 34em;
+  margin-block-start: 12px;
+  color: var(--landing-on-band-2);
+}
+.landing-foot-links {
+  display: grid;
+  align-content: start;
+}
+.landing-foot-links h3 {
+  margin-block-end: 8px;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--landing-on-band-2);
+}
+.landing-foot-links a,
+.landing-foot-link {
+  display: block;
+  padding-block: 6px;
+  text-decoration: none;
+}
+.landing-foot-link {
+  padding-inline: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.landing-feedback {
+  display: grid;
+  gap: 10px;
+  max-width: 640px;
+  margin-block-start: 28px;
+  padding: 18px;
+  border: 1px solid var(--landing-line);
+  border-radius: 14px;
+  background: var(--landing-surface);
+  color: var(--landing-text);
+  font-size: 15px;
+}
+.landing-feedback-label {
+  font-weight: 700;
+  font-size: 16px;
+}
+.landing-feedback-text {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid var(--landing-line);
+  border-radius: 10px;
+  background: var(--landing-bg);
+  color: var(--landing-text);
+  font: inherit;
+  font-size: 16px;
+  resize: vertical;
+}
+.landing-feedback-text::placeholder {
+  color: var(--landing-text-2);
+  opacity: 1;
+}
+.landing-feedback-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+.landing-feedback-count {
+  margin-inline-end: auto;
+  color: var(--landing-text-2);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.landing-feedback-actions .landing-btn {
+  min-height: 38px;
+  padding-block: 6px;
+}
+.landing-feedback-note {
+  color: var(--landing-text-2);
+  font-size: 13px;
+}
+.landing-feedback-note.is-error {
+  color: var(--ios-red);
+}
+@container landing (min-width: 900px) {
+  .landing-foot-in {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+
+/* ------------------------------------------------ privacy page */
+.landing-privacy .landing-start {
+  padding-block: 32px 56px;
+}
+.landing-privacy .landing-start-card {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.landing-privacy .landing-start-card h3:not(:first-child) {
+  margin-block-start: 24px;
+}
+
+/* The setup prompt, shown to copy by hand where the browser won't (copy-prompt.tsx), in the code face. */
+.landing-prompt {
+  flex-basis: 100%;
+  max-width: 560px;
+  padding: 12px 14px;
+  border: 1px solid var(--landing-line);
+  border-radius: 10px;
+  background: var(--landing-bg);
+  /* The page's own colour, on the navy hero too. */
+  color: var(--ios-label);
+  font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

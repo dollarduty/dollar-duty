@@ -1,0 +1,209 @@
+/* The list in the Edit Categories sheet (src/ui/tabs/budget/edit-list.tsx): a red minus, the name as a field, and a drag handle on every row. */
+.edit-list {
+  position: relative;
+  margin: 0 -16px;
+  font: var(--ios-text-subheadline)/20px -apple-system, system-ui, sans-serif;
+  font: -apple-system-subheadline;
+}
+
+.el-item {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0 6px 0 16px;
+  color: var(--pr-text);
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.el-head {
+  min-height: 48px;
+  background: var(--pr-band);
+  border-bottom: 1px solid var(--pr-band-line);
+  font-weight: 700;
+}
+.el-row {
+  min-height: 52px;
+  background: var(--pr-row);
+}
+/* The hairline between rows starts where the names do. */
+.el-row::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 16px;
+  height: 1px;
+  background: var(--pr-line);
+}
+.el-group > .el-row:last-child::after {
+  display: none;
+}
+
+/* The minus slides in from the edge as the list opens, and pushes the names along. */
+.el-minus {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateX(-14px);
+  background: none;
+  cursor: pointer;
+  transition: width var(--ios-duration-slide) var(--ios-spring), opacity var(--ios-duration-medium) ease, transform var(--ios-duration-slide) var(--ios-spring);
+}
+.edit-list.on .el-minus {
+  width: 44px;
+  opacity: 1;
+  transform: none;
+}
+.el-minus:active svg {
+  transform: rotate(-90deg);
+}
+.el-minus svg {
+  transition: transform var(--ios-duration-fade) var(--ios-spring);
+}
+
+.el-name {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  /* iOS zooms the page in on a field with type smaller than 16px, and leaves it zoomed and shifted. */
+  font-size: max(16px, 1em);
+  text-align: start;
+  text-overflow: ellipsis;
+  -webkit-appearance: none;
+  appearance: none;
+  user-select: text;
+  -webkit-user-select: text;
+  -webkit-tap-highlight-color: transparent;
+}
+.el-name:focus {
+  outline: none;
+  caret-color: var(--ios-tint);
+}
+.el-name.fixed {
+  display: flex;
+  align-items: center;
+  color: var(--pr-text-2);
+}
+.el-name[aria-invalid='true'] {
+  color: var(--ios-red);
+}
+.el-problem {
+  order: 3;
+  flex: 1 0 100%;
+  margin: -6px 0 8px;
+  padding-left: 0;
+  color: var(--ios-red);
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+}
+.edit-list.on .el-minus ~ .el-problem {
+  padding-left: 44px;
+}
+
+.el-handle {
+  order: 2;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pr-muted);
+  opacity: 0;
+  cursor: grab;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  transition: opacity var(--ios-duration-medium) ease var(--ios-duration-tap);
+}
+.edit-list.on .el-handle {
+  opacity: 1;
+}
+
+/* While a drag is on, the rest of the list slides aside on the system spring; the lifted row follows the finger exactly. */
+.edit-list.dragging {
+  touch-action: none;
+}
+.edit-list.dragging .el-item {
+  transition: transform var(--ios-duration-slide) var(--ios-spring);
+}
+.edit-list.dragging .el-item.lifted {
+  z-index: 2;
+  transition: none;
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--ios-black) 30%, transparent);
+}
+.edit-list.dragging .el-head.lifted {
+  box-shadow: none;
+}
+.edit-list.dragging .el-row.lifted::after {
+  display: none;
+}
+.edit-list.dragging .el-item.lifted .el-handle {
+  cursor: grabbing;
+  color: var(--ios-tint);
+}
+
+.el-footnote {
+  margin: 0;
+  padding: 10px 32px 24px;
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .el-minus,
+  .el-minus svg,
+  .el-handle,
+  .edit-list.dragging .el-item {
+    transition: none;
+  }
+}
+
+.appbar-leading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.edit-title {
+  font: 600 var(--ios-text-headline)/22px -apple-system, system-ui, sans-serif;
+  font: -apple-system-headline;
+  white-space: nowrap;
+}
+
+/* The pencil that opens a row's details, between the name and the handle. */
+.el-info {
+  order: 1;
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pr-muted);
+  opacity: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity var(--ios-duration-medium) ease var(--ios-duration-tap);
+}
+.edit-list.on .el-info {
+  opacity: 1;
+}

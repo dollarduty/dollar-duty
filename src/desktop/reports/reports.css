@@ -1,0 +1,1736 @@
+/* The Reports page (ReportsPage.tsx) and its Spending report (SpendingReport.tsx): as YNAB's Spending Breakdown, white
+   cards on a warm page, a large ring and its findings beside one ranked list, each row its name and figure over its bar
+   and share, over the page's whole width. Bars grow from the reading start and every side is a logical one, so
+   right-to-left mirrors it. Amounts are tabular and end-aligned. */
+/* The one line under the tabs, as wide as the page: the open tab's underline sits on it. */
+.dd-reports-head {
+  padding: 6px 20px 0;
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--d-line);
+}
+
+/* The page; narrower than its least width, it scrolls sideways. */
+.dd-spend-wrap {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* As YNAB's Reflect: white cards on a warm band in light; dark's cards already stand a step over its page. */
+  --dd-spend-page: light-dark(var(--d-band), var(--d-page));
+  background: var(--dd-spend-page);
+}
+.dd-spend-page {
+  flex: 1;
+  min-width: 600px;
+  overflow-y: auto;
+  padding: 0 24px 32px;
+  padding-inline-end: max(0px, calc(24px - var(--dd-own-scrollbar, 0px)));
+}
+
+.dd-spend-bar {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-block: 12px 16px;
+  background: var(--dd-spend-page);
+}
+/* Between the months and the filters, as YNAB divides them. */
+.dd-spend-bar-rule {
+  inline-size: 1px;
+  block-size: 20px;
+  margin-inline: 4px;
+  background: var(--d-line);
+}
+/* The report's filter menus: quiet compact Selects, the kit Select's family (screen, hairline, a small lift, a stroke
+   chevron). The words stay ink at rest; a filter on fills the control and edges it in the accent, and an open menu
+   turns the chevron. */
+/* The bar's other buttons (the months' arrows, Export) are drawn as the filters are. */
+.dd-bar-button {
+  font-weight: var(--fw-regular);
+}
+.dd-period-step {
+  padding: 0 7px;
+}
+.dd-filter-menu {
+  max-inline-size: 100%;
+  gap: 6px;
+  padding: 0 8px 0 10px;
+  font-weight: var(--fw-regular);
+}
+.dd-filter-menu[data-on] {
+  background-color: var(--d-selected);
+  border-color: var(--d-accent-edge);
+  font-weight: var(--fw-medium);
+}
+.dd-filter-menu .k-icon {
+  flex: none;
+  transition: transform var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-filter-menu[aria-expanded='true'] .k-icon {
+  transform: rotate(180deg);
+}
+.dd-filter-label {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-period {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* The report's quick choices are the budget's filter chips, wrapped to the popover. */
+.dd-preset-chips .k-chips-group {
+  flex: 1 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.dd-report-note {
+  margin: 0 0 10px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+.dd-muted {
+  color: var(--d-muted);
+}
+.dd-back {
+  color: var(--d-inflow);
+  white-space: nowrap;
+}
+
+.dd-spend-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  outline: none;
+}
+.dd-spend-table table:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--d-focus);
+}
+.dd-spend-table th {
+  height: 52px;
+  padding: 0 24px;
+  text-align: start;
+  /* The card's head, as YNAB's: its two labels in their own case, a step under the rows. */
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  color: var(--d-text-2);
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-spend-heads {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.dd-spend-order {
+  font-size: var(--fs-caption);
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+/* Marked as a chosen chip is, by its fill (kit.css .k-chip). */
+.dd-spend-order[aria-pressed='true'] {
+  background: var(--d-selected);
+  outline: 2px solid var(--d-mark);
+  outline-offset: -2px;
+}
+.dd-spend-table td {
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--d-line);
+  /* A row a step larger than the app's table type: a report is read at a glance, across the room the desktop gives. */
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-medium);
+  color: var(--d-text);
+  vertical-align: top;
+}
+.dd-spend-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+/* A row, as YNAB's: its name and its figure on one line, its bar and share under them. */
+.dd-spend-row-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+}
+.dd-spend-label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: 22px;
+}
+.dd-spend-figure {
+  flex: none;
+  line-height: 22px;
+  font-variant-numeric: tabular-nums;
+}
+/* A row's Exclude, an icon that waits for the pointer beside the figure it would take out. Its box is a button's, its
+   margins keep it from making the line taller or moving the figure. */
+.dd-spend-exclude {
+  all: unset;
+  display: none;
+  flex: none;
+  align-self: center;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block: -1px;
+  margin-inline: auto -8px;
+  border-radius: 6px;
+  cursor: pointer;
+  color: var(--d-accent);
+}
+tr:hover > td .dd-spend-exclude,
+.dd-spend-out .dd-spend-exclude {
+  display: inline-flex;
+}
+.dd-spend-exclude:hover {
+  background: var(--d-selected);
+}
+.dd-spend-exclude:focus-visible {
+  outline: 2px solid var(--d-focus);
+}
+/* An excluded row: its name, greyed, and the eye that brings it back, where the other rows' figures end. */
+.dd-spend-table .dd-spend-out td {
+  color: var(--d-muted);
+  font-weight: var(--fw-regular);
+}
+.dd-spend-out .dd-spend-exclude {
+  margin-inline-end: -4px;
+}
+.dd-spend-barline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.dd-spend-table .dd-share {
+  flex: none;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+}
+/* A category's row selects it, and More, Fewer and the gone categories' row open and close. */
+.dd-spend-table tbody tr:is([aria-selected], .dd-more) {
+  cursor: pointer;
+}
+.dd-spend-table tbody tr:is(:hover, [data-lit]) td {
+  background: var(--d-hover);
+}
+.dd-spend-table tr.selected td,
+.dd-spend-table tr.selected:hover td {
+  background: var(--d-selected);
+}
+.dd-spend-table tr.selected td:first-child {
+  box-shadow: inset 3px 0 0 var(--d-accent);
+}
+[dir='rtl'] .dd-spend-table tr.selected td:first-child {
+  box-shadow: inset -3px 0 0 var(--d-accent);
+}
+.dd-spend-table .dd-num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.dd-spend-table tfoot td {
+  font-weight: var(--fw-semibold);
+  border-bottom: 0;
+  border-top: 1px solid var(--d-card-line);
+}
+.dd-spend-section th,
+.dd-spend-section td {
+  /* A section's head is a row's heading, not a column's label: the rows' size, semibold, in its own case. */
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  letter-spacing: normal;
+  text-transform: none;
+  color: var(--d-text);
+  border-top: 1px solid var(--d-card-line);
+}
+.dd-sort {
+  all: unset;
+  cursor: pointer;
+  font: inherit;
+  color: var(--d-accent);
+  /* An icon head (Flag, Cleared) keeps its arrow beside it, not under it. */
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.dd-sort:hover {
+  text-decoration: underline;
+}
+.dd-sort:focus-visible {
+  outline: 2px solid var(--d-focus);
+}
+th[aria-sort='descending'] > .dd-sort:first-child::after {
+  content: ' ↓';
+}
+th[aria-sort='ascending'] > .dd-sort:first-child::after {
+  content: ' ↑';
+}
+/* A worded action in the list (All spending, N more, Show fewer) and the findings' pick: the kit's bare button,
+   in the accent, with its state layer, sized to the line it sits on. */
+.dd-spend-table .dd-link,
+.dd-spend-line-link,
+.dd-spend-finding-link {
+  justify-content: flex-start;
+  padding: 0;
+  min-height: 0;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  color: var(--d-accent);
+}
+.dd-drill {
+  color: var(--d-muted);
+}
+.dd-crumbs {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 12px 20px;
+  color: var(--d-text-2);
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-spend-crumb-end {
+  margin-inline-start: auto;
+}
+
+/* The bar: from the reading start, on one scale for every row (the room left once its share is beside it), in the row's
+   ring colour. */
+.dd-spend-bar-fill {
+  display: block;
+  flex: none;
+  inline-size: calc((100% - 5em) * var(--r, 0));
+  min-inline-size: 6px;
+  block-size: 14px;
+  border-radius: 3px;
+  background-color: var(--dd-c, var(--d-viz-1));
+  background-image: var(--dd-sheen);
+}
+
+/* A label and its figure on one line, the label giving way (also the Reading view's, app/Reading.tsx). */
+.dd-insp-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.dd-insp-line .money {
+  flex: none;
+}
+.dd-ellipsis {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+/* ---- The glance: a card with the total and the ring, the findings under it, beside the ranked list. ---- */
+/* Its height too: a list of transactions is measured against it. */
+.dd-spend-page {
+  container-type: size;
+}
+/* Every figure on the report reads left to right, whatever the page's direction (CLAUDE.md). */
+.dd-spend-wrap :is(.money, .dd-pct) {
+  unicode-bidi: isolate;
+  direction: ltr;
+}
+.dd-spend-table .dd-share {
+  unicode-bidi: isolate;
+}
+.dd-spend-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+/* As YNAB's: the glance takes about two thirds, the list the rest. */
+@container (min-width: 900px) {
+  .dd-spend-grid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(480px, 1fr);
+  }
+  /* Beside the ring, the transactions have the window's height, less the bar over them. */
+  .dd-spend-grid > .dd-spend-transactions {
+    max-height: max(240px, calc(100cqh - 58px));
+  }
+}
+.dd-spend-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+.dd-spend-ring-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px 28px 36px;
+  overflow: visible;
+}
+/* The total at the start, the lens at the end, as YNAB's card head. */
+.dd-spend-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+/* The lens: the budget's rows control (budget.css .dd-rows-control), with words where it has icons. */
+.dd-spend-lens button {
+  width: auto;
+  height: 30px;
+  padding-inline: 16px;
+  font-size: var(--fs-body);
+}
+
+.dd-spend-hero {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dd-spend-hero-label,
+.dd-spend-findings dt {
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+}
+.dd-spend-hero-figure {
+  /* The display size scaled up to YNAB's 30px headline figure, so a reader's text size still reaches it. */
+  font-size: calc(var(--fs-display) * 1.364);
+  line-height: 38px;
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-title);
+  font-variant-numeric: tabular-nums;
+}
+.dd-spend-hero-line {
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+
+/* The line's action wraps with the dot before it. */
+.dd-spend-line-end {
+  white-space: nowrap;
+}
+
+.dd-spend-findings-card {
+  padding: 24px 28px;
+}
+.dd-spend-findings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px 32px;
+  margin: 0;
+}
+.dd-spend-findings > div {
+  min-width: 0;
+}
+.dd-spend-findings dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 4px 0 0;
+  font-size: var(--fs-title);
+  line-height: 24px;
+  font-weight: var(--fw-semibold);
+}
+.dd-spend-finding-sub {
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  line-height: 20px;
+  font-weight: var(--fw-regular);
+}
+.dd-spend-finding-link {
+  max-width: 100%;
+}
+
+/* ---- Colours: seven bright hues, validated for colour-blind separation on the card in light and in dark, in a fixed
+   order; each follows its row (SpendingRing.tsx slotsFor), the rest are grey. ---- */
+.dd-spend-wrap {
+  --dd-s1: var(--d-viz-3);
+  --dd-s2: var(--d-viz-4);
+  --dd-s3: var(--d-viz-5);
+  --dd-s4: var(--d-viz-6);
+  --dd-s5: var(--d-viz-7);
+  --dd-s6: var(--d-viz-8);
+  --dd-s7: var(--d-viz-9);
+  --dd-s0: var(--d-viz-0);
+  /* A soft light-to-shade over every coloured mark, as the ring's arcs have (Sheen.tsx for the SVG charts, kept in step
+     with its strengths): white and black masks, not colours. */
+  --dd-sheen: linear-gradient(color-mix(in srgb, white 12%, transparent), transparent), linear-gradient(transparent, color-mix(in srgb, black 10%, transparent));
+}
+.dd-spend-wrap [data-slot='1'] { --dd-c: var(--dd-s1); }
+.dd-spend-wrap [data-slot='2'] { --dd-c: var(--dd-s2); }
+.dd-spend-wrap [data-slot='3'] { --dd-c: var(--dd-s3); }
+.dd-spend-wrap [data-slot='4'] { --dd-c: var(--dd-s4); }
+.dd-spend-wrap [data-slot='5'] { --dd-c: var(--dd-s5); }
+.dd-spend-wrap [data-slot='6'] { --dd-c: var(--dd-s6); }
+.dd-spend-wrap [data-slot='7'] { --dd-c: var(--dd-s7); }
+.dd-spend-wrap [data-slot='0'] { --dd-c: var(--dd-s0); }
+/* ---- The ring. Its labels are placed in left-to-right coordinates; it reads clockwise in either direction. ---- */
+.dd-ring {
+  position: relative;
+  direction: ltr;
+  align-self: center;
+  inline-size: 100%;
+  max-inline-size: 680px;
+}
+.dd-ring svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  overflow: visible;
+}
+.dd-ring-track {
+  stroke: var(--d-bar-track);
+  transition: opacity var(--d-dur-enter) ease;
+}
+/* Once the arcs have swept round, the gaps between them show the card, as YNAB's do. */
+.dd-ring-track[data-out] {
+  opacity: 0;
+}
+.dd-arc {
+  cursor: pointer;
+  transition:
+    transform calc(var(--d-dur-move) * 1.1) var(--d-ease-spring),
+    opacity var(--d-dur-quick) ease;
+}
+svg[data-dim] .dd-arc:not([data-lit], [data-chosen]) {
+  opacity: 0.35;
+}
+.dd-arc[data-chosen] .dd-arc-base {
+  filter: drop-shadow(0 2px 5px var(--d-shade));
+}
+.dd-ring-label {
+  /* In the ring's own units (408 wide): the heading size, about 15px at its full 680, scaled with the reader's text. */
+  font-size: calc(var(--fs-heading) * 0.575);
+  fill: var(--d-text-2);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  /* It moves out with its slice, on the slice's own spring (.dd-arc). */
+  transition:
+    transform calc(var(--d-dur-move) * 1.1) var(--d-ease-spring),
+    opacity var(--d-dur-enter) ease;
+}
+.dd-ring-label[data-in] {
+  opacity: 1;
+}
+/* A slice's hover fades the other labels with their slices, as YNAB's does, so the one lit reads alone. */
+svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
+  opacity: 0.35;
+}
+.dd-ring-name {
+  fill: var(--d-text);
+  font-weight: var(--fw-semibold);
+}
+.dd-ring-label .money {
+  font-size: calc(var(--fs-heading) * 0.55);
+}
+/* The centre sits over the ring itself, inside the room its labels take either side (SpendingRing: PAD of WIDE). */
+.dd-ring-centre {
+  position: absolute;
+  inset-block: 0;
+  left: calc(100% * 80 / 408);
+  right: calc(100% * 80 / 408);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  pointer-events: none;
+  text-align: center;
+}
+/* What the total includes besides plain spending, under the figure as YNAB's info mark. */
+.dd-ring-info {
+  pointer-events: auto;
+  color: var(--d-accent);
+}
+.dd-ring-notes {
+  max-inline-size: 340px;
+  padding: 12px 14px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  line-height: var(--lh-prose);
+}
+.dd-ring-notes p {
+  margin: 0;
+}
+.dd-ring-notes .money {
+  color: var(--d-text);
+}
+.dd-ring-centre-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-inline-size: 62%;
+}
+.dd-ring-centre-label {
+  max-inline-size: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+}
+.dd-ring-centre-figure {
+  font-size: clamp(var(--fs-display), 4cqi, calc(var(--fs-display) * 1.364));
+  line-height: var(--lh-ui);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+/* ---- Motion: the app's durations, so reduced motion stills it (look.css). Text moves but never fades: a figure is
+   readable at full contrast mid-animation too. ---- */
+@keyframes dd-ring-pop {
+  from {
+    transform: scale(0.94);
+  }
+}
+@keyframes dd-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes dd-row-rise {
+  from {
+    transform: translateY(8px);
+  }
+}
+.dd-spend-bar-fill {
+  transform-origin: left center;
+  transition: inline-size calc(var(--d-dur-move) * 2) var(--d-ease-out);
+}
+[dir='rtl'] .dd-spend-bar-fill {
+  transform-origin: right center;
+}
+/* One entrance, shared by every report: motion.ts sets --dd-enter-ms and --dd-enter-ease on the report root while
+   data-report-entering is present, so headline count-ups, charts and lists start and finish together. */
+[data-report-entering] .dd-spend-bar-fill {
+  animation: dd-bar-grow var(--dd-enter-ms, 0ms) var(--dd-enter-ease, ease-out) both;
+}
+[data-report-entering] .dd-spend-table tbody tr[data-flip],
+[data-report-entering] .dd-trends-table tbody tr,
+[data-report-entering] .dd-report-table tbody tr,
+[data-report-entering] .dd-spend-findings > div,
+[data-report-entering] .dd-bal-legend li,
+[data-report-entering] .dd-oot-legend li,
+[data-report-entering] .dd-ib-chart svg {
+  animation: dd-row-rise var(--dd-enter-ms, 0ms) var(--dd-enter-ease, ease-out) both;
+}
+[data-report-entering] .dd-ring-centre-in {
+  animation: dd-ring-pop var(--dd-enter-ms, 0ms) var(--dd-enter-ease, ease-out) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-report-entering] :is(.dd-spend-bar-fill, .dd-spend-table tbody tr[data-flip], .dd-trends-table tbody tr, .dd-report-table tbody tr, .dd-spend-findings > div, .dd-bal-legend li, .dd-oot-legend li, .dd-ib-chart svg, .dd-ring-centre-in) {
+    animation: none;
+  }
+}
+
+/* The selected slice's transactions, in the list's place beside the ring: the way back, the slice's name and total,
+   a compact two-line row per transaction (newest first), and the total line. */
+/* A long list scrolls inside its card, between its name and its total, so the chart it belongs to stays where it is. Under
+   a chart the card takes half the window at most, which leaves the chart in sight. */
+.dd-spend-transactions {
+  display: flex;
+  flex-direction: column;
+  max-height: max(240px, 50cqh);
+  animation: dd-spend-panel-in var(--d-dur-move) var(--d-ease-out) both;
+}
+@keyframes dd-spend-panel-in {
+  from {
+    transform: translateY(6px);
+  }
+}
+.dd-spend-transactions .dd-crumbs .dd-link {
+  gap: 4px;
+}
+.dd-spend-tx-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-spend-tx-head h2 {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+}
+.dd-spend-tx-count {
+  flex: none;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+.dd-spend-tx-total {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.dd-spend-tx-close {
+  align-self: center;
+  margin-inline-end: -5px;
+}
+.dd-spend-transactions > :not(.dd-spend-tx-list) {
+  flex: none;
+}
+.dd-spend-tx-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* Its scrollbar shows whenever there is more to scroll to, drawn as the budget table's is (budget.css). */
+.dd-spend-tx-list::-webkit-scrollbar {
+  width: 11px;
+}
+.dd-spend-tx-list::-webkit-scrollbar-thumb {
+  min-height: 24px;
+  border: 2px solid transparent;
+  border-radius: 30px;
+  background-clip: padding-box;
+  background-color: var(--d-scroll-thumb);
+}
+.dd-spend-tx-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 20px;
+  /* The scrollbar comes out of the padding, so the figures end where the total does (scrollbar-inset.ts). */
+  padding-inline-end: calc(20px - var(--dd-own-scrollbar, 0px));
+  border-bottom: 1px solid var(--d-line);
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+  cursor: pointer;
+}
+.dd-spend-tx-list li:last-child .dd-spend-tx-row {
+  border-bottom: 0;
+}
+.dd-spend-tx-row:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-spend-tx-detail {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+}
+.dd-spend-tx-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--d-card-line);
+  font-weight: var(--fw-semibold);
+}
+
+/* ---- Spending Trends: the summary and stacked month chart in one card, then the month table in a second (YNAB's
+   layout). The page shell, bar and palette above are shared with Spending Breakdown. ---- */
+.dd-trends {
+  --dd-trend-line: light-dark(var(--d-c-chip-line), var(--d-n-off));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dd-trends-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: visible;
+}
+.dd-trends-summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+.dd-trends-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.dd-trends-stat-label {
+  padding-bottom: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-trends-stat-big {
+  color: var(--d-text);
+}
+.dd-trends-stat-total {
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+.dd-trends-chart {
+  position: relative;
+  height: 320px;
+  margin-top: 16px;
+}
+/* A part of a bar is pressed for its transactions; the others step back while one is, as Income Breakdown's flows do. */
+.dd-trends-part {
+  cursor: pointer;
+  outline: none;
+  transition: opacity var(--d-dur-quick) ease;
+}
+.dd-trends-chart[data-dim] .dd-trends-part[aria-pressed='false'] {
+  opacity: 0.28;
+}
+.dd-trends-chart[data-dim] .dd-trends-part[aria-pressed='false']:hover {
+  opacity: 0.62;
+}
+.dd-trends-part:focus-visible path {
+  stroke: var(--d-focus);
+  stroke-width: 2px;
+}
+.dd-trends-tip {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-inline-size: 136px;
+  max-inline-size: 200px;
+  padding: 10px 12px;
+  border: 1px solid var(--d-card-line);
+  border-radius: 8px;
+  background: var(--d-card);
+  box-shadow: var(--d-elevation-2);
+  color: var(--d-text);
+  text-align: start;
+  animation: dd-trends-tip-in var(--d-dur-quick) var(--d-ease-out);
+}
+/* The arrow is only for a pop-up over what it is about; one beside its point would point at something else. */
+.dd-tip-over::after {
+  content: '';
+  position: absolute;
+  left: calc(50% - var(--dd-tip-shift, 0px));
+  bottom: -5px;
+  width: 8px;
+  height: 8px;
+  margin-left: -4px;
+  border-right: 1px solid var(--d-card-line);
+  border-bottom: 1px solid var(--d-card-line);
+  background: var(--d-card);
+  transform: rotate(45deg);
+}
+@keyframes dd-trends-tip-in {
+  from {
+    translate: 0 2px;
+  }
+}
+.dd-trends-tip-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+.dd-trends-tip-figure {
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+.dd-trends-tip-share {
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-style: normal;
+  line-height: var(--lh-ui);
+}
+.dd-trends-notes {
+  margin-top: 8px;
+}
+.dd-trends-note {
+  margin: 0;
+}
+
+.dd-trends-table-card {
+  overflow: hidden;
+}
+.dd-trends-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.dd-trends-table th {
+  padding: 16px 24px;
+  text-align: start;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+  white-space: nowrap;
+}
+.dd-trends-table td {
+  padding: 16px 24px;
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+  transition: background-color var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-trends-table tbody tr:hover td {
+  background: var(--d-hover);
+}
+.dd-trends-table .dd-trends-num {
+  width: 1%;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dd-trends-table .dd-trends-cmp {
+  width: 224px;
+  text-align: end;
+  white-space: nowrap;
+}
+.dd-trends-cmp-head {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.dd-trends-table-card .dd-trends-info {
+  min-height: 0;
+  padding: 2px;
+  color: var(--d-muted);
+  transition: color var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-trends-table-card .dd-trends-info:is([data-hovered], :hover, [data-focus-visible], :focus-visible) {
+  color: var(--d-text);
+}
+.dd-trends-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--d-text-2);
+}
+.dd-trends-delta .k-icon {
+  color: var(--d-text-2);
+}
+.dd-trends-delta-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dd-trends-table td.dd-trends-empty {
+  padding: 0;
+}
+.dd-trends-empty .dd-empty {
+  padding: 24px 20px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-trends-tip {
+    animation: none;
+  }
+  .dd-trends-part,
+  .dd-trends-table td {
+    transition: none;
+  }
+}
+
+/* ---- Net Worth: the summary and assets/debts chart in one card, then the month table in a second (YNAB's layout).
+   The page shell, bar, palette and report table above are shared with Spending Breakdown and Spending Trends. ---- */
+.dd-nw {
+  --dd-nw-assets: var(--d-viz-1);
+  --dd-nw-debts: var(--d-neg-text);
+  --dd-nw-line: var(--d-text);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dd-nw-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: visible;
+}
+.dd-nw-summary {
+  display: flex;
+  flex-direction: column;
+}
+.dd-nw-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.dd-nw-label {
+  padding-bottom: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-nw-value {
+  color: var(--d-text);
+  font-weight: var(--fw-bold);
+}
+.dd-nw-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 0;
+  width: min(100%, 624px);
+  margin-top: 16px;
+}
+.dd-nw-stat {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  max-width: 208px;
+}
+.dd-nw-stat-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 16px;
+  margin-bottom: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: 16px;
+}
+.dd-nw-stat-value {
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.dd-nw-swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 20%;
+}
+.dd-nw-swatch[data-series='assets'] {
+  background: var(--dd-nw-assets);
+}
+.dd-nw-swatch[data-series='debts'] {
+  background: var(--dd-nw-debts);
+}
+.dd-nw-swatch[data-series='net'] {
+  inline-size: 12px;
+  block-size: 2px;
+  border-radius: 0;
+  background: var(--dd-nw-line);
+}
+.dd-nw-change {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+.dd-nw-change-text {
+  direction: ltr;
+  unicode-bidi: isolate;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.dd-nw-change-trend {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--d-muted);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-medium);
+  line-height: 20px;
+  white-space: nowrap;
+}
+.dd-nw-change[data-tone='pos'] .dd-nw-change-trend {
+  color: var(--d-inflow);
+}
+.dd-nw-change[data-tone='neg'] .dd-nw-change-trend {
+  color: var(--d-neg-text);
+}
+.dd-nw-change-trend .k-icon {
+  flex: none;
+}
+.dd-nw-chart {
+  height: 320px;
+  margin-top: 16px;
+}
+/* The tooltip travels with the pointer as YNAB's does; reduced motion makes the move immediate. */
+.dd-nw-chart .recharts-tooltip-wrapper {
+  transition: transform var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-trends-tip.dd-nw-tip {
+  gap: 0;
+  min-inline-size: 148px;
+  max-inline-size: 200px;
+  padding: 10px 16px 12px;
+}
+.dd-nw-tip-title {
+  padding-bottom: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-nw-tip-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+}
+.dd-nw-tip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-nw-tip .dd-nw-swatch {
+  inline-size: 10px;
+  block-size: 10px;
+  border-radius: 50%;
+}
+.dd-nw-tip .dd-nw-swatch[data-series='net'] {
+  inline-size: 12px;
+  block-size: 2px;
+  margin-inline: -1px;
+  border-radius: 0;
+}
+.dd-nw-tip-figure {
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+.dd-nw-table td.dd-nw-net {
+  font-weight: var(--fw-semibold);
+}
+.dd-nw-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--d-muted);
+}
+.dd-nw-delta[data-tone='pos'] {
+  color: var(--d-inflow);
+}
+.dd-nw-delta[data-tone='neg'] {
+  color: var(--d-neg-text);
+}
+.dd-nw-delta .k-icon {
+  flex: none;
+}
+.dd-nw-delta-pct {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-nw-chart .recharts-tooltip-wrapper {
+    transition: none;
+  }
+}
+
+/* ---- Balance Over Time: each account's month-end balance as a step or line (Toolkit's report), selectable accounts
+   grouped into one line, with the summary and chart card shared with Net Worth and Spending Trends. ---- */
+.dd-bal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dd-bal-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.dd-bal-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+}
+.dd-bal-type {
+  margin-inline-start: 0;
+}
+.dd-bal-type button {
+  width: auto;
+  height: 30px;
+  padding-inline: 12px;
+  font-size: var(--fs-body);
+}
+.dd-bal-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.dd-bal-swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 50%;
+}
+.dd-bal-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 14px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--d-card-line);
+  list-style: none;
+}
+.dd-bal-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-bal-legend-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 200px;
+}
+.dd-bal-legend-figure {
+  color: var(--d-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.dd-trends-tip.dd-bal-tip {
+  gap: 6px;
+  min-inline-size: 192px;
+  max-inline-size: 280px;
+}
+.dd-bal-tip-title {
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-bal-tip-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dd-bal-tip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-bal-tip-figures {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+.dd-bal-tip-figure {
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+.dd-bal-tip-change {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.dd-bal-tip-change-value {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.dd-bal-tip-change[data-tone='pos'] .dd-bal-tip-change-value {
+  color: var(--d-inflow);
+}
+.dd-bal-tip-change[data-tone='neg'] .dd-bal-tip-change-value {
+  color: var(--d-neg-text);
+}
+/* ---- Age of Money: a chart card (Current days over the month area chart, its 6 Months / 1 Year / 2 Years windows,
+   and a dashed average overlay from Toolkit's report graphs), then the explanation card (YNAB's layout). The page shell
+   is the shared one above. ---- */
+.dd-aom {
+  /* The reports' first colour: a line as Balance Over Time's, and under it a wash as soft as Income Breakdown's flows,
+     since a fill this large outshines the page at full strength. */
+  --dd-aom-area: var(--d-viz-1);
+  --dd-aom-line: var(--d-viz-1);
+  --dd-aom-active: var(--d-viz-1);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding-top: 20px;
+}
+.dd-aom-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: visible;
+}
+.dd-aom-card-empty {
+  align-items: center;
+  justify-content: center;
+}
+.dd-aom-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-inline-size: 374px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--d-band);
+  text-align: center;
+}
+.dd-aom-empty h4 {
+  margin: 0 0 4px;
+  color: var(--d-text);
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+.dd-aom-empty p {
+  margin: 0;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-prose);
+}
+.dd-aom-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.dd-aom-current {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.dd-aom-label {
+  padding-bottom: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-aom-value {
+  color: var(--d-text);
+  font-weight: var(--fw-bold);
+  line-height: var(--lh-tight);
+}
+/* Every days figure is isolated and left to right, whatever the page's direction (CLAUDE.md). */
+.dd-aom-days {
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-variant-numeric: tabular-nums;
+}
+.dd-aom-windows {
+  margin-inline-start: auto;
+}
+.dd-aom-windows button {
+  width: auto;
+  height: 30px;
+  padding-inline: 12px;
+  font-size: var(--fs-body);
+}
+.dd-aom-chart {
+  height: 300px;
+  margin-top: 16px;
+}
+/* The tooltip travels with the pointer as YNAB's does; reduced motion makes the move immediate. */
+.dd-aom-chart .recharts-tooltip-wrapper {
+  transition: transform var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-trends-tip.dd-aom-tip {
+  min-inline-size: 136px;
+  max-inline-size: 180px;
+  padding: 12px 16px;
+}
+.dd-aom-tip-title {
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-aom-tip-days {
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+}
+.dd-aom-tip-average {
+  margin-top: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-style: normal;
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-aom-info h2 {
+  margin: 0;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--d-line);
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-ui);
+}
+.dd-aom-info-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px 20px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  line-height: var(--lh-prose);
+}
+.dd-aom-info-content p {
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-aom-chart .recharts-tooltip-wrapper {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .dd-aom {
+    --dd-aom-area: Canvas;
+    --dd-aom-line: CanvasText;
+    --dd-aom-active: Highlight;
+  }
+}
+
+/* ---- Income Breakdown: a card with the range's totals over Toolkit's Sankey of income payees and positive categories
+   into Budget, Budget into master categories and their subcategories, and Net loss or Net gain. The page shell, bar and
+   palette above are the shared ones; the columns and labels mirror in right-to-left and the flows still read in from
+   the reading start. ---- */
+.dd-ib {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dd-ib-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: visible;
+}
+.dd-ib-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 16px 36px;
+}
+.dd-ib-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.dd-ib-stat-label {
+  padding-bottom: 4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-ib-stat-value {
+  color: var(--d-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-tight);
+  font-variant-numeric: tabular-nums;
+}
+.dd-ib-chart {
+  position: relative;
+  margin-top: 12px;
+}
+.dd-ib-chart svg {
+  display: block;
+  direction: ltr;
+  overflow: visible;
+}
+.dd-ib-chart svg [data-keeps-selection] {
+  cursor: pointer;
+}
+.dd-ib-node:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+.dd-ib-link,
+.dd-ib-node-bar {
+  transition: opacity var(--d-dur-quick) ease;
+}
+.dd-ib-link {
+  opacity: 0.28;
+}
+.dd-ib-link[data-connected] {
+  opacity: 0.62;
+}
+.dd-ib-link[data-lit] {
+  opacity: 0.8;
+}
+.dd-ib-chart svg[data-dim] .dd-ib-link:not([data-connected]) {
+  opacity: 0.06;
+}
+.dd-ib-chart svg[data-dim] .dd-ib-node:not([data-connected]) .dd-ib-node-bar {
+  opacity: 0.28;
+}
+.dd-ib-chart svg[data-dim] .dd-ib-node:not([data-connected]) text {
+  opacity: 0.32;
+}
+.dd-ib-node-name,
+.dd-ib-node-value {
+  paint-order: stroke;
+  stroke: var(--d-card);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  transition: opacity var(--d-dur-quick) ease;
+}
+.dd-ib-node-name {
+  fill: var(--d-text);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+}
+.dd-ib-node-value {
+  fill: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-regular);
+  font-variant-numeric: tabular-nums;
+}
+.dd-tip-over {
+  position: absolute;
+  z-index: 4;
+  transform: translate(-50%, calc(-100% - 14px));
+  pointer-events: none;
+}
+.dd-tip-over[data-below] {
+  transform: translate(-50%, 16px);
+}
+.dd-tip-over[data-below]::after {
+  display: none;
+}
+.dd-ib-arrow {
+  display: inline-block;
+}
+.dd-ib-options label:has(input:disabled) {
+  color: var(--d-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-ib-link,
+  .dd-ib-node-bar,
+  .dd-ib-node-name,
+  .dd-ib-node-value {
+    transition: none;
+  }
+}
+
+/* ---- Outflow Over Time: one line per month across the days of the month, daily or cumulative, with a dashed
+   average of the whole months before this one (Toolkit's report; Actual's average line). The page shell, bar,
+   summary, tooltip and palette are shared with Spending Trends and Net Worth. ---- */
+.dd-oot {
+  --dd-oot-1: var(--dd-s1);
+  --dd-oot-2: var(--dd-s2);
+  --dd-oot-3: var(--dd-s3);
+  --dd-oot-4: var(--dd-s4);
+  --dd-oot-5: var(--dd-s5);
+  --dd-oot-6: var(--dd-s6);
+  --dd-oot-7: var(--dd-s7);
+  --dd-oot-8: light-dark(var(--d-a-42), var(--d-a-70));
+  --dd-oot-9: light-dark(var(--d-b-chosen-lift), var(--d-i-74));
+  --dd-oot-10: light-dark(var(--d-p-text), var(--d-r-74));
+  --dd-oot-11: light-dark(var(--d-g-48), var(--d-g-68));
+  --dd-oot-12: light-dark(var(--d-c-text-2), var(--d-c-chip-line));
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dd-oot-card {
+  display: flex;
+  flex-direction: column;
+  padding: 24px;
+  overflow: visible;
+}
+.dd-oot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 16px;
+}
+.dd-oot-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-inline-start: auto;
+}
+.dd-oot-mode {
+  margin-inline-start: 0;
+}
+.dd-oot-mode button {
+  width: auto;
+  height: 30px;
+  padding-inline: 12px;
+  font-size: var(--fs-body);
+}
+.dd-oot-average {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+}
+.dd-oot-average input {
+  accent-color: var(--d-control-on);
+}
+.dd-oot-months {
+  width: 68px;
+}
+.dd-oot-average-unit {
+  margin-inline-start: -4px;
+  color: var(--d-text-2);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+.dd-oot-chart {
+  height: 320px;
+  margin-top: 16px;
+}
+/* The tooltip travels with the pointer as YNAB's does; reduced motion makes the move immediate. */
+.dd-oot-chart .recharts-tooltip-wrapper {
+  transition: transform var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-trends-tip.dd-oot-tip {
+  min-inline-size: 200px;
+  max-inline-size: 260px;
+  padding: 10px 12px 12px;
+  gap: 4px;
+}
+.dd-oot-tip-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+.dd-oot-tip-row strong {
+  color: var(--d-text);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+.dd-oot-tip-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.dd-oot-swatch {
+  display: inline-block;
+  flex: none;
+  inline-size: 16px;
+  block-size: 3px;
+  border-radius: 2px;
+  background: var(--dd-c);
+}
+.dd-oot-swatch[data-avg] {
+  block-size: 0;
+  border-block-start: 2px dashed var(--d-text-2);
+  border-radius: 0;
+  background: none;
+}
+.dd-oot-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.dd-oot-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  line-height: var(--lh-ui);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-oot-chart .recharts-tooltip-wrapper {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .dd-oot {
+    --dd-oot-1: CanvasText;
+    --dd-oot-2: CanvasText;
+    --dd-oot-3: CanvasText;
+    --dd-oot-4: CanvasText;
+    --dd-oot-5: CanvasText;
+    --dd-oot-6: CanvasText;
+    --dd-oot-7: CanvasText;
+    --dd-oot-8: CanvasText;
+    --dd-oot-9: CanvasText;
+    --dd-oot-10: CanvasText;
+    --dd-oot-11: CanvasText;
+    --dd-oot-12: CanvasText;
+  }
+}

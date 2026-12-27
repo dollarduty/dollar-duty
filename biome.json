@@ -4,6 +4,11 @@
   "files": { "includes": ["**", "!test/fixtures"] },
   "formatter": { "enabled": false },
   "assist": { "enabled": false },
-  "linter": { "enabled": true, "rules": { "preset": "recommended", "suspicious": { "noImportCycles": "error" } } },
-  "overrides": [{ "includes": ["harness/**", "test/**"], "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } } }]
+  "linter": { "enabled": true, "domains": { "react": "none" }, "rules": { "preset": "recommended", "suspicious": { "noImportCycles": "error" } } },
+  "overrides": [
+    { "includes": ["src/desktop/**"], "linter": { "domains": { "react": "recommended" } } },
+    { "includes": ["src/styles.css", "src/styles/**"], "linter": { "rules": { "a11y": { "useGenericFontNames": "off" }, "suspicious": { "noDuplicateProperties": "off" } } } },
+    { "includes": ["**/*.css"], "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } } },
+    { "includes": ["harness/**", "test/**"], "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } } }
+  ]
 }

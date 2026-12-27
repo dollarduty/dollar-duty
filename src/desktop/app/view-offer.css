@@ -1,0 +1,50 @@
+/* The phone view, offered when the window is narrower than the desktop has room for (ViewOffer.tsx): a tinted bar across
+   the window's top, as YNAB's notices are. It slides down and the page moves down with it, so nothing is covered.
+   --offer-room is the height it takes (views/view-offer.ts). */
+@property --offer-room {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+:root[data-view-offer] {
+  transition: --offer-room var(--d-dur-enter) var(--d-ease-out);
+}
+[data-view-offer] #root {
+  box-sizing: border-box;
+  padding-block-start: var(--offer-room);
+}
+/* What is fixed to the window's top moves with the page: the sidebar's button. */
+[data-view-offer] .k-btn[data-dd-side-toggle='side'] {
+  margin-block-start: var(--offer-room);
+}
+.dd-view-offer {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2999;
+  display: flex;
+  align-items: center;
+  gap: 8px 12px;
+  /* In the installed window, below the window's own controls. */
+  padding-block: calc(8px + var(--dd-bar-height, 0px)) 8px;
+  padding-inline: 16px 8px;
+  color: var(--d-text);
+  background: var(--d-accent-soft);
+  animation: view-offer-in var(--d-dur-enter) var(--d-ease-out) backwards;
+}
+.dd-view-offer-words {
+  flex: 1;
+}
+.dd-view-offer[data-leaving] {
+  animation: view-offer-out var(--d-dur-enter) var(--d-ease-out) forwards;
+}
+@keyframes view-offer-in {
+  from {
+    transform: translateY(-100%);
+  }
+}
+@keyframes view-offer-out {
+  to {
+    transform: translateY(-100%);
+  }
+}

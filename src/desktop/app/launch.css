@@ -1,0 +1,570 @@
+/* The budget chooser and its forms (App.tsx's BudgetChooser, its BudgetEntryOverlay): a card on the dimmed app (kit.css's
+   k-overlay), whether a budget is open behind it or none is yet. Every colour is a look.css role; logical properties
+   throughout, for right to left. */
+
+/* The app before a budget is open (App.tsx's Waiting). Its placeholder bars stand still while nothing is being read. */
+.dd-waiting {
+  height: 100%;
+}
+.dd-waiting[data-still] .dd-skel,
+.dd-waiting[data-still] .dd-skel::after {
+  animation: none;
+}
+@keyframes dd-launch-fade {
+  from {
+    opacity: 0;
+  }
+}
+.dd-launch-card {
+  box-sizing: border-box;
+  padding: 22px 24px 24px;
+  color: var(--d-text);
+  background: var(--d-card);
+  border: 1px solid var(--d-card-line);
+  border-radius: 14px;
+  box-shadow: var(--d-elevation-2);
+  outline: none;
+}
+
+/* ---------- The chooser ---------- */
+
+.dd-chooser-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+.dd-chooser-head h2 {
+  flex: 1;
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-title);
+}
+.dd-choices {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dd-choice {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  min-height: 56px;
+  padding: 10px 16px;
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: start;
+  color: var(--d-text);
+  background: var(--d-card);
+  border: 1px solid var(--d-chip-line);
+  border-radius: 10px;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+.dd-choice:hover:enabled {
+  background: var(--d-hover);
+}
+.dd-choice:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+}
+.dd-choice:disabled:not([data-opening]) {
+  color: var(--d-text-2);
+}
+.dd-choice[data-opening] {
+  border-color: var(--d-accent);
+  background: var(--d-selected);
+}
+.dd-choice-name {
+  font-weight: var(--fw-medium);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-choice-note {
+  grid-column: 1;
+  grid-row: 2;
+  font-size: var(--fs-caption);
+  color: var(--d-text-2);
+}
+.dd-choice-meta {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--d-text-2);
+}
+.dd-choice-arrow {
+  font-size: var(--fs-title);
+}
+:root[dir='rtl'] .dd-choice-arrow {
+  display: inline-block;
+  transform: scaleX(-1);
+}
+.dd-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  font-size: var(--fs-body);
+  background: var(--d-card);
+  border: 1px solid var(--d-chip-line);
+  border-radius: 10px;
+  transition:
+    background 120ms ease,
+    border-color 120ms ease;
+}
+.dd-option:hover {
+  background: var(--d-hover);
+}
+.dd-option:has(input:checked) {
+  border-color: var(--d-accent);
+  background: var(--d-selected);
+}
+.dd-option:has(input:focus-visible) {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+}
+.dd-option input {
+  margin: 3px 0 0;
+  accent-color: var(--d-accent);
+}
+.dd-option-title {
+  display: block;
+  font-weight: var(--fw-semibold);
+}
+.dd-option-note {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--fs-caption);
+  color: var(--d-text-2);
+}
+/* ---------- A form's fields (New Budget, the imports, Settings) ---------- */
+
+.dd-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  max-width: 480px;
+}
+.dd-field-pair {
+  display: flex;
+  gap: 14px;
+}
+.dd-labelled {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.dd-labelled > :first-child {
+  font-weight: var(--fw-semibold);
+}
+/* The kit's field, with the caret every menu button has in place of the browser's own arrow. */
+.dd-field-select {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.dd-field-select select {
+  appearance: none;
+  padding-inline-end: 26px;
+  text-overflow: ellipsis;
+}
+.dd-field-select svg {
+  position: absolute;
+  inset-inline-end: 9px;
+  color: var(--d-text-2);
+  pointer-events: none;
+}
+.dd-field-note {
+  margin: -6px 0 0;
+  font-size: var(--fs-caption);
+  line-height: var(--lh-prose);
+  color: var(--d-text-2);
+}
+.dd-field-note[data-problem] {
+  color: var(--d-neg-fg);
+}
+
+/* New Budget and the import's steps: the heading over a hairline from edge to edge, then the fields and the buttons at the end. */
+.dd-launch-form h2 {
+  margin: -4px -24px 18px;
+  padding: 0 24px 16px;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+  letter-spacing: var(--ls-title);
+  border-bottom: 1px solid var(--d-card-line);
+}
+.dd-launch-form footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+/* ---------- Import budget (ImportBudget.tsx) ---------- */
+
+.dd-launch-form .dd-import-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dd-import-body p {
+  margin: 0;
+  line-height: var(--lh-prose);
+}
+.dd-import-body a {
+  color: var(--d-accent);
+}
+.dd-import-quiet {
+  font-size: var(--fs-caption);
+  color: var(--d-text-2);
+}
+.dd-import-problem {
+  color: var(--d-neg-fg);
+}
+/* Back stands apart at the start; the buttons that finish are at the end. */
+.dd-launch-form footer > .dd-launch-back {
+  margin-inline-end: auto;
+}
+.dd-token {
+  display: flex;
+  gap: 8px;
+}
+.dd-token > input {
+  flex: 1;
+  min-width: 0;
+}
+.dd-text-button {
+  align-self: flex-start;
+  padding: 0;
+  font: inherit;
+  font-size: var(--fs-caption);
+  color: var(--d-accent);
+  background: none;
+  border: 0;
+}
+.dd-text-button:hover {
+  text-decoration: underline;
+}
+.dd-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 28px 16px;
+  font-size: var(--fs-caption);
+  color: var(--d-text-2);
+  border: 1px dashed var(--d-input-line);
+  border-radius: 10px;
+}
+.dd-drop[data-over] {
+  background: var(--d-selected);
+  border-color: var(--d-accent);
+}
+/* The one thing to know first: whether the accounts came out right. */
+.dd-import-verdict {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.dd-import-verdict > .k-icon {
+  flex: none;
+  margin-top: 1px;
+  color: var(--d-pos-fg);
+}
+.dd-import-verdict strong {
+  display: block;
+  font-weight: var(--fw-semibold);
+}
+/* What else there is to know, a line each, opening in place. */
+.dd-import-rows {
+  border-block: 1px solid var(--d-chip-line);
+}
+.dd-import-rows details + details {
+  border-top: 1px solid var(--d-chip-line);
+}
+.dd-import-rows summary {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 40px;
+  list-style: none;
+}
+.dd-import-rows summary::-webkit-details-marker {
+  display: none;
+}
+.dd-import-rows summary:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+.dd-import-rows summary > :first-child {
+  flex: 1;
+}
+.dd-import-rows summary > .k-icon {
+  color: var(--d-text-2);
+  transition: rotate 120ms ease;
+}
+.dd-import-rows details[open] > summary > .k-icon {
+  rotate: 180deg;
+}
+.dd-import-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--d-text-2);
+}
+.dd-import-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: 14px;
+}
+.dd-import-details ul {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-inline-start: 18px;
+  line-height: var(--lh-prose);
+}
+.dd-import-details table {
+  width: 100%;
+  font-size: var(--fs-small);
+  border-collapse: collapse;
+}
+.dd-import-details :is(th, td) {
+  padding: 4px 0;
+  text-align: end;
+  vertical-align: top;
+}
+.dd-import-details :is(th, td) + :is(th, td) {
+  padding-inline-start: 12px;
+}
+.dd-import-details :is(th, td):first-child {
+  text-align: start;
+}
+.dd-import-details th {
+  font-weight: var(--fw-medium);
+  color: var(--d-text-2);
+}
+.dd-import-details td .dd-field-select {
+  width: 160px;
+  margin-top: 4px;
+}
+.dd-import-details tr[data-differs] {
+  color: var(--d-neg-fg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-import-rows summary > .k-icon {
+    transition: none;
+  }
+}
+
+/* An option that is on or off: its words, then a switch at the row's end. */
+.dd-toggle {
+  justify-content: space-between;
+  align-items: center;
+}
+.dd-toggle .dd-switch {
+  flex: 0 0 auto;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  appearance: none;
+  background: var(--d-bar-track);
+  border: 1px solid var(--d-mark);
+  border-radius: 10px;
+  transition: background 120ms ease;
+}
+.dd-toggle .dd-switch::after {
+  content: '';
+  position: absolute;
+  top: 1px;
+  inset-inline-start: 1px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--d-knob);
+  box-shadow: var(--d-elevation-1);
+  transition: translate 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.dd-toggle .dd-switch:checked {
+  background: var(--d-control-on);
+}
+.dd-toggle .dd-switch:checked::after {
+  translate: 14px 0;
+}
+:root[dir='rtl'] .dd-toggle .dd-switch:checked::after {
+  translate: -14px 0;
+}
+.dd-toggle:has(.dd-switch:disabled) {
+  opacity: 0.6;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-toggle .dd-switch,
+  .dd-toggle .dd-switch::after {
+    transition: none;
+  }
+}
+.dd-steps {
+  margin: 0;
+  padding-inline-start: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dd-choice-ghost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px;
+  padding: 10px 16px;
+  border: 1px solid var(--d-chip-line);
+  border-radius: 10px;
+}
+.dd-ghost-bar {
+  display: inline-block;
+  height: 9px;
+  border-radius: 5px;
+  background: var(--d-bar-track);
+}
+.dd-spin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid color-mix(in oklch, currentColor 25%, transparent);
+  border-top-color: currentColor;
+  border-radius: 50%;
+  animation: dd-spin 800ms linear infinite;
+}
+@keyframes dd-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-spin {
+    animation-duration: 2400ms;
+  }
+}
+/* A new-YNAB import's stage and overall progress (ImportBudget.tsx). */
+.dd-import-progress {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.dd-import-progress-text {
+  font-variant-numeric: tabular-nums;
+}
+.dd-import-progress-bar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--d-bar-track);
+}
+.dd-import-progress-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--d-accent);
+  transform-origin: left;
+  transition: transform 150ms ease-out;
+}
+:root[dir='rtl'] .dd-import-progress-bar > span {
+  transform-origin: right;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-import-progress-bar > span {
+    transition: none;
+  }
+}
+.dd-chooser-quiet {
+  margin: 0 0 4px;
+  color: var(--d-muted);
+}
+.dd-chooser-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+/* ---------- Which device is this? (ChooseDevice.tsx) ---------- */
+
+/* The device playground's "In page": the question is the page's empty state, a card where the budget will be, rising
+   in. */
+.dd-device-dock {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 140px 24px 24px;
+  overflow-y: auto;
+}
+.dd-device-card {
+  width: 460px;
+  max-width: 100%;
+  box-shadow: var(--d-elevation-1);
+  animation: dd-device-rise 240ms ease;
+}
+@keyframes dd-device-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dd-device-card {
+    animation: dd-launch-fade 120ms ease;
+  }
+}
+.dd-device-lead {
+  margin: -6px 0 14px;
+  line-height: var(--lh-prose);
+  color: var(--d-text-2);
+}
+.dd-device-problem {
+  color: var(--d-neg-fg);
+}
+.dd-device-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dd-device-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.dd-device-letter {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+  background: var(--d-band);
+  border: 1px solid var(--d-chip-line);
+}
+.dd-device-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* A device has no line under its name, so its row is one line, the arrow beside the name. */
+.dd-device-card .dd-choice-meta {
+  grid-row: 1;
+}

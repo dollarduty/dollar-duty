@@ -1,0 +1,167 @@
+/* The Activity tab as a full-screen navigation stack (see activity-view.tsx). The shared .tab-stack
+   look lives in accounts.css; this only adds what is particular to the Activity lists. */
+
+/* Trailing delete on a queued transaction, as a small tinted circle like the register's actions. */
+.tab-stack .tx-delete {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ios-radius-circle);
+  background: var(--ios-fill);
+  color: var(--ios-secondary-label);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ios-duration-fade) var(--ios-spring);
+}
+.tab-stack .tx-delete:active {
+  transform: scale(0.92);
+}
+
+/* Search, then its filters as small buttons in a row under it (so a filter never looks like a second field).
+   The page body already insets it to the page's edges. */
+.tab-stack .spend-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 8px;
+}
+.tab-stack .spend-tools > .ios-search {
+  flex: 1 0 100%;
+}
+/* As the Budget tab's search (budget-tab.css): it fades and shrinks away under the page's bar, which overlays the
+   scrolling page, so the timeline's view starts under the bar. Activity's and an account register's both. */
+@supports (animation-timeline: view()) {
+  .tab-stack .spend-tools > .ios-search {
+    animation: budget-search-away linear both;
+    animation-timeline: view(block var(--ios-bar-h, 0px) 0px);
+    animation-range: exit-crossing 0% exit-crossing 55%;
+    transform-origin: 50% 100%;
+  }
+}
+.tab-stack .spend-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-label);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Pressed, a chip shrinks a little and springs back when let go, as the entry sheet's chips do (.chip-btn). */
+.tab-stack .spend-filter {
+  transition: scale var(--ios-duration-release) var(--ios-spring-bouncy);
+}
+.tab-stack .spend-filter:active {
+  scale: 0.94;
+  transition-duration: var(--ios-duration-tap);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-stack .spend-filter:active {
+    scale: none;
+  }
+}
+.tab-stack .spend-filter.on {
+  background: var(--pr-pos-bg);
+  color: var(--pr-pos-fg);
+}
+
+/* Desktop's search drop-down under the search field (register-search.tsx): a short scrolling list, each row its
+   grey prefix and what it finds; a master category or account kind in bold, a hint row in grey. */
+.tab-stack .search-suggestions {
+  max-height: 40vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.tab-stack .search-suggestion {
+  gap: 6px;
+  justify-content: flex-start;
+  text-align: start;
+}
+.tab-stack .search-suggestion-prefix,
+.tab-stack .search-suggestion.hint {
+  color: var(--ios-secondary-label);
+}
+.tab-stack .search-suggestion-heading {
+  font-weight: 600;
+}
+
+/* Amount over the account name, right-aligned, with the cleared mark after it at the row's edge. */
+.tab-stack .spend-end {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+/* A day's heading stays under the bar while its rows scroll by, as a plain UITableView's section headers do; the
+   next day's pushes it off. It sticks at the page's edge, under the bar's padding, tucked up under the bar's 6px fade so
+   no row shows between them. A day far off screen is drawn empty (activity-view.tsx), at its measured height or, never
+   yet drawn, about its size: a heading and `--rows` rows, until days drawn give their measure. */
+.tab-stack .day-header {
+  position: sticky;
+  z-index: 1;
+  top: -6px;
+}
+.tab-stack .day-section:empty {
+  height: calc(44px + var(--rows, 4) * 3.6em);
+}
+
+/* The month's name where a month begins, as Photos and Wallet mark one: a title over the days, scrolling with them. */
+.tab-stack .month-heading {
+  margin: 12px 0 0;
+  padding: 0 4px;
+  color: var(--ios-label);
+  font: 700 var(--ios-text-title2)/28px -apple-system, system-ui, sans-serif;
+  font: -apple-system-title2;
+  font-weight: 700;
+}
+
+/* The end of the list read a page at a time (MorePages): the spinner fades in only if a page is slow to come. */
+.more-pages {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  color: var(--ios-secondary-label);
+  animation: more-pages var(--ios-duration-fade) var(--ios-duration-quick) both;
+}
+@keyframes more-pages {
+  from {
+    opacity: 0;
+  }
+}
+.list-end {
+  margin: 0;
+  padding: 8px 0 4px;
+  text-align: center;
+  color: var(--ios-secondary-label);
+  font: var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  font: -apple-system-footnote;
+}
+
+/* The list's head (YNAB's iPhone app): what waits for review, with a Review capsule, and the uncleared. */
+.activity-head .ios-row-label {
+  font-weight: 400;
+}
+.activity-count {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.activity-review {
+  flex: 0 0 auto;
+  padding: 4px 12px;
+  border-radius: var(--ios-radius-capsule);
+  background: color-mix(in srgb, var(--ios-tint) 14%, transparent);
+  color: var(--ios-tint);
+  font-size: var(--ios-text-subheadline);
+  font-weight: 600;
+}

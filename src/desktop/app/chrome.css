@@ -1,0 +1,1437 @@
+/*
+ * The sidebar and title bar: the sidebar is the page itself, with no line between them; the
+ * page you are on is a grey pill (aria-current) with its icon in the accent; every balance has its symbol and
+ * negative ones are red. test/desktop/theme-contrast.test.ts holds its text to 4.5:1 on the page, a hovered row and
+ * the chosen one, in both themes.
+ */
+
+/* The Mac's conventions. The frame's words (sidebar, title bar, tabs, headings, buttons, menus) don't
+   select when dragged across, as an app's don't; figures and fields do, so a balance can be copied. Whatever
+   you can press shows the hand (below). */
+.dd-side,
+.dd-titlebar,
+.dd-tabs,
+.k-btn,
+.k-menu,
+h1,
+h2,
+h3,
+th,
+label {
+  -webkit-user-select: none;
+  user-select: none;
+}
+.money,
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+/* The sidebar's balances are on rows that drag to reorder the accounts, so they stay with the row. */
+.dd-side .money {
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* Everything you can press shows the hand, as YNAB's does (2026-12-04): links, buttons, chips, menu items, tabs, the
+   options of a list, checkboxes and switches, and the rows that open something. Not when it is off. Fields keep the text
+   cursor and the panes' edges their resize cursor. At no specificity, so a control's own rule can still say otherwise;
+   a control drawn with `all: unset` (which takes the cursor too) sets the hand itself. */
+:where(
+    a[href],
+    button,
+    summary,
+    select,
+    [role='button'],
+    [role='link'],
+    [role='tab'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='option'],
+    [role='checkbox'],
+    [role='radio'],
+    [role='switch'],
+    label:has(input[type='checkbox'], input[type='radio']),
+    input[type='checkbox'],
+    input[type='radio']
+  ) {
+  cursor: pointer;
+}
+:where(:disabled, [data-disabled], [aria-disabled='true'], label:has(input:disabled)) {
+  cursor: default;
+}
+
+.dd-side {
+  /* Its focus rings in its own colour: the navy accent would vanish on the navy (look.css --d-side-focus). */
+  --d-focus: var(--d-side-focus);
+  /* 260px at the default text size (YNAB's; .dd-side-wrap), wider as a reader's text size grows, so the names and
+     balances keep their room. */
+  box-sizing: border-box;
+  width: var(--dd-side-width, 16.25rem);
+  flex-shrink: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--d-side);
+  /* The line between the sidebar and the page, as claude.ai draws it (a card's own line, so it follows the theme). */
+  border-inline-end: 1px solid var(--d-side-line);
+  color: var(--d-side-text);
+  /* The accounts at 14px, as YNAB's (measured 2026-12-05): its pages are 16px, its accounts 14 and their balances 12,
+     so the sidebar sits under the budget's 16px names rather than over them. */
+  font-size: var(--fs-body);
+  /* The kit's 8% hover barely showed on the navy: the sidebar's rows lift a step more under the pointer. */
+  --d-layer-hover: 12%;
+  --d-layer-press: 18%;
+}
+/* Back and Forward (PageNav.tsx): square icon buttons. */
+.dd-page-navs {
+  display: flex;
+  gap: 2px;
+  margin-inline-end: 8px;
+}
+.dd-page-nav.k-btn-bare {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  justify-content: center;
+}
+/* An arrow that means "back" points the way the page reads. */
+.dd-mirror:dir(rtl) {
+  transform: scaleX(-1);
+}
+.dd-side-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px 16px;
+  /* The scrollbar's room is kept whether or not one shows, so opening a group never slides every balance sideways
+     (YNAB's do). The room comes out of the end padding (Sidebar.tsx measures it as --dd-side-gutter): the figures end
+     10px from the edge with a classic scrollbar or an overlay one. */
+  scrollbar-gutter: stable;
+  padding-inline-end: max(0px, calc(10px - var(--dd-side-gutter, 0px)));
+  /* A thin thumb in the sidebar's own colours: the browser's light track was a bright stripe down the dark band,
+     right beside the edge that resizes it. */
+  scrollbar-width: thin;
+  scrollbar-color: var(--d-side-line) transparent;
+}
+.dd-side-scroll:hover {
+  scrollbar-color: var(--d-side-text-2) transparent;
+}
+/* The sidebar's head: the room its button takes (below), as tall as the title bar beside it (37px). */
+.dd-side-head {
+  flex: none;
+  box-sizing: border-box;
+  height: 37px;
+  display: flex;
+  align-items: center;
+  padding-inline: 20px 10px;
+}
+.dd-side-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--fw-semibold);
+}
+/* In a tab the sidebar's button stays in the corner, before the name. */
+[data-frame='tab'] .dd-side-head {
+  padding-inline-start: 50px;
+}
+/* The sidebar's button in a tab (SidebarToggle.tsx): over the window's top corner, above the sidebar, so it never
+   moves; centred 28px in, over the pages' icons. */
+.k-btn[data-dd-side-toggle='side'] {
+  position: fixed;
+  z-index: 1501;
+  inset-block-start: 3px;
+  inset-inline-start: 13px;
+  --d-focus: var(--d-side-focus);
+  color: var(--d-side-text);
+}
+/* On the folded rail it is our icon, which turns into the sidebar's under the pointer or the keyboard's focus. */
+.dd-side-toggle-brand > img {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: var(--k-radius);
+}
+.dd-side-toggle-brand > :is(img, .k-icon) {
+  transition: opacity var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-side-toggle-brand:not(:hover, :focus-visible) > .k-icon,
+.dd-side-toggle-brand:is(:hover, :focus-visible) > img {
+  opacity: 0;
+}
+/* The sidebar's foot: the account's menu. */
+.dd-side-foot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--d-side-line);
+}
+/* The account's chip (AccountMenu.tsx), as Claude's desktop keeps its account at the foot: an initial in a circle and
+   the Dropbox email, a row as tall as the pages' links, in the sidebar's own colours. */
+.dd-account {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: var(--fs-small);
+  color: var(--d-side-text);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--k-radius);
+  text-align: start;
+}
+.dd-account:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-account-avatar {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  color: var(--d-side-text);
+  background-color: var(--d-side-line);
+}
+/* The account chip's initial (AccountMenu.tsx): drawn here so it is no part of the button's text. */
+.dd-account-avatar[data-initial]::before {
+  content: attr(data-initial);
+}
+/* The account chip's sync dot (sync-note.ts SyncTone): on the avatar's corner while something is wrong, ringed in the
+   sidebar's colour so it reads on the initial's circle. None while all is well. */
+.dd-account-avatar {
+  position: relative;
+}
+.dd-account-avatar[data-tone]::after {
+  content: '';
+  position: absolute;
+  inset-block-end: -1px;
+  inset-inline-end: -1px;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--d-side);
+}
+.dd-account-avatar[data-tone='warning']::after {
+  background-color: var(--d-side-warn);
+}
+.dd-account-avatar[data-tone='error']::after {
+  background-color: var(--d-side-neg);
+}
+/* The account chip's sync icon (AccountMenu.tsx): on the avatar's top corner while a sync runs, turning (.dd-sync-turning),
+   ringed in the sidebar's colour like the dot, so a sync is seen at a glance. */
+.dd-account-syncing {
+  position: absolute;
+  inset-block-start: -4px;
+  inset-inline-end: -4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  color: var(--d-side-text);
+  background-color: var(--d-side);
+}
+/* The email over the sync line, both cut short rather than wrapped. */
+.dd-account-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: var(--lh-ui);
+}
+.dd-account-who,
+.dd-account-sync {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-account-sync {
+  font-size: var(--fs-caption);
+  color: var(--d-side-text-2);
+}
+.dd-account-caret {
+  flex: none;
+  color: var(--d-side-press);
+}
+
+/* Everything clickable in the sidebar takes the hand, as YNAB's does. */
+.dd-side a {
+  text-decoration: none;
+}
+.dd-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.dd-nav button {
+  appearance: none;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  text-align: start;
+}
+.dd-nav button:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-nav :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--k-radius);
+  color: var(--d-side-text);
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-medium);
+}
+.dd-nav svg {
+  flex: none;
+}
+
+/* The search over everything (Sidebar.tsx SearchEverything): its field and types stay, its results scroll. */
+.k-dialog.dd-find {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: min(574px, calc(100vh - 40px));
+  padding: 0;
+  overflow: hidden;
+}
+.dd-find .k-dialog-head {
+  position: absolute;
+  inset-block-start: 12px;
+  inset-inline-end: 14px;
+  margin: 0;
+}
+.dd-find .k-dialog-title {
+  display: none;
+}
+.dd-find-top {
+  flex: none;
+  padding: 14px 24px;
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-find-top input {
+  display: block;
+  width: calc(100% - 32px);
+  height: 26px;
+  margin-bottom: 10px;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: var(--d-text);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+.dd-find-top input::placeholder {
+  color: var(--d-muted);
+}
+.dd-find-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.dd-find-types button {
+  appearance: none;
+  height: 28px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--k-radius);
+  background-color: transparent;
+  color: var(--d-text);
+  font: inherit;
+  font-size: var(--fs-body);
+}
+.dd-find-types button[aria-pressed='true'] {
+  background-color: var(--d-hover);
+}
+.dd-find-types button:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-find-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px;
+}
+.dd-find-title {
+  padding: 12px 14px 8px;
+  color: var(--d-muted);
+  font-size: var(--fs-caption);
+}
+.dd-find-row {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--k-radius);
+  background: transparent;
+  color: var(--d-text);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: start;
+}
+.dd-find-row[aria-selected='true'] {
+  background: var(--d-hover);
+}
+.dd-find-row svg {
+  flex: none;
+}
+.dd-find-row .name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-find-row .detail {
+  color: var(--d-muted);
+}
+.dd-find-foot {
+  flex: none;
+  display: flex;
+  gap: 20px;
+  padding: 10px 24px;
+  border-top: 1px solid var(--d-line);
+  color: var(--d-muted);
+  font-size: var(--fs-caption);
+}
+.dd-find-foot .end {
+  margin-inline-start: auto;
+}
+.dd-find-foot kbd {
+  display: inline-block;
+  min-width: 18px;
+  padding: 1px 4px;
+  border: 1px solid var(--d-line);
+  border-radius: var(--k-radius);
+  font: inherit;
+  text-align: center;
+}
+.dd-side-rule {
+  height: 1px;
+  background: var(--d-side-line);
+  margin: 12px 0;
+  flex-shrink: 0;
+}
+
+.dd-acct {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* 30px a row: a target the pointer finds without aiming, as a Mac source list's rows are. */
+  min-height: 30px;
+  box-sizing: border-box;
+  padding: 4px 10px;
+  border-radius: var(--k-radius);
+  /* The accounts are what is clicked all day: the brightest text in the sidebar, as YNAB's are. */
+  color: var(--d-side-text);
+  font-weight: var(--fw-medium);
+}
+/* A group is a label over its accounts, as YNAB's CASH and CREDIT are: its name a label in capitals, its total the
+   accounts' balances' size in semibold (a total), so the eye goes to the accounts. Its row keeps the full 30px to click (YNAB's is 14px). */
+.dd-acct.head {
+  font-weight: var(--fw-semibold);
+  color: var(--d-side-text);
+  margin-top: 12px;
+}
+.dd-acct.head .name {
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-medium);
+  text-transform: uppercase;
+  letter-spacing: var(--ls-caps);
+  color: var(--d-side-text-2);
+}
+/* On the chosen fill (folded over the open account) the quiet text is too faint: the label takes the full colour. */
+button.dd-acct.head.holds .name {
+  color: var(--d-side-text);
+}
+/* An account under its group: its name lines up with the group's (past the caret), and the space before it holds the
+   pencil that edits it, shown on the row under the pointer (YNAB's). */
+.dd-acct-item {
+  position: relative;
+}
+.dd-acct-item > .dd-acct {
+  padding-inline-start: 24px;
+}
+.dd-acct-edit {
+  appearance: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 2px;
+  width: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--k-radius);
+  background: transparent;
+  color: var(--d-side-press);
+  opacity: 0;
+}
+/* Under the pointer, or reached by the keyboard; not left on a row only because a click put focus there. */
+.dd-acct-item:hover > .dd-acct-edit,
+.dd-acct-item:has(> .dd-acct:focus-visible) > .dd-acct-edit {
+  opacity: 1;
+}
+/* A touch screen has no hover: the menu (a long press) edits there, so the pencil stays out of the way. */
+@media (hover: none) {
+  .dd-acct-edit {
+    display: none;
+  }
+}
+/* A group's head is the button that folds it (YNAB's groups fold): its caret points down when open, along the line when
+   folded. The browser's button look is taken off property by property, so the state layer stays. */
+button.dd-acct.head {
+  appearance: none;
+  width: 100%;
+  box-sizing: border-box;
+  align-items: center;
+  border: 0;
+  background-color: transparent;
+  font: inherit;
+  font-weight: var(--fw-semibold);
+  text-align: start;
+}
+/* Open is a group's resting state, not a menu held open: the kit's pressed layer for aria-expanded is taken off. */
+button.dd-acct.head[aria-expanded='true']:not(:hover, :active) {
+  --d-layer: 0%;
+}
+/* Folded over the open account: the head is where you are until the group opens. */
+button.dd-acct.head.holds {
+  background-color: var(--d-side-chosen);
+  outline: 1px solid var(--d-mark);
+  outline-offset: -1px;
+}
+button.dd-acct.head:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-acct-caret {
+  flex: none;
+  margin-inline-end: -2px;
+  color: var(--d-side-text-2);
+  transition: rotate 120ms;
+}
+button.dd-acct.head[aria-expanded='false'] .dd-acct-caret {
+  rotate: -90deg;
+}
+:dir(rtl) button.dd-acct.head[aria-expanded='false'] .dd-acct-caret {
+  rotate: 90deg;
+}
+.dd-acct .name {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Every balance in the sidebar one size, a step under its name, as YNAB's: a group's total in semibold (a total), an
+   account's in the row's medium, a pill's as its column's. */
+.dd-acct .money {
+  flex: none;
+  margin-inline-start: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--fs-caption);
+}
+/* Hide amounts (ui/amounts.ts): styles/money.css blurs every .money. A report's charts draw their figures as SVG text:
+   the money axis (.dd-money-y) and the tooltip's values are blurred with them. */
+:root[data-hide-amounts] :is(.dd-money-y .recharts-yAxis-tick-labels .recharts-cartesian-axis-tick-value, .recharts-tooltip-item-value) {
+  filter: blur(0.45em);
+  -webkit-user-select: none;
+  user-select: none;
+}
+/* A loan's or a tracked balance below zero is a debt carried, not a problem: it keeps the row's colour, as YNAB's does,
+   so red is left to what needs doing. Money owed where there should be money (a cash account overdrawn, a card's or
+   their group's total) is a pill, as YNAB marks it, so it stands out of the column of figures: white in light, red in
+   dark (look.css). Lined where fills drop. */
+.dd-acct .neg.flag {
+  margin-block: -1px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: var(--fs-caption);
+  background: var(--d-side-neg-pill);
+  color: var(--d-side-neg-pill-fg);
+  font-weight: var(--fw-semibold);
+  outline: 1px solid transparent;
+}
+
+/* The page you are on: a fill, not colour alone, and not a heavier weight, so its name keeps its width (theme.css). A
+   row under the pointer takes the kit's state layer (.k-layer), over the chosen fill too. */
+.dd-side a[aria-current='page'] {
+  background-color: var(--d-side-chosen);
+  /* Where fills are dropped (forced colours), a line says which page this is. */
+  outline: 1px solid var(--d-mark);
+  outline-offset: -1px;
+}
+.dd-side a:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+/* The account a right-click (or Shift+F10) opened the menu on: ringed while its menu is open, as a Mac list rings it. */
+.dd-side a[data-targeted] {
+  outline: 2px solid var(--d-side-text-2);
+  outline-offset: -2px;
+}
+
+.dd-side-quiet {
+  color: var(--d-side-text-2);
+}
+/* A plain button, its browser look taken off property by property: `all: unset` would take the state layer too. */
+button.dd-side-quiet {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: content-box;
+  margin: 14px 0 0;
+  padding: 5px 10px;
+  border: 0;
+  border-radius: var(--k-radius);
+  background-color: transparent;
+  font: inherit;
+  text-align: start;
+  color: var(--d-side-text-2);
+}
+button.dd-side-quiet:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+/* Add account: an outlined button, so a new budget's first step is plain to see (YNAB's is a button too). */
+button.dd-side-add {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 30px;
+  box-sizing: border-box;
+  margin: 16px 0 0;
+  padding: 4px 10px;
+  border: 1px solid var(--d-side-line);
+  border-radius: var(--k-radius);
+  background-color: transparent;
+  font: inherit;
+  font-weight: var(--fw-medium);
+  color: var(--d-side-press);
+}
+button.dd-side-add:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+
+/* The title bar: above the page, beside the sidebar. Three parts: Back and Forward and the sidebar's button
+   (installed window only) and the budget's name (its path in the tooltip) at the start; a page's own controls (the budget's
+   month strip) in the true middle, over the months they move; Sync at the end. The two sides share what is left
+   equally, so the middle stays centred whatever either holds, until the bar is too narrow for that: then it moves off
+   the centre, towards the emptier side, before anything scrolls. The middle never gives way: the month strip
+   holds the shown months and one either side (MonthStrip's least width). The bar never scrolls on its own: the frame it
+   heads is never narrower than it needs (bar-least.ts), and scrolls sideways as a whole (.dd-frame-scroll). */
+.dd-titlebar {
+  display: grid;
+  /* The start never under its least (bar-least.ts startLeast sets --dd-start-least): Back and Forward, and the budget's
+     name whole up to about 25 letters (2026-12-04: a narrow window cut it to its first letters). The frame scrolls
+     before the name is cut; only a longer name is, its whole in the tooltip. */
+  grid-template-columns: minmax(var(--dd-start-least, 4.5rem), 1fr) auto minmax(auto, 1fr);
+  column-gap: 12px;
+  box-sizing: border-box;
+  align-items: center;
+  flex-shrink: 0;
+  /* 28px controls, 4px above and below, and the 1px hairline: each control sits on whole pixels, so its words stay
+     sharp, and its middle is the bar's. */
+  height: 37px;
+  /* A hairline under the bar, so the frame's controls read apart from the page and the side panel's top edge carries
+     on across it. The cards' line, not --d-line: on the light page --d-line is all but the page's own colour. */
+  border-bottom: 1px solid var(--d-card-line);
+  /* 12px at each end, and every control at either end has 8px inside it, so the first control's word starts and
+     Sync's word ends where the page's content does (20px in); past the page's scrollbar at the end, as the content is. */
+  padding-inline: 12px calc(12px + var(--dd-scrollbar, 0px));
+}
+
+/* The frame beside the pinned sidebar (App.tsx): the title bar and the page under it, one piece. A window narrower than
+   the title bar needs (bar-least.ts sets .dd-frame's least) scrolls this sideways, the bar and page together; the page's
+   own scroll areas (the budget's months under its names) stay inside it, a level of their own. */
+.dd-frame-scroll {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  /* A swipe past its end stops there: it never turns into the browser's Back or Forward. A page's own scroll areas stop
+     at their ends too (budget.css .dd-budget-page), so a swipe moves the one level under the pointer, never the next. */
+  overscroll-behavior-x: none;
+}
+.dd-frame {
+  flex: 1;
+  min-height: 0;
+}
+
+.dd-titlebar-start,
+.dd-titlebar-end {
+  display: flex;
+  align-items: center;
+}
+.dd-titlebar-end {
+  justify-content: flex-end;
+}
+/* The start may shrink to its column's least (.dd-titlebar): the name stays whole up to its cap. */
+.dd-titlebar-start {
+  min-width: 0;
+}
+/* The middle's room for a page's own controls: the Budget page's month strip (BudgetPage); empty on other pages. */
+.dd-titlebar-page {
+  display: flex;
+  justify-content: center;
+}
+.dd-titlebar .dd-budget-name {
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  font-weight: var(--fw-medium);
+  /* The accent, as everything you can press is. */
+  color: var(--d-accent);
+}
+/* The budget's name on one line, cut short when it is longer than its cap; the whole path is in the tooltip. */
+.dd-budget-path {
+  display: flex;
+  min-width: 0;
+  white-space: nowrap;
+}
+.dd-budget-file {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+  flex: 0 1 auto;
+}
+
+/* The title bar's controls, worded or icons, in the accent: one colour says "this does something" (2026-12-04, the
+   Clear actions playground). It stays under the pointer, pressed or open, the kit's state layer darkening it. Enabled
+   only: a disabled one keeps the kit's fainter colour, so it still looks unavailable. */
+.dd-titlebar :is(.dd-quiet, .k-icon-btn):not([data-disabled], :disabled) {
+  color: var(--d-accent);
+}
+/* A toggle that is on (Hide amounts) is selected: the chosen fill (--d-selected). The inspector's button is a plain button,
+   never held down: the panel beside it already shows whether it is open (2026-12-05). */
+.dd-titlebar .k-icon-btn[aria-pressed='true'] {
+  background-color: var(--d-selected);
+}
+.dd-side :is(.dd-quiet:enabled, .dd-side-quiet):is([data-hovered], :not([data-rac]):hover, [data-pressed], :not([data-rac]):active) {
+  color: var(--d-side-text);
+}
+
+/* A card on the page: a table, a chart, a settings section. */
+.dd-surface {
+  background: var(--d-card);
+  border: 1px solid var(--d-card-line);
+  border-radius: 10px;
+  box-shadow: var(--d-elevation-1);
+  overflow: hidden;
+}
+
+/* A page that is one table (Schedules, Payees): its tools over it, and the table filling the page end to end, as the
+   register's (.dd-reg-card) and the budget's do. */
+.dd-page-tools {
+  padding: 12px 20px 0;
+  flex-shrink: 0;
+}
+.dd-page-table {
+  background: var(--d-card);
+  border-top: 1px solid var(--d-card-line);
+  overflow: hidden;
+}
+/* The rows' lines and fills run to the edges, but their words keep the page's 20px gutter: each row's first and last cell
+   (a full-width band's one cell too) is inset as far as the tools over the table, so a column's text lines up with them.
+   --dd-edge is what that adds to a cell's own padding (the register's 8px, the other tables' 10px); the edge columns
+   widen by it (AccountPage, SchedulesPage, PayeesPage), so their contents keep the room they had. */
+.dd-reg-card {
+  --dd-edge: 12px;
+}
+.dd-page-table {
+  --dd-edge: 10px;
+}
+/* Narrower than its columns need, a page's table scrolls sideways under its tools (as the register's does) rather than squeeze
+   a column to nothing. The width is what the fixed columns take plus room for each text column to read. */
+.dd-page-table table.dd-payees-table {
+  min-width: 640px;
+}
+.dd-page-table table.dd-schedules-table {
+  min-width: 860px;
+}
+:is(.dd-page-table, .dd-reg-card) table :is(th, td):first-child {
+  padding-inline-start: 20px;
+}
+:is(.dd-page-table, .dd-reg-card) table :is(th, td):last-child {
+  padding-inline-end: 20px;
+}
+
+/* Tabs, as a page's sections: the chosen one underlined in the accent. Always one line, as wide as its tabs: the row
+   that holds them is a data-least-row (ui/bar-least.ts), so in a narrower window the frame scrolls. */
+.dd-tabs {
+  display: flex;
+  gap: 18px;
+  flex-shrink: 0;
+  width: max-content;
+  white-space: nowrap;
+}
+.dd-tab {
+  all: unset;
+  padding: 8px 0 9px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  color: var(--d-text-2);
+  font-weight: var(--fw-medium);
+  cursor: pointer;
+  transition: color var(--d-dur-quick) var(--d-ease-out);
+}
+/* A tab is words over a line: under the pointer its words turn primary, at once, fading back as a layer does. It has
+   no pressed look. */
+.dd-tab:hover {
+  color: var(--d-text);
+  transition-duration: 0s;
+}
+.dd-tab[aria-pressed='true'] {
+  color: var(--d-accent);
+  border-bottom-color: var(--d-accent);
+  font-weight: var(--fw-semibold);
+}
+.dd-tab:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: 1px;
+  border-radius: 2px;
+}
+
+/* An empty table's line: centred in the card, quiet, with room around it. Its reason says why it is empty, and a
+   button, where there is one, says what to do about it. */
+.dd-empty {
+  margin: 0;
+  padding: 48px 20px;
+  text-align: center;
+  color: var(--d-muted);
+  font-size: var(--fs-body);
+}
+.dd-empty p {
+  margin: 0;
+}
+.dd-empty .why {
+  max-width: 420px;
+  margin: 6px auto 14px;
+  color: var(--d-text-2);
+  line-height: var(--lh-prose);
+}
+/* Good news (nothing overspent): its line in the text's colour and weight, a tick over it in the positive colour. */
+.dd-empty[data-tone='good'] > p:not(.why) {
+  color: var(--d-text);
+  font-weight: var(--fw-semibold);
+}
+.dd-empty-icon {
+  display: block;
+  margin: 0 auto 8px;
+  color: var(--d-pos-fg);
+  animation: k-pop var(--d-dur-enter) var(--d-ease-spring);
+}
+
+/* The browser's own focus ring, wherever a control keeps it, in the accent rather than the system blue. */
+:focus-visible {
+  outline-color: var(--d-focus);
+}
+
+/* Words for a screen reader only: in an element's name, never drawn. */
+.dd-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The installed window with its title bar overlaid (Chrome and Edge, manifest display_override).
+   overlay.ts sets html[data-overlay] and the area the window's own controls leave free: --dd-bar-left and
+   --dd-bar-right (the room the controls take at each side) and --dd-bar-height. The empty title bar drags the
+   window; its controls don't. In a browser tab, and in Safari's Add to Dock window, none of this applies. */
+:root {
+  --dd-bar-left: 0px;
+  --dd-bar-right: 0px;
+  --dd-bar-height: 0px;
+}
+[data-overlay] .dd-titlebar {
+  height: max(37px, var(--dd-bar-height));
+  -webkit-app-region: drag;
+  app-region: drag;
+}
+[data-overlay] .dd-titlebar :is(button, a, input, select, [role='button']) {
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+/* The window's controls sit at physical sides, and the title bar, running the window's width, makes room at both. */
+[data-overlay] .dd-titlebar:dir(ltr) {
+  padding-left: calc(10px + var(--dd-bar-left));
+  padding-right: calc(12px + var(--dd-scrollbar, 0px) + var(--dd-bar-right));
+}
+[data-overlay] .dd-titlebar:dir(rtl) {
+  padding-right: calc(10px + var(--dd-bar-right));
+  padding-left: calc(12px + var(--dd-scrollbar, 0px) + var(--dd-bar-left));
+}
+
+/* Sign-in: the horizontal lockup over the words, and the line that says whose project this is. */
+.dd-lockup {
+  align-self: flex-start;
+  height: 48px;
+  width: auto;
+  margin-bottom: 14px;
+}
+
+.dd-fine {
+  margin-top: 14px;
+  font-size: var(--fs-caption);
+  color: var(--d-muted);
+}
+
+/* Settings, About: the app's mark beside its name and version. */
+.dd-mark {
+  border-radius: 6px;
+}
+
+/* The sidebar and its edge (SidebarEdge.tsx): the edge is a strip over the sidebar's line, showing an accent line on
+   hover, focus and while dragged. The line runs on the sidebar's inline end, so it follows right-to-left. */
+.dd-side-wrap {
+  position: relative;
+  flex: none;
+  width: var(--dd-side-width, 16.25rem);
+  height: 100%;
+  /* The room it takes beside the page; the sidebar itself is the slide in it, which takes the pointer. */
+  pointer-events: none;
+  /* The margin, not the width, so dragging the edge follows the pointer without a lag. */
+  transition: margin-inline-end calc(var(--d-dur-move) * 2) var(--d-ease-out);
+}
+.dd-side-slide {
+  position: absolute;
+  z-index: 5;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 100%;
+  pointer-events: auto;
+  /* Kept, it stays over the page until the page has moved out from under it. */
+  transition:
+    width calc(var(--d-dur-move) * 2) var(--d-ease-out),
+    transform var(--d-dur-move) var(--d-ease-out),
+    box-shadow var(--d-dur-move) var(--d-ease-out),
+    z-index 0s var(--d-dur-move);
+}
+.dd-side-slide > .dd-side {
+  width: 100%;
+}
+.dd-side-slide > .dd-side > :is(.dd-side-head, .dd-side-scroll, .dd-side-foot) {
+  overflow-x: hidden;
+  white-space: nowrap;
+}
+/* Folded, it is a 56px rail of the pages' icons and the account's initial, each where it stands in the open sidebar. The
+   pages' names are clear, not gone, so a screen reader still says them. */
+.dd-side-wrap[data-folded] {
+  margin-inline-end: calc(56px - var(--dd-side-width, 16.25rem));
+}
+.dd-side-wrap[data-folded] > .dd-side-slide {
+  width: 56px;
+  transition: width calc(var(--d-dur-move) * 2) var(--d-ease-out);
+}
+.dd-side-wrap[data-folded] .dd-side {
+  width: 100%;
+}
+.dd-side-wrap[data-folded] .dd-side-scroll {
+  overflow-x: hidden;
+  padding-inline-end: 10px;
+  scrollbar-gutter: auto;
+  scrollbar-width: none;
+}
+.dd-side-wrap[data-folded] .dd-nav :is(a, button) {
+  overflow: hidden;
+  white-space: nowrap;
+}
+.dd-side-wrap[data-folded] .dd-nav-text {
+  opacity: 0;
+}
+.dd-side-wrap[data-folded] :is(.dd-side-name, .dd-side-scroll > :not(.dd-nav, .dd-side-rule), .dd-account-text, .dd-account-caret) {
+  display: none;
+}
+.dd-side-wrap[data-folded] .dd-account {
+  padding: 0 6px;
+}
+.dd-side-edge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -4px;
+  width: 8px;
+  z-index: 5;
+  cursor: col-resize;
+  touch-action: none;
+  outline: 0;
+}
+.dd-side-edge::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background var(--d-dur-enter);
+}
+.dd-side-edge:hover::after,
+.dd-side-edge:focus-visible::after,
+.dd-side-edge:active::after {
+  background: var(--d-accent);
+}
+.dd-side-edge[data-folding]::after {
+  background: var(--d-muted);
+}
+.dd-side-edge-note {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 14px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--d-card);
+  color: var(--d-text);
+  box-shadow: var(--d-elevation-2);
+  font-size: var(--fs-caption);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* A count just after an account's name in the sidebar (transactions to approve or categorize). */
+.dd-side-count {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 16px;
+  padding: 0 5px;
+  box-sizing: border-box;
+  border-radius: var(--d-radius-pill);
+  background: var(--d-side-line);
+  color: var(--d-side-text);
+  font-size: var(--fs-caption);
+  font-weight: var(--fw-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The title bar's icon buttons, a control square, as tall as its worded buttons beside them. */
+.dd-titlebar .k-icon-btn {
+  padding: 5px;
+}
+.dd-titlebar .dd-bar-btn {
+  gap: 5px;
+  box-sizing: border-box;
+  height: var(--k-control);
+  min-height: 0;
+  padding: 0 8px;
+  border-radius: var(--k-radius);
+}
+/* The months button (MonthsButton.tsx) and Sync: a whole-pixel width of their own, never their text's, which is a
+   fraction and differs by font. Sync sits at the end, so its width places every icon button beside it: whole, they land
+   on whole pixels and their thin strokes stay sharp on a 1x screen. Each width holds its content with room in any of
+   the stack's fonts; content centred. */
+.dd-titlebar .dd-months-btn {
+  inline-size: 48px;
+  justify-content: center;
+}
+.dd-titlebar .dd-bar-btn[aria-label='Sync'] {
+  min-inline-size: 72px;
+  justify-content: center;
+}
+/* The months button's choice: one, two or three in a slot as wide as any digit, so the icon never moves either. */
+.dd-titlebar .dd-months-count {
+  display: inline-block;
+  min-inline-size: 1ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The side panel (SidePanel.tsx): the budget's inspector or a loan's payoff, docked at the reading end beside the page, the full
+   height under the title bar, on the page's own background with its cards raised on it, set apart by its edge alone.
+   Its width is the default until its edge is dragged (PanelEdge.tsx), which keeps it within these too; a window made
+   narrower afterwards still leaves the page at least half the room. It is never wider than its widest line needs (22.5rem, SIDE_PANEL_MAX), and at least what the page needs whole
+   (--dd-page-least, the budget's one month: BudgetPage), so a wide panel never cuts off a figure. Its least wins over
+   that: where even it leaves the page short, the page scrolls sideways. */
+.dd-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 340px;
+  min-width: 300px;
+  max-width: min(22.5rem, 50%, calc(100% - var(--dd-page-least, 0px)));
+  min-height: 0;
+  background: var(--d-page);
+  border-inline-start: 1px solid var(--d-card-line);
+}
+@media (max-width: 900px) {
+  .dd-panel {
+    width: 300px;
+  }
+}
+/* Its edge: an 8px grip over the divider that lights in the accent under the pointer, while dragged and when focused,
+   as the sidebar's does (.dd-side-edge). */
+.dd-panel-edge {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: -5px;
+  width: 8px;
+  z-index: 5;
+  cursor: col-resize;
+  touch-action: none;
+  outline: 0;
+}
+.dd-panel-edge::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 3px;
+  width: 2px;
+  background: transparent;
+  transition: background var(--d-dur-enter);
+}
+.dd-panel-edge:hover::after,
+.dd-panel-edge:focus-visible::after,
+.dd-panel-edge:active::after {
+  background: var(--d-accent);
+}
+.dd-panel-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 10px 8px;
+  /* The close button's ✕ ends on the cards' edge: 14px in, past the body's own scrollbar when it shows one
+     (--dd-own-scrollbar, scrollbar-inset.ts), less the button's 10px of border, padding and the glyph's own margin. */
+  padding-inline: 14px calc(4px + var(--dd-own-scrollbar, 0px));
+  border-bottom: 1px solid var(--d-line);
+}
+/* The close button, centred on the title's line rather than on the title and its subtitle. */
+.dd-panel-head > .k-icon-btn:last-child {
+  margin-block-start: -5px;
+}
+.dd-panel-head h2 {
+  margin: 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+  outline: none;
+}
+.dd-panel-head span {
+  color: var(--d-muted);
+  font-size: var(--fs-caption);
+}
+.dd-panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 4px 0;
+}
+.dd-empty.dd-empty-small {
+  padding: 18px 16px;
+}
+
+/* A register's counts (AccountPage.tsx): the budget's chips, with the kit's .k-chip-count, on while its search is. */
+.dd-reg-tools .dd-ask {
+  gap: 6px;
+  margin-inline-start: 6px;
+}
+
+/* Help → Keyboard shortcuts. */
+/* Report a problem: what to say, and everything that goes with it. */
+.dd-report-text {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--d-input-line);
+  border-radius: 6px;
+  background: var(--d-card);
+  color: var(--d-text);
+  resize: vertical;
+}
+.dd-report-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 180px;
+  margin: 0;
+  overflow-y: auto;
+  color: var(--d-muted);
+  font-size: var(--fs-small);
+}
+.dd-report-details > div {
+  display: flex;
+  gap: 10px;
+}
+.dd-report-details dt {
+  flex: 0 0 90px;
+}
+.dd-report-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Keyboard shortcuts (Shortcuts.tsx): the title and the search stay, the list scrolls under them. */
+.dd-shortcuts {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  max-height: min(680px, calc(100vh - 40px));
+  padding-bottom: 0;
+}
+.dd-shortcuts-list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  margin-inline-end: -14px;
+  padding-block: 4px 22px;
+  padding-inline-end: 14px;
+}
+.dd-shortcuts-list h3 {
+  margin: 0;
+  padding: 18px 0 6px;
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+}
+.dd-shortcuts-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  box-sizing: border-box;
+  min-height: 36px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--d-line);
+  color: var(--d-text-2);
+  font-size: var(--fs-small);
+}
+.dd-shortcuts-row:last-child {
+  border-bottom: 0;
+}
+.dd-keys,
+.dd-chord {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+}
+/* Pressed together: closer, and in the order they are pressed in either direction. */
+.dd-chord {
+  gap: 3px;
+  direction: ltr;
+}
+.dd-keys kbd {
+  display: inline-grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 5px;
+  border: 1px solid var(--d-input-line);
+  border-radius: 5px;
+  font: inherit;
+  font-size: var(--fs-caption);
+}
+.dd-none-found {
+  margin: 0;
+  padding-block: 24px;
+  text-align: center;
+  color: var(--d-text-2);
+}
+
+/* Settings (SettingsWindow.tsx): the title and the sections stay, the section beside them scrolls. */
+.dd-settings {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  height: min(680px, calc(100vh - 40px));
+  padding: 0;
+  overflow: hidden;
+}
+.dd-settings > .k-dialog-head {
+  flex: none;
+  margin: 0;
+  padding-block: 12px;
+  padding-inline: 22px 16px;
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-settings-parts {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+.dd-settings-nav {
+  flex: none;
+  box-sizing: border-box;
+  width: 212px;
+  padding: 14px 12px;
+  border-inline-end: 1px solid var(--d-line);
+  overflow-y: auto;
+}
+.dd-settings-group {
+  display: grid;
+  gap: 2px;
+  margin-top: 10px;
+}
+.dd-settings-group + .dd-settings-group {
+  padding-top: 10px;
+  border-top: 1px solid var(--d-line);
+}
+.dd-settings-group button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--k-radius);
+  background-color: transparent;
+  color: var(--d-text);
+  font: inherit;
+  font-size: var(--fs-body);
+  text-align: start;
+  cursor: pointer;
+}
+.dd-settings-group button svg {
+  flex: none;
+  color: var(--d-text-2);
+}
+.dd-settings-group button[aria-current] {
+  background-color: var(--d-selected);
+}
+.dd-settings-body {
+  flex: 1;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 20px 26px 40px;
+  overflow-y: auto;
+}
+.dd-settings-card:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.dd-settings-card:not([hidden]) ~ .dd-settings-card {
+  margin-top: 28px;
+}
+.dd-settings-card h3 {
+  margin: 0 0 6px;
+  font-size: var(--fs-heading);
+  font-weight: var(--fw-semibold);
+}
+/* A setting's line, and a budget format's (FormatFields), which is a label over its menu in a form. */
+.dd-settings-line,
+.dd-settings-card .dd-labelled {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+}
+.dd-settings-card > :is(.dd-settings-line, .dd-settings-check):not(:last-child),
+.dd-settings-card .dd-labelled {
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-settings-line > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.dd-settings-line > :is(.k-btn, input) {
+  flex: none;
+}
+.dd-settings-line > .k-field {
+  width: 250px;
+}
+.dd-settings-line > .k-field:first-child {
+  flex: 1;
+}
+.dd-settings-check > .dd-settings-line {
+  min-height: 36px;
+}
+.dd-settings-check > span {
+  display: block;
+  padding-bottom: 10px;
+}
+/* Words after the lines, clear of the last one's rule. */
+.dd-settings-card > :is(.dd-settings-line, .dd-settings-check) + span {
+  padding-top: 10px;
+}
+.dd-settings-card .dd-fields > .dd-labelled:last-child {
+  border-bottom: 0;
+}
+.dd-settings-card :is(.dd-fields, .dd-field-pair) {
+  flex-direction: column;
+  gap: 0;
+  max-width: none;
+}
+.dd-settings-card .dd-field-select {
+  flex: none;
+  width: 250px;
+}
+.dd-settings-card .dd-field-note {
+  margin-top: 10px;
+}
+
+/* The Sync icon while a sync runs (Titlebar.tsx): it turns, and that alone says it; the words are in its tooltip.
+   With Reduce Motion on it breathes instead of turning, so a running sync is still seen without the movement. */
+.dd-sync-turning {
+  animation: dd-spin 1s linear infinite;
+}
+
+@keyframes dd-sync-breathe {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dd-sync-turning {
+    animation: dd-sync-breathe 1.6s ease-in-out infinite;
+  }
+}
+
+/* Read by a screen reader, never seen: the account chip's spoken sync status. */
+.dd-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Light to dark in one step (appearance.ts): no control fades through its transition into the new colours. */
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}

@@ -1,0 +1,176 @@
+/* "What you'll do with it" (src/ui/landing/workflows.tsx): the sideways row, then the film in each card (film.tsx). */
+.landing-flows {
+  --card: min(680px, 84cqi);
+  padding-block: var(--landing-between) 0;
+}
+.landing-flows-row {
+  display: flex;
+  gap: 40px;
+  margin-block-start: 28px;
+  padding-inline: calc(50% - var(--card) / 2);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.landing-flow {
+  flex: none;
+  width: var(--card);
+  scroll-snap-align: center;
+}
+.landing-flow h3 {
+  margin-block-start: 18px;
+  font-size: 24px;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
+}
+.landing-flow p {
+  margin-block-start: 4px;
+  color: var(--landing-text-2);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+.landing-flows-foot {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-block-start: 28px;
+}
+.landing-round {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--landing-text) 9%, transparent);
+  color: var(--landing-text);
+  cursor: pointer;
+}
+.landing-round:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.landing-round svg {
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.landing-round svg:has(.is-way) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.landing-round svg:has(.is-way):dir(rtl) {
+  scale: -1 1;
+}
+
+/* The film: a stage, a device on it, and the camera. */
+.landing-film {
+  container-type: size;
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 0;
+}
+.landing-film-device {
+  position: absolute;
+  inset-block-start: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  /* --most is as close as the camera goes, so a narrow card still shows both sides of the phone. */
+  transform: scale(min(var(--close), var(--most, 3))) translate(var(--x), var(--y));
+  transition: transform var(--landing-duration-story) var(--landing-ease-camera);
+}
+[data-device='phone'] .landing-film-device {
+  box-sizing: content-box;
+  width: min(42cqh, 84cqw);
+  padding: 1.4cqh;
+  border-radius: 7cqh;
+  background: var(--landing-bezel);
+  /* The bezel is nearly as dark as the navy it is on, so this line is the phone's edge. */
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--hero-text) 30%, var(--hero-bg));
+}
+[data-device='desktop'] .landing-film-device {
+  width: 94%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--landing-raised);
+  box-shadow: 0 0 0 1px var(--landing-line), var(--landing-shadow);
+}
+.landing-film-screen {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  isolation: isolate;
+}
+[data-device='phone'] .landing-film-screen {
+  border-radius: 5.6cqh;
+}
+.landing-film-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* The screen before stays until the next has come in over it. */
+  transition: opacity 0s var(--landing-duration-beat);
+}
+.landing-film-frame[data-on] {
+  z-index: 1;
+  opacity: 1;
+  transition: opacity var(--ios-duration-fade);
+}
+.landing-film-frame img {
+  width: 100%;
+  height: 100%;
+}
+.landing-film-pill {
+  position: absolute;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  /* The app's 17px on its 390px screen, at whatever size this one is. */
+  font-size: calc(100cqi * 17 / 390);
+}
+.landing-film-tap {
+  position: absolute;
+  z-index: 2;
+  width: 7cqh;
+  height: 7cqh;
+  margin: -3.5cqh;
+  border-radius: 50%;
+  background: var(--landing-accent);
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .landing-film-tap {
+    animation: landing-film-tap var(--landing-duration-beat) ease-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-film-device {
+    transition: none;
+  }
+}
+@keyframes landing-film-tap {
+  0% {
+    opacity: 0.6;
+    transform: scale(0.4);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.2);
+  }
+}
+@container landing (max-width: 639px) {
+  .landing-flows-row {
+    gap: 16px;
+  }
+  /* Taller, so the phone on it is large enough to read. */
+  .landing-film {
+    --most: 1.5;
+    aspect-ratio: 3 / 4;
+  }
+}

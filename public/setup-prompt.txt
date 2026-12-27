@@ -1,0 +1,5 @@
+Set up Dollar Duty, my budget app, by running `npx -y dollar-duty@latest setup`. I'll approve the Dropbox sign-in.
+
+If Node 18 or newer is missing, install it and resume setup.
+
+Once setup succeeds, run `npx -y dollar-duty@latest guide` and follow it. Then ask what I want to do: bring over a YNAB4, nYNAB or Actual budget, or start from bank statements or from scratch. If I've already told you, proceed with that.

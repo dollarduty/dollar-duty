@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="__THEME_LIGHT_COLOR__" />
+    <script>
+      // Before the first paint, so a dark phone never flashes light. Same rules as src/ui/shell/appearance.ts. The key and
+      // the colors are the app's own, filled in at build and serve time (vite.first-paint.ts).
+      (() => {
+        var saved = null;
+        try { saved = localStorage.getItem('__APPEARANCE_KEY__'); } catch (_e) {}
+        var dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '__THEME_DARK_COLOR__' : '__THEME_LIGHT_COLOR__');
+      })();
+    </script>
+    <script data-choose-view>
+      // Which view this device gets, before the app loads (src/engine/prefs/view.ts, viewFor; src/engine/prefs/site.ts).
+      // Both views share this origin. The page links the view's own manifest, so a computer installs the desktop app and
+      // a phone the phone's. A bare page moves to the view's own: a signed-in device that gets the desktop goes from the
+      // phone's app at / on to /budget, and a device that gets the desktop goes from the phone's demo at /demo on to the
+      // desktop's at /demo/budget. A link with a query or a hash opens where it points.
+      (() => {
+        var saved = null;
+        var signedIn = false;
+        try { saved = localStorage.getItem('__VIEW_KEY__'); } catch (_e) {}
+        // As the app reads it (src/adapters/dropbox, session.load).
+        try { signedIn = JSON.parse(localStorage.getItem('__TOKEN_KEY__') || 'null') !== null; } catch (_e) {}
+        var desktop = saved === 'desktop' || (saved !== 'phone' && matchMedia('(pointer: fine)').matches && screen.width >= __DESKTOP_MIN_SCREEN__ && innerWidth >= __DESKTOP_MIN_WINDOW__);
+        var manifest = document.createElement('link');
+        manifest.rel = 'manifest';
+        manifest.href = desktop ? '/desktop/manifest.webmanifest' : '/manifest.webmanifest';
+        manifest.crossOrigin = 'use-credentials';
+        document.head.appendChild(manifest);
+        if (location.search || location.hash || !desktop) return;
+        if (/\/(index\.html)?$/.test(location.pathname)) {
+          if (signedIn) location.replace('/budget');
+        } else if (/\/demo$/.test(location.pathname)) {
+          location.replace('/demo/budget');
+        }
+      })();
+    </script>
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Dollar Duty" />
+    <!-- iOS keeps one of these when the app is added to the Home Screen; which one it takes is up to it. -->
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" media="(prefers-color-scheme: light)" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-dark.png" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="icon" href="/favicon-16.png" type="image/png" sizes="16x16" />
+    <!-- iOS launch images, light and dark, one per iPhone screen (npm run brand; brand/src/build.mjs lists the same sizes). -->
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1320x2868.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1206x2622.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1290x2796.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1179x2556.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1284x2778.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1170x2532.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1242x2688.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1242x2688.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-1125x2436.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-828x1792.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-828x1792.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: light)" href="/splash/launch-light-750x1334.png" />
+    <link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait) and (prefers-color-scheme: dark)" href="/splash/launch-dark-750x1334.png" />
+    <title>Dollar Duty</title>
+  </head>
+  <body>
+    <!--launch-still-->
+    <script data-launch-still>
+      // He is on the page's first paint for a signed-in phone, where the iPhone's launch image just had him (src/ui/shell/launch).
+      (() => {
+        if (!__LAUNCH_SCREEN_ENABLED__) return;
+        var signedIn = false;
+        try { signedIn = JSON.parse(localStorage.getItem('__TOKEN_KEY__') || 'null') !== null; } catch (_e) {}
+        // A home-screen app on iOS may leave the status bar out of the page, but the launch image covers it too.
+        if (navigator.standalone) document.documentElement.style.setProperty('--launch-screen', `${screen.height}px`);
+        var still = document.getElementById('launch-still');
+        if (still && signedIn && !location.search && innerWidth <= __LAUNCH_WIDEST__ && innerHeight >= innerWidth * __LAUNCH_TALL_PER_WIDE__ + __LAUNCH_PLUS__) still.hidden = false;
+      })();
+    </script>
+    <div id="app"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

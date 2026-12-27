@@ -1,0 +1,656 @@
+/* The Add / Edit Transaction sheet. Lists and bar buttons come from src/ui/kit/components.css. */
+
+ios-sheet .entry-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0 0;
+}
+ios-sheet .big-amount {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ios-label);
+  font: 700 52px/1.1 -apple-system, system-ui, sans-serif;
+  font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  cursor: text;
+  -webkit-tap-highlight-color: transparent;
+}
+ios-sheet .big-amount .sign {
+  color: var(--ios-red);
+  font-weight: 600;
+  margin-right: 2px;
+}
+ios-sheet .entry-amount.in .big-amount .sign {
+  color: var(--ios-inflow);
+}
+ios-sheet .big-amount .currency {
+  font-size: 0.55em;
+  font-weight: 600;
+  margin-right: 4px;
+  color: var(--ios-secondary-label);
+  opacity: 0.8;
+}
+ios-sheet .big-amount.blank .digits {
+  color: var(--ios-secondary-label);
+}
+ios-sheet .big-amount .caret-bar {
+  align-self: center;
+  width: 3px;
+  height: 0.85em;
+  margin-left: 3px;
+  border-radius: 2px;
+  background: var(--ios-tint);
+  animation: blink 1s steps(1) infinite;
+}
+
+/* Spending / Inflow / Transfer: a capsule that opens iOS's own menu */
+ios-sheet .kind-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px; /* the select over it is the tap target: 44pt, as Apple asks */
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--ios-grouped-cell);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ios-black) 18%, transparent), inset 0 0 0 1px var(--ios-glass-edge);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  color: var(--ios-label);
+  font: -apple-system-subheadline;
+  font-weight: 600;
+  cursor: pointer;
+  z-index: 1;
+  transition: background-color var(--ios-duration-slide) ease-out;
+}
+ios-sheet .kind-toggle.pressed {
+  background: var(--ios-grouped-cell-pressed);
+  transition: none;
+}
+ios-sheet .kind-toggle.fixed {
+  opacity: 0.6;
+}
+
+/* Why Save was refused (storage full): the sheet stays open and shows this under the amount. */
+ios-sheet .entry-save-error {
+  margin: 8px 16px 0;
+  padding: 10px 12px;
+  border-radius: var(--ios-radius-small);
+  background: var(--ios-warn-bg);
+  color: var(--ios-warn-text);
+  font-size: var(--ios-text-footnote);
+  line-height: 1.35;
+}
+
+ios-sheet .ios-row-value.tinted-value {
+  color: var(--ios-tint);
+}
+/* The flag row's colours: a ring in each flag's colour, filled and haloed when it is the one picked. */
+ios-sheet .flag-picker {
+  display: flex;
+  flex: 0 0 auto;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+ios-sheet .flag-option {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ios-radius-circle);
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+  transition: scale var(--ios-duration-release) var(--ios-spring-bouncy);
+}
+/* The press glow sits behind the disc, as the bar buttons' does. */
+ios-sheet .flag-option::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ios-press-glow);
+  opacity: 0;
+  transition: opacity var(--ios-duration-highlight) ease-out;
+  pointer-events: none;
+}
+ios-sheet .flag-disc {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--ios-radius-circle);
+  box-shadow: inset 0 0 0 2px var(--flag);
+  transition: background-color var(--ios-duration-fade), box-shadow var(--ios-duration-fade);
+}
+ios-sheet .flag-option:has(.flag-input:checked) .flag-disc {
+  background: var(--flag);
+  box-shadow: 0 0 0 2px var(--ios-grouped-cell), 0 0 0 4px var(--flag);
+}
+/* The radio is there for VoiceOver and the keyboard; it covers the disc so a tap lands on it. */
+ios-sheet .flag-input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+ios-sheet .flag-option:has(.flag-input:focus-visible) .flag-disc {
+  outline: 2px solid var(--ios-tint);
+  outline-offset: 2px;
+}
+ios-sheet .flag-x {
+  color: var(--flag);
+}
+ios-sheet .flag-option:has(.flag-input:checked) .flag-x {
+  color: var(--ios-grouped-cell);
+}
+ios-sheet .flag-option:active:not(:disabled) {
+  scale: 1.2;
+}
+ios-sheet .flag-option:active:not(:disabled)::before {
+  opacity: 1;
+  transition-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ios-sheet .flag-option {
+    transition: none;
+  }
+  ios-sheet .flag-option:active:not(:disabled) {
+    scale: none;
+  }
+}
+ios-sheet .plus {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--ios-radius-circle);
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  font-weight: 700;
+}
+ios-sheet .pick-amount {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ios-secondary-label);
+}
+ios-sheet .pick-amount.neg {
+  color: var(--ios-red);
+}
+ios-sheet .pick-amount.pos {
+  color: var(--ios-inflow);
+}
+
+/* Save: a floating pill at the bottom right, in the thumb zone. It is away (hidden, not tappable) while the number
+   pad is up and springs in when Done closes the pad. */
+ios-sheet .entry-save {
+  position: absolute;
+  right: var(--ios-inset);
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 6;
+  height: 56px;
+  min-width: 56px;
+  padding: 0 28px;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--ios-black) 25%, transparent);
+  font: 600 var(--ios-text-headline)/1 -apple-system, system-ui, sans-serif;
+  font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform var(--ios-duration-slide) var(--ios-spring), opacity var(--ios-duration-fade) ease-out, visibility 0s, background-color var(--ios-duration-slide) ease-out;
+}
+ios-sheet .entry-save.away {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(16px) scale(0.9);
+  transition: transform var(--ios-duration-slide) var(--ios-spring), opacity var(--ios-duration-fade) ease-out, visibility 0s var(--ios-duration-fade);
+}
+ios-sheet .entry-save:active {
+  transform: scale(0.94);
+  transition: none;
+}
+ios-sheet .entry-save:disabled {
+  /* --ios-fill is translucent; laid over the sheet's colour so the rows behind a floating button don't show through */
+  background: linear-gradient(var(--ios-fill), var(--ios-fill)), var(--ios-sheet-bg);
+  color: var(--ios-tertiary-label);
+  box-shadow: none;
+  cursor: default;
+}
+@media (prefers-reduced-motion: reduce) {
+  ios-sheet .entry-save { transition: none; }
+}
+
+/* The number pad, presented like the keyboard */
+ios-sheet .entry-pad {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 5;
+  padding: 10px 10px calc(10px + env(safe-area-inset-bottom));
+  border-radius: 26px 26px 0 0;
+  background: var(--ios-grouped-cell);
+  box-shadow: 0 -6px 24px color-mix(in srgb, var(--ios-black) 12%, transparent);
+}
+ios-sheet .entry-pad .keys {
+  max-width: var(--ios-column);
+  margin: 0 auto;
+}
+ios-sheet .entry-pad .key {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+ios-sheet .entry-pad .key:active {
+  background: var(--ios-fill-tertiary);
+}
+ios-sheet .entry-pad .key.done {
+  background: var(--ios-tint);
+}
+
+/* Inline calendar, like UIDatePicker's inline style */
+ios-sheet .calendar {
+  padding: 4px 12px 14px;
+}
+ios-sheet .cal-quick {
+  display: flex;
+  gap: 8px;
+  padding: 8px 0 2px;
+}
+ios-sheet .chip-btn {
+  flex: 1;
+  border: 0;
+  border-radius: var(--ios-radius-capsule);
+  padding: 9px 0;
+  background: var(--ios-fill-tertiary);
+  color: var(--ios-tint);
+  font: -apple-system-subheadline;
+  font-weight: 600;
+  cursor: pointer;
+}
+ios-sheet .chip-btn.on {
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+}
+ios-sheet .cal-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 0;
+}
+/* "October 2026 ›": the chevron turns down while the month and year wheels are open. */
+ios-sheet .cal-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-right: auto;
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: start;
+  color: var(--ios-label);
+  font: -apple-system-headline;
+  cursor: pointer;
+}
+ios-sheet .cal-title-chevron {
+  color: var(--ios-tint);
+  isolation: isolate;
+  transition: scale var(--ios-duration-release) var(--ios-spring-bouncy);
+}
+ios-sheet .cal-title[aria-expanded='true'] .cal-title-chevron {
+  transform: rotate(90deg);
+}
+ios-sheet .cal-nav {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--ios-radius-circle);
+  background: none;
+  color: var(--ios-tint);
+  cursor: pointer;
+}
+/* Pressed, a chip shrinks a little and springs back when let go, as the Activity tab's filter chips do. */
+ios-sheet .cal-nav,
+ios-sheet .chip-btn {
+  transition: scale var(--ios-duration-release) var(--ios-spring-bouncy);
+}
+ios-sheet .cal-nav:active,
+ios-sheet .chip-btn:active {
+  scale: 0.94;
+  transition-duration: var(--ios-duration-tap);
+}
+@media (prefers-reduced-motion: reduce) {
+  ios-sheet .cal-nav:active,
+  ios-sheet .chip-btn:active {
+    scale: none;
+  }
+}
+ios-sheet .cal-weekdays,
+ios-sheet .cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+}
+ios-sheet .cal-weekdays span {
+  padding: 6px 0;
+  font: 600 var(--ios-text-footnote)/18px -apple-system, system-ui, sans-serif;
+  color: var(--ios-tertiary-label);
+}
+ios-sheet .cal-grid {
+  row-gap: 2px;
+  align-content: start;
+  touch-action: pan-y;
+}
+ios-sheet .cal-strip {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+ios-sheet .cal-strip::-webkit-scrollbar {
+  display: none;
+}
+ios-sheet .cal-strip > .cal-grid {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+  touch-action: auto;
+}
+/* The month and year wheels: five rows of 44px (WHEEL_ROW in calendar.tsx) with the chosen one in the middle band. */
+ios-sheet .cal-wheels {
+  position: relative;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  height: 220px;
+}
+ios-sheet .cal-wheels::before {
+  content: '';
+  position: absolute;
+  top: 88px;
+  left: 0;
+  right: 0;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--ios-fill-tertiary);
+}
+ios-sheet .cal-wheel {
+  position: relative;
+  overflow-y: auto;
+  padding: 88px 0;
+  scroll-snap-type: y mandatory;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+}
+ios-sheet .cal-wheel::-webkit-scrollbar {
+  display: none;
+}
+ios-sheet .cal-wheel-item {
+  display: block;
+  width: 100%;
+  height: 44px;
+  border: 0;
+  background: none;
+  padding: 0;
+  scroll-snap-align: center;
+  color: var(--ios-secondary-label);
+  font-size: var(--ios-text-title3);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+ios-sheet .cal-wheel-item.on {
+  color: var(--ios-label);
+  font-weight: 600;
+}
+@media (prefers-reduced-motion: reduce) {
+  ios-sheet .cal-title-chevron {
+    transition: none;
+  }
+}
+ios-sheet .cal-day {
+  position: relative;
+  justify-self: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: var(--ios-radius-circle);
+  background: none;
+  color: var(--ios-label);
+  font-size: var(--ios-text-title3);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background var(--ios-duration-quick) ease, transform var(--ios-duration-tap) ease;
+}
+ios-sheet .cal-day:active {
+  transform: scale(0.9);
+}
+ios-sheet .cal-day.outside {
+  color: var(--ios-secondary-label);
+  opacity: 0.45;
+  pointer-events: none;
+}
+ios-sheet .cal-day.future:not(.on) {
+  color: var(--ios-secondary-label);
+}
+ios-sheet .cal-day.today {
+  color: var(--ios-tint);
+  font-weight: 700;
+}
+ios-sheet .cal-day.on {
+  background: var(--ios-tint);
+  color: var(--ios-on-tint);
+  font-weight: 600;
+}
+
+/* The Payee page's Transfer Between Accounts row: its icon takes the row's tint, as in the YNAB app. */
+ios-sheet .ios-row.tinted .ios-row-icon {
+  color: inherit;
+}
+
+/* The round "+" add-transaction button: a glass circle floating above where the tab bar would be. In the dock, beside the
+   tab bar (below). */
+.add-fab {
+  position: fixed;
+  right: max(16px, calc((100vw - var(--ios-column)) / 2 + 32px));
+  bottom: calc(env(safe-area-inset-bottom) + 86px);
+  z-index: 19;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: var(--ios-radius-circle);
+  padding: 0;
+  transition: transform var(--ios-duration-slide) var(--ios-spring-bouncy);
+  background: var(--ios-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--ios-black) 25%, transparent), inset 0 0 0 1px var(--ios-glass-edge);
+  color: var(--ios-label);
+  cursor: pointer;
+}
+/* Pressed: grows and fills with light, as the bar buttons do (components.css) */
+.add-fab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--ios-press-glow);
+  opacity: 0;
+  transition: opacity var(--ios-duration-highlight) ease-out;
+  pointer-events: none;
+}
+.add-fab:active {
+  scale: 1.08;
+}
+.add-fab:active::before {
+  opacity: 1;
+  transition-duration: 0s;
+}
+/* In the dock the + sits above the tab bar's end (shell.css); its glass is the tab bar's */
+.dock .add-fab {
+  position: relative;
+  inset: auto;
+  flex: 0 0 auto;
+  width: var(--dock-plus);
+  height: var(--dock-plus);
+}
+.dock .add-fab svg {
+  width: clamp(26px, calc(2.5vw + 17px), 30px);
+  height: clamp(26px, calc(2.5vw + 17px), 30px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .add-fab {
+    transition: none;
+  }
+  .add-fab:active {
+    scale: none;
+  }
+}
+
+/* The Add transaction sheet and its pickers, modeled on the YNAB iPhone app. */
+.round-btn {
+  width: 50px;
+  height: 50px;
+  flex: 0 0 auto;
+  border-radius: var(--ios-radius-circle);
+  border: 0;
+  display: grid;
+  place-items: center;
+  background: var(--ios-glass);
+  box-shadow: inset 0 0 0 1px var(--ios-glass-edge);
+  color: var(--ios-label);
+  cursor: pointer;
+}
+.round-spacer {
+  width: 50px;
+  flex: 0 0 auto;
+}
+input.plain {
+  font-size: var(--ios-text-body);
+}
+.check {
+  color: var(--ios-tint);
+  font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
+/* Spending / Inflow / Transfer menu */
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px) scale(0.97);
+  }
+}
+
+@media (max-height: 560px) {
+  ios-sheet .entry-pad {
+    padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+}
+
+/* A split line's direction: a small menu capsule, and its amount typed at the trailing edge. */
+ios-sheet .split-sign {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 4px;
+  color: var(--ios-tint);
+}
+ios-sheet .ios-row input.split-amount {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A category guessed for the payee (engine/budget/category-guess.ts), until one is picked. The desktop register's
+   is the same capsule (src/desktop/accounts/register.css). */
+.dd-suggested {
+  display: inline-block;
+  margin-inline-start: 6px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  font-size: var(--ios-text-caption2);
+  font-weight: 600;
+  line-height: 16px;
+  vertical-align: 1px;
+  color: var(--ios-tint);
+  background: var(--ios-tint-soft);
+  /* Its edge keeps it a capsule on a row tinted the same, as the register's new row is. */
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ios-tint) 40%, transparent);
+}
+/* The guessed name gives way to an ellipsis; the mark never does. */
+.dd-guessed {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+.dd-guessed > :first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dd-guessed > .dd-suggested {
+  flex: none;
+}
+
+/* Under a card payment's amount (payment-hint.tsx): its figures to tap, then what there is to know. */
+.pay-hint {
+  padding: 2px 16px 0;
+  text-align: center;
+  font: -apple-system-footnote;
+  color: var(--ios-secondary-label);
+}
+.pay-hint p {
+  margin: 0 0 6px;
+}
+/* A thumb's height, so each is easy to tap. */
+.pay-hint .pay-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+}
+button.pay-pick .money {
+  color: var(--ios-tint);
+}

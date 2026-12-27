@@ -1,0 +1,435 @@
+/* The docs (ui/landing/docs.tsx): the landing page's bar, colours and type, with Actual's layout. Under 900px, one
+   column, with the pages in the bar's menu. */
+.docs {
+  --docs-side: 280px;
+  --docs-hover: color-mix(in srgb, var(--landing-text) 6%, transparent);
+  --docs-press: color-mix(in srgb, var(--landing-text) 11%, transparent);
+}
+.docs :where(ul) {
+  padding: 0;
+  list-style: none;
+}
+.docs-glyph {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.docs-glyph:dir(rtl):not(.docs-search .docs-glyph) {
+  scale: -1 1;
+}
+.docs .landing-links [aria-current] {
+  color: var(--ios-tint);
+}
+/* This bar never lies over a hero, so its colours have nothing to fade between. */
+.docs-bar,
+.docs-bar .landing-btn {
+  transition-property: scale;
+}
+.docs-in {
+  padding: calc(var(--landing-bar) + 20px) 16px 64px;
+}
+.docs-side,
+.docs-outline {
+  display: none;
+}
+
+/* ---- the pages */
+.docs-tree {
+  display: grid;
+  gap: 4px;
+}
+.docs-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--landing-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 650;
+  text-align: start;
+}
+button.docs-group {
+  cursor: pointer;
+}
+button.docs-group:hover {
+  background: var(--docs-hover);
+}
+button.docs-group:active {
+  background: var(--docs-press);
+}
+.docs-group .docs-glyph {
+  color: var(--landing-text-2);
+  transition: rotate var(--landing-duration-press) var(--landing-ease-press);
+}
+.docs-group[aria-expanded='true'] .docs-glyph {
+  rotate: 90deg;
+}
+.docs-group[aria-expanded='true'] .docs-glyph:dir(rtl) {
+  rotate: -90deg;
+}
+.docs .docs-page {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--landing-text-2);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+}
+/* Inside, as the list scrolls and would cut a ring drawn round it. */
+.docs .docs-page:focus-visible {
+  outline-offset: -2px;
+}
+.docs .docs-page:hover {
+  background: var(--docs-hover);
+  color: var(--landing-text);
+}
+.docs .docs-page:active {
+  background: var(--docs-press);
+}
+.docs .docs-page[aria-current],
+.docs .docs-page[aria-current]:hover {
+  background: var(--ios-tint-soft);
+  color: var(--ios-tint);
+  font-weight: 600;
+}
+
+/* ---- search */
+.docs-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.docs-search > .docs-glyph {
+  position: absolute;
+  inset-inline-start: 12px;
+  color: var(--landing-text-2);
+  pointer-events: none;
+}
+.docs-search input {
+  width: 100%;
+  height: 40px;
+  margin: 0;
+  padding: 0 44px 0 36px;
+  border: 1px solid var(--landing-line);
+  border-radius: 999px;
+  background: var(--landing-raised);
+  color: var(--landing-text);
+  font: inherit;
+  font-size: 16px;
+  appearance: none;
+}
+.docs-search input:dir(rtl) {
+  padding: 0 36px 0 44px;
+}
+.docs-search input::placeholder {
+  color: var(--landing-text-2);
+  opacity: 1;
+}
+.docs-search input:hover {
+  border-color: var(--landing-text-2);
+}
+.docs-search kbd {
+  position: absolute;
+  inset-inline-end: 14px;
+  color: var(--landing-text-2);
+  font: 500 12px/1 inherit;
+  font-family: inherit;
+  direction: ltr;
+  unicode-bidi: isolate;
+  pointer-events: none;
+}
+.docs-search.is-big input {
+  height: 48px;
+}
+.docs-bar .landing-nav-in > .docs-search {
+  display: none;
+}
+.docs-found {
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline: 0;
+  z-index: 5;
+  display: grid;
+  min-width: min(320px, 80vw);
+  padding: 6px;
+  border: 1px solid var(--landing-line);
+  border-radius: 14px;
+  background: var(--landing-surface);
+  box-shadow: var(--landing-shadow);
+  text-align: start;
+}
+.docs .docs-found a {
+  display: grid;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-decoration: none;
+}
+.docs-found a:hover,
+.docs-found a:focus-visible {
+  background: var(--docs-hover);
+}
+.docs-found strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+.docs-found span,
+.docs-found p {
+  color: var(--landing-text-2);
+  font-size: 13px;
+}
+.docs-found p {
+  padding: 8px 10px;
+}
+.docs-menu {
+  gap: 12px;
+  max-height: calc(100dvh - var(--landing-bar));
+  padding: 12px 16px 20px;
+  overflow-y: auto;
+}
+
+/* ---- the article */
+.docs-article {
+  min-width: 0;
+  max-width: 720px;
+}
+.docs-article h1 {
+  font-size: clamp(30px, 5cqi, 40px);
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.docs-article h2 {
+  margin-block: 40px 0;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+.docs-article :is(h1, h2) {
+  outline: none; /* takes the focus only when a link leads to it */
+  scroll-margin-block-start: calc(var(--landing-bar) + 24px);
+}
+.docs-article section > p {
+  margin-block-start: 14px;
+  font-size: 16px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.docs-article section > p a {
+  color: var(--ios-tint);
+  text-underline-offset: 3px;
+}
+.docs-picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-block-start: 24px;
+  border: 1px solid var(--landing-line);
+  border-radius: 12px;
+}
+/* An import's sheet is tall and narrow: at full width it would push the words off the screen. */
+.docs-picture[data-sheet] {
+  max-width: 420px;
+}
+.docs-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-block-end: 12px;
+  color: var(--landing-text-2);
+  font-size: 14px;
+}
+.docs-crumbs span {
+  padding: 3px 12px;
+  border-radius: 999px;
+  background: var(--ios-tint-soft);
+  color: var(--ios-tint);
+}
+.docs-around {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-start: 56px;
+}
+.docs .docs-around a {
+  flex: 1 1 220px;
+  padding: 12px 16px;
+  border: 1px solid var(--landing-line);
+  border-radius: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.docs .docs-around a:hover {
+  border-color: var(--ios-tint);
+}
+.docs .docs-around a:active {
+  background: var(--docs-hover);
+}
+.docs-around .is-next {
+  text-align: end;
+}
+.docs-around span {
+  display: block;
+  color: var(--landing-text-2);
+  font-size: 13px;
+  font-weight: 400;
+}
+
+/* ---- on this page */
+.docs-outline-fold {
+  margin-block: 4px 20px;
+  border-radius: 12px;
+  background: var(--docs-hover);
+  font-size: 15px;
+}
+.docs-outline-fold summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding-inline: 14px;
+  font-weight: 600;
+  list-style: none;
+  cursor: pointer;
+}
+.docs-outline-fold summary::-webkit-details-marker {
+  display: none;
+}
+.docs-outline-fold[open] summary .docs-glyph {
+  rotate: 90deg;
+}
+.docs-outline-fold ul {
+  padding: 0 14px 10px;
+}
+.docs-outline-fold a {
+  display: block;
+  padding-block: 8px;
+  text-decoration: none;
+}
+.docs-outline p {
+  margin-block-end: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.docs-outline a {
+  display: block;
+  padding-block: 5px;
+  color: var(--landing-text-2);
+  font-size: 14px;
+  line-height: 1.4;
+  text-decoration: none;
+}
+.docs-outline a:hover {
+  color: var(--landing-text);
+}
+.docs-outline a[aria-current] {
+  color: var(--ios-tint);
+}
+
+/* ---- from 900px: the pages beside the article */
+@container landing (min-width: 900px) {
+  .docs-bar .landing-nav-in > .docs-search {
+    display: flex;
+    flex: 0 1 220px;
+    margin-inline-start: auto;
+  }
+  .docs-search + .landing-theme {
+    margin-inline-start: 0;
+  }
+  .docs-search input {
+    font-size: 15px;
+  }
+  .docs-in {
+    display: grid;
+    grid-template-columns: var(--docs-side) minmax(0, 1fr);
+    padding: var(--landing-bar) 0 0;
+  }
+  .docs-side {
+    position: sticky;
+    top: var(--landing-bar);
+    display: block;
+    align-self: start;
+    height: calc(100dvh - var(--landing-bar));
+    padding: 16px 12px;
+    overflow-y: auto;
+  }
+  .docs-article {
+    padding: 32px 40px 96px;
+  }
+  .docs-article h1 {
+    font-size: 40px;
+  }
+
+  /* The bar and the columns reach the window's edges, ruled apart. */
+  .docs-bar .landing-nav-in {
+    max-width: none;
+    padding-inline: 24px;
+  }
+  .docs-side {
+    border-inline-end: 1px solid var(--landing-line);
+  }
+}
+@container landing (min-width: 900px) and (max-width: 1139px) {
+  .docs-bar .landing-links a:nth-child(-n + 3) {
+    display: none;
+  }
+}
+@container landing (max-width: 899px) {
+  .docs-search kbd {
+    display: none;
+  }
+}
+/* Under 640px the light/dark switch is gone from the docs bar, and the button keeps its end. */
+@container landing (max-width: 639px) {
+  .docs-bar .landing-theme {
+    display: none;
+  }
+  .docs-bar .landing-nav-cta {
+    margin-inline-start: auto;
+  }
+}
+/* From 1140px the outline stands on the right, and follows as the page scrolls. */
+@container landing (min-width: 1140px) {
+  .docs-article:has(.docs-outline) {
+    display: grid;
+    grid-template-columns: minmax(0, 720px) 200px;
+    column-gap: 56px;
+    max-width: none;
+  }
+  .docs-article:has(.docs-outline) > * {
+    grid-column: 1;
+  }
+  .docs-article > .docs-outline {
+    position: sticky;
+    top: calc(var(--landing-bar) + 32px);
+    display: block;
+    grid-column: 2;
+    grid-row: 1 / span 20;
+    align-self: start;
+  }
+  .docs-outline {
+    padding-inline-start: 16px;
+    border-inline-start: 1px solid var(--landing-line);
+  }
+  .docs-article:has(.docs-outline) {
+    justify-content: space-between;
+  }
+  .docs-outline-fold {
+    display: none;
+  }
+}
