@@ -213,13 +213,15 @@ function focusNextBudgetCell(from: HTMLElement | null, step: 1 | -1, open = true
   const rows = [...document.querySelectorAll<HTMLTableRowElement>('tr[data-budget-row]')];
   const here = rows.indexOf(td.parentElement as HTMLTableRowElement);
   if (here < 0) return false;
-  // The next row with a figure to type in, found now while this one is still a field; it is opened once this one has closed.
+  // The next row with a figure to type in.
   const order = step === 1 ? rows.slice(here + 1) : rows.slice(0, here).reverse();
   const next = order.find((r) => r.cells[at]?.querySelector('[data-budget-cell]'));
   if (!next) return false;
   const figure = next.cells[at]?.querySelector<HTMLElement>('[data-budget-cell]');
-  if (!open) figure?.focus();
-  else requestAnimationFrame(() => next.cells[at]?.querySelector<HTMLElement>('[data-budget-cell]')?.click());
+  // Opened now, in the same step as this one closes: a frame later, a key typed in between would reach no field, and "2200"
+  // would be saved as 200.
+  if (open) figure?.click();
+  else figure?.focus();
   return true;
 }
 

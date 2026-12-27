@@ -341,8 +341,8 @@ function fieldBelow(cell: Element, field: string, move: 'down' | 'up'): HTMLElem
 
 /** Enter and Shift-Enter go to the same field a row down or up, as Actual's table does, opened by a click. */
 export function openBelow(cell: HTMLElement, field: Field, move: 'down' | 'up') {
-  const other = fieldBelow(cell, field, move);
-  requestAnimationFrame(() => other?.click());
+  // At once, as the cell before closes: a frame later, a key typed in between would reach no field.
+  fieldBelow(cell, field, move)?.click();
 }
 
 /**
