@@ -20,8 +20,7 @@ jobs:
       - run: npm test
       - run: npm run build
   browsers:
-    # A Mac, for its system font: the stories measure whether each figure and label fits.
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -31,6 +30,6 @@ jobs:
           cache: npm
       - run: npm ci
       # Stories play in Chromium; the browser tests use WebKit, the engine of Safari on the iPhone.
-      - run: npx playwright install chromium webkit
+      - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:stories
       - run: npm run test:e2e
