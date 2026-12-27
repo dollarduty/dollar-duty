@@ -3,8 +3,7 @@
 import { categoryNameProblem, type Change, payeeNameProblem } from '../budget/changes';
 import { PRE_YNAB_DEBT_MASTER } from '../core';
 import type { AgentContext, UndoAction } from './types';
-import { readSidecar, writeSidecar } from './sidecar';
-import { backupBeforeWrite, madeSince, makeBatch, syncAfterWrite, writeReport } from './write-common';
+import { beginWrite, finishWrite, madeSince, makeBatch, writeReport } from './write-common';
 import { requireView, resolveCategory, resolvePayee } from './util';
 
 export interface CreateGroupInput {
@@ -65,7 +64,8 @@ export async function createGroup(ctx: AgentContext, input: CreateGroupInput): P
   }
   if (input.dryRun)
     return { summary: `Dry run: would create group “${name}”. Nothing written.`, dryRun: true, changed: true, name };
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   const saved = ctx.budget.change({ addGroup: { name } });
   if (!saved.saved) throw new Error(`Group “${name}” was not saved.`);
@@ -79,10 +79,7 @@ export async function createGroup(ctx: AgentContext, input: CreateGroupInput): P
   ];
   const summary = [`Created group “${name}” [${created.id}]`, `Backup: ${backup.file} in ${backup.folder}`].join('\n');
   const batch = makeBatch(ctx, 'create-group', `Created group “${name}”`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return { summary, dryRun: false, changed: true, id: created.id, name, ...writeReport(false, backup, batch.id) };
 }
 
@@ -114,7 +111,8 @@ export async function createCategory(ctx: AgentContext, input: CreateCategoryInp
       changed: true,
       name,
     };
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   const saved = ctx.budget.change({ addCategory: { name, masterId: group.id } });
   if (!saved.saved) throw new Error(`Category “${name}” was not saved.`);
@@ -135,10 +133,7 @@ export async function createCategory(ctx: AgentContext, input: CreateCategoryInp
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
   const batch = makeBatch(ctx, 'create-category', `Created category “${group.name}: ${name}”`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return { summary, dryRun: false, changed: true, id: created.id, name, ...writeReport(false, backup, batch.id) };
 }
 
@@ -164,7 +159,8 @@ export async function hideCategory(ctx: AgentContext, input: HideCategoryInput):
       name: category.name,
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   const saved = ctx.budget.change({ editCategory: category.id, set: { hidden: true } });
   if (!saved.saved) throw new Error(`Category “${category.name}” was not hidden.`);
@@ -187,10 +183,7 @@ export async function hideCategory(ctx: AgentContext, input: HideCategoryInput):
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
   const batch = makeBatch(ctx, 'hide-category', `Hid category ${category.name}`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,
@@ -216,13 +209,11 @@ async function saveOne(
     actions: UndoAction[];
   },
 ): Promise<ManageResult> {
-  const backup = await backupBeforeWrite(ctx, requireView(ctx));
+  const writing = await beginWrite(ctx, requireView(ctx));
+  const { backup } = writing;
   if (!ctx.budget.change(o.change).saved || !o.made()) throw new Error(o.refused);
   const batch = makeBatch(ctx, o.command, o.summary, o.actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary: `${o.summary} [${o.id}]\nBackup: ${backup.file} in ${backup.folder}`,
     dryRun: false,
@@ -401,7 +392,8 @@ export async function renamePayee(ctx: AgentContext, input: RenamePayeeInput): P
       name: newName,
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   const saved = ctx.budget.change({ renamePayee: old.id, name: newName });
   if (!saved.saved) throw new Error(`Payee “${old.name}” was not renamed.`);
@@ -436,10 +428,7 @@ export async function renamePayee(ctx: AgentContext, input: RenamePayeeInput): P
     combined ? `Combined payee ${old.name} into ${newName}` : `Renamed payee ${old.name} to ${newName}`,
     actions,
   );
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,

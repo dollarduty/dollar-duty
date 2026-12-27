@@ -12,8 +12,7 @@ import {
   unitsOf,
 } from '../edit';
 import type { AgentContext, UndoAction } from './types';
-import { readSidecar, writeSidecar } from './sidecar';
-import { backupBeforeWrite, madeSince, makeBatch, syncAfterWrite, writeReport } from './write-common';
+import { beginWrite, finishWrite, madeSince, makeBatch, writeReport } from './write-common';
 import { daysBetween, parseDay, parseSigned, requireView, resolveAccount } from './util';
 
 export interface ReconcileInput {
@@ -217,7 +216,8 @@ export async function reconcile(ctx: AgentContext, input: ReconcileInput): Promi
       wouldReconcile: false,
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   // What undo needs to take this back by itself, not through the budget's history (which keeps only the latest edits):
   // the account's reconciled date and balance before, and the cleared rows this marks.
@@ -273,10 +273,7 @@ export async function reconcile(ctx: AgentContext, input: ReconcileInput): Promi
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
   const batch = makeBatch(ctx, 'reconcile', `Reconciled ${account.name} at ${f(balance)}`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,

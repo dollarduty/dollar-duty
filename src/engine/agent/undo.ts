@@ -2,8 +2,8 @@
 // same Change and sync path, never by deleting or rewriting any .ydiff. The original batch is marked undone.
 import type { Target } from '../budget/model';
 import type { AgentContext } from './types';
-import { readSidecar, writeSidecar } from './sidecar';
-import { backupBeforeWrite, syncAfterWrite, writeReport } from './write-common';
+import { readSidecar } from './sidecar';
+import { backupBeforeWrite, recordWrite, syncAfterWrite, writeReport, type Written } from './write-common';
 import { nowIso, requireView } from './util';
 
 export interface UndoInput {
@@ -138,8 +138,9 @@ export async function undo(ctx: AgentContext, input: UndoInput = {}): Promise<Un
   // Rows this batch imported are gone again: the same statement rows may be imported anew.
   for (const [key, record] of Object.entries(sidecar.imports))
     if (record.batch === batch.id) delete sidecar.imports[key];
-  if (writable.length) await syncAfterWrite(ctx);
-  await writeSidecar(ctx, sidecar);
+  const written: Written = { subject: 'The undo', after: `Batch ${batch.id} is still listed as not undone.` };
+  if (writable.length) await syncAfterWrite(ctx, undefined, written);
+  await recordWrite(ctx, sidecar, written);
   const lines = [
     `Undid batch ${batch.id} (${batch.command})${batch.summary ? `: ${batch.summary}` : ''}`,
     ...results.map((r) => `  ${r.applied ? '✓' : '–'} ${r.description}${r.applied ? '' : ' (not applied)'}`),

@@ -2,8 +2,7 @@
 import type { BudgetView } from '../budget/session';
 import { roundAmount } from '../budget/model';
 import type { AgentContext, UndoAction } from './types';
-import { readSidecar, writeSidecar } from './sidecar';
-import { backupBeforeWrite, makeBatch, syncAfterWrite, writeReport } from './write-common';
+import { beginWrite, finishWrite, makeBatch, writeReport } from './write-common';
 import { parseMonth, parsePositive, parseSigned, requireView, resolveCategory } from './util';
 
 export interface AssignInput {
@@ -57,7 +56,8 @@ export async function assign(ctx: AgentContext, input: AssignInput): Promise<Ass
       changed: true,
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   const saved = ctx.budget.change({ budget: after, month, categoryId: category.id });
   if (!saved.saved) throw new Error(`The assignment to ${category.name} was not saved.`);
@@ -85,10 +85,7 @@ export async function assign(ctx: AgentContext, input: AssignInput): Promise<Ass
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
   const batch = makeBatch(ctx, 'assign', `Set ${category.name} in ${month} to ${f(after)}`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,
@@ -146,7 +143,8 @@ export async function moveMoney(ctx: AgentContext, input: MoveMoneyInput): Promi
       changed: true,
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeHistory = ctx.budget.view().history[0]?.id;
   const saved = ctx.budget.change({ move: amount, month, from: from.id, to: to.id });
   if (!saved.saved) throw new Error(`The move from ${from.name} to ${to.name} was not saved.`);
@@ -177,10 +175,7 @@ export async function moveMoney(ctx: AgentContext, input: MoveMoneyInput): Promi
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
   const batch = makeBatch(ctx, 'move-money', `Moved ${f(amount)} in ${month} from ${from.name} to ${to.name}`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,

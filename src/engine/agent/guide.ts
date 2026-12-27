@@ -205,6 +205,8 @@ The person may change the budget on another device while you work:
   check what changed, then retry with the new version. Your own writes don't change it.
 - A write the budget did not take (another device changed the same thing, or it was set aside) fails with the reason,
   and leaves no undo batch.
+- A write that fails saying it is saved on this device, or in the budget, was made: don't make it again. Sync by running
+  any read, then look at what the budget holds.
 
 Checking your work:
 - Use \`--json\` for the full structured result (ids, amounts, rows).

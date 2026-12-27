@@ -49,6 +49,7 @@ The budget:
   To change, with writes: true on the command: ${names(true)}.
   All the changes one command makes are one backup and one undo. If it throws, or with --dry-run, none is made, so a plugin
   needs no code for either.
+  A change that fails partway fails the whole command, even when the plugin catches the error.
 
 Inputs, by name; each has \`from\`, \`shown\` (how help shows it) and, when it can't be left out, \`need\` (what it is called when missing):
 - word: the next word. words: all that are left, as one text. list: all that are left, as a list.

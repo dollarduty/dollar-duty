@@ -1,21 +1,26 @@
 // Writing transactions through the same Change path the screens use: validated with engine/edit, applied as this device,
 // backed up before the first write, recorded in the sidecar undo log with reversing Changes.
-import { type Account, type Category, type Draft, SPLIT, UNCATEGORIZED, roundAmount } from '../budget/model';
+import { type Category, type Draft, UNCATEGORIZED, roundAmount } from '../budget/model';
 import type { BudgetView } from '../budget/session';
 import type { Change } from '../budget/changes';
 import type { Ledger, LedgerTransaction } from '../budget/view';
-import {
-  asksReconciled,
-  type LineInput,
-  type TransactionInput,
-  type TransactionProblem,
-  saveTransaction,
-  transactionDraft,
-  unitsOf,
-} from '../edit';
+import { asksReconciled, type TransactionInput, saveTransaction, transactionDraft, unitsOf } from '../edit';
 import type { AgentContext, UndoAction } from './types';
-import { importsOfOtherDevices, readSidecar, writeSidecar } from './sidecar';
-import { madeSince, makeBatch, writeReport, backupBeforeWrite, syncAfterWrite } from './write-common';
+import { importsOfOtherDevices, readSidecar } from './sidecar';
+import { allOrNone, beginWrite, finishWrite, madeSince, makeBatch, writeReport } from './write-common';
+import {
+  draftChanges,
+  type EditFields,
+  editedDraft,
+  type FieldChange,
+  knownFields,
+  parsePayee,
+  parseSplits,
+  problemMessage,
+  rowLike,
+  said,
+  type SplitInput,
+} from './transaction-fields';
 import {
   accountList,
   daysBetween,
@@ -27,15 +32,9 @@ import {
   requireView,
   resolveAccount,
   resolveCategory,
-  resolvePayee,
 } from './util';
 
-export interface SplitInput {
-  category?: string;
-  amount: string | number;
-  memo?: string;
-  transferTo?: string;
-}
+export type { EditFields, FieldChange, SplitInput };
 
 export interface AddTransactionRow {
   account: string;
@@ -113,7 +112,7 @@ export interface AddTransactionsResult {
   backupNote?: string;
 }
 
-/** What a row and a split line may hold: any other name is a mistake that would otherwise be passed over in silence. */
+/** What a row may hold (see knownFields). */
 const ROW_FIELDS = [
   'account',
   'date',
@@ -127,68 +126,6 @@ const ROW_FIELDS = [
   'splits',
   'importId',
 ];
-const SPLIT_FIELDS = ['category', 'amount', 'memo', 'transferTo'];
-/** What diff-statement's missing rows also carry, for passing them on as they are. */
-const PASSED_OVER = ['row', 'reason'];
-
-function knownFields(o: object, fields: readonly string[], what: string): void {
-  const unknown = Object.keys(o).filter((k) => !fields.includes(k) && !PASSED_OVER.includes(k));
-  if (unknown.length)
-    throw new Error(`${what} has no field ${unknown.map((k) => `“${k}”`).join(', ')}. Use: ${fields.join(', ')}.`);
-}
-
-function problemMessage(problem: TransactionProblem): string {
-  switch (problem) {
-    case 'account':
-      return 'Account not found in the budget';
-    case 'date':
-      return 'Invalid date';
-    case 'transfer':
-      return 'Transfer account not found in the budget';
-    case 'amount':
-      return 'Invalid amount';
-    case 'split-transfer':
-      return 'A split cannot also be a transfer';
-    case 'unbalanced':
-      return 'Split lines must add up to the transaction amount';
-    case 'line-category':
-      return 'A split line category was not found';
-    case 'line-transfer':
-      return 'A split line transfer account was not found';
-  }
-}
-
-function parsePayee(ledger: Ledger, raw: string | undefined): Draft['payee'] {
-  const name = (raw ?? '').trim();
-  if (!name) return null;
-  const found = resolvePayee(ledger, name, { transfer: true });
-  return found ? { id: found.id, name: found.name } : { id: null, name };
-}
-
-function parseSplits(splits: SplitInput[] | undefined, view: BudgetView): LineInput[] | null {
-  if (splits === undefined) return null;
-  if (!Array.isArray(splits)) throw new Error('splits must be an array');
-  return splits.map((line, i) => {
-    knownFields(line, SPLIT_FIELDS, 'a split line');
-    const categoryId =
-      line.category !== undefined && String(line.category).trim() !== ''
-        ? resolveCategory(view, String(line.category)).id
-        : null;
-    const amount = parseSigned(line.amount, view.currency, `split line ${i + 1} amount`);
-    const transferTo =
-      line.transferTo !== undefined && String(line.transferTo).trim() !== ''
-        ? resolveAccount(view, String(line.transferTo)).id
-        : null;
-    return {
-      id: null,
-      categoryId,
-      amount,
-      memo: String(line.memo ?? ''),
-      ...(transferTo ? { transferTo } : {}),
-    };
-  });
-}
-
 /** A row that will be added: the change that adds it, and what is said of it. */
 interface PlannedRow {
   rowIndex: number;
@@ -213,7 +150,6 @@ interface RowsBook {
   dryRun: boolean;
 }
 
-const said = (value: string | undefined) => value !== undefined && String(value).trim() !== '';
 const plural = (n: number) => (n === 1 ? '' : 's');
 
 /**
@@ -458,18 +394,18 @@ export async function addTransactions(ctx: AgentContext, input: AddTransactionsI
     };
   }
 
-  const backup = await backupBeforeWrite(ctx, view);
-  const added: AddedRowReport[] = [];
-  const actions: UndoAction[] = [];
-  for (const p of planned) {
-    const id = addPlanned(ctx, p);
-    added.push({ ...p.report, id, status: 'added' });
-    actions.push({
+  const writing = await beginWrite(ctx, view, sidecar);
+  const { backup } = writing;
+  // Together: rows added before one that fails would stay, with no undo batch.
+  const ids = await allOrNone(ctx, 'The transactions were not saved', () => planned.map((p) => addPlanned(ctx, p)));
+  const added = planned.map((p, i): AddedRowReport => ({ ...p.report, id: ids[i], status: 'added' }));
+  const actions = planned.map(
+    ({ report: r }, i): UndoAction => ({
       kind: 'change',
-      change: { remove: id },
-      description: `Remove added transaction ${id} (${p.report.date} ${p.report.payee || '(no payee)'} ${format(p.report.amount)})`,
-    });
-  }
+      change: { remove: ids[i] },
+      description: `Remove added transaction ${ids[i]} (${r.date} ${r.payee || '(no payee)'} ${format(r.amount)})`,
+    }),
+  );
   const summary = [
     ...addedSummary(added, skipped, possibleDuplicates, format),
     `Backup: ${backup.file} in ${backup.folder}`,
@@ -477,11 +413,9 @@ export async function addTransactions(ctx: AgentContext, input: AddTransactionsI
   const batch = makeBatch(ctx, 'add-transactions', summary[0], actions);
   const at = ctx.now?.() ?? new Date().toISOString();
   planned.forEach((p, i) => {
-    sidecar.imports[p.key] = { batch: batch.id, at, transactionId: added[i].id };
+    sidecar.imports[p.key] = { batch: batch.id, at, transactionId: ids[i] };
   });
-  sidecar.undo = [batch, ...sidecar.undo.filter((b) => b.id !== batch.id)];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary: summary.join('\n'),
     dryRun: false,
@@ -493,28 +427,10 @@ export async function addTransactions(ctx: AgentContext, input: AddTransactionsI
   };
 }
 
-export interface EditFields {
-  account?: string;
-  date?: string;
-  payee?: string;
-  category?: string;
-  memo?: string;
-  amount?: string | number;
-  cleared?: boolean;
-  splits?: SplitInput[];
-  transferTo?: string;
-}
-
 export interface EditTransactionInput {
   id: string;
   fields: EditFields;
   dryRun?: boolean;
-}
-
-export interface FieldChange {
-  field: string;
-  before: unknown;
-  after: unknown;
 }
 
 export interface EditTransactionResult {
@@ -537,247 +453,123 @@ export interface EditTransactionResult {
   backupNote?: string;
 }
 
-function draftChanges(before: Draft, after: Draft): FieldChange[] {
-  const out: FieldChange[] = [];
-  const add = (field: string, a: unknown, b: unknown) => {
-    if (JSON.stringify(a ?? null) !== JSON.stringify(b ?? null))
-      out.push({ field, before: a ?? null, after: b ?? null });
-  };
-  add('accountId', before.accountId, after.accountId);
-  add('transferAccountId', before.transferAccountId, after.transferAccountId);
-  add('date', before.date, after.date);
-  add('amount', before.amount, after.amount);
-  add(
-    'payee',
-    before.payee ? { id: before.payee.id, name: before.payee.name } : null,
-    after.payee ? { id: after.payee.id, name: after.payee.name } : null,
-  );
-  add('categoryId', before.categoryId, after.categoryId);
-  add('memo', before.memo, after.memo);
-  add('cleared', before.cleared, after.cleared);
-  add(
-    'lines',
-    before.lines?.map((l) => ({
-      categoryId: l.categoryId,
-      amount: l.amount,
-      memo: l.memo,
-      transferAccountId: l.transferAccountId ?? null,
-    })) ?? null,
-    after.lines?.map((l) => ({
-      categoryId: l.categoryId,
-      amount: l.amount,
-      memo: l.memo,
-      transferAccountId: l.transferAccountId ?? null,
-    })) ?? null,
-  );
-  return out;
-}
+const changeLines = (changes: readonly FieldChange[]) =>
+  changes.map((c) => `  ${c.field}: ${JSON.stringify(c.before)} → ${JSON.stringify(c.after)}`);
+
+/** What an edit that changes nothing says, before it or after. */
+const unchanged = (id: string, dryRun: boolean, summary: string): EditTransactionResult => ({
+  summary,
+  dryRun,
+  id,
+  changed: false,
+  changes: [],
+});
 
 export async function editTransaction(ctx: AgentContext, input: EditTransactionInput): Promise<EditTransactionResult> {
   const view = requireView(ctx);
   const ledger = ctx.budget.ledger();
-  const old = ledger.transaction(input.id);
-  const oldDraft = ledger.draft(input.id);
-  if (!old || !oldDraft) throw new Error(`Transaction not found: ${input.id}`);
+  const { id } = input;
+  const old = ledger.transaction(id);
+  const before = ledger.draft(id);
+  if (!old || !before) throw new Error(`Transaction not found: ${id}`);
   const accounts = accountList(view);
   const categories = [...view.categories, ...view.hiddenCategories];
-  const lists = editLists(view, categories, accounts);
   const fields = input.fields ?? {};
   if (!Object.keys(fields).length)
     throw new Error(
       'No fields to change (use --date, --payee, --category, --memo, --amount, --cleared, --account, --transfer-to or --splits).',
     );
-  const next: Draft = { ...oldDraft, ...(oldDraft.lines && { lines: oldDraft.lines.map((l) => ({ ...l })) }) };
-  if (fields.account !== undefined) next.accountId = resolveAccount(view, fields.account).id;
-  if (fields.date !== undefined) next.date = parseDay(fields.date);
-  if (fields.payee !== undefined) next.payee = parsePayee(ledger, fields.payee);
-  if (fields.memo !== undefined) next.memo = String(fields.memo);
-  if (fields.amount !== undefined) next.amount = parseSigned(fields.amount, view.currency);
-  if (fields.cleared !== undefined) next.cleared = Boolean(fields.cleared);
-  const oldSplit = Boolean(oldDraft.lines);
-  let wasSplit = false;
-  if (fields.category !== undefined) {
-    const q = String(fields.category).trim();
-    if (!q || q.toLowerCase() === 'none' || q.toLowerCase() === 'uncategorized' || q.toLowerCase() === 'uncategorised')
-      next.categoryId = null;
-    else {
-      const cat = resolveCategory(view, q, { allowUncategorized: true });
-      next.categoryId = cat.id === UNCATEGORIZED ? null : cat.id;
-    }
-    if (oldSplit && fields.splits === undefined) {
-      wasSplit = true;
-      next.lines = undefined;
-    }
-  }
-  if (fields.splits !== undefined) {
-    if (!Array.isArray(fields.splits)) throw new Error('splits must be an array');
-    if (fields.splits.length === 0) {
-      wasSplit = oldSplit;
-      next.lines = undefined;
-    } else {
-      const lines = fields.splits.map((line, i) => {
-        knownFields(line, SPLIT_FIELDS, 'a split line');
-        const categoryId =
-          line.category !== undefined && String(line.category).trim() !== ''
-            ? resolveCategory(view, String(line.category)).id
-            : null;
-        const transferTo =
-          line.transferTo !== undefined && String(line.transferTo).trim() !== ''
-            ? resolveAccount(view, String(line.transferTo)).id
-            : null;
-        return {
-          id: oldDraft.lines?.[i]?.id ?? null,
-          categoryId,
-          amount: parseSigned(line.amount, view.currency, `split line ${i + 1} amount`),
-          memo: String(line.memo ?? ''),
-          ...(transferTo ? { transferAccountId: transferTo } : {}),
-        };
-      });
-      next.lines = lines;
-    }
-  }
-  if (fields.transferTo !== undefined) {
-    const q = String(fields.transferTo).trim();
-    next.transferAccountId = q && q.toLowerCase() !== 'none' ? resolveAccount(view, q).id : null;
-  }
-  const inputForEdit: TransactionInput = {
-    accountId: next.accountId,
-    transferTo: next.transferAccountId,
-    date: next.date,
-    amount: next.amount,
-    payee: next.payee,
-    categoryId: next.categoryId === SPLIT ? null : next.categoryId,
-    memo: next.memo,
-    checkNumber: next.checkNumber,
-    cleared: next.cleared,
-    flag: next.flag,
-    lines:
-      next.lines?.map((l) => ({
-        id: l.id,
-        categoryId: l.categoryId,
-        amount: l.amount,
-        memo: l.memo,
-        transferTo: l.transferAccountId ?? null,
-      })) ?? null,
-    wasSplit,
-  };
-  const made = transactionDraft(inputForEdit, lists);
-  if ('problem' in made) throw new Error(problemMessage(made.problem));
-  const afterDraft = made.draft;
-  const changes = draftChanges(oldDraft, afterDraft);
-  if (!changes.length) {
-    return {
-      summary: `Nothing changed on transaction ${input.id}.`,
-      dryRun: Boolean(input.dryRun),
-      id: input.id,
-      changed: false,
-      changes: [],
-    };
-  }
+  const after = editedDraft(before, fields, view, ledger, editLists(view, categories, accounts));
+  const changes = draftChanges(before, after);
+  if (!changes.length) return unchanged(id, Boolean(input.dryRun), `Nothing changed on transaction ${id}.`);
+  // Before the dry run's answer, which is what the edit itself would say.
+  refuseReconciled(old, before, after, view);
   if (input.dryRun) {
-    const lines = [
-      `Dry run: would change transaction ${input.id} (${describeRow(rowLike(afterDraft, categories, accounts), view.currency)}):`,
+    const summary = [
+      `Dry run: would change transaction ${id} (${describeRow(rowLike(after, categories, accounts), view.currency)}):`,
+      ...changeLines(changes),
+      'Nothing written.',
     ];
-    for (const c of changes) lines.push(`  ${c.field}: ${JSON.stringify(c.before)} → ${JSON.stringify(c.after)}`);
-    lines.push('Nothing written.');
-    return { summary: lines.join('\n'), dryRun: true, id: input.id, changed: true, changes };
+    return { summary: summary.join('\n'), dryRun: true, id, changed: true, changes };
   }
-  // A reconciled row's amount, date, account and cleared state are what its account was reconciled with. The screens ask
-  // before changing them (asksReconciled); an agent has no one to ask mid-command, so it leaves them to the person.
-  if (
-    old.reconciled &&
-    (asksReconciled(
-      { reconciled: true, amount: oldDraft.amount, date: oldDraft.date, accountId: oldDraft.accountId },
-      afterDraft,
-      view.currency,
-    ) ||
-      !afterDraft.cleared)
-  )
+  return writeEdit(ctx, view, id, { before, after, changes });
+}
+
+/**
+ * A reconciled row's amount, date, account and cleared state are what its account was reconciled with. The screens ask
+ * before changing them (asksReconciled); an agent has no one to ask mid-command, so it leaves them to the person.
+ */
+function refuseReconciled(old: LedgerTransaction, before: Draft, after: Draft, view: BudgetView): void {
+  if (!old.reconciled) return;
+  const { amount, date, accountId } = before;
+  if (asksReconciled({ reconciled: true, amount, date, accountId }, after, view.currency) || !after.cleared)
     throw new Error(
-      `Transaction ${input.id} is reconciled: its amount, date, account and cleared state stay as reconciled. Change them in Dollar Duty or YNAB4, which ask first; payee, category and memo can be edited here.`,
+      `Transaction ${old.id} is reconciled: its amount, date, account and cleared state stay as reconciled. Change them in Dollar Duty or YNAB4, which ask first; payee, category and memo can be edited here.`,
     );
-  const forward = saveTransaction(afterDraft, {
-    id: input.id,
-    accountId: oldDraft.accountId,
-    transferAccountId: oldDraft.transferAccountId,
-  });
-  const backup = await backupBeforeWrite(ctx, view);
-  const beforeHistory = ctx.budget.view().history[0]?.id;
-  const saved = ctx.budget.change(forward);
-  if (!saved.saved) throw new Error(`Transaction ${input.id} was not saved.`);
-  const afterRow = ctx.budget.ledger().transaction(input.id);
-  if (!afterRow) throw new Error(`Transaction ${input.id} is no longer in the budget.`);
-  const afterHistory = ctx.budget.view().history[0]?.id;
-  if (afterHistory === beforeHistory) {
-    return {
-      summary: `The budget did not change transaction ${input.id}.`,
-      dryRun: false,
-      id: input.id,
-      changed: false,
-      changes: [],
-    };
-  }
-  if (afterRow.amount !== afterDraft.amount)
-    throw new Error(`The budget did not keep the edited amount on ${input.id}.`);
-  const reverse = saveTransaction(oldDraft, {
-    id: input.id,
-    accountId: afterDraft.accountId,
-    transferAccountId: afterDraft.transferAccountId,
-  });
-  const actions: UndoAction[] = [
-    {
-      kind: 'change',
-      change: reverse,
-      description: `Restore transaction ${input.id} to ${describeRow({ date: oldDraft.date, payee: oldDraft.payee?.name ?? '', amount: oldDraft.amount, category: '', memo: oldDraft.memo, transferAccountName: null }, view.currency)}`,
-    },
-  ];
+}
+
+/** Saves the edit with its backup and undo record, and says what it did. */
+async function writeEdit(
+  ctx: AgentContext,
+  view: BudgetView,
+  id: string,
+  { before, after, changes }: { before: Draft; after: Draft; changes: FieldChange[] },
+): Promise<EditTransactionResult> {
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
+  // The budget is looked at once it has the edit: one refused then is taken back.
+  const row = await allOrNone(ctx, `Transaction ${id} was not saved`, () => changeTransaction(ctx, id, before, after));
+  if (!row) return unchanged(id, false, `The budget did not change transaction ${id}.`);
   const summary = [
-    `Edited transaction ${input.id}:`,
-    ...changes.map((c) => `  ${c.field}: ${JSON.stringify(c.before)} → ${JSON.stringify(c.after)}`),
+    `Edited transaction ${id}:`,
+    ...changeLines(changes),
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
-  const batch = makeBatch(ctx, 'edit', `Edited transaction ${input.id}`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  const batch = makeBatch(ctx, 'edit', `Edited transaction ${id}`, [restoring(id, before, after, view)]);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,
-    id: input.id,
+    id,
     changed: true,
     changes,
     transaction: {
-      id: afterRow.id,
-      date: afterRow.date,
-      amount: afterRow.amount,
-      payee: afterRow.payee,
-      category: afterRow.category,
-      cleared: afterRow.cleared,
-      reconciled: afterRow.reconciled,
+      id: row.id,
+      date: row.date,
+      amount: row.amount,
+      payee: row.payee,
+      category: row.category,
+      cleared: row.cleared,
+      reconciled: row.reconciled,
     },
     ...writeReport(false, backup, batch.id),
   };
 }
 
-// A small shape for describeRow in dry-run summaries.
-function rowLike(
-  draft: Draft,
-  categories: { id: string; name: string }[],
-  accounts: Account[],
-): { date: string; payee: string; amount: number; category: string; memo: string; transferAccountName: string | null } {
-  const cat = draft.lines?.length
-    ? `Split (${draft.lines.length})`
-    : (categories.find((c) => c.id === draft.categoryId)?.name ?? '');
+/** The Change that makes transaction `id`, now as `from`, what `to` says. */
+const changeTo = (id: string, from: Draft, to: Draft) =>
+  saveTransaction(to, { id, accountId: from.accountId, transferAccountId: from.transferAccountId });
+
+/** Makes the edit in the budget; returns the row it left, or null when the budget had nothing to change. */
+function changeTransaction(ctx: AgentContext, id: string, before: Draft, after: Draft): LedgerTransaction | null {
+  const lastEntry = () => ctx.budget.view().history[0]?.id;
+  const entryBefore = lastEntry();
+  if (!ctx.budget.change(changeTo(id, before, after)).saved) throw new Error(`Transaction ${id} was not saved.`);
+  const row = ctx.budget.ledger().transaction(id);
+  if (!row) throw new Error(`Transaction ${id} is no longer in the budget.`);
+  if (lastEntry() === entryBefore) return null;
+  if (row.amount !== after.amount) throw new Error(`The budget did not keep the edited amount on ${id}.`);
+  return row;
+}
+
+/** What undoes the edit. */
+function restoring(id: string, before: Draft, after: Draft, view: BudgetView): UndoAction {
+  const { date, payee, amount, memo } = before;
+  const was = { date, payee: payee?.name ?? '', amount, category: '', memo, transferAccountName: null };
   return {
-    date: draft.date,
-    payee: draft.payee?.name ?? '',
-    amount: draft.amount,
-    category: cat,
-    memo: draft.memo,
-    transferAccountName: draft.transferAccountId
-      ? (accounts.find((a) => a.id === draft.transferAccountId)?.name ?? null)
-      : null,
+    kind: 'change',
+    change: changeTo(id, after, before),
+    description: `Restore transaction ${id} to ${describeRow(was, view.currency)}`,
   };
 }
 
@@ -864,7 +656,8 @@ export async function categorize(ctx: AgentContext, input: CategorizeInput): Pro
       skipped,
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const beforeCategory = new Map(chosen.map((r) => [r.id, r.categoryId ?? null]));
   const saved = ctx.budget.change({ selection: chosen.map((r) => r.id), set: { categoryId: targetId } });
   if (!saved.saved) throw new Error('The categorization was not saved.');
@@ -925,10 +718,7 @@ export async function categorize(ctx: AgentContext, input: CategorizeInput): Pro
     `Categorized ${changed.length} transaction${changed.length === 1 ? '' : 's'} as ${targetName}`,
     actions,
   );
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,

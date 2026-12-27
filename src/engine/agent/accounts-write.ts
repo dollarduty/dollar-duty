@@ -7,8 +7,7 @@ import type { Change } from '../budget/changes';
 import { ACCOUNT_TYPES, type AccountType, STARTING_BALANCE_PAYEE } from '../core';
 import { addAccountChange, isLiability, onPad, statementBalance } from '../edit';
 import type { AgentContext, UndoAction } from './types';
-import { readSidecar, writeSidecar } from './sidecar';
-import { backupBeforeWrite, madeSince, makeBatch, syncAfterWrite, writeReport } from './write-common';
+import { beginWrite, finishWrite, madeSince, makeBatch, writeReport } from './write-common';
 import { parseDay, parseSigned, requireView, resolveAccount } from './util';
 
 export interface AddAccountInput {
@@ -90,7 +89,8 @@ export async function addAccount(ctx: AgentContext, input: AddAccountInput): Pro
       onBudget,
     };
 
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   const before = ctx.budget.ledger();
   const saved = ctx.budget.change(change);
   if (!saved.saved) throw new Error(`Account “${name}” was not saved.`);
@@ -107,10 +107,7 @@ export async function addAccount(ctx: AgentContext, input: AddAccountInput): Pro
     ),
   ];
   const batch = makeBatch(ctx, 'add-account', `Added account “${name}”`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   const summary = [
     `Added ${type} account “${name}” [${created.id}], ${where}, ${amount}`,
     `Backup: ${backup.file} in ${backup.folder}`,
@@ -151,14 +148,12 @@ async function saveOne(
     undo: UndoAction;
   },
 ): Promise<ChangeAccountResult> {
-  const backup = await backupBeforeWrite(ctx, requireView(ctx));
+  const writing = await beginWrite(ctx, requireView(ctx));
+  const { backup } = writing;
   if (!ctx.budget.change(o.change).saved || !o.made())
     throw new Error(`The account “${o.account.name}” was not changed (the budget refused it).`);
   const batch = makeBatch(ctx, o.command, o.summary, [o.undo]);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary: `${o.summary}\nBackup: ${backup.file} in ${backup.folder}`,
     dryRun: false,

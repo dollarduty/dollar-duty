@@ -33,6 +33,8 @@ export interface WriteGroup {
   steps: UndoBatch[];
   /** Targets set so far, by category id. They live in a file of their own, so they are written once the budget has the rest. */
   targets: Map<string, Target | null>;
+  /** Why a write failed once it had begun to change the budget: the group then keeps nothing, whoever caught the error. */
+  failed?: Error;
 }
 
 export interface ImportRecord {

@@ -26,7 +26,7 @@ const LONGER: Record<string, number> = {
   'src/desktop/reports/SpendingReport.tsx BarTable': 312,
   'src/desktop/reports/SpendingReport.tsx SpendingReport': 318,
   'src/desktop/schedules/ScheduleEditor.tsx ScheduleEditor': 286,
-  'src/engine/agent/reconcile.ts reconcile': 225,
+  'src/engine/agent/reconcile.ts reconcile': 223,
   'src/engine/budget/changes/categories.ts categoryFacts': 234,
   'src/engine/budget/session/open-budget.ts openBudget': 212,
   'src/engine/budget/session/session.ts createBudgets': 221,

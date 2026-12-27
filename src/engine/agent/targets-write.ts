@@ -4,8 +4,7 @@ import type { Target } from '../budget/model';
 import { describeTarget } from '../budget/plan';
 import { type TargetEvery, formOf, onPad, targetOf } from '../edit';
 import type { AgentContext, UndoAction } from './types';
-import { readSidecar, writeSidecar } from './sidecar';
-import { backupBeforeWrite, makeBatch, syncAfterWrite, writeReport } from './write-common';
+import { beginWrite, finishWrite, makeBatch, writeReport } from './write-common';
 import { requireView, resolveCategory } from './util';
 
 export interface SetTargetInput {
@@ -127,7 +126,8 @@ export async function setTarget(ctx: AgentContext, input: SetTargetInput): Promi
       description: targetText(after, category.name, f),
     };
   }
-  const backup = await backupBeforeWrite(ctx, view);
+  const writing = await beginWrite(ctx, view);
+  const { backup } = writing;
   if (ctx.group) ctx.group.targets.set(category.id, after);
   else await ctx.budget.setTarget(category.id, after);
   const actions: UndoAction[] = [
@@ -143,10 +143,7 @@ export async function setTarget(ctx: AgentContext, input: SetTargetInput): Promi
     `Backup: ${backup.file} in ${backup.folder}`,
   ].join('\n');
   const batch = makeBatch(ctx, 'set-target', `Set ${category.name}'s target`, actions);
-  const sidecar = await readSidecar(ctx);
-  sidecar.undo = [batch, ...sidecar.undo];
-  await syncAfterWrite(ctx, batch);
-  await writeSidecar(ctx, sidecar);
+  await finishWrite(ctx, writing, batch);
   return {
     summary,
     dryRun: false,

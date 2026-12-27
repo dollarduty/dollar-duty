@@ -41,24 +41,24 @@ export interface NodeHost {
  * which device this is.
  */
 function stateKeyValue(file: string): KeyValue {
-  const kept = new Map<string, string>(
+  let kept = new Map<string, string>(
     existsSync(file) ? Object.entries(JSON.parse(readFileSync(file, 'utf8')) as Record<string, string>) : [],
   );
-  const save = () => {
+  /** Keeps `next` once the file has it: a write that failed must not go up with the next sync. */
+  const save = (next: Map<string, string>) => {
     mkdirSync(dirname(file), { recursive: true });
     const tmp = `${file}.${process.pid}.tmp`;
-    writeFileSync(tmp, JSON.stringify(Object.fromEntries(kept)), { mode: 0o600 });
+    writeFileSync(tmp, JSON.stringify(Object.fromEntries(next)), { mode: 0o600 });
     renameSync(tmp, file);
+    kept = next;
   };
   return {
     getItem: (key) => kept.get(key) ?? null,
-    setItem: (key, value) => {
-      kept.set(key, value);
-      save();
-    },
+    setItem: (key, value) => save(new Map(kept).set(key, value)),
     removeItem: (key) => {
-      kept.delete(key);
-      save();
+      const next = new Map(kept);
+      next.delete(key);
+      save(next);
     },
   };
 }

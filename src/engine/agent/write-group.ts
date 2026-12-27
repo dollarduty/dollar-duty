@@ -2,10 +2,10 @@
 // made in the budget's draft, so a write that fails takes back the ones before it and nothing reaches
 // the budget; a dry run is the same draft, dropped at the end.
 import type { Target } from '../budget/model';
-import { importsOfOtherDevices, readSidecar, writeSidecar } from './sidecar';
+import { importsOfOtherDevices, readSidecar } from './sidecar';
 import type { AgentContext, UndoBatch, WriteGroup, WriteReport } from './types';
 import { newBatchId, nowIso, requireView } from './util';
-import { noteRecords, syncAfterWrite, writeReport } from './write-common';
+import { NotSentError, noteRecords, recordWrite, syncAfterWrite, writeReport, type Written } from './write-common';
 
 export interface GroupResult<T> extends WriteReport {
   value: T;
@@ -44,6 +44,8 @@ export async function writeGroup<T>(
   noteRecords(ctx);
   const { value, backup } = await ctx.budget.draft(async () => {
     const made = await work({ ...ctx, group });
+    // A plugin that caught it and went on would keep what the write had changed by then, with nothing to undo it.
+    if (group.failed) throw group.failed;
     // The backup is of the budget as last synced, without the draft. Made only once every write has worked.
     return { value: made, backup: options.dryRun || !group.steps.length ? undefined : await ctx.budget.backupNow() };
   }, !options.dryRun);
@@ -57,11 +59,20 @@ export async function writeGroup<T>(
     summary: options.summary(steps),
     actions: steps.flatMap((s) => s.actions),
   };
+  // Targets live in a file of their own, written below once the budget has the rest.
+  const changes = steps.filter((s) => s.actions.some((a) => a.kind !== 'target')).length;
+  const targets = group.targets.size;
+  const notSet = `The ${targets} target${targets === 1 ? ' was' : 's were'} not set.`;
+  const from = `Backup from before: ${backup.file} in ${backup.folder}`;
+  const written: Written =
+    changes === 1 ? { subject: 'The change' } : { subject: `The ${changes} changes made together`, many: true };
   try {
-    await syncAfterWrite(ctx, batch);
+    await syncAfterWrite(ctx, batch, written);
   } catch (e) {
+    const unset = targets ? ` ${notSet}` : '';
+    if (e instanceof NotSentError) throw new Error(`${changes ? e.message : e.problem}${unset} ${from}`);
     throw new Error(
-      `${e instanceof Error ? e.message : String(e)} This was one of ${steps.length} changes made together: the others may be in the budget, or go up with the next command, and there is no undo batch for them. Look before running it again. Backup from before: ${backup.file} in ${backup.folder}`,
+      `${e instanceof Error ? e.message : String(e)} This was one of ${steps.length} changes made together: the others may be in the budget, or go up with the next command, and there is no undo batch for them.${unset} Look before running it again. ${from}`,
     );
   }
   let targetsFailed: unknown;
@@ -74,7 +85,10 @@ export async function writeGroup<T>(
     }
   }
   sidecar.undo = [batch, ...undoBefore];
-  await writeSidecar(ctx, sidecar);
+  await recordWrite(ctx, sidecar, {
+    subject: `What was made together (${steps.length} change${steps.length === 1 ? '' : 's'})`,
+    ...(targetsFailed ? { after: `There is no undo batch for it. ${notSet}` } : {}),
+  });
   if (targetsFailed)
     throw new Error(
       `Everything but the ${group.targets.size} target${group.targets.size === 1 ? '' : 's'} was written, as undo batch ${batch.id}. The targets were not: ${targetsFailed instanceof Error ? targetsFailed.message : String(targetsFailed)} Send only the set-target steps again.`,
