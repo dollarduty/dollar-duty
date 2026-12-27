@@ -201,17 +201,21 @@ test('the bar tucks away on the way down, and is back when every group is collap
   const dock = () => document.querySelector<HTMLElement>('.dock')!;
   const list = () => document.querySelector<HTMLElement>('.tab-scroller')!;
   const scrollTo = async (top: number) => {
+    if (list().scrollTop === top) return;
+    // Each step is a scroll event of its own: on a slow machine two steps in one frame would be told as one, and the
+    // first on a list only says where it starts.
+    const told = new Promise((done) => list().addEventListener('scroll', done, { once: true }));
     list().scrollTop = top;
-    await sleep(80);
+    await Promise.race([told, sleep(4000)]);
   };
   await waitFor(middle, 'the month in the middle');
   await scrollTo(200);
   await scrollTo(400);
-  expectTrue(dock().classList.contains('away'), 'the bar tucks away as the list scrolls down');
+  await waitFor(() => dock().classList.contains('away'), 'the bar to tuck away as the list scrolls down');
   await menu('Collapse All');
   await sleep(600); // the groups close on their spring, and the list has nothing left to scroll to
   expectTrue(!dock().classList.contains('away'), `the bar is back with every group collapsed (scrollTop ${list().scrollTop})`);
   await menu('Expand All');
   await scrollTo(0);
-  expectTrue(!dock().classList.contains('away'), 'the bar is back at the top');
+  await waitFor(() => !dock().classList.contains('away'), 'the bar to be back at the top');
 });

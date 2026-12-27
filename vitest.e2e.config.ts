@@ -14,6 +14,8 @@ export default defineConfig({
     // Each file has a dev server and a browser of its own: more than two at once fill a CI runner's memory.
     ...(process.env.CI ? { maxWorkers: 2, minWorkers: 1 } : {}),
     testTimeout: 30_000,
+    // A poll's own second is too short for the sidebar's fold on a CI runner's two cores.
+    expect: { poll: { timeout: 5_000 } },
     hookTimeout: 60_000,
     teardownTimeout: 20_000,
     slowTestThreshold: 2_000,
