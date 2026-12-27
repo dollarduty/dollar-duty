@@ -8,7 +8,7 @@ import { type MenuItem, menuIcon } from '../../kit';
 /** The sheets the actions open. */
 export interface AccountSheets {
   /** A new transaction in the account. */
-  add: (accountId: string) => void;
+  addTo: (accountId: string) => void;
   pay: (payment: CardPayment) => void;
   balance: (sheet: { kind: 'reconcile' | 'adjust' | 'loan'; account: Account }) => void;
   edit: (account: Account) => void;
@@ -33,7 +33,7 @@ export function accountActions(
   const add: MenuItem = {
     label: 'Add Transaction',
     icon: menuIcon('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 8v8M8 12h8'),
-    onSelect: () => open.add(account.id),
+    onSelect: () => open.addTo(account.id),
   };
   const money: MenuItem[] = [
     {

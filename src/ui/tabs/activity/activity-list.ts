@@ -59,14 +59,15 @@ export function useActivityList(
   );
   // With a category chosen, a page of the register may add nothing to show; the next read is then as large again.
   const seen = useRef(shown.length);
+  const search = (text: string) => {
+    setQuery(text);
+    setLimit(RESULTS_PAGE);
+  };
   return {
     query,
-    search: (text: string) => {
-      setQuery(text);
-      setLimit(RESULTS_PAGE);
-    },
+    search,
     /** The search's drop-down; `pick` puts a row's filter in the search. */
-    suggest: { ...suggest, pick: (text: string) => setQuery(suggest.pick(text)) },
+    suggest: { ...suggest, pick: (text: string) => search(suggest.pick(text)) },
     dates,
     only,
     narrow: (to: Only | null) => {

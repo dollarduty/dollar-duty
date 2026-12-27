@@ -154,8 +154,8 @@ export function AccountsTab({
   const haptic = () => {
     if (settings.prefs.get().haptics) tap();
   };
-  const actions = (account: Account) =>
-    accountActions(account, view, { add: setAddingTo, pay: setPaying, balance: setBalancing, edit: setEditingAccount });
+  const actions = (a: Account) =>
+    accountActions(a, view, { addTo: setAddingTo, pay: setPaying, balance: setBalancing, edit: setEditingAccount });
   // Back from another tab, the list and the open account are where they were left.
   const listPage = useRef<HTMLElement>(null);
   const registerPage = useRef<HTMLElement>(null);

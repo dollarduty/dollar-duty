@@ -83,7 +83,7 @@ const props = (patch: Partial<Props> = {}) =>
         amounts: {},
         total: 0,
       }),
-      searchSuggestions: () => [],
+      searchSuggestions: () => [{ prefix: 'Payee: ', description: 'Rent', text: 'rent' }],
       registerMonths: () => ({ from: '2026-01', to: '2026-12' }),
     },
     exporter: {},
@@ -189,6 +189,16 @@ it('draws search results 100 at a time, from the first 100 again for a new searc
   expect(host.querySelector('.list-end')?.textContent).toBe('No more matches');
   // They are all at hand: the register is not read for them.
   expect(readCounts()).toEqual([]);
+});
+
+it('draws the first 100 again for a search picked from the suggestions', async () => {
+  await show(props());
+  await type('shop');
+  await reachEnd();
+  expect(drawn()).toBe(200);
+  await act(() => host.querySelector<HTMLInputElement>('input[type=search]')!.focus());
+  await act(() => host.querySelector<HTMLButtonElement>('.search-suggestion')!.click());
+  expect(drawn()).toBe(100);
 });
 
 it('narrows to the uncleared or those to review, from the first 100 each time', async () => {
