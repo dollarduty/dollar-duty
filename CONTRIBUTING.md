@@ -26,7 +26,7 @@ The demo needs no account and touches no files. [README.md](README.md#work-on-it
 - **Never copy YNAB 4's code**, or write from it. Describe what YNAB 4 does from the outside, as `docs/engine-spec` does.
 - **Never edit a golden by hand.** The files in `test/fixtures/golden` are what YNAB 4 itself answered.
 - **Before changing `src/engine/sync` or `src/engine/core/math.ts`**, read `docs/sync` and run `npx vitest run --project unit test/golden.test.ts`.
-- **Folders import only what the map allows.** The map is in `test/architecture.test.ts`; changing it is a design decision, so ask first.
+- **Folders import only what the map allows.** The map is in `test/support/layer-map.ts`, and `test/architecture.test.ts` enforces it; changing it is a design decision, so ask first.
 
 ## Before you send it
 

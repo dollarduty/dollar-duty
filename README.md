@@ -63,7 +63,7 @@ A plugin is one `.mjs` file in `~/.dollar-duty/plugins` that adds a command. `np
 
 ## Rules for changes
 
-What each folder may import is one map, in `test/architecture.test.ts`. The parts of `src/engine/budget` stand each on those listed above it, and are imported by their index only. Fix code to fit the map, rather than the map to fit code.
+What each folder may import is one map, in `test/support/layer-map.ts`, which `test/architecture.test.ts` enforces. The parts of `src/engine/budget` stand each on those listed above it, and are imported by their index only. Fix code to fit the map, rather than the map to fit code.
 
 [CONTRIBUTING.md](CONTRIBUTING.md) says how to send one. Report security problems privately, as [SECURITY.md](SECURITY.md) says.
 

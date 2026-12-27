@@ -76,9 +76,9 @@ across machines is Dropbox, because Dropbox's own server does the `add`.
 1. **Implement `BrowseIO`** in `src/adapters/<name>/index.ts`, keeping every promise above as `src/engine/sync/io.ts` words
    them. Import nothing above the engine: a storage may use `engine/sync` (for `StoreFailure` and its types) and its
    platform, and nothing else.
-2. **Add the folder to `LAYERS`** in `test/architecture.test.ts` with only what it may import and the packages it may use —
+2. **Add the folder to `LAYERS`** in `test/support/layer-map.ts` with only what it may import and the packages it may use —
    `'adapters/local': { may: ['engine/sync'], packages: ['node:'] }` is the whole entry for the folder storage. A folder that
-   is not in the map fails that test on purpose; adding one is a design decision.
+   is not in the map fails `test/architecture.test.ts` on purpose; adding one is a design decision.
 3. **Run the contract**: `test/storage/<name>.contract.test.ts`, calling `storageContract(name, async () => ({ io, root,
    cleanup }))` with a folder made by `mkdtempSync(join(tmpdir(), 'dollar-duty-…'))` for each test. Never a real budget folder,
    never `~/Dropbox`, never a fixture in place. If the storage talks to a server, write a fake of that server in
