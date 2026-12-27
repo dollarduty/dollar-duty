@@ -5,7 +5,10 @@ import { currencyOf } from '../../src/engine/core/currency';
 import { lineEdit, type SplitDraft } from '../../src/desktop/model/register';
 
 const currency = currencyOf('en_US', 'USD', 'en_US');
-const draft = (total: number, amounts: number[]): SplitDraft => ({ total, lines: amounts.map((amount, i) => ({ id: null, categoryId: `C${i}`, amount, memo: '' })) });
+const draft = (total: number, amounts: number[]): SplitDraft => ({
+  total,
+  lines: amounts.map((amount, i) => ({ id: null, categoryId: `C${i}`, amount, memo: '' })),
+});
 
 describe('a split typed in the register', () => {
   test('an amount on the last line that leaves some to assign adds a blank line', () => {

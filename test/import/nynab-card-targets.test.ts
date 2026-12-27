@@ -24,7 +24,10 @@ const cardTarget = (targets: ReturnType<typeof nynabToBudget>['targets']) => {
   expect(marked).toHaveLength(1);
   return marked[0];
 };
-const entries = (targets: object) => Object.fromEntries(Object.entries(targets).map(([id, value]) => [id, { value, at: '2026-11-21T00:00:00.000Z' }])) as unknown as Parameters<typeof liveTargets>[0];
+const entries = (targets: object) =>
+  Object.fromEntries(
+    Object.entries(targets).map(([id, value]) => [id, { value, at: '2026-11-21T00:00:00.000Z' }]),
+  ) as unknown as Parameters<typeof liveTargets>[0];
 
 describe('a credit card payment target imported from nYNAB', () => {
   it('comes across on nYNAB’s rules, and is left out on YNAB4’s, which the report says', () => {
@@ -40,8 +43,18 @@ describe('a credit card payment target imported from nYNAB', () => {
     const store = new MemoryIO();
     const origin = new Origin(store);
     origin.now = new Date(2026, 10, 21, 12).getTime();
-    const budget = createBudget(origin.tab(new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true } })));
-    await budget.open(await budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules: 'nynab' })));
+    const budget = createBudget(
+      origin.tab(
+        new ValidatingIO(store, {
+          shapes: null,
+          unverified: 'collect',
+          may: { create: true, rules: true, targets: true, loans: true },
+        }),
+      ),
+    );
+    await budget.open(
+      await budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules: 'nynab' })),
+    );
     const [id, t] = cardTarget(nynabToBudget(plan(), FORMATS, TODAY, 'nynab').targets);
     expect(budget.view().months.find((m) => m.month === '2026-11')?.targets?.[id]).toBeDefined();
     expect(liveTargets(entries({ [id]: t }), 'ynab4')).toEqual({});
@@ -63,7 +76,12 @@ describe('a credit card payment target imported from nYNAB', () => {
   it('goes along with a fresh start on nYNAB’s rules', () => {
     const made = nynabToBudget(plan(), FORMATS, TODAY, 'nynab');
     const [, t] = cardTarget(made.targets);
-    const fresh = freshStart(made.entities.values(), { name: 'Fresh', today: TODAY, rules: 'nynab', targets: made.targets });
+    const fresh = freshStart(made.entities.values(), {
+      name: 'Fresh',
+      today: TODAY,
+      rules: 'nynab',
+      targets: made.targets,
+    });
     const again = nynabToBudget(fresh.budget, fresh.formats, TODAY, 'nynab');
     expect(again.report.ok).toBe(true);
     expect(cardTarget(again.targets)[1]).toMatchObject({ type: t.type, amount: t.amount });

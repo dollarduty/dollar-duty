@@ -15,7 +15,13 @@ export interface TweenOptions {
  * `target`, reached from `start` (or from where it last was) over `ms` after `delay`, slowing as it lands (ease-out
  * cubic). It lands exactly on `target`. With reduced motion it is `target` at once.
  */
-export function useTween(target: number, ms = 600, delay = 0, start?: number, { ease = easeOutCubic, restart }: TweenOptions = {}): number {
+export function useTween(
+  target: number,
+  ms = 600,
+  delay = 0,
+  start?: number,
+  { ease = easeOutCubic, restart }: TweenOptions = {},
+): number {
   const [shown, setShown] = useState(start === undefined || reduced() ? target : start);
   const from = useRef(shown);
   const lastRestart = useRef(restart);

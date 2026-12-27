@@ -22,22 +22,33 @@ export const SNAPSHOT_EVERY_MS = 10 * 60 * 1000;
 export type SnapshotOutcome = 'written' | 'same' | { skipped: string } | { failed: string };
 
 /** What the load says of the full file the replica started from (LoadReport). */
-export type SnapshotSource = Pick<LoadReport, 'snapshotRootKeys' | 'snapshotDataVersion' | 'snapshotRewrite' | 'import'>;
+export type SnapshotSource = Pick<
+  LoadReport,
+  'snapshotRootKeys' | 'snapshotDataVersion' | 'snapshotRewrite' | 'import'
+>;
 
 /** Why this replica must not be written as a full file, if it must not. */
 function whyNot(replica: Replica, source: SnapshotSource): string | null {
   // A root list this code does not model is entities diffs may have changed since: neither dropped nor copied.
-  if (source.snapshotRootKeys.length) return `the budget's full file has parts Dollar Duty does not know (${source.snapshotRootKeys.join(', ')})`;
+  if (source.snapshotRootKeys.length)
+    return `the budget's full file has parts Dollar Duty does not know (${source.snapshotRootKeys.join(', ')})`;
   // The file is stamped with the current data version; desktop migrates an older budget itself, on load.
   // This budget's own full file, read and written again, must be the file it was: else what this code writes is not
   // what desktop writes for this budget, whatever it does for the ones it was judged on.
   if (!source.snapshotRewrite) return 'the full file the budget was loaded from was not checked';
-  if (source.snapshotRewrite.length) return `the budget's full file, written again, would differ (${source.snapshotRewrite.slice(0, 3).join(', ')})`;
+  if (source.snapshotRewrite.length)
+    return `the budget's full file, written again, would differ (${source.snapshotRewrite.slice(0, 3).join(', ')})`;
   // Concurrent changes merged since that file: desktop would take this merge as it is, rather than make its own.
   const conflicts = source.import?.conflicts.length ?? 0;
-  if (conflicts) return `${conflicts} concurrent change${conflicts === 1 ? '' : 's'} merged since the budget's full file`;
-  if (compareDataVersions(source.snapshotDataVersion, CURRENT_DATA_VERSION) !== 0) return `the budget's data version is ${source.snapshotDataVersion ?? 'unknown'}, not ${CURRENT_DATA_VERSION}`;
-  if (replica.highestDataVersionImported && compareDataVersions(replica.highestDataVersionImported, CURRENT_DATA_VERSION) > 0) return `a device published data version ${replica.highestDataVersionImported}`;
+  if (conflicts)
+    return `${conflicts} concurrent change${conflicts === 1 ? '' : 's'} merged since the budget's full file`;
+  if (compareDataVersions(source.snapshotDataVersion, CURRENT_DATA_VERSION) !== 0)
+    return `the budget's data version is ${source.snapshotDataVersion ?? 'unknown'}, not ${CURRENT_DATA_VERSION}`;
+  if (
+    replica.highestDataVersionImported &&
+    compareDataVersions(replica.highestDataVersionImported, CURRENT_DATA_VERSION) > 0
+  )
+    return `a device published data version ${replica.highestDataVersionImported}`;
   // Desktop takes the file's knowledge at its word: a version the knowledge does not cover would be a change it skips.
   const stray = strayVersion(replica.entities.values(), replica.knowledge);
   if (stray) return `${stray} is newer than the knowledge the file would claim`;
@@ -46,10 +57,18 @@ function whyNot(replica: Replica, source: SnapshotSource): string | null {
 
 function strayVersion(entities: Iterable<Entity>, knowledge: VV): string | null {
   for (const e of entities) {
-    if (typeof e.entityVersion === 'string' && e.entityVersion && !dominatesStamp(knowledge, parseStamp(e.entityVersion))) return `${e.entityId} (${e.entityVersion})`;
+    if (
+      typeof e.entityVersion === 'string' &&
+      e.entityVersion &&
+      !dominatesStamp(knowledge, parseStamp(e.entityVersion))
+    )
+      return `${e.entityId} (${e.entityVersion})`;
     for (const v of Object.values(e)) {
       if (!Array.isArray(v)) continue;
-      const stray = strayVersion(v.filter((x): x is Entity => !!x && typeof x === 'object' && 'entityId' in x), knowledge);
+      const stray = strayVersion(
+        v.filter((x): x is Entity => !!x && typeof x === 'object' && 'entityId' in x),
+        knowledge,
+      );
       if (stray) return stray;
     }
   }
@@ -64,7 +83,14 @@ function strayVersion(entities: Iterable<Entity>, knowledge: VV): string | null 
  * (`stillMine`). The file is read back from storage before the device file names it. Returns the device as it now
  * stands, unchanged unless the outcome is 'written'.
  */
-export async function saveSnapshot(io: SyncIO, state: FolderState, replica: Replica, me: Device, source: SnapshotSource, stillMine?: () => Promise<boolean>): Promise<{ device: Device; outcome: SnapshotOutcome }> {
+export async function saveSnapshot(
+  io: SyncIO,
+  state: FolderState,
+  replica: Replica,
+  me: Device,
+  source: SnapshotSource,
+  stillMine?: () => Promise<boolean>,
+): Promise<{ device: Device; outcome: SnapshotOutcome }> {
   if (replica.changed.size) throw new Error('A full file is written only once every change has been published.');
   const knowledge = formatVV(replica.knowledge);
   if (me.fullFile === knowledge) return { device: me, outcome: 'same' };
@@ -75,12 +101,21 @@ export async function saveSnapshot(io: SyncIO, state: FolderState, replica: Repl
   // Read as desktop reads it, the file must be this replica: nothing lost, added or changed, at the same knowledge.
   const back = parseFull(text);
   const differing = compareEntities(back.entities, replica.entities);
-  if (differing.length) return { device: me, outcome: { skipped: `the full file, read back, would differ from the budget (${differing.slice(0, 3).join(', ')})` } };
-  if (back.knowledge !== knowledge || back.dataVersion !== CURRENT_DATA_VERSION) return { device: me, outcome: { skipped: 'the full file, read back, would claim other knowledge' } };
+  if (differing.length)
+    return {
+      device: me,
+      outcome: {
+        skipped: `the full file, read back, would differ from the budget (${differing.slice(0, 3).join(', ')})`,
+      },
+    };
+  if (back.knowledge !== knowledge || back.dataVersion !== CURRENT_DATA_VERSION)
+    return { device: me, outcome: { skipped: 'the full file, read back, would claim other knowledge' } };
   // Another browser that took this device since the sync began writes its own: two must not write one file.
-  if (stillMine && !(await stillMine())) return { device: me, outcome: { skipped: 'another browser now syncs as this device' } };
+  if (stillMine && !(await stillMine()))
+    return { device: me, outcome: { skipped: 'another browser now syncs as this device' } };
   await io.write(path, text);
-  if ((await io.read(path)) !== text) return { device: me, outcome: { failed: 'The full file read back differs from the one written.' } };
+  if ((await io.read(path)) !== text)
+    return { device: me, outcome: { failed: 'The full file read back differs from the one written.' } };
   const saved: Device = { ...me, fullFile: knowledge };
   await saveDeviceFile(io, state, saved, replica, 'write');
   return { device: saved, outcome: 'written' };
@@ -108,7 +143,14 @@ const DAY = 24 * 60 * 60 * 1000;
  * `modified` is each file's time in the storage (device files under `devices/`, diffs by path); a file without one is
  * a recent device, and a diff that is kept.
  */
-export function diffsToDelete(state: FolderState, diffs: PlanInput<DiffRef>[], modified: ReadonlyMap<string, string>, me: Device, myKnowledge: string, now: number): string[] {
+export function diffsToDelete(
+  state: FolderState,
+  diffs: PlanInput<DiffRef>[],
+  modified: ReadonlyMap<string, string>,
+  me: Device,
+  myKnowledge: string,
+  now: number,
+): string[] {
   if (diffs.length < CLEANUP.minDiffs) return [];
   const full = parseVV(me.fullFile);
   if (!full) return [];
@@ -131,7 +173,13 @@ export function diffsToDelete(state: FolderState, diffs: PlanInput<DiffRef>[], m
   return diffs
     .filter(({ name, ref }) => {
       const at = modified.get(ref.path);
-      return at !== undefined && Date.parse(at) < oldBefore && dominates(lowest, name.end) && dominates(full, name.end) && ahead.every((k) => dominates(k, name.end));
+      return (
+        at !== undefined &&
+        Date.parse(at) < oldBefore &&
+        dominates(lowest, name.end) &&
+        dominates(full, name.end) &&
+        ahead.every((k) => dominates(k, name.end))
+      );
     })
     .map(({ ref }) => ref.path);
 }
@@ -149,20 +197,33 @@ export type CleanupIO = BrowseIO;
  * again first: the device file must still name that file, and the file must be there and read as that knowledge, or
  * nothing is touched. No diff is deleted before an archive holding it is in the folder and reads back (archive.ts).
  */
-export async function cleanUpDiffs(io: CleanupIO, state: FolderState, me: Device, myKnowledge: string, now: number, after: SnapshotOutcome): Promise<CleanupOutcome> {
+export async function cleanUpDiffs(
+  io: CleanupIO,
+  state: FolderState,
+  me: Device,
+  myKnowledge: string,
+  now: number,
+  after: SnapshotOutcome,
+): Promise<CleanupOutcome> {
   if (after !== 'same') return { skipped: 'this device’s full file was not found already there in this sync' };
   if (!me.fullFile) return { skipped: 'this device has no full file' };
   const fresh = await readFolder(io, state.budgetPath);
   if (fresh.dataPath !== state.dataPath) return { skipped: 'the budget moved to another data folder' };
   const named = fresh.devices.find((d) => d.device.deviceGUID === me.deviceGUID)?.device;
-  if (!named?.hasFullKnowledge || named.knowledgeInFullBudgetFile !== me.fullFile) return { skipped: 'the device file does not name this device’s full file' };
-  if (!(await io.list(join(fresh.dataPath, me.deviceGUID))).includes('Budget.yfull')) return { skipped: 'this device’s full file is not in the folder' };
-  if (!(await readsAs(io, join(fresh.dataPath, me.deviceGUID, 'Budget.yfull'), me.fullFile))) return { skipped: 'this device’s full file does not read as the knowledge its device file names' };
+  if (!named?.hasFullKnowledge || named.knowledgeInFullBudgetFile !== me.fullFile)
+    return { skipped: 'the device file does not name this device’s full file' };
+  if (!(await io.list(join(fresh.dataPath, me.deviceGUID))).includes('Budget.yfull'))
+    return { skipped: 'this device’s full file is not in the folder' };
+  if (!(await readsAs(io, join(fresh.dataPath, me.deviceGUID, 'Budget.yfull'), me.fullFile)))
+    return { skipped: 'this device’s full file does not read as the knowledge its device file names' };
   const purged = await purge(io, fresh, me);
   const diffs = await listDiffs(io, fresh);
   if (diffs.length < CLEANUP.minDiffs) return { deleted: [], archive: null, purged };
   const modified = new Map<string, string>();
-  const folders = [join(fresh.dataPath, 'devices'), ...fresh.devices.map((d) => join(fresh.dataPath, d.device.deviceGUID))];
+  const folders = [
+    join(fresh.dataPath, 'devices'),
+    ...fresh.devices.map((d) => join(fresh.dataPath, d.device.deviceGUID)),
+  ];
   for (const folder of folders) {
     for (const e of await io.entries(folder)) if (e.modified) modified.set(join(folder, e.name), e.modified);
   }
@@ -172,7 +233,8 @@ export async function cleanUpDiffs(io: CleanupIO, state: FolderState, me: Device
   const allowed = new Set(fresh.devices.map((d) => join(fresh.dataPath, d.device.deviceGUID)));
   for (const path of doomed) {
     const slash = path.lastIndexOf('/');
-    if (!allowed.has(path.slice(0, slash)) || !parseDiffFileName(path.slice(slash + 1))) throw new Error(`Clean-up picked a file that is not a diff: ${path}`);
+    if (!allowed.has(path.slice(0, slash)) || !parseDiffFileName(path.slice(slash + 1)))
+      throw new Error(`Clean-up picked a file that is not a diff: ${path}`);
   }
   const texts: { path: string; text: string }[] = [];
   for (const path of doomed) texts.push({ path, text: await io.read(path) });
@@ -198,14 +260,17 @@ async function readsAs(io: CleanupIO, path: string, knowledge: string): Promise<
 async function purge(io: CleanupIO, state: FolderState, me: Device): Promise<string[]> {
   const mine = parseVV(me.fullFile);
   if (!mine) return [];
-  const old = (await listArchives(io, state.dataPath, me.deviceGUID)).slice(0, -1).filter((a) => dominates(mine, a.upTo));
+  const old = (await listArchives(io, state.dataPath, me.deviceGUID))
+    .slice(0, -1)
+    .filter((a) => dominates(mine, a.upTo));
   if (!old.length) return [];
   const others: VV[] = [];
   for (const { device } of state.devices) {
     const k = device.hasFullKnowledge ? parseVV(device.knowledgeInFullBudgetFile) : null;
     if (device.deviceGUID === me.deviceGUID || !k || !old.some((a) => dominates(k, a.upTo))) continue;
     // biome-ignore lint/style/noNonNullAssertion: k parsed from it
-    if (await readsAs(io, join(state.dataPath, device.deviceGUID, 'Budget.yfull'), device.knowledgeInFullBudgetFile!)) others.push(k);
+    if (await readsAs(io, join(state.dataPath, device.deviceGUID, 'Budget.yfull'), device.knowledgeInFullBudgetFile!))
+      others.push(k);
   }
   const purged: string[] = [];
   for (const a of old) {

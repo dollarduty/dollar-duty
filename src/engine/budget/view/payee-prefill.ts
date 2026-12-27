@@ -1,7 +1,12 @@
 // The payee a new transaction most likely has, suggested from the person's own recent transactions, so the phone can
 // open with it filled in (and its usual category, through the category guess). Nothing is written: the entry form
 // only uses the suggestion, and saving it writes the transaction as any save does.
-import { isTransferPayee, MANUAL_ADJUSTMENT_PAYEE, RECONCILE_ADJUSTMENT_PAYEE, STARTING_BALANCE_PAYEE } from '../../core/schema';
+import {
+  isTransferPayee,
+  MANUAL_ADJUSTMENT_PAYEE,
+  RECONCILE_ADJUSTMENT_PAYEE,
+  STARTING_BALANCE_PAYEE,
+} from '../../core/schema';
 import type { PayeeSuggestion, Transaction } from '../model';
 
 /** Uses older than this many days do not count. */
@@ -69,7 +74,12 @@ export function guessPayee(transactions: readonly Transaction[], today: string):
   let best: Candidate | null = null;
   for (const c of candidates.values()) {
     if (c.uses < MIN_USES || !c.outflow) continue;
-    if (!best || c.score > best.score || (c.score === best.score && (c.latest > best.latest || (c.latest === best.latest && c.name < best.name)))) best = c;
+    if (
+      !best ||
+      c.score > best.score ||
+      (c.score === best.score && (c.latest > best.latest || (c.latest === best.latest && c.name < best.name)))
+    )
+      best = c;
   }
   return best ? { id: best.id, name: best.name } : null;
 }

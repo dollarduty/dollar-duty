@@ -10,7 +10,22 @@ import type { ExportFile } from '../../src/engine/budget/reports';
 import { ExportSheet } from '../../src/ui/sheets/entry/export-sheet';
 import { datePresets, datesLabel } from '../../src/ui/tabs/reports/report-filters';
 
-const MONTHS = ['2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'];
+const MONTHS = [
+  '2025-10',
+  '2025-11',
+  '2025-12',
+  '2026-01',
+  '2026-02',
+  '2026-03',
+  '2026-04',
+  '2026-05',
+  '2026-06',
+  '2026-07',
+  '2026-08',
+  '2026-09',
+  '2026-10',
+  '2026-11',
+];
 
 describe('dates', () => {
   it("offers desktop's quick choices within the months a report covers", () => {
@@ -33,13 +48,17 @@ describe('dates', () => {
 });
 
 describe('Export', () => {
-  const files: ExportFile[] = [{ name: 'Home as of 2026-10-26 203 PM-Budget.csv', type: 'text/csv', text: '﻿"Month"\n' }];
+  const files: ExportFile[] = [
+    { name: 'Home as of 2026-10-26 203 PM-Budget.csv', type: 'text/csv', text: '﻿"Month"\n' },
+  ];
 
   async function shown(saveExports: (f: ExportFile[]) => Promise<string>) {
     const root = document.createElement('div');
     document.body.append(root);
     const exporter = { export: vi.fn(() => files), saveExports: vi.fn(saveExports) };
-    await act(async () => render(createElement(ExportSheet, { exporter, budgetOnly: true, onClose: () => undefined }), root));
+    await act(async () =>
+      render(createElement(ExportSheet, { exporter, budgetOnly: true, onClose: () => undefined }), root),
+    );
     const tap = async (label: string) => {
       const button = [...root.querySelectorAll('button')].find((b) => b.textContent?.startsWith(label));
       await act(async () => button?.click());
@@ -52,14 +71,20 @@ describe('Export', () => {
     await tap('Export Budget to CSV');
     expect(exporter.export).toHaveBeenCalledWith('budget-csv', undefined);
     expect(exporter.saveExports).toHaveBeenCalledWith(files);
-    await vi.waitFor(() => expect(root.textContent).toContain('Saved to /YNAB/Exports in Dropbox: Home as of 2026-10-26 203 PM-Budget.csv'));
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain('Saved to /YNAB/Exports in Dropbox: Home as of 2026-10-26 203 PM-Budget.csv'),
+    );
     expect([...root.querySelectorAll('button')].some((b) => b.textContent === 'Share…')).toBe(true);
   });
 
   it('says why when Dropbox could not take them, and still offers Share…', async () => {
-    const { root, tap } = await shown(async () => Promise.reject(new Error('Saving to Dropbox needs a connection. Share the files instead.')));
+    const { root, tap } = await shown(async () =>
+      Promise.reject(new Error('Saving to Dropbox needs a connection. Share the files instead.')),
+    );
     await tap('Export Budget to CSV');
-    await vi.waitFor(() => expect(root.textContent).toContain('Saving to Dropbox needs a connection. Share the files instead.'));
+    await vi.waitFor(() =>
+      expect(root.textContent).toContain('Saving to Dropbox needs a connection. Share the files instead.'),
+    );
     expect([...root.querySelectorAll('button')].some((b) => b.textContent === 'Share…')).toBe(true);
   });
 });

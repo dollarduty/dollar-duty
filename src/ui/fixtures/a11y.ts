@@ -17,8 +17,7 @@ interface Finding {
 }
 
 /** Each finding: the axe rules it breaks, off, or the elements a rule skips for it. */
-const FINDINGS = {
-} satisfies Record<string, Finding>;
+const FINDINGS = {} satisfies Record<string, Finding>;
 
 export type FindingId = keyof typeof FINDINGS;
 
@@ -27,7 +26,8 @@ export function known(...ids: FindingId[]): { a11y: { config: { rules: Rule[] } 
   const findings: Finding[] = ids.map((id) => FINDINGS[id]);
   const rules: Rule[] = findings.flatMap((f) => (f.off ?? []).map((id) => ({ id, enabled: false })));
   const skips = new Map<string, string[]>();
-  for (const f of findings) for (const [rule, sel] of Object.entries(f.skip ?? {})) skips.set(rule, [...(skips.get(rule) ?? []), sel]);
+  for (const f of findings)
+    for (const [rule, sel] of Object.entries(f.skip ?? {})) skips.set(rule, [...(skips.get(rule) ?? []), sel]);
   for (const [id, sels] of skips) rules.push({ id, selector: `*${sels.map((s) => `:not(${s})`).join('')}` });
   return { a11y: { config: { rules } } };
 }

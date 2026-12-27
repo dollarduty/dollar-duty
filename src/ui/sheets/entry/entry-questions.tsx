@@ -4,11 +4,32 @@ import { ActionSheet } from '../../kit';
 import type { Entry } from './use-entry';
 
 export function EntryQuestions({ entry }: { entry: Entry }) {
-  const { original, schedule, dispatch, push, save, keep, dismiss, confirmDiscard, setConfirmDiscard, moveReconciled, setMoveReconciled } = entry;
+  const {
+    original,
+    schedule,
+    dispatch,
+    push,
+    save,
+    keep,
+    dismiss,
+    confirmDiscard,
+    setConfirmDiscard,
+    moveReconciled,
+    setMoveReconciled,
+  } = entry;
   const { confirmDelete, confirmNoCategory, confirmReconciled } = entry.form;
   return (
     <>
-      <ActionSheet open={confirmDiscard} title="Discard this transaction?" action="Discard Changes" onAction={() => { setConfirmDiscard(false); dismiss(); }} onCancel={() => setConfirmDiscard(false)} />
+      <ActionSheet
+        open={confirmDiscard}
+        title="Discard this transaction?"
+        action="Discard Changes"
+        onAction={() => {
+          setConfirmDiscard(false);
+          dismiss();
+        }}
+        onCancel={() => setConfirmDiscard(false)}
+      />
 
       <ActionSheet
         open={confirmNoCategory}
@@ -55,7 +76,15 @@ export function EntryQuestions({ entry }: { entry: Entry }) {
       {original && (
         <ActionSheet
           open={confirmDelete}
-          title={schedule ? undefined : original.reconciled ? 'This transaction has already been reconciled.' : original.transferAccountId ? 'This deletes both sides of the transfer.' : undefined}
+          title={
+            schedule
+              ? undefined
+              : original.reconciled
+                ? 'This transaction has already been reconciled.'
+                : original.transferAccountId
+                  ? 'This deletes both sides of the transfer.'
+                  : undefined
+          }
           action={schedule ? 'Delete Scheduled Transaction' : 'Delete Transaction'}
           onAction={() => {
             dispatch({ type: 'confirmDelete', open: false });

@@ -6,8 +6,23 @@ import { record, toggle } from '../../src/engine/budget/changes/record';
 import { coverAmong, quickBudgetChange } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 
-const tx = (id: string, date: string, amount: number, categoryId: string) => ({ entityType: 'transaction', entityId: id, accountId: 'ACC', date, amount, categoryId, cleared: 'Cleared' });
-const cat = (id: string, i: number) => ({ entityType: 'category', entityId: id, name: id, type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: i });
+const tx = (id: string, date: string, amount: number, categoryId: string) => ({
+  entityType: 'transaction',
+  entityId: id,
+  accountId: 'ACC',
+  date,
+  amount,
+  categoryId,
+  cleared: 'Cleared',
+});
+const cat = (id: string, i: number) => ({
+  entityType: 'category',
+  entityId: id,
+  name: id,
+  type: 'OUTFLOW',
+  masterCategoryId: 'BILLS',
+  sortableIndex: i,
+});
 const synced = new Map<string, Entity>(
   [
     { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true },
@@ -16,9 +31,27 @@ const synced = new Map<string, Entity>(
     cat('RENT', 2),
     cat('FUN', 3),
     ...['04', '05'].map((m) => ({ entityType: 'monthlyBudget', entityId: `MB/2026-${m}`, month: `2026-${m}-01` })),
-    { entityType: 'monthlyCategoryBudget', entityId: 'MCB/2026-04/FOOD', categoryId: 'FOOD', parentMonthlyBudgetId: 'MB/2026-04', budgeted: 100 },
-    { entityType: 'monthlyCategoryBudget', entityId: 'MCB/2026-04/RENT', categoryId: 'RENT', parentMonthlyBudgetId: 'MB/2026-04', budgeted: 500 },
-    { entityType: 'monthlyCategoryBudget', entityId: 'MCB/2026-04/FUN', categoryId: 'FUN', parentMonthlyBudgetId: 'MB/2026-04', budgeted: 30 },
+    {
+      entityType: 'monthlyCategoryBudget',
+      entityId: 'MCB/2026-04/FOOD',
+      categoryId: 'FOOD',
+      parentMonthlyBudgetId: 'MB/2026-04',
+      budgeted: 100,
+    },
+    {
+      entityType: 'monthlyCategoryBudget',
+      entityId: 'MCB/2026-04/RENT',
+      categoryId: 'RENT',
+      parentMonthlyBudgetId: 'MB/2026-04',
+      budgeted: 500,
+    },
+    {
+      entityType: 'monthlyCategoryBudget',
+      entityId: 'MCB/2026-04/FUN',
+      categoryId: 'FUN',
+      parentMonthlyBudgetId: 'MB/2026-04',
+      budgeted: 30,
+    },
     tx('T1', '2026-05-05', -80, 'FUN'),
   ].map((e) => [e.entityId, e as Entity]),
 );
@@ -31,7 +64,12 @@ const budgeted = (log: ReturnType<typeof record>['log'], id: string) => fold(syn
 
 describe('Quick Budget for the categories picked', () => {
   it('fills only the picked categories’ empty cells, and is undone at once', () => {
-    const out = record(emptyLog(), quickBudgetChange('budgeted-last-month', '2026-05', '2026-05-10', ['FOOD', 'FUN']), synced, ids());
+    const out = record(
+      emptyLog(),
+      quickBudgetChange('budgeted-last-month', '2026-05', '2026-05-10', ['FOOD', 'FUN']),
+      synced,
+      ids(),
+    );
     expect(out.done).toBe('budget-filled');
     expect(budgeted(out.log, 'MCB/2026-05/FOOD')).toBe(100);
     expect(budgeted(out.log, 'MCB/2026-05/FUN')).toBe(30);
@@ -55,7 +93,14 @@ describe('Quick Budget for the categories picked', () => {
 
 describe('Cover overspending among the categories picked', () => {
   // May: FOOD 100, RENT 500 carried; FUN 30 − 80 = −50 overspent (Available, the third figure).
-  const may = { month: '2026-05', categories: { FOOD: [0, 0, 100] as [number, number, number], RENT: [0, 0, 500] as [number, number, number], FUN: [0, -80, -50] as [number, number, number] } };
+  const may = {
+    month: '2026-05',
+    categories: {
+      FOOD: [0, 0, 100] as [number, number, number],
+      RENT: [0, 0, 500] as [number, number, number],
+      FUN: [0, -80, -50] as [number, number, number],
+    },
+  };
 
   it('takes what the overspent need from the others, in the order picked', () => {
     const r = coverAmong(may, ['FUN', 'FOOD', 'RENT'], 2);
@@ -64,7 +109,11 @@ describe('Cover overspending among the categories picked', () => {
 
   it('covers as far as the money picked goes, and says what stays overspent', () => {
     const small = { ...may, categories: { ...may.categories, FOOD: [0, 0, 20] as [number, number, number] } };
-    expect(coverAmong(small, ['FUN', 'FOOD'], 2)).toEqual({ change: { coverAmong: { FOOD: -20, FUN: 20 }, month: '2026-05' }, covered: 20, short: 30 });
+    expect(coverAmong(small, ['FUN', 'FOOD'], 2)).toEqual({
+      change: { coverAmong: { FOOD: -20, FUN: 20 }, month: '2026-05' },
+      covered: 20,
+      short: 30,
+    });
     expect(coverAmong(may, ['FOOD', 'RENT'], 2).change).toBeNull();
   });
 

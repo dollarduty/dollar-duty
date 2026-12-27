@@ -39,7 +39,11 @@ const STARTS: Start[] = [
     icon: nynab,
     heading: 'Copy your plan over',
     line: 'YNAB stays as it was.',
-    gets: ['Accounts, checked against YNAB’s balances', 'Categories, targets and schedules', 'The same numbers, every month checked'],
+    gets: [
+      'Accounts, checked against YNAB’s balances',
+      'Categories, targets and schedules',
+      'The same numbers, every month checked',
+    ],
     screen: { name: 'nynab', alt: 'A plan read from YNAB, its accounts matched, before it is imported' },
   },
   {
@@ -48,7 +52,11 @@ const STARTS: Start[] = [
     icon: actual,
     heading: 'Drop in the .zip it exports',
     line: 'Nothing changes in Actual.',
-    gets: ['Accounts, checked against Actual’s balances', 'Categories and schedules', 'A list of anything left out, before you say yes'],
+    gets: [
+      'Accounts, checked against Actual’s balances',
+      'Categories and schedules',
+      'A list of anything left out, before you say yes',
+    ],
     screen: { name: 'actual', alt: 'A budget read from Actual, its accounts matched, before it is imported' },
   },
   {
@@ -70,7 +78,15 @@ const STARTS: Start[] = [
 ];
 
 /** Buttons that pick one of `of`, each with its app's icon; one that comes from no other app has this one's. */
-export const Picks = ({ of, id, onPick }: { of: { id: string; title: string; icon?: string }[]; id: string; onPick: (id: string) => void }) => (
+export const Picks = ({
+  of,
+  id,
+  onPick,
+}: {
+  of: { id: string; title: string; icon?: string }[];
+  id: string;
+  onPick: (id: string) => void;
+}) => (
   <>
     {of.map((x) => (
       <button key={x.id} type="button" aria-pressed={x.id === id} onClick={() => onPick(x.id)}>
@@ -131,7 +147,13 @@ export function Starts({ id, onPick }: { id: string; onPick: (id: string) => voi
         <div className="landing-from-stage landing-stage">
           <div className="landing-from-held">
             <Shown s={s} />
-            <img className={`landing-from-badge${s.icon ? '' : ' brand-icon'}`} src={s.icon ?? ours} alt="" width={180} height={180} />
+            <img
+              className={`landing-from-badge${s.icon ? '' : ' brand-icon'}`}
+              src={s.icon ?? ours}
+              alt=""
+              width={180}
+              height={180}
+            />
           </div>
         </div>
       </div>

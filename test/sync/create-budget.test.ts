@@ -2,7 +2,14 @@
 // off part-way, or run twice, leaves behind. That the files are desktop's own is test/golden-create.test.ts.
 import { describe, expect, it } from 'vitest';
 import { ProtocolViolation, ValidatingIO } from '../../harness/validator';
-import { budgetNameProblem, createBudget, MemoryIO, type NewBudget, newBudgetEntities, uniqueBudgetName } from '../../src/engine/sync';
+import {
+  budgetNameProblem,
+  createBudget,
+  MemoryIO,
+  type NewBudget,
+  newBudgetEntities,
+  uniqueBudgetName,
+} from '../../src/engine/sync';
 import { parseMeta } from '../../src/engine/sync/formats';
 import { parseFull, serializeFull } from '../../src/engine/sync/model';
 
@@ -29,7 +36,8 @@ describe('a budget name', () => {
   it('is refused as desktop refuses it', () => {
     expect(budgetNameProblem('   ')).toBe('Give the budget a name');
     expect(budgetNameProblem('Home~2')).toContain('cannot contain ~');
-    for (const c of ['\\', '/', ':', '*', '?', '"', '<', '>', '|']) expect(budgetNameProblem(`A${c}B`)).toContain('cannot contain');
+    for (const c of ['\\', '/', ':', '*', '?', '"', '<', '>', '|'])
+      expect(budgetNameProblem(`A${c}B`)).toContain('cannot contain');
     expect(budgetNameProblem('Shop & Co (2)')).toBeNull();
   });
 
@@ -62,15 +70,27 @@ describe('createBudget', () => {
     expect(parseMeta(await io.read(`${made.path}/Budget.ymeta`)).relativeDataFolderName).toBe(made.dataFolder);
     const device = JSON.parse(await io.read(`${made.path}/${made.dataFolder}/devices/A.ydevice`));
     const full = parseFull(await io.read(`${made.path}/${made.dataFolder}/${ME.deviceGUID}/Budget.yfull`));
-    expect(device).toMatchObject({ shortDeviceId: 'A', deviceGUID: ME.deviceGUID, knowledge: 'A-63', knowledgeInFullBudgetFile: 'A-63', hasFullKnowledge: true });
+    expect(device).toMatchObject({
+      shortDeviceId: 'A',
+      deviceGUID: ME.deviceGUID,
+      knowledge: 'A-63',
+      knowledgeInFullBudgetFile: 'A-63',
+      hasFullKnowledge: true,
+    });
     expect(made.knowledge).toBe('A-63');
-    expect(full.entities.get('A2')).toMatchObject({ budgetType: 'Personal', currencyLocale: 'en_US', dateLocale: 'en_US' });
+    expect(full.entities.get('A2')).toMatchObject({
+      budgetType: 'Personal',
+      currencyLocale: 'en_US',
+      dateLocale: 'en_US',
+    });
     expect([...full.entities.values()].filter((e) => e.entityType === 'monthlyBudget')).toHaveLength(27);
   });
 
   it('refuses a name desktop refuses, writing nothing', async () => {
     const io = new MemoryIO();
-    await expect(createBudget(io, '/YNAB', 'Home: 2', PERSONAL, ME, '2026-11', hexes())).rejects.toThrow('cannot contain');
+    await expect(createBudget(io, '/YNAB', 'Home: 2', PERSONAL, ME, '2026-11', hexes())).rejects.toThrow(
+      'cannot contain',
+    );
     expect(io.files.size).toBe(0);
   });
 
@@ -78,8 +98,12 @@ describe('createBudget', () => {
     it(`cut off at its create #${n} leaves no Budget.ymeta, and touches no other budget`, async () => {
       const io = new CutOff(n);
       io.files.set('/YNAB/Work~12345678.ynab4/Budget.ymeta', 'other');
-      await expect(createBudget(io, '/YNAB', 'Home', PERSONAL, ME, '2026-11', hexes())).rejects.toThrow('the connection dropped');
-      expect([...io.files.keys()].filter((p) => p.endsWith('Budget.ymeta'))).toEqual(['/YNAB/Work~12345678.ynab4/Budget.ymeta']);
+      await expect(createBudget(io, '/YNAB', 'Home', PERSONAL, ME, '2026-11', hexes())).rejects.toThrow(
+        'the connection dropped',
+      );
+      expect([...io.files.keys()].filter((p) => p.endsWith('Budget.ymeta'))).toEqual([
+        '/YNAB/Work~12345678.ynab4/Budget.ymeta',
+      ]);
       expect(io.files.get('/YNAB/Work~12345678.ynab4/Budget.ymeta')).toBe('other');
     });
   }
@@ -99,7 +123,19 @@ describe('createBudget', () => {
 describe('the validator on a create', () => {
   const at = '/YNAB/Home~A0000000.ynab4';
   const data = `${at}/data1~A0000001`;
-  const device = JSON.stringify({ formatVersion: '1.2', deviceGUID: ME.deviceGUID, shortDeviceId: 'A', hasFullKnowledge: true, knowledge: 'A-63', knowledgeInFullBudgetFile: 'A-63', lastDataVersionFullyKnown: '4.2', highestDataVersionImported: null, friendlyName: 'x', YNABVersion: 'x', deviceType: 'Web' });
+  const device = JSON.stringify({
+    formatVersion: '1.2',
+    deviceGUID: ME.deviceGUID,
+    shortDeviceId: 'A',
+    hasFullKnowledge: true,
+    knowledge: 'A-63',
+    knowledgeInFullBudgetFile: 'A-63',
+    lastDataVersionFullyKnown: '4.2',
+    highestDataVersionImported: null,
+    friendlyName: 'x',
+    YNABVersion: 'x',
+    deviceType: 'Web',
+  });
   const meta = JSON.stringify({ TED: 0, formatVersion: '2', relativeDataFolderName: 'data1~A0000001' });
   const fresh = () => new ValidatingIO(new MemoryIO(), { shapes: null, unverified: 'collect', may: { create: true } });
 
@@ -110,18 +146,29 @@ describe('the validator on a create', () => {
   });
 
   it('refuses a create into a budget folder that already holds files', async () => {
-    const io = new ValidatingIO(new MemoryIO(new Map([[`${at}/Budget.ymeta`, 'someone else']])), { shapes: null, unverified: 'collect', may: { create: true } });
+    const io = new ValidatingIO(new MemoryIO(new Map([[`${at}/Budget.ymeta`, 'someone else']])), {
+      shapes: null,
+      unverified: 'collect',
+      may: { create: true },
+    });
     await expect(io.create(`${data}/devices/A.ydevice`, device)).rejects.toBeInstanceOf(ProtocolViolation);
   });
 
   it('refuses a meta pointing at another data folder, and a create without may.create', async () => {
     const io = fresh();
     await io.create(`${data}/devices/A.ydevice`, device);
-    await io.create(`${data}/${ME.deviceGUID}/Budget.yfull`, serializeFull(newBudgetEntities(PERSONAL, '2026-11').entities, 'A-63'));
+    await io.create(
+      `${data}/${ME.deviceGUID}/Budget.yfull`,
+      serializeFull(newBudgetEntities(PERSONAL, '2026-11').entities, 'A-63'),
+    );
     await io.create(`${at}/readme.txt`, 'readme');
-    await expect(io.create(`${at}/Budget.ymeta`, meta.replace('A0000001', 'FFFFFFFF'))).rejects.toBeInstanceOf(ProtocolViolation);
+    await expect(io.create(`${at}/Budget.ymeta`, meta.replace('A0000001', 'FFFFFFFF'))).rejects.toBeInstanceOf(
+      ProtocolViolation,
+    );
     const strict = new ValidatingIO(new MemoryIO(), { shapes: null, unverified: 'collect' });
     await strict.create(`${data}/devices/A.ydevice`, device);
-    await expect(strict.create(`${data}/${ME.deviceGUID}/Budget.yfull`, '{}')).rejects.toBeInstanceOf(ProtocolViolation);
+    await expect(strict.create(`${data}/${ME.deviceGUID}/Budget.yfull`, '{}')).rejects.toBeInstanceOf(
+      ProtocolViolation,
+    );
   });
 });

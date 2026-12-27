@@ -34,7 +34,11 @@ function at(name: string, month: string, v = view) {
 function caption(name: string, month: string, v = view) {
   const { id, m, cell, target, debt } = at(name, month, v);
   const said = rowCaption(cell, target, v.currency, debt, m.bills?.[id]);
-  return said ? captionParts(said).map((p) => (typeof p === 'number' ? f(p) : p)).join('') : '';
+  return said
+    ? captionParts(said)
+        .map((p) => (typeof p === 'number' ? f(p) : p))
+        .join('')
+    : '';
 }
 const underfunded = (month: string, ids?: string[]) => {
   const inputs = autoAssignInputs(view, month);
@@ -57,7 +61,13 @@ describe('a “Refill up to” target in a month not begun', () => {
     ];
     expect(ynab.map(([name, month]) => [name, month, caption(name, month)])).toEqual(ynab);
     // YNAB's Target card for Pet Care in January: 0%, Needed This Month $50.00, Funded $0.00, To Go $50.00.
-    expect(at('Pet Care', '2027-01').target).toMatchObject({ need: 50, funded: 0, left: 50, percent: 0, state: 'underfunded' });
+    expect(at('Pet Care', '2027-01').target).toMatchObject({
+      need: 50,
+      funded: 0,
+      left: 50,
+      percent: 0,
+      state: 'underfunded',
+    });
   });
 
   it('still counts it in the month we are in, once that month begins, and for a yearly one', () => {
@@ -71,10 +81,14 @@ describe('a “Refill up to” target in a month not begun', () => {
 
 describe('a card to pay off by a date', () => {
   it('asks each month for its share of what the card owes, as YNAB does', () => {
-    expect(['2026-12', '2027-01', '2027-02', '2027-03'].map((m) => at('Everyday Card', m).target?.underfunded)).toEqual([0, 54.17, 59.1, 65]);
+    expect(['2026-12', '2027-01', '2027-02', '2027-03'].map((m) => at('Everyday Card', m).target?.underfunded)).toEqual(
+      [0, 54.17, 59.1, 65],
+    );
     // Its Target card in January: 31%, Available for Payment $191.10, To Go $650.00.
     expect(at('Everyday Card', '2027-01').target).toMatchObject({ left: 650, percent: 31, state: 'underfunded' });
-    expect(describeTarget(targets[at('Everyday Card', '2027-01').id], f, (m) => m)).toBe('Pay off the balance by 2027-12');
+    expect(describeTarget(targets[at('Everyday Card', '2027-01').id], f, (m) => m)).toBe(
+      'Pay off the balance by 2027-12',
+    );
   });
 
   it('is filled by its share alone, and is no Underfunded card while on track', () => {
@@ -91,10 +105,22 @@ describe('a card with no target', () => {
   };
 
   it('has a yellow pill while it owes more than is set aside, from the month we are in on', () => {
-    expect(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => pill('Line of Credit', m))).toEqual([false, true, true, true]);
-    expect(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => pill('Everyday Card', m))).toEqual([false, false, true, true]);
+    expect(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => pill('Line of Credit', m))).toEqual([
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect(['2026-11', '2026-12', '2027-01', '2027-02'].map((m) => pill('Everyday Card', m))).toEqual([
+      false,
+      false,
+      true,
+      true,
+    ]);
     const { id, m, cell } = at('Line of Credit', '2027-01');
-    expect(pillTip(view.currency, cell[2], false, false, undefined, false, m.cardShort?.[id])).toEqual(['The card owes $400.00 more than this holds']);
+    expect(pillTip(view.currency, cell[2], false, false, undefined, false, m.cardShort?.[id])).toEqual([
+      'The card owes $400.00 more than this holds',
+    ]);
   });
 });
 
@@ -115,7 +141,10 @@ it('changes nothing on YNAB4’s rules', () => {
 
 describe('scheduled bills a category can’t cover yet', () => {
   it('are those YNAB marks with its calendar, month by month, a card’s payment among them', () => {
-    const marked = (month: string) => all.filter((c) => at(c.name, month).m.bills?.[c.id]).map((c) => [c.name.replace(/^\P{L}+/u, ''), at(c.name, month).m.bills?.[c.id]]);
+    const marked = (month: string) =>
+      all
+        .filter((c) => at(c.name, month).m.bills?.[c.id])
+        .map((c) => [c.name.replace(/^\P{L}+/u, ''), at(c.name, month).m.bills?.[c.id]]);
     expect(marked('2026-12')).toEqual([]);
     const card = ['Travel Rewards Card', { due: 650, short: 235.98 }];
     expect(marked('2027-01').sort()).toEqual([['Annual Medical', { due: 480, short: 240 }], card]);
@@ -124,14 +153,20 @@ describe('scheduled bills a category can’t cover yet', () => {
 
   it('are asked for in the pill, the caption, the filter and Auto-Assign, with a target’s share counting towards them', () => {
     const a = at('Annual Medical', '2027-01');
-    expect(pillTip(view.currency, a.cell[2], false, false, a.target, false, undefined, a.m.bills?.[a.id])).toEqual(['$480.00 is scheduled this month: $240.00 more needed to cover it']);
+    expect(pillTip(view.currency, a.cell[2], false, false, a.target, false, undefined, a.m.bills?.[a.id])).toEqual([
+      '$480.00 is scheduled this month: $240.00 more needed to cover it',
+    ]);
     expect(caption('Annual Medical', '2027-01')).toBe('$240.00 more needed for scheduled bills');
-    expect(passesFilter('underfunded', a.cell, view.currency, a.target, undefined, a.m.bills?.[a.id]?.short)).toBe(true);
+    expect(passesFilter('underfunded', a.cell, view.currency, a.target, undefined, a.m.bills?.[a.id]?.short)).toBe(
+      true,
+    );
     expect(underfunded('2027-01', [a.id])).toBe(240);
     // YNAB: "You have -$650.00 in upcoming transactions. Assign $650.00 more", its target's $650.00, not that and the $235.98.
     const card = at('Travel Rewards Card', '2027-01');
     expect(underfunded('2027-01', [card.id])).toBe(650);
-    expect(pillTip(view.currency, card.cell[2], false, false, card.target, false, undefined, card.m.bills?.[card.id])).toEqual(['$650.00 is scheduled this month: $650.00 more needed to cover it']);
+    expect(
+      pillTip(view.currency, card.cell[2], false, false, card.target, false, undefined, card.m.bills?.[card.id]),
+    ).toEqual(['$650.00 is scheduled this month: $650.00 more needed to cover it']);
   });
 });
 
@@ -162,7 +197,9 @@ describe('a row, as YNAB draws it', () => {
     // Pet Care's $68.30 left over doesn't count towards January's $50.00: an empty bar, whose words still say it.
     expect(marks('Pet Care', '2027-01')).toEqual({ at: [], full: 0 });
     const { cell, target } = at('Pet Care', '2027-01');
-    expect(barWords(barParts(cell, target, view.currency), target, view.currency)).toBe('$68.30 left · $50.00 needed by the 31st');
+    expect(barWords(barParts(cell, target, view.currency), target, view.currency)).toBe(
+      '$68.30 left · $50.00 needed by the 31st',
+    );
     expect(marks('Groceries', '2027-02').full).toBe(27);
   });
 });

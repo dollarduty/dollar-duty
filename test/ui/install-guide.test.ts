@@ -14,15 +14,24 @@ installIos();
 
 const IPHONE_SAFARI =
   'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
-const ANDROID_CHROME = 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+const ANDROID_CHROME =
+  'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
 const realMatchMedia = globalThis.matchMedia;
 
-function phoneEnvironment(userAgent: string, { standalone = false, displayStandalone = false, maxTouchPoints = 5 } = {}) {
+function phoneEnvironment(
+  userAgent: string,
+  { standalone = false, displayStandalone = false, maxTouchPoints = 5 } = {},
+) {
   Object.defineProperty(navigator, 'userAgent', { configurable: true, value: userAgent });
   Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: maxTouchPoints });
   Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
   vi.stubGlobal('matchMedia', (query: string) => {
-    if (/display-mode:/.test(query)) return { matches: displayStandalone && /display-mode:\s*standalone/.test(query), addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList;
+    if (/display-mode:/.test(query))
+      return {
+        matches: displayStandalone && /display-mode:\s*standalone/.test(query),
+        addEventListener() {},
+        removeEventListener() {},
+      } as unknown as MediaQueryList;
     return realMatchMedia(query);
   });
 }
@@ -73,7 +82,11 @@ describe('the Steps sheet', () => {
     expect(sheet.querySelector('.ios-install-section .ios-section-header')?.textContent).toBe('On this iPhone');
     const steps = [...sheet.querySelectorAll('.ios-install-step')];
     expect(steps).toHaveLength(3);
-    expect(steps.map((s) => s.querySelector('strong')?.textContent)).toEqual(['Tap Share in Safari', 'Tap Add to Home Screen', 'Open from your Home Screen']);
+    expect(steps.map((s) => s.querySelector('strong')?.textContent)).toEqual([
+      'Tap Share in Safari',
+      'Tap Add to Home Screen',
+      'Open from your Home Screen',
+    ]);
     expect(steps.map((s) => s.querySelector('p')?.textContent)).toEqual([
       'With Dollar Duty open in Safari, tap the Share button in the toolbar.',
       'Scroll the share sheet and choose Add to Home Screen, then tap Add.',
@@ -95,13 +108,19 @@ describe('the Steps sheet', () => {
     expect(sheet.querySelector('.ios-install-chip')?.textContent).toBe('Android');
     expect(sheet.querySelector('.ios-install-section .ios-section-header')?.textContent).toBe('On this Android phone');
     const steps = [...sheet.querySelectorAll('.ios-install-step')];
-    expect(steps.map((s) => s.querySelector('strong')?.textContent)).toEqual(['Open the Chrome menu', 'Choose Install app', 'Open from your Home Screen']);
+    expect(steps.map((s) => s.querySelector('strong')?.textContent)).toEqual([
+      'Open the Chrome menu',
+      'Choose Install app',
+      'Open from your Home Screen',
+    ]);
     expect(steps.map((s) => s.querySelector('p')?.textContent)).toEqual([
       'With Dollar Duty open in Chrome, tap the ⋮ menu beside the address bar.',
       'Tap Install app (or Add to Home screen), then confirm with Install.',
       'Find the new Dollar Duty icon, open it and sign in to Dropbox.',
     ]);
-    expect(sheet.querySelector('.ios-install-section .ios-section-footer')?.textContent).toContain('The installed app keeps its own sign-in and saved copy.');
+    expect(sheet.querySelector('.ios-install-section .ios-section-footer')?.textContent).toContain(
+      'The installed app keeps its own sign-in and saved copy.',
+    );
     await act(() => [...sheet.querySelectorAll('button')].find((b) => b.textContent === 'Done')!.click());
     expect(closed).toHaveBeenCalledTimes(1);
   });
@@ -129,7 +148,10 @@ const moreButton = (root: HTMLElement) => {
   if (!button) throw new Error('no More button');
   return button;
 };
-const installMenuItem = () => [...document.querySelectorAll<HTMLButtonElement>('.bar-menu-item')].find((b) => b.textContent?.includes('Install App'));
+const installMenuItem = () =>
+  [...document.querySelectorAll<HTMLButtonElement>('.bar-menu-item')].find((b) =>
+    b.textContent?.includes('Install App'),
+  );
 
 describe('the app bar Install App row', () => {
   it('opens the iPhone guide from the Budget tab menu and hides it after Done', async () => {
@@ -159,7 +181,9 @@ describe('the app bar Install App row', () => {
     expect(root.textContent).toContain('Available to Budget');
     for (const name of ['Budget', 'Activity', 'Accounts', 'Reports']) {
       if (name !== 'Budget') {
-        const tab = [...root.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith(name));
+        const tab = [...root.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) =>
+          b.textContent?.trim().startsWith(name),
+        );
         if (!tab) throw new Error(`no ${name} tab`);
         await act(() => tab.click());
         await vi.waitFor(() => expect(tab.classList.contains('on')).toBe(true));
@@ -189,7 +213,10 @@ describe('the app bar Install App row', () => {
     standalone.remove();
     roots.splice(roots.indexOf(standalone), 1);
 
-    const desktop = await mountApp('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', { maxTouchPoints: 0 });
+    const desktop = await mountApp(
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      { maxTouchPoints: 0 },
+    );
     expect(desktop.textContent).toContain('Available to Budget');
     await act(() => moreButton(desktop).click());
     await vi.waitFor(() => expect(document.body.querySelector('.bar-menu')).not.toBeNull());

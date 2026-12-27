@@ -128,6 +128,9 @@ describe('a register and a month', () => {
   it('drills into a category as desktop’s budget does', () => {
     const synced = budget();
     expect(categorySearch(synced, emptyLog(), 'FOOD')).toBe('Category: Everyday: Groceries, ');
-    expect(find(categorySearch(synced, emptyLog(), 'FOOD'), 'all', '2026-10')).toEqual({ ids: ['T1', 'T3'], total: -110 });
+    expect(find(categorySearch(synced, emptyLog(), 'FOOD'), 'all', '2026-10')).toEqual({
+      ids: ['T1', 'T3'],
+      total: -110,
+    });
   });
 });

@@ -98,7 +98,13 @@ export function Popover({ className, placement = 'bottom end', offset = 2, modal
   const opened = useRef(false);
   if (props.isOpen) opened.current = true;
   if (props.isOpen === false && !opened.current) return null;
-  const all = { 'data-popover': true, placement, offset, ...props, className: className ? `k-popover ${className}` : 'k-popover' };
+  const all = {
+    'data-popover': true,
+    placement,
+    offset,
+    ...props,
+    className: className ? `k-popover ${className}` : 'k-popover',
+  };
   // A card given isNonModal (the import tour) stays open until its own buttons close it.
   return modal || props.isNonModal ? <AriaPopover {...all} /> : <LightPopover {...all} />;
 }

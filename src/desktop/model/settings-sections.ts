@@ -17,7 +17,8 @@ export const SETTINGS_SECTIONS = SETTINGS_GROUPS.flat();
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number]['id'];
 
 /** The section an address names, or none for a word that is no section. */
-export const settingsSection = (word: string | undefined): SettingsSection | undefined => SETTINGS_SECTIONS.find((s) => s.id === word)?.id;
+export const settingsSection = (word: string | undefined): SettingsSection | undefined =>
+  SETTINGS_SECTIONS.find((s) => s.id === word)?.id;
 
 /** A card's name in the sections above: "Bank import" is bank-import. */
 export const cardId = (title: string): string => title.toLowerCase().replace(/\s+/g, '-');

@@ -20,7 +20,10 @@ function indicator(): HTMLDivElement {
   el.setAttribute('aria-label', 'Refreshing');
   el.hidden = true;
   const spokes = [...Array(8)]
-    .map((_, i) => `<rect x="13" y="2" width="2.6" height="7" rx="1.3" transform="rotate(${i * 45} 14.3 14)" data-i="${i}"/>`)
+    .map(
+      (_, i) =>
+        `<rect x="13" y="2" width="2.6" height="7" rx="1.3" transform="rotate(${i * 45} 14.3 14)" data-i="${i}"/>`,
+    )
     .join('');
   el.innerHTML = `<svg viewBox="0 0 28.6 28" width="28" height="28" fill="currentColor" aria-hidden="true">${spokes}</svg>`;
   if (!document.getElementById('ios-refresh-style')) {
@@ -39,7 +42,12 @@ function indicator(): HTMLDivElement {
  * `top` gives where the indicator sits, in px from the top of the screen. Returns a function that
  * stops watching.
  */
-export function pullToRefresh(source: Window | HTMLElement, top: () => number, refresh: () => Promise<unknown>, scrollers = '*') {
+export function pullToRefresh(
+  source: Window | HTMLElement,
+  top: () => number,
+  refresh: () => Promise<unknown>,
+  scrollers = '*',
+) {
   const el = indicator();
   const spokes = Array.from(el.querySelectorAll('rect'));
   let pulled = 0;

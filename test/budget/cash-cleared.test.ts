@@ -16,16 +16,32 @@ const plan = () => parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/ex
 
 async function imported(rules: 'ynab4' | 'nynab') {
   const store = new MemoryIO();
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, rules: true, targets: true, loans: true },
+  });
   const origin = new Origin(store);
   origin.now = new Date(2026, 10, 21, 12).getTime();
   const budget = createBudget(origin.tab(io));
-  await budget.open(await budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules })));
+  await budget.open(
+    await budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules })),
+  );
   await budget.sync();
   return budget;
 }
 
-const spend = (accountId: string): Draft => ({ accountId, transferAccountId: null, date: '2026-11-21', amount: -3, payee: { id: null, name: 'Bakery' }, categoryId: null, memo: 'bread', cleared: false, flag: null });
+const spend = (accountId: string): Draft => ({
+  accountId,
+  transferAccountId: null,
+  date: '2026-11-21',
+  amount: -3,
+  payee: { id: null, name: 'Bakery' },
+  categoryId: null,
+  memo: 'bread',
+  cleared: false,
+  flag: null,
+});
 
 describe('a transaction added to a cash account', () => {
   it('is cleared on nYNAB’s rules, and a bank account’s is not', async () => {
@@ -34,7 +50,12 @@ describe('a transaction added to a cash account', () => {
     budget.change({ add: spend(of('Cash')) });
     budget.change({ add: spend(of('Checking')) });
     const bread = budget.view().unsent.filter((t) => t.memo === 'bread');
-    expect(bread.map((t) => [t.accountId, t.cleared])).toEqual(expect.arrayContaining([[of('Cash'), true], [of('Checking'), false]]));
+    expect(bread.map((t) => [t.accountId, t.cleared])).toEqual(
+      expect.arrayContaining([
+        [of('Cash'), true],
+        [of('Checking'), false],
+      ]),
+    );
     expect(bread).toHaveLength(2);
   });
 

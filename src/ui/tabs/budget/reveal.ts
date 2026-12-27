@@ -24,12 +24,20 @@ export function clearBelow(bars: number[], header?: { height: number; pinsAt: nu
 /** Scrolls only as far as a row needs to show above the number pad and below the bars and its group's pinned header, smoothly, while the pad slides up. */
 export function revealRow(row: HTMLElement, pad: HTMLElement | null) {
   const scroller = row.closest('.tab-scroller') ?? document.scrollingElement ?? document.documentElement;
-  const bars = [document.querySelector('.appbar'), document.querySelector('.budget > .atb')].map((el) => el?.getBoundingClientRect().bottom ?? 0);
+  const bars = [document.querySelector('.appbar'), document.querySelector('.budget > .atb')].map(
+    (el) => el?.getBoundingClientRect().bottom ?? 0,
+  );
   // The group's header pins as the list scrolls: where it pins, not where it is now, is what the row must clear.
   const header = row.closest('section')?.querySelector<HTMLElement>('.cat-group');
-  const top = clearBelow(bars, header && scroller instanceof HTMLElement
-    ? { height: header.offsetHeight, pinsAt: scroller.getBoundingClientRect().top + (parseFloat(getComputedStyle(header).top) || 0) }
-    : undefined);
+  const top = clearBelow(
+    bars,
+    header && scroller instanceof HTMLElement
+      ? {
+          height: header.offsetHeight,
+          pinsAt: scroller.getBoundingClientRect().top + (parseFloat(getComputedStyle(header).top) || 0),
+        }
+      : undefined,
+  );
   const bottom = window.innerHeight - (pad?.offsetHeight ?? 0);
   const by = revealBy(row.getBoundingClientRect(), top, bottom);
   if (Math.abs(by) > 4) scroller.scrollBy({ top: by, behavior: 'smooth' });

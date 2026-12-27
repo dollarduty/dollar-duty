@@ -8,10 +8,21 @@ import { openSettings } from '../support/settings';
 // What the sync reports of a budget's devices (test/sync/letters.test.ts checks how it works that out).
 type Row = LetterUsage['devices'][number];
 const LETTER_LIMIT = 26;
-const ourDevice = (letter: string, thisBrowser = false): Row => ({ letter, name: 'iPhone (web)', kind: 'ours', thisBrowser });
+const ourDevice = (letter: string, thisBrowser = false): Row => ({
+  letter,
+  name: 'iPhone (web)',
+  kind: 'ours',
+  thisBrowser,
+});
 const desktop: Row = { letter: 'A', name: 'Asha-MacBook-Pro-2', kind: 'desktop', thisBrowser: false };
-const usage = (devices: Row[]): LetterUsage => ({ used: devices.length, limit: LETTER_LIMIT, level: devices.length >= 26 ? 'full' : devices.length >= 20 ? 'warn' : 'ok', devices });
-const many = (n: number) => usage([desktop, ...Array.from({ length: n - 1 }, (_, i) => ourDevice(String.fromCharCode(66 + i)))]);
+const usage = (devices: Row[]): LetterUsage => ({
+  used: devices.length,
+  limit: LETTER_LIMIT,
+  level: devices.length >= 26 ? 'full' : devices.length >= 20 ? 'warn' : 'ok',
+  devices,
+});
+const many = (n: number) =>
+  usage([desktop, ...Array.from({ length: n - 1 }, (_, i) => ourDevice(String.fromCharCode(66 + i)))]);
 
 let settings: Awaited<ReturnType<typeof openSettings>>;
 afterEach(() => settings.close());
@@ -29,7 +40,10 @@ it('lists each device with its kind, marks this browser, and says why the count 
   const rows = [...el.querySelectorAll('.ios-row')].map((r) => r.textContent);
   // Name over kind (a subtitle cell), so long computer names wrap instead of being cut at phone width.
   expect(rows).toEqual(['AAsha-MacBook-Pro-2YNAB4 on a computer', 'BiPhone (web)Dollar Duty, this browser']);
-  expect([...el.querySelectorAll('.ios-row-subtitle')].map((r) => r.textContent)).toEqual(['YNAB4 on a computer', 'Dollar Duty, this browser']);
+  expect([...el.querySelectorAll('.ios-row-subtitle')].map((r) => r.textContent)).toEqual([
+    'YNAB4 on a computer',
+    'Dollar Duty, this browser',
+  ]);
   expect(el.textContent).toContain('YNAB4 allows 26 devices per budget and never frees one');
   expect(el.querySelector('[role="alert"]')).toBeNull();
 });
@@ -54,7 +68,10 @@ it('warns on the Settings page itself too, where the count is', async () => {
 });
 
 it('shows the count on the Settings row, or a dash before the first sync', async () => {
-  const row = (page: HTMLElement) => [...page.querySelectorAll('button.ios-row')].find((r) => r.textContent?.startsWith('Devices in Budget'))!.querySelector('.ios-row-value')!.textContent;
+  const row = (page: HTMLElement) =>
+    [...page.querySelectorAll('button.ios-row')]
+      .find((r) => r.textContent?.startsWith('Devices in Budget'))!
+      .querySelector('.ios-row-value')!.textContent;
   expect(row(await settingsWith(many(6)))).toBe('6 of 26');
   await settings.close();
   expect(row(await settingsWith({ used: 0, limit: LETTER_LIMIT, level: 'ok', devices: [] }))).toBe('—');

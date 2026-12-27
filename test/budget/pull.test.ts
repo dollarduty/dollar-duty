@@ -61,12 +61,27 @@ describe('a budget left open', () => {
           shortDeviceId: 'A',
           startVersion: `A-${v}`,
           endVersion: `A-${v + 1}`,
-          items: [{ entityType: 'transaction', entityId: id, entityVersion: `A-${v + 1}`, accountId: 'CHK', date: '2026-10-20', amount: -12, categoryId: GROCERIES, accepted: true }],
+          items: [
+            {
+              entityType: 'transaction',
+              entityId: id,
+              entityVersion: `A-${v + 1}`,
+              accountId: 'CHK',
+              date: '2026-10-20',
+              amount: -12,
+              categoryId: GROCERIES,
+              accepted: true,
+            },
+          ],
         }),
       );
       v += 1;
     };
-    const has = (id: string) => budget.view().accounts.find((a) => a.id === 'CHK')!.transactions.some((t) => t.id === id);
+    const has = (id: string) =>
+      budget
+        .view()
+        .accounts.find((a) => a.id === 'CHK')!
+        .transactions.some((t) => t.id === id);
     return { budget, origin, desktopEnters, has };
   }
 

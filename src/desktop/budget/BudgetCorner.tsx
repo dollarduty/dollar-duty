@@ -16,7 +16,6 @@ import type { ViewDialog } from './ViewDialogs';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-
 interface CornerProps {
   list: Listed;
   find: CategorySearch;
@@ -36,7 +35,17 @@ interface CornerProps {
  * group, Undo, Redo and Recent Moves at the start and the search's icon at the end. An open search takes the second line,
  * a quiet pill. On a short window the corner scrolls away with the cards.
  */
-export function BudgetCorner({ list, find, moves, monthNamed, addingGroup, onAddGroup, onViewDialog, onChipsWidth, onActionsWidth }: CornerProps) {
+export function BudgetCorner({
+  list,
+  find,
+  moves,
+  monthNamed,
+  addingGroup,
+  onAddGroup,
+  onViewDialog,
+  onChipsWidth,
+  onActionsWidth,
+}: CornerProps) {
   const view = useView();
   const open = useOpenBudget();
   const { search, setSearch, searching } = find;
@@ -49,7 +58,12 @@ export function BudgetCorner({ list, find, moves, monthNamed, addingGroup, onAdd
     const measure = () => {
       const s = getComputedStyle(line);
       const parts = [...line.children].filter((el) => getComputedStyle(el).position !== 'absolute');
-      const least = actionsLeast(parts.map((el) => el.getBoundingClientRect().width), 0, Number.parseFloat(s.columnGap) || 0, (Number.parseFloat(s.marginInlineStart) || 0) + (Number.parseFloat(s.marginInlineEnd) || 0));
+      const least = actionsLeast(
+        parts.map((el) => el.getBoundingClientRect().width),
+        0,
+        Number.parseFloat(s.columnGap) || 0,
+        (Number.parseFloat(s.marginInlineStart) || 0) + (Number.parseFloat(s.marginInlineEnd) || 0),
+      );
       onActionsWidth((was) => (Math.abs(was - least) < 0.5 ? was : least));
     };
     measure();
@@ -84,42 +98,82 @@ export function BudgetCorner({ list, find, moves, monthNamed, addingGroup, onAdd
       </div>
       {/* Searching keeps Add group, Undo, Redo and Recent Moves, and the field grows out of the search icon's place. */}
       <div ref={actionsLine} className="dd-corner-actions-line" data-searching={searching || undefined}>
-          <Button variant="bare" className="dd-corner-add" aria-label="Add group" aria-expanded={addingGroup} onPress={onAddGroup}>
-            <Icon name="add" size={16} />
-            <span className="dd-add-text">Add group</span>
-          </Button>
-          {/* Icons alone at every width, their tooltips and names saying the rest: words that came and went with the names'
+        <Button
+          variant="bare"
+          className="dd-corner-add"
+          aria-label="Add group"
+          aria-expanded={addingGroup}
+          onPress={onAddGroup}
+        >
+          <Icon name="add" size={16} />
+          <span className="dd-add-text">Add group</span>
+        </Button>
+        {/* Icons alone at every width, their tooltips and names saying the rest: words that came and went with the names'
               column's room changed the toolbar whenever the inspector opened or shut. */}
-          <span className="dd-corner-undo" data-searching={searching || undefined}>
-            <Tooltip text={undoText}>
-              <Button variant="bare" className="dd-tool" aria-label={undoText} isDisabled={!undoId} onPress={() => undoId && open.undoOrRedo(undoId)}>
-                <Icon name="undo" size={16} />
-              </Button>
-            </Tooltip>
-            <Tooltip text={redoText}>
-              <Button variant="bare" className="dd-tool" aria-label={redoText} isDisabled={!redoId} onPress={() => redoId && open.undoOrRedo(redoId)}>
-                <Icon name="redo" size={16} />
-              </Button>
-            </Tooltip>
-            <Tooltip text="Recent Moves">
-              <Button ref={moves.button} variant="bare" className="dd-tool" aria-label="Recent Moves" aria-haspopup="dialog" aria-expanded={moves.all} onPress={moves.toggleAll}>
-                <Icon name="history" size={16} />
-              </Button>
-            </Tooltip>
-          </span>
-          {searching ? (
-            <div className="dd-corner-search">
-              <SearchBox register="all" query={search} onQuery={setSearch} label="Search categories" placeholder="Search categories" suggest={false} width="100%" pill
-                onDismiss={find.foldSearch}
-                onLeave={find.leaveSearch} />
-            </div>
-          ) : (
-            <Tooltip text={`Search categories (${keyLabel('F', MAC)})`}>
-              <Button variant="bare" className="dd-tool dd-corner-find" aria-label="Search categories" onPress={find.openSearch}>
-                <Icon name="search" size={16} />
-              </Button>
-            </Tooltip>
-          )}
+        <span className="dd-corner-undo" data-searching={searching || undefined}>
+          <Tooltip text={undoText}>
+            <Button
+              variant="bare"
+              className="dd-tool"
+              aria-label={undoText}
+              isDisabled={!undoId}
+              onPress={() => undoId && open.undoOrRedo(undoId)}
+            >
+              <Icon name="undo" size={16} />
+            </Button>
+          </Tooltip>
+          <Tooltip text={redoText}>
+            <Button
+              variant="bare"
+              className="dd-tool"
+              aria-label={redoText}
+              isDisabled={!redoId}
+              onPress={() => redoId && open.undoOrRedo(redoId)}
+            >
+              <Icon name="redo" size={16} />
+            </Button>
+          </Tooltip>
+          <Tooltip text="Recent Moves">
+            <Button
+              ref={moves.button}
+              variant="bare"
+              className="dd-tool"
+              aria-label="Recent Moves"
+              aria-haspopup="dialog"
+              aria-expanded={moves.all}
+              onPress={moves.toggleAll}
+            >
+              <Icon name="history" size={16} />
+            </Button>
+          </Tooltip>
+        </span>
+        {searching ? (
+          <div className="dd-corner-search">
+            <SearchBox
+              register="all"
+              query={search}
+              onQuery={setSearch}
+              label="Search categories"
+              placeholder="Search categories"
+              suggest={false}
+              width="100%"
+              pill
+              onDismiss={find.foldSearch}
+              onLeave={find.leaveSearch}
+            />
+          </div>
+        ) : (
+          <Tooltip text={`Search categories (${keyLabel('F', MAC)})`}>
+            <Button
+              variant="bare"
+              className="dd-tool dd-corner-find"
+              aria-label="Search categories"
+              onPress={find.openSearch}
+            >
+              <Icon name="search" size={16} />
+            </Button>
+          </Tooltip>
+        )}
       </div>
     </div>
   );
@@ -138,8 +192,14 @@ export function RowsControl({ mode, onMode }: { mode: RowMode; onMode: (mode: Ro
     // biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset
     <div className="dd-rows-control" role="group" aria-label="Rows">
       {ROW_MODES.map(([m, icon, label]) => (
-        <button key={m} type="button" aria-label={label} title={label} aria-pressed={mode === m}
-          onClick={() => m !== mode && onMode(m)}>
+        <button
+          key={m}
+          type="button"
+          aria-label={label}
+          title={label}
+          aria-pressed={mode === m}
+          onClick={() => m !== mode && onMode(m)}
+        >
           <Icon name={icon} size={12} />
         </button>
       ))}
@@ -150,7 +210,14 @@ export function RowsControl({ mode, onMode }: { mode: RowMode; onMode: (mode: Ro
 /** At its start, one chevron that does what's needed: shut every group while most are open, else open them all. */
 export function FoldAll({ collapseAll, onFold }: { collapseAll: boolean; onFold: (shut: boolean) => void }) {
   return (
-    <button type="button" className="dd-fold-all" aria-label={collapseAll ? 'Collapse all' : 'Expand all'} title={`${collapseAll ? 'Collapse all' : 'Expand all'} (⌥-click a group’s arrow)`} aria-expanded={collapseAll} onClick={() => onFold(collapseAll)}>
+    <button
+      type="button"
+      className="dd-fold-all"
+      aria-label={collapseAll ? 'Collapse all' : 'Expand all'}
+      title={`${collapseAll ? 'Collapse all' : 'Expand all'} (⌥-click a group’s arrow)`}
+      aria-expanded={collapseAll}
+      onClick={() => onFold(collapseAll)}
+    >
       <Icon name="caret" size={10} style={{ transform: collapseAll ? undefined : 'rotate(-90deg)' }} />
     </button>
   );

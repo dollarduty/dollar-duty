@@ -44,10 +44,21 @@ export function LoanChart({ accountId, balances }: { accountId: string; balances
   return (
     <figure aria-label={LOAN_WORDS.chart} style={{ margin: 0 }}>
       <ResponsiveContainer className="dd-money-y" width="100%" height={170}>
-        <AreaChart data={rtl ? [...data].reverse() : data} margin={{ top: 8, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}>
+        <AreaChart
+          data={rtl ? [...data].reverse() : data}
+          margin={{ top: 8, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}
+        >
           <SheenDefs uid={uid} colors={LINES} />
           <CartesianGrid vertical={false} stroke="var(--d-card-line)" strokeDasharray="2 2" />
-          <XAxis dataKey="month" tick={tick} tickFormatter={label} axisLine={{ stroke: 'var(--d-card-line)', strokeDasharray: '2 2' }} tickLine={false} interval="preserveStartEnd" minTickGap={16} />
+          <XAxis
+            dataKey="month"
+            tick={tick}
+            tickFormatter={label}
+            axisLine={{ stroke: 'var(--d-card-line)', strokeDasharray: '2 2' }}
+            tickLine={false}
+            interval="preserveStartEnd"
+            minTickGap={16}
+          />
           <YAxis
             orientation={rtl ? 'right' : 'left'}
             width={72}

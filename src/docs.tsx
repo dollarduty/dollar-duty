@@ -13,5 +13,10 @@ if (missing.length > 0) renderUnsupportedBrowser(root, missing);
 else {
   const { device } = createEnv();
   startAppearance(device.settings, installStatusBar().set);
-  if (root) createRoot(root).render(<ErrorBoundary><DocsSite settings={device.settings} /></ErrorBoundary>);
+  if (root)
+    createRoot(root).render(
+      <ErrorBoundary>
+        <DocsSite settings={device.settings} />
+      </ErrorBoundary>,
+    );
 }

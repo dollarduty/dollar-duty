@@ -1,7 +1,11 @@
 // Days of Buffering (src/engine/budget/view/days-of-buffering.ts) on made-up entities: Toolkit for YNAB's definition of
 // on-budget balances, excluded transfers and starting balances, lookback window, minimum history and rounding.
 import { describe, expect, it } from 'vitest';
-import { DAYS_OF_BUFFERING_LOOKBACK, daysOfBuffering, type DaysOfBufferingAccount } from '../../src/engine/budget/view/days-of-buffering';
+import {
+  DAYS_OF_BUFFERING_LOOKBACK,
+  daysOfBuffering,
+  type DaysOfBufferingAccount,
+} from '../../src/engine/budget/view/days-of-buffering';
 import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
@@ -55,7 +59,10 @@ describe('Days of Buffering', () => {
   it('needs 15 distinct days, and rounds one decimal below 10 days and floors from 10 up', () => {
     const fourteen = fifteenDays().slice(0, 14);
     const result = (entities: Entity[], balance: number) =>
-      daysOfBuffering(entities, [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance }], { today: '2026-06-30', lookbackMonths: 1 });
+      daysOfBuffering(entities, [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance }], {
+        today: '2026-06-30',
+        lookbackMonths: 1,
+      });
     expect(result(fourteen, 120).days).toBeNull();
     expect(result(fourteen, 120).spendingDays).toBe(14);
     // -20 on 15 days: 300 over a 14-day span = 21.428... a day.
@@ -66,7 +73,10 @@ describe('Days of Buffering', () => {
   it('looks back by months of 30 days, or all history when asked', () => {
     const old = tx('OLD', '2026-04-01', -100);
     const lookback = (lookbackMonths: number | 'all') =>
-      daysOfBuffering([old, ...fifteenDays()], [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance: 1000 }], { today: '2026-06-30', lookbackMonths });
+      daysOfBuffering([old, ...fifteenDays()], [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance: 1000 }], {
+        today: '2026-06-30',
+        lookbackMonths,
+      });
     // The April outflow is 90 days back: outside one month, inside one year; the span from 1 April to 15 June is 75 days.
     expect(lookback(1)).toMatchObject({ totalOutflow: 300, daysOfBudgeting: 14 });
     expect(lookback(12)).toMatchObject({ totalOutflow: 400, daysOfBudgeting: 75 });
@@ -76,7 +86,11 @@ describe('Days of Buffering', () => {
   it('can leave credit cards out of the balance without changing which transactions count', () => {
     const entities = [tx('CARDSPEND', '2026-06-15', -10, { accountId: 'CARD' }), ...fifteenDays()];
     const withCards = daysOfBuffering(entities, accounts, { today: '2026-06-30', lookbackMonths: 1 });
-    const withoutCards = daysOfBuffering(entities, accounts, { today: '2026-06-30', lookbackMonths: 1, excludeCreditCards: true });
+    const withoutCards = daysOfBuffering(entities, accounts, {
+      today: '2026-06-30',
+      lookbackMonths: 1,
+      excludeCreditCards: true,
+    });
     expect(withCards.balance).toBe(3500);
     expect(withoutCards.balance).toBe(4000);
     expect(withoutCards.totalOutflow).toBe(withCards.totalOutflow);
@@ -103,7 +117,9 @@ describe('Days of Buffering', () => {
     // Checking holds 3500 - 300 = 3200; 300 spent over a 14-day span = 21.43 a day; 3200 / 21.43 = 149.33 days.
     expect(withDay.daysOfBuffering).toMatchObject({ balance: 3200, totalOutflow: 300, days: 149 });
     // The same read on new YNAB's rules uses the same account balances and transactions, so it gives the same figure.
-    expect(readBudget(synced, undefined, {}, '2026-06', 'nynab', {}, '2026-06-30').daysOfBuffering).toEqual(withDay.daysOfBuffering);
+    expect(readBudget(synced, undefined, {}, '2026-06', 'nynab', {}, '2026-06-30').daysOfBuffering).toEqual(
+      withDay.daysOfBuffering,
+    );
     expect(withoutDay.daysOfBuffering).toBeUndefined();
   });
 
@@ -114,7 +130,10 @@ describe('Days of Buffering', () => {
       tx('FUTURE', '2026-07-05', -1000),
       tx('ADJUST', '2026-06-20', -1000, { payeeId: 'PADJ' }),
     ];
-    const r = daysOfBuffering(entities, [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance: 280 }], { today: '2026-06-30', lookbackMonths: 1 });
+    const r = daysOfBuffering(entities, [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance: 280 }], {
+      today: '2026-06-30',
+      lookbackMonths: 1,
+    });
     expect(r.totalOutflow).toBe(300);
     expect(r.spendingDays).toBe(15);
   });
@@ -124,11 +143,21 @@ describe('Days of Buffering', () => {
       categoryId: 'Category/__Split__',
       subTransactions: [
         { entityId: 'S1', entityType: 'subTransaction', amount: -30.004 },
-        { entityId: 'S2', entityType: 'subTransaction', amount: -70, targetAccountId: 'SAVINGS', transferTransactionId: 'X' },
+        {
+          entityId: 'S2',
+          entityType: 'subTransaction',
+          amount: -70,
+          targetAccountId: 'SAVINGS',
+          transferTransactionId: 'X',
+        },
         { entityId: 'S3', entityType: 'subTransaction', amount: -5, isTombstone: true },
       ],
     });
-    const r = daysOfBuffering([...fifteenDays(), split], [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance: 280 }], { today: '2026-06-30', lookbackMonths: 1 });
+    const r = daysOfBuffering(
+      [...fifteenDays(), split],
+      [{ id: 'CHECKING', type: 'Checking', onBudget: true, balance: 280 }],
+      { today: '2026-06-30', lookbackMonths: 1 },
+    );
     expect(r.totalOutflow).toBe(330);
     expect(r.spendingDays).toBe(16);
   });

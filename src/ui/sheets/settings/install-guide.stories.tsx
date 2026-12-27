@@ -13,7 +13,11 @@ function Harness({ platform }: { platform: InstallPlatform }) {
       <p role="status">{open ? 'Guide open' : 'Guide closed'}</p>
       {!open && (
         // Plain text on the page, not the browser's grey button, which the brand's dark label fails contrast on.
-        <button type="button" style={{ background: 'none', color: 'inherit', border: 0, padding: '12px 16px' }} onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          style={{ background: 'none', color: 'inherit', border: 0, padding: '12px 16px' }}
+          onClick={() => setOpen(true)}
+        >
           Open Install Guide
         </button>
       )}
@@ -36,7 +40,10 @@ const dialogOf = (root: HTMLElement) => {
   return dialog;
 };
 
-const checkGuide = async (canvasElement: HTMLElement, expected: { hero: string; heading: string; titles: string[]; note: string }) => {
+const checkGuide = async (
+  canvasElement: HTMLElement,
+  expected: { hero: string; heading: string; titles: string[]; note: string },
+) => {
   const canvas = within(canvasElement);
   await waitFor(() => expect(dialogOf(canvasElement).open).toBe(true));
   await expect(canvas.getByRole('status')).toHaveTextContent('Guide open');

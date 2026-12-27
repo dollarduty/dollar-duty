@@ -7,35 +7,95 @@ import type { Entity } from '../../src/engine/sync';
 import { netWorthData, percentWords } from '../../src/desktop/model/reports';
 
 const E = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
-  { entityType: 'account', entityId: 'VISA', accountName: 'Visa', accountType: 'CreditCard', onBudget: true, sortableIndex: 1 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
+  {
+    entityType: 'account',
+    entityId: 'VISA',
+    accountName: 'Visa',
+    accountType: 'CreditCard',
+    onBudget: true,
+    sortableIndex: 1,
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Rent', sortableIndex: 0 },
   { entityType: 'payee', entityId: 'P1', name: 'Shop' },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-08-01', amount: 1000, payeeId: 'P1', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T2', accountId: 'VISA', date: '2026-08-10', amount: -100, payeeId: 'P1', categoryId: 'C1', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T3', accountId: 'CHK', date: '2026-09-05', amount: -200, payeeId: 'P1', categoryId: 'C1', cleared: 'Cleared', accepted: true },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-08-01',
+    amount: 1000,
+    payeeId: 'P1',
+    categoryId: 'Category/__ImmediateIncome__',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T2',
+    accountId: 'VISA',
+    date: '2026-08-10',
+    amount: -100,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T3',
+    accountId: 'CHK',
+    date: '2026-09-05',
+    amount: -200,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    cleared: 'Cleared',
+    accepted: true,
+  },
 ] as unknown as Entity[];
 const map = new Map(E.map((e) => [e.entityId, e]));
-const report = (from: string, to: string) => buildReport(map, emptyLog(), 'net-worth', { from, to, accounts: null, categories: null, payees: null }, '2026-10-05');
+const report = (from: string, to: string) =>
+  buildReport(map, emptyLog(), 'net-worth', { from, to, accounts: null, categories: null, payees: null }, '2026-10-05');
 
 describe('net worth data', () => {
   test('each month carries net worth, assets, debts and the change from the month before', () => {
     const data = netWorthData(report('2026-08', '2026-09'));
-    expect(data.points.map((p) => ({ month: p.month, net: p.net, assets: p.assets, debts: p.debts, change: p.change, pct: p.pct }))).toEqual([
+    expect(
+      data.points.map((p) => ({
+        month: p.month,
+        net: p.net,
+        assets: p.assets,
+        debts: p.debts,
+        change: p.change,
+        pct: p.pct,
+      })),
+    ).toEqual([
       { month: '2026-08', net: 900, assets: 1000, debts: 100, change: 0, pct: null },
-      { month: '2026-09', net: 700, assets: 800, debts: 100, change: -200, pct: -200 / 900 * 100 },
+      { month: '2026-09', net: 700, assets: 800, debts: 100, change: -200, pct: (-200 / 900) * 100 },
     ]);
     expect(data.net).toBe(700);
     expect(data.assets).toBe(800);
     expect(data.debts).toBe(100);
     expect(data.change).toBe(-200);
-    expect(data.changePct).toBe(-200 / 900 * 100);
+    expect(data.changePct).toBe((-200 / 900) * 100);
   });
 
   test('the range change is the last month against the first, or has no percentage when the first was nil', () => {
-    expect(netWorthData(report('2026-08', '2026-09')).changePct).toBe(-200 / 900 * 100);
-    const fromNil = { ...report('2026-08', '2026-09'), months: ['2026-07', '2026-08'], rows: report('2026-08', '2026-09').rows.map((r) => (r.label === 'Net Worth' ? { ...r, values: [0, 900] } : r)), assets: [0, 1000], liabilities: [0, 100] };
+    expect(netWorthData(report('2026-08', '2026-09')).changePct).toBe((-200 / 900) * 100);
+    const fromNil = {
+      ...report('2026-08', '2026-09'),
+      months: ['2026-07', '2026-08'],
+      rows: report('2026-08', '2026-09').rows.map((r) => (r.label === 'Net Worth' ? { ...r, values: [0, 900] } : r)),
+      assets: [0, 1000],
+      liabilities: [0, 100],
+    };
     const data = netWorthData(fromNil);
     expect(data.change).toBe(900);
     expect(data.changePct).toBeNull();

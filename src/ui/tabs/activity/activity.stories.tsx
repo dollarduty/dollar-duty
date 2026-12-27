@@ -57,7 +57,9 @@ export const Search: Story = {
     });
     await expect(summary).toHaveAttribute('role', 'status');
     await waitFor(() => {
-      const payees = [...context.canvasElement.querySelectorAll('.reg-row .tx-payee')].map((p) => p.textContent?.trim());
+      const payees = [...context.canvasElement.querySelectorAll('.reg-row .tx-payee')].map((p) =>
+        p.textContent?.trim(),
+      );
       expect(payees.length).toBeGreaterThan(0);
       expect(payees.every((p) => p?.includes(payee))).toBe(true);
     });

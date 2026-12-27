@@ -23,15 +23,39 @@ interface InstallCopy {
 }
 
 const IOS_STEPS: Step[] = [
-  { title: 'Tap Share in Safari', body: 'With Dollar Duty open in Safari, tap the Share button in the toolbar.', art: 'share' },
-  { title: 'Tap Add to Home Screen', body: 'Scroll the share sheet and choose Add to Home Screen, then tap Add.', art: 'add' },
-  { title: 'Open from your Home Screen', body: 'Find the new Dollar Duty icon, open it and connect Dropbox there.', art: 'home' },
+  {
+    title: 'Tap Share in Safari',
+    body: 'With Dollar Duty open in Safari, tap the Share button in the toolbar.',
+    art: 'share',
+  },
+  {
+    title: 'Tap Add to Home Screen',
+    body: 'Scroll the share sheet and choose Add to Home Screen, then tap Add.',
+    art: 'add',
+  },
+  {
+    title: 'Open from your Home Screen',
+    body: 'Find the new Dollar Duty icon, open it and connect Dropbox there.',
+    art: 'home',
+  },
 ];
 
 const ANDROID_STEPS: Step[] = [
-  { title: 'Open the Chrome menu', body: 'With Dollar Duty open in Chrome, tap the ⋮ menu beside the address bar.', art: 'chrome' },
-  { title: 'Choose Install app', body: 'Tap Install app (or Add to Home screen), then confirm with Install.', art: 'install' },
-  { title: 'Open from your Home Screen', body: 'Find the new Dollar Duty icon, open it and sign in to Dropbox.', art: 'home' },
+  {
+    title: 'Open the Chrome menu',
+    body: 'With Dollar Duty open in Chrome, tap the ⋮ menu beside the address bar.',
+    art: 'chrome',
+  },
+  {
+    title: 'Choose Install app',
+    body: 'Tap Install app (or Add to Home screen), then confirm with Install.',
+    art: 'install',
+  },
+  {
+    title: 'Open from your Home Screen',
+    body: 'Find the new Dollar Duty icon, open it and sign in to Dropbox.',
+    art: 'home',
+  },
 ];
 
 export const INSTALL_COPY: Record<InstallPlatform, InstallCopy> = {
@@ -56,7 +80,14 @@ export const INSTALL_COPY: Record<InstallPlatform, InstallCopy> = {
 function ShareGlyph() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -83,14 +114,30 @@ function DotsVerticalGlyph() {
 function InstallGlyph() {
   return (
     <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-      <path d="M12 4v10m-4-4 4 4 4-4M5 20h14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 4v10m-4-4 4 4 4-4M5 20h14"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
 
 function StepGlyph({ art }: { art: StepArt }) {
   if (art === 'home') return <img src={appIcon} alt="" width={38} height={38} />;
-  const glyph = art === 'share' ? <ShareGlyph /> : art === 'add' ? <PlusSquareGlyph /> : art === 'chrome' ? <DotsVerticalGlyph /> : <InstallGlyph />;
+  const glyph =
+    art === 'share' ? (
+      <ShareGlyph />
+    ) : art === 'add' ? (
+      <PlusSquareGlyph />
+    ) : art === 'chrome' ? (
+      <DotsVerticalGlyph />
+    ) : (
+      <InstallGlyph />
+    );
   return <span className="ios-install-step-glyph">{glyph}</span>;
 }
 

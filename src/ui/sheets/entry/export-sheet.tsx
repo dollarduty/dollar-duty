@@ -9,16 +9,40 @@ import { type IosSheet, Section, shareFiles, useElementEvent, CloseButton } from
 import { failureWords } from '../../../engine/words/problem';
 
 const CHOICES: { kind: ExportKind; title: string; detail: string }[] = [
-  { kind: 'csv', title: 'Export to CSV', detail: 'Transaction and budget data are exported. CSV files can be loaded by Excel and other spreadsheet programs.' },
-  { kind: 'qif', title: 'Export to QIF', detail: 'Transactions are exported, but budget data is not. QIF files can be imported by many other financial programs.' },
-  { kind: 'budget-csv', title: 'Export Budget to CSV', detail: 'Only budget data is exported. CSV files can be loaded by Excel and other spreadsheet programs.' },
+  {
+    kind: 'csv',
+    title: 'Export to CSV',
+    detail:
+      'Transaction and budget data are exported. CSV files can be loaded by Excel and other spreadsheet programs.',
+  },
+  {
+    kind: 'qif',
+    title: 'Export to QIF',
+    detail:
+      'Transactions are exported, but budget data is not. QIF files can be imported by many other financial programs.',
+  },
+  {
+    kind: 'budget-csv',
+    title: 'Export Budget to CSV',
+    detail: 'Only budget data is exported. CSV files can be loaded by Excel and other spreadsheet programs.',
+  },
 ];
 
 /**
  * `budgetOnly` offers the budget-only choice, as desktop does on its Budget screen. `view` is the register being
  * searched, if any, for "Export current register view only".
  */
-export function ExportSheet({ exporter, budgetOnly, view, onClose }: { exporter: Pick<OpenBudget, 'export' | 'saveExports'>; budgetOnly?: boolean; view?: ExportView; onClose: () => void }) {
+export function ExportSheet({
+  exporter,
+  budgetOnly,
+  view,
+  onClose,
+}: {
+  exporter: Pick<OpenBudget, 'export' | 'saveExports'>;
+  budgetOnly?: boolean;
+  view?: ExportView;
+  onClose: () => void;
+}) {
   const sheet = useRef<IosSheet>(null);
   useElementEvent(sheet, 'closed', onClose);
   const [viewOnly, setViewOnly] = useState(false);
@@ -36,7 +60,10 @@ export function ExportSheet({ exporter, budgetOnly, view, onClose }: { exporter:
       setMade({ files, folder: await exporter.saveExports(files) });
     } catch (e) {
       const words = failureWords(e) || 'The files could not be saved to Dropbox.';
-      setMade({ files, problem: words === 'Saving to Dropbox needs a connection.' ? `${words} Share the files instead.` : words });
+      setMade({
+        files,
+        problem: words === 'Saving to Dropbox needs a connection.' ? `${words} Share the files instead.` : words,
+      });
     } finally {
       setSaving(false);
     }
@@ -55,7 +82,13 @@ export function ExportSheet({ exporter, budgetOnly, view, onClose }: { exporter:
           <div className="ios-page-body">
             <Section title="Choose how you would like to export your data">
               {CHOICES.filter((c) => budgetOnly || c.kind !== 'budget-csv').map((c) => (
-                <button type="button" key={c.kind} className="ios-row tinted" disabled={saving} onClick={() => run(c.kind)}>
+                <button
+                  type="button"
+                  key={c.kind}
+                  className="ios-row tinted"
+                  disabled={saving}
+                  onClick={() => run(c.kind)}
+                >
                   <span className="ios-row-text grow">
                     <span className="ios-row-title">{c.title}</span>
                     <span className="ios-row-subtitle">{c.detail}</span>
@@ -67,7 +100,14 @@ export function ExportSheet({ exporter, budgetOnly, view, onClose }: { exporter:
               <Section>
                 <label className="ios-row">
                   <span className="ios-row-label grow">Export current register view only</span>
-                  <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={viewOnly} checked={viewOnly} onChange={(e) => setViewOnly(e.currentTarget.checked)} />
+                  <input
+                    type="checkbox"
+                    {...{ switch: '' }}
+                    role="switch"
+                    aria-checked={viewOnly}
+                    checked={viewOnly}
+                    onChange={(e) => setViewOnly(e.currentTarget.checked)}
+                  />
                 </label>
               </Section>
             )}
@@ -79,7 +119,11 @@ export function ExportSheet({ exporter, budgetOnly, view, onClose }: { exporter:
             {made && !saving && (
               <>
                 <p className="ios-section-footer" role="status">
-                  {made.folder ? `Saved to ${made.folder} in Dropbox: ${names}` : made.problem ? made.problem.concat(' ', names ?? '') : names}
+                  {made.folder
+                    ? `Saved to ${made.folder} in Dropbox: ${names}`
+                    : made.problem
+                      ? made.problem.concat(' ', names ?? '')
+                      : names}
                 </p>
                 <Section>
                   <button type="button" className="ios-row tinted" onClick={share}>

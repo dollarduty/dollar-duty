@@ -9,8 +9,21 @@ import { listen } from '../support/receipts';
 import { GROCERIES, sampleBudget } from '../support/sample-budget';
 
 const OTHER = '/YNAB/Other~11111111.ynab4';
-const draft = { accountId: 'CHK', transferAccountId: null, date: '2026-10-20', amount: -25, payee: { id: null, name: 'Corner Shop' }, categoryId: GROCERIES, memo: 'milk', cleared: false, flag: null };
-const live = (io: MemoryIO) => [...io.files].filter(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP)).flatMap(([, c]) => JSON.parse(c).items as Record<string, unknown>[]);
+const draft = {
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-20',
+  amount: -25,
+  payee: { id: null, name: 'Corner Shop' },
+  categoryId: GROCERIES,
+  memo: 'milk',
+  cleared: false,
+  flag: null,
+};
+const live = (io: MemoryIO) =>
+  [...io.files]
+    .filter(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP))
+    .flatMap(([, c]) => JSON.parse(c).items as Record<string, unknown>[]);
 
 /** Two budgets in one folder: the sample one, and a copy of it under another name. */
 function twoBudgets() {
@@ -30,7 +43,11 @@ describe('a careless caller', () => {
     await budget.sync(); // the transaction goes up; `row` still says it waits
     budget.change({ remove: row.id });
     await budget.sync();
-    expect(live(io).filter((i) => i.memo === 'milk').pop()?.isTombstone).toBe(true);
+    expect(
+      live(io)
+        .filter((i) => i.memo === 'milk')
+        .pop()?.isTombstone,
+    ).toBe(true);
   });
 
   it('undoes, with an entry from one budget, nothing in another', async () => {

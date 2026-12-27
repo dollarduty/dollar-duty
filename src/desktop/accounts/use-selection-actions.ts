@@ -12,7 +12,12 @@ import { clearedToggle, type RegisterCommand } from '../model/register-keys';
 /** The menus' choices that ask something first, each in a popup of its own (SelectionPopups.tsx). */
 export type Asks = 'memo' | 'rename' | 'account' | 'categorize' | 'flag' | 'delete' | 'reject';
 
-export function useSelectionActions(chosen: Transaction[], accountId: string, keep: (c: Change) => boolean, onClear: () => void) {
+export function useSelectionActions(
+  chosen: Transaction[],
+  accountId: string,
+  keep: (c: Change) => boolean,
+  onClear: () => void,
+) {
   const view = useView();
   const open = useOpenBudget();
   const ids = chosen.map((t) => t.id);
@@ -33,10 +38,20 @@ export function useSelectionActions(chosen: Transaction[], accountId: string, ke
   // Match (the web's M): one import waiting for review and one entered by hand, in one account for one amount, neither a split.
   const imported = chosen.filter((t) => t.review === 'imported');
   const byHand = chosen.filter((t) => !t.review);
-  const pair = chosen.length === 2 && imported.length === 1 && byHand.length === 1 && imported[0].accountId === byHand[0].accountId && imported[0].amount === byHand[0].amount && !imported[0].split && !byHand[0].split ? { bank: imported[0].id, user: byHand[0].id } : null;
+  const pair =
+    chosen.length === 2 &&
+    imported.length === 1 &&
+    byHand.length === 1 &&
+    imported[0].accountId === byHand[0].accountId &&
+    imported[0].amount === byHand[0].amount &&
+    !imported[0].split &&
+    !byHand[0].split
+      ? { bank: imported[0].id, user: byHand[0].id }
+      : null;
   const clearedTo = clearedToggle(chosen);
   const exportRows = () => {
-    const accountName = accountId === 'all' ? 'All Accounts' : (view.accounts.find((a) => a.id === accountId)?.name ?? '');
+    const accountName =
+      accountId === 'all' ? 'All Accounts' : (view.accounts.find((a) => a.id === accountId)?.name ?? '');
     download(open.export('csv', { register: accountId, name: accountName, query: '', ids }));
   };
   const targets = moveTargets(view.accounts, accountId === 'all' ? null : accountId);
@@ -46,9 +61,16 @@ export function useSelectionActions(chosen: Transaction[], accountId: string, ke
 
   // More: what the buttons leave out.
   const items: MenuItemData<string>[] = [
-    ...((reviewable ? [{ name: 'reject', text: 'Reject', disabled: !rejects.length }, Menu.line] : []) as MenuItemData<string>[]),
+    ...((reviewable
+      ? [{ name: 'reject', text: 'Reject', disabled: !rejects.length }, Menu.line]
+      : []) as MenuItemData<string>[]),
     // One item that turns the choice round, as the web's: Cleared unless every one that can be is.
-    { name: 'cleared', text: clearedTo === false ? 'Mark as Uncleared' : 'Mark as Cleared', key: 'C', disabled: clearedTo === null },
+    {
+      name: 'cleared',
+      text: clearedTo === false ? 'Mark as Uncleared' : 'Mark as Cleared',
+      key: 'C',
+      disabled: clearedTo === null,
+    },
     { name: 'match', text: 'Match', key: 'M', disabled: !pair },
     { name: 'unmatch', text: 'Unmatch', key: '⇧U', disabled: matched.length !== 1 },
     Menu.line,

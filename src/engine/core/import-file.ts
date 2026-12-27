@@ -100,7 +100,11 @@ export function readImportFile(text: string, kind: ImportKind, currencyDigits = 
   return { kind, accounts, emptyAccounts: found.length - accounts.length };
 }
 
-const READERS: Record<ImportKind, (text: string, currencyDigits: number) => Contents> = { qif: readQif, ofx: readOfx, csv: readCsv };
+const READERS: Record<ImportKind, (text: string, currencyDigits: number) => Contents> = {
+  qif: readQif,
+  ofx: readOfx,
+  csv: readCsv,
+};
 
 export function accountLabel(account: Pick<RawAccount, 'accountType' | 'bankAccountId'>): string {
   const number = account.bankAccountId ? `********${account.bankAccountId.slice(-4)}` : null;
@@ -250,15 +254,17 @@ function readQif(text: string, currencyDigits: number): Contents {
   const sections = qifSections(qifLines(text));
   const accounts = sections
     .filter((section, i) => section.accountType !== null && sections[i + 1]?.accountType !== null)
-    .map((section): RawAccount => ({
-      fid: null,
-      bankAccountId: section.bankAccountId,
-      accountType: section.accountType,
-      transactions: qifRecords(section.lines)
-        .map((record) => qifTransaction(record, currencyDigits))
-        .filter((transaction) => transaction.date !== ''),
-      orders: [],
-    }));
+    .map(
+      (section): RawAccount => ({
+        fid: null,
+        bankAccountId: section.bankAccountId,
+        accountType: section.accountType,
+        transactions: qifRecords(section.lines)
+          .map((record) => qifTransaction(record, currencyDigits))
+          .filter((transaction) => transaction.date !== ''),
+        orders: [],
+      }),
+    );
   const onlyUnknown = accounts.length === 0 && sections.some((section) => section.accountType === null);
   return { accounts, problem: onlyUnknown ? ONLY_INVESTMENTS : undefined };
 }
@@ -412,9 +418,7 @@ function readOfx(text: string): Contents {
   const signOns = blocks.filter((block) => SIGN_ONS.includes(block.name));
   const bankFid = firstTexts(signOns.flatMap((block) => block.tags)).get('FID');
   return {
-    accounts: blocks
-      .filter((block) => STATEMENTS.includes(block.name))
-      .map((block) => ofxAccount(block, bankFid)),
+    accounts: blocks.filter((block) => STATEMENTS.includes(block.name)).map((block) => ofxAccount(block, bankFid)),
   };
 }
 
@@ -553,7 +557,10 @@ function readCsv(text: string, currencyDigits: number): Contents {
 
 function csvSeparator(header: string): string {
   // Every second piece between quotes is inside them.
-  const unquoted = header.split('"').filter((_, i) => i % 2 === 0).join('');
+  const unquoted = header
+    .split('"')
+    .filter((_, i) => i % 2 === 0)
+    .join('');
   return [',', ';', '\t'].find((separator) => unquoted.includes(separator)) ?? ',';
 }
 
@@ -571,5 +578,9 @@ function csvCells(line: string, separator: string): string[] {
 function inflowLessOutflow(inflow: string, outflow: string, currencyDigits: number): number {
   // Subtracted as whole thousandths, so that 0.3 less 0.1 is 0.2 exactly.
   const scale = 10 ** FILE_DIGITS;
-  return (Math.round(amountOrZero(inflow, currencyDigits) * scale) - Math.round(amountOrZero(outflow, currencyDigits) * scale)) / scale;
+  return (
+    (Math.round(amountOrZero(inflow, currencyDigits) * scale) -
+      Math.round(amountOrZero(outflow, currencyDigits) * scale)) /
+    scale
+  );
 }

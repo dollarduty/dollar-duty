@@ -16,9 +16,31 @@ import { EditPayeesSheet, type SetPayeeMode } from './edit-payees-sheet';
 import { AddTransaction, TransactionSheet } from '../../sheets/entry/add-transaction';
 import { ScheduledSection } from '../../sheets/entry/scheduled-section';
 import { ExportSheet } from '../../sheets/entry/export-sheet';
-import { DatesButton, RegisterDatesSheet, SearchSuggestions, SearchSummary, type Searcher, useRegisterDates, useRegisterSearch, useSearchSuggestions } from '../../sheets/entry/register-search';
+import {
+  DatesButton,
+  RegisterDatesSheet,
+  SearchSuggestions,
+  SearchSummary,
+  type Searcher,
+  useRegisterDates,
+  useRegisterSearch,
+  useSearchSuggestions,
+} from '../../sheets/entry/register-search';
 import { useHideAmounts } from '../../context/hide-amounts';
-import { BarActions, byDay, dayHeading, hideAmountsItem, type MenuItem, menuIcon, MorePages, monthHeading, settingsItem, tap, useHoldMenu, usePages } from '../../kit';
+import {
+  BarActions,
+  byDay,
+  dayHeading,
+  hideAmountsItem,
+  type MenuItem,
+  menuIcon,
+  MorePages,
+  monthHeading,
+  settingsItem,
+  tap,
+  useHoldMenu,
+  usePages,
+} from '../../kit';
 import { useDevice } from '../../context';
 import { transactionMenu } from '../../sheets/entry/transaction-menu';
 import { OpenProblemCard } from '../../sheets/entry/open-problem';
@@ -42,7 +64,9 @@ function ActivityRow({ t, currency, onDelete }: { t: Transaction; currency: Curr
           {currency.date(t.date)} · {t.category || t.accountName}
         </div>
       </div>
-      <div className={`amount ${currency.sign(t.amount) > 0 ? 'inflow' : ''}`}><CappedMoney text={currency.format(t.amount)} /></div>
+      <div className={`amount ${currency.sign(t.amount) > 0 ? 'inflow' : ''}`}>
+        <CappedMoney text={currency.format(t.amount)} />
+      </div>
       {onDelete && (
         <button type="button" className="tx-delete" aria-label="Delete" onClick={onDelete}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
@@ -58,37 +82,65 @@ function ActivityRow({ t, currency, onDelete }: { t: Transaction; currency: Curr
 type RowMenu = { menuFor: (t: Transaction) => MenuItem[][] | null; haptic: () => void };
 
 /** A row of the register. Tapping it opens it to edit; touch and hold opens its menu. */
-function SyncedRow({ t, currency, money, onEdit, rowMenu }: { t: Transaction; currency: Currency; money: (n: number) => string; onEdit: (t: Transaction) => void; rowMenu: RowMenu }) {
+function SyncedRow({
+  t,
+  currency,
+  money,
+  onEdit,
+  rowMenu,
+}: {
+  t: Transaction;
+  currency: Currency;
+  money: (n: number) => string;
+  onEdit: (t: Transaction) => void;
+  rowMenu: RowMenu;
+}) {
   const waiting = t.state === 'waiting';
   const ref = useRef<HTMLButtonElement>(null);
   const menu = rowMenu.menuFor(t);
-  const held = useHoldMenu(ref, menu, { label: `${t.payee || 'No payee'}, ${money(t.amount)}`, haptic: rowMenu.haptic });
+  const held = useHoldMenu(ref, menu, {
+    label: `${t.payee || 'No payee'}, ${money(t.amount)}`,
+    haptic: rowMenu.haptic,
+  });
   // The menu is a sibling, not a child: a tap on its items mustn't bubble (through the portal) to the row's own tap.
   return (
     <>
-    <button type="button" ref={ref} aria-haspopup={menu ? 'dialog' : undefined} className={`ios-row reg-row ${waiting ? 'waiting' : ''}`} disabled={waiting} onClick={() => onEdit(t)}>
-      <div className="tx-main">
-        <div className="tx-payee">
-          {t.flag && <span className="flag-dot" style={{ background: FLAG_COLORS[t.flag] }} />}
-          {t.payee || 'No payee'}
+      <button
+        type="button"
+        ref={ref}
+        aria-haspopup={menu ? 'dialog' : undefined}
+        className={`ios-row reg-row ${waiting ? 'waiting' : ''}`}
+        disabled={waiting}
+        onClick={() => onEdit(t)}
+      >
+        <div className="tx-main">
+          <div className="tx-payee">
+            {t.flag && <span className="flag-dot" style={{ background: FLAG_COLORS[t.flag] }} />}
+            {t.payee || 'No payee'}
+          </div>
+          <div className="tx-detail">{[t.category, t.review && 'Needs review'].filter(Boolean).join(' · ')}</div>
         </div>
-        <div className="tx-detail">{[t.category, t.review && 'Needs review'].filter(Boolean).join(' · ')}</div>
-      </div>
-      <div className="spend-end">
-        <div className={`amount ${currency.sign(t.amount) > 0 ? 'inflow' : ''}`}><CappedMoney text={money(t.amount)} /></div>
-        <div className="tx-detail">{t.accountName}</div>
-      </div>
-      {t.reconciled ? (
-        <span className="cleared-dot locked" role="img" aria-label="Reconciled">
-          <LockGlyph />
-        </span>
-      ) : (
-        <span className={`cleared-dot ${t.cleared ? 'on' : ''}`} role="img" aria-label={t.cleared ? 'Cleared' : 'Uncleared'}>
-          C
-        </span>
-      )}
-    </button>
-    {held}
+        <div className="spend-end">
+          <div className={`amount ${currency.sign(t.amount) > 0 ? 'inflow' : ''}`}>
+            <CappedMoney text={money(t.amount)} />
+          </div>
+          <div className="tx-detail">{t.accountName}</div>
+        </div>
+        {t.reconciled ? (
+          <span className="cleared-dot locked" role="img" aria-label="Reconciled">
+            <LockGlyph />
+          </span>
+        ) : (
+          <span
+            className={`cleared-dot ${t.cleared ? 'on' : ''}`}
+            role="img"
+            aria-label={t.cleared ? 'Cleared' : 'Uncleared'}
+          >
+            C
+          </span>
+        )}
+      </button>
+      {held}
     </>
   );
 }
@@ -153,7 +205,27 @@ function watchNear(el: Element, onChange: (entry: IntersectionObserverEntry) => 
  * Off screen it is an empty box of the day's height, last measured or reckoned from its rows (see `NEAR` above).
  */
 const DaySection = memo(
-  function DaySection({ path, items, heading, month, early, currency, money, onEdit, rowMenu }: { path: string; items: Transaction[]; heading: string; month?: string; early: boolean; currency: Currency; money: (n: number) => string; onEdit: (t: Transaction) => void; rowMenu: RowMenu }) {
+  function DaySection({
+    path,
+    items,
+    heading,
+    month,
+    early,
+    currency,
+    money,
+    onEdit,
+    rowMenu,
+  }: {
+    path: string;
+    items: Transaction[];
+    heading: string;
+    month?: string;
+    early: boolean;
+    currency: Currency;
+    money: (n: number) => string;
+    onEdit: (t: Transaction) => void;
+    rowMenu: RowMenu;
+  }) {
     const day = `${path}\n${heading}/${items.length}/${items[0]?.id}`;
     const [near, setNear] = useState(() => early || nearDays.has(day));
     const box = useRef<HTMLElement>(null);
@@ -176,13 +248,24 @@ const DaySection = memo(
     return (
       <>
         {month && <h2 className="month-heading">{month}</h2>}
-        <section ref={box} className="ios-section day-section" style={{ '--rows': items.length, height: height && `${height}px` }}>
+        <section
+          ref={box}
+          className="ios-section day-section"
+          style={{ '--rows': items.length, height: height && `${height}px` }}
+        >
           {near && (
             <>
               <h3 className="ios-section-header day-header">{heading}</h3>
               <div className="ios-group">
                 {items.map((t) => (
-                  <SyncedRow key={`${t.accountId}/${t.id}`} t={t} currency={currency} money={money} onEdit={onEdit} rowMenu={rowMenu} />
+                  <SyncedRow
+                    key={`${t.accountId}/${t.id}`}
+                    t={t}
+                    currency={currency}
+                    money={money}
+                    onEdit={onEdit}
+                    rowMenu={rowMenu}
+                  />
                 ))}
               </div>
             </>
@@ -191,7 +274,13 @@ const DaySection = memo(
       </>
     );
   },
-  (a, b) => a.path === b.path && a.heading === b.heading && a.month === b.month && a.early === b.early && a.items.length === b.items.length && a.items.every((t, i) => t === b.items[i]),
+  (a, b) =>
+    a.path === b.path &&
+    a.heading === b.heading &&
+    a.month === b.month &&
+    a.early === b.early &&
+    a.items.length === b.items.length &&
+    a.items.every((t, i) => t === b.items[i]),
 );
 
 export function ActivityTab({
@@ -210,7 +299,29 @@ export function ActivityTab({
   places,
   installItem,
 }: {
-  view: Pick<BudgetView, 'path' | 'loaded' | 'months' | 'activity' | 'activityMore' | 'uncleared' | 'review' | 'unsent' | 'sent' | 'currency' | 'accounts' | 'categories' | 'hiddenCategories' | 'payees' | 'hiddenPayees' | 'scheduled' | 'today' | 'status' | 'waiting' | 'notSent'>;
+  view: Pick<
+    BudgetView,
+    | 'path'
+    | 'loaded'
+    | 'months'
+    | 'activity'
+    | 'activityMore'
+    | 'uncleared'
+    | 'review'
+    | 'unsent'
+    | 'sent'
+    | 'currency'
+    | 'accounts'
+    | 'categories'
+    | 'hiddenCategories'
+    | 'payees'
+    | 'hiddenPayees'
+    | 'scheduled'
+    | 'today'
+    | 'status'
+    | 'waiting'
+    | 'notSent'
+  >;
   /** Reads the all-accounts register on from `view.activity`, a page of whole days at a time. */
   olderRows: OpenBudget['olderRows'];
   /** Desktop's search over every account's transactions, as typed in the search field, its drop-down and its Dates. */
@@ -247,7 +358,10 @@ export function ActivityTab({
   // The view lists the start of the all-accounts register; the pages carry on from its last row, in desktop's order.
   const place = places.get(view.path);
   const older = usePages((count) => olderRows('all', null, count), 'all', view, view.activityMore, place?.count);
-  const rows = useMemo(() => (older.rows.length ? [...view.activity, ...older.rows] : view.activity), [view.activity, older.rows]);
+  const rows = useMemo(
+    () => (older.rows.length ? [...view.activity, ...older.rows] : view.activity),
+    [view.activity, older.rows],
+  );
   const unclearedCount = view.uncleared.length;
   const reviewCount = view.review.length;
   const dates = useRegisterDates(search, 'all', view, view.today, currency.dates);
@@ -258,7 +372,8 @@ export function ActivityTab({
   // uncleared ones are all in the view, however old, so narrowing to them needs no pages.
   const found = useRegisterSearch(search.search, 'all', query, view, dates.range);
   const shown = useMemo(
-    () => inCategories(found?.rows ?? (only ? view[only] : rows), categories).filter((r) => !only || ONLY[only].keep(r)),
+    () =>
+      inCategories(found?.rows ?? (only ? view[only] : rows), categories).filter((r) => !only || ONLY[only].keep(r)),
     [found, rows, view.uncleared, view.review, only, categories],
   );
   // Search results and the uncleared ones are all at hand; they are drawn a page at a time. The register is read so.
@@ -269,7 +384,10 @@ export function ActivityTab({
     setLimit(RESULTS_PAGE);
   };
   const more = capped ? shown.length > limit : older.more;
-  const days = useMemo(() => byDay(capped ? shown.slice(0, limit) : shown, view.today), [shown, capped, limit, view.today]);
+  const days = useMemo(
+    () => byDay(capped ? shown.slice(0, limit) : shown, view.today),
+    [shown, capped, limit, view.today],
+  );
   // With a category chosen, a page of the register may add nothing to show; the next read is then as large again.
   const seen = useRef(shown.length);
   const readMore = () => {
@@ -299,7 +417,10 @@ export function ActivityTab({
   useEffect(() => {
     if (reselect === tapped.current) return;
     tapped.current = reselect;
-    page.current?.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    page.current?.scrollTo({
+      top: 0,
+      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    });
   }, [reselect]);
 
   const money = useMemo(() => (n: number) => currency.format(n || 0), [currency]);
@@ -365,7 +486,8 @@ export function ActivityTab({
                   {reviewCount > 0 && (
                     <button type="button" className="ios-row" onClick={() => narrow('review')}>
                       <span className="ios-row-label grow">
-                        <b className="activity-count">{reviewCount}</b> {reviewCount === 1 ? 'transaction' : 'transactions'} to review
+                        <b className="activity-count">{reviewCount}</b>{' '}
+                        {reviewCount === 1 ? 'transaction' : 'transactions'} to review
                       </span>
                       <span className="activity-review">Review</span>
                     </button>
@@ -373,15 +495,27 @@ export function ActivityTab({
                   {unclearedCount > 0 && (
                     <button type="button" className="ios-row" onClick={() => narrow('uncleared')}>
                       <span className="ios-row-label grow">
-                        Show <b className="activity-count">{unclearedCount}</b> uncleared {unclearedCount === 1 ? 'transaction' : 'transactions'}
+                        Show <b className="activity-count">{unclearedCount}</b> uncleared{' '}
+                        {unclearedCount === 1 ? 'transaction' : 'transactions'}
                       </span>
-                      <span className="chev rtl-mirror" aria-hidden="true">›</span>
+                      <span className="chev rtl-mirror" aria-hidden="true">
+                        ›
+                      </span>
                     </button>
                   )}
                 </div>
               </section>
             )}
-            {view.loaded && <ScheduledSection items={view.scheduled} currency={currency} money={money} today={view.today} showAccount onOpen={setEditing} />}
+            {view.loaded && (
+              <ScheduledSection
+                items={view.scheduled}
+                currency={currency}
+                money={money}
+                today={view.today}
+                showAccount
+                onOpen={setEditing}
+              />
+            )}
             {rows.length > 0 && (
               <div className="spend-tools">
                 <SearchBox
@@ -394,11 +528,25 @@ export function ActivityTab({
                   onFocus={suggest.focus}
                   onBlur={suggest.blur}
                 />
-                {(suggest.focused || query.trim() || dates.range) && <DatesButton dates={dates} onOpen={() => setChoosingDates(true)} />}
-                <button type="button" className={`spend-filter ${categories.size ? 'on' : ''}`} aria-haspopup="dialog" onClick={() => setChoosing(true)}>
+                {(suggest.focused || query.trim() || dates.range) && (
+                  <DatesButton dates={dates} onOpen={() => setChoosingDates(true)} />
+                )}
+                <button
+                  type="button"
+                  className={`spend-filter ${categories.size ? 'on' : ''}`}
+                  aria-haspopup="dialog"
+                  onClick={() => setChoosing(true)}
+                >
                   {filterLabel(categories)}
                   <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-                    <path d="M7 10l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M7 10l5 5 5-5"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </button>
                 {only && (
@@ -409,7 +557,14 @@ export function ActivityTab({
               </div>
             )}
             <SearchSuggestions suggestions={suggest.suggestions} onPick={(text) => setQuery(suggest.pick(text))} />
-            {found && <SearchSummary found={found} query={query} money={money} narrowed={categories.size || only ? shown.length : undefined} />}
+            {found && (
+              <SearchSummary
+                found={found}
+                query={query}
+                money={money}
+                narrowed={categories.size || only ? shown.length : undefined}
+              />
+            )}
             {days.map((d, i) => (
               <DaySection
                 key={d.date}
@@ -425,7 +580,12 @@ export function ActivityTab({
               />
             ))}
             {rows.length > 0 && (
-              <MorePages more={more} onMore={readMore} shown={capped ? limit : rows.length} end={shown.length ? (filtering ? 'No more matches' : 'No older transactions') : undefined} />
+              <MorePages
+                more={more}
+                onMore={readMore}
+                shown={capped ? limit : rows.length}
+                end={shown.length ? (filtering ? 'No more matches' : 'No older transactions') : undefined}
+              />
             )}
             {rows.length > 0 && filtering && shown.length === 0 && !more && (
               <div className="ios-empty">
@@ -445,12 +605,40 @@ export function ActivityTab({
       {/* As on Budget: nothing is added before the budget is read. */}
       {view.loaded && <AddTransaction />}
       {editing && <TransactionSheet editing={editing} onClose={() => setEditing(null)} />}
-      {exporting && <ExportSheet exporter={exporter} view={query.trim() || dates.range ? { register: 'all', name: 'All Accounts', query, months: dates.range ?? undefined } : undefined} onClose={() => setExporting(false)} />}
-      {editingPayees && (
-        <EditPayeesSheet payees={view.payees} hidden={view.hiddenPayees} categories={view.categories} autofill={autofill} onAutofill={onAutofill} onChange={onChange} onMode={onPayeeMode} onClose={() => setEditingPayees(false)} />
+      {exporting && (
+        <ExportSheet
+          exporter={exporter}
+          view={
+            query.trim() || dates.range
+              ? { register: 'all', name: 'All Accounts', query, months: dates.range ?? undefined }
+              : undefined
+          }
+          onClose={() => setExporting(false)}
+        />
       )}
-      {choosingDates && <RegisterDatesSheet dates={dates} dateLocale={currency.dates} onClose={() => setChoosingDates(false)} />}
-      {choosing && <CategoryFilterSheet categories={[...view.categories, ...view.hiddenCategories]} chosen={categories} onChoose={onCategories} onClose={() => setChoosing(false)} />}
+      {editingPayees && (
+        <EditPayeesSheet
+          payees={view.payees}
+          hidden={view.hiddenPayees}
+          categories={view.categories}
+          autofill={autofill}
+          onAutofill={onAutofill}
+          onChange={onChange}
+          onMode={onPayeeMode}
+          onClose={() => setEditingPayees(false)}
+        />
+      )}
+      {choosingDates && (
+        <RegisterDatesSheet dates={dates} dateLocale={currency.dates} onClose={() => setChoosingDates(false)} />
+      )}
+      {choosing && (
+        <CategoryFilterSheet
+          categories={[...view.categories, ...view.hiddenCategories]}
+          chosen={categories}
+          onChoose={onCategories}
+          onClose={() => setChoosing(false)}
+        />
+      )}
     </>
   );
 }

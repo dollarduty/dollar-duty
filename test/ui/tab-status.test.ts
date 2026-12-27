@@ -24,7 +24,9 @@ async function mount(loaded: Loaded) {
 }
 
 async function openTab(root: HTMLElement, name: string) {
-  const button = [...root.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith(name));
+  const button = [...root.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) =>
+    b.textContent?.trim().startsWith(name),
+  );
   if (!button) throw new Error(`no ${name} tab`);
   await act(async () => button.click());
 }

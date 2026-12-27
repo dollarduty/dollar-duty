@@ -15,14 +15,25 @@ export function ReviewMark({ t, keep }: { t: Transaction; keep: (c: Change) => b
   const words = REVIEW[t.review];
   return (
     <>
-      <button ref={trigger} type="button" className="dd-review" aria-label={words} title={words} aria-haspopup="menu" onClick={() => setOpen(true)}>
+      <button
+        ref={trigger}
+        type="button"
+        className="dd-review"
+        aria-label={words}
+        title={words}
+        aria-haspopup="menu"
+        onClick={() => setOpen(true)}
+      >
         <Icon name="info-fill" size={16} />
       </button>
       {approvable(t) && (
         <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start">
           <Menu
             label={words}
-            items={[{ name: 'approve', text: 'Approve' }, rejectable(t) ? { name: 'reject', text: 'Reject' } : { name: 'unmatch', text: 'Unmatch' }]}
+            items={[
+              { name: 'approve', text: 'Approve' },
+              rejectable(t) ? { name: 'reject', text: 'Reject' } : { name: 'unmatch', text: 'Unmatch' },
+            ]}
             onMenuSelect={(name) => {
               setOpen(false);
               // Desktop's Reject deletes it; Undo brings it back. A matched pair is unmatched instead.

@@ -19,12 +19,16 @@ function setUp() {
   vi.stubEnv('HOME', home);
   const run = async (...args: string[]) => {
     const lines: string[] = [];
-    await runCli([...args, '--state', join(home, 'duty', 'state.json'), '--app-key', 'app'], { out: (t) => lines.push(t) });
+    await runCli([...args, '--state', join(home, 'duty', 'state.json'), '--app-key', 'app'], {
+      out: (t) => lines.push(t),
+    });
     return lines.join('\n');
   };
   const dropbox = async (to: string) => {
-    if (String(to).endsWith('/oauth2/token')) return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 14400 }));
-    if (String(to).endsWith('/get_current_account')) return new Response(JSON.stringify({ email: 'someone@example.com' }));
+    if (String(to).endsWith('/oauth2/token'))
+      return new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 14400 }));
+    if (String(to).endsWith('/get_current_account'))
+      return new Response(JSON.stringify({ email: 'someone@example.com' }));
     return new Response(JSON.stringify({ entries: [], matches: [], cursor: '', has_more: false }));
   };
   return { run, dropbox, skill: join(home, '.claude', 'skills', 'dollar-duty', 'SKILL.md') };

@@ -24,7 +24,12 @@ export function createDesk(host: Env) {
   let forgets = 0;
   const generation = () => forgets;
   const statuses = createStatuses(emit);
-  const synced = createSyncedCache({ snapshot: env.snapshot, lastSyncAt: (at) => read(at).lastSyncAt, generation, emit });
+  const synced = createSyncedCache({
+    snapshot: env.snapshot,
+    lastSyncAt: (at) => read(at).lastSyncAt,
+    generation,
+    emit,
+  });
 
   return {
     env,

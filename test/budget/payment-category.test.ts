@@ -9,9 +9,31 @@ import { type Entity, Replica } from '../../src/engine/sync';
 const CARD = 'A-card';
 const card = (): Replica => {
   const start: Entity[] = [
-    { entityId: 'A1', entityType: 'budgetMetaData', currencyLocale: 'en_US', dateLocale: 'en_US', isTombstone: false, entityVersion: 'A-1' },
-    { entityId: 'MB/2026-10', entityType: 'monthlyBudget', month: '2026-10-01', isTombstone: false, entityVersion: 'A-2' },
-    { entityId: CARD, entityType: 'account', accountName: 'Visa: Gold', accountType: 'CreditCard', onBudget: true, sortableIndex: 0, isTombstone: false, entityVersion: 'A-3' },
+    {
+      entityId: 'A1',
+      entityType: 'budgetMetaData',
+      currencyLocale: 'en_US',
+      dateLocale: 'en_US',
+      isTombstone: false,
+      entityVersion: 'A-1',
+    },
+    {
+      entityId: 'MB/2026-10',
+      entityType: 'monthlyBudget',
+      month: '2026-10-01',
+      isTombstone: false,
+      entityVersion: 'A-2',
+    },
+    {
+      entityId: CARD,
+      entityType: 'account',
+      accountName: 'Visa: Gold',
+      accountType: 'CreditCard',
+      onBudget: true,
+      sortableIndex: 0,
+      isTombstone: false,
+      entityVersion: 'A-3',
+    },
   ] as Entity[];
   return new Replica({ device: 'phone' }, new Map(start.map((e) => [e.entityId, e])));
 };
@@ -23,8 +45,17 @@ describe('a card’s payment category', () => {
     const pay = preYnabDebtCategoryId(CARD);
     expect(replica.entities.get(pay)).toBeUndefined();
     expect(FIELDS.budgeted.write(c, categoryBudgetId('2026-11', pay), 120)).toBeUndefined();
-    expect(replica.entities.get(PRE_YNAB_DEBT_MASTER)).toMatchObject({ entityType: 'masterCategory', name: 'Pre-YNAB Debt', type: 'OUTFLOW' });
-    expect(replica.entities.get(pay)).toMatchObject({ entityType: 'category', name: 'Visa- Gold', masterCategoryId: PRE_YNAB_DEBT_MASTER, isTombstone: false });
+    expect(replica.entities.get(PRE_YNAB_DEBT_MASTER)).toMatchObject({
+      entityType: 'masterCategory',
+      name: 'Pre-YNAB Debt',
+      type: 'OUTFLOW',
+    });
+    expect(replica.entities.get(pay)).toMatchObject({
+      entityType: 'category',
+      name: 'Visa- Gold',
+      masterCategoryId: PRE_YNAB_DEBT_MASTER,
+      isTombstone: false,
+    });
     // Desktop confines the new category's overspending in the budget's first month.
     expect(replica.entities.get(categoryBudgetId('2026-10', pay))).toMatchObject({ overspendingHandling: 'Confined' });
     expect(FIELDS.budgeted.read(c, categoryBudgetId('2026-11', pay))).toBe(120);
@@ -33,7 +64,9 @@ describe('a card’s payment category', () => {
   it('isn’t made for an account that is gone', () => {
     const replica = card();
     const c = context(replica, 'seed');
-    expect(FIELDS.budgeted.write(c, categoryBudgetId('2026-11', preYnabDebtCategoryId('A-none')), 5)).toBe('The account is gone');
+    expect(FIELDS.budgeted.write(c, categoryBudgetId('2026-11', preYnabDebtCategoryId('A-none')), 5)).toBe(
+      'The account is gone',
+    );
     expect(replica.entities.get(preYnabDebtCategoryId('A-none'))).toBeUndefined();
   });
 });

@@ -15,7 +15,12 @@ export interface NewBudgetInput {
 
 export function newBudgetSettings(input: NewBudgetInput): NewBudget {
   const near = newBudgetChoices({ type: '', currencyLocale: '', dateLocale: '' }, input.language);
-  const made = (currencyLocale: string): NewBudget => ({ type: 'Personal', categories: STARTER_CATEGORIES, currencyLocale, dateLocale: near.dateLocale });
+  const made = (currencyLocale: string): NewBudget => ({
+    type: 'Personal',
+    categories: STARTER_CATEGORIES,
+    currencyLocale,
+    dateLocale: near.dateLocale,
+  });
   if (!input.currency) return made(near.currencyLocale);
   const iso = input.currency.trim().toUpperCase();
   // The computer's own format of that currency, else the date format's, else the currency's main one (as the form does).

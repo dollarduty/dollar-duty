@@ -11,7 +11,19 @@ import { monthName } from '../model/months';
 import { sayInBudget, sayOnceLanded } from './say';
 import { cellText } from './table-look';
 
-export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { month: string; categoryId: string; name: string; budgeted: number; waiting: boolean }) {
+export function BudgetedCell({
+  month,
+  categoryId,
+  name,
+  budgeted,
+  waiting,
+}: {
+  month: string;
+  categoryId: string;
+  name: string;
+  budgeted: number;
+  waiting: boolean;
+}) {
   const { currency, rules } = useView();
   const change = useChange();
   const { select } = useInspect();
@@ -43,8 +55,7 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
       // select() below focuses the field as it selects; setSelectionRange doesn't, so focus it first.
       field.focus();
       field.setSelectionRange(field.value.length, field.value.length);
-    }
-    else if (editing) field?.select();
+    } else if (editing) field?.select();
     else if (refocus.current) {
       refocus.current = false;
       button.current?.focus();
@@ -60,9 +71,10 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
       if (move === 0) {
         setProblem(false);
         setEditing(false);
-        sayInBudget(`Couldn’t read “${text.trim()}” as a sum. ${name} left at ${currency.format(currency.sign(budgeted) === 0 ? 0 : budgeted)}.`);
-      }
-      else setProblem(true);
+        sayInBudget(
+          `Couldn’t read “${text.trim()}” as a sum. ${name} left at ${currency.format(currency.sign(budgeted) === 0 ? 0 : budgeted)}.`,
+        );
+      } else setProblem(true);
       return;
     }
     if (c) {
@@ -81,63 +93,84 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
   if (editing) {
     return (
       <span className="dd-budget-field">
-      {/* The field does sums, as YNAB's: a mark at its start says so, and its tooltip how. */}
-      <span className="dd-calc-hint" aria-hidden="true" title={CALC_HINT}>
-        <Icon name="calculator" size={12} />
-      </span>
-      <input
-        ref={input}
-        // Zero opens as "0.00" like any other figure (selected, so typing replaces it), not as an empty field.
-        defaultValue={first ?? (editText(budgeted, currency) || currency.plain(0))}
-        aria-label={label}
-        aria-description={CALC_HINT}
-        title={CALC_HINT}
-        aria-invalid={problem}
-        aria-describedby={problem ? problemId : undefined}
-        className={css({ fontVariantNumeric: 'tabular-nums', ...budgetBox, paddingInlineStart: 22, textAlign: 'end', background: 'var(--d-card)', border: `1px solid ${problem ? 'var(--d-neg-text)' : 'var(--d-focus)'}`, boxShadow: `0 0 0 2px ${problem ? 'var(--d-neg-bg)' : 'var(--d-accent-soft)'}`, outline: 0, color: 'var(--d-text)', minWidth: 0, font: 'inherit' })}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            // Its default would press the figure focus lands back on, opening the field again.
-            e.preventDefault();
-            commit(e.currentTarget.value, e.shiftKey ? -1 : 1, true);
-          }
-          else if (e.key === 'Escape') {
-            refocus.current = true;
-            setProblem(false);
-            setEditing(false);
-          }
-          else if (e.key === 'Tab') {
-            e.preventDefault();
-            commit(e.currentTarget.value, e.shiftKey ? -1 : 1);
-          }
-          // As YNAB's: ↓ and ↑ keep what was typed and go on to the next or previous row's figure, selected.
-          else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-            e.preventDefault();
-            commit(e.currentTarget.value, e.key === 'ArrowDown' ? 1 : -1);
-          }
-          // F2 keeps what was typed and opens the cell's fills, as YNAB 4 does from the field.
-          else if (e.key === 'F2') {
-            e.preventDefault();
-            const at = e.currentTarget;
-            commit(at.value, 0);
-            openFills(at);
-          }
-          // The figure selected, + × ÷ go on from it rather than type over it (model/sum-keys.ts); − still starts a
-          // negative figure, as the budget's own minus does.
-          else if (!e.metaKey && !e.ctrlKey && !e.altKey && continuesSum(e.key, e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd, false)) {
-            const end = e.currentTarget.value.length;
-            e.currentTarget.setSelectionRange(end, end);
-          }
-        }}
-        onBlur={(e) => commit(e.currentTarget.value, 0)}
-        // Why it couldn't read the sum goes once the sum is typed again.
-        onChange={() => problem && setProblem(false)}
-      />
-      {problem && (
-        <span id={problemId} role="alert" className="dd-budget-problem">
-          Can’t read that: type a figure or a sum, as 40+15
+        {/* The field does sums, as YNAB's: a mark at its start says so, and its tooltip how. */}
+        <span className="dd-calc-hint" aria-hidden="true" title={CALC_HINT}>
+          <Icon name="calculator" size={12} />
         </span>
-      )}
+        <input
+          ref={input}
+          // Zero opens as "0.00" like any other figure (selected, so typing replaces it), not as an empty field.
+          defaultValue={first ?? (editText(budgeted, currency) || currency.plain(0))}
+          aria-label={label}
+          aria-description={CALC_HINT}
+          title={CALC_HINT}
+          aria-invalid={problem}
+          aria-describedby={problem ? problemId : undefined}
+          className={css({
+            fontVariantNumeric: 'tabular-nums',
+            ...budgetBox,
+            paddingInlineStart: 22,
+            textAlign: 'end',
+            background: 'var(--d-card)',
+            border: `1px solid ${problem ? 'var(--d-neg-text)' : 'var(--d-focus)'}`,
+            boxShadow: `0 0 0 2px ${problem ? 'var(--d-neg-bg)' : 'var(--d-accent-soft)'}`,
+            outline: 0,
+            color: 'var(--d-text)',
+            minWidth: 0,
+            font: 'inherit',
+          })}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              // Its default would press the figure focus lands back on, opening the field again.
+              e.preventDefault();
+              commit(e.currentTarget.value, e.shiftKey ? -1 : 1, true);
+            } else if (e.key === 'Escape') {
+              refocus.current = true;
+              setProblem(false);
+              setEditing(false);
+            } else if (e.key === 'Tab') {
+              e.preventDefault();
+              commit(e.currentTarget.value, e.shiftKey ? -1 : 1);
+            }
+            // As YNAB's: ↓ and ↑ keep what was typed and go on to the next or previous row's figure, selected.
+            else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+              e.preventDefault();
+              commit(e.currentTarget.value, e.key === 'ArrowDown' ? 1 : -1);
+            }
+            // F2 keeps what was typed and opens the cell's fills, as YNAB 4 does from the field.
+            else if (e.key === 'F2') {
+              e.preventDefault();
+              const at = e.currentTarget;
+              commit(at.value, 0);
+              openFills(at);
+            }
+            // The figure selected, + × ÷ go on from it rather than type over it (model/sum-keys.ts); − still starts a
+            // negative figure, as the budget's own minus does.
+            else if (
+              !e.metaKey &&
+              !e.ctrlKey &&
+              !e.altKey &&
+              continuesSum(
+                e.key,
+                e.currentTarget.value,
+                e.currentTarget.selectionStart,
+                e.currentTarget.selectionEnd,
+                false,
+              )
+            ) {
+              const end = e.currentTarget.value.length;
+              e.currentTarget.setSelectionRange(end, end);
+            }
+          }}
+          onBlur={(e) => commit(e.currentTarget.value, 0)}
+          // Why it couldn't read the sum goes once the sum is typed again.
+          onChange={() => problem && setProblem(false)}
+        />
+        {problem && (
+          <span id={problemId} role="alert" className="dd-budget-problem">
+            Can’t read that: type a figure or a sum, as 40+15
+          </span>
+        )}
       </span>
     );
   }
@@ -154,8 +187,7 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
         if (e.key === 'Enter' || /^[0-9.\-+$\u0660-\u0669\u06F0-\u06F9\uFF10-\uFF19]$/.test(e.key)) {
           e.preventDefault();
           setEditing(true, e.key === 'Enter' ? null : e.key);
-        }
-        else if (e.key === 'F2') {
+        } else if (e.key === 'F2') {
           e.preventDefault();
           openFills(e.currentTarget);
         }
@@ -168,8 +200,7 @@ export function BudgetedCell({ month, categoryId, name, budgeted, waiting }: { m
         else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
           focusNextBudgetCell(e.currentTarget, e.key === 'ArrowDown' ? 1 : -1, false);
-        }
-        else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
           e.preventDefault();
           focusSideBudgetCell(e.currentTarget, e.key);
         }
@@ -202,7 +233,15 @@ function openFills(from: HTMLElement) {
 const CALC_HINT = 'Type a sum to work it out: 40+15, 200-35, 12*3, 90/3';
 
 /** The Budgeted figure in its column: a plain figure at rest, with the edge of a field on hover, and a field when typed into. Its padding matches Activity's, so the figures line up. */
-const budgetBox = { boxSizing: 'border-box' as const, height: 30, lineHeight: '28px', margin: 0, padding: '0 4px', borderRadius: 6, alignSelf: 'center' };
+const budgetBox = {
+  boxSizing: 'border-box' as const,
+  height: 30,
+  lineHeight: '28px',
+  margin: 0,
+  padding: '0 4px',
+  borderRadius: 6,
+  alignSelf: 'center',
+};
 
 /** After Enter or Tab in a budgeted cell, the next one down the same month (or up with Shift), as Actual moves. False when there is none (the first or last row). */
 function focusNextBudgetCell(from: HTMLElement | null, step: 1 | -1, open = true): boolean {

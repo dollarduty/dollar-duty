@@ -42,20 +42,44 @@ describe('a budget on nYNAB’s rules', () => {
     expect(made.report.categories).toEqual([]);
     expect(made.report.ok).toBe(true);
     // The check covered the card payment categories too.
-    expect(source.months?.flatMap((m) => m.categories).some((k) => k.name === 'Visa Credit Card' && k.balance !== 0)).toBe(true);
+    expect(
+      source.months?.flatMap((m) => m.categories).some((k) => k.name === 'Visa Credit Card' && k.balance !== 0),
+    ).toBe(true);
   });
 
   it('makes no group of YNAB’s own empty Hidden Categories; the hidden categories go in YNAB4’s', () => {
-    const masters = [...made.entities.values()].filter((e) => e.entityType === 'masterCategory' && !e.isTombstone).map((e) => e.name);
+    const masters = [...made.entities.values()]
+      .filter((e) => e.entityType === 'masterCategory' && !e.isTombstone)
+      .map((e) => e.name);
     expect(masters.filter((n) => String(n).startsWith('Hidden Categories'))).toEqual(['Hidden Categories']);
-    const hidden = [...made.entities.values()].filter((e) => e.entityType === 'category' && !e.isTombstone && e.masterCategoryId === 'MasterCategory/__Hidden__');
+    const hidden = [...made.entities.values()].filter(
+      (e) => e.entityType === 'category' && !e.isTombstone && e.masterCategoryId === 'MasterCategory/__Hidden__',
+    );
     expect(hidden.length).toBe(2);
   });
 
   it('lists the groups and the card payment categories in YNAB’s order', () => {
     const view = readBudget(made.entities, undefined, {}, '2026-11', 'nynab');
-    expect(view.groups.map((g) => g.name)).toEqual(['Family', 'DD Targets', 'DD Tests', 'Credit Card Payments', 'Bills', 'Needs', 'Wants']);
-    expect(view.groups.find((g) => g.debt)?.categories.map((c) => c.name)).toEqual(['DD E8 card', 'DD E7 card', 'DD E6 card', 'DD E5 card', 'DD E4 card', 'DD E3 card', 'DD E1 card', 'Test Card', 'Visa Credit Card']);
+    expect(view.groups.map((g) => g.name)).toEqual([
+      'Family',
+      'DD Targets',
+      'DD Tests',
+      'Credit Card Payments',
+      'Bills',
+      'Needs',
+      'Wants',
+    ]);
+    expect(view.groups.find((g) => g.debt)?.categories.map((c) => c.name)).toEqual([
+      'DD E8 card',
+      'DD E7 card',
+      'DD E6 card',
+      'DD E5 card',
+      'DD E4 card',
+      'DD E3 card',
+      'DD E1 card',
+      'Test Card',
+      'Visa Credit Card',
+    ]);
   });
 
   it('counts the same budget differently on YNAB4’s rules', () => {
@@ -84,7 +108,9 @@ describe('a budget on nYNAB’s rules', () => {
     // 10 (T20, after Test Card's cash) + 10 (T22), less a 60 refund (T19); 400 paid from Checking and 100 arrived from
     // Test Card while Test Card held money.
     expect(balance('2026-11', testCard())).toBe(-570);
-    expect(month('2026-11').categories.get(visa())?.cardFunded).toBe(21999 + 3450 + 21000 + 10000 + 5000 + 4500 + 1000 + 1000 - 6000);
+    expect(month('2026-11').categories.get(visa())?.cardFunded).toBe(
+      21999 + 3450 + 21000 + 10000 + 5000 + 4500 + 1000 + 1000 - 6000,
+    );
     expect(balance('2026-11', visa())).toBe(45 + 399.5 + 619.49 - 400 - 100);
   });
 
@@ -130,10 +156,16 @@ describe('a budget on nYNAB’s rules', () => {
 
   it('counts money a card holds at the month’s end in Ready to Assign (E3–E8)', () => {
     // Ready to Assign = the non-card accounts' money + what cards hold − what categories hold (credit overspending as 0).
-    const accounts = new Map([...made.entities.values()].filter((e) => e.entityType === 'account').map((a) => [a.entityId, a]));
+    const accounts = new Map(
+      [...made.entities.values()].filter((e) => e.entityType === 'account').map((a) => [a.entityId, a]),
+    );
     const cash = [...made.entities.values()]
       .filter((t) => t.entityType === 'transaction' && !t.isTombstone && String(t.date) <= '2026-11-30')
-      .filter((t) => accounts.get(String(t.accountId))?.onBudget && accounts.get(String(t.accountId))?.accountType !== 'CreditCard')
+      .filter(
+        (t) =>
+          accounts.get(String(t.accountId))?.onBudget &&
+          accounts.get(String(t.accountId))?.accountType !== 'CreditCard',
+      )
       .reduce((n, t) => n + Math.round(Number(t.amount) * 100), 0);
     const nov = month('2026-11');
     const credit = [...nov.categories.values()].reduce((n, c) => n + (c.creditOverspent ?? 0), 0);
@@ -142,7 +174,9 @@ describe('a budget on nYNAB’s rules', () => {
   });
 
   it('keeps a hidden category’s money, and a deleted one’s in the category YNAB moved it to (T22–T24)', () => {
-    const hidden = [...made.entities.values()].find((x) => x.entityType === 'category' && !x.isTombstone && String(x.name).includes('T22-hidden'));
+    const hidden = [...made.entities.values()].find(
+      (x) => x.entityType === 'category' && !x.isTombstone && String(x.name).includes('T22-hidden'),
+    );
     expect(hidden).toBeDefined();
     expect(balance('2026-11', String(hidden?.entityId))).toBe(15);
     expect(balance('2026-11', idOf('T24-receiver'))).toBe(15);
@@ -170,7 +204,9 @@ describe('a budget on nYNAB’s rules', () => {
     expect(nov?.availableToBudget).toBe(18192.84);
     expect(nov?.assignedLater).toBe(750);
     if (!nov) throw new Error('no November');
-    expect(Math.round(summaryLines(nov, view.currency).reduce((n, l) => n + l.amount, 0) * 100) / 100).toBe(nov.availableToBudget);
+    expect(Math.round(summaryLines(nov, view.currency).reduce((n, l) => n + l.amount, 0) * 100) / 100).toBe(
+      nov.availableToBudget,
+    );
     expect(nov.categories[idOf('T14b-split-over')]).toEqual([0, -40, -40, 'credit']);
     expect(nov.categories[testCard()][3]).toBe('cash');
   });
@@ -200,7 +236,9 @@ describe('a budget on nYNAB’s rules', () => {
     // YNAB 4's rules keep YNAB 4's words, the month the income is for.
     const old = readBudget(made.entities, undefined, {}, '2026-11');
     expect(old.categories.find((c) => c.income)).toMatchObject({ name: 'Income for this month', group: 'Income' });
-    expect(old.accounts.flatMap((a) => a.transactions).find((t) => t.amount === 3200)?.category).toMatch(/^Income for /);
+    expect(old.accounts.flatMap((a) => a.transactions).find((t) => t.amount === 3200)?.category).toMatch(
+      /^Income for /,
+    );
   });
 
   it('shows the same budget on YNAB4’s rules', () => {

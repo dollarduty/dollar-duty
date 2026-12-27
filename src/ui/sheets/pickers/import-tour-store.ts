@@ -12,9 +12,17 @@ export function importTourStore(settings: Settings) {
   const section = settings.section<{ budgets: Record<string, KeptImportTour> }>('import-tour', { budgets: {} });
   const read = (path: string): KeptImportTour | null => {
     const kept = section.get().budgets[path];
-    return kept && typeof kept.accounts === 'number' && Array.isArray(kept.walks) ? { ...(kept.app === 'Actual' && { app: kept.app }), accounts: kept.accounts, walks: kept.walks, seen: !!kept.seen } : null;
+    return kept && typeof kept.accounts === 'number' && Array.isArray(kept.walks)
+      ? {
+          ...(kept.app === 'Actual' && { app: kept.app }),
+          accounts: kept.accounts,
+          walks: kept.walks,
+          seen: !!kept.seen,
+        }
+      : null;
   };
-  const write = (path: string, tour: KeptImportTour) => section.set({ budgets: { ...section.get().budgets, [path]: tour } });
+  const write = (path: string, tour: KeptImportTour) =>
+    section.set({ budgets: { ...section.get().budgets, [path]: tour } });
   return {
     keep(path: string, tour: ImportTour) {
       write(path, { ...tour, seen: false });

@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { defineNavStack, whenEnds } from '../../src/ui/kit/nav-stack';
 
 const page = () => document.createElement('ios-page');
-const slotChanged = (stack: HTMLElement) => stack.shadowRoot?.querySelector('slot:not([name])')?.dispatchEvent(new Event('slotchange'));
+const slotChanged = (stack: HTMLElement) =>
+  stack.shadowRoot?.querySelector('slot:not([name])')?.dispatchEvent(new Event('slotchange'));
 
 describe('pushing a page', () => {
   it('keeps the page under in view, moving, until the new page is in', () => {

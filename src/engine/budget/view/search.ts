@@ -60,26 +60,41 @@ export interface SearchContext {
 }
 
 /** The context for a budget's entities, its date locale, whether its numbers have a decimal comma, and today. */
-export function searchContext(live: Iterable<Entity>, dateLocale: string, decimalComma: boolean, today: string): SearchContext {
+export function searchContext(
+  live: Iterable<Entity>,
+  dateLocale: string,
+  decimalComma: boolean,
+  today: string,
+): SearchContext {
   const accounts = new Map<string, { name: string; onBudget: boolean; hidden: boolean }>();
   const masters = new Map<string, string>();
   const categories: Entity[] = [];
   const payeeNames: string[] = [];
   for (const e of live) {
     if (e.isTombstone) continue;
-    if (e.entityType === 'account') accounts.set(e.entityId, { name: String(e.accountName ?? ''), onBudget: e.onBudget !== false, hidden: e.hidden === true });
+    if (e.entityType === 'account')
+      accounts.set(e.entityId, {
+        name: String(e.accountName ?? ''),
+        onBudget: e.onBudget !== false,
+        hidden: e.hidden === true,
+      });
     else if (e.entityType === 'masterCategory') masters.set(e.entityId, String(e.name ?? ''));
     else if (e.entityType === 'category') categories.push(e);
     else if (e.entityType === 'payee' && typeof e.name === 'string') payeeNames.push(e.name);
   }
-  const categoryNames = categories.map((c) => `${masters.get(String(c.masterCategoryId)) ?? ''}: ${String(c.name ?? '')}`);
+  const categoryNames = categories.map(
+    (c) => `${masters.get(String(c.masterCategoryId)) ?? ''}: ${String(c.name ?? '')}`,
+  );
   const dates = desktopDateFormat(dateLocale);
   const separator = dates.replace(/[A-Z]/g, '')[0];
   return {
     accounts,
     categoryNames: [...categoryNames, 'Income: Available this month', 'Income: Available next month'],
     payeeNames,
-    dateOrder: dates.split(separator).map((p) => p[0]).join('') as SearchContext['dateOrder'],
+    dateOrder: dates
+      .split(separator)
+      .map((p) => p[0])
+      .join('') as SearchContext['dateOrder'],
     dateSeparator: separator,
     decimalComma,
     today,
@@ -123,8 +138,10 @@ export function searchables(live: Iterable<Entity>): Searchable[] {
   }
   const accountOf = (id: unknown) => byId.get(String(id));
   const onBudget = (id: unknown) => accountOf(id)?.onBudget !== false;
-  const target = (e: Entity): string | null => (isTransferPayee(e.payeeId) ? String(e.payeeId).slice('Payee/Transfer:'.length) : null);
-  const transferText = (accountId: string | null) => (accountId ? `Transfer : ${String(accountOf(accountId)?.accountName ?? '')}` : null);
+  const target = (e: Entity): string | null =>
+    isTransferPayee(e.payeeId) ? String(e.payeeId).slice('Payee/Transfer:'.length) : null;
+  const transferText = (accountId: string | null) =>
+    accountId ? `Transfer : ${String(accountOf(accountId)?.accountName ?? '')}` : null;
   const categoryName = (id: unknown) => categoryDisplayName(byId, id);
 
   // What is missing from it, if anything, and the kind of move it is, which the expense and income terms look for.
@@ -157,10 +174,12 @@ export function searchables(live: Iterable<Entity>): Searchable[] {
     const accountId = String(t.accountId);
     const split = t.categoryId === SPLIT;
     const lines = split
-      ? ((t.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone).map((s): Line => {
-          const to = target(s) ?? ((s.targetAccountId as string | null | undefined) || null);
-          return { ...matchable(s, accountId, Number(s.amount ?? 0)), transfer: transferText(to) };
-        })
+      ? ((t.subTransactions as Entity[] | undefined) ?? [])
+          .filter((s) => !s.isTombstone)
+          .map((s): Line => {
+            const to = target(s) ?? ((s.targetAccountId as string | null | undefined) || null);
+            return { ...matchable(s, accountId, Number(s.amount ?? 0)), transfer: transferText(to) };
+          })
       : null;
     const base = matchable(t, accountId, Number(t.amount ?? 0));
     // MatchableTransaction: a split takes its lines' worst; one not accepted, from the scheduler or an import, is for review.
@@ -168,7 +187,8 @@ export function searchables(live: Iterable<Entity>): Searchable[] {
     const imported = t.source != null && t.source !== 'UserEntered';
     const scheduled = t.dateEnteredFromSchedule != null;
     if (t.accepted === false && RANK[level] <= RANK.forReview && (scheduled || imported)) level = 'forReview';
-    const payee = transferText(target(t)) ?? (t.payeeId ? String(byId.get(String(t.payeeId))?.name ?? '') || null : null);
+    const payee =
+      transferText(target(t)) ?? (t.payeeId ? String(byId.get(String(t.payeeId))?.name ?? '') || null : null);
     return {
       ...base,
       level,
@@ -196,16 +216,20 @@ type Term = (t: Searchable) => Verdict;
 
 const ids = (t: Searchable) => [t.id, ...(t.lines ?? []).map((l) => l.id)];
 /** A term about the whole transaction: it marks it and every line alike. */
-const whole = (test: (t: Searchable) => boolean): Term => (t) => {
-  const match = test(t);
-  return { match, marks: ids(t).map((id) => [id, match]) };
-};
+const whole =
+  (test: (t: Searchable) => boolean): Term =>
+  (t) => {
+    const match = test(t);
+    return { match, marks: ids(t).map((id) => [id, match]) };
+  };
 /** A term about each line and the transaction itself: any of them matching matches. */
-const each = (line: (l: Line, t: Searchable) => boolean, own: (t: Searchable) => boolean): Term => (t) => {
-  const marks: [string, boolean][] = (t.lines ?? []).map((l) => [l.id, line(l, t)]);
-  marks.push([t.id, own(t)]);
-  return { match: marks.some(([, m]) => m), marks };
-};
+const each =
+  (line: (l: Line, t: Searchable) => boolean, own: (t: Searchable) => boolean): Term =>
+  (t) => {
+    const marks: [string, boolean][] = (t.lines ?? []).map((l) => [l.id, line(l, t)]);
+    marks.push([t.id, own(t)]);
+    return { match: marks.some(([, m]) => m), marks };
+  };
 
 const lower = (s: string) => s.toLocaleLowerCase();
 const contains = (hay: string | null, needle: string) => hay != null && lower(hay).includes(lower(needle));
@@ -213,7 +237,11 @@ const contains = (hay: string | null, needle: string) => hay != null && lower(ha
 const isNumeric = (s: string) => !Number.isNaN(Number(s));
 
 /** A typed date read in the budget's date order: "10/26/2026", "10/26" (this year), "102626", "20261026". */
-export function parseSearchDate(text: string, ctx: Pick<SearchContext, 'dateOrder' | 'dateSeparator' | 'today'>, allowOutOfRange = true): string | null {
+export function parseSearchDate(
+  text: string,
+  ctx: Pick<SearchContext, 'dateOrder' | 'dateSeparator' | 'today'>,
+  allowOutOfRange = true,
+): string | null {
   if (!text) return null;
   let s = text;
   for (const d of ['.', '-', "'", ctx.dateSeparator]) s = s.split(d).join('/');
@@ -250,7 +278,20 @@ export function parseSearchDate(text: string, ctx: Pick<SearchContext, 'dateOrde
   return date.toISOString().slice(0, 10);
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 
 /** "October", "Oct 2026" or "10 2026", to the first of that month. */
 export function parseIncomeMonth(text: string, today: string): string | null {
@@ -276,8 +317,13 @@ function adaptive(text: string, field: 'memo' | null): Term {
   const numeric = isNumeric(text);
   const value = Number(text);
   const has = (s: string | null) => (s ? (text ? contains(s, text) : false) : !text);
-  const amount = (m: Matchable) => numeric && ((m.amount < 0 ? -m.amount : 0) === value || (m.amount > 0 ? m.amount : 0) === value);
-  if (field === 'memo') return each((l) => has(l.memo), (t) => has(t.memo));
+  const amount = (m: Matchable) =>
+    numeric && ((m.amount < 0 ? -m.amount : 0) === value || (m.amount > 0 ? m.amount : 0) === value);
+  if (field === 'memo')
+    return each(
+      (l) => has(l.memo),
+      (t) => has(t.memo),
+    );
   return each(
     (l) => has(l.transfer) || has(l.category) || has(l.memo) || amount(l),
     (t) => has(t.payee) || has(t.category) || has(t.memo) || has(t.check) || amount(t),
@@ -304,10 +350,22 @@ function namesTerm(given: string[], known: string[], kind: 'category' | 'payee')
   const values = given.filter(Boolean);
   const exact = values.filter((v) => known.some((k) => lower(k) === lower(v)));
   const partial = values.filter((v) => !exact.includes(v));
-  const matches = (name: string | null) => (values.length ? name != null && name !== '' && (exact.some((v) => lower(v) === lower(name)) || partial.some((v) => contains(name, v))) : !name);
-  if (kind === 'category') return each((l) => matches(l.category), (t) => matches(t.category));
+  const matches = (name: string | null) =>
+    values.length
+      ? name != null &&
+        name !== '' &&
+        (exact.some((v) => lower(v) === lower(name)) || partial.some((v) => contains(name, v)))
+      : !name;
+  if (kind === 'category')
+    return each(
+      (l) => matches(l.category),
+      (t) => matches(t.category),
+    );
   // A line's payee is its transfer's, else the transaction's.
-  return each((l, t) => matches(l.transfer || t.payee), (t) => matches(t.payee));
+  return each(
+    (l, t) => matches(l.transfer || t.payee),
+    (t) => matches(t.payee),
+  );
 }
 
 function accountsTerm(values: string[], ctx: SearchContext): Term {
@@ -327,7 +385,16 @@ function accountsTerm(values: string[], ctx: SearchContext): Term {
   return whole((t) => {
     const a = ctx.accounts.get(t.accountId);
     if (!a) return false;
-    if (a.onBudget && !a.hidden ? groups.budget : !a.onBudget && !a.hidden ? groups.offBudget : a.onBudget ? groups.closedBudget : groups.closedOffBudget) return true;
+    if (
+      a.onBudget && !a.hidden
+        ? groups.budget
+        : !a.onBudget && !a.hidden
+          ? groups.offBudget
+          : a.onBudget
+            ? groups.closedBudget
+            : groups.closedOffBudget
+    )
+      return true;
     return names.some((n) => contains(a.name, n));
   });
 }
@@ -355,19 +422,31 @@ function isTerm(value: string): Term | null {
     case 'unapproved':
       return whole((t) => t.needsAcceptance);
     case 'error':
-      return each((l) => l.level === 'error', (t) => t.level === 'error');
+      return each(
+        (l) => l.level === 'error',
+        (t) => t.level === 'error',
+      );
     case 'reminder':
       return whole((t) => t.level === 'forReview');
     case 'needscategory':
-      return each((l) => l.level === 'needsCategory', (t) => t.level === 'needsCategory');
+      return each(
+        (l) => l.level === 'needsCategory',
+        (t) => t.level === 'needsCategory',
+      );
     case 'cleared or reconciled':
       return whole((t) => t.cleared !== 'Uncleared');
     case 'unreconciled':
       return whole((t) => t.cleared !== 'Reconciled');
     case 'expense':
-      return each((l) => l.expense, (t) => t.expense);
+      return each(
+        (l) => l.expense,
+        (t) => t.expense,
+      );
     case 'income or expense':
-      return each((l) => l.incomeOrExpense, (t) => t.incomeOrExpense);
+      return each(
+        (l) => l.incomeOrExpense,
+        (t) => t.incomeOrExpense,
+      );
   }
   const cleared = ['Cleared', 'Uncleared', 'Reconciled'].find((c) => c.toLowerCase() === value.toLowerCase());
   return cleared ? whole((t) => t.cleared === cleared) : null;
@@ -376,9 +455,16 @@ function isTerm(value: string): Term | null {
 /** The terms of a search, or none for an empty one. */
 export function parseSearch(text: string, ctx: SearchContext): Term[] {
   // A decimal comma between digits is a point; commas elsewhere part the terms.
-  const prepared = ctx.decimalComma ? text.replace(/(?<=\d)\.(?=\d{3}(?!\d))/g, '').replace(/(?<=\d),(?=\d)/g, '.') : text;
+  const prepared = ctx.decimalComma
+    ? text.replace(/(?<=\d)\.(?=\d{3}(?!\d))/g, '').replace(/(?<=\d),(?=\d)/g, '.')
+    : text;
   const terms: Term[] = [];
-  const grouped = { account: [] as string[], category: [] as string[], payee: [] as string[], flag: [] as (string | null)[] };
+  const grouped = {
+    account: [] as string[],
+    category: [] as string[],
+    payee: [] as string[],
+    flag: [] as (string | null)[],
+  };
   const order: (keyof typeof grouped)[] = [];
   const group = <K extends keyof typeof grouped>(kind: K, value: (typeof grouped)[K][number]) => {
     if (!order.includes(kind)) {
@@ -398,7 +484,9 @@ export function parseSearch(text: string, ctx: SearchContext): Term[] {
         group('account', value);
         break;
       case 'flag': {
-        const flag = ['None', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'].find((f) => f.toLowerCase() === value.toLowerCase());
+        const flag = ['None', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'].find(
+          (f) => f.toLowerCase() === value.toLowerCase(),
+        );
         if (flag) group('flag', flag === 'None' ? null : flag);
         break;
       }
@@ -424,7 +512,11 @@ export function parseSearch(text: string, ctx: SearchContext): Term[] {
       case 'after':
       case 'before': {
         const date = parseSearchDate(value, ctx);
-        terms.push(date ? whole((t) => (key === 'on' ? t.date === date : key === 'after' ? t.date >= date : t.date <= date)) : () => ({ match: false, marks: [] }));
+        terms.push(
+          date
+            ? whole((t) => (key === 'on' ? t.date === date : key === 'after' ? t.date >= date : t.date <= date))
+            : () => ({ match: false, marks: [] }),
+        );
         break;
       }
       case 'outflow':

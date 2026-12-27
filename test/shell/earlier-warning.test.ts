@@ -26,7 +26,14 @@ afterEach(async () => {
 
 async function mountApp(origin: Origin) {
   const budget = createBudget(origin.tab());
-  const device: Device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE };
+  const device: Device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  };
   host = document.body.appendChild(document.createElement('div'));
   await act(() => render(createElement(App, { budgets: budget, device }), host!));
   return host;
@@ -37,7 +44,13 @@ const warning = (host: HTMLElement) => host.querySelector('.earlier-warning');
 describe('the warning', () => {
   it('stands over the app while unsent changes from an earlier version are on the phone', async () => {
     const origin = new Origin(sampleBudget());
-    origin.data.set('dollar-duty.queue', JSON.stringify([{ payee: 'A', amount: -1 }, { payee: 'B', amount: -2 }]));
+    origin.data.set(
+      'dollar-duty.queue',
+      JSON.stringify([
+        { payee: 'A', amount: -1 },
+        { payee: 'B', amount: -2 },
+      ]),
+    );
     const host = await mountApp(origin);
     expect(warning(host)?.textContent).toContain('2 changes from an older version of Dollar Duty never reached YNAB4');
   });

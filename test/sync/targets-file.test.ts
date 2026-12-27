@@ -71,9 +71,14 @@ describe('a budget’s targets files', () => {
 
   it('refuse a file a later version wrote, and say so', async () => {
     const io = folder();
-    io.files.set(`${BUDGET}/${entriesFileName('targets', DESK)}`, JSON.stringify({ version: KINDS.targets.version + 1, targets: {} }));
+    io.files.set(
+      `${BUDGET}/${entriesFileName('targets', DESK)}`,
+      JSON.stringify({ version: KINDS.targets.version + 1, targets: {} }),
+    );
     expect(await readEntries(io, BUDGET, 'targets')).toEqual({ unknown: KINDS.targets.version + 1 });
-    await expect(writeEntries(io, BUDGET, 'targets', PHONE, { food: need(1) }, '2026-11-22T10:00:00.000Z')).rejects.toThrow();
+    await expect(
+      writeEntries(io, BUDGET, 'targets', PHONE, { food: need(1) }, '2026-11-22T10:00:00.000Z'),
+    ).rejects.toThrow();
   });
 
   it('refuse a file that isn’t JSON, and leave it as it is', async () => {
@@ -81,7 +86,9 @@ describe('a budget’s targets files', () => {
     const path = `${BUDGET}/${entriesFileName('targets', DESK)}`;
     io.files.set(path, 'not json');
     await expect(readEntries(io, BUDGET, 'targets')).rejects.toThrow('isn’t JSON');
-    await expect(writeEntries(io, BUDGET, 'targets', PHONE, { food: need(1) }, '2026-11-22T10:00:00.000Z')).rejects.toThrow('isn’t JSON');
+    await expect(
+      writeEntries(io, BUDGET, 'targets', PHONE, { food: need(1) }, '2026-11-22T10:00:00.000Z'),
+    ).rejects.toThrow('isn’t JSON');
     expect(io.files.get(path)).toBe('not json');
   });
 });

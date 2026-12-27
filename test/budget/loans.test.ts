@@ -28,7 +28,9 @@ describe('payoff', () => {
   });
 
   it('takes escrow out of the payment before it pays the loan', () => {
-    expect(payoff(100_000_00, 5, 1_000_00, 300_00, 0, '2026-01')).toEqual(payoff(100_000_00, 5, 700_00, 0, 0, '2026-01'));
+    expect(payoff(100_000_00, 5, 1_000_00, 300_00, 0, '2026-01')).toEqual(
+      payoff(100_000_00, 5, 700_00, 0, 0, '2026-01'),
+    );
   });
 
   it('an extra payment pays off sooner with less interest', () => {
@@ -71,7 +73,12 @@ describe('loan terms', () => {
   });
 
   it('parses what it can and drops the rest', () => {
-    expect(parseLoan({ kind: 'auto', rates: { '2026-01-01': 4, bad: 1 }, payments: { '2026-01-01': -1 } })).toEqual({ kind: 'auto', rates: { '2026-01-01': 4 }, payments: {}, escrow: {} });
+    expect(parseLoan({ kind: 'auto', rates: { '2026-01-01': 4, bad: 1 }, payments: { '2026-01-01': -1 } })).toEqual({
+      kind: 'auto',
+      rates: { '2026-01-01': 4 },
+      payments: {},
+      escrow: {},
+    });
     expect(parseLoan({ kind: 'boat' })?.kind).toBe('other');
     expect(parseLoan(null)).toBeNull();
   });
@@ -80,8 +87,25 @@ describe('loan terms', () => {
 describe('nYNAB import', () => {
   it('keeps a loan account’s rate, minimum payment and escrow, by day, in money and percent', async () => {
     const { nynabLoan } = await import('../../src/engine/import/nynab-loans');
-    const account = { id: 'x', name: 'House', type: 'mortgage', on_budget: false, closed: false, balance: -100_000_000, cleared_balance: 0, uncleared_balance: 0, deleted: false } as const;
-    expect(nynabLoan({ ...account, debt_interest_rates: { '2026-01-01': 6500 }, debt_minimum_payments: { '2026-01-01': 1_450_000 }, debt_escrow_amounts: { '2026-01-01': 300_000 } })).toEqual({
+    const account = {
+      id: 'x',
+      name: 'House',
+      type: 'mortgage',
+      on_budget: false,
+      closed: false,
+      balance: -100_000_000,
+      cleared_balance: 0,
+      uncleared_balance: 0,
+      deleted: false,
+    } as const;
+    expect(
+      nynabLoan({
+        ...account,
+        debt_interest_rates: { '2026-01-01': 6500 },
+        debt_minimum_payments: { '2026-01-01': 1_450_000 },
+        debt_escrow_amounts: { '2026-01-01': 300_000 },
+      }),
+    ).toEqual({
       kind: 'mortgage',
       rates: { '2026-01-01': 6.5 },
       payments: { '2026-01-01': 1450 },

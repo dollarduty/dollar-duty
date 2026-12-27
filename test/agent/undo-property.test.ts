@@ -35,7 +35,12 @@ const opArb: fc.Arbitrary<Op> = fc.oneof(
 async function otherDevice(root: string, work: string): Promise<AgentContext> {
   const { env } = createNodeEnv({ state: join(work, 'other-state.json'), folder: root });
   const budgets = createBudgets(env);
-  return { budget: await budgets.open(BUDGET), io: env.folder, watch: budgets.watch, now: () => new Date().toISOString() };
+  return {
+    budget: await budgets.open(BUDGET),
+    io: env.folder,
+    watch: budgets.watch,
+    now: () => new Date().toISOString(),
+  };
 }
 
 /** Every value the operations can change, by cell. */
@@ -45,7 +50,8 @@ function cells(ctx: AgentContext): Record<string, unknown> {
     const e = record.held();
     if (TRANSACTIONS.includes(id)) {
       for (const f of ['amount', 'memo', 'categoryId']) out[`${id}.${f}`] = e[f] || null;
-    } else if (e.entityType === 'monthlyCategoryBudget' && Number(e.budgeted ?? 0) !== 0) out[`${id}.budgeted`] = e.budgeted;
+    } else if (e.entityType === 'monthlyCategoryBudget' && Number(e.budgeted ?? 0) !== 0)
+      out[`${id}.budgeted`] = e.budgeted;
   }
   return out;
 }
@@ -56,7 +62,11 @@ async function write(ctx: AgentContext, op: Op, n: number, categoriesTo = MINE):
   const before = cells(ctx);
   if (op.t === 'assign') await assign(ctx, { month: MONTH, category: CATEGORIES[op.c], amount: String(n) });
   else if (op.t === 'category') await categorize(ctx, { ids: [TRANSACTIONS[op.tx]], category: categoriesTo[op.to] });
-  else await editTransaction(ctx, { id: TRANSACTIONS[op.tx], fields: op.t === 'amount' ? { amount: `-${n}` } : { memo: `memo ${n}` } });
+  else
+    await editTransaction(ctx, {
+      id: TRANSACTIONS[op.tx],
+      fields: op.t === 'amount' ? { amount: `-${n}` } : { memo: `memo ${n}` },
+    });
   return Object.fromEntries(Object.entries(cells(ctx)).filter(([k, v]) => v !== before[k]));
 }
 
@@ -83,30 +93,39 @@ describe('duty undo, over random histories', () => {
   it('never takes back what another device wrote since', async () => {
     let refusals = 0;
     await fc.assert(
-      fc.asyncProperty(fc.array(fc.record({ mine: fc.boolean(), op: opArb }), { minLength: 2, maxLength: 8 }), async (steps) => {
-        const { ctx, root, work } = await setUpAgent();
-        try {
-          const other = await otherDevice(root, work);
-          // By cell, what it may hold at the end: the other device's last value, or one of ours written after it.
-          const allowed = new Map<string, unknown[]>();
-          let n = 1000;
-          // Always one write of ours that the other device then changes, so every history has something to refuse.
-          const all = [...steps, { mine: true, op: { t: 'amount', tx: 0 } as Op }, { mine: false, op: { t: 'memo', tx: 0 } as Op }];
-          for (const { mine, op } of all)
-            for (const [cell, value] of Object.entries(await (mine ? write(ctx, op, n++) : write(other, op, n++, THEIRS)))) {
-              if (!mine) allowed.set(cell, [value]);
-              else allowed.get(cell)?.push(value);
+      fc.asyncProperty(
+        fc.array(fc.record({ mine: fc.boolean(), op: opArb }), { minLength: 2, maxLength: 8 }),
+        async (steps) => {
+          const { ctx, root, work } = await setUpAgent();
+          try {
+            const other = await otherDevice(root, work);
+            // By cell, what it may hold at the end: the other device's last value, or one of ours written after it.
+            const allowed = new Map<string, unknown[]>();
+            let n = 1000;
+            // Always one write of ours that the other device then changes, so every history has something to refuse.
+            const all = [
+              ...steps,
+              { mine: true, op: { t: 'amount', tx: 0 } as Op },
+              { mine: false, op: { t: 'memo', tx: 0 } as Op },
+            ];
+            for (const { mine, op } of all)
+              for (const [cell, value] of Object.entries(
+                await (mine ? write(ctx, op, n++) : write(other, op, n++, THEIRS)),
+              )) {
+                if (!mine) allowed.set(cell, [value]);
+                else allowed.get(cell)?.push(value);
+              }
+            refusals += (await undoAll(ctx)).refused;
+            await other.budget.sync();
+            for (const device of [ctx, other]) {
+              const after = cells(device);
+              for (const [cell, values] of allowed) expect(values, cell).toContain(after[cell]);
             }
-          refusals += (await undoAll(ctx)).refused;
-          await other.budget.sync();
-          for (const device of [ctx, other]) {
-            const after = cells(device);
-            for (const [cell, values] of allowed) expect(values, cell).toContain(after[cell]);
+          } finally {
+            rmSync(work, { recursive: true, force: true });
           }
-        } finally {
-          rmSync(work, { recursive: true, force: true });
-        }
-      }),
+        },
+      ),
       { numRuns: runs(100) },
     );
     expect(refusals).toBeGreaterThan(0);

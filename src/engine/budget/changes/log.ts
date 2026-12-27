@@ -33,7 +33,12 @@ export interface Log {
    * The upload under way, kept before its diff goes up: the outcomes of the first steps, and how far this
    * device's counter reaches with them. If the budget's knowledge reaches that far, the upload arrived.
    */
-  flight: { device: string; counter: number; outcomes: Outcome[]; /** The device it went up as; missing in logs kept before it was recorded. */ deviceGUID?: string } | null;
+  flight: {
+    device: string;
+    counter: number;
+    outcomes: Outcome[] /** The device it went up as; missing in logs kept before it was recorded. */;
+    deviceGUID?: string;
+  } | null;
   /** A transaction created again under a new id, by the id it had. */
   moved: Record<string, string>;
 }
@@ -48,11 +53,14 @@ export interface Ids {
 }
 
 /** The step's side of a fact: the value it writes, and the value it replaces. */
-export const sides = (f: Fact, dir: Step['dir']) => (dir === 'undo' ? { want: f.before, was: f.after } : { want: f.after, was: f.before });
+export const sides = (f: Fact, dir: Step['dir']) =>
+  dir === 'undo' ? { want: f.before, was: f.after } : { want: f.after, was: f.before };
 
 /** The transaction a step creates: the id it goes under, and what was entered. */
 export function creates(log: Log, step: Step): { id: string; tx: Draft } | undefined {
-  const f = log.acts.find((a) => a.id === step.act)?.facts.find((x) => x.field === 'tx' && sides(x, step.dir).want !== null);
+  const f = log.acts
+    .find((a) => a.id === step.act)
+    ?.facts.find((x) => x.field === 'tx' && sides(x, step.dir).want !== null);
   return f && { id: step.id ?? f.key, tx: sides(f, step.dir).want as Draft };
 }
 
@@ -76,7 +84,9 @@ function aliases(moved: Record<string, string>) {
     facts: (act: Act, step: Step) =>
       (step.dir === 'undo' ? [...act.facts].reverse() : act.facts).map((f) => {
         const id = resolve(f.key);
-        return f.field === 'tx' && step.id && sides(f, step.dir).want !== null ? { f, id: step.id, from: id } : { f, id };
+        return f.field === 'tx' && step.id && sides(f, step.dir).want !== null
+          ? { f, id: step.id, from: id }
+          : { f, id };
       }),
     /** Records that the transaction `from` was created again as `id`. */
     move: (from: string, id: string) => void to.set(from, id),
@@ -98,24 +108,30 @@ export function apply(replica: Editing, log: Log): Outcome[] {
     const facts = ids.facts(act, step);
     const c = context(replica, `payee/${act.id}/${step.dir}/${step.id ?? ''}`);
     const plan = facts.map(({ f, id }): { refused: boolean; write: false | (() => string | undefined) } => {
-        const field = FIELDS[f.field] as Field<unknown>;
-        // A move as made is relative. Its undo and redo stay strict (docs/undo-redo-spec.md): they write only where the
-        // cells still hold what the move left, so they never undo what desktop budgeted since.
-        if (f.relative && f.field === 'budgeted' && step.dir === 'do') {
-          const by = f.after - f.before;
-          // biome-ignore lint/style/noNonNullAssertion: a budgeted amount always reads (0 when the cell is missing)
-          return { refused: false, write: c.round(by) !== 0 && (() => FIELDS.budgeted.write(c, id, FIELDS.budgeted.read(c, id)! + by)) };
-        }
-        const { want, was } = sides(f, step.dir);
-        const now = field.read(c, id);
-        // A transaction that is gone can't be changed: a plain edit is moot, an undo or redo is refused.
-        if (now === undefined) return { refused: strict, write: false };
-        if (field.same(now, want, c)) return { refused: false, write: false };
-        return strict && !field.same(now, was, c) ? { refused: true, write: false } : { refused: false, write: () => field.write(c, id, want) };
-      });
+      const field = FIELDS[f.field] as Field<unknown>;
+      // A move as made is relative. Its undo and redo stay strict (docs/undo-redo-spec.md): they write only where the
+      // cells still hold what the move left, so they never undo what desktop budgeted since.
+      if (f.relative && f.field === 'budgeted' && step.dir === 'do') {
+        const by = f.after - f.before;
+        // biome-ignore lint/style/noNonNullAssertion: a budgeted amount always reads (0 when the cell is missing)
+        return {
+          refused: false,
+          write: c.round(by) !== 0 && (() => FIELDS.budgeted.write(c, id, FIELDS.budgeted.read(c, id)! + by)),
+        };
+      }
+      const { want, was } = sides(f, step.dir);
+      const now = field.read(c, id);
+      // A transaction that is gone can't be changed: a plain edit is moot, an undo or redo is refused.
+      if (now === undefined) return { refused: strict, write: false };
+      if (field.same(now, want, c)) return { refused: false, write: false };
+      return strict && !field.same(now, was, c)
+        ? { refused: true, write: false }
+        : { refused: false, write: () => field.write(c, id, want) };
+    });
     const refused = plan.some((p) => p.refused);
     // A gesture over budgeted amounts (moving money), or one that rearranges categories or payees, stands or falls as a whole.
-    if (refused && (act.facts.every((f) => f.field === 'budgeted') || act.facts.some((f) => WHOLE.has(f.field)))) return 'refused';
+    if (refused && (act.facts.every((f) => f.field === 'budgeted') || act.facts.some((f) => WHOLE.has(f.field))))
+      return 'refused';
     // A step is written whole or not at all: when one of its writes can't be made (set aside), the ones before it are
     // taken back, so the budget never holds half a step (an account without its starting balance, say).
     replica.checkpoint();
@@ -161,12 +177,18 @@ export function settle(log: Log, now: number): Log {
     // biome-ignore lint/style/noNonNullAssertion: every step belongs to an act of the same log
     const act = acts.get(step.act)!;
     const created = ids.facts(act, step).find(({ f }) => f.field === 'tx' && sides(f, step.dir).want !== null);
-    if (outcomes[i] === 'refused' && !later.some((s) => s.act === act.id)) acts.set(act.id, { ...act, undone: step.dir !== 'undo', blocked: 'Changed on desktop' });
+    if (outcomes[i] === 'refused' && !later.some((s) => s.act === act.id))
+      acts.set(act.id, { ...act, undone: step.dir !== 'undo', blocked: 'Changed on desktop' });
     if (outcomes[i] !== 'sent' || !created) return;
     if (created.from) ids.move(created.from, created.id);
     // biome-ignore lint/style/noNonNullAssertion: act came from this map, which only ever replaces entries
     acts.set(act.id, { ...acts.get(act.id)!, sent: { at: now, id: created.id } });
   });
   // biome-ignore lint/style/noNonNullAssertion: the map was built from log.acts and only replaces entries
-  return { acts: log.acts.map((a) => acts.get(a.id)!), steps: [...flown.filter((_, i) => typeof outcomes[i] === 'object'), ...later], flight: null, moved: ids.moved() };
+  return {
+    acts: log.acts.map((a) => acts.get(a.id)!),
+    steps: [...flown.filter((_, i) => typeof outcomes[i] === 'object'), ...later],
+    flight: null,
+    moved: ids.moved(),
+  };
 }

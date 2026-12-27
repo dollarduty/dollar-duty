@@ -33,13 +33,22 @@ export function useImport(account: Account | null | undefined) {
           const chosen = [...(e.target.files ?? [])];
           e.target.value = '';
           if (!chosen.length) return;
-          const files = await Promise.all(chosen.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+          const files = await Promise.all(
+            chosen.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
+          );
           const read = readFiles(files, view.currency.digits);
           setImporting({ files: read.accounts, problems: read.problems });
         }}
       />
       {pulling && <Text style={{ color: 'var(--d-muted)', marginRight: 10 }}>{BANK_WORDS.pulling}</Text>}
-      {importing && <ImportDialog files={importing.files} problems={importing.problems} accountId={account ? account.id : null} onClose={() => setImporting(null)} />}
+      {importing && (
+        <ImportDialog
+          files={importing.files}
+          problems={importing.problems}
+          accountId={account ? account.id : null}
+          onClose={() => setImporting(null)}
+        />
+      )}
     </>
   );
   return { pickFiles: () => picker.current?.click(), pullBank, pulling, parts };

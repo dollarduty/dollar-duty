@@ -24,7 +24,10 @@ export function sortRows<T>(rows: T[], sort: Sort, value: Record<string, (row: T
     .map((row, at) => ({ row, at, v: get(row) }))
     .sort((a, b) => {
       if (blank(a.v) !== blank(b.v)) return blank(a.v) ? 1 : -1;
-      const by = typeof a.v === 'number' && typeof b.v === 'number' ? a.v - b.v : collator.compare(plain(String(a.v)), plain(String(b.v)));
+      const by =
+        typeof a.v === 'number' && typeof b.v === 'number'
+          ? a.v - b.v
+          : collator.compare(plain(String(a.v)), plain(String(b.v)));
       return by * sign || a.at - b.at;
     })
     .map((x) => x.row);

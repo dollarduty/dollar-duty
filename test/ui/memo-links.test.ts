@@ -36,21 +36,29 @@ describe('memoParts', () => {
 
   it('keeps a closing bracket that belongs to the URL', () => {
     expect(memoParts('https://en.wikipedia.org/wiki/Foo_(bar).')).toEqual([
-      { kind: 'link', text: 'https://en.wikipedia.org/wiki/Foo_(bar)', href: 'https://en.wikipedia.org/wiki/Foo_(bar)' },
+      {
+        kind: 'link',
+        text: 'https://en.wikipedia.org/wiki/Foo_(bar)',
+        href: 'https://en.wikipedia.org/wiki/Foo_(bar)',
+      },
       { kind: 'text', text: '.' },
     ]);
   });
 
   it('finds several links in one memo', () => {
-    expect(links('one https://a.example, two http://b.example/x; three https://c.example/y').map((p) => p.text)).toEqual([
-      'https://a.example',
-      'http://b.example/x',
-      'https://c.example/y',
-    ]);
+    expect(
+      links('one https://a.example, two http://b.example/x; three https://c.example/y').map((p) => p.text),
+    ).toEqual(['https://a.example', 'http://b.example/x', 'https://c.example/y']);
   });
 
   it('rejects other schemes and malformed URLs', () => {
-    for (const memo of ['ftp://example.com/file', 'javascript:alert(1)', 'mailto:a@example.com', 'https://', 'https://.'])
+    for (const memo of [
+      'ftp://example.com/file',
+      'javascript:alert(1)',
+      'mailto:a@example.com',
+      'https://',
+      'https://.',
+    ])
       expect(links(memo)).toEqual([]);
   });
 

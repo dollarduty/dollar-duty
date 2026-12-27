@@ -18,5 +18,10 @@ else {
   startAppearance(device.settings, installStatusBar().set);
   const demo = new URLSearchParams(location.search).has('demo');
   if (device.account.signedIn() || demo) location.replace(`/budget${location.search}${location.hash}`);
-  else if (root) createRoot(root).render(<ErrorBoundary><LandingOnly device={device} /></ErrorBoundary>);
+  else if (root)
+    createRoot(root).render(
+      <ErrorBoundary>
+        <LandingOnly device={device} />
+      </ErrorBoundary>,
+    );
 }

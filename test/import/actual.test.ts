@@ -73,32 +73,190 @@ function buildDatabase(tracking = false): Uint8Array {
       CREATE TABLE zero_budget_months (id TEXT PRIMARY KEY, buffered INTEGER DEFAULT 0);
     `);
 
-    insert(db, 'accounts', { id: 'acct-checking', name: 'Checking', offbudget: 0, closed: 0, sort_order: 1, last_reconciled: '1767225600000', tombstone: 0 });
-    insert(db, 'accounts', { id: 'acct-savings', name: 'Savings', offbudget: 0, closed: 0, sort_order: 2, last_reconciled: null, tombstone: 0 });
-    insert(db, 'accounts', { id: 'acct-card', name: 'Card', offbudget: 0, closed: 0, sort_order: 3, last_reconciled: null, tombstone: 0 });
-    insert(db, 'accounts', { id: 'acct-old', name: 'Old Card', offbudget: 1, closed: 1, sort_order: 4, last_reconciled: null, tombstone: 0 });
-    insert(db, 'accounts', { id: 'acct-gone', name: 'Gone', offbudget: 0, closed: 1, sort_order: 5, last_reconciled: null, tombstone: 1 });
+    insert(db, 'accounts', {
+      id: 'acct-checking',
+      name: 'Checking',
+      offbudget: 0,
+      closed: 0,
+      sort_order: 1,
+      last_reconciled: '1767225600000',
+      tombstone: 0,
+    });
+    insert(db, 'accounts', {
+      id: 'acct-savings',
+      name: 'Savings',
+      offbudget: 0,
+      closed: 0,
+      sort_order: 2,
+      last_reconciled: null,
+      tombstone: 0,
+    });
+    insert(db, 'accounts', {
+      id: 'acct-card',
+      name: 'Card',
+      offbudget: 0,
+      closed: 0,
+      sort_order: 3,
+      last_reconciled: null,
+      tombstone: 0,
+    });
+    insert(db, 'accounts', {
+      id: 'acct-old',
+      name: 'Old Card',
+      offbudget: 1,
+      closed: 1,
+      sort_order: 4,
+      last_reconciled: null,
+      tombstone: 0,
+    });
+    insert(db, 'accounts', {
+      id: 'acct-gone',
+      name: 'Gone',
+      offbudget: 0,
+      closed: 1,
+      sort_order: 5,
+      last_reconciled: null,
+      tombstone: 1,
+    });
 
-    insert(db, 'category_groups', { id: 'grp-bills', name: 'Bills', is_income: 0, sort_order: 1, hidden: 0, tombstone: 0 });
+    insert(db, 'category_groups', {
+      id: 'grp-bills',
+      name: 'Bills',
+      is_income: 0,
+      sort_order: 1,
+      hidden: 0,
+      tombstone: 0,
+    });
     insert(db, 'category_groups', { id: 'grp-fun', name: 'Fun', is_income: 0, sort_order: 2, hidden: 1, tombstone: 0 });
-    insert(db, 'category_groups', { id: 'grp-income', name: 'Income', is_income: 1, sort_order: 1, hidden: 0, tombstone: 0 });
-    insert(db, 'category_groups', { id: 'grp-gone', name: 'Gone', is_income: 0, sort_order: 3, hidden: 0, tombstone: 1 });
+    insert(db, 'category_groups', {
+      id: 'grp-income',
+      name: 'Income',
+      is_income: 1,
+      sort_order: 1,
+      hidden: 0,
+      tombstone: 0,
+    });
+    insert(db, 'category_groups', {
+      id: 'grp-gone',
+      name: 'Gone',
+      is_income: 0,
+      sort_order: 3,
+      hidden: 0,
+      tombstone: 1,
+    });
 
-    insert(db, 'categories', { id: 'cat-income', name: 'Inflow', is_income: 1, cat_group: 'grp-income', sort_order: 1, hidden: 0, tombstone: 0 });
-    insert(db, 'categories', { id: 'cat-rent', name: 'Rent', is_income: 0, cat_group: 'grp-bills', sort_order: 1, hidden: 0, tombstone: 0 });
-    insert(db, 'categories', { id: 'cat-groceries', name: 'Groceries', is_income: 0, cat_group: 'grp-bills', sort_order: 2, hidden: 0, tombstone: 0 });
-    insert(db, 'categories', { id: 'cat-games', name: 'Games', is_income: 0, cat_group: 'grp-fun', sort_order: 3, hidden: 1, tombstone: 0 });
-    insert(db, 'categories', { id: 'cat-old', name: 'Old Groceries', is_income: 0, cat_group: 'grp-bills', sort_order: 4, hidden: 0, tombstone: 1 });
-    insert(db, 'categories', { id: 'cat-gone', name: 'Gone', is_income: 0, cat_group: 'grp-bills', sort_order: 5, hidden: 0, tombstone: 1 });
+    insert(db, 'categories', {
+      id: 'cat-income',
+      name: 'Inflow',
+      is_income: 1,
+      cat_group: 'grp-income',
+      sort_order: 1,
+      hidden: 0,
+      tombstone: 0,
+    });
+    insert(db, 'categories', {
+      id: 'cat-rent',
+      name: 'Rent',
+      is_income: 0,
+      cat_group: 'grp-bills',
+      sort_order: 1,
+      hidden: 0,
+      tombstone: 0,
+    });
+    insert(db, 'categories', {
+      id: 'cat-groceries',
+      name: 'Groceries',
+      is_income: 0,
+      cat_group: 'grp-bills',
+      sort_order: 2,
+      hidden: 0,
+      tombstone: 0,
+    });
+    insert(db, 'categories', {
+      id: 'cat-games',
+      name: 'Games',
+      is_income: 0,
+      cat_group: 'grp-fun',
+      sort_order: 3,
+      hidden: 1,
+      tombstone: 0,
+    });
+    insert(db, 'categories', {
+      id: 'cat-old',
+      name: 'Old Groceries',
+      is_income: 0,
+      cat_group: 'grp-bills',
+      sort_order: 4,
+      hidden: 0,
+      tombstone: 1,
+    });
+    insert(db, 'categories', {
+      id: 'cat-gone',
+      name: 'Gone',
+      is_income: 0,
+      cat_group: 'grp-bills',
+      sort_order: 5,
+      hidden: 0,
+      tombstone: 1,
+    });
     insert(db, 'category_mapping', { id: 'cat-old', transferId: 'cat-groceries' });
 
-    insert(db, 'payees', { id: 'p-shop', name: 'Shop', transfer_acct: null, favorite: 1, learn_categories: 1, tombstone: 0 });
-    insert(db, 'payees', { id: 'p-employer', name: 'Employer', transfer_acct: null, favorite: 0, learn_categories: 1, tombstone: 0 });
-    insert(db, 'payees', { id: 'p-old', name: 'Old Shop', transfer_acct: null, favorite: 0, learn_categories: 1, tombstone: 1 });
-    insert(db, 'payees', { id: 'p-gone', name: 'Gone Payee', transfer_acct: null, favorite: 0, learn_categories: 1, tombstone: 1 });
-    insert(db, 'payees', { id: 'p-t-checking', name: '', transfer_acct: 'acct-checking', favorite: 0, learn_categories: 1, tombstone: 0 });
-    insert(db, 'payees', { id: 'p-t-savings', name: '', transfer_acct: 'acct-savings', favorite: 0, learn_categories: 1, tombstone: 0 });
-    insert(db, 'payees', { id: 'p-t-card', name: '', transfer_acct: 'acct-card', favorite: 0, learn_categories: 1, tombstone: 0 });
+    insert(db, 'payees', {
+      id: 'p-shop',
+      name: 'Shop',
+      transfer_acct: null,
+      favorite: 1,
+      learn_categories: 1,
+      tombstone: 0,
+    });
+    insert(db, 'payees', {
+      id: 'p-employer',
+      name: 'Employer',
+      transfer_acct: null,
+      favorite: 0,
+      learn_categories: 1,
+      tombstone: 0,
+    });
+    insert(db, 'payees', {
+      id: 'p-old',
+      name: 'Old Shop',
+      transfer_acct: null,
+      favorite: 0,
+      learn_categories: 1,
+      tombstone: 1,
+    });
+    insert(db, 'payees', {
+      id: 'p-gone',
+      name: 'Gone Payee',
+      transfer_acct: null,
+      favorite: 0,
+      learn_categories: 1,
+      tombstone: 1,
+    });
+    insert(db, 'payees', {
+      id: 'p-t-checking',
+      name: '',
+      transfer_acct: 'acct-checking',
+      favorite: 0,
+      learn_categories: 1,
+      tombstone: 0,
+    });
+    insert(db, 'payees', {
+      id: 'p-t-savings',
+      name: '',
+      transfer_acct: 'acct-savings',
+      favorite: 0,
+      learn_categories: 1,
+      tombstone: 0,
+    });
+    insert(db, 'payees', {
+      id: 'p-t-card',
+      name: '',
+      transfer_acct: 'acct-card',
+      favorite: 0,
+      learn_categories: 1,
+      tombstone: 0,
+    });
     insert(db, 'payee_mapping', { id: 'p-shop', targetId: 'p-shop' });
     insert(db, 'payee_mapping', { id: 'p-employer', targetId: 'p-employer' });
     insert(db, 'payee_mapping', { id: 'p-old', targetId: 'p-shop' });
@@ -113,31 +271,247 @@ function buildDatabase(tracking = false): Uint8Array {
     insert(db, 'preferences', { id: 'dateFormat', value: 'MM/dd/yyyy' });
     insert(db, 'preferences', { id: 'hideFraction', value: 'false' });
 
-    insert(db, 'transactions', { id: 't-open', acct: 'acct-checking', date: 20260101, amount: 100000, description: 'p-employer', category: 'cat-income', notes: 'Starting balance', starting_balance_flag: 1, cleared: 1, reconciled: 1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-rent', acct: 'acct-checking', date: 20260105, amount: -55000, description: 'p-shop', category: 'cat-rent', notes: 'January rent', cleared: 1, reconciled: 0, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-groc', acct: 'acct-checking', date: 20260110, amount: -12345, description: 'p-old', category: 'cat-old', notes: 'Groceries', financial_id: 'bank-1', imported_description: 'SHOP #2', cleared: 0, reconciled: 0, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-xfer-out', acct: 'acct-checking', date: 20260115, amount: -2500, description: 'p-t-savings', category: null, notes: 'To savings', transferred_id: 't-xfer-in', cleared: 1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-xfer-in', acct: 'acct-savings', date: 20260115, amount: 2500, description: 'p-t-checking', category: null, notes: 'From checking', transferred_id: 't-xfer-out', cleared: 0, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-split', acct: 'acct-checking', date: 20260120, amount: -4000, description: 'p-shop', isParent: 1, category: null, notes: 'Target run', cleared: 1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-split-1', acct: 'acct-checking', date: 20260120, parent_id: 't-split', isChild: 1, amount: -3000, description: 'p-shop', category: 'cat-rent', notes: 'Line A', cleared: 1, sort_order: -1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-split-2', acct: 'acct-checking', date: 20260120, parent_id: 't-split', isChild: 1, amount: -1000, description: 'p-old', category: 'cat-old', notes: 'Line B', cleared: 1, sort_order: -2, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-splitx', acct: 'acct-checking', date: 20260122, amount: -6000, description: 'p-shop', isParent: 1, category: null, notes: 'Mixed', cleared: 1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-splitx-1', acct: 'acct-checking', date: 20260122, parent_id: 't-splitx', isChild: 1, amount: -1000, description: 'p-t-savings', category: null, notes: 'Savings part', transferred_id: 't-splitx-other', cleared: 1, sort_order: -1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-splitx-2', acct: 'acct-checking', date: 20260122, parent_id: 't-splitx', isChild: 1, amount: -5000, description: 'p-shop', category: 'cat-rent', notes: 'Rent part', cleared: 1, sort_order: -2, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-splitx-other', acct: 'acct-savings', date: 20260122, amount: 1000, description: 'p-t-checking', category: null, notes: 'From checking', transferred_id: 't-splitx-1', cleared: 1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-long', acct: 'acct-savings', date: 20260125, amount: -100, description: null, category: null, notes: LONG_MEMO, cleared: 1, tombstone: 0 });
-    insert(db, 'transactions', { id: 't-gone', acct: 'acct-checking', date: 20260126, amount: -999, description: 'p-shop', category: null, notes: 'Deleted', cleared: 1, tombstone: 1 });
-    insert(db, 'transactions', { id: 't-orphan', acct: 'acct-checking', date: 20260127, parent_id: 'missing-parent', isChild: 1, amount: -77, description: 'p-shop', category: 'cat-rent', notes: 'Orphan', cleared: 1, tombstone: 0 });
+    insert(db, 'transactions', {
+      id: 't-open',
+      acct: 'acct-checking',
+      date: 20260101,
+      amount: 100000,
+      description: 'p-employer',
+      category: 'cat-income',
+      notes: 'Starting balance',
+      starting_balance_flag: 1,
+      cleared: 1,
+      reconciled: 1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-rent',
+      acct: 'acct-checking',
+      date: 20260105,
+      amount: -55000,
+      description: 'p-shop',
+      category: 'cat-rent',
+      notes: 'January rent',
+      cleared: 1,
+      reconciled: 0,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-groc',
+      acct: 'acct-checking',
+      date: 20260110,
+      amount: -12345,
+      description: 'p-old',
+      category: 'cat-old',
+      notes: 'Groceries',
+      financial_id: 'bank-1',
+      imported_description: 'SHOP #2',
+      cleared: 0,
+      reconciled: 0,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-xfer-out',
+      acct: 'acct-checking',
+      date: 20260115,
+      amount: -2500,
+      description: 'p-t-savings',
+      category: null,
+      notes: 'To savings',
+      transferred_id: 't-xfer-in',
+      cleared: 1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-xfer-in',
+      acct: 'acct-savings',
+      date: 20260115,
+      amount: 2500,
+      description: 'p-t-checking',
+      category: null,
+      notes: 'From checking',
+      transferred_id: 't-xfer-out',
+      cleared: 0,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-split',
+      acct: 'acct-checking',
+      date: 20260120,
+      amount: -4000,
+      description: 'p-shop',
+      isParent: 1,
+      category: null,
+      notes: 'Target run',
+      cleared: 1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-split-1',
+      acct: 'acct-checking',
+      date: 20260120,
+      parent_id: 't-split',
+      isChild: 1,
+      amount: -3000,
+      description: 'p-shop',
+      category: 'cat-rent',
+      notes: 'Line A',
+      cleared: 1,
+      sort_order: -1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-split-2',
+      acct: 'acct-checking',
+      date: 20260120,
+      parent_id: 't-split',
+      isChild: 1,
+      amount: -1000,
+      description: 'p-old',
+      category: 'cat-old',
+      notes: 'Line B',
+      cleared: 1,
+      sort_order: -2,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-splitx',
+      acct: 'acct-checking',
+      date: 20260122,
+      amount: -6000,
+      description: 'p-shop',
+      isParent: 1,
+      category: null,
+      notes: 'Mixed',
+      cleared: 1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-splitx-1',
+      acct: 'acct-checking',
+      date: 20260122,
+      parent_id: 't-splitx',
+      isChild: 1,
+      amount: -1000,
+      description: 'p-t-savings',
+      category: null,
+      notes: 'Savings part',
+      transferred_id: 't-splitx-other',
+      cleared: 1,
+      sort_order: -1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-splitx-2',
+      acct: 'acct-checking',
+      date: 20260122,
+      parent_id: 't-splitx',
+      isChild: 1,
+      amount: -5000,
+      description: 'p-shop',
+      category: 'cat-rent',
+      notes: 'Rent part',
+      cleared: 1,
+      sort_order: -2,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-splitx-other',
+      acct: 'acct-savings',
+      date: 20260122,
+      amount: 1000,
+      description: 'p-t-checking',
+      category: null,
+      notes: 'From checking',
+      transferred_id: 't-splitx-1',
+      cleared: 1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-long',
+      acct: 'acct-savings',
+      date: 20260125,
+      amount: -100,
+      description: null,
+      category: null,
+      notes: LONG_MEMO,
+      cleared: 1,
+      tombstone: 0,
+    });
+    insert(db, 'transactions', {
+      id: 't-gone',
+      acct: 'acct-checking',
+      date: 20260126,
+      amount: -999,
+      description: 'p-shop',
+      category: null,
+      notes: 'Deleted',
+      cleared: 1,
+      tombstone: 1,
+    });
+    insert(db, 'transactions', {
+      id: 't-orphan',
+      acct: 'acct-checking',
+      date: 20260127,
+      parent_id: 'missing-parent',
+      isChild: 1,
+      amount: -77,
+      description: 'p-shop',
+      category: 'cat-rent',
+      notes: 'Orphan',
+      cleared: 1,
+      tombstone: 0,
+    });
     // Enough rows to make the transactions table an interior B-tree page with leaf children, as a real budget has.
     for (let i = 0; i < 130; i++) {
-      insert(db, 'transactions', { id: `t-fill-${String(i).padStart(3, '0')}`, acct: 'acct-card', date: 20240101, amount: 0, description: 'p-shop', category: 'cat-rent', notes: '', cleared: 1, tombstone: 0 });
+      insert(db, 'transactions', {
+        id: `t-fill-${String(i).padStart(3, '0')}`,
+        acct: 'acct-card',
+        date: 20240101,
+        amount: 0,
+        description: 'p-shop',
+        category: 'cat-rent',
+        notes: '',
+        cleared: 1,
+        tombstone: 0,
+      });
     }
 
-    insert(db, 'zero_budgets', { id: '2026-01-cat-rent', month: 202601, category: 'cat-rent', amount: 55000, carryover: 0 });
-    insert(db, 'zero_budgets', { id: '2026-01-cat-groceries', month: 202601, category: 'cat-groceries', amount: 20000, carryover: 0 });
-    insert(db, 'zero_budgets', { id: '2026-01-cat-old', month: 202601, category: 'cat-old', amount: 9999, carryover: 0 });
-    insert(db, 'zero_budgets', { id: '2026-02-cat-rent', month: 202602, category: 'cat-rent', amount: 56000, carryover: 1 });
-    insert(db, 'reflect_budgets', { id: '2026-01-cat-rent-reflect', month: 202601, category: 'cat-rent', amount: 111, carryover: 0 });
+    insert(db, 'zero_budgets', {
+      id: '2026-01-cat-rent',
+      month: 202601,
+      category: 'cat-rent',
+      amount: 55000,
+      carryover: 0,
+    });
+    insert(db, 'zero_budgets', {
+      id: '2026-01-cat-groceries',
+      month: 202601,
+      category: 'cat-groceries',
+      amount: 20000,
+      carryover: 0,
+    });
+    insert(db, 'zero_budgets', {
+      id: '2026-01-cat-old',
+      month: 202601,
+      category: 'cat-old',
+      amount: 9999,
+      carryover: 0,
+    });
+    insert(db, 'zero_budgets', {
+      id: '2026-02-cat-rent',
+      month: 202602,
+      category: 'cat-rent',
+      amount: 56000,
+      carryover: 1,
+    });
+    insert(db, 'reflect_budgets', {
+      id: '2026-01-cat-rent-reflect',
+      month: 202601,
+      category: 'cat-rent',
+      amount: 111,
+      carryover: 0,
+    });
     insert(db, 'zero_budget_months', { id: '2026-01', buffered: 5000 });
     db.close();
     return new Uint8Array(readFileSync(path));
@@ -161,8 +535,16 @@ describe('reading an Actual Budget export', () => {
     const root = await buildZip();
     const nested = await buildZip({ folder: 'my-budget' });
     const ynab = await writeZip([
-      { name: 'Plan.csv', data: new TextEncoder().encode('"Month","Category Group/Category"'), modified: new Date(2026, 0, 1) },
-      { name: 'Register.csv', data: new TextEncoder().encode('"Account","Flag","Date"'), modified: new Date(2026, 0, 1) },
+      {
+        name: 'Plan.csv',
+        data: new TextEncoder().encode('"Month","Category Group/Category"'),
+        modified: new Date(2026, 0, 1),
+      },
+      {
+        name: 'Register.csv',
+        data: new TextEncoder().encode('"Account","Flag","Date"'),
+        modified: new Date(2026, 0, 1),
+      },
     ]);
     expect(looksLikeActualExport(root)).toBe(true);
     expect(looksLikeActualExport(nested)).toBe(true);
@@ -174,7 +556,13 @@ describe('reading an Actual Budget export', () => {
   it('reads the accounts, categories, groups and ordinary payees, leaving out deleted rows', async () => {
     const parsed = await parseActualExport(await buildZip());
     expect(parsed.name).toBe('Demo Actual Budget');
-    expect(parsed.preferences).toEqual({ budgetType: 'envelope', currencyCode: 'USD', numberFormat: 'comma-dot', dateFormat: 'MM/dd/yyyy', hideFraction: false });
+    expect(parsed.preferences).toEqual({
+      budgetType: 'envelope',
+      currencyCode: 'USD',
+      numberFormat: 'comma-dot',
+      dateFormat: 'MM/dd/yyyy',
+      hideFraction: false,
+    });
     expect(parsed.accounts.map((a) => [a.id, a.name, a.offBudget, a.closed, a.sortOrder, a.lastReconciled])).toEqual([
       ['acct-checking', 'Checking', false, false, 1, '1767225600000'],
       ['acct-savings', 'Savings', false, false, 2, null],
@@ -202,7 +590,17 @@ describe('reading an Actual Budget export', () => {
     const parsed = await parseActualExport(await buildZip());
     const ids = parsed.transactions.map((t) => t.id);
     expect(parsed.transactions).toHaveLength(139);
-    expect(ids.slice(-9)).toEqual(['t-open', 't-rent', 't-groc', 't-xfer-in', 't-xfer-out', 't-split', 't-splitx', 't-splitx-other', 't-long']);
+    expect(ids.slice(-9)).toEqual([
+      't-open',
+      't-rent',
+      't-groc',
+      't-xfer-in',
+      't-xfer-out',
+      't-split',
+      't-splitx',
+      't-splitx-other',
+      't-long',
+    ]);
     expect(parsed.transactions.every((t, i, all) => i === 0 || all[i - 1].date <= t.date)).toBe(true);
     expect(ids).not.toContain('t-gone');
     expect(ids).not.toContain('t-orphan');
@@ -233,19 +631,80 @@ describe('reading an Actual Budget export', () => {
       splits: [],
     });
 
-    expect(byId.get('t-xfer-out')).toMatchObject({ payeeId: null, categoryId: null, transferId: 't-xfer-in', transferAccountId: 'acct-savings' });
-    expect(byId.get('t-xfer-in')).toMatchObject({ accountId: 'acct-savings', payeeId: null, categoryId: null, transferId: 't-xfer-out', transferAccountId: 'acct-checking', cleared: false });
+    expect(byId.get('t-xfer-out')).toMatchObject({
+      payeeId: null,
+      categoryId: null,
+      transferId: 't-xfer-in',
+      transferAccountId: 'acct-savings',
+    });
+    expect(byId.get('t-xfer-in')).toMatchObject({
+      accountId: 'acct-savings',
+      payeeId: null,
+      categoryId: null,
+      transferId: 't-xfer-out',
+      transferAccountId: 'acct-checking',
+      cleared: false,
+    });
 
-    expect(byId.get('t-split')).toMatchObject({ amount: -4000, categoryId: null, payeeId: 'p-shop', memo: 'Target run' });
+    expect(byId.get('t-split')).toMatchObject({
+      amount: -4000,
+      categoryId: null,
+      payeeId: 'p-shop',
+      memo: 'Target run',
+    });
     expect(byId.get('t-split')?.splits).toEqual([
-      { id: 't-split-1', amount: -3000, categoryId: 'cat-rent', payeeId: 'p-shop', memo: 'Line A', cleared: true, reconciled: false, transferId: null, transferAccountId: null },
-      { id: 't-split-2', amount: -1000, categoryId: 'cat-groceries', payeeId: 'p-shop', memo: 'Line B', cleared: true, reconciled: false, transferId: null, transferAccountId: null },
+      {
+        id: 't-split-1',
+        amount: -3000,
+        categoryId: 'cat-rent',
+        payeeId: 'p-shop',
+        memo: 'Line A',
+        cleared: true,
+        reconciled: false,
+        transferId: null,
+        transferAccountId: null,
+      },
+      {
+        id: 't-split-2',
+        amount: -1000,
+        categoryId: 'cat-groceries',
+        payeeId: 'p-shop',
+        memo: 'Line B',
+        cleared: true,
+        reconciled: false,
+        transferId: null,
+        transferAccountId: null,
+      },
     ]);
     expect(byId.get('t-splitx')?.splits).toEqual([
-      { id: 't-splitx-1', amount: -1000, categoryId: null, payeeId: null, memo: 'Savings part', cleared: true, reconciled: false, transferId: 't-splitx-other', transferAccountId: 'acct-savings' },
-      { id: 't-splitx-2', amount: -5000, categoryId: 'cat-rent', payeeId: 'p-shop', memo: 'Rent part', cleared: true, reconciled: false, transferId: null, transferAccountId: null },
+      {
+        id: 't-splitx-1',
+        amount: -1000,
+        categoryId: null,
+        payeeId: null,
+        memo: 'Savings part',
+        cleared: true,
+        reconciled: false,
+        transferId: 't-splitx-other',
+        transferAccountId: 'acct-savings',
+      },
+      {
+        id: 't-splitx-2',
+        amount: -5000,
+        categoryId: 'cat-rent',
+        payeeId: 'p-shop',
+        memo: 'Rent part',
+        cleared: true,
+        reconciled: false,
+        transferId: null,
+        transferAccountId: null,
+      },
     ]);
-    expect(byId.get('t-splitx-other')).toMatchObject({ transferId: 't-splitx-1', transferAccountId: 'acct-checking', payeeId: null });
+    expect(byId.get('t-splitx-other')).toMatchObject({
+      transferId: 't-splitx-1',
+      transferAccountId: 'acct-checking',
+      payeeId: null,
+    });
 
     const long = byId.get('t-long');
     expect(long?.memo).toBe(LONG_MEMO);
@@ -271,11 +730,17 @@ describe('reading an Actual Budget export', () => {
   it('refuses a file that is not an Actual export and explains which part is wrong', async () => {
     await expect(parseActualExport(new TextEncoder().encode('not a zip'))).rejects.toThrow(NotActualError);
     await expect(parseActualExport(new TextEncoder().encode('not a zip'))).rejects.toThrow(/zip/);
-    const noMeta = await writeZip([{ name: 'db.sqlite', data: new TextEncoder().encode('x'), modified: new Date(2026, 0, 1) }]);
+    const noMeta = await writeZip([
+      { name: 'db.sqlite', data: new TextEncoder().encode('x'), modified: new Date(2026, 0, 1) },
+    ]);
     await expect(parseActualExport(noMeta)).rejects.toThrow(/db\.sqlite and metadata\.json/);
     const badDb = await writeZip([
       { name: 'db.sqlite', data: new TextEncoder().encode('not sqlite'), modified: new Date(2026, 0, 1) },
-      { name: 'metadata.json', data: new TextEncoder().encode('{"budgetName":"Broken"}'), modified: new Date(2026, 0, 1) },
+      {
+        name: 'metadata.json',
+        data: new TextEncoder().encode('{"budgetName":"Broken"}'),
+        modified: new Date(2026, 0, 1),
+      },
     ]);
     await expect(parseActualExport(badDb)).rejects.toThrow(/db\.sqlite couldn’t be read/);
     const badMeta = await writeZip([
@@ -288,10 +753,20 @@ describe('reading an Actual Budget export', () => {
   it('marks each kind of wrong file with its own flag only, through the file picker’s reader', async () => {
     const actual = await parseNynabFile(await buildZip(), 'export.zip').catch((e: unknown) => e);
     expect(actual).toMatchObject({ spreadsheet: false, ynab4: false, actual: true });
-    const ynab4 = await writeZip([{ name: 'Home~D293CE43.ynab4/Budget.ymeta', data: new Uint8Array([1]), modified: new Date(2026, 0, 1) }]);
-    expect(await parseNynabFile(ynab4, 'Home.zip').catch((e: unknown) => e)).toMatchObject({ spreadsheet: false, ynab4: true, actual: false });
+    const ynab4 = await writeZip([
+      { name: 'Home~D293CE43.ynab4/Budget.ymeta', data: new Uint8Array([1]), modified: new Date(2026, 0, 1) },
+    ]);
+    expect(await parseNynabFile(ynab4, 'Home.zip').catch((e: unknown) => e)).toMatchObject({
+      spreadsheet: false,
+      ynab4: true,
+      actual: false,
+    });
     const plan = await writeZip([{ name: 'Plan.csv', data: new Uint8Array([1]), modified: new Date(2026, 0, 1) }]);
-    expect(await parseNynabFile(plan, 'Plan.zip').catch((e: unknown) => e)).toMatchObject({ spreadsheet: true, ynab4: false, actual: false });
+    expect(await parseNynabFile(plan, 'Plan.zip').catch((e: unknown) => e)).toMatchObject({
+      spreadsheet: true,
+      ynab4: false,
+      actual: false,
+    });
   });
 
   it('names an Actual export for what it is when it is picked as a YNAB file', async () => {
@@ -309,8 +784,16 @@ describe('reading an Actual Budget export', () => {
 
     const ynabText = new TextDecoder().decode(
       await writeZip([
-        { name: 'Plan.csv', data: new TextEncoder().encode('"Month","Category Group/Category"'), modified: new Date(2026, 0, 1) },
-        { name: 'Register.csv', data: new TextEncoder().encode('"Account","Flag","Date"'), modified: new Date(2026, 0, 1) },
+        {
+          name: 'Plan.csv',
+          data: new TextEncoder().encode('"Month","Category Group/Category"'),
+          modified: new Date(2026, 0, 1),
+        },
+        {
+          name: 'Register.csv',
+          data: new TextEncoder().encode('"Account","Flag","Date"'),
+          modified: new Date(2026, 0, 1),
+        },
       ]),
     );
     let spreadsheet: unknown;

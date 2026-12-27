@@ -66,7 +66,14 @@ describe('the first paint agrees with the app', () => {
           else origin.data.set(KEY, saved);
           const inline = paintedBy(() => new Function(script)());
           // A fresh tab each time: the store keeps the choice it last read, as the app's does.
-          const fresh = createSettings({ getItem: (k) => origin.data.get(k) ?? null, setItem: (k, v) => void origin.data.set(k, v), removeItem: (k) => void origin.data.delete(k) }, { prefix: 'dollar-duty.', defaultAppKey: '' });
+          const fresh = createSettings(
+            {
+              getItem: (k) => origin.data.get(k) ?? null,
+              setItem: (k, v) => void origin.data.set(k, v),
+              removeItem: (k) => void origin.data.delete(k),
+            },
+            { prefix: 'dollar-duty.', defaultAppKey: '' },
+          );
           const app = paintedBy(() => startAppearance(fresh));
           expect(inline, `saved=${saved} phoneIsDark=${phoneIsDark}`).toEqual(app);
         }

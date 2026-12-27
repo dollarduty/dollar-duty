@@ -42,7 +42,13 @@ export function Providers({
   );
 }
 
-function Opened({ budgets, children }: { budgets: Budgets; children: (open: OpenBudget, view: BudgetView) => ReactNode }) {
+function Opened({
+  budgets,
+  children,
+}: {
+  budgets: Budgets;
+  children: (open: OpenBudget, view: BudgetView) => ReactNode;
+}) {
   const open = useWatchedOpenBudget(budgets);
   const view = open.view();
   return (

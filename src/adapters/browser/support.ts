@@ -70,11 +70,11 @@ export function missingBrowserFeatures(): MissingFeature[] {
 export function unsupportedBrowserHtml(missing: MissingFeature[]): string {
   const items = missing.map((feature) => `<li>${MISSING_WORDS[feature]}</li>`).join('');
   const advice: string[] = [];
-  if (missing.includes('site-data')) advice.push('Allow site data for this site or leave private browsing, then reload.');
-  if (missing.some((feature) => OLD_BROWSER.includes(feature))) advice.push(`On a Mac, update Safari or use a current browser. ${UPGRADE_TEXT}`);
-  const action = advice.length
-    ? `<p style="margin: 0 0 8px;">${advice.join(' ')}</p>`
-    : '';
+  if (missing.includes('site-data'))
+    advice.push('Allow site data for this site or leave private browsing, then reload.');
+  if (missing.some((feature) => OLD_BROWSER.includes(feature)))
+    advice.push(`On a Mac, update Safari or use a current browser. ${UPGRADE_TEXT}`);
+  const action = advice.length ? `<p style="margin: 0 0 8px;">${advice.join(' ')}</p>` : '';
   return `<main style="max-width: 32rem; margin: 15vh auto 0; padding: 0 24px; font-family: system-ui, -apple-system, sans-serif; font-size: 16px; line-height: 1.5;">
   <h1 style="font-size: 1.5rem; margin: 0 0 12px;">Dollar Duty can’t run in this browser</h1>
   <p style="margin: 0 0 8px;">This browser is missing something Dollar Duty needs:</p>

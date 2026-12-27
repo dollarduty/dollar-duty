@@ -12,9 +12,24 @@
 // account ("[Name]") is no transfer, as desktop's QIF import reads it as a category's name.
 import type { Entity } from '../../sync';
 import { type BankTx, type Ctx, type Line, payeeFill, type PayeeModes } from '../model';
-import { DEFERRED_INCOME, HIDDEN_MASTER, IMMEDIATE_INCOME, isTransferPayee, SPLIT, STARTING_BALANCE_PAYEE } from '../../core/schema';
+import {
+  DEFERRED_INCOME,
+  HIDDEN_MASTER,
+  IMMEDIATE_INCOME,
+  isTransferPayee,
+  SPLIT,
+  STARTING_BALANCE_PAYEE,
+} from '../../core/schema';
 import { type MatchCandidate, matchInAccount, matchOtherSide } from '../../core/import-match';
-import { idFromSeed, isMatched, isSplitLineTransfer, splitHasTransfer, text, transaction, transferPayee } from './records';
+import {
+  idFromSeed,
+  isMatched,
+  isSplitLineTransfer,
+  splitHasTransfer,
+  text,
+  transaction,
+  transferPayee,
+} from './records';
 
 /** A transaction of the file as the screens import it: its payee and memo as chosen (swapped or not), its date read. */
 export interface ImportRow {
@@ -62,10 +77,19 @@ function bankRows(rows: readonly ImportRow[], own: readonly Entity[]): ImportRow
   const byYnabId = new Map(own.filter((e) => text(e.YNABID)).map((e) => [text(e.YNABID), e]));
   const pulled = new Set(own.map((e) => text(e.FITID)).filter((f) => f.startsWith(BANK_FITID)));
   // Rows pulled before are left out by their bank id, so their numbers are free for the new ones.
-  const used = new Set<string>([...byYnabId.keys(), ...rows.filter((r) => !(r.fitId && pulled.has(r.fitId))).map((r) => r.ynabId)]);
+  const used = new Set<string>([
+    ...byYnabId.keys(),
+    ...rows.filter((r) => !(r.fitId && pulled.has(r.fitId))).map((r) => r.ynabId),
+  ]);
   return rows.map((row) => {
     const clash = byYnabId.get(row.ynabId);
-    if (!row.fitId?.startsWith(BANK_FITID) || pulled.has(row.fitId) || !clash || !text(clash.FITID).startsWith(BANK_FITID)) return row;
+    if (
+      !row.fitId?.startsWith(BANK_FITID) ||
+      pulled.has(row.fitId) ||
+      !clash ||
+      !text(clash.FITID).startsWith(BANK_FITID)
+    )
+      return row;
     const stem = row.ynabId.slice(0, row.ynabId.lastIndexOf(':') + 1);
     let n = 1;
     while (used.has(`${stem}${n}`)) n++;
@@ -96,9 +120,11 @@ export interface Planned {
 }
 
 /** "Transfer : Name", spaces aside. */
-const transferTarget = (payee: string) => (payee.replace(/ /g, '').toLowerCase().startsWith('transfer:') ? payee.slice(payee.indexOf(':') + 1).trim() : null);
+const transferTarget = (payee: string) =>
+  payee.replace(/ /g, '').toLowerCase().startsWith('transfer:') ? payee.slice(payee.indexOf(':') + 1).trim() : null;
 
-const days = (a: string, b: string) => Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86400000);
+const days = (a: string, b: string) =>
+  Math.round((Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / 86400000);
 
 /** A live transaction's source as desktop reads it: none is entered by hand. */
 const sourceOf = (e: Entity) => (e.source === 'Imported' || e.source === 'ImportedIphone' ? e.source : 'UserEntered');
@@ -112,8 +138,13 @@ export function categoryByName(c: Ctx, name: string): string | null {
   const at = name.indexOf(':');
   if (at < 0) return null;
   const master = name.slice(0, at).trim().toLowerCase();
-  const sub = name.slice(at + 1).trim().replace(/\s*:\s*/g, '-').toLowerCase();
-  if (master === 'income') return sub === 'available this month' ? IMMEDIATE_INCOME : sub === 'available next month' ? DEFERRED_INCOME : null;
+  const sub = name
+    .slice(at + 1)
+    .trim()
+    .replace(/\s*:\s*/g, '-')
+    .toLowerCase();
+  if (master === 'income')
+    return sub === 'available this month' ? IMMEDIATE_INCOME : sub === 'available next month' ? DEFERRED_INCOME : null;
   for (const e of c.replica.entities.values()) {
     if (e.entityType !== 'category' || e.isTombstone || e.masterCategoryId === HIDDEN_MASTER) continue;
     if (text(e.name).toLowerCase() !== sub) continue;
@@ -131,23 +162,38 @@ const isSplitName = (name: string) => /^(__internal__\s*:\s*)?split\b/i.test(nam
  * name) whose import rules match it, renames it and fills in its category when it has none. Transfer payees are left
  * out: renaming to one would make a transfer, which an import doesn't. `modes` is how payees fill in their category.
  */
-function applyRules(c: Ctx, payee: string, accountOnBudget: boolean, modes: PayeeModes): { payee: { id: string | null; name: string } | null; categoryId: string | null } {
+function applyRules(
+  c: Ctx,
+  payee: string,
+  accountOnBudget: boolean,
+  modes: PayeeModes,
+): { payee: { id: string | null; name: string } | null; categoryId: string | null } {
   if (!payee) return { payee: null, categoryId: null };
-  const payees = [...c.replica.entities.values()].filter((e) => e.entityType === 'payee' && !e.isTombstone && e.enabled !== false && !isTransferPayee(e.entityId));
+  const payees = [...c.replica.entities.values()].filter(
+    (e) => e.entityType === 'payee' && !e.isTombstone && e.enabled !== false && !isTransferPayee(e.entityId),
+  );
   const wanted = payee.toLowerCase();
   const fill = (p: Entity) => {
-    const live = (id: string) => id === IMMEDIATE_INCOME || id === DEFERRED_INCOME || c.live(id)?.entityType === 'category';
+    const live = (id: string) =>
+      id === IMMEDIATE_INCOME || id === DEFERRED_INCOME || c.live(id)?.entityType === 'category';
     // One the person set to always be used is passed over while hidden, as the screens pass it over.
-    const { categoryId: cat } = payeeFill(modes[p.entityId], (p.autoFillCategoryId as string | null | undefined) ?? null, (id) => live(id) && c.live(id)?.masterCategoryId !== HIDDEN_MASTER);
+    const { categoryId: cat } = payeeFill(
+      modes[p.entityId],
+      (p.autoFillCategoryId as string | null | undefined) ?? null,
+      (id) => live(id) && c.live(id)?.masterCategoryId !== HIDDEN_MASTER,
+    );
     const ok = accountOnBudget && cat && cat !== SPLIT && live(cat);
     return { payee: { id: p.entityId, name: text(p.name) }, categoryId: ok ? cat : null };
   };
   const exact = payees.find((p) => text(p.name).toLowerCase() === wanted);
   if (exact) return fill(exact);
   if (transferTarget(payee) === null) {
-    const rules = [...c.replica.entities.values()].filter((e) => e.entityType === 'payeeStringCondition' && !e.isTombstone);
+    const rules = [...c.replica.entities.values()].filter(
+      (e) => e.entityType === 'payeeStringCondition' && !e.isTombstone,
+    );
     const sorted = payees.sort((a, b) => text(a.name).toLowerCase().localeCompare(text(b.name).toLowerCase()));
-    for (const p of sorted) if (rules.some((r) => r.parentPayeeId === p.entityId && ruleMatches(r, payee))) return fill(p);
+    for (const p of sorted)
+      if (rules.some((r) => r.parentPayeeId === p.entityId && ruleMatches(r, payee))) return fill(p);
   }
   return { payee: { id: null, name: payee }, categoryId: null };
 }
@@ -159,7 +205,14 @@ function applyRules(c: Ctx, payee: string, accountOnBudget: boolean, modes: Paye
 function transferAccount(c: Ctx, accountId: string, name: string): string | null {
   const wanted = name.trim().toLowerCase();
   if (!wanted || text(c.live(accountId)?.accountName).toLowerCase() === wanted) return null;
-  for (const e of c.replica.entities.values()) if (e.entityType === 'account' && !e.isTombstone && e.entityId !== accountId && text(e.accountName).toLowerCase() === wanted) return e.entityId;
+  for (const e of c.replica.entities.values())
+    if (
+      e.entityType === 'account' &&
+      !e.isTombstone &&
+      e.entityId !== accountId &&
+      text(e.accountName).toLowerCase() === wanted
+    )
+      return e.entityId;
   return null;
 }
 
@@ -195,7 +248,20 @@ function bankTx(c: Ctx, accountId: string, row: ImportRow, modes: PayeeModes): B
     // The category stays only on the budget side of money leaving the budget, as the register's transfers keep it.
     const keeps = onBudget && c.live(to)?.onBudget === false;
     const r = resolve(row.category, memo);
-    return { accountId, date: row.date, amount: c.round(row.amount), payee: null, categoryId: keeps ? r.categoryId : null, memo: r.memo, checkNumber: row.checkNumber?.trim() || null, importedPayee: payee || null, ynabId: row.ynabId, fitId: row.fitId, lines: null, transfer: { accountId: to, partnerId: '' } };
+    return {
+      accountId,
+      date: row.date,
+      amount: c.round(row.amount),
+      payee: null,
+      categoryId: keeps ? r.categoryId : null,
+      memo: r.memo,
+      checkNumber: row.checkNumber?.trim() || null,
+      importedPayee: payee || null,
+      ynabId: row.ynabId,
+      fitId: row.fitId,
+      lines: null,
+      transfer: { accountId: to, partnerId: '' },
+    };
   }
   const ruled = applyRules(c, payee, onBudget, modes);
   return {
@@ -220,7 +286,8 @@ function candidatesByAccount(c: Ctx): (accountId: string) => readonly MatchCandi
     const known = byAccount.get(accountId);
     if (known) return known;
     const found: MatchCandidate[] = [];
-    for (const e of c.replica.entities.values()) if (e.entityType === 'transaction' && !e.isTombstone && e.accountId === accountId) found.push(candidate(c, e));
+    for (const e of c.replica.entities.values())
+      if (e.entityType === 'transaction' && !e.isTombstone && e.accountId === accountId) found.push(candidate(c, e));
     byAccount.set(accountId, found);
     return found;
   };
@@ -249,22 +316,35 @@ function candidate(c: Ctx, e: Entity): MatchCandidate {
 
 /** The account's Starting Balance transaction. */
 function startingBalanceOf(c: Ctx, accountId: string): Entity | undefined {
-  return [...c.replica.entities.values()].find((e) => e.entityType === 'transaction' && !e.isTombstone && e.accountId === accountId && text(c.live(String(e.payeeId ?? ''))?.name) === STARTING_BALANCE_PAYEE);
+  return [...c.replica.entities.values()].find(
+    (e) =>
+      e.entityType === 'transaction' &&
+      !e.isTombstone &&
+      e.accountId === accountId &&
+      text(c.live(String(e.payeeId ?? ''))?.name) === STARTING_BALANCE_PAYEE,
+  );
 }
 
 /** What importing `plan` would do to the budget `c` holds, row by row, in the file's order. */
 export function planImport(c: Ctx, plan: ImportPlan, modes: PayeeModes = {}): Planned {
   const account = c.live(plan.accountId);
-  const own = [...c.replica.entities.values()].filter((e) => e.entityType === 'transaction' && !e.isTombstone && e.accountId === plan.accountId);
+  const own = [...c.replica.entities.values()].filter(
+    (e) => e.entityType === 'transaction' && !e.isTombstone && e.accountId === plan.accountId,
+  );
   // Its first transaction's date.
-  const start = own.reduce<string | null>((min, e) => (min === null || String(e.date) < min ? String(e.date) : min), null);
+  const start = own.reduce<string | null>(
+    (min, e) => (min === null || String(e.date) < min ? String(e.date) : min),
+    null,
+  );
   const opening = startingBalanceOf(c, plan.accountId);
   const include = plan.includeBeforeStart && Boolean(opening);
   const rows: Planned['rows'] = [];
   if (account?.entityType !== 'account') return { rows, startingBalance: null, canIncludeBeforeStart: false };
   const byYnabId = new Map(own.filter((e) => text(e.YNABID)).map((e) => [text(e.YNABID), e.entityId]));
   // A bank pull: the account's transactions by the bank's id, which a repeat pull is left out by first.
-  const byBankId = plan.fromBank ? new Map(own.filter((e) => text(e.FITID).startsWith(BANK_FITID)).map((e) => [text(e.FITID), e.entityId])) : null;
+  const byBankId = plan.fromBank
+    ? new Map(own.filter((e) => text(e.FITID).startsWith(BANK_FITID)).map((e) => [text(e.FITID), e.entityId]))
+    : null;
   const taken = new Set<string>();
   const used = new Set<string>();
   const merged = new Set<string>();
@@ -289,7 +369,11 @@ export function planImport(c: Ctx, plan: ImportPlan, modes: PayeeModes = {}): Pl
     if (row.fitId) {
       // One imported with this bank id but no YNABID, of the amount, within 4 days.
       const prior = own.find((e) => !text(e.YNABID) && text(e.FITID) === row.fitId && !taken.has(e.entityId));
-      if (prior && c.round(Number(prior.amount ?? 0)) === c.round(row.amount) && Math.abs(days(String(prior.date), row.date)) <= 4) {
+      if (
+        prior &&
+        c.round(Number(prior.amount ?? 0)) === c.round(row.amount) &&
+        Math.abs(days(String(prior.date), row.date)) <= 4
+      ) {
         taken.add(prior.entityId);
         byYnabId.set(row.ynabId, prior.entityId);
         rows.push({ row, outcome: { kind: 'already', existingId: prior.entityId, takesYnabId: true } });
@@ -336,7 +420,12 @@ export function planImport(c: Ctx, plan: ImportPlan, modes: PayeeModes = {}): Pl
   // What was imported before the start comes out of the starting balance, now dated first.
   const startingBalance =
     include && opening && before !== 0 && earliest
-      ? { id: opening.entityId, amount: c.round(Number(opening.amount ?? 0) - before), date: earliest, was: { amount: c.round(Number(opening.amount ?? 0)), date: String(opening.date) } }
+      ? {
+          id: opening.entityId,
+          amount: c.round(Number(opening.amount ?? 0) - before),
+          date: earliest,
+          was: { amount: c.round(Number(opening.amount ?? 0)), date: String(opening.date) },
+        }
       : null;
   return { rows, startingBalance, canIncludeBeforeStart: Boolean(opening) };
 }
@@ -344,11 +433,19 @@ export function planImport(c: Ctx, plan: ImportPlan, modes: PayeeModes = {}): Pl
 /** How many of each outcome, as desktop's import results count them. */
 export function importCounts(p: Planned): { imported: number; matched: number; already: number; beforeStart: number } {
   const n = (k: Outcome['kind']) => p.rows.filter((r) => r.outcome.kind === k).length;
-  return { imported: n('new') + n('matched') + n('transfer') + n('transfer-merged'), matched: n('matched'), already: n('already'), beforeStart: n('before-start') };
+  return {
+    imported: n('new') + n('matched') + n('transfer') + n('transfer-merged'),
+    matched: n('matched'),
+    already: n('already'),
+    beforeStart: n('before-start'),
+  };
 }
 
 /** The transfers an import makes, and how many of their other sides were matched with imports in each account. */
-export function transferCounts(p: Planned, name: (accountId: string) => string): { transfers: number; merged: { accountId: string; name: string; count: number }[] } {
+export function transferCounts(
+  p: Planned,
+  name: (accountId: string) => string,
+): { transfers: number; merged: { accountId: string; name: string; count: number }[] } {
   const merged = new Map<string, number>();
   let transfers = 0;
   for (const { outcome: o } of p.rows) {
@@ -361,15 +458,43 @@ export function transferCounts(p: Planned, name: (accountId: string) => string):
 // Writing them ---------------------------------------------------------------------------------------------------------
 
 /** The fields every transaction desktop writes carries, in a matched pair's copies. */
-const COPIED = ['amount', 'accountId', 'checkNumber', 'source', 'targetAccountId', 'transferTransactionId', 'categoryId', 'dateEnteredFromSchedule', 'FITID', 'accepted', 'subTransactions', 'cleared', 'importedPayee', 'flag', 'memo', 'date', 'payeeId', 'YNABID'] as const;
+const COPIED = [
+  'amount',
+  'accountId',
+  'checkNumber',
+  'source',
+  'targetAccountId',
+  'transferTransactionId',
+  'categoryId',
+  'dateEnteredFromSchedule',
+  'FITID',
+  'accepted',
+  'subTransactions',
+  'cleared',
+  'importedPayee',
+  'flag',
+  'memo',
+  'date',
+  'payeeId',
+  'YNABID',
+] as const;
 
 /** The id of a transaction's copy inside a matched pair. */
-export const matchedCopyId = (parentId: string, originalId: string) => `MT/${parentId}/MatchedTransaction/${originalId}`;
+export const matchedCopyId = (parentId: string, originalId: string) =>
+  `MT/${parentId}/MatchedTransaction/${originalId}`;
 /** The id of the transaction it is a copy of. */
-export const originalOfCopy = (copyId: string) => copyId.slice(copyId.lastIndexOf('MatchedTransaction/') + 'MatchedTransaction/'.length);
+export const originalOfCopy = (copyId: string) =>
+  copyId.slice(copyId.lastIndexOf('MatchedTransaction/') + 'MatchedTransaction/'.length);
 
 const copyOf = (e: Entity, parentId: string): Entity => {
-  const copy: Entity = { entityId: matchedCopyId(parentId, e.entityId), entityType: 'matchedTransaction', parentTransactionIdIfMatched: parentId, isTombstone: false, isResolvedConflict: false, madeWithKnowledge: null };
+  const copy: Entity = {
+    entityId: matchedCopyId(parentId, e.entityId),
+    entityType: 'matchedTransaction',
+    parentTransactionIdIfMatched: parentId,
+    isTombstone: false,
+    isResolvedConflict: false,
+    madeWithKnowledge: null,
+  };
   for (const k of COPIED) copy[k] = e[k] ?? (k === 'accepted' ? true : null);
   return copy;
 };
@@ -386,9 +511,22 @@ export function writeImported(c: Ctx, id: string, tx: BankTx): string | undefine
   if (e && !e.isTombstone) return undefined;
   if (c.live(tx.accountId)?.entityType !== 'account') return 'Account not found in the budget';
   const transfer = tx.transfer ?? null;
-  if (transfer && (c.live(transfer.accountId)?.entityType !== 'account' || c.live(transfer.partnerId))) return 'Transfer account not found in the budget';
+  if (transfer && (c.live(transfer.accountId)?.entityType !== 'account' || c.live(transfer.partnerId)))
+    return 'Transfer account not found in the budget';
   const payeeId = transfer ? transferPayee(c, transfer.accountId) : c.payee(tx.payee, null);
-  const subs = tx.lines?.map((l, i) => ({ entityId: idFromSeed(`${id}/${i}`), entityType: 'subTransaction', parentTransactionId: id, amount: c.round(l.amount), categoryId: l.categoryId, memo: l.memo.trim() || null, targetAccountId: null, transferTransactionId: null, checkNumber: null, isTombstone: false, madeWithKnowledge: null }));
+  const subs = tx.lines?.map((l, i) => ({
+    entityId: idFromSeed(`${id}/${i}`),
+    entityType: 'subTransaction',
+    parentTransactionId: id,
+    amount: c.round(l.amount),
+    categoryId: l.categoryId,
+    memo: l.memo.trim() || null,
+    targetAccountId: null,
+    transferTransactionId: null,
+    checkNumber: null,
+    isTombstone: false,
+    madeWithKnowledge: null,
+  }));
   c.replica.write(id, {
     entityType: 'transaction',
     accountId: tx.accountId,
@@ -458,8 +596,15 @@ export function writeMatch(c: Ctx, bankId: string, userId: string): undefined {
   const bank = transaction(c, bankId);
   const user = transaction(c, userId);
   if (!bank || !user || bankId === userId || isMatched(bank) || isMatched(user)) return undefined;
-  if (bank.accountId !== user.accountId || c.round(Number(bank.amount ?? 0)) !== c.round(Number(user.amount ?? 0))) return undefined;
-  if (user.categoryId === SPLIT || bank.categoryId === SPLIT || isSplitLineTransfer(c, user) || isSplitLineTransfer(c, bank)) return undefined;
+  if (bank.accountId !== user.accountId || c.round(Number(bank.amount ?? 0)) !== c.round(Number(user.amount ?? 0)))
+    return undefined;
+  if (
+    user.categoryId === SPLIT ||
+    bank.categoryId === SPLIT ||
+    isSplitLineTransfer(c, user) ||
+    isSplitLineTransfer(c, bank)
+  )
+    return undefined;
   const side = user.payeeId ? user : bank;
   const bankCopy = copyOf(bank, bankId);
   const userCopy = copyOf(user, bankId);
@@ -488,7 +633,11 @@ function pointOtherSide(c: Ctx, id: string) {
   const e = transaction(c, id);
   const other = e?.transferTransactionId ? transaction(c, String(e.transferTransactionId)) : undefined;
   if (!e || !other) return;
-  const want: Partial<Entity> = { transferTransactionId: id, date: e.date, memo: (e.memo as string | null | undefined) ?? null };
+  const want: Partial<Entity> = {
+    transferTransactionId: id,
+    date: e.date,
+    memo: (e.memo as string | null | undefined) ?? null,
+  };
   const patch = Object.fromEntries(Object.entries(want).filter(([k, v]) => (other[k] ?? null) !== v));
   if (Object.keys(patch).length) c.replica.write(other.entityId, patch);
 }
@@ -506,7 +655,13 @@ export function matchedCopies(e: Entity): { bank: Entity; user: Entity } | null 
 export function canUnmatch(e: Entity): boolean {
   const pair = matchedCopies(e);
   if (!pair) return false;
-  return [pair.bank, pair.user, e].every((m) => m.categoryId !== SPLIT && !m.transferTransactionId && !m.targetAccountId && !(Array.isArray(m.subTransactions) && m.subTransactions.length));
+  return [pair.bank, pair.user, e].every(
+    (m) =>
+      m.categoryId !== SPLIT &&
+      !m.transferTransactionId &&
+      !m.targetAccountId &&
+      !(Array.isArray(m.subTransactions) && m.subTransactions.length),
+  );
 }
 
 /**
@@ -515,7 +670,12 @@ export function canUnmatch(e: Entity): boolean {
  */
 function canRestore(e: Entity): boolean {
   const pair = matchedCopies(e);
-  return Boolean(pair) && [pair?.bank, pair?.user, e].every((m) => m && m.categoryId !== SPLIT && !(Array.isArray(m.subTransactions) && m.subTransactions.length));
+  return (
+    Boolean(pair) &&
+    [pair?.bank, pair?.user, e].every(
+      (m) => m && m.categoryId !== SPLIT && !(Array.isArray(m.subTransactions) && m.subTransactions.length),
+    )
+  );
 }
 
 /**
@@ -539,7 +699,13 @@ export function writeUnmatch(c: Ctx, id: string): string | undefined {
   const userId = originalOfCopy(user.entityId);
   // Brought back only when nothing live has its id.
   if (!c.live(userId)) {
-    c.replica.write(userId, { entityType: 'transaction', ...restore(user), categoryId: category, subTransactions: null, isTombstone: false });
+    c.replica.write(userId, {
+      entityType: 'transaction',
+      ...restore(user),
+      categoryId: category,
+      subTransactions: null,
+      isTombstone: false,
+    });
     pointOtherSide(c, userId);
   }
   pointOtherSide(c, id);

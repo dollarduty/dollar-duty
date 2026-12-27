@@ -25,7 +25,10 @@ export const budgetWords = {
 };
 
 /** The budget's view keys (⌥⌘1 to 3, and ⇧⌘. as Finder's show-hidden-files), read from the key's place, not its character. */
-export function budgetViewKey(e: { code: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }, mac: boolean): Command | null {
+export function budgetViewKey(
+  e: { code: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean },
+  mac: boolean,
+): Command | null {
   const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
   if (!mod) return null;
   if (e.altKey && !e.shiftKey && /^Digit[123]$/.test(e.code)) return `budget-months-${e.code.slice(5)}` as Command;
@@ -39,7 +42,10 @@ const monthsKey = (n: number, mac: boolean) => (mac ? `⌥⌘${n}` : `Ctrl+Alt+$
 export const inspectorKeyLabel = (mac: boolean) => keyLabel('.', mac);
 
 /** Whether a key press is the inspector's, read from the key's place (Period), as the view keys are; ⇧ is hidden categories'. */
-export function isInspectorKey(e: { code: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }, mac: boolean): boolean {
+export function isInspectorKey(
+  e: { code: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean },
+  mac: boolean,
+): boolean {
   const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
   return mod && !e.altKey && !e.shiftKey && e.code === 'Period';
 }
@@ -60,7 +66,10 @@ export const syncWords = 'Sync now';
 export const syncKeyLabel = (mac: boolean) => keyLabel('S', mac);
 
 /** Whether a key press is Sync now's: ⌘S or Ctrl+S, with no other modifier. */
-export function isSyncKey(e: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }, mac: boolean): boolean {
+export function isSyncKey(
+  e: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean },
+  mac: boolean,
+): boolean {
   const mod = mac ? e.metaKey && !e.ctrlKey : e.ctrlKey && !e.metaKey;
   return mod && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 's';
 }
@@ -70,7 +79,11 @@ export function isSyncKey(e: { key: string; metaKey: boolean; ctrlKey: boolean; 
  * this device rather than to the budget (whose own menu is its name in the title bar). Sync comes first, under when the
  * budget last synced, as VS Code keeps Settings Sync in its account's menu. Hide amounts is ticked while on.
  */
-export function accountItems(s: { amountsHidden: boolean; sync?: { said: string; syncing: boolean }; mac?: boolean }): MenuItemData<AccountCommand>[] {
+export function accountItems(s: {
+  amountsHidden: boolean;
+  sync?: { said: string; syncing: boolean };
+  mac?: boolean;
+}): MenuItemData<AccountCommand>[] {
   const sync: MenuItemData<AccountCommand>[] = s.sync
     ? [
         { type: LABEL, name: 'synced', text: s.sync.said },
@@ -91,7 +104,8 @@ export function accountItems(s: { amountsHidden: boolean; sync?: { said: string;
 }
 
 /** Whether a key press is Help's: "?", read as the character, since keyboards put it in different places. */
-export const isHelpKey = (e: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean }): boolean => e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey;
+export const isHelpKey = (e: { key: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean }): boolean =>
+  e.key === '?' && !e.metaKey && !e.ctrlKey && !e.altKey;
 
 /**
  * A shortcut's keys as they are drawn: the keys pressed together, one cap each (⇧⌘Z is ⇧ ⌘ Z; Ctrl+Shift+Z is Ctrl
@@ -107,7 +121,10 @@ export function keyCaps(keys: string): ({ caps: string[] } | { word: string })[]
 }
 
 /** The shortcuts whose page, keys or words hold what is typed; all of them for nothing typed. */
-export function matchingShortcuts<R extends { where: string; keys: string; what: string }>(rows: R[], typed: string): R[] {
+export function matchingShortcuts<R extends { where: string; keys: string; what: string }>(
+  rows: R[],
+  typed: string,
+): R[] {
   const q = typed.trim().toLowerCase();
   return q ? rows.filter((r) => `${r.where} ${r.keys} ${r.what}`.toLowerCase().includes(q)) : rows;
 }
@@ -122,19 +139,31 @@ export function shortcuts(mac: boolean): { where: string; keys: string; what: st
     { where: 'Anywhere', keys: keyLabel(']', mac), what: 'Forward' },
     { where: 'Anywhere', keys: keyLabel('\\', mac), what: 'Collapse or expand the sidebar' },
     { where: 'Anywhere', keys: keyLabel('K', mac), what: 'Search everything (pages, accounts, categories, payees)' },
-    { where: 'Anywhere', keys: keyLabel('F', mac), what: 'Find on the page (categories, transactions, payees, schedules)' },
+    {
+      where: 'Anywhere',
+      keys: keyLabel('F', mac),
+      what: 'Find on the page (categories, transactions, payees, schedules)',
+    },
     { where: 'Anywhere', keys: '?', what: 'Open Help' },
     { where: 'Budget', keys: '← →', what: 'The month before or after' },
     { where: 'Budget', keys: '0', what: 'Back to this month' },
     { where: 'Budget', keys: '/', what: 'Search categories (on a figure, / divides it)' },
     { where: 'Budget', keys: 'F2', what: 'On a figure: what to fill it in with (last month, averages, scheduled)' },
     { where: 'Budget', keys: hiddenKey(mac), what: 'Show or hide the hidden categories' },
-    { where: 'Budget', keys: `${monthsKey(1, mac)} ${monthsKey(2, mac)} ${monthsKey(3, mac)}`, what: 'Show up to 1, 2 or 3 months' },
+    {
+      where: 'Budget',
+      keys: `${monthsKey(1, mac)} ${monthsKey(2, mac)} ${monthsKey(3, mac)}`,
+      what: 'Show up to 1, 2 or 3 months',
+    },
     { where: 'Budget', keys: inspectorKeyLabel(mac), what: 'Show or hide the inspector' },
     { where: 'Budget', keys: '⌥-click an arrow', what: 'Open or shut every group' },
     { where: 'Register', keys: keyLabel('N', mac), what: 'Add a transaction' },
     { where: 'Register', keys: keyLabel('A', mac), what: 'Select every transaction' },
-    { where: 'Register', keys: `C or ${keyLabel('C', mac, true)}`, what: 'Mark the selected transactions cleared or uncleared' },
+    {
+      where: 'Register',
+      keys: `C or ${keyLabel('C', mac, true)}`,
+      what: 'Mark the selected transactions cleared or uncleared',
+    },
     { where: 'Register', keys: keyLabel('K', mac), what: 'Approve the selected transactions' },
     { where: 'Register', keys: mac ? '⌫ or ⌦' : 'Delete', what: 'Delete the selected transactions' },
     { where: 'Amount field', keys: '+ − * /', what: 'Go on from the figure: 40 then +5 makes 45' },
@@ -149,4 +178,3 @@ export function shortcuts(mac: boolean): { where: string; keys: string; what: st
     { where: 'Sidebar edge', keys: 'Enter or double-click', what: 'Back to the default width' },
   ];
 }
-

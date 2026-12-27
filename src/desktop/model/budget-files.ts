@@ -19,7 +19,8 @@ export const PLACES: readonly Place[] = [
 
 /** The place `at` is in: the place itself, or the deepest one it is a folder of. */
 export function placeOf(at: Where, places: readonly Place[] = PLACES): Place {
-  const inside = (p: Place) => (p.at === undefined || at === undefined ? p.at === at : p.at === '/' || at === p.at || at.startsWith(`${p.at}/`));
+  const inside = (p: Place) =>
+    p.at === undefined || at === undefined ? p.at === at : p.at === '/' || at === p.at || at.startsWith(`${p.at}/`);
   return places.filter(inside).sort((a, b) => (b.at ?? '').length - (a.at ?? '').length)[0] ?? places[0];
 }
 
@@ -44,11 +45,15 @@ export function pathSteps(at: Where, places: readonly Place[] = PLACES): Step[] 
 }
 
 /** The order a list opens in: newest edit first where there are dates, by name in a browsed folder. */
-export const naturalSort = (at: Where): NonNullable<Sort> => (at === undefined ? { key: 'edited', dir: 'desc' } : { key: 'name', dir: 'asc' });
+export const naturalSort = (at: Where): NonNullable<Sort> =>
+  at === undefined ? { key: 'edited', dir: 'desc' } : { key: 'name', dir: 'asc' };
 
 /** The rows in order, budgets before folders: a budget is what is being looked for. One with no date comes last by date. */
 export function orderedChoices(choices: readonly Choice[], sort: Sort): Choice[] {
-  const rows = sortRows([...choices], sort, { name: (c) => c.name, edited: (c) => (c.edited ? Date.parse(c.edited) : '') });
+  const rows = sortRows([...choices], sort, {
+    name: (c) => c.name,
+    edited: (c) => (c.edited ? Date.parse(c.edited) : ''),
+  });
   return [...rows.filter((c) => c.kind === 'budget'), ...rows.filter((c) => c.kind === 'folder')];
 }
 

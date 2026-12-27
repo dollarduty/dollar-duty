@@ -7,7 +7,8 @@ import { type MonthFigures, targetProgress } from '../../src/engine/core/targets
 import { nynabTarget } from '../../src/engine/import/nynab-targets';
 import type { NynabCategory, NynabMonth } from '../../src/engine/core/nynab-types';
 
-const plan = JSON.parse(readFileSync(new URL('../fixtures/nynab/example-plan.json', import.meta.url), 'utf8')).data.plan as {
+const plan = JSON.parse(readFileSync(new URL('../fixtures/nynab/example-plan.json', import.meta.url), 'utf8')).data
+  .plan as {
   categories: NynabCategory[];
   months: NynabMonth[];
   currency_format: { decimal_digits: number };
@@ -20,19 +21,27 @@ const figuresOf = (id: string) => {
   const by = new Map<string, MonthFigures>();
   for (const m of plan.months) {
     const c = m.categories.find((x) => x.id === id);
-    if (c) by.set(m.month.slice(0, 7), { budgeted: units(c.budgeted), activity: units((c as unknown as { activity: number }).activity), available: units(c.balance) });
+    if (c)
+      by.set(m.month.slice(0, 7), {
+        budgeted: units(c.budgeted),
+        activity: units((c as unknown as { activity: number }).activity),
+        available: units(c.balance),
+      });
   }
   return (month: string) => by.get(month);
 };
 
-type Goal = NynabCategory & Record<'goal_under_funded' | 'goal_overall_funded' | 'goal_overall_left' | 'goal_percentage_complete', number | null>;
+type Goal = NynabCategory &
+  Record<'goal_under_funded' | 'goal_overall_funded' | 'goal_overall_left' | 'goal_percentage_complete', number | null>;
 
 const cases = plan.categories
   .filter((c) => c.goal_type && !c.deleted)
   .flatMap((c) =>
     plan.months.flatMap((m) => {
       const k = m.categories.find((x) => x.id === c.id) as Goal | undefined;
-      return k && k.goal_under_funded !== null ? [{ name: c.name, month: m.month.slice(0, 7), category: c, ynab: k }] : [];
+      return k && k.goal_under_funded !== null
+        ? [{ name: c.name, month: m.month.slice(0, 7), category: c, ynab: k }]
+        : [];
     }),
   );
 
@@ -46,12 +55,14 @@ describe('a target’s progress, as nYNAB works it out', () => {
       const target = nynabTarget(category);
       expect(target).not.toBeNull();
       const got = targetProgress(target!, month, figuresOf(category.id), SCALE);
-      expect(got && { underfunded: got.underfunded, funded: got.funded, left: got.left, percent: got.percent }).toEqual({
-        underfunded: units(ynab.goal_under_funded ?? 0),
-        funded: units(ynab.goal_overall_funded ?? 0),
-        left: units(ynab.goal_overall_left ?? 0),
-        percent: ynab.goal_percentage_complete,
-      });
+      expect(got && { underfunded: got.underfunded, funded: got.funded, left: got.left, percent: got.percent }).toEqual(
+        {
+          underfunded: units(ynab.goal_under_funded ?? 0),
+          funded: units(ynab.goal_overall_funded ?? 0),
+          left: units(ynab.goal_overall_left ?? 0),
+          percent: ynab.goal_percentage_complete,
+        },
+      );
     });
 
   it('has nothing to say before the month it was made in', () => {

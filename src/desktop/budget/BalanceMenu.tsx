@@ -8,7 +8,16 @@ import { css } from '@emotion/css';
 import { useStateOf } from '../ui/state-of';
 import { type Category, type CategoryMonth, type Month, RULES_WORDS, toBudgetWord } from '../../engine/budget/model';
 import { useChange, useView } from '../data/context';
-import { coverDefault, coverFrom, editText, moveChange, overspendingChange, TO_BUDGET, toAvailable, typedAmount } from '../../engine/edit';
+import {
+  coverDefault,
+  coverFrom,
+  editText,
+  moveChange,
+  overspendingChange,
+  TO_BUDGET,
+  toAvailable,
+  typedAmount,
+} from '../../engine/edit';
 import { NoteEditor } from '../ui/NoteEditor';
 import { useInspect } from './Inspector';
 import { CategoryPick } from '../ui/CategoryPick';
@@ -16,10 +25,28 @@ import { Button, MoneyField, PlainButton, Popover, Stack, Tooltip } from '../kit
 import { focusBack } from '../ui/focus-back';
 
 /** The kit's tooltip when there is something to say; the button alone when there isn't. */
-const Tip = ({ text, children }: { text: string; children: ReactElement }) => (text ? <Tooltip text={text} placement="top">{children}</Tooltip> : children);
+const Tip = ({ text, children }: { text: string; children: ReactElement }) =>
+  text ? (
+    <Tooltip text={text} placement="top">
+      {children}
+    </Tooltip>
+  ) : (
+    children
+  );
 
 // Made once, not for every cell on every redraw.
-const pillButton = css({ all: 'unset', display: 'flex', alignItems: 'center', justifyContent: 'flex-end', minWidth: 0, padding: '0 5px', whiteSpace: 'nowrap', overflow: 'hidden', cursor: 'pointer', borderRadius: 4 });
+const pillButton = css({
+  all: 'unset',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-end',
+  minWidth: 0,
+  padding: '0 5px',
+  whiteSpace: 'nowrap',
+  overflow: 'hidden',
+  cursor: 'pointer',
+  borderRadius: 4,
+});
 
 type Mode = 'transfer' | 'cover' | 'note' | null;
 
@@ -29,7 +56,19 @@ type Mode = 'transfer' | 'cover' | 'note' | null;
  * Cover for an overspent category, else Move. Under the form, the rest: the category's note, and YNAB 4's overspending
  * choice. The row is picked as it opens, so the inspector shows the category the money leaves.
  */
-export function BalanceMenu({ month, category, cell, tip = [], children }: { month: Month; category: Category; cell: CategoryMonth; tip?: string[]; children: ReactNode }) {
+export function BalanceMenu({
+  month,
+  category,
+  cell,
+  tip = [],
+  children,
+}: {
+  month: Month;
+  category: Category;
+  cell: CategoryMonth;
+  tip?: string[];
+  children: ReactNode;
+}) {
   const view = useView();
   const change = useChange();
   const { select } = useInspect();
@@ -39,7 +78,9 @@ export function BalanceMenu({ month, category, cell, tip = [], children }: { mon
   const [, , available, handling] = cell;
   const overspent = currency.sign(available) < 0;
   const note = month.notes[category.id] ?? '';
-  const others = view.groups.flatMap((g) => g.categories.filter((c) => c.id !== category.id).map((c) => ({ ...c, group: g.name })));
+  const others = view.groups.flatMap((g) =>
+    g.categories.filter((c) => c.id !== category.id).map((c) => ({ ...c, group: g.name })),
+  );
   // Closed by Escape, Cancel or its action, focus goes back to the pill, so the keyboard keeps its place in the table.
   const close = () => {
     setMode(null);
@@ -48,7 +89,13 @@ export function BalanceMenu({ month, category, cell, tip = [], children }: { mon
   // What each source holds this month: Available to Budget's figure, or the category's Available.
   const holds = (id: string) => (id === TO_BUDGET ? month.availableToBudget : (month.categories[id]?.[2] ?? 0));
   const carries = view.rules !== 'nynab' && (overspent || handling === 'carry');
-  const spoken = overspent ? (handling === 'credit' ? `, ${RULES_WORDS.creditOverspent}` : handling === 'carry' ? ', overspent, kept in this category' : ', overspent with cash') : '';
+  const spoken = overspent
+    ? handling === 'credit'
+      ? `, ${RULES_WORDS.creditOverspent}`
+      : handling === 'carry'
+        ? ', overspent, kept in this category'
+        : ', overspent with cash'
+    : '';
   // What else the pill does, as links under the form: the note, and YNAB 4's overspending choice.
   const more = (
     <div className="dd-form-more">
@@ -63,7 +110,9 @@ export function BalanceMenu({ month, category, cell, tip = [], children }: { mon
             close();
           }}
         >
-          {handling === 'carry' ? 'Take overspending from next month’s Available to Budget' : 'Keep overspending in this category next month'}
+          {handling === 'carry'
+            ? 'Take overspending from next month’s Available to Budget'
+            : 'Keep overspending in this category next month'}
         </Button>
       )}
     </div>
@@ -99,11 +148,16 @@ export function BalanceMenu({ month, category, cell, tip = [], children }: { mon
           toBudget={month.availableToBudget}
           holds={(id) => month.categories[id]?.[2] ?? 0}
           categories={others}
-          allows={(amount, to) => to === TO_BUDGET || moveChange(amount, month.month, category.id, available, to, currency) !== null}
+          allows={(amount, to) =>
+            to === TO_BUDGET || moveChange(amount, month.month, category.id, available, to, currency) !== null
+          }
           onClose={close}
           more={more}
           onSubmit={(amount, to) => {
-            const c = to === TO_BUDGET ? toAvailable(amount, cell, month.month, category.id, currency) : moveChange(amount, month.month, category.id, available, to, currency);
+            const c =
+              to === TO_BUDGET
+                ? toAvailable(amount, cell, month.month, category.id, currency)
+                : moveChange(amount, month.month, category.id, available, to, currency);
             if (c) change(c);
             close();
           }}
@@ -124,7 +178,9 @@ export function BalanceMenu({ month, category, cell, tip = [], children }: { mon
           holds={holds}
           refuses
           categories={others}
-          allows={(amount, from) => coverFrom(amount, cell, month.month, from, holds(from), category.id, currency) !== null}
+          allows={(amount, from) =>
+            coverFrom(amount, cell, month.month, from, holds(from), category.id, currency) !== null
+          }
           onClose={close}
           more={more}
           onSubmit={(amount, from) => {
@@ -134,7 +190,14 @@ export function BalanceMenu({ month, category, cell, tip = [], children }: { mon
           }}
         />
       )}
-      {mode === 'note' && <NoteEditor triggerRef={trigger} note={note} onSave={(n) => change({ note: n, month: month.month, categoryId: category.id })} onClose={close} />}
+      {mode === 'note' && (
+        <NoteEditor
+          triggerRef={trigger}
+          note={note}
+          onSave={(n) => change({ note: n, month: month.month, categoryId: category.id })}
+          onClose={close}
+        />
+      )}
     </>
   );
 }
@@ -169,9 +232,21 @@ type AmountAndCategoryProps = {
 };
 
 /** Transfer, Cover or Move in its own popover under `triggerRef`, with Cancel. */
-export function AmountAndCategory({ triggerRef, onClose, label, ...form }: AmountAndCategoryProps & { triggerRef: React.RefObject<HTMLElement | null>; onClose: () => void; label?: string }) {
+export function AmountAndCategory({
+  triggerRef,
+  onClose,
+  label,
+  ...form
+}: AmountAndCategoryProps & { triggerRef: React.RefObject<HTMLElement | null>; onClose: () => void; label?: string }) {
   return (
-    <Popover triggerRef={triggerRef} isOpen onOpenChange={(o) => !o && onClose()} placement="bottom" style={{ padding: 12, width: 280 }} aria-label={label}>
+    <Popover
+      triggerRef={triggerRef}
+      isOpen
+      onOpenChange={(o) => !o && onClose()}
+      placement="bottom"
+      style={{ padding: 12, width: 280 }}
+      aria-label={label}
+    >
       <AmountAndCategoryForm {...form} onCancel={onClose} />
     </Popover>
   );
@@ -203,8 +278,11 @@ export function AmountAndCategoryForm({
   const [text, setText] = useState(initial === undefined ? '' : editText(initial, currency));
   const [to, setTo] = useState(start ?? (withAvailable ? TO_BUDGET : unchosen ? '' : (categories[0]?.id ?? '')));
   const amount = initial === undefined ? 0 : typedAmount(text, currency);
-  const valid = to !== '' && (initial === undefined || (amount !== null && currency.sign(amount) > 0 && (allows?.(amount, to) ?? true)));
-  const refused = (id: string) => !!refuses && amount !== null && currency.sign(amount) > 0 && !(allows?.(amount, id) ?? true);
+  const valid =
+    to !== '' &&
+    (initial === undefined || (amount !== null && currency.sign(amount) > 0 && (allows?.(amount, to) ?? true)));
+  const refused = (id: string) =>
+    !!refuses && amount !== null && currency.sign(amount) > 0 && !(allows?.(amount, id) ?? true);
 
   return (
     <form
@@ -215,9 +293,19 @@ export function AmountAndCategoryForm({
     >
       <Stack style={{ gap: 8 }}>
         {initial !== undefined && (
-          <label htmlFor={amountId} style={{ color: 'var(--d-text-2)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <label
+            htmlFor={amountId}
+            style={{ color: 'var(--d-text-2)', display: 'flex', flexDirection: 'column', gap: 6 }}
+          >
             {amountLabel ?? action ?? 'Amount'}
-            <MoneyField id={amountId} autoFocus currency={currency} value={text} onChange={setText} onFocus={(e) => e.currentTarget.select()} />
+            <MoneyField
+              id={amountId}
+              autoFocus
+              currency={currency}
+              value={text}
+              onChange={setText}
+              onFocus={(e) => e.currentTarget.select()}
+            />
           </label>
         )}
         <CategoryPick
@@ -227,8 +315,16 @@ export function AmountAndCategoryForm({
           // With no amount (Cover), the category is the form's only field.
           autoFocus={initial === undefined}
           choices={[
-            ...(withAvailable ? [{ id: TO_BUDGET, name: toBudgetWord(rules, false), amount: toBudget, disabled: refused(TO_BUDGET) }] : []),
-            ...categories.map((c) => ({ id: c.id, name: c.name, group: c.group, amount: holds?.(c.id), disabled: refused(c.id) })),
+            ...(withAvailable
+              ? [{ id: TO_BUDGET, name: toBudgetWord(rules, false), amount: toBudget, disabled: refused(TO_BUDGET) }]
+              : []),
+            ...categories.map((c) => ({
+              id: c.id,
+              name: c.name,
+              group: c.group,
+              amount: holds?.(c.id),
+              disabled: refused(c.id),
+            })),
           ]}
         />
         <Stack style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>

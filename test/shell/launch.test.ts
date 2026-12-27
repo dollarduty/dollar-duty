@@ -9,15 +9,31 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { BudgetView, Problem, Status } from '../../src/engine/budget/session';
 import { createSettings } from '../../src/engine/prefs';
 import { goodbyeFor } from '../../src/ui/shell/launch/faces';
-import { fitsLaunch, goodbyeOf, isOver, LAUNCH_SCREEN_ENABLED, type LaunchFacts, momentOf, READ_FOR, SLOW_AFTER } from '../../src/ui/shell/launch/launch-state';
+import {
+  fitsLaunch,
+  goodbyeOf,
+  isOver,
+  LAUNCH_SCREEN_ENABLED,
+  type LaunchFacts,
+  momentOf,
+  READ_FOR,
+  SLOW_AFTER,
+} from '../../src/ui/shell/launch/launch-state';
 import { useLaunch } from '../../src/ui/shell/launch/use-launch';
 import { fillFirstPaint } from '../../vite.first-paint';
 import { act, render } from '../support/render';
 
-const status = (over: Partial<Status>): Status => ({ kind: 'syncing', problem: null, lastSync: null, ...over }) as Status;
+const status = (over: Partial<Status>): Status =>
+  ({ kind: 'syncing', problem: null, lastSync: null, ...over }) as Status;
 const problem = (kind: string) => status({ kind: 'error', problem: { kind } as Problem });
 const at = (over: Partial<LaunchFacts> & { loaded?: boolean; status?: Status }) =>
-  momentOf({ view: { loaded: over.loaded ?? true, status: over.status ?? status({}) }, seen: true, ms: 800, tries: 0, ...over });
+  momentOf({
+    view: { loaded: over.loaded ?? true, status: over.status ?? status({}) },
+    seen: true,
+    ms: 800,
+    tries: 0,
+    ...over,
+  });
 const outline = { step: 'changes', done: 0, total: 3, outline: {} } as unknown as Status['progress'];
 
 describe('what the launch screen shows', () => {
@@ -27,7 +43,15 @@ describe('what the launch screen shows', () => {
   it('is over as soon as the sync has answered, whatever it said', () => {
     expect(at({ ms: 0, status: status({ kind: 'ok' }) })).toBe('fresh');
     expect(at({ ms: 0, status: problem('offline') })).toBe('offline');
-    for (const kind of ['transport', 'still-waiting', 'other-tab', 'signed-out', 'failed', 'choose-device', 'unreadable']) {
+    for (const kind of [
+      'transport',
+      'still-waiting',
+      'other-tab',
+      'signed-out',
+      'failed',
+      'choose-device',
+      'unreadable',
+    ]) {
       expect(isOver(at({ ms: 0, status: problem(kind) })), kind).toBe(true);
     }
   });
@@ -37,7 +61,11 @@ describe('what the launch screen shows', () => {
     expect(at({ loaded: false, seen: false, ms: READ_FOR })).toBe('aside');
   });
   it('offers to try again when a first open finds no Dropbox, and lets go after two tries', () => {
-    expect([0, 1, 2].map((tries) => at({ loaded: false, seen: false, tries, status: problem('offline') }))).toEqual(['fails', 'fails', 'aside']);
+    expect([0, 1, 2].map((tries) => at({ loaded: false, seen: false, tries, status: problem('offline') }))).toEqual([
+      'fails',
+      'fails',
+      'aside',
+    ]);
     expect(at({ loaded: false, seen: false, status: problem('unreadable') })).toBe('aside');
   });
 });
@@ -64,13 +92,27 @@ describe('the first frame', () => {
     const script = served.match(/<script data-launch-still>([\s\S]*?)<\/script>/)?.[1] ?? '';
     const shows = (token: string | null, width: number, height: number, search = '') => {
       document.body.innerHTML = '<div id="launch-still" hidden></div>';
-      new Function('localStorage', 'navigator', 'location', 'innerWidth', 'innerHeight', script)({ getItem: () => token }, {}, { search }, width, height);
+      new Function('localStorage', 'navigator', 'location', 'innerWidth', 'innerHeight', script)(
+        { getItem: () => token },
+        {},
+        { search },
+        width,
+        height,
+      );
       return !(document.getElementById('launch-still') as HTMLElement).hidden;
     };
     expect(shows('{"accessToken":"t"}', 393, 852)).toBe(true);
     expect(shows(null, 393, 852)).toBe(false);
     expect(shows('{"accessToken":"t"}', 393, 852, '?demo')).toBe(false);
-    for (const [w, h] of [[375, 667], [320, 568], [440, 956], [852, 393], [1280, 800], [375, 560]] as const) expect(shows('{}', w, h), `${w}×${h}`).toBe(fitsLaunch(w, h));
+    for (const [w, h] of [
+      [375, 667],
+      [320, 568],
+      [440, 956],
+      [852, 393],
+      [1280, 800],
+      [375, 560],
+    ] as const)
+      expect(shows('{}', w, h), `${w}×${h}`).toBe(fitsLaunch(w, h));
   });
 
   it('leaves its first-paint still out while the launch screen is off', () => {
@@ -80,7 +122,13 @@ describe('the first frame', () => {
     expect(served).not.toContain('id="launch-still"');
     const script = served.match(/<script data-launch-still>([\s\S]*?)<\/script>/)?.[1] ?? '';
     document.body.innerHTML = '<div id="launch-still" hidden></div>';
-    new Function('localStorage', 'navigator', 'location', 'innerWidth', 'innerHeight', script)({ getItem: () => '{"accessToken":"t"}' }, {}, { search: '' }, 393, 852);
+    new Function('localStorage', 'navigator', 'location', 'innerWidth', 'innerHeight', script)(
+      { getItem: () => '{"accessToken":"t"}' },
+      {},
+      { search: '' },
+      393,
+      852,
+    );
     expect((document.getElementById('launch-still') as HTMLElement).hidden).toBe(true);
   });
 });
@@ -90,19 +138,38 @@ describe('over the app', () => {
   let launch: ReturnType<typeof useLaunch>;
   const settings = () => {
     const items = new Map<string, string>();
-    return createSettings({ getItem: (k) => items.get(k) ?? null, setItem: (k, v) => void items.set(k, v), removeItem: (k) => void items.delete(k) }, { prefix: 'x.', defaultAppKey: '' });
+    return createSettings(
+      {
+        getItem: (k) => items.get(k) ?? null,
+        setItem: (k, v) => void items.set(k, v),
+        removeItem: (k) => void items.delete(k),
+      },
+      { prefix: 'x.', defaultAppKey: '' },
+    );
   };
   let kept = settings();
   const sync = vi.fn();
-  function Probe({ view, signedIn = true, startProblem = null, enabled = true }: { view: BudgetView; signedIn?: boolean; startProblem?: Problem | null; enabled?: boolean }) {
+  function Probe({
+    view,
+    signedIn = true,
+    startProblem = null,
+    enabled = true,
+  }: {
+    view: BudgetView;
+    signedIn?: boolean;
+    startProblem?: Problem | null;
+    enabled?: boolean;
+  }) {
     launch = useLaunch({ view, settings: kept, signedIn, startProblem, retry: sync, enabled });
     return launch.screen;
   }
   const view = (loaded: boolean, s: Status, path = '/YNAB/a') => ({ path, loaded, status: s }) as BudgetView;
-  const show = (v: BudgetView, signedIn = true, startProblem: Problem | null = null) => act(() => render(createElement(Probe, { view: v, signedIn, startProblem }), host));
+  const show = (v: BudgetView, signedIn = true, startProblem: Problem | null = null) =>
+    act(() => render(createElement(Probe, { view: v, signedIn, startProblem }), host));
   const up = () => document.querySelector('.launch') !== null;
   const pass = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
-  const button = (name: string) => [...document.querySelectorAll<HTMLButtonElement>('.launch button')].find((b) => b.textContent === name);
+  const button = (name: string) =>
+    [...document.querySelectorAll<HTMLButtonElement>('.launch button')].find((b) => b.textContent === name);
 
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] });
@@ -183,7 +250,14 @@ describe('over the app', () => {
     }
     await act(() => render(createElement(AppDefault, { currentView: view(true, status({})) }), host));
     expect([up(), launch.covering, document.getElementById('launch-still')]).toEqual([false, false, null]);
-    await act(() => render(createElement(AppDefault, { currentView: view(true, status({ kind: 'error', problem: { kind: 'offline' } as Problem })) }), host));
+    await act(() =>
+      render(
+        createElement(AppDefault, {
+          currentView: view(true, status({ kind: 'error', problem: { kind: 'offline' } as Problem })),
+        }),
+        host,
+      ),
+    );
     expect([up(), launch.covering, launch.offline]).toEqual([false, false, true]);
   });
 });

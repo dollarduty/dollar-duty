@@ -30,8 +30,11 @@ export async function readRules(io: SyncIO, budgetPath: string): Promise<ReadRul
   }
   const rules = data && typeof data === 'object' ? (data as Record<string, unknown>).rules : undefined;
   if (rules === undefined) return { rules: 'ynab4' };
-  return typeof rules === 'string' && KNOWN.includes(rules) ? { rules: rules as BudgetRules } : { unknown: String(rules) };
+  return typeof rules === 'string' && KNOWN.includes(rules)
+    ? { rules: rules as BudgetRules }
+    : { unknown: String(rules) };
 }
 
 /** Says which rules a budget being made is on. Made once, never written over. */
-export const createRules = (io: SyncIO, budgetPath: string, rules: BudgetRules): Promise<void> => io.create(join(budgetPath, RULES_FILE), `${JSON.stringify({ rules }, null, '\t')}\n`);
+export const createRules = (io: SyncIO, budgetPath: string, rules: BudgetRules): Promise<void> =>
+  io.create(join(budgetPath, RULES_FILE), `${JSON.stringify({ rules }, null, '\t')}\n`);

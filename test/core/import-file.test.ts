@@ -285,11 +285,19 @@ describe('QIF', () => {
 
   it('reads split lines, which may begin with any of their three parts', () => {
     const [account] = read(
-      '!Type:Bank', 'D1/2/2024', 'T-10', 'LFood',
-      'SFood', 'EBread', '$-4',
+      '!Type:Bank',
+      'D1/2/2024',
+      'T-10',
+      'LFood',
+      'SFood',
+      'EBread',
+      '$-4',
       '$-1',
-      'EFor the cat', 'SPets', '$-5',
-      'LIgnored', '^',
+      'EFor the cat',
+      'SPets',
+      '$-5',
+      'LIgnored',
+      '^',
     ).accounts;
     expect(account.transactions).toEqual([
       {
@@ -317,17 +325,27 @@ describe('QIF', () => {
   });
 
   it('does not carry an unfinished transaction into the next account', () => {
-    const { accounts } = read(
-      '!Type:Bank', 'D1/2/2024', '^', 'D1/2/2024', 'PCut off', '!Type:Cash', 'D1/2/2024', '^',
-    );
-    expect(accounts.map((a) => a.transactions)).toEqual([[{ ...blank, date: '1/2/2024' }], [{ ...blank, date: '1/2/2024' }]]);
+    const { accounts } = read('!Type:Bank', 'D1/2/2024', '^', 'D1/2/2024', 'PCut off', '!Type:Cash', 'D1/2/2024', '^');
+    expect(accounts.map((a) => a.transactions)).toEqual([
+      [{ ...blank, date: '1/2/2024' }],
+      [{ ...blank, date: '1/2/2024' }],
+    ]);
   });
 
   it('gives an account the number described before it, and only that one', () => {
     const { accounts } = read(
-      '!Account', 'NEveryday 1234', 'TBank', 'D9/9/9999', '^',
-      '!Type:Bank', 'D1/2/2024', 'N7', '^',
-      '!Type:Cash', 'D1/2/2024', '^',
+      '!Account',
+      'NEveryday 1234',
+      'TBank',
+      'D9/9/9999',
+      '^',
+      '!Type:Bank',
+      'D1/2/2024',
+      'N7',
+      '^',
+      '!Type:Cash',
+      'D1/2/2024',
+      '^',
     );
     expect(accounts.map((a) => a.bankAccountId)).toEqual(['Everyday 1234', null]);
     expect(accounts[0].transactions).toEqual([{ ...blank, date: '1/2/2024', checkNumber: '7' }]);
@@ -335,7 +353,15 @@ describe('QIF', () => {
 
   it('goes on with the account after another ! line ends a description', () => {
     const { accounts } = read(
-      '!Type:Bank', 'D1/2/2024', '^', '!Account', 'NOther', '^', '!Clear:AutoSwitch', 'D2/2/2024', '^',
+      '!Type:Bank',
+      'D1/2/2024',
+      '^',
+      '!Account',
+      'NOther',
+      '^',
+      '!Clear:AutoSwitch',
+      'D2/2/2024',
+      '^',
     );
     expect(accounts).toHaveLength(1);
     expect(accounts[0].transactions.map((t) => t.date)).toEqual(['1/2/2024', '2/2/2024']);
@@ -349,10 +375,19 @@ describe('QIF', () => {
 
   it('skips an unknown type until the next known one, and drops the account just before it', () => {
     const { accounts, emptyAccounts } = read(
-      '!Type:Cash', 'D1/2/2024', '^',
-      '!Type:Bank', 'D1/2/2024', '^',
-      '!Type:Invst', 'Dnot a date', 'NBuy', '^',
-      '!Type:CCard', 'D1/2/2024', '^',
+      '!Type:Cash',
+      'D1/2/2024',
+      '^',
+      '!Type:Bank',
+      'D1/2/2024',
+      '^',
+      '!Type:Invst',
+      'Dnot a date',
+      'NBuy',
+      '^',
+      '!Type:CCard',
+      'D1/2/2024',
+      '^',
     );
     expect(accounts.map((a) => a.accountType)).toEqual(['Cash', 'Credit Card']);
     expect(emptyAccounts).toBe(0);
@@ -391,9 +426,12 @@ describe('OFX', () => {
   const found: RawTransaction = { ...blank, date: '2024-04-03', amount: 5 };
 
   const sgml = lines(
-    'OFXHEADER:100', 'DATA:OFXSGML', '',
+    'OFXHEADER:100',
+    'DATA:OFXSGML',
+    '',
     '<OFX>',
-    '<SIGNONMSGSRSV1><SONRS><FI><ORG>Test Bank<FID>', '<FID>777</FI></SONRS></SIGNONMSGSRSV1>',
+    '<SIGNONMSGSRSV1><SONRS><FI><ORG>Test Bank<FID>',
+    '<FID>777</FI></SONRS></SIGNONMSGSRSV1>',
     '<BANKMSGSRSV1><STMTTRNRS><STMTRS><CURDEF>USD',
     '<BANKACCTFROM><BANKID>999<ACCTID>000123456<ACCTTYPE>CHECKING</BANKACCTFROM>',
     '<BANKTRANLIST>',
@@ -409,9 +447,7 @@ describe('OFX', () => {
         bankAccountId: '000123456',
         accountType: 'CHECKING',
         orders: [],
-        transactions: [
-          { ...blank, date: '2024-04-03', amount: -12.34, payee: 'Shop & Co', memo: 'Milk', fitId: 'f1' },
-        ],
+        transactions: [{ ...blank, date: '2024-04-03', amount: -12.34, payee: 'Shop & Co', memo: 'Milk', fitId: 'f1' }],
       },
     ],
   };
@@ -426,7 +462,12 @@ describe('OFX', () => {
       .replace(/<([A-Z]+)>([^<\n]+)/g, '<$1>\n  $2  \n</$1>');
     expect(xml).toContain('</TRNAMT>');
     expect(readImportFile(xml, 'ofx')).toEqual(expected);
-    expect(readImportFile(xml.replace(/<\/?\w+>/g, (tag) => tag.toLowerCase()), 'ofx')).toEqual(expected);
+    expect(
+      readImportFile(
+        xml.replace(/<\/?\w+>/g, (tag) => tag.toLowerCase()),
+        'ofx',
+      ),
+    ).toEqual(expected);
   });
 
   it('resolves entities once, and leaves unknown ones', () => {
@@ -484,7 +525,10 @@ describe('OFX', () => {
 
   it('ends a transaction at the next one, too', () => {
     const open = '<STMTTRN><DTPOSTED>20240403<TRNAMT>';
-    expect(inStatement(`${open}1<MEMO>one`, `${open}2`).map((t) => [t.amount, t.memo])).toEqual([[1, 'one'], [2, null]]);
+    expect(inStatement(`${open}1<MEMO>one`, `${open}2`).map((t) => [t.amount, t.memo])).toEqual([
+      [1, 'one'],
+      [2, null],
+    ]);
   });
 
   it('takes the payee from NAME or PAYEE', () => {
@@ -524,7 +568,9 @@ describe('CSV', () => {
   const transactions = (...all: string[]) => read(...all).accounts[0].transactions;
 
   it('finds its columns by name, in any case and order', () => {
-    expect(read(' inflow,OUTFLOW,Balance,Memo,Category,"Payee",date,Check', '0.3,0.1,9,Milk,Food,Shop,1/2/2024,7')).toEqual({
+    expect(
+      read(' inflow,OUTFLOW,Balance,Memo,Category,"Payee",date,Check', '0.3,0.1,9,Milk,Food,Shop,1/2/2024,7'),
+    ).toEqual({
       kind: 'csv',
       emptyAccounts: 0,
       accounts: [
@@ -534,7 +580,16 @@ describe('CSV', () => {
           accountType: null,
           orders: ['DMY', 'MDY'],
           transactions: [
-            { date: '1/2/2024', amount: 0.2, payee: 'Shop', memo: 'Milk', checkNumber: '7', category: 'Food', fitId: null, lines: null },
+            {
+              date: '1/2/2024',
+              amount: 0.2,
+              payee: 'Shop',
+              memo: 'Milk',
+              checkNumber: '7',
+              category: 'Food',
+              fitId: null,
+              lines: null,
+            },
           ],
         },
       ],

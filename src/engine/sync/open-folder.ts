@@ -48,7 +48,11 @@ export interface Opened {
  * starts from a given snapshot instead of the best one in the folder, and `upTo` takes in only the diffs it covers,
  * to replay history up to a point. This is the load every exchange starts with.
  */
-export async function openFolder(io: SyncIO, budgetPath: string, opts: { as: 'desktop' | 'phone'; from?: Read; upTo?: Knowledge }): Promise<Opened> {
+export async function openFolder(
+  io: SyncIO,
+  budgetPath: string,
+  opts: { as: 'desktop' | 'phone'; from?: Read; upTo?: Knowledge },
+): Promise<Opened> {
   const state = await readFolder(io, budgetPath);
   const devices = state.devices.map(({ device: d }) => ({
     letter: d.shortDeviceId,
@@ -68,7 +72,12 @@ export async function openFolder(io: SyncIO, budgetPath: string, opts: { as: 'de
     childless: new Map(opts.from.childless),
   };
   try {
-    const { replica, report } = await loadReplica(io, state, { device: '?', mode: opts.as === 'desktop' ? 'desktop' : 'resilient', upTo: opts.upTo?.counters, snapshot: from });
+    const { replica, report } = await loadReplica(io, state, {
+      device: '?',
+      mode: opts.as === 'desktop' ? 'desktop' : 'resilient',
+      upTo: opts.upTo?.counters,
+      snapshot: from,
+    });
     return {
       opens: true,
       why: '',

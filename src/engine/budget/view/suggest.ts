@@ -8,7 +8,14 @@ import { chosenLook } from '../../core/number-look';
 import { DEFERRED_INCOME, HIDDEN_MASTER, IMMEDIATE_INCOME, SPLIT } from '../../core/schema';
 import type { Entity, Entries } from '../../sync';
 import { type Log, fold } from '../changes';
-import { categoryDisplayName, parseIncomeMonth, parseSearchDate, type SearchContext, searchContext, searchDate } from './search';
+import {
+  categoryDisplayName,
+  parseIncomeMonth,
+  parseSearchDate,
+  type SearchContext,
+  searchContext,
+  searchDate,
+} from './search';
 
 /** One row of the drop-down. */
 export interface SearchSuggestion {
@@ -62,9 +69,14 @@ function afterPrefix(prefix: string, term: string): { value: string | null } | u
 
 /** DateFilterItem: On:, Before: and After: a date the term is or ends with, and Dates' hint while it is none. */
 function dateItems(ctx: SearchContext): Item[] {
-  const pattern = ctx.dateOrder.split('').map((p) => (p === 'Y' ? 'YYYY' : `${p}${p}`)).join(ctx.dateSeparator);
+  const pattern = ctx.dateOrder
+    .split('')
+    .map((p) => (p === 'Y' ? 'YYYY' : `${p}${p}`))
+    .join(ctx.dateSeparator);
   const hint: Item = (term) =>
-    !term.includes('on:') && !term.includes('after:') && !term.includes('before:') && !parseSearchDate(term, ctx, false) ? { prefix: 'Dates', description: `(Enter dates as ${pattern})`, text: null } : null;
+    !term.includes('on:') && !term.includes('after:') && !term.includes('before:') && !parseSearchDate(term, ctx, false)
+      ? { prefix: 'Dates', description: `(Enter dates as ${pattern})`, text: null }
+      : null;
   const typed =
     (prefix: string, words: string): Item =>
     (term) => {
@@ -88,21 +100,25 @@ function amountItems(format: (n: number) => string, zero: string): Item[] {
     ['Inflow:', 'Inflow', '<'],
   ] as const;
   const words = { '=': 'equals', '>': 'more or equal to', '<': 'less or equal to' };
-  return kinds.map(([prefix, name, op]): Item => (term) => {
-    if (!term) return null;
-    const v = afterPrefix(prefix, term);
-    if (!v) return null;
-    const description = (amount: string) => `${name} ${words[op]} ${amount}`;
-    if (v.value === null) return { prefix, description: description(zero), text: `${prefix}${op === '=' ? '' : ` ${op}`}0` };
-    let value = v.value;
-    if (value.startsWith('>') || value.startsWith('<')) {
-      if (value[0] !== op) return null;
-      value = value.slice(1);
-    }
-    const n = Number(value);
-    if (Number.isNaN(n)) return null;
-    return { prefix, description: description(format(n)), text: `${prefix}${op === '=' ? '' : ` ${op}`}${value}` };
-  });
+  return kinds.map(
+    ([prefix, name, op]): Item =>
+      (term) => {
+        if (!term) return null;
+        const v = afterPrefix(prefix, term);
+        if (!v) return null;
+        const description = (amount: string) => `${name} ${words[op]} ${amount}`;
+        if (v.value === null)
+          return { prefix, description: description(zero), text: `${prefix}${op === '=' ? '' : ` ${op}`}0` };
+        let value = v.value;
+        if (value.startsWith('>') || value.startsWith('<')) {
+          if (value[0] !== op) return null;
+          value = value.slice(1);
+        }
+        const n = Number(value);
+        if (Number.isNaN(n)) return null;
+        return { prefix, description: description(format(n)), text: `${prefix}${op === '=' ? '' : ` ${op}`}${value}` };
+      },
+  );
 }
 
 /** IncomeForFilterItem: income for a month, "Income: October 2026". */
@@ -112,16 +128,20 @@ function incomeItem(today: string, monthName: (iso: string) => string): Item {
     if (!term) return null;
     const v = afterPrefix(prefix, term);
     if (!v) return null;
-    if (v.value === null) return { prefix, description: `(Enter month like 'Income: ${monthName(today)}')`, text: null };
+    if (v.value === null)
+      return { prefix, description: `(Enter month like 'Income: ${monthName(today)}')`, text: null };
     const month = parseIncomeMonth(v.value, today);
-    return month ? { prefix, description: `(Enter month like 'Income: ${monthName(month)}')`, text: prefix + v.value } : null;
+    return month
+      ? { prefix, description: `(Enter month like 'Income: ${monthName(month)}')`, text: prefix + v.value }
+      : null;
   };
 }
 
 /** CategoryFilterItem: also matched as "Master: Sub", and a master category by any of its categories' names. */
 function categoryItem(master: string | null, name: string, description: string, text: string, subs: string[]): Item {
   const prefix = 'Category: ';
-  const row: SearchSuggestion = master === null ? { prefix, description, text, heading: true } : { prefix, description, text };
+  const row: SearchSuggestion =
+    master === null ? { prefix, description, text, heading: true } : { prefix, description, text };
   return (term) => {
     if (plainMatch(prefix, description, term)) return row;
     if (!term) return null;
@@ -152,7 +172,11 @@ function adaptiveItems(): Item[] {
     ['Check:', 'in the check number'],
   ] as const;
   return [
-    ...finds.map(([prefix, where]): Item => (term) => (term ? { prefix, description: `Find "${term}" ${where}`, text: prefix + term } : null)),
+    ...finds.map(
+      ([prefix, where]): Item =>
+        (term) =>
+          term ? { prefix, description: `Find "${term}" ${where}`, text: prefix + term } : null,
+    ),
     ...['Error', 'NeedsCategory', 'Reminder'].map((level) => plain('Is:', level, `Is:${level}`)),
   ];
 }
@@ -161,21 +185,37 @@ function adaptiveItems(): Item[] {
  * The drop-down's rows for `text` as typed in the search of `register` (an account's id, or 'all'): matched against
  * the term after its last comma, none while that is empty.
  */
-export function searchSuggestions(synced: ReadonlyMap<string, Entity>, log: Log, register: string, text: string, today: string, formats?: Entries): SearchSuggestion[] {
+export function searchSuggestions(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  register: string,
+  text: string,
+  today: string,
+  formats?: Entries,
+): SearchSuggestion[] {
   const term = text.slice(text.lastIndexOf(',') + 1).trim();
   if (!term) return [];
   const live = [...fold(synced, log).entities.values()].filter((e) => !e.isTombstone);
   const meta = live.find((e) => e.entityType === 'budgetMetaData');
   const locale = String(meta?.currencyLocale ?? 'en_US');
-  const currency = currencyOf(locale, (meta?.currencyISOSymbol as string | null | undefined) ?? null, String(meta?.dateLocale ?? 'en_US'), chosenLook(formats, locale));
+  const currency = currencyOf(
+    locale,
+    (meta?.currencyISOSymbol as string | null | undefined) ?? null,
+    String(meta?.dateLocale ?? 'en_US'),
+    chosenLook(formats, locale),
+  );
   const ctx = searchContext(live, currency.dateLocale, currency.decimal === ',', today);
   const byId = new Map(live.map((e) => [e.entityId, e]));
   const byIndex = (a: Entity, b: Entity) => Number(a.sortableIndex ?? 0) - Number(b.sortableIndex ?? 0);
-  const monthName = (iso: string) => new Intl.DateTimeFormat(currency.dates, { month: 'long', year: 'numeric' }).format(new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1));
+  const monthName = (iso: string) =>
+    new Intl.DateTimeFormat(currency.dates, { month: 'long', year: 'numeric' }).format(
+      new Date(Number(iso.slice(0, 4)), Number(iso.slice(5, 7)) - 1, 1),
+    );
 
   // AccountFilterItems: open budget accounts, open off-budget ones, then the closed of each, under their kinds.
   const accounts = live.filter((e) => e.entityType === 'account').sort(byIndex);
-  const account = (a: Entity) => plain('Account: ', String(a.accountName ?? ''), `Account: ${String(a.accountName ?? '')}`);
+  const account = (a: Entity) =>
+    plain('Account: ', String(a.accountName ?? ''), `Account: ${String(a.accountName ?? '')}`);
   const kind = (name: string) => plain('Account: ', name, `Account: ${name}`, true);
   const group = (name: string, list: Entity[]) => (list.length ? [kind(name), ...list.map(account)] : []);
   const open = accounts.filter((a) => a.hidden !== true);
@@ -184,41 +224,92 @@ export function searchSuggestions(synced: ReadonlyMap<string, Entity>, log: Log,
   const accountItems = [
     kind('Budget Accounts'),
     ...open.filter((a) => a.onBudget !== false).map(account),
-    ...group('Off-Budget Accounts', open.filter((a) => a.onBudget === false)),
+    ...group(
+      'Off-Budget Accounts',
+      open.filter((a) => a.onBudget === false),
+    ),
     ...(closedBudget.length || closedOff.length ? [kind('Closed Accounts')] : []),
     ...group('Closed Budget Accounts', closedBudget),
     ...group('Closed Off-Budget Accounts', closedOff),
   ];
 
   // PayeeFilterItems: none, then every enabled payee by name, transfers' "Transfer : Account" among them.
-  const payees = live.filter((e) => e.entityType === 'payee' && e.enabled !== false && typeof e.name === 'string').sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' }));
-  const payeeItems = [plain('Payee: ', '', 'Payee: '), ...payees.map((p) => plain('Payee: ', String(p.name), `Payee: ${String(p.name)}`))];
+  const payees = live
+    .filter((e) => e.entityType === 'payee' && e.enabled !== false && typeof e.name === 'string')
+    .sort((a, b) => String(a.name).localeCompare(String(b.name), undefined, { sensitivity: 'base' }));
+  const payeeItems = [
+    plain('Payee: ', '', 'Payee: '),
+    ...payees.map((p) => plain('Payee: ', String(p.name), `Payee: ${String(p.name)}`)),
+  ];
 
   // CategoryFilterItems: none, Split, Income and its two, then each shown master category and its categories.
-  const masters = live.filter((e) => e.entityType === 'masterCategory' && (e.type ?? 'OUTFLOW') === 'OUTFLOW' && e.entityId !== HIDDEN_MASTER).sort(byIndex);
+  const masters = live
+    .filter(
+      (e) => e.entityType === 'masterCategory' && (e.type ?? 'OUTFLOW') === 'OUTFLOW' && e.entityId !== HIDDEN_MASTER,
+    )
+    .sort(byIndex);
   const income = ['Available this month', 'Available next month'];
   const categoryItems = [
     plain('Category: ', '', 'Category: '),
-    categoryItem('__Internal__', 'Split (Multiple Categories)...', 'Split (Multiple Categories)...', `Category: ${categoryDisplayName(byId, SPLIT)}`, []),
+    categoryItem(
+      '__Internal__',
+      'Split (Multiple Categories)...',
+      'Split (Multiple Categories)...',
+      `Category: ${categoryDisplayName(byId, SPLIT)}`,
+      [],
+    ),
     categoryItem(null, 'Income', 'Income', 'Category: Income', income),
-    ...[IMMEDIATE_INCOME, DEFERRED_INCOME].map((id, i) => categoryItem('Income', income[i], `Income: ${income[i]}`, `Category: ${categoryDisplayName(byId, id)}`, [])),
+    ...[IMMEDIATE_INCOME, DEFERRED_INCOME].map((id, i) =>
+      categoryItem('Income', income[i], `Income: ${income[i]}`, `Category: ${categoryDisplayName(byId, id)}`, []),
+    ),
     ...masters.flatMap((m) => {
       const name = String(m.name ?? '');
       const subs = live.filter((c) => c.entityType === 'category' && c.masterCategoryId === m.entityId).sort(byIndex);
       const subNames = subs.map((c) => String(c.name ?? ''));
-      return [categoryItem(null, name, name, `Category: ${name}`, subNames), ...subNames.map((sub) => categoryItem(name, sub, `${name}: ${sub}`, `Category: ${name}: ${sub}`, []))];
+      return [
+        categoryItem(null, name, name, `Category: ${name}`, subNames),
+        ...subNames.map((sub) => categoryItem(name, sub, `${name}: ${sub}`, `Category: ${name}: ${sub}`, [])),
+      ];
     }),
   ];
 
-  const flagItems = ['None', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'].map((f) => plain('Flag: ', f, `Flag: ${f}`));
+  const flagItems = ['None', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'].map((f) =>
+    plain('Flag: ', f, `Flag: ${f}`),
+  );
   const approvalItems = ['Approved', 'Unapproved'].map((a) => plain('Is: ', a, `Is: ${a}`));
-  const clearedItems = ['Cleared', 'Uncleared', 'Reconciled', 'Cleared or Reconciled', 'Unreconciled'].map((c) => plain('Is: ', c, `Is: ${c}`));
+  const clearedItems = ['Cleared', 'Uncleared', 'Reconciled', 'Cleared or Reconciled', 'Unreconciled'].map((c) =>
+    plain('Is: ', c, `Is: ${c}`),
+  );
   const amounts = amountItems((n) => currency.format(n), currency.plain(0));
   const items =
     register === 'all'
-      ? [...dateItems(ctx), ...accountItems, incomeItem(today, monthName), ...amounts, ...flagItems, ...approvalItems, ...clearedItems, ...payeeItems, ...categoryItems, ...adaptiveItems()]
-      : [...dateItems(ctx), ...amounts, incomeItem(today, monthName), ...flagItems, ...approvalItems, ...clearedItems, ...payeeItems, ...categoryItems, ...adaptiveItems()];
-  return items.map((item) => item(term)).filter((s): s is SearchSuggestion => s !== null).map((s) => (s.description === '' ? { ...s, description: BLANK } : s));
+      ? [
+          ...dateItems(ctx),
+          ...accountItems,
+          incomeItem(today, monthName),
+          ...amounts,
+          ...flagItems,
+          ...approvalItems,
+          ...clearedItems,
+          ...payeeItems,
+          ...categoryItems,
+          ...adaptiveItems(),
+        ]
+      : [
+          ...dateItems(ctx),
+          ...amounts,
+          incomeItem(today, monthName),
+          ...flagItems,
+          ...approvalItems,
+          ...clearedItems,
+          ...payeeItems,
+          ...categoryItems,
+          ...adaptiveItems(),
+        ];
+  return items
+    .map((item) => item(term))
+    .filter((s): s is SearchSuggestion => s !== null)
+    .map((s) => (s.description === '' ? { ...s, description: BLANK } : s));
 }
 
 /** The search with `text` picked from the drop-down: in place of the term being typed, and a comma after it. */

@@ -14,11 +14,30 @@
 // The bar's figures are the month's own (the view's budgeted, activity and available); carried is what is left of
 // available once budgeted and activity are taken out, so the three always add up to the pill.
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { type Account, balanceKind, type Category, type CategoryGroup, type Currency, MONEY_WORDS, type Month, type Rules, type Target, type Transaction } from '../../../engine/budget/model';
+import {
+  type Account,
+  balanceKind,
+  type Category,
+  type CategoryGroup,
+  type Currency,
+  MONEY_WORDS,
+  type Month,
+  type Rules,
+  type Target,
+  type Transaction,
+} from '../../../engine/budget/model';
 import type { ActivityParts } from '../../../engine/budget/view';
 import type { Change } from '../../../engine/budget/changes';
 import type { OpenBudget, Saved } from '../../../engine/budget/session';
-import { ActionSheet, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton, segmented } from '../../kit';
+import {
+  ActionSheet,
+  type IosNavStack,
+  type IosSheet,
+  Section,
+  useElementEvent,
+  CloseButton,
+  segmented,
+} from '../../kit';
 import { Chevron, NoteSheet } from './budget-sheets';
 import { useMoneyWords } from '../../context/hide-amounts';
 import { EditCategoriesSheet } from './edit-categories-sheet';
@@ -32,7 +51,10 @@ import { failureWords } from '../../../engine/words/problem';
 
 /** One row of the tape: a transaction, or card spending moved in from a category; what it adds to the month's spending
  * (an outflow adds, a refund takes away) and the sum after it. */
-export type Step = ({ t: Transaction; moved?: undefined } | { t?: undefined; moved: ActivityParts['moved'][number] }) & {
+export type Step = (
+  | { t: Transaction; moved?: undefined }
+  | { t?: undefined; moved: ActivityParts['moved'][number] }
+) & {
   key: string;
   spend: number;
   before: number;
@@ -60,7 +82,10 @@ export function tape(rows: Transaction[], amounts: Record<string, number>, moved
 /** The tape ordered by what each row adds to the month's spending, biggest spend first and refunds (negative spend)
  * last; ties keep the tape's date order. The card spending moved in sorts in like any other row. */
 export function byLargest(steps: Step[]): Step[] {
-  return steps.map((step, i) => ({ step, i })).sort((a, b) => b.step.spend - a.step.spend || a.i - b.i).map(({ step }) => step);
+  return steps
+    .map((step, i) => ({ step, i }))
+    .sort((a, b) => b.step.spend - a.step.spend || a.i - b.i)
+    .map(({ step }) => step);
 }
 
 export function CategoryTransactionsSheet({
@@ -75,7 +100,17 @@ export function CategoryTransactionsSheet({
   /** With setTarget, a category that has a target shows its progress and edits it (target-page.tsx). */
   budget: Pick<OpenBudget, 'activity'> & Partial<Pick<OpenBudget, 'setTarget'>>;
   /** The budget's view, which the list is read again for when it changes. With groups, the category's note and its page in Edit Categories open from here. */
-  view: { currency: Currency; months: Month[]; targets?: Record<string, Target>; today?: string; rules?: Rules; categories?: readonly { id: string; income: boolean }[]; accounts?: readonly Account[]; groups?: CategoryGroup[]; hiddenCategories?: Category[] };
+  view: {
+    currency: Currency;
+    months: Month[];
+    targets?: Record<string, Target>;
+    today?: string;
+    rules?: Rules;
+    categories?: readonly { id: string; income: boolean }[];
+    accounts?: readonly Account[];
+    groups?: CategoryGroup[];
+    hiddenCategories?: Category[];
+  };
   month: string;
   category: Category;
   /** Takes a change the sheet makes itself: an edit desktop must make, which the budget refuses with its reason. */
@@ -90,7 +125,9 @@ export function CategoryTransactionsSheet({
   const moneyWords = useMoneyWords(currency.format);
   // The category as it is now, renamed or with a new note; none for one that can't be edited (Uncategorized) or is deleted.
   const { groups = [], hiddenCategories = [] } = view;
-  const live = groups.flatMap((g) => g.categories).find((c) => c.id === asked.id) ?? hiddenCategories.find((c) => c.id === asked.id);
+  const live =
+    groups.flatMap((g) => g.categories).find((c) => c.id === asked.id) ??
+    hiddenCategories.find((c) => c.id === asked.id);
   const category = live ?? asked;
   const note = live?.note ?? '';
   const [opened, setOpened] = useState<'note' | 'edit' | null>(null);
@@ -114,36 +151,58 @@ export function CategoryTransactionsSheet({
   const [order, setOrder] = useState<'date' | 'largest'>('date');
   const byDate = order === 'date';
   const list = useMemo(() => (byDate ? steps : byLargest(steps)), [steps, byDate]);
-  const [budgeted = 0, activity = 0, available = 0] = view.months.find((m) => m.month === month)?.categories[category.id] ?? [];
+  const [budgeted = 0, activity = 0, available = 0] =
+    view.months.find((m) => m.month === month)?.categories[category.id] ?? [];
   const carried = available - budgeted - activity;
   // The Target card's Assign: what the number pad's Underfunded fill would budget, as one tap.
   const { today, categories, accounts, rules, months } = view;
   const short = useMemo(
-    () => (today && categories ? categoryFills({ months, categories, accounts: accounts ?? [], rules, currency, today }, month, category.id).find((f) => f.kind === 'underfunded') : undefined),
+    () =>
+      today && categories
+        ? categoryFills(
+            { months, categories, accounts: accounts ?? [], rules, currency, today },
+            month,
+            category.id,
+          ).find((f) => f.kind === 'underfunded')
+        : undefined,
     [today, categories, accounts, rules, months, currency, month, category.id],
   );
-  const assign = short && currency.sign(short.amount - budgeted) > 0
-    ? {
-        amount: short.amount - budgeted,
-        onAssign: () => {
-          const change = budgetChange(String(short.amount), budgeted, month, category.id, onPad(currency), false, rules);
-          if (change && change !== 'invalid') {
-            const saved = onChange(change);
-            if (saved?.saved === false) {
-              setSaveProblem(failureWords(saved.problem));
-              return;
+  const assign =
+    short && currency.sign(short.amount - budgeted) > 0
+      ? {
+          amount: short.amount - budgeted,
+          onAssign: () => {
+            const change = budgetChange(
+              String(short.amount),
+              budgeted,
+              month,
+              category.id,
+              onPad(currency),
+              false,
+              rules,
+            );
+            if (change && change !== 'invalid') {
+              const saved = onChange(change);
+              if (saved?.saved === false) {
+                setSaveProblem(failureWords(saved.problem));
+                return;
+              }
             }
-          }
-          setSaveProblem('');
-        },
-      }
-    : undefined;
+            setSaveProblem('');
+          },
+        }
+      : undefined;
   /** What there was to spend: what came in from last month (less, when it carried overspending in) and this month's budgeted. */
   const money = carried + budgeted;
   const over = (n: number) => currency.sign(n - money) > 0;
   const total = steps[0]?.after ?? 0;
   const heading = `${category.name}, ${formatMonth(month, currency.dates, false)}`;
-  const m = (n: number, sign = false) => <bdi className="money">{sign && currency.sign(n) > 0 ? '+' : ''}{currency.format(n)}</bdi>;
+  const m = (n: number, sign = false) => (
+    <bdi className="money">
+      {sign && currency.sign(n) > 0 ? '+' : ''}
+      {currency.format(n)}
+    </bdi>
+  );
 
   // The row being edited, and what it was, so the way back can show what changed.
   const [editing, setEditing] = useState<Transaction | null>(null);
@@ -181,33 +240,32 @@ export function CategoryTransactionsSheet({
               <div className="bal-card bal-summary">
                 <div className="bal-line">
                   <span>Available</span>
-                  <span className={`avail ${balanceKind(currency, available)}`}>
-                    {m(available)}
-                  </span>
+                  <span className={`avail ${balanceKind(currency, available)}`}>{m(available)}</span>
                 </div>
-                <div className="bal-bar" role="img" aria-label={`${currency.format(carried)} carried plus ${currency.format(budgeted)} budgeted, ${currency.format(-activity)} spent`}>
+                <div
+                  className="bal-bar"
+                  role="img"
+                  aria-label={`${currency.format(carried)} carried plus ${currency.format(budgeted)} budgeted, ${currency.format(-activity)} spent`}
+                >
                   <span className="seg carried" style={{ width: pct(carried) }} />
                   <span className="seg budgeted" style={{ width: pct(budgeted) }} />
-                  <span className={`bite ${currency.sign(available) < 0 ? 'over' : ''}`} style={{ width: pct(-activity) }} />
+                  <span
+                    className={`bite ${currency.sign(available) < 0 ? 'over' : ''}`}
+                    style={{ width: pct(-activity) }}
+                  />
                 </div>
                 <div className="bal-legend">
                   <span>
                     <i className="dot carried" /> Carried
-                    <b>
-                      {m(carried)}
-                    </b>
+                    <b>{m(carried)}</b>
                   </span>
                   <span>
                     <i className="dot budgeted" /> {MONEY_WORDS[view.rules ?? 'ynab4'].budgeted}
-                    <b>
-                      {m(budgeted)}
-                    </b>
+                    <b>{m(budgeted)}</b>
                   </span>
                   <span>
                     <i className="dot spent" /> Spent
-                    <b>
-                      {m(-activity)}
-                    </b>
+                    <b>{m(-activity)}</b>
                   </span>
                 </div>
               </div>
@@ -217,7 +275,15 @@ export function CategoryTransactionsSheet({
                   {saveProblem}
                 </p>
               )}
-              {setTarget && view.today && target && <TargetCard target={target} progress={progress} currency={currency} onOpen={() => setTargeting(true)} assign={assign} />}
+              {setTarget && view.today && target && (
+                <TargetCard
+                  target={target}
+                  progress={progress}
+                  currency={currency}
+                  onOpen={() => setTargeting(true)}
+                  assign={assign}
+                />
+              )}
 
               {live && (
                 <Section>
@@ -244,7 +310,14 @@ export function CategoryTransactionsSheet({
                 <div className="segmented tape-sort" ref={segmented} role="radiogroup" aria-label="Sort by">
                   {(['date', 'largest'] as const).map((o) => (
                     // biome-ignore lint/a11y/useSemanticElements: the phone's segmented control, chosen at once
-                    <button key={o} type="button" role="radio" aria-checked={order === o} className={order === o ? 'on' : ''} onClick={() => setOrder(o)}>
+                    <button
+                      key={o}
+                      type="button"
+                      role="radio"
+                      aria-checked={order === o}
+                      className={order === o ? 'on' : ''}
+                      onClick={() => setOrder(o)}
+                    >
                       {o === 'date' ? 'Date' : 'Largest'}
                     </button>
                   ))}
@@ -263,25 +336,34 @@ export function CategoryTransactionsSheet({
                     const d = flashAt >= 0 ? flashAt - i : 0;
                     const fig = (
                       <span className="fig">
-                        <span className={`amt ${currency.sign(st.spend) < 0 ? 'in' : ''}`}>
-                          {m(-st.spend, true)}
-                        </span>
+                        <span className={`amt ${currency.sign(st.spend) < 0 ? 'in' : ''}`}>{m(-st.spend, true)}</span>
                       </span>
                     );
                     return (
                       <Fragment key={`${st.key}${i === flashAt ? flash?.key : ''}`}>
                         {st.t ? (
-                          <button type="button" className={cls} style={{ '--i': i, '--d': d }} onClick={() => st.t && edit(st.t, st.spend)}>
+                          <button
+                            type="button"
+                            className={cls}
+                            style={{ '--i': i, '--d': d }}
+                            onClick={() => st.t && edit(st.t, st.spend)}
+                          >
                             <span className="tile" aria-hidden="true">
                               <b>{dateParts(st.t.date).day}</b>
                               <small>{dateParts(st.t.date).month}</small>
                             </span>
                             <span className="who">
                               <b>{st.t.payee || 'No payee'}</b>
-                              <small>{[st.t.accountName, st.t.split ? st.t.category : '', st.t.memo].filter(Boolean).join(' · ')}</small>
+                              <small>
+                                {[st.t.accountName, st.t.split ? st.t.category : '', st.t.memo]
+                                  .filter(Boolean)
+                                  .join(' · ')}
+                              </small>
                             </span>
                             {fig}
-                            <span className="chev" aria-hidden="true">›</span>
+                            <span className="chev" aria-hidden="true">
+                              ›
+                            </span>
                           </button>
                         ) : (
                           <div className={`${cls} moved`} style={{ '--i': i, '--d': d }}>
@@ -296,15 +378,16 @@ export function CategoryTransactionsSheet({
                         )}
                         {byDate && crossed && currency.sign(money) > 0 && (
                           <div className="cut">
-                            <span>
-                              Ran out here · {m(money)} available
-                            </span>
+                            <span>Ran out here · {m(money)} available</span>
                           </div>
                         )}
                       </Fragment>
                     );
                   })}
-                  <div className={`tot ${over(total) ? 'over' : ''} ${flashAt >= 0 ? 'ripple' : ''}`} style={{ '--d': 1 }}>
+                  <div
+                    className={`tot ${over(total) ? 'over' : ''} ${flashAt >= 0 ? 'ripple' : ''}`}
+                    style={{ '--d': 1 }}
+                  >
                     <span>Total spent</span>
                     <b>
                       <Roll n={total} show={(n) => m(n)} />
@@ -317,9 +400,7 @@ export function CategoryTransactionsSheet({
                           {m(total - money)} over the {m(money)} you had
                         </>
                       ) : (
-                        <>
-                          {m(total - money)} overspent
-                        </>
+                        <>{m(total - money)} overspent</>
                       )}
                     </p>
                   )}
@@ -328,7 +409,16 @@ export function CategoryTransactionsSheet({
             </div>
           </ios-page>
           {targeting && setTarget && view.today && (
-            <TargetPage category={category} month={month} today={view.today} target={target} currency={currency} onSave={saveTarget} onRemove={() => setRemoving(true)} problem={removeProblem} />
+            <TargetPage
+              category={category}
+              month={month}
+              today={view.today}
+              target={target}
+              currency={currency}
+              onSave={saveTarget}
+              onRemove={() => setRemoving(true)}
+              problem={removeProblem}
+            />
           )}
         </ios-nav-stack>
         <ActionSheet
@@ -344,7 +434,14 @@ export function CategoryTransactionsSheet({
         />
       </ios-sheet>
       {editing && <TransactionSheet editing={editing} onClose={() => setEditing(null)} />}
-      {opened === 'note' && <NoteSheet title={category.name} note={note} onSave={(text) => onChange({ categoryNote: category.id, note: text ?? '' })} onClose={() => setOpened(null)} />}
+      {opened === 'note' && (
+        <NoteSheet
+          title={category.name}
+          note={note}
+          onSave={(text) => onChange({ categoryNote: category.id, note: text ?? '' })}
+          onClose={() => setOpened(null)}
+        />
+      )}
       {opened === 'edit' && (
         <EditCategoriesSheet
           groups={groups}
@@ -370,7 +467,12 @@ function Roll({ n, show }: { n: number; show: (n: number) => ReactNode }) {
   useEffect(() => {
     const a = from.current;
     from.current = n;
-    if (a === n || typeof requestAnimationFrame !== 'function' || matchMedia('(prefers-reduced-motion: reduce)').matches) return setV(n);
+    if (
+      a === n ||
+      typeof requestAnimationFrame !== 'function' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return setV(n);
     let raf = 0;
     const t0 = performance.now();
     const step = (t: number) => {

@@ -31,7 +31,10 @@ describe('splits in whole minor units', () => {
     expect(splitOf(-10, [Number.NaN, null], USD).balanced).toBe(false);
   });
   test('exact past where floating point slips', () => {
-    expect(splitOf(2549784134177.193, [387791367223.445, 830687762994.625, 529690288225.851, 801614715733.271], KWD).remaining).toBe(0.001);
+    expect(
+      splitOf(2549784134177.193, [387791367223.445, 830687762994.625, 529690288225.851, 801614715733.271], KWD)
+        .remaining,
+    ).toBe(0.001);
   });
   test('Distribute shares what is left among the empty lines, odd units first', () => {
     expect(distribute(-10.01, [-4, 0, 0], [false, true, true], USD)).toEqual([-4, -3, -3.01]);
@@ -44,13 +47,34 @@ describe('moving money (R9)', () => {
     expect(moveChange(30, 'm', 'a', 30, 'b', USD)).toEqual({ move: 30, month: 'm', from: 'a', to: 'b' });
     expect(moveChange(30.01, 'm', 'a', 30, 'b', USD)).toBeNull();
     expect(moveChange(5, 'm', 'a', -10, 'b', USD)).toBeNull();
-    expect(moveChanges([{ categoryId: 'b', amount: 20 }, { categoryId: 'c', amount: 10.01 }], 'm', 'a', 30, false, USD)).toBeNull();
+    expect(
+      moveChanges(
+        [
+          { categoryId: 'b', amount: 20 },
+          { categoryId: 'c', amount: 10.01 },
+        ],
+        'm',
+        'a',
+        30,
+        false,
+        USD,
+      ),
+    ).toBeNull();
   });
 
   test('moves to or from Available to Budget by the category’s own budgeted figure, before the other legs', () => {
-    const legs = [{ categoryId: 'b', amount: 5 }, { categoryId: TO_BUDGET, amount: 20.1 }];
-    expect(moveChanges(legs, 'm', 'a', 30, false, USD, 12.3)).toEqual([{ budget: -7.8, month: 'm', categoryId: 'a' }, { move: 5, month: 'm', from: 'a', to: 'b' }]);
-    expect(moveChanges(legs, 'm', 'a', -30, true, USD, 12.3)).toEqual([{ budget: 32.4, month: 'm', categoryId: 'a' }, { move: 5, month: 'm', from: 'b', to: 'a' }]);
+    const legs = [
+      { categoryId: 'b', amount: 5 },
+      { categoryId: TO_BUDGET, amount: 20.1 },
+    ];
+    expect(moveChanges(legs, 'm', 'a', 30, false, USD, 12.3)).toEqual([
+      { budget: -7.8, month: 'm', categoryId: 'a' },
+      { move: 5, month: 'm', from: 'a', to: 'b' },
+    ]);
+    expect(moveChanges(legs, 'm', 'a', -30, true, USD, 12.3)).toEqual([
+      { budget: 32.4, month: 'm', categoryId: 'a' },
+      { move: 5, month: 'm', from: 'b', to: 'a' },
+    ]);
     // More than it holds, twice, or with no budgeted figure to start from: nothing.
     expect(moveChanges(legs, 'm', 'a', 25, false, USD, 12.3)).toBeNull();
     expect(moveChanges([legs[1], legs[1]], 'm', 'a', 100, false, USD, 0)).toBeNull();
@@ -58,6 +82,8 @@ describe('moving money (R9)', () => {
   });
 
   test('covering overspending takes from wherever there is money', () => {
-    expect(moveChanges([{ categoryId: 'b', amount: 20 }], 'm', 'a', -20, true, USD)).toEqual([{ move: 20, month: 'm', from: 'b', to: 'a' }]);
+    expect(moveChanges([{ categoryId: 'b', amount: 20 }], 'm', 'a', -20, true, USD)).toEqual([
+      { move: 20, month: 'm', from: 'b', to: 'a' },
+    ]);
   });
 });

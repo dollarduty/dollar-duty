@@ -49,7 +49,13 @@ export async function listArchives(io: BrowseIO, dataPath: string, deviceGUID: s
  * this device's folder, then reads it back: every diff must be in it, byte for byte, or this throws and the caller
  * deletes nothing. Returns the archive's path.
  */
-export async function writeArchive(io: BrowseIO, dataPath: string, deviceGUID: string, diffs: { path: string; text: string }[], at: Date): Promise<string> {
+export async function writeArchive(
+  io: BrowseIO,
+  dataPath: string,
+  deviceGUID: string,
+  diffs: { path: string; text: string }[],
+  at: Date,
+): Promise<string> {
   const enc = new TextEncoder();
   let upTo: VV = new Map();
   const entries = diffs.map(({ path, text }) => {
@@ -61,9 +67,12 @@ export async function writeArchive(io: BrowseIO, dataPath: string, deviceGUID: s
   });
   const path = join(dataPath, deviceGUID, archiveName(at, upTo));
   await io.createBytes(path, await writeZip(entries));
-  const back = new Map((await readZip(await io.readBytes(path))).map((e) => [e.name, new TextDecoder().decode(e.data)]));
+  const back = new Map(
+    (await readZip(await io.readBytes(path))).map((e) => [e.name, new TextDecoder().decode(e.data)]),
+  );
   for (const { path: diffPath, text } of diffs) {
-    if (back.get(entryName(dataPath, diffPath)) !== text) throw new Error(`The archive read back does not hold ${diffPath} as it was.`);
+    if (back.get(entryName(dataPath, diffPath)) !== text)
+      throw new Error(`The archive read back does not hold ${diffPath} as it was.`);
   }
   if (back.size !== diffs.length) throw new Error('The archive read back holds other files.');
   return path;
@@ -74,7 +83,8 @@ function entryName(dataPath: string, path: string): string {
   const prefix = `${dataPath.replace(/\/+$/, '')}/`;
   const rest = path.startsWith(prefix) ? path.slice(prefix.length) : '';
   const parts = rest.split('/');
-  if (parts.length !== 2 || !parts[0] || parts[0] === 'devices' || !parseDiffFileName(parts[1])) throw new Error(`Not a diff in a device's folder: ${path}`);
+  if (parts.length !== 2 || !parts[0] || parts[0] === 'devices' || !parseDiffFileName(parts[1]))
+    throw new Error(`Not a diff in a device's folder: ${path}`);
   return rest;
 }
 
@@ -83,7 +93,12 @@ function entryName(dataPath: string, path: string): string {
  * (one whose diffs `start` does not cover), each into its device's folder, created only where it is missing. An entry
  * that is not a diff in a registered device's folder is left out. Returns the paths it created.
  */
-export async function restoreArchives(io: BrowseIO, state: FolderState, deviceGUID: string, start: VV): Promise<string[]> {
+export async function restoreArchives(
+  io: BrowseIO,
+  state: FolderState,
+  deviceGUID: string,
+  start: VV,
+): Promise<string[]> {
   const registered = new Set(state.devices.map((d) => d.device.deviceGUID));
   const restored: string[] = [];
   for (const archive of await listArchives(io, state.dataPath, deviceGUID)) {

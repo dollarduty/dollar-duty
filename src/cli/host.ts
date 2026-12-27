@@ -33,7 +33,8 @@ export function hostFor(options: Place) {
     folder: options.folder === undefined ? undefined : resolve(options.folder),
   });
   // A folder on this computer needs no account, and must not touch the Dropbox token to find out that it doesn't.
-  if (options.folder === undefined && !dropbox.signedIn()) throw new Error(`Not signed in to Dropbox. Run: ${RUN} sign-in`);
+  if (options.folder === undefined && !dropbox.signedIn())
+    throw new Error(`Not signed in to Dropbox. Run: ${RUN} sign-in`);
   return { env, budgets: createBudgets(env) };
 }
 
@@ -74,7 +75,8 @@ export const isBudgetPath = (text: string) => text.startsWith('/') && /\.ynab4\/
 
 export async function listBudgets(budgets: Budgets) {
   const found = await budgets.find();
-  if (found.problem && !found.choices.length) throw new Error(problemWords(found.problem) || 'The budgets could not be listed.');
+  if (found.problem && !found.choices.length)
+    throw new Error(problemWords(found.problem) || 'The budgets could not be listed.');
   return found.choices.filter((c) => c.kind === 'budget');
 }
 
@@ -84,8 +86,13 @@ export async function budgetNamed(budgets: Budgets, text: string): Promise<strin
   const all = await listBudgets(budgets);
   const match = all.filter((b) => b.name.toLowerCase() === text.trim().toLowerCase());
   if (match.length === 1) return match[0].path;
-  if (match.length > 1) throw new Error(`More than one budget is called “${text}”: give its path (${match.map((b) => b.path).join(', ')}).`);
-  throw new Error(`No budget called “${text}”. ${all.length ? `There are: ${all.map((b) => b.name).join(', ')}.` : `There are none yet: ${RUN} create-budget "<name>"`}`);
+  if (match.length > 1)
+    throw new Error(
+      `More than one budget is called “${text}”: give its path (${match.map((b) => b.path).join(', ')}).`,
+    );
+  throw new Error(
+    `No budget called “${text}”. ${all.length ? `There are: ${all.map((b) => b.name).join(', ')}.` : `There are none yet: ${RUN} create-budget "<name>"`}`,
+  );
 }
 
 /** Which budget a command is for: the one named, the one picked with `use`, else the only one. */
@@ -95,8 +102,11 @@ export async function whichBudget(budgets: Budgets, named: string | undefined, s
   if (saved) return saved;
   const all = await listBudgets(budgets);
   if (all.length === 1) return all[0].path;
-  if (!all.length) throw new Error(`There is no budget yet. Make one: ${RUN} create-budget "<name>" --currency <ISO code>`);
-  throw new Error(`There are ${all.length} budgets: ${all.map((b) => b.name).join(', ')}. Pick one: ${RUN} use "<name>"`);
+  if (!all.length)
+    throw new Error(`There is no budget yet. Make one: ${RUN} create-budget "<name>" --currency <ISO code>`);
+  throw new Error(
+    `There are ${all.length} budgets: ${all.map((b) => b.name).join(', ')}. Pick one: ${RUN} use "<name>"`,
+  );
 }
 
 /** Opens the budget at `path`, read and synced. */
@@ -107,9 +117,15 @@ export async function openBudget(path: string, { env, budgets }: Host, folder?: 
   if (!view.loaded) {
     // One that was moved, renamed or deleted (or is in another --folder) fails like a dropped connection: look before saying so.
     const found = await budgets.find().catch(() => null);
-    if (found && (!found.problem || found.problem.kind === 'no-budget') && !found.choices.some((c) => c.path.toLowerCase() === path.toLowerCase())) {
+    if (
+      found &&
+      (!found.problem || found.problem.kind === 'no-budget') &&
+      !found.choices.some((c) => c.path.toLowerCase() === path.toLowerCase())
+    ) {
       const there = found.choices.filter((c) => c.kind === 'budget').map((c) => c.name);
-      throw new Error(`The budget ${path} isn’t in ${folder === undefined ? 'this Dropbox' : folder}. ${there.length ? `There are: ${there.join(', ')}. Pick one: ${RUN} use "<name>"` : `There are none there: ${RUN} create-budget "<name>"`}`);
+      throw new Error(
+        `The budget ${path} isn’t in ${folder === undefined ? 'this Dropbox' : folder}. ${there.length ? `There are: ${there.join(', ')}. Pick one: ${RUN} use "<name>"` : `There are none there: ${RUN} create-budget "<name>"`}`,
+      );
     }
     throw new Error(problemWords(view.status.problem) || `${path} could not be read`);
   }

@@ -3,20 +3,49 @@ import { describe, expect, test } from 'vitest';
 import type { CategoryGroup } from '../../src/engine/budget/model';
 import { dropChange } from '../../src/desktop/model/reorder';
 
-const group = (id: string, cats: string[]): CategoryGroup => ({ id, name: id, debt: false, categories: cats.map((c) => ({ id: c, name: c, group: id, income: false })) });
+const group = (id: string, cats: string[]): CategoryGroup => ({
+  id,
+  name: id,
+  debt: false,
+  categories: cats.map((c) => ({ id: c, name: c, group: id, income: false })),
+});
 const groups = [group('G1', ['a', 'b', 'c']), group('G2', ['d', 'e']), group('G3', [])];
 
 describe('a category dropped', () => {
   test('on the upper half of a row goes before it; on the lower half, after it', () => {
-    expect(dropChange(groups, { category: 'a' }, { category: 'c' }, false)).toEqual({ moveCategory: 'a', masterId: 'G1', before: 'c' });
-    expect(dropChange(groups, { category: 'a' }, { category: 'c' }, true)).toEqual({ moveCategory: 'a', masterId: 'G1', before: null });
-    expect(dropChange(groups, { category: 'c' }, { category: 'a' }, true)).toEqual({ moveCategory: 'c', masterId: 'G1', before: 'b' });
+    expect(dropChange(groups, { category: 'a' }, { category: 'c' }, false)).toEqual({
+      moveCategory: 'a',
+      masterId: 'G1',
+      before: 'c',
+    });
+    expect(dropChange(groups, { category: 'a' }, { category: 'c' }, true)).toEqual({
+      moveCategory: 'a',
+      masterId: 'G1',
+      before: null,
+    });
+    expect(dropChange(groups, { category: 'c' }, { category: 'a' }, true)).toEqual({
+      moveCategory: 'c',
+      masterId: 'G1',
+      before: 'b',
+    });
   });
 
   test('into another master category, or on its row to its top', () => {
-    expect(dropChange(groups, { category: 'b' }, { category: 'd' }, true)).toEqual({ moveCategory: 'b', masterId: 'G2', before: 'e' });
-    expect(dropChange(groups, { category: 'b' }, { group: 'G2' }, false)).toEqual({ moveCategory: 'b', masterId: 'G2', before: 'd' });
-    expect(dropChange(groups, { category: 'b' }, { group: 'G3' }, true)).toEqual({ moveCategory: 'b', masterId: 'G3', before: null });
+    expect(dropChange(groups, { category: 'b' }, { category: 'd' }, true)).toEqual({
+      moveCategory: 'b',
+      masterId: 'G2',
+      before: 'e',
+    });
+    expect(dropChange(groups, { category: 'b' }, { group: 'G2' }, false)).toEqual({
+      moveCategory: 'b',
+      masterId: 'G2',
+      before: 'd',
+    });
+    expect(dropChange(groups, { category: 'b' }, { group: 'G3' }, true)).toEqual({
+      moveCategory: 'b',
+      masterId: 'G3',
+      before: null,
+    });
   });
 
   test('on itself, nothing', () => {

@@ -6,7 +6,8 @@ import { currencyOf } from '../src/engine/core/currency';
 import { applyFreshTillKey, applyKey, applyTillKey, NumberKeys } from '../src/ui/kit';
 
 /** A sum typed on the pad, read in a currency with `digits` decimal places (yen 0, dollar 2, Kuwaiti dinar 3). */
-const evaluate = (text: string, digits = 2) => currencyOf(({ 0: 'ja_JP', 2: 'en_US', 3: 'ar_KW' } as Record<number, string>)[digits], null, 'en_US').parse(text);
+const evaluate = (text: string, digits = 2) =>
+  currencyOf(({ 0: 'ja_JP', 2: 'en_US', 3: 'ar_KW' } as Record<number, string>)[digits], null, 'en_US').parse(text);
 
 describe('budget keypad sums', () => {
   it('adds and subtracts', () => {
@@ -46,7 +47,7 @@ describe('currencies without two decimal places', () => {
     expect(evaluate('1.2345', 3)).toBe(1.235);
     expect(evaluate('1.2345')).toBe(1.23);
   });
-  it('stops typing at the currency\'s decimals', () => {
+  it("stops typing at the currency's decimals", () => {
     expect(applyKey('12', false, '.', 0)).toBe('12');
     expect(applyKey('1.23', false, '4', 3)).toBe('1.234');
     expect(applyKey('1.234', false, '5', 3)).toBe('1.234');
@@ -89,7 +90,7 @@ describe('transaction pad fills from the right', () => {
     expect(type(['7'], 2, '12.5')).toBe('125.07');
     expect(type(['back'], 2, '12.5')).toBe('1.25');
   });
-  it('follows the currency\'s decimals', () => {
+  it("follows the currency's decimals", () => {
     expect(type(['1', '2'], 0)).toBe('12');
     expect(type(['1', '2'], 3)).toBe('0.012');
   });
@@ -110,7 +111,8 @@ describe('budget pad fills from the right too', () => {
 
 describe('transaction pad × ÷ + − and =', () => {
   /** Keys tapped one after another, with '=' reading the sum in a currency of `digits` decimal places. */
-  const tap = (keys: string[], digits = 2) => keys.reduce((t, k) => applyTillKey(t, k, digits, (s) => evaluate(s, digits)), '');
+  const tap = (keys: string[], digits = 2) =>
+    keys.reduce((t, k) => applyTillKey(t, k, digits, (s) => evaluate(s, digits)), '');
 
   it('adds and subtracts amounts that each fill from the right', () => {
     expect(tap(['1', '2', '5', '0', '+', '3', '5', '0'])).toBe('12.50+3.50');
@@ -177,7 +179,11 @@ describe('transaction pad × ÷ + − and =', () => {
   });
 
   it('reads whatever it settles to the same value the form saves', () => {
-    for (const keys of [['1', '2', '5', '0', '×', '3'], ['9', '9', '9', '9', '÷', '7'], ['1', '5', '0', '0', '+', '2', '5', '-', '1', '0', '×', '2']]) {
+    for (const keys of [
+      ['1', '2', '5', '0', '×', '3'],
+      ['9', '9', '9', '9', '÷', '7'],
+      ['1', '5', '0', '0', '+', '2', '5', '-', '1', '0', '×', '2'],
+    ]) {
       expect(evaluate(tap([...keys, '=']))).toBe(evaluate(tap(keys)));
     }
   });
@@ -185,7 +191,9 @@ describe('transaction pad × ÷ + − and =', () => {
   it('shows no 00 key and a layout of digits, × ÷ + − =, delete and Done', () => {
     const host = document.createElement('div');
     render(createElement(NumberKeys, { haptics: false, onKey: () => {}, onDone: () => {} }), host);
-    const labels = [...host.querySelectorAll('.keys button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim());
+    const labels = [...host.querySelectorAll('.keys button')].map(
+      (b) => b.getAttribute('aria-label') ?? b.textContent?.trim(),
+    );
     expect(labels).toEqual(['7', '8', '9', '×', '÷', '4', '5', '6', '+', '−', '1', '2', '3', '=', '0', 'back', 'Done']);
   });
 });

@@ -17,8 +17,15 @@ import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';
 
 const TODAY = '2026-12-22';
-const account = (id: string, type: string, balance: number, more: Partial<Account> = {}) => ({ id, name: id, type, balance, onBudget: true, ...more }) as Account;
-const viewOf = ({ balance = -841.1, available = 191.1 as number | null, rules = 'nynab' as Rules, card = {} as Partial<Account>, scheduled = [] as Partial<Scheduled>[] } = {}) => ({
+const account = (id: string, type: string, balance: number, more: Partial<Account> = {}) =>
+  ({ id, name: id, type, balance, onBudget: true, ...more }) as Account;
+const viewOf = ({
+  balance = -841.1,
+  available = 191.1 as number | null,
+  rules = 'nynab' as Rules,
+  card = {} as Partial<Account>,
+  scheduled = [] as Partial<Scheduled>[],
+} = {}) => ({
   accounts: [account('CHK', 'Checking', 5000), account('CARD', 'CreditCard', balance, card)],
   months: [
     { month: '2026-11', categories: { 'Category/PreYNABDebt/CARD': [0, 0, 999] } },
@@ -31,7 +38,8 @@ const viewOf = ({ balance = -841.1, available = 191.1 as number | null, rules = 
 });
 
 describe('the amount', () => {
-  it('is what the payment category holds this month, as YNAB fills in ($191.10 on a card owing $841.10)', () => expect(cardPayment(viewOf(), 'CARD')).toMatchObject({ amount: 191.1, setAside: 191.1, owed: 841.1 }));
+  it('is what the payment category holds this month, as YNAB fills in ($191.10 on a card owing $841.10)', () =>
+    expect(cardPayment(viewOf(), 'CARD')).toMatchObject({ amount: 191.1, setAside: 191.1, owed: 841.1 }));
   it('is blank when nothing is set aside, as YNAB leaves it', () => {
     expect(cardPayment(viewOf({ available: 0 }), 'CARD')?.amount).toBe(0);
     expect(cardPayment(viewOf({ available: null }), 'CARD')?.amount).toBe(0);
@@ -42,7 +50,10 @@ describe('the amount', () => {
     expect(cardPayment(viewOf({ balance: 30 }), 'CARD')).toMatchObject({ amount: 0, owed: 0 });
   });
   it('is what the card owes where there is no payment category', () => {
-    expect(cardPayment(viewOf({ rules: 'ynab4', available: -841.1 }), 'CARD')).toMatchObject({ amount: 841.1, setAside: null });
+    expect(cardPayment(viewOf({ rules: 'ynab4', available: -841.1 }), 'CARD')).toMatchObject({
+      amount: 841.1,
+      setAside: null,
+    });
     expect(cardPayment(viewOf({ card: { onBudget: false } }), 'CARD')).toMatchObject({ amount: 841.1, setAside: null });
   });
   it('is offered for cards only', () => {
@@ -60,8 +71,23 @@ describe('the paying account and what is scheduled', () => {
   });
   it('finds a payment scheduled on either account, not money out of the card', () => {
     expect(cardPayment(viewOf({ scheduled: [due] }), 'CARD')?.scheduled).toEqual({ date: '2026-12-28', amount: 150 });
-    expect(cardPayment(viewOf({ scheduled: [{ ...due, accountId: 'CARD', transferAccountId: 'CHK', amount: 150 }] }), 'CARD')).toMatchObject({ from: 'CHK', scheduled: { amount: 150 } });
-    expect(cardPayment(viewOf({ scheduled: [{ ...due, amount: 150 }, { ...due, accountId: 'CARD', transferAccountId: null, amount: 9 }] }), 'CARD')?.scheduled).toBeNull();
+    expect(
+      cardPayment(
+        viewOf({ scheduled: [{ ...due, accountId: 'CARD', transferAccountId: 'CHK', amount: 150 }] }),
+        'CARD',
+      ),
+    ).toMatchObject({ from: 'CHK', scheduled: { amount: 150 } });
+    expect(
+      cardPayment(
+        viewOf({
+          scheduled: [
+            { ...due, amount: 150 },
+            { ...due, accountId: 'CARD', transferAccountId: null, amount: 9 },
+          ],
+        }),
+        'CARD',
+      )?.scheduled,
+    ).toBeNull();
   });
 });
 
@@ -72,7 +98,9 @@ it('says the one thing to know about the amount', () => {
   const scheduled = { date: '2026-12-28', amount: 150 };
   expect(paymentNote(p, 191.1, words)).toBe('');
   expect(paymentNote(p, null, words)).toBe('');
-  expect(paymentNote({ ...p, scheduled }, 191.1, words)).toBe('A payment of $150.00 is already scheduled for 2026-12-28.');
+  expect(paymentNote({ ...p, scheduled }, 191.1, words)).toBe(
+    'A payment of $150.00 is already scheduled for 2026-12-28.',
+  );
   expect(paymentNote({ ...p, scheduled }, 200, words)).toContain('$8.90 more than you set aside');
   expect(paymentNote({ ...p, setAside: -20 }, 5, words)).toContain('$5.00 more than you set aside');
   expect(paymentNote({ ...p, setAside: 900 }, 900, words)).toBe('$58.90 more than the card owes.');
@@ -101,19 +129,36 @@ describe('in a real budget (the example plan)', () => {
   const cards = () => view().accounts.filter((a) => cardPayment(view(), a.id));
   beforeAll(async () => {
     const store = new MemoryIO();
-    const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true } });
+    const io = new ValidatingIO(store, {
+      shapes: null,
+      unverified: 'collect',
+      may: { create: true, rules: true, targets: true, loans: true },
+    });
     const origin = new Origin(store);
     origin.now = new Date(2026, 10, 21, 12).getTime();
     budget = createBudget(origin.tab(io));
     const plan = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));
-    await budget.open(await budget.importBudget(importSource({ name: 'Example', budget: plan, formats: { currencyLocale: 'en_US', dateLocale: 'en_US' }, rules: 'nynab' })));
+    await budget.open(
+      await budget.importBudget(
+        importSource({
+          name: 'Example',
+          budget: plan,
+          formats: { currencyLocale: 'en_US', dateLocale: 'en_US' },
+          rules: 'nynab',
+        }),
+      ),
+    );
   });
 
   it('both views make the same transfer; it pays the card, empties the category by as much and is remembered', () => {
     // One that owes more than both payments: money on an overpaid card is cash, which reaches Ready to Assign.
     const card = cards().find((a) => a.balance < -30) as Account;
     const from = view().accounts.find((a) => a.type === 'Checking') as Account;
-    const p = { ...(cardPayment(view(), card.id) as NonNullable<ReturnType<typeof cardPayment>>), from: from.id, amount: 12.34 };
+    const p = {
+      ...(cardPayment(view(), card.id) as NonNullable<ReturnType<typeof cardPayment>>),
+      from: from.id,
+      amount: 12.34,
+    };
     const form = paymentForm(initialForm(null, from.id, view().today), p);
     expect(isPayment(form, p)).toBe(true);
     expect(form.padOpen).toBe(false);
@@ -124,10 +169,15 @@ describe('in a real budget (the example plan)', () => {
     expect(desktop?.change).toMatchObject({ add: { accountId: card.id, transferAccountId: from.id, amount: 12.34 } });
     if (!phone.draft) throw new Error('no draft');
 
-    const available = () => view().months.find((m) => m.month === '2026-11')?.categories[`Category/PreYNABDebt/${card.id}`]?.[2] ?? 0;
+    const available = () =>
+      view().months.find((m) => m.month === '2026-11')?.categories[`Category/PreYNABDebt/${card.id}`]?.[2] ?? 0;
     const tbb = () => view().months.find((m) => m.month === '2026-11')?.availableToBudget;
     for (const change of [saveTransaction(phone.draft), desktop?.change]) {
-      const before = { card: view().accounts.find((a) => a.id === card.id)?.balance ?? 0, available: available(), tbb: tbb() };
+      const before = {
+        card: view().accounts.find((a) => a.id === card.id)?.balance ?? 0,
+        available: available(),
+        tbb: tbb(),
+      };
       if (!change || !budget.change(change).saved) throw new Error('not saved');
       expect(view().accounts.find((a) => a.id === card.id)?.balance).toBeCloseTo(before.card + 12.34, 6);
       expect(available()).toBeCloseTo(before.available - 12.34, 6);
@@ -137,7 +187,11 @@ describe('in a real budget (the example plan)', () => {
   });
 
   it('with no account to go by, neither view can save until one is picked', () => {
-    const p = { ...(cardPayment(view(), cards()[0].id) as NonNullable<ReturnType<typeof cardPayment>>), from: null, amount: 5 };
+    const p = {
+      ...(cardPayment(view(), cards()[0].id) as NonNullable<ReturnType<typeof cardPayment>>),
+      from: null,
+      amount: 5,
+    };
     expect(deriveEntry(paymentForm(initialForm(null, 'x', view().today), p), view()).valid).toBe(false);
     expect(rowProblem(paymentRow(p, view().today, view().currency), view())).toBeNull();
     expect(paymentRow(p, view().today, view().currency).payee).toBeNull();

@@ -13,13 +13,47 @@ const base = (start = '2026-10-01'): Map<string, Entity> =>
   new Map(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Checking',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
       { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1 },
-      { entityType: 'category', entityId: 'RENT', name: 'Rent', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
+      {
+        entityType: 'category',
+        entityId: 'RENT',
+        name: 'Rent',
+        type: 'OUTFLOW',
+        masterCategoryId: 'BILLS',
+        sortableIndex: 1,
+      },
       { entityType: 'payee', entityId: 'LANDLORD', name: 'Landlord', enabled: true },
       { entityType: 'payee', entityId: 'SB', name: 'Starting Balance', enabled: true },
-      { entityType: 'transaction', entityId: 'OPEN', accountId: 'ACC', date: start, amount: 1000, payeeId: 'SB', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-      { entityType: 'transaction', entityId: 'HAND', accountId: 'ACC', date: '2026-10-05', amount: -700, payeeId: 'LANDLORD', categoryId: 'RENT', cleared: 'Uncleared', accepted: true },
+      {
+        entityType: 'transaction',
+        entityId: 'OPEN',
+        accountId: 'ACC',
+        date: start,
+        amount: 1000,
+        payeeId: 'SB',
+        categoryId: 'Category/__ImmediateIncome__',
+        cleared: 'Cleared',
+        accepted: true,
+      },
+      {
+        entityType: 'transaction',
+        entityId: 'HAND',
+        accountId: 'ACC',
+        date: '2026-10-05',
+        amount: -700,
+        payeeId: 'LANDLORD',
+        categoryId: 'RENT',
+        cleared: 'Uncleared',
+        accepted: true,
+      },
     ].map((e) => [e.entityId, e as Entity]),
   );
 
@@ -28,11 +62,24 @@ const ids = (): Ids => ({ entityId: () => `ID${++n}`, actId: () => `ACT${++n}`, 
 const at = (day: string) => Date.parse(`${day}T12:00:00Z`) / 1000;
 const entities = (synced: Map<string, Entity>, log: Log) => fold(synced, log).entities;
 
-const bank = (transactions: BankAccount['transactions']): BankAccount => ({ id: 'ACT-1', name: 'Checking', org: 'Example Bank', currency: 'USD', transactions });
+const bank = (transactions: BankAccount['transactions']): BankAccount => ({
+  id: 'ACT-1',
+  name: 'Checking',
+  org: 'Example Bank',
+  currency: 'USD',
+  transactions,
+});
 const plan = (a: BankAccount, include?: boolean) => {
   const f = bankFileAccount(a);
   const choices = defaultChoices(f.account, 'MDY');
-  return importPlan(f.account, f.kind, include === undefined ? choices : { ...choices, includeBeforeStart: include }, 'ACC', 'en_US', 2)!;
+  return importPlan(
+    f.account,
+    f.kind,
+    include === undefined ? choices : { ...choices, includeBeforeStart: include },
+    'ACC',
+    'en_US',
+    2,
+  )!;
 };
 
 const RENT = { id: 'r1', posted: at('2026-10-06'), amount: '-700.00', description: 'ACH LANDLORD LLC' };
@@ -46,8 +93,23 @@ describe('a first pull', () => {
     expect(out.done).toBe('transactions-imported');
     expect(out.imported).toMatchObject({ imported: 3, matched: 1, already: 0 });
     const e = entities(synced, out.log);
-    expect(e.get('Transaction/YNAB:-42.10:2026-10-08:1')).toMatchObject({ source: 'Imported', accepted: false, cleared: 'Cleared', FITID: 'SimpleFIN:s1', YNABID: 'YNAB:-42.10:2026-10-08:1', importedPayee: 'Corner Shop', memo: 'CORNER SHOP', amount: -42.1 });
-    expect(e.get('Transaction/YNAB:-700.00:2026-10-06:1')).toMatchObject({ FITID: 'SimpleFIN:r1', payeeId: 'LANDLORD', categoryId: 'RENT', accepted: false, date: '2026-10-05' });
+    expect(e.get('Transaction/YNAB:-42.10:2026-10-08:1')).toMatchObject({
+      source: 'Imported',
+      accepted: false,
+      cleared: 'Cleared',
+      FITID: 'SimpleFIN:s1',
+      YNABID: 'YNAB:-42.10:2026-10-08:1',
+      importedPayee: 'Corner Shop',
+      memo: 'CORNER SHOP',
+      amount: -42.1,
+    });
+    expect(e.get('Transaction/YNAB:-700.00:2026-10-06:1')).toMatchObject({
+      FITID: 'SimpleFIN:r1',
+      payeeId: 'LANDLORD',
+      categoryId: 'RENT',
+      accepted: false,
+      date: '2026-10-05',
+    });
     expect(e.get('HAND')?.isTombstone).toBe(true);
   });
 
@@ -88,7 +150,15 @@ describe('a repeat pull', () => {
     const first = record(emptyLog(), { import: plan(bank([SHOP])) }, synced, ids());
     // The second charge sorts before the first ('s0' < 's1'), so within the pull it would take YNABID :1.
     const SECOND = { ...SHOP, id: 's0' };
-    expect(importRows(bankFileAccount(bank([SECOND, SHOP])).account, 'ofx', defaultChoices(bankFileAccount(bank([SHOP])).account, 'MDY'), 'en_US', 2)?.[0].ynabId).toBe('YNAB:-42.10:2026-10-08:1');
+    expect(
+      importRows(
+        bankFileAccount(bank([SECOND, SHOP])).account,
+        'ofx',
+        defaultChoices(bankFileAccount(bank([SHOP])).account, 'MDY'),
+        'en_US',
+        2,
+      )?.[0].ynabId,
+    ).toBe('YNAB:-42.10:2026-10-08:1');
     const again = record(first.log, { import: plan(bank([SECOND, SHOP])) }, synced, ids());
     expect(again.imported).toMatchObject({ imported: 1, already: 1 });
     const e = entities(synced, again.log);
@@ -98,7 +168,10 @@ describe('a repeat pull', () => {
       ['SimpleFIN:s1', 'YNAB:-42.10:2026-10-08:1'],
     ]);
     // And a third pull of both leaves both alone.
-    expect(record(again.log, { import: plan(bank([SECOND, SHOP])) }, synced, ids()).imported).toMatchObject({ imported: 0, already: 2 });
+    expect(record(again.log, { import: plan(bank([SECOND, SHOP])) }, synced, ids()).imported).toMatchObject({
+      imported: 0,
+      already: 2,
+    });
   });
 
   it('leaves a transaction alone when the bank later moves its posted day', () => {
@@ -110,7 +183,18 @@ describe('a repeat pull', () => {
 
   it('leaves alone what a file imported on desktop already brought in (same YNABID, no bank id of ours)', () => {
     const synced = base();
-    synced.set('FROMFILE', { entityType: 'transaction', entityId: 'FROMFILE', accountId: 'ACC', date: '2026-10-08', amount: -42.1, source: 'Imported', YNABID: 'YNAB:-42.10:2026-10-08:1', FITID: 'OFX-998', accepted: true, cleared: 'Cleared' } as Entity);
+    synced.set('FROMFILE', {
+      entityType: 'transaction',
+      entityId: 'FROMFILE',
+      accountId: 'ACC',
+      date: '2026-10-08',
+      amount: -42.1,
+      source: 'Imported',
+      YNABID: 'YNAB:-42.10:2026-10-08:1',
+      FITID: 'OFX-998',
+      accepted: true,
+      cleared: 'Cleared',
+    } as Entity);
     const p = previewImport(synced, emptyLog(), plan(bank([SHOP])))!;
     expect(importCounts(p)).toMatchObject({ imported: 0, already: 1 });
   });
@@ -120,6 +204,9 @@ describe('a repeat pull', () => {
     const first = record(emptyLog(), { import: plan(bank([RENT, SHOP])) }, synced, ids());
     const approved = record(first.log, { approve: 'Transaction/YNAB:-42.10:2026-10-08:1' }, synced, ids());
     const matched = record(approved.log, { approve: 'Transaction/YNAB:-700.00:2026-10-06:1' }, synced, ids());
-    expect(record(matched.log, { import: plan(bank([RENT, SHOP])) }, synced, ids()).imported).toMatchObject({ imported: 0, already: 2 });
+    expect(record(matched.log, { import: plan(bank([RENT, SHOP])) }, synced, ids()).imported).toMatchObject({
+      imported: 0,
+      already: 2,
+    });
   });
 });

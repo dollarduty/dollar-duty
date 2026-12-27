@@ -11,10 +11,30 @@ import { category, currency, monthOf } from '../support/plan';
 import { clearPhone, withBudget } from '../support/provider';
 
 const tx = (id: string, date: string, amount: number, payee: string): Transaction =>
-  ({ id, accountId: 'ACC', accountName: 'Visa', date, amount, payee, payeeId: null, category: 'Car Repair', categoryId: 'C1', transferAccountId: null, memo: null, cleared: false, reconciled: false, flag: null, split: false }) as Transaction;
+  ({
+    id,
+    accountId: 'ACC',
+    accountName: 'Visa',
+    date,
+    amount,
+    payee,
+    payeeId: null,
+    category: 'Car Repair',
+    categoryId: 'C1',
+    transferAccountId: null,
+    memo: null,
+    cleared: false,
+    reconciled: false,
+    flag: null,
+    split: false,
+  }) as Transaction;
 
 // Newest first, as the search lists them: $150 budgeted, $100 then $90 spent, a $15 refund last.
-const rows = [tx('T3', '2026-10-20', 15, 'Garage refund'), tx('T2', '2026-10-09', -90, 'Tyres'), tx('T1', '2026-10-03', -100, 'Garage')];
+const rows = [
+  tx('T3', '2026-10-20', 15, 'Garage refund'),
+  tx('T2', '2026-10-09', -90, 'Tyres'),
+  tx('T1', '2026-10-03', -100, 'Garage'),
+];
 const amounts = { T1: -100, T2: -90, T3: 15 };
 
 let root: HTMLElement | null = null;
@@ -33,7 +53,19 @@ function mount() {
   const budget = { activity: () => ({ rows, amounts, moved: [], total: -175 }) };
   root = document.createElement('div');
   document.body.append(root);
-  render(withBudget(createElement(CategoryTransactionsSheet, { budget, view: { currency, months }, month: '2026-10', category: category('C1', 'Car', 'Car Repair'), onChange: () => undefined, onClose: () => {} })), root);
+  render(
+    withBudget(
+      createElement(CategoryTransactionsSheet, {
+        budget,
+        view: { currency, months },
+        month: '2026-10',
+        category: category('C1', 'Car', 'Car Repair'),
+        onChange: () => undefined,
+        onClose: () => {},
+      }),
+    ),
+    root,
+  );
   return root;
 }
 
@@ -92,10 +124,16 @@ describe('the sheet’s Largest mode', () => {
     expect(sort[0].getAttribute('aria-checked')).toBe('true');
     await act(() => sort[1].click());
     expect(sort[1].getAttribute('aria-checked')).toBe('true');
-    expect([...el.querySelectorAll('.bal-tape .row .who b')].map((n) => n.textContent)).toEqual(['Garage', 'Tyres', 'Garage refund']);
+    expect([...el.querySelectorAll('.bal-tape .row .who b')].map((n) => n.textContent)).toEqual([
+      'Garage',
+      'Tyres',
+      'Garage refund',
+    ]);
     expect(el.querySelector('.bal-tape .cut')).toBeNull();
     expect(el.querySelector('.bal-tape .tot b')?.textContent).toBe('$175.00');
-    expect(el.querySelector('.bal-tape .note')?.textContent?.replace(/\s+/g, ' ').trim()).toBe('$25.00 over the $150.00 you had');
+    expect(el.querySelector('.bal-tape .note')?.textContent?.replace(/\s+/g, ' ').trim()).toBe(
+      '$25.00 over the $150.00 you had',
+    );
     await act(() => sort[0].click());
     expect(el.querySelector('.bal-tape .cut')).not.toBeNull();
   });

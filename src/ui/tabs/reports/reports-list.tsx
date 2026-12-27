@@ -1,7 +1,16 @@
 // The first page of Reports: a card for each main report, with its figures, and the rest in a list.
 import { useMemo } from 'react';
 import type { BudgetView } from '../../../engine/budget/session';
-import { ages, CARD_MONTHS, flows, monthsBack, type ReportFilter, type ReportKind, spendingBreakdown, worth } from '../../../engine/budget/reports';
+import {
+  ages,
+  CARD_MONTHS,
+  flows,
+  monthsBack,
+  type ReportFilter,
+  type ReportKind,
+  spendingBreakdown,
+  worth,
+} from '../../../engine/budget/reports';
 import { type NotePart, reportTakeaway } from '../../../engine/words/reports';
 import { useOpenBudget } from '../../context';
 import { CappedMoney } from '../../kit';
@@ -31,11 +40,23 @@ function useCards(view: BudgetView, choices: Reports['choices']) {
   // a month of this year without its year.
   const takeaways = useMemo(() => {
     if (!choices) return {} as Partial<Record<ReportKind, NotePart[] | null>>;
-    const opening: ReportFilter = { from: choices.from, to: choices.to, accounts: null, categories: null, payees: null };
+    const opening: ReportFilter = {
+      from: choices.from,
+      to: choices.to,
+      accounts: null,
+      categories: null,
+      payees: null,
+    };
     return Object.fromEntries(
       DESKTOP_REPORTS.map((k) => {
         const r = budget.report(k, opening);
-        return [k, r && reportTakeaway(r, view.today, (m) => formatMonth(m, view.currency.dates, m.slice(0, 4) !== view.today.slice(0, 4)))];
+        return [
+          k,
+          r &&
+            reportTakeaway(r, view.today, (m) =>
+              formatMonth(m, view.currency.dates, m.slice(0, 4) !== view.today.slice(0, 4)),
+            ),
+        ];
       }),
     ) as Partial<Record<ReportKind, NotePart[] | null>>;
   }, [budget, view, choices]);
@@ -48,7 +69,12 @@ function useCards(view: BudgetView, choices: Reports['choices']) {
     const flowReport = budget.report('income-expense', recent);
     const candidates = choices.months.filter((m) => m <= now && m >= from).reverse();
     const found = candidates
-      .map((m) => ({ month: m, data: spendingBreakdown(budget.report('spending-by-category', { from: m, to: m, accounts: null, categories: null, payees: null })) }))
+      .map((m) => ({
+        month: m,
+        data: spendingBreakdown(
+          budget.report('spending-by-category', { from: m, to: m, accounts: null, categories: null, payees: null }),
+        ),
+      }))
       .find((b) => b.data.total > 0);
     const spent = found?.data ?? spendingBreakdown(null);
     const spentMonth = found?.month ?? now;
@@ -66,37 +92,56 @@ function useCards(view: BudgetView, choices: Reports['choices']) {
   return { takeaways, cards };
 }
 
-export function ReportsList({ view, choices, pending, open }: { view: BudgetView; choices: Reports['choices']; pending: boolean; open: OpenReport }) {
+export function ReportsList({
+  view,
+  choices,
+  pending,
+  open,
+}: {
+  view: BudgetView;
+  choices: Reports['choices'];
+  pending: boolean;
+  open: OpenReport;
+}) {
   const { takeaways, cards } = useCards(view, choices);
   const money = (n: number) => view.currency.format(n);
   return (
     <>
       {cards && !pending && (
-      <div className="reflect-feed">
-        <BreakdownCard
-          data={cards.breakdown}
-          monthName={formatMonth(cards.spentMonth, view.currency.dates)}
-          currency={view.currency}
-          onOpen={() => open.spending(cards.spentMonth)}
-        />
-        <FlowCard
-          flows={cards.flows}
-          sentence={cards.sentence}
-          current={cards.now}
-          currency={view.currency}
-          onOpen={() => open.desktop('income-expense')}
-        />
-        <WorthCard
-          worth={cards.worth}
-          current={cards.now}
-          currency={view.currency}
-          onOpen={() => open.desktop('net-worth')}
-        />
-        {cards.ages.some((a) => a.days !== null) && <AgeCard ages={cards.ages} current={cards.now} dates={view.currency.dates} onOpen={() => open.page('age')} />}
-      </div>
+        <div className="reflect-feed">
+          <BreakdownCard
+            data={cards.breakdown}
+            monthName={formatMonth(cards.spentMonth, view.currency.dates)}
+            currency={view.currency}
+            onOpen={() => open.spending(cards.spentMonth)}
+          />
+          <FlowCard
+            flows={cards.flows}
+            sentence={cards.sentence}
+            current={cards.now}
+            currency={view.currency}
+            onOpen={() => open.desktop('income-expense')}
+          />
+          <WorthCard
+            worth={cards.worth}
+            current={cards.now}
+            currency={view.currency}
+            onOpen={() => open.desktop('net-worth')}
+          />
+          {cards.ages.some((a) => a.days !== null) && (
+            <AgeCard
+              ages={cards.ages}
+              current={cards.now}
+              dates={view.currency.dates}
+              onOpen={() => open.page('age')}
+            />
+          )}
+        </div>
       )}
       <section className="reflect-card reflect-list" aria-labelledby="more-reports">
-        <span className="reflect-head" id="more-reports">More Reports</span>
+        <span className="reflect-head" id="more-reports">
+          More Reports
+        </span>
         <button type="button" className="ios-row" onClick={() => open.page('spending')}>
           <span className="ios-row-label grow">Spending by Group</span>
           <Chevron />
@@ -106,16 +151,14 @@ export function ReportsList({ view, choices, pending, open }: { view: BudgetView
           <Chevron />
         </button>
         {(choices || pending) && (
-          <button
-            type="button"
-            className="ios-row"
-            onClick={() => open.desktop('spending-trends')}
-          >
+          <button type="button" className="ios-row" onClick={() => open.desktop('spending-trends')}>
             <span className="ios-row-text grow">
               <span className="ios-row-title">{REPORT_TITLES['spending-trends']}</span>
               {takeaways['spending-trends'] && (
                 <span className="ios-row-subtitle report-takeaway">
-                  {takeaways['spending-trends'].map((part, i) => (typeof part === 'string' ? part : <CappedMoney key={i} text={money(part.amount)} />))}
+                  {takeaways['spending-trends'].map((part, i) =>
+                    typeof part === 'string' ? part : <CappedMoney key={i} text={money(part.amount)} />,
+                  )}
                 </span>
               )}
             </span>

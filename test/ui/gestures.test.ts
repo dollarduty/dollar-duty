@@ -24,7 +24,8 @@ const { appTree } = await import('../support/app');
 
 const TABS = ['Budget', 'Activity', 'Accounts'] as const;
 const host = () => document.getElementById('app')!;
-const tabButton = (name: (typeof TABS)[number]) => [...document.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.startsWith(name))!;
+const tabButton = (name: (typeof TABS)[number]) =>
+  [...document.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.startsWith(name))!;
 
 /**
  * Mounts the app and waits for the sample budget to show. Into the same host each time in a test: React 19 listens on
@@ -33,7 +34,10 @@ const tabButton = (name: (typeof TABS)[number]) => [...document.querySelectorAll
 async function mount() {
   if (!document.getElementById('app')) document.body.innerHTML = '<div id="app"></div>';
   await act(() => render(appTree(App), host()));
-  await vi.waitFor(() => expect(document.querySelector('.tab-scroller')).not.toBeNull(), { timeout: 30_000, interval: 20 });
+  await vi.waitFor(() => expect(document.querySelector('.tab-scroller')).not.toBeNull(), {
+    timeout: 30_000,
+    interval: 20,
+  });
 }
 const unmount = () => act(() => render(null, host()));
 

@@ -23,7 +23,13 @@ export function useRegisterSelection(rows: Transaction[], filterKey: string, txn
   }, [filterKey]);
   // Shift-click ticks (or unticks) every row from the last one ticked to this, as YNAB's register does.
   const toggle = (id: string, on: boolean, range = false) => {
-    const ids = range ? rangeBetween(rows.map((r) => r.id), anchor.current, id) : [id];
+    const ids = range
+      ? rangeBetween(
+          rows.map((r) => r.id),
+          anchor.current,
+          id,
+        )
+      : [id];
     anchor.current = id;
     setSelected((s) => {
       const next = new Set(s);
@@ -38,7 +44,16 @@ export function useRegisterSelection(rows: Transaction[], filterKey: string, txn
   // way, as YNAB 4's is); the cell below or above takes the focus.
   const extend = (e: KeyboardEvent<HTMLElement>) => {
     const cell = e.target as HTMLElement;
-    if (!e.shiftKey || e.altKey || e.metaKey || e.ctrlKey || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') || cell.tagName !== 'TD' || !cell.dataset.field) return false;
+    if (
+      !e.shiftKey ||
+      e.altKey ||
+      e.metaKey ||
+      e.ctrlKey ||
+      (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') ||
+      cell.tagName !== 'TD' ||
+      !cell.dataset.field
+    )
+      return false;
     const id = cell.closest('tr[data-split-of]')?.getAttribute('data-split-of');
     const ids = rows.map((r) => r.id);
     const at = id ? ids.indexOf(id) : -1;
@@ -49,7 +64,9 @@ export function useRegisterSelection(rows: Transaction[], filterKey: string, txn
     keyAnchor.current ??= id;
     anchor.current = keyAnchor.current;
     setSelected(new Set(rangeBetween(ids, keyAnchor.current, to)));
-    document.querySelector<HTMLElement>(`tr[data-split-of="${CSS.escape(to)}"] td[data-field="${cell.dataset.field}"]`)?.focus();
+    document
+      .querySelector<HTMLElement>(`tr[data-split-of="${CSS.escape(to)}"] td[data-field="${cell.dataset.field}"]`)
+      ?.focus();
     return true;
   };
   /** Ticks one row and no other. */

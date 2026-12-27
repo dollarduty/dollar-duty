@@ -3,7 +3,14 @@
 import { describe, expect, it } from 'vitest';
 import { accountItems, isSyncKey, shortcuts } from '../../src/desktop/model/menubar';
 import { LABEL, LINE } from '../../src/desktop/model/menu-items';
-const key = (k: string, mods: Partial<Record<'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey', boolean>> = {}) => ({ key: k, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods });
+const key = (k: string, mods: Partial<Record<'metaKey' | 'ctrlKey' | 'altKey' | 'shiftKey', boolean>> = {}) => ({
+  key: k,
+  metaKey: false,
+  ctrlKey: false,
+  altKey: false,
+  shiftKey: false,
+  ...mods,
+});
 
 describe('the account menu’s sync', () => {
   const items = (sync: { said: string; syncing: boolean }) => accountItems({ amountsHidden: false, sync, mac: true });

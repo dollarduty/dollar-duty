@@ -25,13 +25,17 @@ export function SignOutDialog({ onClose, onSignOut }: { onClose: () => void; onS
   return (
     <Dialog title="Sign out of Dropbox" width={460} onClose={syncing ? () => undefined : onClose}>
       <Stack style={{ gap: 12 }}>
-        <Paragraph style={{ margin: 0 }}>Dollar Duty will forget your budgets and settings on this computer. Your budgets stay in Dropbox.</Paragraph>
+        <Paragraph style={{ margin: 0 }}>
+          Dollar Duty will forget your budgets and settings on this computer. Your budgets stay in Dropbox.
+        </Paragraph>
         {stuck ? (
           <Paragraph role="alert" style={{ margin: 0, color: 'var(--d-neg-fg)' }}>
             {stuck.why} {stuck.warning}
           </Paragraph>
         ) : (
-          waiting && <Paragraph style={{ margin: 0 }}>{waiting} not synced yet will be sent to Dropbox first.</Paragraph>
+          waiting && (
+            <Paragraph style={{ margin: 0 }}>{waiting} not synced yet will be sent to Dropbox first.</Paragraph>
+          )
         )}
         <Stack row justify="flex-end" gap={8}>
           <Button isDisabled={syncing} onPress={onClose}>

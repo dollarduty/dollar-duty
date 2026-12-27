@@ -18,7 +18,8 @@ import { addAccountChange } from '../../src/engine/edit';
 import { backupName } from '../../src/engine/sync';
 import { BUDGET, setUpAgent } from './helpers';
 
-const backupsIn = (root: string) => readdirSync(join(root, 'YNAB', 'Two~D293CE43.ynab4')).filter((f) => f.startsWith('Backup_'));
+const backupsIn = (root: string) =>
+  readdirSync(join(root, 'YNAB', 'Two~D293CE43.ynab4')).filter((f) => f.startsWith('Backup_'));
 
 describe('agent writes keep the budget’s backups', () => {
   it('a run of writes never deletes desktop’s older backups, and makes one backup of its own', async () => {
@@ -27,7 +28,9 @@ describe('agent writes keep the budget’s backups', () => {
     // Setting up made a backup a moment ago, which the writes would reuse; clear it so they make their own.
     for (const name of backupsIn(root)) rmSync(join(folder, name));
     // Desktop's backups, 20 days apart over more than a year: desktop's own schedule keeps every one.
-    const desktop = Array.from({ length: 25 }, (_, i) => backupName(new Date(Date.now() - (i + 1) * 20 * 86_400_000), 'A', '11111111-2222-3333-4444-555555555555'));
+    const desktop = Array.from({ length: 25 }, (_, i) =>
+      backupName(new Date(Date.now() - (i + 1) * 20 * 86_400_000), 'A', '11111111-2222-3333-4444-555555555555'),
+    );
     for (const name of desktop) writeFileSync(join(folder, name), 'desktop backup');
 
     for (const amount of ['10', '20', '30']) await assign(ctx, { month: '2025-11', category: 'Groceries', amount });
@@ -41,7 +44,12 @@ describe('agent writes keep the budget’s backups', () => {
 describe('reconcile takes a statement balance as printed', () => {
   it('a credit card’s statement balance is what is owed, as the screens take it', async () => {
     const { ctx } = await setUpAgent();
-    const change = addAccountChange({ name: 'Visa', type: 'CreditCard', onBudget: true }, '1234.56', '2025-11-01', ctx.budget.view().currency);
+    const change = addAccountChange(
+      { name: 'Visa', type: 'CreditCard', onBudget: true },
+      '1234.56',
+      '2025-11-01',
+      ctx.budget.view().currency,
+    );
     if (!change) throw new Error('no change');
     expect(ctx.budget.change(change).saved).toBe(true);
     expect(accounts(ctx).accounts.find((a) => a.name === 'Visa')?.cleared).toBe(-1234.56);
@@ -92,11 +100,16 @@ describe('a write refuses when the budget changed on another device', () => {
         ...ctx.budget,
         sync: async () => {
           await ctx.budget.sync();
-          listener({ budget: ctx.budget.path, told: [{ kind: 'not-sent', label: 'Assign', reason: 'the month is closed' }] });
+          listener({
+            budget: ctx.budget.path,
+            told: [{ kind: 'not-sent', label: 'Assign', reason: 'the month is closed' }],
+          });
         },
       },
     };
-    await expect(assign(refusing, { month: '2025-11', category: 'Groceries', amount: '15' })).rejects.toThrow(/did not take this write/);
+    await expect(assign(refusing, { month: '2025-11', category: 'Groceries', amount: '15' })).rejects.toThrow(
+      /did not take this write/,
+    );
     expect((await readSidecar(ctx)).undo.length).toBe(before);
   });
 });
@@ -110,12 +123,16 @@ describe('undo never runs over a later edit, and can always be done again cleanl
     await categorize(other, { ids: [row.id], category: 'Groceries' });
     await ctx.budget.sync();
     await expect(undo(ctx)).rejects.toThrow(/changed since/);
-    expect(transactions(ctx, { payee: 'Corner Market' }).transactions.find((t) => t.id === row.id)?.category).toBe('Groceries');
+    expect(transactions(ctx, { payee: 'Corner Market' }).transactions.find((t) => t.id === row.id)?.category).toBe(
+      'Groceries',
+    );
   });
 
   it('after undoing an import, the same rows import again', async () => {
     const { ctx } = await setUpAgent();
-    const rows = [{ account: 'Wallet', date: '2025-11-12', payee: 'Corner Market', category: 'Groceries', amount: '-9.99' }];
+    const rows = [
+      { account: 'Wallet', date: '2025-11-12', payee: 'Corner Market', category: 'Groceries', amount: '-9.99' },
+    ];
     expect((await addTransactions(ctx, { rows })).added).toHaveLength(1);
     await undo(ctx);
     expect((await addTransactions(ctx, { rows })).added).toHaveLength(1);
@@ -124,13 +141,21 @@ describe('undo never runs over a later edit, and can always be done again cleanl
   it('a reconcile is undone after an import long enough to push it out of the budget’s history', async () => {
     const { ctx } = await setUpAgent();
     await reconcile(ctx, { account: 'Wallet', balance: '250.50', date: '2025-11-30' });
-    const rows = Array.from({ length: 60 }, (_, i) => ({ account: 'Savings', date: '2025-12-01', payee: 'Corner Market', category: 'Groceries', amount: `-${i + 1}.00` }));
+    const rows = Array.from({ length: 60 }, (_, i) => ({
+      account: 'Savings',
+      date: '2025-12-01',
+      payee: 'Corner Market',
+      category: 'Groceries',
+      amount: `-${i + 1}.00`,
+    }));
     await addTransactions(ctx, { rows });
     const sidecar = await readSidecar(ctx);
     const reconcileBatch = sidecar.undo.find((b) => b.command === 'reconcile');
     await undo(ctx, { batch: reconcileBatch?.id });
     expect(accounts(ctx).accounts.find((a) => a.name === 'Wallet')?.lastReconciled).toBeNull();
-    expect(transactions(ctx, { account: 'Wallet' }).transactions.filter((t) => t.reconciled && t.date > '2025-08-16')).toEqual([]);
+    expect(
+      transactions(ctx, { account: 'Wallet' }).transactions.filter((t) => t.reconciled && t.date > '2025-08-16'),
+    ).toEqual([]);
   });
 });
 
@@ -160,7 +185,9 @@ describe('the rest of the review', () => {
   it('runway counts whole months only', async () => {
     const { ctx } = await setUpAgent();
     const today = ctx.budget.view().today;
-    await addTransactions(ctx, { rows: [{ account: 'Wallet', date: today, payee: 'Kiosk', category: 'Groceries', amount: '-4.00' }] });
+    await addTransactions(ctx, {
+      rows: [{ account: 'Wallet', date: today, payee: 'Kiosk', category: 'Groceries', amount: '-4.00' }],
+    });
     const months = runway(ctx).spendMonths;
     expect(months.length).toBeGreaterThan(0);
     expect(months.every((m) => m.month < today.slice(0, 7))).toBe(true);

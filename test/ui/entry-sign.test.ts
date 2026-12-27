@@ -5,9 +5,42 @@ import type { Payee } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry/entry-form';
 
-const account = { id: 'CHK', name: 'CHK', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false };
-const employer: Payee = { id: 'P1', name: 'Employer', autoFillCategoryId: 'INCOME', autoFillMemo: '', autoFillAmount: 0, rules: [], used: true };
-const refund: Payee = { id: 'P2', name: 'Refund', autoFillCategoryId: 'INCOME', autoFillMemo: '', autoFillAmount: -7, rules: [], used: true };
+const account = {
+  id: 'CHK',
+  name: 'CHK',
+  onBudget: true,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+};
+const employer: Payee = {
+  id: 'P1',
+  name: 'Employer',
+  autoFillCategoryId: 'INCOME',
+  autoFillMemo: '',
+  autoFillAmount: 0,
+  rules: [],
+  used: true,
+};
+const refund: Payee = {
+  id: 'P2',
+  name: 'Refund',
+  autoFillCategoryId: 'INCOME',
+  autoFillMemo: '',
+  autoFillAmount: -7,
+  rules: [],
+  used: true,
+};
 const lists = {
   accounts: [account],
   categories: [{ id: 'INCOME', name: 'Income', group: 'Income', income: true }],
@@ -17,8 +50,10 @@ const lists = {
 const ALL = { category: true, memo: true, amount: true };
 const blank = () => initialForm(null, 'CHK', '2026-11-04');
 const typed = () => ({ ...blank(), amountText: '25' });
-const category = (f: ReturnType<typeof blank>) => entryReducer(f, { type: 'pickCategory', categoryId: 'INCOME', income: true });
-const payee = (f: ReturnType<typeof blank>, p: Payee) => entryReducer(f, { type: 'pickPayee', payee: { id: p.id, name: p.name }, lists, autofill: ALL, fresh: true });
+const category = (f: ReturnType<typeof blank>) =>
+  entryReducer(f, { type: 'pickCategory', categoryId: 'INCOME', income: true });
+const payee = (f: ReturnType<typeof blank>, p: Payee) =>
+  entryReducer(f, { type: 'pickPayee', payee: { id: p.id, name: p.name }, lists, autofill: ALL, fresh: true });
 
 describe('the sign of an entry (UI-07)', () => {
   it('turns a blank amount to Inflow for an income category', () => {
@@ -33,7 +68,11 @@ describe('the sign of an entry (UI-07)', () => {
   });
 
   it("keeps the sign of an existing transaction's amount", () => {
-    const outflow = initialForm({ id: 'T', accountId: 'CHK', amount: -25, date: '2026-11-01' } as never, 'CHK', '2026-11-04');
+    const outflow = initialForm(
+      { id: 'T', accountId: 'CHK', amount: -25, date: '2026-11-01' } as never,
+      'CHK',
+      '2026-11-04',
+    );
     expect(category(outflow).kind).toBe('out');
   });
 

@@ -10,20 +10,29 @@ export default meta;
 type Story = StoryObj;
 
 export const IncomeVExpense: Story = { render: desktopAt({ hash: '#/reports/income-expense' }) };
-export const AgeOfMoneyDark: Story = { globals: { theme: 'dark' }, render: desktopAt({ hash: '#/reports/age-of-money' }) };
+export const AgeOfMoneyDark: Story = {
+  globals: { theme: 'dark' },
+  render: desktopAt({ hash: '#/reports/age-of-money' }),
+};
 
 /** A press on a flow, or Enter on a category, opens what is behind it under the chart, far enough in to be seen. */
 export const IncomeBreakdown: Story = {
   render: desktopAt({ hash: '#/reports/income-breakdown' }),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
-    const groceries = await page.findByRole('button', { name: /^🛒 Groceries .*show transactions/ }, { timeout: 10_000 });
+    const groceries = await page.findByRole(
+      'button',
+      { name: /^🛒 Groceries .*show transactions/ },
+      { timeout: 10_000 },
+    );
     groceries.focus();
     await userEvent.keyboard('{Enter}');
     const list = await page.findByRole('region', { name: 'Transactions' });
     await expect(within(list).getAllByRole('link').length).toBeGreaterThan(0);
     const scroller = canvasElement.querySelector('.dd-spend-page')!;
-    await waitFor(() => expect(list.getBoundingClientRect().top).toBeLessThan(scroller.getBoundingClientRect().bottom - 100));
+    await waitFor(() =>
+      expect(list.getBoundingClientRect().top).toBeLessThan(scroller.getBoundingClientRect().bottom - 100),
+    );
     await userEvent.click(within(list).getByRole('button', { name: 'Close' }));
     await expect(page.queryByRole('region', { name: 'Transactions' })).toBeNull();
     const flow = canvasElement.querySelector('.dd-ib-link[data-kind="sub"]')!;
@@ -163,7 +172,9 @@ export const ExcludedRows: Story = {
     const before = { names: names(), total: total() };
     const [first, second] = before.names as string[];
     const press = async (name: string) => {
-      const row = [...list().querySelectorAll('tbody tr')].find((tr) => tr.querySelector('.dd-spend-label')?.textContent === name)!;
+      const row = [...list().querySelectorAll('tbody tr')].find(
+        (tr) => tr.querySelector('.dd-spend-label')?.textContent === name,
+      )!;
       await userEvent.hover(row);
       await userEvent.click(row.querySelector('.dd-spend-exclude')!);
     };
@@ -195,7 +206,8 @@ export const AllExcluded: Story = {
   play: async ({ canvasElement }) => {
     await spending(canvasElement);
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Groups' }));
-    const next = () => canvasElement.querySelector<HTMLElement>('.dd-spend-table tbody tr[aria-selected] .dd-spend-exclude');
+    const next = () =>
+      canvasElement.querySelector<HTMLElement>('.dd-spend-table tbody tr[aria-selected] .dd-spend-exclude');
     await waitFor(() => expect(canvasElement.querySelector('.dd-sort')).toHaveTextContent('Groups'));
     const count = canvasElement.querySelectorAll('.dd-spend-table tbody tr[data-flip]').length;
     for (let button = next(); button; button = next()) {

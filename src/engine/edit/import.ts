@@ -7,7 +7,18 @@ import { SPLIT } from '../budget/model';
 import { roundAmount } from '../core/currency';
 import { desktopCulture } from '../core/desktop-cultures';
 import { desktopDateFormat } from '../core/desktop-locales';
-import { accountLabel, type DateOrder, dateOf, decodeImportFile, defaultOrder, type ImportKind, importKind, ImportProblem, type RawAccount, readImportFile } from '../core/import-file';
+import {
+  accountLabel,
+  type DateOrder,
+  dateOf,
+  decodeImportFile,
+  defaultOrder,
+  type ImportKind,
+  importKind,
+  ImportProblem,
+  type RawAccount,
+  readImportFile,
+} from '../core/import-file';
 
 /** Desktop's choices for one file account. */
 export interface ImportChoices {
@@ -22,7 +33,11 @@ export interface ImportChoices {
 
 /** Desktop swaps by itself when the file has memos but no payees. */
 export function swapsByItself(a: RawAccount): boolean {
-  return a.transactions.length > 0 && !a.transactions.some((t) => t.payee.trim()) && a.transactions.some((t) => t.memo?.trim());
+  return (
+    a.transactions.length > 0 &&
+    !a.transactions.some((t) => t.payee.trim()) &&
+    a.transactions.some((t) => t.memo?.trim())
+  );
 }
 
 /**
@@ -54,7 +69,13 @@ export function ynabAmount(amount: number, currencyLocale: string, digits: numbe
  * The rows `{ import }` takes from a file account, with `choices`; null when a date can't be read in the chosen order.
  * Amounts are rounded to the currency's decimal places, as desktop rounds them.
  */
-export function importRows(a: RawAccount, kind: ImportKind, choices: ImportChoices, currencyLocale: string, digits: number): ImportRow[] | null {
+export function importRows(
+  a: RawAccount,
+  kind: ImportKind,
+  choices: ImportChoices,
+  currencyLocale: string,
+  digits: number,
+): ImportRow[] | null {
   const counts = new Map<string, number>();
   const rows: ImportRow[] = [];
   const blank = (s: string | null | undefined) => (s?.trim() ? s.trim() : null);
@@ -74,7 +95,12 @@ export function importRows(a: RawAccount, kind: ImportKind, choices: ImportChoic
       memo,
       checkNumber: blank(t.checkNumber),
       category: blank(t.category),
-      lines: t.lines?.map((l) => ({ category: blank(l.category), memo: choices.memos ? blank(l.memo) : null, amount: roundAmount(l.amount, digits) })) ?? null,
+      lines:
+        t.lines?.map((l) => ({
+          category: blank(l.category),
+          memo: choices.memos ? blank(l.memo) : null,
+          amount: roundAmount(l.amount, digits),
+        })) ?? null,
       fitId: blank(t.fitId),
       ynabId: `YNAB:${key}:${n}`,
     });
@@ -83,9 +109,24 @@ export function importRows(a: RawAccount, kind: ImportKind, choices: ImportChoic
 }
 
 /** The plan for one file account into the budget account `accountId`. */
-export function importPlan(a: RawAccount, kind: ImportKind, choices: ImportChoices, accountId: string, currencyLocale: string, digits: number): ImportPlan | null {
+export function importPlan(
+  a: RawAccount,
+  kind: ImportKind,
+  choices: ImportChoices,
+  accountId: string,
+  currencyLocale: string,
+  digits: number,
+): ImportPlan | null {
   const rows = importRows(a, kind, choices, currencyLocale, digits);
-  return rows && { accountId, rows, ofx: kind === 'ofx', includeBeforeStart: choices.includeBeforeStart, ...(a.fromBank && { fromBank: true }) };
+  return (
+    rows && {
+      accountId,
+      rows,
+      ofx: kind === 'ofx',
+      includeBeforeStart: choices.includeBeforeStart,
+      ...(a.fromBank && { fromBank: true }),
+    }
+  );
 }
 
 /** The change that imports `plan` (one Undo). */
@@ -103,27 +144,51 @@ export function rememberKey(a: Pick<RawAccount, 'fid' | 'bankAccountId'>): strin
 }
 
 /** How both views name a date order. */
-export const DATE_ORDER_NAMES: Record<DateOrder, string> = { DMY: 'Day/Month/Year', MDY: 'Month/Day/Year', YMD: 'Year/Month/Day' };
+export const DATE_ORDER_NAMES: Record<DateOrder, string> = {
+  DMY: 'Day/Month/Year',
+  MDY: 'Month/Day/Year',
+  YMD: 'Year/Month/Day',
+};
 
 /** Each row's outcome, in the same words on both views. */
-export const OUTCOME_NAMES = { new: 'New', matched: 'Matches one entered', already: 'Already imported', 'before-start': 'Before account start', transfer: 'New transfer', 'transfer-merged': 'Transfer, matches one imported' } as const;
+export const OUTCOME_NAMES = {
+  new: 'New',
+  matched: 'Matches one entered',
+  already: 'Already imported',
+  'before-start': 'Before account start',
+  transfer: 'New transfer',
+  'transfer-merged': 'Transfer, matches one imported',
+} as const;
 
 /**
  * The import's result as lines: what was imported, matched and ignored, and the starting balance
  * when it was changed. Unlike desktop, ones left out for being before the account's start are counted on their own.
  */
-export function importResults(counts: { imported: number; matched: number; already: number; beforeStart: number }, adjusted: boolean, transfers?: { transfers: number; merged: { accountId: string; name: string; count: number }[] }): string[] {
-  const lines = [counts.imported === 1 ? '1 transaction has been imported.' : `${counts.imported} transactions have been imported.`];
+export function importResults(
+  counts: { imported: number; matched: number; already: number; beforeStart: number },
+  adjusted: boolean,
+  transfers?: { transfers: number; merged: { accountId: string; name: string; count: number }[] },
+): string[] {
+  const lines = [
+    counts.imported === 1 ? '1 transaction has been imported.' : `${counts.imported} transactions have been imported.`,
+  ];
   if (transfers?.transfers === 1) lines.push('1 transfer was made.');
   else if (transfers && transfers.transfers > 1) lines.push(`${transfers.transfers} transfers were made.`);
-  for (const m of transfers?.merged ?? []) lines.push(m.count === 1 ? `1 was matched with a transaction already imported into ${m.name}.` : `${m.count} were matched with transactions already imported into ${m.name}.`);
+  for (const m of transfers?.merged ?? [])
+    lines.push(
+      m.count === 1
+        ? `1 was matched with a transaction already imported into ${m.name}.`
+        : `${m.count} were matched with transactions already imported into ${m.name}.`,
+    );
   if (counts.matched === 1) lines.push('1 matched a transaction you had already entered.');
   else if (counts.matched > 1) lines.push(`${counts.matched} matched transactions you had already entered.`);
   if (counts.already === 1) lines.push('1 was skipped: it was imported before.');
   else if (counts.already > 1) lines.push(`${counts.already} were skipped: they were imported before.`);
   if (counts.beforeStart === 1) lines.push('1 was left out: it is from before the account’s first day.');
-  else if (counts.beforeStart > 1) lines.push(`${counts.beforeStart} were left out: they are from before the account’s first day.`);
-  if (adjusted) lines.push('The starting balance was changed to make up for the ones from before the account’s first day.');
+  else if (counts.beforeStart > 1)
+    lines.push(`${counts.beforeStart} were left out: they are from before the account’s first day.`);
+  if (adjusted)
+    lines.push('The starting balance was changed to make up for the ones from before the account’s first day.');
   return lines;
 }
 
@@ -132,7 +197,11 @@ export function importResults(counts: { imported: number; matched: number; alrea
  * the file's name for one the budget hasn't, which goes to the front of the memo; or
  * nothing.
  */
-export function importCategory(row: ImportRow, outcome: ImportOutcome, categories: readonly { id: string; name: string; group: string; income?: boolean }[]): { name: string } | { missing: string } | null {
+export function importCategory(
+  row: ImportRow,
+  outcome: ImportOutcome,
+  categories: readonly { id: string; name: string; group: string; income?: boolean }[],
+): { name: string } | { missing: string } | null {
   if (!('tx' in outcome)) return null;
   const { tx } = outcome;
   if (tx.categoryId === SPLIT) return { name: `Split (${tx.lines?.length ?? 0})` };
@@ -167,7 +236,10 @@ export interface FileAccount {
  * The accounts in the files picked, in order, each with its own transactions; and for each file that can't be read,
  * why. `digits` is the budget's decimal places.
  */
-export function readFiles(files: readonly { name: string; bytes: Uint8Array }[], digits: number): { accounts: FileAccount[]; problems: string[] } {
+export function readFiles(
+  files: readonly { name: string; bytes: Uint8Array }[],
+  digits: number,
+): { accounts: FileAccount[]; problems: string[] } {
   const accounts: FileAccount[] = [];
   const problems: string[] = [];
   for (const f of files) {
@@ -197,7 +269,12 @@ export function startingChoices(a: FileAccount, dateLocale: string): ImportChoic
 const REMEMBERED = 'dd.importAccounts';
 
 /** The budget account a bank's account went into last time, if it is still one of `open`. */
-export function rememberedAccount(store: Pick<Storage, 'getItem'>, budget: string, a: RawAccount, open: readonly string[]): string | null {
+export function rememberedAccount(
+  store: Pick<Storage, 'getItem'>,
+  budget: string,
+  a: RawAccount,
+  open: readonly string[],
+): string | null {
   const key = rememberKey(a);
   if (!key) return null;
   try {
@@ -210,7 +287,12 @@ export function rememberedAccount(store: Pick<Storage, 'getItem'>, budget: strin
 }
 
 /** Remembers which budget account a bank's account went into. */
-export function rememberAccount(store: Pick<Storage, 'getItem' | 'setItem'>, budget: string, a: RawAccount, accountId: string): void {
+export function rememberAccount(
+  store: Pick<Storage, 'getItem' | 'setItem'>,
+  budget: string,
+  a: RawAccount,
+  accountId: string,
+): void {
   const key = rememberKey(a);
   if (!key) return;
   try {

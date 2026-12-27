@@ -17,7 +17,12 @@ export function knowledgeOf(entity: Entity, holder: VV | null): VV {
 
 /** -1 when the incoming one is newer, 1 when the held one is, 0 when they are concurrent. */
 export function compareEntities(held: Entity, heldIn: VV | null, incoming: Entity, incomingIn: VV | null): -1 | 0 | 1 {
-  return compareVersions(stampOf(held), knowledgeOf(held, heldIn), stampOf(incoming), knowledgeOf(incoming, incomingIn));
+  return compareVersions(
+    stampOf(held),
+    knowledgeOf(held, heldIn),
+    stampOf(incoming),
+    knowledgeOf(incoming, incomingIn),
+  );
 }
 
 export function decideMeeting(local: Entity, budget: VV | null, incoming: Entity, diffs: VV | null): Meeting {

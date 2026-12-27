@@ -16,7 +16,11 @@ let page: Page;
 const errors: string[] = [];
 
 beforeAll(async () => {
-  server = await createServer({ configFile: 'vite.config.ts', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { port: 0, host: '127.0.0.1' },
+    logLevel: 'error',
+  });
   await server.listen();
   const address = server.httpServer?.address() as { port: number } | undefined;
   base = `http://127.0.0.1:${address?.port}`;
@@ -51,15 +55,26 @@ const cents = (s: string) => {
   return t === '' || t === '-' ? 0 : Math.round(Number.parseFloat(t) * 100);
 };
 /** Ready to Assign, signed: the button is named "Overbudgeted" once the month gives out more than it had. */
-const toBudget = async () => cents(await page.getByRole('button', { name: /(Available to Budget|Overbudgeted), November/ }).locator('[data-atb-amount]').innerText());
+const toBudget = async () =>
+  cents(
+    await page
+      .getByRole('button', { name: /(Available to Budget|Overbudgeted), November/ })
+      .locator('[data-atb-amount]')
+      .innerText(),
+  );
 const row = (name: string) => page.locator('[data-budget-row]', { hasText: name }).first();
 const cell = (name: string) => row(name).locator('[data-budget-cell]').first();
 const assigned = async (name: string) => cents(await cell(name).innerText());
 /** The category rows' names in order, so tests use whatever the demo holds rather than hard-coding it. */
 const names = () =>
-  page.locator('tr[data-category-row]').evaluateAll((rows) => rows.map((r) => r.querySelector('.dd-name-line [title]')?.getAttribute('title') ?? '').filter(Boolean));
+  page
+    .locator('tr[data-category-row]')
+    .evaluateAll((rows) =>
+      rows.map((r) => r.querySelector('.dd-name-line [title]')?.getAttribute('title') ?? '').filter(Boolean),
+    );
 const field = () => page.locator('.dd-budget-field input');
-const focusedLabel = () => page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName ?? '');
+const focusedLabel = () =>
+  page.evaluate(() => document.activeElement?.getAttribute('aria-label') ?? document.activeElement?.tagName ?? '');
 
 it('P0: the first digit typed on a focused Assigned figure is kept (typing "57" assigns 57, not 7)', async () => {
   const [, name] = await names();
@@ -123,7 +138,11 @@ it('P0: an amount past what the budget can hold exactly is refused, never rounde
 
 it('P1: ← and → on a focused figure neither change the month nor lose the focus', async () => {
   const [, name] = await names();
-  const month = () => page.getByRole('button', { name: /(Available to Budget|Overbudgeted), / }).first().getAttribute('aria-label');
+  const month = () =>
+    page
+      .getByRole('button', { name: /(Available to Budget|Overbudgeted), / })
+      .first()
+      .getAttribute('aria-label');
   const before = await month();
   await cell(name).focus();
   const label = await focusedLabel();
@@ -144,7 +163,9 @@ it('P1: clicking away from a field with a sum it can’t read leaves no field op
   await cell(second).click();
   // One field at most, and it is the one just opened.
   await expect.poll(() => field().count()).toBe(1);
-  expect(await field().getAttribute('aria-label')).toMatch(new RegExp(`^${second.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`));
+  expect(await field().getAttribute('aria-label')).toMatch(
+    new RegExp(`^${second.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')},`),
+  );
   await page.keyboard.press('Escape');
   expect(await assigned(first)).toBe(before);
   expect(errors).toEqual([]);
@@ -180,7 +201,10 @@ it('guard: five figures typed down the column with Tab land where typed; group t
       if (tr.matches('.dd-group')) {
         close();
         group = { name: (tr as HTMLElement).innerText.split('\n')[0], shown: figures, sum: [0, 0, 0] };
-      } else if (tr.matches('[data-category-row]') && group) figures.forEach((v, i) => { if (group) group.sum[i] += v; });
+      } else if (tr.matches('[data-category-row]') && group)
+        figures.forEach((v, i) => {
+          if (group) group.sum[i] += v;
+        });
     }
     close();
     return out;

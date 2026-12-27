@@ -2,7 +2,14 @@
 import { describe, expect, it } from 'vitest';
 import { MATCH_WORDS, reconcileMatches } from '../../src/engine/edit';
 
-const row = (id: string, day: number, amount: number, more: object = {}) => ({ id, date: `2025-11-${String(day).padStart(2, '0')}`, amount, cleared: false, reconciled: false, ...more });
+const row = (id: string, day: number, amount: number, more: object = {}) => ({
+  id,
+  date: `2025-11-${String(day).padStart(2, '0')}`,
+  amount,
+  cleared: false,
+  reconciled: false,
+  ...more,
+});
 const find = (rows: ReturnType<typeof row>[], difference: number, date = '2025-11-30', digits = 2) => {
   const found = reconcileMatches(rows, date, difference, digits);
   return { ...found, ids: found.matches.map((m) => m.map((r) => r.id).join('+')) };
@@ -15,10 +22,30 @@ describe('reconcile matches', () => {
   });
 
   it('puts everything up to a date first, by whole days only', () => {
-    const rows = [row('a', 1, -10), row('b', 2, -20), row('c', 3, -30), row('d', 4, -60), row('e', 5, -7), row('f', 6, -9)];
+    const rows = [
+      row('a', 1, -10),
+      row('b', 2, -20),
+      row('c', 3, -30),
+      row('d', 4, -60),
+      row('e', 5, -7),
+      row('f', 6, -9),
+    ];
     expect(find(rows, -60).ids).toEqual(['c+b+a', 'd']);
     // The same rows on one day with another: not a day's end, so only an ordinary group.
-    expect(find([row('a', 1, -10), row('b', 2, -20), row('c', 3, -30), row('x', 3, -4), row('d', 4, -60), row('e', 5, -7), row('f', 6, -9)], -60).ids[0]).toBe('d');
+    expect(
+      find(
+        [
+          row('a', 1, -10),
+          row('b', 2, -20),
+          row('c', 3, -30),
+          row('x', 3, -4),
+          row('d', 4, -60),
+          row('e', 5, -7),
+          row('f', 6, -9),
+        ],
+        -60,
+      ).ids[0],
+    ).toBe('d');
   });
 
   it('finds all but a few, whatever the size', () => {
@@ -30,11 +57,20 @@ describe('reconcile matches', () => {
   });
 
   it('prefers the older of two equal rows', () => {
-    expect(find([row('new', 20, -12.48), row('mid', 9, -3), row('old', 5, -12.48)], -12.48).ids).toEqual(['old', 'new']);
+    expect(find([row('new', 20, -12.48), row('mid', 9, -3), row('old', 5, -12.48)], -12.48).ids).toEqual([
+      'old',
+      'new',
+    ]);
   });
 
   it('leaves out cleared, reconciled, zero and later rows', () => {
-    const rows = [row('cleared', 1, -5, { cleared: true }), row('locked', 1, -5, { cleared: true, reconciled: true }), row('zero', 1, 0), row('ok', 2, -5), row('later', 20, -5)];
+    const rows = [
+      row('cleared', 1, -5, { cleared: true }),
+      row('locked', 1, -5, { cleared: true, reconciled: true }),
+      row('zero', 1, 0),
+      row('ok', 2, -5),
+      row('later', 20, -5),
+    ];
     expect(find(rows, -5, '2025-11-10')).toMatchObject({ ids: ['ok'], tried: 1 });
     expect(find([rows[0]], -5)).toMatchObject({ ids: [], tried: 0 });
   });
@@ -43,10 +79,13 @@ describe('reconcile matches', () => {
     let seed = 7;
     const next = () => (seed = (seed * 16807) % 2147483647);
     for (let round = 0; round < 40; round++) {
-      const rows = Array.from({ length: 9 }, (_, i) => row(`r${i}`, i + 1, ((next() % 21) - 10) / 100)).filter((r) => r.amount);
+      const rows = Array.from({ length: 9 }, (_, i) => row(`r${i}`, i + 1, ((next() % 21) - 10) / 100)).filter(
+        (r) => r.amount,
+      );
       const target = (next() % 9) - 4 || 1;
       let count = 0;
-      for (let mask = 1; mask < 1 << rows.length; mask++) if (Math.round(rows.reduce((n, r, i) => n + (mask & (1 << i) ? r.amount * 100 : 0), 0)) === target) count++;
+      for (let mask = 1; mask < 1 << rows.length; mask++)
+        if (Math.round(rows.reduce((n, r, i) => n + (mask & (1 << i) ? r.amount * 100 : 0), 0)) === target) count++;
       const found = find(rows, target / 100);
       expect(new Set(found.ids).size).toBe(found.ids.length);
       expect(found.matches.length).toBe(Math.min(count, 100));

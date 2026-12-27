@@ -22,20 +22,40 @@ export function SchedulesPage() {
   const [filter, setFilter] = useState('');
   const [sort, setSort] = useState<Sort>(null);
   const q = filter.trim().toLowerCase();
-  const matching = view.scheduled.filter((s) => !q || [s.payee, s.accountName, s.category, s.memo ?? ''].some((t) => t.toLowerCase().includes(q)));
-  const rows = sortRows(matching, sort, { payee: (s) => s.payee, account: (s) => s.accountName, category: (s) => s.category, date: (s) => s.date, repeats: (s) => FREQUENCY_NAMES[s.frequency], amount: (s) => s.amount });
+  const matching = view.scheduled.filter(
+    (s) => !q || [s.payee, s.accountName, s.category, s.memo ?? ''].some((t) => t.toLowerCase().includes(q)),
+  );
+  const rows = sortRows(matching, sort, {
+    payee: (s) => s.payee,
+    account: (s) => s.accountName,
+    category: (s) => s.category,
+    date: (s) => s.date,
+    repeats: (s) => FREQUENCY_NAMES[s.frequency],
+    amount: (s) => s.amount,
+  });
   const by = (k: string) => setSort(nextSort(sort, k, NATURAL));
   return (
     <Stack style={{ flex: 1, overflow: 'hidden' }}>
       {/* The sidebar and the window's title already name the page: the name is for screen readers. */}
       <h1 className="dd-visually-hidden">Schedules</h1>
       {/* The page's main action first, then the filter, as the register's toolbar has them. */}
-      <Stack className="dd-page-tools" style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 10 }}>
+      <Stack
+        className="dd-page-tools"
+        style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 10 }}
+      >
         <Button variant="primary" onPress={() => setEditing('new')} isDisabled={view.accounts.length === 0}>
           <Icon name="add" size={10} style={{ marginRight: 4 }} /> Add new schedule
         </Button>
         <Stack style={{ flex: 1 }} />
-        <SearchBox register="all" query={filter} onQuery={setFilter} label="Filter schedules" placeholder="Filter schedules…" suggest={false} width={250} />
+        <SearchBox
+          register="all"
+          query={filter}
+          onQuery={setFilter}
+          label="Filter schedules"
+          placeholder="Filter schedules…"
+          suggest={false}
+          width={250}
+        />
       </Stack>
       {/* The table meets the page's edges, as the register's does; its scrollbar sits inside it, so the title bar does not move for it. */}
       <Stack className="dd-page-table" data-scrollbar-in-padding="" style={{ flex: 1, overflow: 'auto' }}>
@@ -52,13 +72,32 @@ export function SchedulesPage() {
               <SortHead id="category" sort={sort} natural={NATURAL} onSort={by}>
                 Category
               </SortHead>
-              <SortHead id="date" sort={sort} natural={NATURAL} onSort={by} style={{ width: view.scheduleReminders ? '9rem' : '6.875rem' }}>
+              <SortHead
+                id="date"
+                sort={sort}
+                natural={NATURAL}
+                onSort={by}
+                style={{ width: view.scheduleReminders ? '9rem' : '6.875rem' }}
+              >
                 Next date
               </SortHead>
-              <SortHead id="repeats" sort={sort} natural={NATURAL} onSort={by} style={{ width: view.scheduleReminders ? '13.5rem' : '8.75rem' }}>
+              <SortHead
+                id="repeats"
+                sort={sort}
+                natural={NATURAL}
+                onSort={by}
+                style={{ width: view.scheduleReminders ? '13.5rem' : '8.75rem' }}
+              >
                 Repeats
               </SortHead>
-              <SortHead id="amount" sort={sort} natural={NATURAL} onSort={by} className="num" style={{ width: '6.875rem' }}>
+              <SortHead
+                id="amount"
+                sort={sort}
+                natural={NATURAL}
+                onSort={by}
+                className="num"
+                style={{ width: '6.875rem' }}
+              >
                 Amount
               </SortHead>
               <th style={{ width: 'calc(40px + var(--dd-edge, 0px))' }}>
@@ -98,7 +137,9 @@ export function SchedulesPage() {
           </div>
         )}
       </Stack>
-      {editing && <ScheduleEditor schedule={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />}
+      {editing && (
+        <ScheduleEditor schedule={editing === 'new' ? undefined : editing} onClose={() => setEditing(null)} />
+      )}
     </Stack>
   );
 }
@@ -113,11 +154,23 @@ function ScheduleRow({ s, onOpen }: { s: Scheduled; onOpen: () => void }) {
   const targets = moveTargets(view.accounts, s.accountId);
   const days = Math.round((Date.parse(s.date) - Date.parse(view.today)) / 86400000);
   return (
-    <tr className={s.state === 'synced' ? undefined : 'waiting'} onClick={(e) => !(e.target as HTMLElement).closest('button') && onOpen()} style={{ cursor: 'pointer' }}>
+    <tr
+      className={s.state === 'synced' ? undefined : 'waiting'}
+      onClick={(e) => !(e.target as HTMLElement).closest('button') && onOpen()}
+      style={{ cursor: 'pointer' }}
+    >
       <td>{s.payee}</td>
       <td>{s.accountName}</td>
       <td className={s.split ? 'split' : s.categoryId ? undefined : 'none'}>{s.category}</td>
-      <td title={days === 0 ? 'Today' : days > 0 ? `In ${days} day${days === 1 ? '' : 's'}` : `${-days} day${days === -1 ? '' : 's'} ago`}>
+      <td
+        title={
+          days === 0
+            ? 'Today'
+            : days > 0
+              ? `In ${days} day${days === 1 ? '' : 's'}`
+              : `${-days} day${days === -1 ? '' : 's'} ago`
+        }
+      >
         {s.remind && days <= 0 && 'Due '}
         {numericDate(s.date, view.currency.dates)}
       </td>
@@ -129,7 +182,13 @@ function ScheduleRow({ s, onOpen }: { s: Scheduled; onOpen: () => void }) {
         <Money amount={s.amount} symbol />
       </td>
       <td style={{ textAlign: 'center', padding: 0 }}>
-        <Button ref={trigger} variant="bare" aria-label={`${s.payee} schedule menu`} onPress={() => setMenu(true)} style={{ padding: 6 }}>
+        <Button
+          ref={trigger}
+          variant="bare"
+          aria-label={`${s.payee} schedule menu`}
+          onPress={() => setMenu(true)}
+          style={{ padding: 6 }}
+        >
           <Icon name="more" size={14} />
         </Button>
         <Popover triggerRef={trigger} isOpen={menu} onOpenChange={setMenu} placement="bottom end">
@@ -137,7 +196,11 @@ function ScheduleRow({ s, onOpen }: { s: Scheduled; onOpen: () => void }) {
             items={[
               { name: 'enter', text: 'Enter in register now' },
               ...(s.frequency !== 'Once' ? [{ name: 'skip', text: 'Skip next date' }] : []),
-              { name: 'account', text: 'Move to account…', disabled: Boolean(s.lines?.some((l) => l.transfer)) || !targets.length },
+              {
+                name: 'account',
+                text: 'Move to account…',
+                disabled: Boolean(s.lines?.some((l) => l.transfer)) || !targets.length,
+              },
               Menu.line,
               { name: 'delete', text: 'Delete' },
             ]}

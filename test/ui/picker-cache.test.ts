@@ -18,7 +18,15 @@ const accounts = new Map<string, Account>();
 function accountFor(email: string): Account {
   let account = accounts.get(email);
   if (!account) {
-    account = { signedIn: () => true, accessEnded: () => false, email: async () => email, signIn: async () => undefined, finishSignIn: async () => false, signOut: () => undefined, forgetBrowser: async () => undefined };
+    account = {
+      signedIn: () => true,
+      accessEnded: () => false,
+      email: async () => email,
+      signIn: async () => undefined,
+      finishSignIn: async () => false,
+      signOut: () => undefined,
+      forgetBrowser: async () => undefined,
+    };
     accounts.set(email, account);
   }
   return account;
@@ -31,13 +39,28 @@ function budgetFor(email: string, lists: () => Promise<{ choices: Choice[]; prob
 }
 /** A listing that never answers, so what shows is what showed before the answer. */
 const pending = () => new Promise<{ choices: Choice[]; problem: string }>(() => {});
-const ok = (...names: string[]) => async () => ({ choices: names.map(choice), problem: '' });
+const ok =
+  (...names: string[]) =>
+  async () => ({ choices: names.map(choice), problem: '' });
 
 let host: HTMLElement | undefined;
 async function show(of: ReturnType<typeof budgetFor>) {
   const device = { account: of.account } as unknown as Device;
   host = document.body.appendChild(document.createElement('div'));
-  await act(() => render(createElement(DeviceProvider, { value: device }, createElement(BudgetProvider, { value: of.budget }, createElement(BudgetPickerSheet, { current: null, onPick: () => {}, onClose: () => {} }))), host!));
+  await act(() =>
+    render(
+      createElement(
+        DeviceProvider,
+        { value: device },
+        createElement(
+          BudgetProvider,
+          { value: of.budget },
+          createElement(BudgetPickerSheet, { current: null, onPick: () => {}, onClose: () => {} }),
+        ),
+      ),
+      host!,
+    ),
+  );
   return host;
 }
 async function hide() {

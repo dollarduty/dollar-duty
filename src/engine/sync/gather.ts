@@ -5,7 +5,10 @@ import { compareEntities } from './merge';
 import { compareDataVersions, type Entity } from './model';
 import { dominates, formatVV, join, type VV } from './vv';
 
-export interface PlanInput<T> { name: DiffName; ref: T }
+export interface PlanInput<T> {
+  name: DiffName;
+  ref: T;
+}
 
 export function planImport<T>(
   knowledge: VV,
@@ -41,7 +44,10 @@ export function highestDataVersion(versions: (string | null)[]): string | null {
 }
 
 /** One version of an entity as a diff brought it: a copy, so the diff stays as it was read. */
-export interface Arrival { entity: Entity; lists: FoundList[] }
+export interface Arrival {
+  entity: Entity;
+  lists: FoundList[];
+}
 
 export interface Gathered {
   /** By entity, in the order each first arrived: the versions left to settle. */
@@ -69,7 +75,9 @@ export function gatherDiffs(diffs: SyncDiff[]): Gathered {
 
 function requireId(item: Entity, diff: SyncDiff): void {
   if (!item.entityId) {
-    throw new Error(`An item without an entityId in the diff of ${diff.shortDeviceId} ending ${formatVV(diff.endVersion)}`);
+    throw new Error(
+      `An item without an entityId in the diff of ${diff.shortDeviceId} ending ${formatVV(diff.endVersion)}`,
+    );
   }
 }
 

@@ -16,7 +16,11 @@ const overspent = [0, -100, -100] as [number, number, number];
 
 describe('covering from Ready to Assign', () => {
   it('assigns the amount to the overspent category', () => {
-    expect(coverFrom(100, overspent, M, TO_BUDGET, 18192.84, 'x', usd)).toEqual({ budget: 100, month: M, categoryId: 'x' });
+    expect(coverFrom(100, overspent, M, TO_BUDGET, 18192.84, 'x', usd)).toEqual({
+      budget: 100,
+      month: M,
+      categoryId: 'x',
+    });
   });
   it('is chosen first when it holds the overspending, and nothing is chosen when it does not', () => {
     expect(coverDefault(18192.84, 100, usd)).toBe(TO_BUDGET);
@@ -42,4 +46,3 @@ describe('covering from a category', () => {
     expect(coverFrom(-5, overspent, M, 'g9', 100, 'x', usd)).toBeNull();
   });
 });
-

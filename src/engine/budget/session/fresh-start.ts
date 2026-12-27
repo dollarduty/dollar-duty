@@ -14,10 +14,27 @@
 import { computeBudget, type Rules } from '../../core/math';
 import { decimalDigits } from '../../core/currency';
 import { desktopCulture } from '../../core/desktop-cultures';
-import { isCardType, ACCOUNT_TYPES, type AccountType, HIDDEN_MASTER, hiddenCategoryParts, isBuiltInMaster, isTransferPayee, PRE_YNAB_DEBT_MASTER, preYnabDebtCategoryId, STARTING_BALANCE_PAYEE } from '../../core/schema';
+import {
+  isCardType,
+  ACCOUNT_TYPES,
+  type AccountType,
+  HIDDEN_MASTER,
+  hiddenCategoryParts,
+  isBuiltInMaster,
+  isTransferPayee,
+  PRE_YNAB_DEBT_MASTER,
+  preYnabDebtCategoryId,
+  STARTING_BALANCE_PAYEE,
+} from '../../core/schema';
 import type { Target } from '../../core/targets';
 import type { NumberLook } from '../../core/number-look';
-import type { ImportFormats, NynabAccountType, NynabBudget, NynabCategory, NynabCategoryGroup } from '../../core/nynab-types';
+import type {
+  ImportFormats,
+  NynabAccountType,
+  NynabBudget,
+  NynabCategory,
+  NynabCategoryGroup,
+} from '../../core/nynab-types';
 import type { Entity } from '../../sync';
 import { idFromSeed } from '../changes';
 
@@ -76,13 +93,19 @@ const goal = (t: Target | undefined): Partial<NynabCategory> =>
  * The fresh start of the budget whose entities (with this device's waiting changes applied) are `entities`, made
  * `today` (yyyy-mm-dd). Pure: nothing is written; Budgets.importBudget writes what it returns.
  */
-export function freshStart(entities: Iterable<Entity>, o: { name: string; today: string; rules: Rules; targets: Record<string, Target>; look?: NumberLook | null }): FreshStart {
+export function freshStart(
+  entities: Iterable<Entity>,
+  o: { name: string; today: string; rules: Rules; targets: Record<string, Target>; look?: NumberLook | null },
+): FreshStart {
   const all = [...entities];
   const live = all.filter((e) => !e.isTombstone);
   const ofType = (t: string) => live.filter((e) => e.entityType === t);
   const byIndex = (a: Entity, b: Entity) => Number(a.sortableIndex ?? 0) - Number(b.sortableIndex ?? 0);
   const meta = live.find((e) => e.entityType === 'budgetMetaData');
-  const formats: ImportFormats = { currencyLocale: String(meta?.currencyLocale ?? 'en_US'), dateLocale: String(meta?.dateLocale ?? 'en_US') };
+  const formats: ImportFormats = {
+    currencyLocale: String(meta?.currencyLocale ?? 'en_US'),
+    dateLocale: String(meta?.dateLocale ?? 'en_US'),
+  };
   const digits = decimalDigits(formats.currencyLocale);
   const numbers = computeBudget(all, digits, o.today.slice(0, 7), o.rules);
   /** The currency's smallest units as milliunits. */
@@ -95,38 +118,85 @@ export function freshStart(entities: Iterable<Entity>, o: { name: string; today:
     .map((a) => ({ a, working: numbers.accounts.get(a.entityId)?.working ?? 0 }))
     .filter(({ a, working }) => !(a.hidden === true && working === 0));
   const renamed = accounts.filter(({ a }) => RENAMED_TYPES.has(String(a.accountType))).length;
-  if (renamed) left.push(`${plural(renamed, 'account')} of a type nYNAB has no name for (PayPal, Merchant, Investment) will be Other Asset accounts, on or off budget as now.`);
+  if (renamed)
+    left.push(
+      `${plural(renamed, 'account')} of a type nYNAB has no name for (PayPal, Merchant, Investment) will be Other Asset accounts, on or off budget as now.`,
+    );
   // YNAB 4 keeps an overdrawn bank account's starting balance in Pre-YNAB Debt; the importer counts it in Ready to Assign.
-  const overdrawn = accounts.filter(({ a, working }) => a.onBudget !== false && working < 0 && ACCOUNT_TYPES[a.accountType as AccountType]?.asset !== false).length;
-  if (overdrawn) left.push(`${plural(overdrawn, 'overdrawn account')} will start below zero, which comes out of Ready to Assign.`);
+  const overdrawn = accounts.filter(
+    ({ a, working }) =>
+      a.onBudget !== false && working < 0 && ACCOUNT_TYPES[a.accountType as AccountType]?.asset !== false,
+  ).length;
+  if (overdrawn)
+    left.push(`${plural(overdrawn, 'overdrawn account')} will start below zero, which comes out of Ready to Assign.`);
 
   // Groups and categories in desktop's order. Pre-YNAB Debt is the importer's to make, for the debts there are now; on new
   // YNAB's rules its cards are Credit Card Payments, where Pre-YNAB Debt is.
   const masters = ofType('masterCategory')
     .filter((m) => !isBuiltInMaster(m.entityId) && m.entityId !== HIDDEN_MASTER)
     .sort(byIndex);
-  const groups: NynabCategoryGroup[] = [{ id: 'fresh/internal', name: INTERNAL_GROUP, hidden: false, internal: true, deleted: false }];
-  const categories: NynabCategory[] = [{ id: 'fresh/ready-to-assign', category_group_id: 'fresh/internal', name: READY_TO_ASSIGN, hidden: false, deleted: false, budgeted: 0, balance: 0 }];
-  const notes = new Map(live.flatMap((e) => ((e.entityType === 'category' || e.entityType === 'masterCategory') && String(e.note ?? '').trim() ? [[e.entityId, String(e.note)] as const] : [])));
-  const category = (id: string, group: string, name: string, hidden: boolean): NynabCategory => ({ id, category_group_id: group, name, hidden, deleted: false, budgeted: 0, balance: 0, note: notes.get(id) ?? null, ...goal(o.targets[id]) });
+  const groups: NynabCategoryGroup[] = [
+    { id: 'fresh/internal', name: INTERNAL_GROUP, hidden: false, internal: true, deleted: false },
+  ];
+  const categories: NynabCategory[] = [
+    {
+      id: 'fresh/ready-to-assign',
+      category_group_id: 'fresh/internal',
+      name: READY_TO_ASSIGN,
+      hidden: false,
+      deleted: false,
+      budgeted: 0,
+      balance: 0,
+    },
+  ];
+  const notes = new Map(
+    live.flatMap((e) =>
+      (e.entityType === 'category' || e.entityType === 'masterCategory') && String(e.note ?? '').trim()
+        ? [[e.entityId, String(e.note)] as const]
+        : [],
+    ),
+  );
+  const category = (id: string, group: string, name: string, hidden: boolean): NynabCategory => ({
+    id,
+    category_group_id: group,
+    name,
+    hidden,
+    deleted: false,
+    budgeted: 0,
+    balance: 0,
+    note: notes.get(id) ?? null,
+    ...goal(o.targets[id]),
+  });
   const subs = ofType('category').sort(byIndex);
   const cards = accounts.filter(({ a }) => isCardType(a.accountType) && a.onBudget !== false);
   // Cards whose payment category goes along: every card's on new YNAB's rules, none on YNAB 4's.
   const paying = o.rules === 'nynab' ? cards : [];
   let debtTargets = 0;
-  if (paying.length && !masters.some((m) => m.entityId === PRE_YNAB_DEBT_MASTER)) masters.unshift({ entityType: 'masterCategory', entityId: PRE_YNAB_DEBT_MASTER });
+  if (paying.length && !masters.some((m) => m.entityId === PRE_YNAB_DEBT_MASTER))
+    masters.unshift({ entityType: 'masterCategory', entityId: PRE_YNAB_DEBT_MASTER });
   for (const m of masters) {
     if (m.entityId === PRE_YNAB_DEBT_MASTER) {
       if (paying.length) {
         groups.push({ id: 'fresh/cards', name: CREDIT_CARD_GROUP, hidden: false, deleted: false });
         for (const { a } of paying) {
-          categories.push({ ...category(preYnabDebtCategoryId(a.entityId), 'fresh/cards', String(a.accountName ?? ''), false), id: `fresh/card/${a.entityId}` });
+          categories.push({
+            ...category(preYnabDebtCategoryId(a.entityId), 'fresh/cards', String(a.accountName ?? ''), false),
+            id: `fresh/card/${a.entityId}`,
+          });
         }
       }
       continue;
     }
-    groups.push({ id: m.entityId, name: String(m.name ?? ''), hidden: false, deleted: false, note: notes.get(m.entityId) ?? null });
-    for (const s of subs) if (s.masterCategoryId === m.entityId) categories.push(category(s.entityId, m.entityId, String(s.name ?? ''), false));
+    groups.push({
+      id: m.entityId,
+      name: String(m.name ?? ''),
+      hidden: false,
+      deleted: false,
+      note: notes.get(m.entityId) ?? null,
+    });
+    for (const s of subs)
+      if (s.masterCategoryId === m.entityId)
+        categories.push(category(s.entityId, m.entityId, String(s.name ?? ''), false));
   }
   // Hidden categories go back to their group, hidden; a group that is gone comes back hidden, holding them.
   const liveMasters = new Map(masters.map((m) => [m.entityId, m]));
@@ -137,13 +207,18 @@ export function freshStart(entities: Iterable<Entity>, o: { name: string; today:
     const masterName = parts?.masterName || 'Hidden';
     const masterId = parts?.masterId ?? byName.get(masterName) ?? `fresh/hidden/${masterName}`;
     if (masterId === PRE_YNAB_DEBT_MASTER) continue;
-    if (!liveMasters.has(masterId) && !groups.some((g) => g.id === masterId)) groups.push({ id: masterId, name: masterName, hidden: true, deleted: false });
+    if (!liveMasters.has(masterId) && !groups.some((g) => g.id === masterId))
+      groups.push({ id: masterId, name: masterName, hidden: true, deleted: false });
     categories.push(category(s.entityId, masterId, parts?.name ?? String(s.name ?? ''), true));
   }
   const carried = new Set(categories.map((c) => c.id).concat(paying.map(({ a }) => preYnabDebtCategoryId(a.entityId))));
   for (const id of Object.keys(o.targets)) if (!carried.has(id) && live.some((e) => e.entityId === id)) debtTargets++;
   if (debtTargets) left.push(`${plural(debtTargets, 'target')} on a category the new budget won’t have.`);
-  const kept = new Set([...categories.map((k) => k.id), ...groups.map((g) => g.id), ...(o.rules === 'nynab' ? cards.map(({ a }) => preYnabDebtCategoryId(a.entityId)) : [])]);
+  const kept = new Set([
+    ...categories.map((k) => k.id),
+    ...groups.map((g) => g.id),
+    ...(o.rules === 'nynab' ? cards.map(({ a }) => preYnabDebtCategoryId(a.entityId)) : []),
+  ]);
   const leftNotes = [...notes.keys()].filter((id) => !kept.has(id)).length;
   if (leftNotes) left.push(`${plural(leftNotes, 'note')} on a category or group the new budget won’t have.`);
 
@@ -151,7 +226,13 @@ export function freshStart(entities: Iterable<Entity>, o: { name: string; today:
   const payees = [
     { id: 'fresh/starting-balance', name: STARTING_BALANCE_PAYEE, deleted: false },
     ...ofType('payee')
-      .filter((p) => p.enabled !== false && !isTransferPayee(p.entityId) && String(p.name ?? '').trim() && String(p.name).trim() !== STARTING_BALANCE_PAYEE)
+      .filter(
+        (p) =>
+          p.enabled !== false &&
+          !isTransferPayee(p.entityId) &&
+          String(p.name ?? '').trim() &&
+          String(p.name).trim() !== STARTING_BALANCE_PAYEE,
+      )
       .map((p) => ({ id: p.entityId, name: String(p.name), deleted: false })),
   ];
 

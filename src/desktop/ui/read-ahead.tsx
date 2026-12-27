@@ -26,7 +26,17 @@ function scrollerOf(el: Element): Element | null {
  * that far off again. Measured after each page; an end out of reach is then watched by a new observer, whose report asks
  * without measuring again: rows drawn since may have moved the end, and it does not report twice while the end stays near.
  */
-export function ReadAhead({ more, onMore, shown, children }: { more: boolean; onMore: () => void; shown: number; children: ReactNode }) {
+export function ReadAhead({
+  more,
+  onMore,
+  shown,
+  children,
+}: {
+  more: boolean;
+  onMore: () => void;
+  shown: number;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const ask = useRef(onMore);
   ask.current = onMore;
@@ -39,7 +49,10 @@ export function ReadAhead({ more, onMore, shown, children }: { more: boolean; on
     const height = root ? root.clientHeight : innerHeight;
     if (withinReach(el.getBoundingClientRect().top, bottom, height)) return ask.current();
     if (typeof IntersectionObserver !== 'function') return;
-    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && ask.current(), { root, rootMargin: `0px 0px ${AHEAD * 100}% 0px` });
+    const io = new IntersectionObserver((seen) => seen.some((s) => s.isIntersecting) && ask.current(), {
+      root,
+      rootMargin: `0px 0px ${AHEAD * 100}% 0px`,
+    });
     io.observe(el);
     return () => io.disconnect();
   }, [more, shown]);

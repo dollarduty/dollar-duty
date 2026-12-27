@@ -16,23 +16,53 @@ const Chevron = ({ d }: { d: string }) => (
 );
 
 /** Smooth as the New transaction calendar's strip scrolls, and at once for a person who asks for less motion. */
-const smooth = (): ScrollBehavior => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+const smooth = (): ScrollBehavior =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
 
 /**
  * The month, with `subtitle` under it, which opens a popover under it: a year with ‹ › and the twelve months of that year. Months the budget has
  * no month for are dimmed and cannot be picked.
  */
-export function MonthPicker({ month, months, today, dates, subtitle, onPick }: { month: string; months: { month: string }[]; today: string; dates: string; subtitle?: string; onPick: (month: string) => void }) {
+export function MonthPicker({
+  month,
+  months,
+  today,
+  dates,
+  subtitle,
+  onPick,
+}: {
+  month: string;
+  months: { month: string }[];
+  today: string;
+  dates: string;
+  subtitle?: string;
+  onPick: (month: string) => void;
+}) {
   const [open, setOpen] = useState(false);
   const { shown, closing } = usePresence(open);
   const trigger = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <button type="button" className="month-picker" aria-haspopup="dialog" aria-expanded={open} aria-label={`${formatShortMonth(month, dates)}${subtitle ? ` ${subtitle}` : ''}, change month`} ref={trigger} onClick={() => setOpen(!open)}>
+      <button
+        type="button"
+        className="month-picker"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${formatShortMonth(month, dates)}${subtitle ? ` ${subtitle}` : ''}, change month`}
+        ref={trigger}
+        onClick={() => setOpen(!open)}
+      >
         <span className="month-name">
           {formatShortMonth(month, dates)}
           <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-            <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M6 9l6 6 6-6"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </span>
         {subtitle && <span className="budget-name">{subtitle}</span>}
@@ -59,7 +89,25 @@ export function MonthPicker({ month, months, today, dates, subtitle, onPick }: {
   );
 }
 
-function MonthPopover({ closing, anchor, month, months, thisMonth, dates, onPick, onClose }: { closing: boolean; anchor: HTMLElement | null; month: string; months: string[]; thisMonth: string; dates: string; onPick: (month: string) => void; onClose: () => void }) {
+function MonthPopover({
+  closing,
+  anchor,
+  month,
+  months,
+  thisMonth,
+  dates,
+  onPick,
+  onClose,
+}: {
+  closing: boolean;
+  anchor: HTMLElement | null;
+  month: string;
+  months: string[];
+  thisMonth: string;
+  dates: string;
+  onPick: (month: string) => void;
+  onClose: () => void;
+}) {
   const years = months.map((m) => Number(m.slice(0, 4)));
   const first = Math.min(...years);
   const last = Math.max(...years);
@@ -104,23 +152,51 @@ function MonthPopover({ closing, anchor, month, months, thisMonth, dates, onPick
   }, [anchor]);
 
   // Focus opens on the month shown.
-  usePopoverFocus(box, place !== null, onClose, (el) => el.querySelector<HTMLElement>('[aria-hidden="false"] [aria-pressed="true"]'));
+  usePopoverFocus(box, place !== null, onClose, (el) =>
+    el.querySelector<HTMLElement>('[aria-hidden="false"] [aria-pressed="true"]'),
+  );
 
-  const style = place ? { left: `${place.left}px`, top: `${place.top}px`, width: `${Math.min(WIDTH, window.innerWidth - 2 * MARGIN)}px`, '--arrow': `${place.arrow}px` } : { visibility: 'hidden' as const };
+  const style = place
+    ? {
+        left: `${place.left}px`,
+        top: `${place.top}px`,
+        width: `${Math.min(WIDTH, window.innerWidth - 2 * MARGIN)}px`,
+        '--arrow': `${place.arrow}px`,
+      }
+    : { visibility: 'hidden' as const };
   return (
     <>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a tap outside closes the popover; Escape and its buttons are the keyboard path */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a tap outside closes the popover; Escape and its buttons are the keyboard path */}
       <div className="month-pop-backdrop" onClick={onClose} />
-      <div className={`month-pop ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="Choose a month" ref={box} style={style}>
+      <div
+        className={`month-pop ${closing ? 'closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Choose a month"
+        ref={box}
+        style={style}
+      >
         <div className="month-pop-year">
-          <button type="button" className="month-pop-step" aria-label="Previous year" disabled={year <= first} onClick={() => step(-1)}>
+          <button
+            type="button"
+            className="month-pop-step"
+            aria-label="Previous year"
+            disabled={year <= first}
+            onClick={() => step(-1)}
+          >
             <Chevron d="M15 4.5 7.5 12l7.5 7.5" />
           </button>
           <span className="month-pop-title" aria-live="polite">
             {year}
           </span>
-          <button type="button" className="month-pop-step" aria-label="Next year" disabled={year >= last} onClick={() => step(1)}>
+          <button
+            type="button"
+            className="month-pop-step"
+            aria-label="Next year"
+            disabled={year >= last}
+            onClick={() => step(1)}
+          >
             <Chevron d="M9 4.5 16.5 12 9 19.5" />
           </button>
         </div>
@@ -128,7 +204,9 @@ function MonthPopover({ closing, anchor, month, months, thisMonth, dates, onPick
           {[-1, 0, 1].map((n) => {
             const y = year + n;
             const shown = n === 0;
-            const names = Array.from({ length: 12 }, (_, i) => shortMonthWord(new Intl.DateTimeFormat(dates, { month: 'short' }).format(new Date(y, i, 1))));
+            const names = Array.from({ length: 12 }, (_, i) =>
+              shortMonthWord(new Intl.DateTimeFormat(dates, { month: 'short' }).format(new Date(y, i, 1))),
+            );
             return (
               <div key={y} className="month-pop-page" aria-hidden={!shown}>
                 <div className="month-pop-grid">

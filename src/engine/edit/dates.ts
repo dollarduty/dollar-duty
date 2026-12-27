@@ -8,8 +8,15 @@ type Part = 'd' | 'm' | 'y';
 function dayFormat(dates: string): { order: Part[]; sep: string } {
   const own = readDateTag(dates);
   if (own) return { order: [...own.order] as Part[], sep: own.sep };
-  const parts = new Intl.DateTimeFormat(dates.replace('_', '-'), { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: 'UTC' }).formatToParts(Date.UTC(2026, 10, 22));
-  const order = parts.flatMap((p): Part[] => (p.type === 'day' ? ['d'] : p.type === 'month' ? ['m'] : p.type === 'year' ? ['y'] : []));
+  const parts = new Intl.DateTimeFormat(dates.replace('_', '-'), {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    timeZone: 'UTC',
+  }).formatToParts(Date.UTC(2026, 10, 22));
+  const order = parts.flatMap((p): Part[] =>
+    p.type === 'day' ? ['d'] : p.type === 'month' ? ['m'] : p.type === 'year' ? ['y'] : [],
+  );
   return { order, sep: parts.find((p) => p.type === 'literal')?.value.trim() || '/' };
 }
 

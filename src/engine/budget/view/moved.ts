@@ -27,7 +27,10 @@ export function figuresOf(view: Pick<BudgetData, 'months'>): Figures {
 }
 
 /** What moved between `before` and `after`, categories in the budget's order and Available to Budget last; [] when nothing did. */
-export function whatMoved(before: Figures, after: Pick<BudgetData, 'months' | 'categories' | 'hiddenCategories' | 'rules'>): Moved[] {
+export function whatMoved(
+  before: Figures,
+  after: Pick<BudgetData, 'months' | 'categories' | 'hiddenCategories' | 'rules'>,
+): Moved[] {
   const order = [...after.categories, ...after.hiddenCategories];
   const now = figuresOf(after);
   for (const m of after.months) {

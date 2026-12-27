@@ -7,7 +7,11 @@ import { MemoryIO } from '../../src/engine/sync';
 import { Origin } from '../support/origin';
 
 function device(store: MemoryIO) {
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, formats: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, rules: true, formats: true },
+  });
   const origin = new Origin(store);
   origin.now = new Date(2026, 10, 21, 12).getTime();
   return { io, origin, budget: createBudget(origin.tab(io)) };
@@ -44,14 +48,25 @@ describe('a number format of Dollar Duty’s own', () => {
     });
     const path = await budget.create({ name: 'Home', ...US });
     await budget.open(path);
-    await budget.opened().setFormats({ currencyLocale: 'en_US', dateLocale: 'en_US', look: { number: '123 456.78', placement: 'hidden' } });
+    await budget.opened().setFormats({
+      currencyLocale: 'en_US',
+      dateLocale: 'en_US',
+      look: { number: '123 456.78', placement: 'hidden' },
+    });
     expect(budget.view().currency.format(1234.5)).toBe('1\u00A0234.50');
     await budget.opened().setFormats({ currencyLocale: 'es_EC', dateLocale: 'de_DE', look: COMMA_AFTER });
     expect([budget.view().currency.format(1234.5), budget.view().currency.dateLocale]).toEqual(['1.234,50$', 'de_DE']);
     budget.undoOrRedo(entry);
-    expect([budget.view().currency.format(1234.5), budget.view().currency.dateLocale]).toEqual(['1\u00A0234.50', 'en_US']);
+    expect([budget.view().currency.format(1234.5), budget.view().currency.dateLocale]).toEqual([
+      '1\u00A0234.50',
+      'en_US',
+    ]);
     // Back to the usual: the entry is removed, for every device.
-    await budget.opened().setFormats({ currencyLocale: 'en_US', dateLocale: 'en_US', look: { number: '123,456.78', placement: 'before' } });
+    await budget.opened().setFormats({
+      currencyLocale: 'en_US',
+      dateLocale: 'en_US',
+      look: { number: '123,456.78', placement: 'before' },
+    });
     expect(budget.view().currency.format(1234.5)).toBe('$1,234.50');
     expect(files(store)).toHaveLength(1);
   });
@@ -62,9 +77,15 @@ describe('a number format of Dollar Duty’s own', () => {
     const path = await budget.create({ name: 'Home', ...US });
     await budget.open(path);
     origin.online = false;
-    await expect(budget.opened().setFormats({ currencyLocale: 'es_EC', dateLocale: 'en_US', look: COMMA_AFTER })).rejects.toThrow('needs a connection');
+    await expect(
+      budget.opened().setFormats({ currencyLocale: 'es_EC', dateLocale: 'en_US', look: COMMA_AFTER }),
+    ).rejects.toThrow('needs a connection');
     expect(budget.view().currency.locale).toBe('en_US');
-    await budget.opened().setFormats({ currencyLocale: 'es_EC', dateLocale: 'en_US', look: { number: '123.456,78', placement: 'before' } });
+    await budget.opened().setFormats({
+      currencyLocale: 'es_EC',
+      dateLocale: 'en_US',
+      look: { number: '123.456,78', placement: 'before' },
+    });
     expect(budget.view().currency.format(1234.5)).toBe('$1.234,50');
   });
 
@@ -72,6 +93,8 @@ describe('a number format of Dollar Duty’s own', () => {
     const { budget } = device(new MemoryIO());
     const path = await budget.create({ name: 'Home', ...US });
     await budget.open(path);
-    await expect(budget.opened().setFormats({ currencyLocale: 'en_IN', dateLocale: 'en_US', look: COMMA_AFTER })).rejects.toThrow('YNAB4 has no currency format');
+    await expect(
+      budget.opened().setFormats({ currencyLocale: 'en_IN', dateLocale: 'en_US', look: COMMA_AFTER }),
+    ).rejects.toThrow('YNAB4 has no currency format');
   });
 });

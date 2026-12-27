@@ -19,7 +19,17 @@ function status(e: HistoryRow): string | null {
   return e.undone ? 'Undone' : null;
 }
 
-export function HistorySheet({ history, dates, onToggle, onClose }: { history: HistoryRow[]; dates: string; onToggle: (entryId: string) => void; onClose: () => void }) {
+export function HistorySheet({
+  history,
+  dates,
+  onToggle,
+  onClose,
+}: {
+  history: HistoryRow[];
+  dates: string;
+  onToggle: (entryId: string) => void;
+  onClose: () => void;
+}) {
   const sheet = useRef<IosSheet>(null);
   const nav = useRef<IosNavStack>(null);
   useElementEvent(sheet, 'closed', onClose);
@@ -39,7 +49,14 @@ export function HistorySheet({ history, dates, onToggle, onClose }: { history: H
             {days.length === 0 && (
               <div className="ios-empty">
                 <svg className="ios-empty-icon" viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
-                  <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5M12 7.5V12l3 2"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
                 <strong>No Recent Moves</strong>
                 Budget changes, notes and transactions you change on this phone show up here, and can be undone.
@@ -50,7 +67,13 @@ export function HistorySheet({ history, dates, onToggle, onClose }: { history: H
                 <div className="ios-section-header">{day.label}</div>
                 <div className="ios-group">
                   {day.entries.map((e) => (
-                    <button type="button" className="ios-row history-row" key={e.id} onClick={() => onToggle(e.id)} aria-label={`${e.undone ? 'Redo' : 'Undo'}: ${e.label}`}>
+                    <button
+                      type="button"
+                      className="ios-row history-row"
+                      key={e.id}
+                      onClick={() => onToggle(e.id)}
+                      aria-label={`${e.undone ? 'Redo' : 'Undo'}: ${e.label}`}
+                    >
                       <span className="history-text">
                         <span className={`ios-row-label ${e.undone ? 'history-undone' : ''}`}>{e.label}</span>
                         {status(e) && <span className={`history-status ${e.blocked ? 'warn' : ''}`}>{status(e)}</span>}

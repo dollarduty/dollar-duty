@@ -28,7 +28,13 @@ const SYNC_DELAY = 1000;
 /** Whether `key` is one the budget keeps in its journal: a change to it in another tab changes what this tab shows. */
 function isBudgetKey(key: string | null): boolean {
   const k = budgetKeys();
-  return key === k.open || key === k.devices || key === k.phones || key === k.choices || (!!key && key.startsWith(k.phone('')));
+  return (
+    key === k.open ||
+    key === k.devices ||
+    key === k.phones ||
+    key === k.choices ||
+    (!!key && key.startsWith(k.phone('')))
+  );
 }
 
 export function createBudgets(host: Env): Budgets {
@@ -70,7 +76,11 @@ export function createBudgets(host: Env): Budgets {
       // Not known which schedules only remind: none is entered until it is, as one entered wrongly changes a balance.
       if (!schedules) return;
       // New YNAB clears what goes into a cash account as it is entered; YNAB 4 desktop leaves it uncleared.
-      edits.change(at, { enterDue: dayAt(env.clock()), reminders: liveReminders(schedules).ids, ...(read(at).rules === 'nynab' && { clearCash: true }) });
+      edits.change(at, {
+        enterDue: dayAt(env.clock()),
+        reminders: liveReminders(schedules).ids,
+        ...(read(at).rules === 'nynab' && { clearCash: true }),
+      });
     },
   });
   const edits = createEdits(desk, syncTimer);
@@ -100,7 +110,8 @@ export function createBudgets(host: Env): Budgets {
   async function newBudgetRules(at = path): Promise<Rules> {
     if (!at) return 'nynab';
     const found = await readRules(env.folder, at);
-    if ('unknown' in found) throw new Error('The open budget was made by a later version of Dollar Duty. Reload the app to update it.');
+    if ('unknown' in found)
+      throw new Error('The open budget was made by a later version of Dollar Duty. Reload the app to update it.');
     return found.rules;
   }
 
@@ -117,7 +128,9 @@ export function createBudgets(host: Env): Budgets {
   }
 
   async function startOnce(first?: FirstBudget): Promise<Problem | null> {
-    const latest = (choices: Choice[]) => choices.filter((c) => c.kind === 'budget').sort((a, b) => (b.edited ?? '').localeCompare(a.edited ?? ''))[0]?.path ?? null;
+    const latest = (choices: Choice[]) =>
+      choices.filter((c) => c.kind === 'budget').sort((a, b) => (b.edited ?? '').localeCompare(a.edited ?? ''))[0]
+        ?.path ?? null;
     const found = await find();
     if (found.problem) return found.problem;
     let at = latest(found.choices);
@@ -208,7 +221,16 @@ export function createBudgets(host: Env): Budgets {
   env.network.onWake((reason) => {
     if (!path) return;
     const at = path;
-    if (wakeSyncs({ reason, online: env.network.online(), waiting: current.view().waiting, lastTried: lastTried.get(at) ?? null, now: env.clock() })) void syncTimer.now(at);
+    if (
+      wakeSyncs({
+        reason,
+        online: env.network.online(),
+        waiting: current.view().waiting,
+        lastTried: lastTried.get(at) ?? null,
+        now: env.clock(),
+      })
+    )
+      void syncTimer.now(at);
   });
   if (path) {
     synced.load(path);

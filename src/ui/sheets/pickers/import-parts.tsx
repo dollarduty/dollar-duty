@@ -8,7 +8,6 @@ import { Chevron } from './chevron';
 
 export const words = (e: unknown, fallback: string) => failureWords(e) || fallback;
 
-
 /** What went wrong, and a way to report it. */
 export const Failure = ({ children }: { children: ReactNode }) => (
   <section className="ios-section">
@@ -20,7 +19,17 @@ export const Failure = ({ children }: { children: ReactNode }) => (
 );
 
 /** One line of the review, its count in sight and its details inside. */
-export function Disclosure({ title, value, open = false, children }: { title: string; value: string; open?: boolean; children: ReactNode }) {
+export function Disclosure({
+  title,
+  value,
+  open = false,
+  children,
+}: {
+  title: string;
+  value: string;
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
     <details className="import-details" open={open}>
       <summary className="ios-row">
@@ -41,7 +50,14 @@ export function ImportProgressView({ progress, message }: { progress: ImportProg
       <span className="import-progress-text" role="status">
         {message ?? (progress ? <ProgressWords progress={progress} /> : W.progress.preparing)}
       </span>
-      <div className="import-progress-bar" role="progressbar" aria-label="Import progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)}>
+      <div
+        className="import-progress-bar"
+        role="progressbar"
+        aria-label="Import progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(fraction * 100)}
+      >
         <span style={{ transform: `scaleX(${fraction})` }} />
       </div>
     </div>

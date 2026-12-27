@@ -5,12 +5,29 @@
 import { decimalDigits, desktopCurrencySymbol, roundAmount } from '../../core/currency';
 import { desktopAmountFormat } from '../../core/desktop-locales';
 import { addMonths, computeBudget, type MonthNumbers, type Rules } from '../../core/math';
-import { DEFERRED_INCOME, HIDDEN_MASTER, hiddenCategoryParts, IMMEDIATE_INCOME, isBuiltInMaster, isTransferPayee, PRE_YNAB_DEBT_MASTER, SPLIT, STARTING_BALANCE_PAYEE, UNCATEGORIZED } from '../../core/schema';
+import {
+  DEFERRED_INCOME,
+  HIDDEN_MASTER,
+  hiddenCategoryParts,
+  IMMEDIATE_INCOME,
+  isBuiltInMaster,
+  isTransferPayee,
+  PRE_YNAB_DEBT_MASTER,
+  SPLIT,
+  STARTING_BALANCE_PAYEE,
+  UNCATEGORIZED,
+} from '../../core/schema';
 import type { Entity } from '../../sync';
 import { amountWriter, BOM, type ExportFile, quote } from './export';
 import { type Log, fold } from '../changes';
 
-export type ReportKind = 'spending-by-category' | 'spending-by-payee' | 'spending-trends' | 'income-expense' | 'net-worth' | 'balance-over-time';
+export type ReportKind =
+  | 'spending-by-category'
+  | 'spending-by-payee'
+  | 'spending-trends'
+  | 'income-expense'
+  | 'net-worth'
+  | 'balance-over-time';
 
 /** ReportConstants: each report's name, as its tab and its export's file name give it. */
 export const REPORT_NAMES: Record<ReportKind, string> = {
@@ -44,7 +61,8 @@ export interface ReportFilter {
 export type FilterList = 'accounts' | 'categories' | 'payees';
 
 /** Whether the filter shows `id`. */
-export const shows = (f: ReportFilter, list: FilterList, id: string): boolean => (!f[list] || f[list].includes(id)) && !f.without?.[list]?.includes(id);
+export const shows = (f: ReportFilter, list: FilterList, id: string): boolean =>
+  (!f[list] || f[list].includes(id)) && !f.without?.[list]?.includes(id);
 
 /** One HOReportDataRow. */
 export interface ReportRow {
@@ -168,7 +186,11 @@ function foldOnce(synced: ReadonlyMap<string, Entity>, log: Log): Folded {
   const waiting = log.steps.length ? JSON.stringify([log.steps, log.acts, log.moved]) : '';
   const last = lastFold.get(synced);
   if (last?.waiting === waiting) return last;
-  const next: Folded = { waiting, live: [...fold(synced, log).entities.values()].filter((e) => !e.isTombstone), reads: new Map() };
+  const next: Folded = {
+    waiting,
+    live: [...fold(synced, log).entities.values()].filter((e) => !e.isTombstone),
+    reads: new Map(),
+  };
   lastFold.set(synced, next);
   return next;
 }
@@ -195,7 +217,17 @@ function readFold(folded: Folded, rules?: Rules) {
   const onBudget = new Map(accounts.map((a) => [a.entityId, a.onBudget !== false]));
 
   // Desktop's order: by sortableIndex, with Uncategorized at 0; Income and the internal one are never shown.
-  const masters = [...live.filter((e) => e.entityType === 'masterCategory' && (e.type ?? 'OUTFLOW') === 'OUTFLOW' && !isBuiltInMaster(e.entityId)), { entityId: '__Uncategorized__', entityType: 'masterCategory', name: UNCATEGORIZED_NAME, sortableIndex: 0 } as Entity].sort(byIndex);
+  const masters = [
+    ...live.filter(
+      (e) => e.entityType === 'masterCategory' && (e.type ?? 'OUTFLOW') === 'OUTFLOW' && !isBuiltInMaster(e.entityId),
+    ),
+    {
+      entityId: '__Uncategorized__',
+      entityType: 'masterCategory',
+      name: UNCATEGORIZED_NAME,
+      sortableIndex: 0,
+    } as Entity,
+  ].sort(byIndex);
   // New YNAB has no Hidden Categories group: its reports list a hidden category under the group it was hidden from. On its
   // rules a hidden category whose group is still there goes back under it, after the group's own, its name unmangled.
   const shownMasters = new Set(masters.map((m) => m.entityId));
@@ -205,12 +237,22 @@ function readFold(folded: Folded, rules?: Rules) {
     return from && from !== HIDDEN_MASTER && shownMasters.has(from) ? from : null;
   };
   const subsOf = (masterId: string) =>
-    masterId === '__Uncategorized__' ? [{ entityId: UNCATEGORIZED_ROW, name: null } as unknown as Entity]
-    : [
-        ...live.filter((c) => c.entityType === 'category' && c.masterCategoryId === masterId && !hiddenFrom(c)).sort(byIndex),
-        ...live.filter((c) => c.entityType === 'category' && hiddenFrom(c) === masterId).sort(byIndex).map((c) => ({ ...c, name: hiddenLabel(String(c.name ?? '')) })),
-      ];
-  const groups = masters.map((m) => ({ id: m.entityId, name: m.entityId === HIDDEN_MASTER ? HIDDEN_NAME : String(m.name ?? ''), categories: subsOf(m.entityId) }));
+    masterId === '__Uncategorized__'
+      ? [{ entityId: UNCATEGORIZED_ROW, name: null } as unknown as Entity]
+      : [
+          ...live
+            .filter((c) => c.entityType === 'category' && c.masterCategoryId === masterId && !hiddenFrom(c))
+            .sort(byIndex),
+          ...live
+            .filter((c) => c.entityType === 'category' && hiddenFrom(c) === masterId)
+            .sort(byIndex)
+            .map((c) => ({ ...c, name: hiddenLabel(String(c.name ?? '')) })),
+        ];
+  const groups = masters.map((m) => ({
+    id: m.entityId,
+    name: m.entityId === HIDDEN_MASTER ? HIDDEN_NAME : String(m.name ?? ''),
+    categories: subsOf(m.entityId),
+  }));
   const masterOf = new Map(groups.flatMap((g) => g.categories.map((c) => [c.entityId, g] as const)));
   /** A category the reports know, or null for none: an id with no category behind it reads as none, as desktop's lookup does. */
   const known = (id: unknown): string | null => {
@@ -219,7 +261,10 @@ function readFold(folded: Folded, rules?: Rules) {
     return s === SPLIT || s === IMMEDIATE_INCOME || s === DEFERRED_INCOME || masterOf.has(s) ? s : null;
   };
 
-  const target = (e: Entity): string | null => (isTransferPayee(e.payeeId) ? String(e.payeeId).slice('Payee/Transfer:'.length) : ((e.targetAccountId as string | null | undefined) ?? null) || null);
+  const target = (e: Entity): string | null =>
+    isTransferPayee(e.payeeId)
+      ? String(e.payeeId).slice('Payee/Transfer:'.length)
+      : ((e.targetAccountId as string | null | undefined) ?? null) || null;
   const payeeName = (e: Entity): string | null => {
     const to = isTransferPayee(e.payeeId) ? String(e.payeeId).slice('Payee/Transfer:'.length) : null;
     if (to) return `Transfer : ${String(byId.get(to)?.accountName ?? '')}`;
@@ -228,7 +273,13 @@ function readFold(folded: Folded, rules?: Rules) {
   const items: Item[] = live
     .filter((e) => e.entityType === 'transaction' && typeof e.date === 'string')
     .map((t) => {
-      const base = { date: String(t.date), month: String(t.date).slice(0, 7), accountId: String(t.accountId), payeeId: (t.payeeId as string | null | undefined) ?? null, payee: payeeName(t) };
+      const base = {
+        date: String(t.date),
+        month: String(t.date).slice(0, 7),
+        accountId: String(t.accountId),
+        payeeId: (t.payeeId as string | null | undefined) ?? null,
+        payee: payeeName(t),
+      };
       const memo = (e: Entity) => (e.memo ? String(e.memo) : null);
       const split = t.categoryId === SPLIT;
       return {
@@ -240,12 +291,37 @@ function readFold(folded: Folded, rules?: Rules) {
         category: known(t.categoryId),
         target: target(t),
         lines: split
-          ? ((t.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone).map((s) => ({ ...base, id: s.entityId, parentId: t.entityId, memo: memo(s) ?? memo(t), amount: Number(s.amount ?? 0), category: known(s.categoryId), target: target(s), lines: null }))
+          ? ((t.subTransactions as Entity[] | undefined) ?? [])
+              .filter((s) => !s.isTombstone)
+              .map((s) => ({
+                ...base,
+                id: s.entityId,
+                parentId: t.entityId,
+                memo: memo(s) ?? memo(t),
+                amount: Number(s.amount ?? 0),
+                category: known(s.categoryId),
+                target: target(s),
+                lines: null,
+              }))
           : null,
       };
     });
   const payees = live.filter((e) => e.entityType === 'payee' && !isTransferPayee(e.entityId));
-  return { folded, live, byId, meta, currencyLocale, digits, accounts, onBudget, groups, masterOf, items, payees, rules };
+  return {
+    folded,
+    live,
+    byId,
+    meta,
+    currencyLocale,
+    digits,
+    accounts,
+    onBudget,
+    groups,
+    masterOf,
+    items,
+    payees,
+    rules,
+  };
 }
 
 type Read = ReturnType<typeof readFold>;
@@ -254,7 +330,11 @@ type Read = ReturnType<typeof readFold>;
 function monthsWithData(r: Read): readonly string[] {
   if (r.folded.withData) return r.folded.withData;
   const { months } = computeBudget(r.live, r.digits);
-  const hasData = (m: MonthNumbers) => m.deferredIncomeFromPreviousMonth !== 0 || m.supplementalIncome !== 0 || m.totalBudgeted !== 0 || m.totalSpent !== 0;
+  const hasData = (m: MonthNumbers) =>
+    m.deferredIncomeFromPreviousMonth !== 0 ||
+    m.supplementalIncome !== 0 ||
+    m.totalBudgeted !== 0 ||
+    m.totalSpent !== 0;
   r.folded.withData = months.filter(hasData).map((m) => m.month);
   return r.folded.withData;
 }
@@ -283,12 +363,18 @@ function monthRange(r: Read, today: string, rules: Rules | undefined, withData =
   return out;
 }
 
-export function reportChoices(synced: ReadonlyMap<string, Entity>, log: Log, today: string, rules?: Rules): ReportChoices {
+export function reportChoices(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  today: string,
+  rules?: Rules,
+): ReportChoices {
   const r = readForReports(synced, log);
   const withData = monthsWithData(r);
   const months = monthRange(r, today, rules, withData);
   const year = today.slice(0, 4);
-  const clamp = (m: string) => (m < months[0] ? months[0] : m > months[months.length - 1] ? months[months.length - 1] : m);
+  const clamp = (m: string) =>
+    m < months[0] ? months[0] : m > months[months.length - 1] ? months[months.length - 1] : m;
   // Desktop opens on this year. New YNAB's Reflect opens on this year's months that have something in them, up to this
   // month: no empty months before the budget began or after today, which would pull the averages down.
   const first = withData.find((m) => m >= `${year}-01`) ?? `${year}-01`;
@@ -297,11 +383,28 @@ export function reportChoices(synced: ReadonlyMap<string, Entity>, log: Log, tod
     months,
     from: clamp(nynab ? (first < today.slice(0, 7) ? first : today.slice(0, 7)) : `${year}-01`),
     to: clamp(nynab ? today.slice(0, 7) : `${year}-12`),
-    accounts: r.accounts.map((a) => ({ id: a.entityId, name: String(a.accountName ?? ''), onBudget: a.onBudget !== false, closed: a.hidden === true })),
-    groups: r.groups.map((g) => ({ id: g.id, name: g.name, categories: g.categories.map((c) => ({ id: c.entityId, name: c.entityId === UNCATEGORIZED_ROW ? 'Uncategorized' : hiddenLabel(String(c.name ?? '')) })) })),
-    payees: [{ id: NO_PAYEE, name: '[No Payee]' }, ...r.payees.map((p) => ({ id: p.entityId, name: String(p.name ?? '') }))],
+    accounts: r.accounts.map((a) => ({
+      id: a.entityId,
+      name: String(a.accountName ?? ''),
+      onBudget: a.onBudget !== false,
+      closed: a.hidden === true,
+    })),
+    groups: r.groups.map((g) => ({
+      id: g.id,
+      name: g.name,
+      categories: g.categories.map((c) => ({
+        id: c.entityId,
+        name: c.entityId === UNCATEGORIZED_ROW ? 'Uncategorized' : hiddenLabel(String(c.name ?? '')),
+      })),
+    })),
+    payees: [
+      { id: NO_PAYEE, name: '[No Payee]' },
+      ...r.payees.map((p) => ({ id: p.entityId, name: String(p.name ?? '') })),
+    ],
     firstData: withData[0] ?? null,
-    members: Object.fromEntries(readForReports(synced, log, rules).groups.map((g) => [g.id, g.categories.map((c) => c.entityId)])),
+    members: Object.fromEntries(
+      readForReports(synced, log, rules).groups.map((g) => [g.id, g.categories.map((c) => c.entityId)]),
+    ),
   };
 }
 
@@ -328,7 +431,12 @@ function includes(t: Item, r: Read, f: ReportFilter, kind: ReportKind): boolean 
   // New YNAB's rules, as its Reflect reports: an account's starting balance is neither income nor spending, and a card's
   // payment category (its Pre-YNAB Debt category) holds what goes to the card, not spending. YNAB 4's reports count
   // both, as desktop does. Net Worth counts every balance either way.
-  if (r.rules === 'nynab' && kind !== 'net-worth' && (t.payee === STARTING_BALANCE_PAYEE || r.masterOf.get(t.category ?? '')?.id === PRE_YNAB_DEBT_MASTER)) return false;
+  if (
+    r.rules === 'nynab' &&
+    kind !== 'net-worth' &&
+    (t.payee === STARTING_BALANCE_PAYEE || r.masterOf.get(t.category ?? '')?.id === PRE_YNAB_DEBT_MASTER)
+  )
+    return false;
   if (ignoreIncome && (t.category === IMMEDIATE_INCOME || t.category === DEFERRED_INCOME)) return false;
   // Income has no category row to leave out, so only a list of categories shown drops it, never one left out.
   if (t.category !== SPLIT && !shows(f, 'categories', t.category ?? UNCATEGORIZED_ROW)) return false;
@@ -354,7 +462,18 @@ function* included(r: Read, f: ReportFilter, kind: ReportKind, months: Set<strin
 }
 
 function row(label: string, kind: ReportRow['kind'], months: number, extra: Partial<ReportRow> = {}): ReportRow {
-  return { label, master: null, values: Array(months).fill(0), average: 0, total: 0, kind, exported: true, labelOnly: false, children: [], ...extra };
+  return {
+    label,
+    master: null,
+    values: Array(months).fill(0),
+    average: 0,
+    total: 0,
+    kind,
+    exported: true,
+    labelOnly: false,
+    children: [],
+    ...extra,
+  };
 }
 
 /** Not desktop's: one transaction, or one line of a split, that a report counts, signed as spending. */
@@ -388,12 +507,28 @@ export const INCOME_SOURCES = '__IncomeSources__';
  * from the same pass as `buildReport` (included), so the items of a row add up to the row, month by month. Income v.
  * Expense's rows are signed the other way, money in positive.
  */
-export function reportItems(synced: ReadonlyMap<string, Entity>, log: Log, kind: ItemisedReport, f: ReportFilter, today: string, rules?: Rules): ReportItem[] {
+export function reportItems(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  kind: ItemisedReport,
+  f: ReportFilter,
+  today: string,
+  rules?: Rules,
+): ReportItem[] {
   const r = readForReports(synced, log, rules);
   const months = new Set(monthRange(r, today, rules).filter((m) => m >= f.from && m <= f.to));
   const out: ReportItem[] = [];
   for (const t of included(r, f, kind, months)) {
-    const base = { id: t.id, parentId: t.parentId, date: t.date, month: t.month, payee: t.payee, accountId: t.accountId, memo: t.memo, amount: roundAmount(-t.amount, r.digits) };
+    const base = {
+      id: t.id,
+      parentId: t.parentId,
+      date: t.date,
+      month: t.month,
+      payee: t.payee,
+      accountId: t.accountId,
+      memo: t.memo,
+      amount: roundAmount(-t.amount, r.digits),
+    };
     if (kind === 'spending-by-payee') {
       out.push({ ...base, key: t.payee ?? '', group: null, category: t.category });
       continue;
@@ -401,7 +536,8 @@ export function reportItems(synced: ReadonlyMap<string, Entity>, log: Log, kind:
     // As reportOf counts it: income is a row per payee in Income v. Expense and never spending, and any other item counts
     // only in a category row the report has.
     if (t.category === IMMEDIATE_INCOME || t.category === DEFERRED_INCOME) {
-      if (kind === 'income-expense') out.push({ ...base, key: t.payee ?? '', group: INCOME_SOURCES, category: t.category });
+      if (kind === 'income-expense')
+        out.push({ ...base, key: t.payee ?? '', group: INCOME_SOURCES, category: t.category });
       continue;
     }
     const key = t.category ?? UNCATEGORIZED_ROW;
@@ -416,7 +552,14 @@ export function reportItems(synced: ReadonlyMap<string, Entity>, log: Log, kind:
  * Desktop's report of `kind` for the filter's months. Spending is money out, so a refund counts against it; income
  * v. expense keeps the sign each amount has.
  */
-export function buildReport(synced: ReadonlyMap<string, Entity>, log: Log, kind: ReportKind, f: ReportFilter, today: string, rules?: Rules): Report {
+export function buildReport(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  kind: ReportKind,
+  f: ReportFilter,
+  today: string,
+  rules?: Rules,
+): Report {
   const r = readForReports(synced, log, rules);
   const months = monthRange(r, today, rules).filter((m) => m >= f.from && m <= f.to);
   const n = months.length;
@@ -430,23 +573,42 @@ export function buildReport(synced: ReadonlyMap<string, Entity>, log: Log, kind:
   const inMonths = new Set(months);
 
   if (kind === 'net-worth' || kind === 'balance-over-time') return netWorth(r, f, months, kind);
-  return { ...reportOf(r, kind, f, months, at, add, settle, inMonths), ...notesOf(r, kind, f, inMonths, add), ...(kind === 'income-expense' && rules === 'nynab' && { netsIncome: true as const }) };
+  return {
+    ...reportOf(r, kind, f, months, at, add, settle, inMonths),
+    ...notesOf(r, kind, f, inMonths, add),
+    ...(kind === 'income-expense' && rules === 'nynab' && { netsIncome: true as const }),
+  };
 }
 
 /** The tracking and uncategorized-inflow notes: from the items the report counts, each counted as the report does. */
-function notesOf(r: Read, kind: ReportKind, f: ReportFilter, inMonths: Set<string>, add: (a: number, b: number) => number): Pick<Report, 'tracking' | 'uncategorizedIn'> {
+function notesOf(
+  r: Read,
+  kind: ReportKind,
+  f: ReportFilter,
+  inMonths: Set<string>,
+  add: (a: number, b: number) => number,
+): Pick<Report, 'tracking' | 'uncategorizedIn'> {
   const byAccount = new Map<string, number>();
   let inflow = 0;
   const shownCategory = (c: string | null) => shows(f, 'categories', c ?? UNCATEGORIZED_ROW);
   for (const t of included(r, f, kind, inMonths)) {
     const income = t.category === IMMEDIATE_INCOME || t.category === DEFERRED_INCOME;
     // Counted where the report counts it: every item for Spending By Payee; a shown category's row otherwise.
-    const counted = kind === 'spending-by-payee' || (!income && r.masterOf.has(t.category ?? UNCATEGORIZED_ROW) && shownCategory(t.category));
+    const counted =
+      kind === 'spending-by-payee' ||
+      (!income && r.masterOf.has(t.category ?? UNCATEGORIZED_ROW) && shownCategory(t.category));
     if (!counted) continue;
-    if (t.target && r.onBudget.get(t.target) === false) byAccount.set(t.target, add(byAccount.get(t.target) ?? 0, -t.amount));
+    if (t.target && r.onBudget.get(t.target) === false)
+      byAccount.set(t.target, add(byAccount.get(t.target) ?? 0, -t.amount));
     if (kind === 'income-expense' && t.category === null && t.amount > 0) inflow = add(inflow, t.amount);
   }
-  const tracking = r.accounts.filter((a) => byAccount.has(a.entityId) && byAccount.get(a.entityId) !== 0).map((a) => ({ accountId: a.entityId, name: String(a.accountName ?? ''), total: byAccount.get(a.entityId) as number }));
+  const tracking = r.accounts
+    .filter((a) => byAccount.has(a.entityId) && byAccount.get(a.entityId) !== 0)
+    .map((a) => ({
+      accountId: a.entityId,
+      name: String(a.accountName ?? ''),
+      total: byAccount.get(a.entityId) as number,
+    }));
   return { ...(tracking.length ? { tracking } : {}), ...(inflow !== 0 ? { uncategorizedIn: inflow } : {}) };
 }
 
@@ -477,7 +639,12 @@ function reportOf(
     const blank = byName.get(null);
     const sorted = rows.filter((x) => x !== blank).sort((a, b) => b.total - a.total);
     const out = blank ? [blank, ...sorted] : sorted;
-    return { kind, months, columns: ['Payee', ...months.map(columnName), 'Average', 'Total'], rows: [...out, totalRow(out, n, add)] };
+    return {
+      kind,
+      months,
+      columns: ['Payee', ...months.map(columnName), 'Average', 'Total'],
+      rows: [...out, totalRow(out, n, add)],
+    };
   }
 
   // Spending by category, spending trends and income v. expense: a row per category under its master's row.
@@ -511,7 +678,9 @@ function reportOf(
   }
   // A category nothing was spent in is left out, and a master with none of them.
   for (const g of groupRows) {
-    g.row.children = g.row.children.filter((c) => (kind === 'spending-trends' ? c.values.some((v) => v !== 0) : touched.has(c)));
+    g.row.children = g.row.children.filter((c) =>
+      kind === 'spending-trends' ? c.values.some((v) => v !== 0) : touched.has(c),
+    );
     for (let i = 0; i < n; i++) g.row.values[i] = g.row.children.reduce((s, c) => add(s, c.values[i]), 0);
   }
   const used = groupRows.filter((g) => g.row.children.length > 0);
@@ -528,13 +697,21 @@ function reportOf(
     const total = row('TOTAL', 'total', n, { exported: true });
     for (let i = 0; i < n; i++) total.values[i] = rows.reduce((s, x) => add(s, x.values[i]), 0);
     settle(total, false);
-    return { kind, months, columns: ['Master Category', 'Category', ...months.map(columnName), 'Average', 'Total'], rows: [...rows, total] };
+    return {
+      kind,
+      months,
+      columns: ['Master Category', 'Category', ...months.map(columnName), 'Average', 'Total'],
+      rows: [...rows, total],
+    };
   }
 
   if (kind === 'spending-by-category') {
     // Uncategorized and Hidden Categories are rows of their own, Hidden last; the other
     // masters are written as their categories alone.
-    const ordered = [...used.filter((g) => g.group.id !== HIDDEN_MASTER), ...used.filter((g) => g.group.id === HIDDEN_MASTER)];
+    const ordered = [
+      ...used.filter((g) => g.group.id !== HIDDEN_MASTER),
+      ...used.filter((g) => g.group.id === HIDDEN_MASTER),
+    ];
     const leaves: ReportRow[] = [];
     const rows = ordered.map((g) => {
       if (collapsed(g)) {
@@ -550,7 +727,12 @@ function reportOf(
       }
       return g.row;
     });
-    return { kind, months, columns: ['Master Category', 'Category', ...months.map(columnName), 'Average', 'Total'], rows: [...rows, totalRow(leaves, n, add)] };
+    return {
+      kind,
+      months,
+      columns: ['Master Category', 'Category', ...months.map(columnName), 'Average', 'Total'],
+      rows: [...rows, totalRow(leaves, n, add)],
+    };
   }
 
   // Income v. expense: income by payee, then each master's categories with its total, then the net.
@@ -566,7 +748,10 @@ function reportOf(
     rows.push(sources);
   }
   rows.push(totalIncome, row('Expenses', 'header', n, { labelOnly: true }));
-  const ordered = [...used.filter((g) => g.group.id !== HIDDEN_MASTER), ...used.filter((g) => g.group.id === HIDDEN_MASTER)];
+  const ordered = [
+    ...used.filter((g) => g.group.id !== HIDDEN_MASTER),
+    ...used.filter((g) => g.group.id === HIDDEN_MASTER),
+  ];
   for (const g of ordered) {
     if (collapsed(g)) {
       g.row.children = [];
@@ -591,9 +776,15 @@ function reportOf(
     settle(x);
     // A "Total <master>" line among its children, which desktop keeps sorted by name for income.
     if (x.kind === 'group' && x.children.length) {
-      const summary = { ...row(`Total ${x.label}`, 'summary', n), values: [...x.values], total: x.total, average: x.average };
+      const summary = {
+        ...row(`Total ${x.label}`, 'summary', n),
+        values: [...x.values],
+        total: x.total,
+        average: x.average,
+      };
       x.children.push(summary);
-      if (x.label === 'All Income Sources') x.children.sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }));
+      if (x.label === 'All Income Sources')
+        x.children.sort((a, b) => a.label.localeCompare(b.label, 'en', { sensitivity: 'base' }));
     }
   }
   rows.push(net);
@@ -616,7 +807,12 @@ function totalRow(rows: ReportRow[], n: number, add: (a: number, b: number) => n
  * ones too, unless the filter narrows them), and the net worth. The export writes each account; the chart shows the
  * accounts in credit and in debt. Balance Over Time reads the same figures, per account, with its own export name.
  */
-function netWorth(r: Read, f: ReportFilter, months: string[], kind: 'net-worth' | 'balance-over-time' = 'net-worth'): Report {
+function netWorth(
+  r: Read,
+  f: ReportFilter,
+  months: string[],
+  kind: 'net-worth' | 'balance-over-time' = 'net-worth',
+): Report {
   const n = months.length;
   const accounts = r.accounts.filter((a) => shows(f, 'accounts', a.entityId));
   const rows = accounts.map((a) => row(String(a.accountName ?? ''), 'line', n, { key: a.entityId }));
@@ -643,11 +839,23 @@ function netWorth(r: Read, f: ReportFilter, months: string[], kind: 'net-worth' 
 }
 
 /** "<budget>-Report-<report> <first> to <last>.csv". */
-export function exportReport(report: Report, budgetName: string, synced: ReadonlyMap<string, Entity>, log: Log): ExportFile {
-  const meta = [...fold(synced, log).entities.values()].find((e) => e.entityType === 'budgetMetaData' && !e.isTombstone);
+export function exportReport(
+  report: Report,
+  budgetName: string,
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+): ExportFile {
+  const meta = [...fold(synced, log).entities.values()].find(
+    (e) => e.entityType === 'budgetMetaData' && !e.isTombstone,
+  );
   const locale = String(meta?.currencyLocale ?? 'en_US');
   const { decimalSeparator, symbolRight } = desktopAmountFormat(locale);
-  const money = amountWriter(locale, desktopCurrencySymbol(locale, (meta?.currencyISOSymbol as string | null | undefined) ?? null), decimalSeparator, symbolRight);
+  const money = amountWriter(
+    locale,
+    desktopCurrencySymbol(locale, (meta?.currencyISOSymbol as string | null | undefined) ?? null),
+    decimalSeparator,
+    symbolRight,
+  );
   const sep = decimalSeparator === ',' ? '\t' : ',';
   const lines = [report.columns.map(quote).join(sep)];
   const monthAt = new Map(report.months.map((m, i) => [columnName(m), i]));
@@ -670,5 +878,9 @@ export function exportReport(report: Report, budgetName: string, synced: Readonl
   }
   const first = columnName(report.months[0] ?? '');
   const last = columnName(report.months.at(-1) ?? '');
-  return { name: `${budgetName.split('.')[0]}-Report-${REPORT_NAMES[report.kind]} ${first} to ${last}.csv`, type: 'text/csv', text: `${BOM}${lines.join('\n')}\n` };
+  return {
+    name: `${budgetName.split('.')[0]}-Report-${REPORT_NAMES[report.kind]} ${first} to ${last}.csv`,
+    type: 'text/csv',
+    text: `${BOM}${lines.join('\n')}\n`,
+  };
 }

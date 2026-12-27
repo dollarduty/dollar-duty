@@ -3,7 +3,20 @@ import { type RefObject, type SyntheticEvent, useCallback, useEffect, useLayoutE
 import type { BudgetView } from '../../engine/budget/session';
 import { negativeFutureMonth } from '../../engine/budget/plan';
 import { useKeptMonth } from '../data/kept-month';
-import { clampFirstMonth, FIGURE_MIN, figureWidth, inspectedMonth, keptFirstMonth, monthCount, monthOfCell, namesWidth, PAGE_PADDING, shownMonths, tableMinWidth, visibleMonths } from '../model/budget-grid';
+import {
+  clampFirstMonth,
+  FIGURE_MIN,
+  figureWidth,
+  inspectedMonth,
+  keptFirstMonth,
+  monthCount,
+  monthOfCell,
+  namesWidth,
+  PAGE_PADDING,
+  shownMonths,
+  tableMinWidth,
+  visibleMonths,
+} from '../model/budget-grid';
 import { monthOf } from '../model/months';
 import { arrivedMonth, forgetArrivedMonth, showMonth } from '../model/place';
 import { publishMonths } from '../ui/commands';
@@ -15,7 +28,12 @@ import { stored } from './stored';
 const MONTHS_KEY = 'dd.desktop.budgetMonths';
 
 /** `chipsWidth`, `actionsWidth`: what the corner over the names needs whole (BudgetCorner.tsx). */
-export function useShownMonths(view: BudgetView, page: RefObject<HTMLDivElement | null>, chipsWidth: number, actionsWidth: number) {
+export function useShownMonths(
+  view: BudgetView,
+  page: RefObject<HTMLDivElement | null>,
+  chipsWidth: number,
+  actionsWidth: number,
+) {
   // The months chosen, kept in this browser; the page's width sets their columns' widths.
   const width = useElementWidth(page);
   const [most, setMostState] = useState(() => monthCount(stored(MONTHS_KEY)));
@@ -87,15 +105,21 @@ export function useShownMonths(view: BudgetView, page: RefObject<HTMLDivElement 
   // (hidden on that month itself, whose own figure is already red). Back to the month itself is the month strip's way.
   const futureWarning = negativeFutureMonth(view.months, thisMonth, view.currency);
   const warningOn = futureWarning && inspected && inspected.month !== futureWarning.month ? inspected.month : null;
-  const goToMonth = useCallback((month: string) => {
-    goTo(month, month);
-    setChosenMonth(month);
-  }, [goTo]);
+  const goToMonth = useCallback(
+    (month: string) => {
+      goTo(month, month);
+      setChosenMonth(month);
+    },
+    [goTo],
+  );
   const followMonth = (e: SyntheticEvent) => {
     const cell = (e.target as Element).closest?.('table.dd-budget td, table.dd-budget th');
     const row = cell?.parentElement;
     if (!cell || !row) return;
-    const at = monthOfCell(Array.prototype.indexOf.call(row.children, cell) as number, cell.classList.contains('dd-month-head'));
+    const at = monthOfCell(
+      Array.prototype.indexOf.call(row.children, cell) as number,
+      cell.classList.contains('dd-month-head'),
+    );
     const month = at === null ? undefined : months[at]?.month;
     if (month && month !== chosenMonth) setChosenMonth(month);
   };

@@ -14,7 +14,12 @@ export interface HideOffer {
  * What can leave a category in `month`: what it holds then, or less where a later month already counts on it (spending
  * dated ahead, or since, when an earlier month is on show), so no month is left overspent.
  */
-function spare(months: readonly Month[], month: string, id: string, currency: Pick<Currency, 'digits' | 'sign'>): number {
+function spare(
+  months: readonly Month[],
+  month: string,
+  id: string,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): number {
   const held = months.filter((m) => m.month >= month).map((m) => m.categories[id]?.[2] ?? 0);
   const least = held.length ? roundAmount(Math.min(...held), currency.digits) : 0;
   return currency.sign(least) > 0 ? least : 0;
@@ -30,13 +35,28 @@ export function hideOffer(
 ): HideOffer | null {
   const { currency } = view;
   // Pre-YNAB Debt's and the cards' payment categories hold what is owed to an account: that money stays with it.
-  const debt = 'group' in what ? what.group.debt : view.groups?.some((g) => g.debt && g.categories.some((c) => c.id === what.category.id));
+  const debt =
+    'group' in what
+      ? what.group.debt
+      : view.groups?.some((g) => g.debt && g.categories.some((c) => c.id === what.category.id));
   if (debt) return null;
   const ids = 'group' in what ? what.group.categories.map((c) => c.id) : [what.category.id];
-  const amounts = Object.fromEntries(ids.map((id) => [id, spare(view.months, month, id, currency)] as const).filter(([, n]) => n > 0));
-  const total = roundAmount(Object.values(amounts).reduce((a, b) => a + b, 0), currency.digits);
+  const amounts = Object.fromEntries(
+    ids.map((id) => [id, spare(view.months, month, id, currency)] as const).filter(([, n]) => n > 0),
+  );
+  const total = roundAmount(
+    Object.values(amounts).reduce((a, b) => a + b, 0),
+    currency.digits,
+  );
   if (currency.sign(total) <= 0) return null;
   const words = hideMoneyWords(('group' in what ? what.group : what.category).name, money(total), view.rules);
-  const hide = 'group' in what ? { editGroup: what.group.id, set: { hidden: true as const } } : { editCategory: what.category.id, set: { hidden: true } };
-  return { message: words.message, move: { text: words.move, change: { ...hide, release: { month, amounts } } }, keep: { text: words.keep, change: hide } };
+  const hide =
+    'group' in what
+      ? { editGroup: what.group.id, set: { hidden: true as const } }
+      : { editCategory: what.category.id, set: { hidden: true } };
+  return {
+    message: words.message,
+    move: { text: words.move, change: { ...hide, release: { month, amounts } } },
+    keep: { text: words.keep, change: hide },
+  };
 }

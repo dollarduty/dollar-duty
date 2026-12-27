@@ -34,7 +34,15 @@ const NO_DEVICES: LetterUsage = { used: 0, limit: LETTER_LIMIT, level: 'ok', dev
 
 /** The view of the budget for these inputs. */
 export function viewOf(i: ViewInputs): BudgetView {
-  const budget = readBudget(i.synced ?? new Map(), i.rec?.log ?? emptyLog(), { defaultAccountId: i.defaultAccount, lastAccountId: i.rec?.lastAccountId }, i.today.slice(0, 7), i.rec?.rules ?? 'ynab4', liveTargets(i.rec?.targets, i.rec?.rules ?? 'ynab4'), i.today);
+  const budget = readBudget(
+    i.synced ?? new Map(),
+    i.rec?.log ?? emptyLog(),
+    { defaultAccountId: i.defaultAccount, lastAccountId: i.rec?.lastAccountId },
+    i.today.slice(0, 7),
+    i.rec?.rules ?? 'ynab4',
+    liveTargets(i.rec?.targets, i.rec?.rules ?? 'ynab4'),
+    i.today,
+  );
   const modes = livePayeeModes(i.rec?.payees);
   const reminders = liveReminders(i.rec?.schedules);
   const shown = new Set(budget.categories.map((c) => c.id));

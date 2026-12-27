@@ -15,7 +15,15 @@ export type Months = { from: string; to: string };
  * what it compares with, the group drilled into, the row selected and the order. Anything absent is the default.
  */
 export interface ReportState {
-  tab?: 'spending' | 'trends' | 'outflow-over-time' | 'income-expense' | 'income-breakdown' | 'net-worth' | 'balance-over-time' | 'age-of-money';
+  tab?:
+    | 'spending'
+    | 'trends'
+    | 'outflow-over-time'
+    | 'income-expense'
+    | 'income-breakdown'
+    | 'net-worth'
+    | 'balance-over-time'
+    | 'age-of-money';
   months?: Months;
   accounts?: string[];
   categories?: string[];
@@ -31,22 +39,42 @@ export interface ReportState {
   sort?: 'spent' | 'change' | 'name' | 'order';
 }
 
-export type Route = { page: 'budget' } | { page: 'accounts'; accountId: string | 'all'; search?: string; months?: Months; txn?: string } | ({ page: 'reports' } & ReportState) | { page: 'schedules' } | { page: 'payees' } | { page: 'settings'; section?: SettingsSection };
+export type Route =
+  | { page: 'budget' }
+  | { page: 'accounts'; accountId: string | 'all'; search?: string; months?: Months; txn?: string }
+  | ({ page: 'reports' } & ReportState)
+  | { page: 'schedules' }
+  | { page: 'payees' }
+  | { page: 'settings'; section?: SettingsSection };
 
 /** A page of its own: Settings is a window over the last of these. */
 export type PageRoute = Exclude<Route, { page: 'settings' }>;
 
-const REPORT_TABS = ['spending', 'trends', 'outflow-over-time', 'income-expense', 'income-breakdown', 'net-worth', 'balance-over-time', 'age-of-money'] as const;
+const REPORT_TABS = [
+  'spending',
+  'trends',
+  'outflow-over-time',
+  'income-expense',
+  'income-breakdown',
+  'net-worth',
+  'balance-over-time',
+  'age-of-money',
+] as const;
 const LENSES = ['category', 'group', 'payee'] as const;
 const COMPARES = ['typical', 'prev', 'year', 'budget'] as const;
 const SORTS = ['spent', 'change', 'name', 'order'] as const;
-const oneOf = <T extends string>(list: readonly T[], v: string | null): T | undefined => (list as readonly string[]).includes(v ?? '') ? (v as T) : undefined;
+const oneOf = <T extends string>(list: readonly T[], v: string | null): T | undefined =>
+  (list as readonly string[]).includes(v ?? '') ? (v as T) : undefined;
 /** The payee filter's [No Payee], whose id is '' (reports.ts NO_PAYEE), as the query writes it. */
 const NO_PAYEE_TOKEN = '-';
 /** A list in the query: "a,b" (ids are never written with commas), "" for none chosen, absent for all. */
 const listOf = (q: URLSearchParams, key: string): string[] | undefined => {
   const v = q.get(key);
-  return v === null ? undefined : v === '' ? [] : v.split(',').map((id) => (id === NO_PAYEE_TOKEN ? '' : decodeURIComponent(id)));
+  return v === null
+    ? undefined
+    : v === ''
+      ? []
+      : v.split(',').map((id) => (id === NO_PAYEE_TOKEN ? '' : decodeURIComponent(id)));
 };
 
 /** Each page's first path segment. Every path that starts with one of these is the desktop's. */
@@ -59,7 +87,24 @@ export function isDesktopPath(pathname: string): boolean {
 }
 
 /** The query keys that are the route's own; any other key in the query is the page's (?demo, ?rows). */
-const ROUTE_KEYS = ['q', 'from', 'to', 'txn', 'tab', 'acc', 'cat', 'pay', 'xacc', 'xcat', 'xpay', 'by', 'vs', 'in', 'sel', 'sort'];
+const ROUTE_KEYS = [
+  'q',
+  'from',
+  'to',
+  'txn',
+  'tab',
+  'acc',
+  'cat',
+  'pay',
+  'xacc',
+  'xcat',
+  'xpay',
+  'by',
+  'vs',
+  'in',
+  'sel',
+  'sort',
+];
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
@@ -85,7 +130,11 @@ export function parseRoute(pathname: string, search = ''): Route {
       const q = new URLSearchParams(search);
       const from = q.get('from') ?? '';
       const to = q.get('to') ?? '';
-      const left = Object.entries({ accounts: listOf(q, 'xacc'), categories: listOf(q, 'xcat'), payees: listOf(q, 'xpay') }).filter(([, ids]) => ids?.length);
+      const left = Object.entries({
+        accounts: listOf(q, 'xacc'),
+        categories: listOf(q, 'xcat'),
+        payees: listOf(q, 'xpay'),
+      }).filter(([, ids]) => ids?.length);
       const state: ReportState = {
         tab: oneOf(REPORT_TABS, parts[1] ?? null),
         months: MONTH.test(from) && MONTH.test(to) && from <= to ? { from, to } : undefined,
@@ -99,7 +148,10 @@ export function parseRoute(pathname: string, search = ''): Route {
         selected: q.get('sel') ?? undefined,
         sort: oneOf(SORTS, q.get('sort')),
       };
-      return { page: 'reports', ...(Object.fromEntries(Object.entries(state).filter(([, v]) => v !== undefined)) as ReportState) };
+      return {
+        page: 'reports',
+        ...(Object.fromEntries(Object.entries(state).filter(([, v]) => v !== undefined)) as ReportState),
+      };
     }
     case 'schedules':
     case 'payees':
@@ -139,7 +191,8 @@ export function hrefOf(route: Route, kept = '', from = ''): string {
       q.set('from', route.months.from);
       q.set('to', route.months.to);
     }
-    const list = (key: string, ids: string[] | undefined) => ids && q.set(key, ids.map((id) => (id === '' ? NO_PAYEE_TOKEN : encodeURIComponent(id))).join(','));
+    const list = (key: string, ids: string[] | undefined) =>
+      ids && q.set(key, ids.map((id) => (id === '' ? NO_PAYEE_TOKEN : encodeURIComponent(id))).join(','));
     list('acc', route.accounts);
     list('cat', route.categories);
     list('pay', route.payees);

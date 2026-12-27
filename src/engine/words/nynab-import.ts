@@ -44,7 +44,14 @@ export const NYNAB_IMPORT_WORDS = {
   preview: {
     heading: (plan: string) => `Import “${plan}”`,
     name: 'Name',
-    counts: (c: { accounts: number; categories: number; payees: number; transactions: number; schedules: number; months: number }) =>
+    counts: (c: {
+      accounts: number;
+      categories: number;
+      payees: number;
+      transactions: number;
+      schedules: number;
+      months: number;
+    }) =>
       `${c.accounts} accounts, ${c.categories} categories, ${c.payees} payees, ${c.transactions.toLocaleString()} transactions, ${c.schedules} scheduled, ${c.months} ${c.months === 1 ? 'month' : 'months'} budgeted.`,
     /** Beside the accounts' own line, so without them. */
     brings: (c: { categories: number; transactions: number; schedules: number }) =>
@@ -73,7 +80,8 @@ export const NYNAB_IMPORT_WORDS = {
     kinds: (n: number) => (n === 1 ? '1 thing' : `${n} things`),
     monthsDiffer: (n: number, total: number) => `${n} of ${total} ${total === 1 ? 'month' : 'months'}`,
     categoriesDiffer: (n: number) => (n === 1 ? '1 category' : `${n} categories`),
-    currencyUnsupported: (iso: string) => `YNAB4 has no format for this budget’s currency (${iso}), so it can’t be imported.`,
+    currencyUnsupported: (iso: string) =>
+      `YNAB4 has no format for this budget’s currency (${iso}), so it can’t be imported.`,
   },
   progress: {
     preparing: 'Preparing import…',
@@ -92,7 +100,8 @@ export function importWordsFor(source?: 'Actual') {
   return {
     app,
     /** What the review opens with, once every account came out right. */
-    match: (accounts: number) => (accounts === 1 ? `Your account matches ${app}` : `All ${accounts} accounts match ${app}`),
+    match: (accounts: number) =>
+      accounts === 1 ? `Your account matches ${app}` : `All ${accounts} accounts match ${app}`,
     differsRow: `Different from ${app}`,
     differenceTitle: (months: number, totalMonths: number, categories: number) =>
       `To be Budgeted differs from ${app}’s ${unbudgeted} in ${months} of ${totalMonths} ${totalMonths === 1 ? 'month' : 'months'}${categories > 0 ? `, and ${categories} category balances differ` : ''}`,

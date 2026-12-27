@@ -97,7 +97,10 @@ it('with reduced motion asks for no film and stays on the first report’s pictu
 });
 
 it.each([
-  ['the browser refuses to play', () => vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError'))],
+  [
+    'the browser refuses to play',
+    () => vi.spyOn(HTMLMediaElement.prototype, 'play').mockRejectedValue(new Error('NotAllowedError')),
+  ],
   ['the film does not arrive', () => vi.stubGlobal('fetch', async () => ({ ok: false, status: 503 }))],
 ])('shows the picture when %s', async (_, breakIt) => {
   breakIt();

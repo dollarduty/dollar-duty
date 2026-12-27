@@ -49,7 +49,12 @@ const isSettings = (at: string) => routeAt(at).page === 'settings';
 function pageAddress(): string {
   const at = address();
   if (!isSettings(at)) return at;
-  return trail.pages.slice(0, trail.at + 1).filter((p) => !isSettings(p)).at(-1) ?? '/budget';
+  return (
+    trail.pages
+      .slice(0, trail.at + 1)
+      .filter((p) => !isSettings(p))
+      .at(-1) ?? '/budget'
+  );
 }
 
 /** Closes Settings: back a step to the page under it, so Back never reopens a window just closed. */
@@ -107,7 +112,15 @@ const PLACE = 'b4Place';
 function kept(): Trail {
   try {
     const t = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Trail | null;
-    if (t && Array.isArray(t.pages) && t.pages.length > 0 && Number.isInteger(t.at) && t.at >= 0 && t.at < t.pages.length) return t;
+    if (
+      t &&
+      Array.isArray(t.pages) &&
+      t.pages.length > 0 &&
+      Number.isInteger(t.at) &&
+      t.at >= 0 &&
+      t.at < t.pages.length
+    )
+      return t;
   } catch {
     // Storage is blocked (a private window): the trail starts over at each load.
   }

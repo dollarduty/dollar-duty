@@ -9,7 +9,9 @@ const happy = (window as unknown as { happyDOM: { setURL(url: string): void } })
 happy.setURL('http://localhost/?demo=connect');
 const { createEnv } = await import('../../src/adapters/browser');
 const { DEFAULT_APP_KEY } = await import('../../src/adapters/browser/config');
-const { DEMO_CONNECT_ACCOUNT_KEY, DEMO_CONNECT_FILES_KEY, DEMO_CONNECT_MOCK_KEY, mockAuthorizeUrl } = await import('../../src/adapters/browser/demo-connect');
+const { DEMO_CONNECT_ACCOUNT_KEY, DEMO_CONNECT_FILES_KEY, DEMO_CONNECT_MOCK_KEY, mockAuthorizeUrl } = await import(
+  '../../src/adapters/browser/demo-connect'
+);
 const { StoreFailure } = await import('../../src/engine/sync');
 
 const VERIFIER_KEY = 'dollar-duty.dropbox.verifier';
@@ -39,7 +41,10 @@ describe('the connect demo account', () => {
     const { device } = createEnv();
     expect(device.account.signedIn()).toBe(false);
     expect(device.account.accessEnded()).toBe(true);
-    expect(JSON.parse(sessionStorage.getItem(DEMO_CONNECT_ACCOUNT_KEY) ?? '{}')).toMatchObject({ signedIn: false, accessEnded: true });
+    expect(JSON.parse(sessionStorage.getItem(DEMO_CONNECT_ACCOUNT_KEY) ?? '{}')).toMatchObject({
+      signedIn: false,
+      accessEnded: true,
+    });
   });
 
   it('builds the mock Dropbox sign-in address with the real PKCE and redirect parameters', async () => {
@@ -92,7 +97,9 @@ describe('the connect demo account', () => {
     verifier();
     mockOptions({ folder: 'empty', allow: 'exchange-fails', network: 'normal' });
     const { device } = createEnv();
-    await expect(device.account.finishSignIn()).rejects.toThrow('Couldn’t finish signing in to Dropbox. Please try again.');
+    await expect(device.account.finishSignIn()).rejects.toThrow(
+      'Couldn’t finish signing in to Dropbox. Please try again.',
+    );
     expect(device.account.signedIn()).toBe(false);
     expect(JSON.parse(sessionStorage.getItem(DEMO_CONNECT_MOCK_KEY) ?? '{}').allow).toBe('ok');
   });
@@ -150,7 +157,10 @@ describe('the connect demo folder', () => {
   });
 
   it('starts over with ?reset=1', () => {
-    sessionStorage.setItem(DEMO_CONNECT_ACCOUNT_KEY, JSON.stringify({ signedIn: true, accessEnded: false, email: 'demo@example.com' }));
+    sessionStorage.setItem(
+      DEMO_CONNECT_ACCOUNT_KEY,
+      JSON.stringify({ signedIn: true, accessEnded: false, email: 'demo@example.com' }),
+    );
     mockOptions({ folder: 'existing', allow: 'ok', network: 'normal' });
     happy.setURL('http://localhost/?demo=connect&reset=1');
     const { device } = createEnv();

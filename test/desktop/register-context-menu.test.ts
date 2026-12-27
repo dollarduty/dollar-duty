@@ -13,10 +13,28 @@ import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';
 import { desktopBudget } from '../support/phone';
 
-const tx = (entityId: string, date: string, extra: object = {}) => ({ entityType: 'transaction', entityId, accountId: 'CHK', date, amount: -10, payeeId: 'P1', categoryId: 'C1', cleared: 'Uncleared', accepted: true, ...extra });
+const tx = (entityId: string, date: string, extra: object = {}) => ({
+  entityType: 'transaction',
+  entityId,
+  accountId: 'CHK',
+  date,
+  amount: -10,
+  payeeId: 'P1',
+  categoryId: 'C1',
+  cleared: 'Uncleared',
+  accepted: true,
+  ...extra,
+});
 
 const ENTITIES: Record<string, unknown>[] = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Rent', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C2', masterCategoryId: 'M1', name: 'Power', sortableIndex: 1 },
@@ -31,7 +49,16 @@ const ENTITIES: Record<string, unknown>[] = [
       { entityType: 'subTransaction', entityId: 'L2', amount: -4, categoryId: 'C2' },
     ],
   }),
-  { entityType: 'scheduledTransaction', entityId: 'S1', accountId: 'CHK', date: '2026-12-01', frequency: 'Monthly', amount: -1200, payeeId: 'P1', categoryId: 'C1' },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S1',
+    accountId: 'CHK',
+    date: '2026-12-01',
+    frequency: 'Monthly',
+    amount: -1200,
+    payeeId: 'P1',
+    categoryId: 'C1',
+  },
 ];
 
 let host: HTMLElement | undefined;
@@ -52,15 +79,35 @@ async function open() {
   const budget = createBudget(origin.tab());
   budget.open('/YNAB/Test~D293CE43.ynab4');
   await vi.waitFor(() => expect(budget.view().loaded).toBe(true));
-  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+  const device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  } as unknown as Device;
   host = document.body.appendChild(document.createElement('div'));
-  await act(() => render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(AccountPage, { scheduleEditor: () => null, loanChart: () => null, accountId: 'CHK' }) }), host!));
+  await act(() =>
+    render(
+      createElement(DesktopProvider, {
+        budgets: budget,
+        device,
+        children: createElement(AccountPage, { scheduleEditor: () => null, loanChart: () => null, accountId: 'CHK' }),
+      }),
+      host!,
+    ),
+  );
   await frame();
 }
 
 const row = (id: string) => document.querySelector<HTMLElement>(`tr[data-split-of="${id}"]`)!;
-const selected = () => [...document.querySelectorAll<HTMLElement>('tr[data-split-of].selected')].map((tr) => tr.dataset.splitOf).sort();
-const menuItems = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].map((i) => (i.querySelector('.k-menu-text') ?? i).textContent!.trim());
+const selected = () =>
+  [...document.querySelectorAll<HTMLElement>('tr[data-split-of].selected')].map((tr) => tr.dataset.splitOf).sort();
+const menuItems = () =>
+  [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].map((i) =>
+    (i.querySelector('.k-menu-text') ?? i).textContent!.trim(),
+  );
 const barButtons = () => [...document.querySelectorAll<HTMLElement>('.dd-selection button')];
 
 async function fire(el: Element, event: Event) {
@@ -70,8 +117,10 @@ async function fire(el: Element, event: Event) {
   await frame();
   return event;
 }
-const rightClick = (el: Element) => fire(el, new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 20, clientY: 30 }));
-const key = (el: Element, init: KeyboardEventInit) => fire(el, new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
+const rightClick = (el: Element) =>
+  fire(el, new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2, clientX: 20, clientY: 30 }));
+const key = (el: Element, init: KeyboardEventInit) =>
+  fire(el, new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init }));
 const pressEscape = () => key(document.activeElement ?? document.body, { key: 'Escape' });
 const tick = async (id: string) => {
   await act(() => row(id).querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
@@ -104,13 +153,20 @@ describe("the register's right-click menu", () => {
     await open();
     await tick('T1');
     const bar = barButtons().map((b) => b.textContent!.trim());
-    await act(() => barButtons().find((b) => /more/i.test(`${b.textContent} ${b.getAttribute('aria-label')}`))!.click());
+    await act(() =>
+      barButtons()
+        .find((b) => /more/i.test(`${b.textContent} ${b.getAttribute('aria-label')}`))!
+        .click(),
+    );
     await frame();
     const more = menuItems();
     expect(more.length).toBeGreaterThan(0);
     await pressEscape();
     await rightClick(row('T1').querySelector('td[data-field]')!);
-    const before = bar.slice(0, bar.findIndex((t) => /more/i.test(t) || t === ''));
+    const before = bar.slice(
+      0,
+      bar.findIndex((t) => /more/i.test(t) || t === ''),
+    );
     expect(before).toContain('Approve');
     expect(menuItems()).toEqual([...before, ...more, 'Delete']);
   });

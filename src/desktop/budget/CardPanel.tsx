@@ -16,10 +16,25 @@ export function CardPanel({ month, categoryId, cardId }: { month: Month; categor
   const card = view.accounts.find((a) => a.id === cardId);
   if (!card) return null;
   // The view lists an account's newest rows only; a month's balances need every one.
-  const rows = card.more ? [...card.transactions, ...open.olderRows(card.id, null, Number.POSITIVE_INFINITY).rows] : card.transactions;
-  const { prior, spending, payments, current } = cardMonth(rows, [...view.accounts, ...view.hiddenAccounts], month.month, view.currency.digits);
+  const rows = card.more
+    ? [...card.transactions, ...open.olderRows(card.id, null, Number.POSITIVE_INFINITY).rows]
+    : card.transactions;
+  const { prior, spending, payments, current } = cardMonth(
+    rows,
+    [...view.accounts, ...view.hiddenAccounts],
+    month.month,
+    view.currency.digits,
+  );
   const [, , available] = cellOf(month, categoryId);
-  const short = shortToPayOff(categoryId, month.categories[categoryId], month.targets?.[categoryId], view.accounts, month.month, view.today, view.currency);
+  const short = shortToPayOff(
+    categoryId,
+    month.categories[categoryId],
+    month.targets?.[categoryId],
+    view.accounts,
+    month.month,
+    view.today,
+    view.currency,
+  );
   return (
     <section className="dd-insp-card" aria-label="Payment">
       <CardTitle icon="card">Payment</CardTitle>

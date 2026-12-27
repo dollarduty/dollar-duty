@@ -7,19 +7,57 @@ import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AccountPage } from '../../src/desktop/accounts/AccountPage';
 
-const tx = (entityId: string, date: string, amount: number, extra: object = {}) => ({ entityType: 'transaction', entityId, accountId: 'CHK', date, amount, payeeId: 'P1', categoryId: 'C1', cleared: 'Uncleared', accepted: true, ...extra });
-const schedule = (entityId: string, date: string) => ({ entityType: 'scheduledTransaction', entityId, accountId: 'CHK', date, frequency: 'Monthly', amount: -5, payeeId: 'P1', categoryId: 'C1' });
+const tx = (entityId: string, date: string, amount: number, extra: object = {}) => ({
+  entityType: 'transaction',
+  entityId,
+  accountId: 'CHK',
+  date,
+  amount,
+  payeeId: 'P1',
+  categoryId: 'C1',
+  cleared: 'Uncleared',
+  accepted: true,
+  ...extra,
+});
+const schedule = (entityId: string, date: string) => ({
+  entityType: 'scheduledTransaction',
+  entityId,
+  accountId: 'CHK',
+  date,
+  frequency: 'Monthly',
+  amount: -5,
+  payeeId: 'P1',
+  categoryId: 'C1',
+});
 const BUDGET: Record<string, unknown>[] = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0, lastReconciledDate: '2026-10-19' },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+    lastReconciledDate: '2026-10-19',
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Rent', sortableIndex: 0 },
   { entityType: 'payee', entityId: 'P1', name: 'Landlord' },
 ];
-const FEW = [...BUDGET, tx('T1', '2026-10-01', -10, { accepted: false, source: 'Imported' }), tx('T2', '2026-10-02', -20.5), tx('T3', '2026-10-03', -5, { cleared: 'Cleared' }), tx('T4', '2026-10-04', -7)];
+const FEW = [
+  ...BUDGET,
+  tx('T1', '2026-10-01', -10, { accepted: false, source: 'Imported' }),
+  tx('T2', '2026-10-02', -20.5),
+  tx('T3', '2026-10-03', -5, { cleared: 'Cleared' }),
+  tx('T4', '2026-10-04', -7),
+];
 
 let host: HTMLElement;
 const open = async (entities: Record<string, unknown>[], prefs = {}) => {
-  host = await openPage(entities, createElement(AccountPage, { accountId: 'CHK', loanChart: () => null, scheduleEditor: () => null }), prefs);
+  host = await openPage(
+    entities,
+    createElement(AccountPage, { accountId: 'CHK', loanChart: () => null, scheduleEditor: () => null }),
+    prefs,
+  );
 };
 afterEach(async () => {
   await closePage();
@@ -27,7 +65,8 @@ afterEach(async () => {
 });
 
 const row = (id: string) => host.querySelector<HTMLElement>(`tr[data-split-of="${id}"]`)!;
-const ids = (selector = '') => [...host.querySelectorAll<HTMLElement>(`tr[data-split-of]${selector}:not(.line)`)].map((r) => r.dataset.splitOf);
+const ids = (selector = '') =>
+  [...host.querySelectorAll<HTMLElement>(`tr[data-split-of]${selector}:not(.line)`)].map((r) => r.dataset.splitOf);
 const box = (id: string) => row(id).querySelector<HTMLInputElement>('input[type="checkbox"]');
 const head = (name: string) => [...host.querySelectorAll('thead th')].find((th) => th.textContent?.trim() === name);
 const button = (words: RegExp) => [...host.querySelectorAll('button')].find((b) => words.test(b.textContent ?? ''));
@@ -64,7 +103,17 @@ describe('the columns', () => {
   });
   it('sort by a click, over every row of the register and not only the page read', async () => {
     // The end of the list, far below the view: nothing more is read on its own.
-    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ top: 1e6, bottom: 0, left: 0, right: 0, width: 0, height: 0, x: 0, y: 0, toJSON: () => '' });
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: 1e6,
+      bottom: 0,
+      left: 0,
+      right: 0,
+      width: 0,
+      height: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => '',
+    });
     const many = Array.from({ length: 230 }, (_, i) => tx(`N${i}`, '2026-09-10', -10 - i));
     await open([...BUDGET, ...many, tx('OLD', '2020-01-01', -5000)]);
     expect(ids()).toHaveLength(50);
@@ -104,7 +153,13 @@ describe('the ticked rows', () => {
 });
 
 describe('what can be done to them', () => {
-  const items = () => Object.fromEntries([...document.querySelectorAll('[role="menuitem"], [role="menuitemradio"]')].map((i) => [(i.querySelector('.k-menu-text') ?? i).textContent?.trim(), i.textContent?.trim()]));
+  const items = () =>
+    Object.fromEntries(
+      [...document.querySelectorAll('[role="menuitem"], [role="menuitemradio"]')].map((i) => [
+        (i.querySelector('.k-menu-text') ?? i).textContent?.trim(),
+        i.textContent?.trim(),
+      ]),
+    );
   const more = () => click(host.querySelector('button[aria-label="More actions"]'));
   it('is new YNAB’s menu, each with its key', async () => {
     await open(FEW);
@@ -112,7 +167,14 @@ describe('what can be done to them', () => {
     await click(box('T2'));
     await more();
     const listed = items();
-    for (const [name, k] of [['Mark as Cleared', 'C'], ['Match', 'M'], ['Unmatch', '⇧U'], ['Duplicate', '⇧D'], ['Make recurring', '⇧T']]) expect(listed[name], name).toBe(`${name}${k}`);
+    for (const [name, k] of [
+      ['Mark as Cleared', 'C'],
+      ['Match', 'M'],
+      ['Unmatch', '⇧U'],
+      ['Duplicate', '⇧D'],
+      ['Make recurring', '⇧T'],
+    ])
+      expect(listed[name], name).toBe(`${name}${k}`);
     expect(Object.keys(listed)).toEqual(expect.arrayContaining(['Memo…', 'Export 2 Transactions']));
   });
   it('turns round for cleared rows: one item, not two', async () => {
@@ -138,7 +200,11 @@ describe('what can be done to them', () => {
     await open(FEW);
     await click(box('T2'));
     await more();
-    await click([...document.querySelectorAll('[role="menuitem"]')].find((i) => /^Export 1 Transaction$/.test(i.textContent ?? '')));
+    await click(
+      [...document.querySelectorAll('[role="menuitem"]')].find((i) =>
+        /^Export 1 Transaction$/.test(i.textContent ?? ''),
+      ),
+    );
     expect(saved).toHaveLength(1);
     const lines = (await saved[0].text()).trim().split('\n');
     expect(lines).toHaveLength(2);
@@ -159,7 +225,11 @@ describe('what it asks about', () => {
 describe('its schedules', () => {
   it('follow the date’s sort', async () => {
     await open([...FEW, schedule('S1', '2026-11-01'), schedule('S2', '2026-12-01')]);
-    const dates = () => [...host.querySelectorAll('tbody tr')].filter((r) => !r.hasAttribute('data-split-of')).map((r) => r.textContent?.match(/\d+\/\d+\/\d+/)?.[0]).filter(Boolean);
+    const dates = () =>
+      [...host.querySelectorAll('tbody tr')]
+        .filter((r) => !r.hasAttribute('data-split-of'))
+        .map((r) => r.textContent?.match(/\d+\/\d+\/\d+/)?.[0])
+        .filter(Boolean);
     const latestFirst = dates();
     expect(latestFirst).toHaveLength(2);
     await click(head('Date')?.querySelector('button') ?? head('Date'));
@@ -170,7 +240,9 @@ describe('its schedules', () => {
 
 describe('a new transaction', () => {
   // A tracking account's needs no category, so nothing is asked.
-  const TRACKING = BUDGET.map((e) => (e.entityType === 'account' ? { ...e, onBudget: false, accountType: 'OtherAsset' } : e));
+  const TRACKING = BUDGET.map((e) =>
+    e.entityType === 'account' ? { ...e, onBudget: false, accountType: 'OtherAsset' } : e,
+  );
   const addByEnter = async (prefs: object) => {
     await open(TRACKING, prefs);
     await click(button(/Add Transaction/));

@@ -14,7 +14,11 @@ let base = '';
 let page: Page;
 
 beforeAll(async () => {
-  server = await createServer({ configFile: 'vite.config.ts', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { port: 0, host: '127.0.0.1' },
+    logLevel: 'error',
+  });
   await server.listen();
   const address = server.httpServer?.address() as { port: number } | undefined;
   base = `http://127.0.0.1:${address?.port}`;
@@ -51,8 +55,13 @@ const go = (path: string) =>
     dispatchEvent(new PopStateEvent('popstate'));
   }, path);
 
-const sidebar = async (name: string) => (await page.locator('a[href^="/accounts"]', { hasText: name }).first().innerText()).replace(/\s+/g, ' ');
-const available = () => page.getByRole('button', { name: /Available to Budget, November/ }).locator('[data-atb-amount]').innerText();
+const sidebar = async (name: string) =>
+  (await page.locator('a[href^="/accounts"]', { hasText: name }).first().innerText()).replace(/\s+/g, ' ');
+const available = () =>
+  page
+    .getByRole('button', { name: /Available to Budget, November/ })
+    .locator('[data-atb-amount]')
+    .innerText();
 const groceries = () => page.locator('[data-budget-row]', { hasText: 'Groceries' }).first();
 
 it('a budgeted cell typed in moves Available to Budget by the same amount, and Cmd-Z takes it back', async () => {
@@ -70,11 +79,13 @@ it('a budgeted cell typed in moves Available to Budget by the same amount, and C
 }, 60_000);
 
 const toBudget = () => page.getByRole('button', { name: /(Available to Budget|Overbudgeted), / });
-const foldSidebar = (name: 'Collapse sidebar' | 'Expand sidebar') => page.getByRole('button', { name, exact: true }).click();
+const foldSidebar = (name: 'Collapse sidebar' | 'Expand sidebar') =>
+  page.getByRole('button', { name, exact: true }).click();
 // The title bar's months button steps 1 → 2 → 3 → 1; pressed until it says the choice.
 const showUpTo = async (n: number) => {
   const button = page.getByRole('button', { name: /^Months shown: / });
-  for (let i = 0; i < 3 && (await button.getAttribute('aria-label')) !== `Months shown: ${n}`; i++) await button.click();
+  for (let i = 0; i < 3 && (await button.getAttribute('aria-label')) !== `Months shown: ${n}`; i++)
+    await button.click();
 };
 
 it('shows the months chosen whatever the width, and keeps the choice', async () => {
@@ -144,27 +155,57 @@ it('a transaction added in the register changes its account and the category’s
   await page.keyboard.press('Enter');
   await expect.poll(() => sidebar('Checking')).toBe('Checking $2,155.33');
   await page.locator('a', { hasText: 'Budget' }).first().click();
-    // The row's figures, past the bar's caption under the name.
-  await expect.poll(async () => (await groceries().innerText()).split('\n').map((t) => t.trim()).filter((t) => t && !/^(Spent|Overspent|Funded|Needs) /.test(t)).slice(0, 4).join(' ')).toBe('🛒 Groceries $350.00 −$160.59 $227.01');
+  // The row's figures, past the bar's caption under the name.
+  await expect
+    .poll(async () =>
+      (await groceries().innerText())
+        .split('\n')
+        .map((t) => t.trim())
+        .filter((t) => t && !/^(Spent|Overspent|Funded|Needs) /.test(t))
+        .slice(0, 4)
+        .join(' '),
+    )
+    .toBe('🛒 Groceries $350.00 −$160.59 $227.01');
   expect(errors).toEqual([]);
 }, 60_000);
 
 /** One of the register header's figures, by its caption. */
-const figure = (caption: string) => page.locator('.dd-balances .fig').filter({ has: page.locator('.cap').getByText(caption, { exact: true }) }).locator('strong').innerText();
+const figure = (caption: string) =>
+  page
+    .locator('.dd-balances .fig')
+    .filter({ has: page.locator('.cap').getByText(caption, { exact: true }) })
+    .locator('strong')
+    .innerText();
 const money = (text: string) => Math.round(Number(text.replace(/[^0-9.-]/g, '')) * 100);
 
 it('a register opens on Cleared + Uncleared = Working, the sidebar’s balance, over YNAB’s columns', async () => {
   await page.locator('a', { hasText: 'Checking' }).first().click();
   expect(await figure('Working Balance')).toBe('$2,167.67');
   expect(money(await figure('Cleared')) + money(await figure('Uncleared'))).toBe(216767);
-  expect((await page.locator('thead th').allInnerTexts()).map((t) => t.trim().toUpperCase())).toEqual(['', 'NEEDS REVIEW', 'FLAG', 'DATE', 'PAYEE', 'CATEGORY', 'MEMO', 'OUTFLOW', 'INFLOW', 'C']);
-  expect(await page.locator('tbody tr', { hasText: 'Landlord' }).first().locator('td[data-field="category"]').innerText()).toBe('Bills: 🏠 Rent/Mortgage');
+  expect((await page.locator('thead th').allInnerTexts()).map((t) => t.trim().toUpperCase())).toEqual([
+    '',
+    'NEEDS REVIEW',
+    'FLAG',
+    'DATE',
+    'PAYEE',
+    'CATEGORY',
+    'MEMO',
+    'OUTFLOW',
+    'INFLOW',
+    'C',
+  ]);
+  expect(
+    await page.locator('tbody tr', { hasText: 'Landlord' }).first().locator('td[data-field="category"]').innerText(),
+  ).toBe('Bills: 🏠 Rent/Mortgage');
   // The C marker clears and unclears, moving the amount between the two and leaving Working as it was.
   const before = money(await figure('Cleared'));
   const row = page.locator('tbody tr:has(button.dd-cleared)').first();
   const marker = row.getByRole('button', { name: 'Cleared' });
   const was = (await marker.getAttribute('aria-pressed')) === 'true';
-  const [out, inflow] = [await row.locator('td[data-field="outflow"]').innerText(), await row.locator('td[data-field="inflow"]').innerText()];
+  const [out, inflow] = [
+    await row.locator('td[data-field="outflow"]').innerText(),
+    await row.locator('td[data-field="inflow"]').innerText(),
+  ];
   const amount = out.trim() ? -money(out) : money(inflow);
   await marker.click();
   await expect.poll(async () => money(await figure('Cleared'))).toBe(was ? before - amount : before + amount);
@@ -190,22 +231,33 @@ for (const width of [768, 1100]) {
     await foldSidebar('Collapse sidebar');
     // Read once the sidebar has stopped sliding.
     await expect.poll(() => page.locator('.dd-titlebar').evaluate((e) => e.getBoundingClientRect().left)).toBe(RAIL);
-    const widths = await page.locator('thead th').evaluateAll((ths) => ths.map((th) => [th.textContent?.trim().toUpperCase(), th.clientWidth, th.getBoundingClientRect().right] as const));
+    const widths = await page
+      .locator('thead th')
+      .evaluateAll((ths) =>
+        ths.map(
+          (th) => [th.textContent?.trim().toUpperCase(), th.clientWidth, th.getBoundingClientRect().right] as const,
+        ),
+      );
     expect(widths.map(([n]) => n)).not.toContain('MEMO');
     // At 768px All accounts' Account column, the Needs Review and Flag columns (2026-12) and the money columns, wide
     // enough for the largest amount, leave Payee and Category about 76px each; a single account's register gives them more.
-    for (const [name, w] of widths.filter(([n]) => n === 'CATEGORY' || n === 'PAYEE')) expect(w, name).toBeGreaterThan(72);
+    for (const [name, w] of widths.filter(([n]) => n === 'CATEGORY' || n === 'PAYEE'))
+      expect(w, name).toBeGreaterThan(72);
     // The money columns are on screen, not past a sideways scroll.
-    for (const [name, , right] of widths.filter(([n]) => n === 'OUTFLOW' || n === 'INFLOW')) expect(right, name).toBeLessThanOrEqual(width);
+    for (const [name, , right] of widths.filter(([n]) => n === 'OUTFLOW' || n === 'INFLOW'))
+      expect(right, name).toBeLessThanOrEqual(width);
     await page.getByRole('button', { name: 'Add Transaction' }).click();
     await page.keyboard.press('Tab');
     await page.keyboard.type('Big Spender');
     await page.keyboard.press('Tab');
     await page.keyboard.type('Groceries');
     await page.keyboard.press('Tab');
-  await page.keyboard.type('9999999999.99');
-  await page.keyboard.press('Enter');
-  const cell = page.locator('tbody tr:not([data-new-row])', { hasText: 'Big Spender' }).first().locator('td[data-field="outflow"]');
+    await page.keyboard.type('9999999999.99');
+    await page.keyboard.press('Enter');
+    const cell = page
+      .locator('tbody tr:not([data-new-row])', { hasText: 'Big Spender' })
+      .first()
+      .locator('td[data-field="outflow"]');
     await expect.poll(() => cell.innerText()).toBe('$9,999,999,999.99');
     expect(await cell.evaluate((td) => td.scrollWidth <= td.clientWidth)).toBe(true);
     await foldSidebar('Expand sidebar');
@@ -242,7 +294,13 @@ it('Collapse sidebar leaves a rail of the pages’ icons, which still go to them
   // Its accounts have no icon of their own, so they wait for the open sidebar.
   expect(await side.getByRole('link', { name: /Checking/ }).count()).toBe(0);
   // Every control left on it is whole on it, the account's menu too.
-  const boxes = await side.locator('a, button').evaluateAll((els) => els.filter((e) => e.getClientRects().length).map((e) => [e.textContent, e.getBoundingClientRect().left, e.getBoundingClientRect().right] as const));
+  const boxes = await side
+    .locator('a, button')
+    .evaluateAll((els) =>
+      els
+        .filter((e) => e.getClientRects().length)
+        .map((e) => [e.textContent, e.getBoundingClientRect().left, e.getBoundingClientRect().right] as const),
+    );
   expect(boxes.length).toBeGreaterThanOrEqual(7);
   for (const [name, left, right] of boxes) {
     expect(left, name ?? '').toBeGreaterThanOrEqual(0);
@@ -259,7 +317,8 @@ it('Collapse sidebar leaves a rail of the pages’ icons, which still go to them
 
 it('one button folds the sidebar and opens it again, at one place, and ⌘\\ does the same', async () => {
   const toggle = (name: string) => page.getByRole('button', { name, exact: true });
-  const drawn = (name: string) => toggle(name).evaluate((e) => ({ x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y }));
+  const drawn = (name: string) =>
+    toggle(name).evaluate((e) => ({ x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y }));
   const was = await drawn('Collapse sidebar');
   await foldSidebar('Collapse sidebar');
   await expect.poll(pageAt).toBe(RAIL);
@@ -281,7 +340,12 @@ it('Search finds a page, an account, a category and a payee by name, and goes th
   const search = page.getByRole('dialog', { name: 'Search' });
   const top = () => search.getByRole('option', { selected: true }).innerText();
   // What a screen reader is sent to is the option drawn as chosen.
-  const told = () => search.getByRole('combobox').evaluate((i) => document.getElementById(i.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-selected'));
+  const told = () =>
+    search
+      .getByRole('combobox')
+      .evaluate((i) =>
+        document.getElementById(i.getAttribute('aria-activedescendant') ?? '')?.getAttribute('aria-selected'),
+      );
   await page.keyboard.press(`${mod}+k`);
   await search.waitFor();
   await page.keyboard.type('sched');
@@ -299,7 +363,10 @@ it('Search finds a page, an account, a category and a payee by name, and goes th
   await expect.poll(() => new URL(page.url()).pathname).toBe('/schedules');
   // From the sidebar's row, folded too; a category opens its transactions.
   await foldSidebar('Collapse sidebar');
-  await page.locator('.dd-side').getByRole('button', { name: /^Search/ }).click();
+  await page
+    .locator('.dd-side')
+    .getByRole('button', { name: /^Search/ })
+    .click();
   await search.waitFor();
   await page.keyboard.type('groceries');
   await expect.poll(top).toMatch(/Groceries · /);
@@ -344,7 +411,10 @@ it('folded, the keyboard goes through the rail’s icons', async () => {
   await expect.poll(sideWide).toBe(RAIL);
   // Focused by hand: WebKit's Tab passes links by, as Safari's does until its setting is changed.
   await page.locator('.dd-side').getByRole('link', { name: 'Budget' }).focus();
-  const at = () => page.evaluate(() => (document.activeElement?.closest('.dd-side') ? (document.activeElement.textContent ?? '') : null));
+  const at = () =>
+    page.evaluate(() =>
+      document.activeElement?.closest('.dd-side') ? (document.activeElement.textContent ?? '') : null,
+    );
   expect(await at()).toBe('Budget');
   await page.keyboard.press('ArrowDown');
   expect(await at()).toBe('Reports');
@@ -422,7 +492,12 @@ it('the sidebar gives every balance its symbol, a negative one in red, and marks
     probe.remove();
     return c;
   });
-  const color = (name: string) => page.locator('a[href^="/accounts"]', { hasText: name }).first().locator('.money').evaluate((e) => getComputedStyle(e).color);
+  const color = (name: string) =>
+    page
+      .locator('a[href^="/accounts"]', { hasText: name })
+      .first()
+      .locator('.money')
+      .evaluate((e) => getComputedStyle(e).color);
   expect(await color('Visa')).toBe(red);
   expect(await color('Checking')).not.toBe(red);
   const nav = page.getByRole('navigation', { name: 'Sidebar' });
@@ -434,7 +509,12 @@ it('the sidebar gives every balance its symbol, a negative one in red, and marks
 }, 60_000);
 
 it('every page opens', async () => {
-  for (const [hash, text] of [['/schedules', 'Add new schedule'], ['/payees', 'Show hidden payees'], ['/reports', 'Spending Trends'], ['/settings', 'Earlier versions']]) {
+  for (const [hash, text] of [
+    ['/schedules', 'Add new schedule'],
+    ['/payees', 'Show hidden payees'],
+    ['/reports', 'Spending Trends'],
+    ['/settings', 'Earlier versions'],
+  ]) {
     await go(hash);
     await page.getByText(text).first().waitFor({ timeout: 15_000 });
   }
@@ -454,7 +534,11 @@ it('Settings: every setting is in a section, whole, on a window too short for th
     expect(await shown.count()).toBeGreaterThan(0);
     for (const card of await shown.all()) seen.add(await card.getAttribute('data-settings-card'));
     // A card squeezed by the scrolling column draws its controls over the next card.
-    expect(await shown.evaluateAll((all) => all.filter((c) => c.scrollHeight > c.clientHeight + 1).map((c) => c.firstElementChild?.textContent))).toEqual([]);
+    expect(
+      await shown.evaluateAll((all) =>
+        all.filter((c) => c.scrollHeight > c.clientHeight + 1).map((c) => c.firstElementChild?.textContent),
+      ),
+    ).toEqual([]);
   }
   expect(seen.size).toBe(await cards.count());
   expect(errors).toEqual([]);
@@ -475,19 +559,38 @@ async function overlaid(area: { x: number; width: number; height: number }) {
   await p.getByRole('button', { name: /Available to Budget, November/ }).waitFor({ timeout: 30_000 });
   return p;
 }
-const box = (p: Page, sel: string) => p.locator(sel).first().evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
-const region = (p: Page, sel: string) => p.locator(sel).first().evaluate((e) => getComputedStyle(e).getPropertyValue('-webkit-app-region'));
+const box = (p: Page, sel: string) =>
+  p
+    .locator(sel)
+    .first()
+    .evaluate((e) => e.getBoundingClientRect().toJSON() as DOMRect);
+const region = (p: Page, sel: string) =>
+  p
+    .locator(sel)
+    .first()
+    .evaluate((e) => getComputedStyle(e).getPropertyValue('-webkit-app-region'));
 
 it('in a Mac window with the title bar overlaid, the empty title bar drags the window, and Back starts after its controls', async () => {
   const p = await overlaid({ x: 78, width: 1362, height: 33 });
   expect(await p.evaluate(() => 'overlay' in document.documentElement.dataset)).toBe(true);
   // The title bar runs the window's width: Back sits beside the traffic lights, not under them, and the sidebar below.
   expect((await box(p, '.dd-titlebar')).height).toBeGreaterThanOrEqual(33);
-  expect((await p.locator('.dd-titlebar').getByRole('button', { name: 'Back', exact: true }).evaluate((b) => b.getBoundingClientRect().left))).toBeGreaterThanOrEqual(78);
+  expect(
+    await p
+      .locator('.dd-titlebar')
+      .getByRole('button', { name: 'Back', exact: true })
+      .evaluate((b) => b.getBoundingClientRect().left),
+  ).toBeGreaterThanOrEqual(78);
   expect((await box(p, '.dd-side')).top).toBeGreaterThanOrEqual(33);
   if (process.env.E2E_BROWSER === 'chromium') {
     expect(await region(p, '.dd-titlebar')).toBe('drag');
-    for (const name of ['Back', 'Undo', 'Redo']) expect(await p.locator('.dd-titlebar').getByRole('button', { name, exact: true }).evaluate((b) => getComputedStyle(b).getPropertyValue('-webkit-app-region'))).toBe('no-drag');
+    for (const name of ['Back', 'Undo', 'Redo'])
+      expect(
+        await p
+          .locator('.dd-titlebar')
+          .getByRole('button', { name, exact: true })
+          .evaluate((b) => getComputedStyle(b).getPropertyValue('-webkit-app-region')),
+      ).toBe('no-drag');
   }
   await p.context().close();
   expect(errors).toEqual([]);
@@ -502,7 +605,9 @@ it('in a narrow Mac window with the title bar overlaid, the title bar and its Ex
   expect(await expand.evaluate((b) => b.getBoundingClientRect().left)).toBeGreaterThanOrEqual(78);
   // It slides in under the title bar, which runs the window's width.
   expect((await box(p, '.dd-side')).top).toBeGreaterThanOrEqual(33);
-  const bar = await p.locator('.dd-titlebar').evaluate((e) => e.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(e).paddingLeft));
+  const bar = await p
+    .locator('.dd-titlebar')
+    .evaluate((e) => e.getBoundingClientRect().left + Number.parseFloat(getComputedStyle(e).paddingLeft));
   expect(bar).toBeGreaterThanOrEqual(78);
   await p.context().close();
   expect(errors).toEqual([]);
@@ -510,7 +615,12 @@ it('in a narrow Mac window with the title bar overlaid, the title bar and its Ex
 
 it('in a Windows window with the title bar overlaid, the title bar’s last control clears the window’s buttons', async () => {
   const p = await overlaid({ x: 0, width: 1440 - 138, height: 32 });
-  expect((await p.locator('.dd-titlebar-end button').last().evaluate((b) => b.getBoundingClientRect().right))).toBeLessThanOrEqual(1440 - 138);
+  expect(
+    await p
+      .locator('.dd-titlebar-end button')
+      .last()
+      .evaluate((b) => b.getBoundingClientRect().right),
+  ).toBeLessThanOrEqual(1440 - 138);
   await p.context().close();
   expect(errors).toEqual([]);
 }, 60_000);
@@ -533,7 +643,10 @@ it('a search that finds thousands draws only the first rows, and Select all stil
 // The account menu's "Phone view" keeps the phone as this device's choice, so the main page,
 // which sends a Mac on to the desktop, opens the phone instead. Kept in the browser even from the demo, as it leaves it.
 it('“Phone view” keeps the phone as this computer’s choice', async () => {
-  await page.route((u) => u.pathname === '/', (r) => r.fulfill({ body: '<!doctype html><title>phone</title>', contentType: 'text/html' }));
+  await page.route(
+    (u) => u.pathname === '/',
+    (r) => r.fulfill({ body: '<!doctype html><title>phone</title>', contentType: 'text/html' }),
+  );
   await page.getByRole('button', { name: /account menu$/ }).click();
   await page.getByRole('menuitem', { name: 'Phone view' }).click();
   await page.waitForURL((u) => u.pathname === '/');
@@ -573,10 +686,19 @@ it('a half-width window with the sidebar collapsed shows the whole budget, with 
   await page.setViewportSize({ width: 756, height: 772 });
   await foldSidebar('Collapse sidebar');
   const spill = () =>
-    page.evaluate(() => ['.dd-frame-scroll', '.dd-budget-page'].map((s) => document.querySelector(s) as HTMLElement).map((e) => e.scrollWidth - e.clientWidth));
+    page.evaluate(() =>
+      ['.dd-frame-scroll', '.dd-budget-page']
+        .map((s) => document.querySelector(s) as HTMLElement)
+        .map((e) => e.scrollWidth - e.clientWidth),
+    );
   await expect.poll(spill).toEqual([0, 0]);
   // Every part of the bar is in the window, and none runs under another.
-  const parts = await page.locator('.dd-titlebar-start > *, .dd-strip, .dd-titlebar-end > *').evaluateAll((all) => all.map((e) => e.getBoundingClientRect()).filter((r) => r.width).map((r) => [r.left, r.right]));
+  const parts = await page.locator('.dd-titlebar-start > *, .dd-strip, .dd-titlebar-end > *').evaluateAll((all) =>
+    all
+      .map((e) => e.getBoundingClientRect())
+      .filter((r) => r.width)
+      .map((r) => [r.left, r.right]),
+  );
   expect(parts.length).toBeGreaterThan(3);
   expect(parts.at(-1)![1]).toBeLessThanOrEqual(756);
   parts.slice(1).forEach(([left], i) => {
@@ -587,7 +709,9 @@ it('a half-width window with the sidebar collapsed shows the whole budget, with 
   expect(await strip.locator('.dd-strip-month').count()).toBe(12);
   const cut = await strip.evaluate((e) => {
     const box = e.getBoundingClientRect();
-    const shown = [...e.querySelectorAll('button')].filter((b) => getComputedStyle(b).visibility === 'visible').map((b) => b.getBoundingClientRect());
+    const shown = [...e.querySelectorAll('button')]
+      .filter((b) => getComputedStyle(b).visibility === 'visible')
+      .map((b) => b.getBoundingClientRect());
     return shown.filter((r) => r.left < box.left - 0.5 || r.right > box.right + 0.5).length;
   });
   expect(cut).toBe(0);

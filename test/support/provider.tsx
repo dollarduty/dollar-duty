@@ -15,7 +15,14 @@ import { Origin } from './origin';
 installIos();
 const origin = new Origin(new MemoryIO());
 const budget = createBudget(origin.tab());
-const device: Device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE };
+const device: Device = {
+  settings: origin.settings,
+  builtInAppKey: false,
+  storageKept: () => origin.kept,
+  account: origin.account,
+  view: origin.view,
+  site: SITE,
+};
 
 /** Sets settings on the fake phone before a screen mounts, so the screen starts from them. */
 export function setPhonePrefs(patch: Partial<Prefs>) {

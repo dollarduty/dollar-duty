@@ -41,10 +41,37 @@ export const STARTING_CATEGORIES: Record<BudgetType, CategoryGroups> = {
 export const LOCAL_CATEGORIES: Readonly<Record<string, CategoryGroups>> = {
   INR: [
     ['Bills', ['Rent', 'Mobile', 'Internet', 'Subscriptions', 'Electricity', 'Water & Maintenance', 'Cooking Gas']],
-    ['Daily Life', ['Groceries', 'Local Transport', 'Fuel', 'Eating Out', 'House Help', 'Medical', 'Clothes', 'Home Supplies', 'Fun']],
-    ['Not Every Month', ['Vehicle Repairs', 'Home Repairs', 'Vehicle Insurance', 'Life Insurance', 'Health Insurance', 'Birthdays', 'Festivals']],
+    [
+      'Daily Life',
+      [
+        'Groceries',
+        'Local Transport',
+        'Fuel',
+        'Eating Out',
+        'House Help',
+        'Medical',
+        'Clothes',
+        'Home Supplies',
+        'Fun',
+      ],
+    ],
+    [
+      'Not Every Month',
+      [
+        'Vehicle Repairs',
+        'Home Repairs',
+        'Vehicle Insurance',
+        'Life Insurance',
+        'Health Insurance',
+        'Birthdays',
+        'Festivals',
+      ],
+    ],
     ['Saving Up', ['Emergency Savings', 'Next Vehicle', 'Travel']],
-    ['Paying Off', ['Home Loan EMI', 'Vehicle Loan EMI', 'Education Loan EMI', 'Personal Loan EMI', 'Loan Interest & Fees']],
+    [
+      'Paying Off',
+      ['Home Loan EMI', 'Vehicle Loan EMI', 'Education Loan EMI', 'Personal Loan EMI', 'Loan Interest & Fees'],
+    ],
     ['Giving', ['Donations', 'Family Support']],
   ],
 };
@@ -111,22 +138,73 @@ export interface NewBudget {
 export function newBudgetEntities(b: NewBudget, month: string): { entities: Map<string, Entity>; knowledge: string } {
   const entities = new Map<string, Entity>();
   const add = (e: Entity) => entities.set(e.entityId, e);
-  add({ entityId: 'A2', entityType: 'budgetMetaData', entityVersion: 'A-0', currencyISOSymbol: null, currencyLocale: b.currencyLocale, dateLocale: b.dateLocale, budgetType: b.type, strictBudget: 'TRUE' });
-  add({ subCategories: [], entityId: 'MasterCategory/__Hidden__', entityType: 'masterCategory', name: 'Hidden Categories', type: 'OUTFLOW', entityVersion: 'A-1', deleteable: false, sortableIndex: -1073741824, expanded: true } as Entity);
+  add({
+    entityId: 'A2',
+    entityType: 'budgetMetaData',
+    entityVersion: 'A-0',
+    currencyISOSymbol: null,
+    currencyLocale: b.currencyLocale,
+    dateLocale: b.dateLocale,
+    budgetType: b.type,
+    strictBudget: 'TRUE',
+  });
+  add({
+    subCategories: [],
+    entityId: 'MasterCategory/__Hidden__',
+    entityType: 'masterCategory',
+    name: 'Hidden Categories',
+    type: 'OUTFLOW',
+    entityVersion: 'A-1',
+    deleteable: false,
+    sortableIndex: -1073741824,
+    expanded: true,
+  } as Entity);
   let id = 4;
   let version = 2;
-  const starting = b.categories ?? ((b.type === 'Personal' && b.localCategories && LOCAL_CATEGORIES[b.localCategories]) || STARTING_CATEGORIES[b.type]);
+  const starting =
+    b.categories ??
+    ((b.type === 'Personal' && b.localCategories && LOCAL_CATEGORIES[b.localCategories]) ||
+      STARTING_CATEGORIES[b.type]);
   starting.forEach(([master, subs], m) => {
     const masterId = `A${id++}`;
-    add({ subCategories: [], entityId: masterId, entityType: 'masterCategory', name: master, type: 'OUTFLOW', entityVersion: `A-${version++}`, deleteable: true, sortableIndex: sortableAt(m + 3), expanded: true } as Entity);
+    add({
+      subCategories: [],
+      entityId: masterId,
+      entityType: 'masterCategory',
+      name: master,
+      type: 'OUTFLOW',
+      entityVersion: `A-${version++}`,
+      deleteable: true,
+      sortableIndex: sortableAt(m + 3),
+      expanded: true,
+    } as Entity);
     subs.forEach((name, k) => {
-      add({ entityId: `A${id++}`, masterCategoryId: masterId, entityType: 'category', name, cachedBalance: null, type: 'OUTFLOW', entityVersion: `A-${version++}`, sortableIndex: sortableAt(k) });
+      add({
+        entityId: `A${id++}`,
+        masterCategoryId: masterId,
+        entityType: 'category',
+        name,
+        cachedBalance: null,
+        type: 'OUTFLOW',
+        entityVersion: `A-${version++}`,
+        sortableIndex: sortableAt(k),
+      });
     });
   });
-  const offsets = [0, ...Array.from({ length: 13 }, (_, i) => -(i + 1)), ...Array.from({ length: 13 }, (_, i) => i + 1)];
+  const offsets = [
+    0,
+    ...Array.from({ length: 13 }, (_, i) => -(i + 1)),
+    ...Array.from({ length: 13 }, (_, i) => i + 1),
+  ];
   for (const o of offsets) {
     const ym = monthAt(month, o);
-    add({ entityId: `MB/${ym}`, entityType: 'monthlyBudget', monthlySubCategoryBudgets: [], entityVersion: `A-${version++}`, month: `${ym}-01` });
+    add({
+      entityId: `MB/${ym}`,
+      entityType: 'monthlyBudget',
+      monthlySubCategoryBudgets: [],
+      entityVersion: `A-${version++}`,
+      month: `${ym}-01`,
+    });
   }
   return { entities, knowledge: `A-${version - 1}` };
 }
@@ -145,7 +223,16 @@ export interface Created {
  * hex digits, as desktop's folders have. Every file is created, never overwritten, and Budget.ymeta comes
  * last: a create cut off part-way leaves a folder no device opens as a budget, and nothing else touched.
  */
-export async function createBudget(io: BrowseIO, parent: string, name: string, b: NewBudget, me: { deviceGUID: string; friendlyName: string }, month: string, hex: () => string, rules: BudgetRules = 'ynab4'): Promise<Created> {
+export async function createBudget(
+  io: BrowseIO,
+  parent: string,
+  name: string,
+  b: NewBudget,
+  me: { deviceGUID: string; friendlyName: string },
+  month: string,
+  hex: () => string,
+  rules: BudgetRules = 'ynab4',
+): Promise<Created> {
   const { entities, knowledge } = newBudgetEntities(b, month);
   return writeNewBudget(io, parent, name, entities, knowledge, me, hex, rules);
 }
@@ -155,11 +242,22 @@ export async function createBudget(io: BrowseIO, parent: string, name: string, b
  * one: the device file, the full file, readme.txt, and Budget.ymeta last. A budget on new YNAB's rules says so in Dollar
  * Duty's own file before Budget.ymeta, so none is ever opened on the wrong ones. Every file is created, never overwritten.
  */
-export async function writeNewBudget(io: BrowseIO, parent: string, name: string, entities: ReadonlyMap<string, Entity>, knowledge: string, me: { deviceGUID: string; friendlyName: string }, hex: () => string, rules: BudgetRules = 'ynab4'): Promise<Created> {
+export async function writeNewBudget(
+  io: BrowseIO,
+  parent: string,
+  name: string,
+  entities: ReadonlyMap<string, Entity>,
+  knowledge: string,
+  me: { deviceGUID: string; friendlyName: string },
+  hex: () => string,
+  rules: BudgetRules = 'ynab4',
+): Promise<Created> {
   const problem = budgetNameProblem(name);
   if (problem) throw new Error(problem);
   const siblings = await io.entries(parent).catch(() => []);
-  const taken = siblings.filter((e) => e.folder && /\.ynab4$/i.test(e.name)).map((e) => e.name.replace(/~[0-9A-F]{8}\.ynab4$/i, '').replace(/\.ynab4$/i, ''));
+  const taken = siblings
+    .filter((e) => e.folder && /\.ynab4$/i.test(e.name))
+    .map((e) => e.name.replace(/~[0-9A-F]{8}\.ynab4$/i, '').replace(/\.ynab4$/i, ''));
   const unique = uniqueBudgetName(cleanName(name), taken);
   const path = join(parent, `${unique}~${hex().toUpperCase()}.ynab4`);
   const dataFolder = `data1~${hex().toUpperCase()}`;
@@ -182,7 +280,10 @@ export async function writeNewBudget(io: BrowseIO, parent: string, name: string,
   await io.create(join(dataPath, me.deviceGUID, 'Budget.yfull'), serializeFull(entities, knowledge));
   await io.create(join(path, 'readme.txt'), BUDGET_README);
   if (rules !== 'ynab4') await createRules(io, path, rules);
-  await io.create(join(path, 'Budget.ymeta'), JSON.stringify({ TED: 0, formatVersion: '2', relativeDataFolderName: dataFolder }, null, '\t'));
+  await io.create(
+    join(path, 'Budget.ymeta'),
+    JSON.stringify({ TED: 0, formatVersion: '2', relativeDataFolderName: dataFolder }, null, '\t'),
+  );
   return { path, name: unique, dataFolder, knowledge };
 }
 
@@ -199,10 +300,18 @@ export async function renameBudget(io: BrowseIO, path: string, name: string): Pr
   const suffix = /~[0-9A-F]{8}\.ynab4$/i.exec(folder)?.[0] ?? '.ynab4';
   const to = join(parent, `${name.trim()}${suffix}`);
   if (to === path) return path;
-  const nameOf = (n: string) => n.replace(/~[0-9A-F]{8}\.ynab4$/i, '').replace(/\.ynab4$/i, '').toLowerCase();
+  const nameOf = (n: string) =>
+    n
+      .replace(/~[0-9A-F]{8}\.ynab4$/i, '')
+      .replace(/\.ynab4$/i, '')
+      .toLowerCase();
   const siblings = await io.entries(parent);
   if (!siblings.some((e) => e.folder && e.name === folder)) throw new Error('This budget is no longer in Dropbox.');
-  if (siblings.some((e) => e.folder && e.name !== folder && /\.ynab4$/i.test(e.name) && nameOf(e.name) === name.trim().toLowerCase())) {
+  if (
+    siblings.some(
+      (e) => e.folder && e.name !== folder && /\.ynab4$/i.test(e.name) && nameOf(e.name) === name.trim().toLowerCase(),
+    )
+  ) {
     throw new Error(`There is already a budget named “${name.trim()}”.`);
   }
   try {
@@ -210,9 +319,10 @@ export async function renameBudget(io: BrowseIO, path: string, name: string): Pr
   } catch (e) {
     // A move whose answer was lost may still have happened: the folder at its new name, none at the old, is a move done.
     const now = await io.entries(parent).catch(() => null);
-    const moved = now?.some((n) => n.folder && n.name === to.slice(parent.length + 1)) && !now.some((n) => n.folder && n.name === folder);
+    const moved =
+      now?.some((n) => n.folder && n.name === to.slice(parent.length + 1)) &&
+      !now.some((n) => n.folder && n.name === folder);
     if (!moved) throw e;
   }
   return to;
 }
-

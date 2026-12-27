@@ -1,7 +1,33 @@
 // The tables of an Actual Budget export, each read into the plain data of actual-types.ts. Rows Actual keeps as deleted
 // are left out, and merged payees and categories are followed to the one they became.
-import type { ActualAccount, ActualBudget, ActualBudgetedAmount, ActualBufferedMonth, ActualCategory, ActualCategoryGroup, ActualPayee, ActualPreferences, ActualSplit, ActualTransaction } from './actual-types';
-import { bool, byText, bySort, bySortDesc, clearedOf, dateOf, idOrNull, int, monthOf, NotActualError, numberOrNull, type Row, str, text } from './actual-values';
+import type {
+  ActualAccount,
+  ActualBudget,
+  ActualBudgetedAmount,
+  ActualBufferedMonth,
+  ActualCategory,
+  ActualCategoryGroup,
+  ActualPayee,
+  ActualPreferences,
+  ActualSplit,
+  ActualTransaction,
+} from './actual-types';
+import {
+  bool,
+  byText,
+  bySort,
+  bySortDesc,
+  clearedOf,
+  dateOf,
+  idOrNull,
+  int,
+  monthOf,
+  NotActualError,
+  numberOrNull,
+  type Row,
+  str,
+  text,
+} from './actual-values';
 import type { SqliteValue } from './sqlite';
 
 /** The export's tables: `rows` of one it may lack, and `need` for one every Actual database has. */
@@ -128,7 +154,10 @@ export function readPayees({ rows, need }: Tables): { payees: ActualPayee[]; res
     const target = str(row.targetId);
     if (id && target) payeeMapping.set(id, target);
   }
-  const allPayees = new Map<string, { id: string; name: string; transferAccountId: string | null; tombstone: boolean }>();
+  const allPayees = new Map<
+    string,
+    { id: string; name: string; transferAccountId: string | null; tombstone: boolean }
+  >();
   const payees: ActualPayee[] = [];
   for (const row of need('payees')) {
     const id = str(row.id);
@@ -157,7 +186,10 @@ export interface Lookups {
   resolvePayee: ResolvePayee;
 }
 
-export function readTransactions({ need }: Tables, { accountIds, resolveCategory, resolvePayee }: Lookups): ActualTransaction[] {
+export function readTransactions(
+  { need }: Tables,
+  { accountIds, resolveCategory, resolvePayee }: Lookups,
+): ActualTransaction[] {
   const transactionRows = need('transactions');
   // Transactions: live rows, with splits nested under their live parent and both sides of transfers kept.
   const rawTransactions = new Map<string, Row>();
@@ -250,7 +282,11 @@ export function firstMonthOf({ need }: Tables): string | null {
   return firstMonth;
 }
 
-export function readBudgeted({ rows }: Tables, budgetType: ActualPreferences['budgetType'], categories: ActualCategory[]): ActualBudgetedAmount[] {
+export function readBudgeted(
+  { rows }: Tables,
+  budgetType: ActualPreferences['budgetType'],
+  categories: ActualCategory[],
+): ActualBudgetedAmount[] {
   const categoryOrder = new Map(categories.map((category, i) => [category.id, i]));
   // Monthly budgeted amounts from the table for this budget type (zero_budgets for envelope, reflect_budgets for
   // tracking). Actual's own budget queries only show rows whose category is live.
@@ -299,11 +335,19 @@ export function readNotes({ rows }: Tables): ActualBudget['notes'] {
 }
 
 /** How much of the export this app has no place for. */
-export function countUnread({ rows, need }: Tables, categories: ActualCategory[], notes: ActualBudget['notes']): ActualBudget['unread'] {
+export function countUnread(
+  { rows, need }: Tables,
+  categories: ActualCategory[],
+  notes: ActualBudget['notes'],
+): ActualBudget['unread'] {
   const live = new Set(categories.map((category) => category.id));
   const templated = need('categories').filter((row) => {
     const id = str(row.id);
-    return id && live.has(id) && ((text(row.goal_def).trim() || '[]') !== '[]' || /^\s*#(template|goal)\b/m.test(notes[id] ?? ''));
+    return (
+      id &&
+      live.has(id) &&
+      ((text(row.goal_def).trim() || '[]') !== '[]' || /^\s*#(template|goal)\b/m.test(notes[id] ?? ''))
+    );
   });
   const schedules = new Set(rows('schedules').map((row) => text(row.rule)));
   return {

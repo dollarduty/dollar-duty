@@ -65,7 +65,9 @@ describe('the budget number pad', () => {
       await openPad(plan);
       expect(pad()).not.toBeNull();
       expect(back).not.toHaveBeenCalled();
-      const close = [...pad()!.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === button)!;
+      const close = [...pad()!.querySelectorAll('button')].find(
+        (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === button,
+      )!;
       await act(() => close.click());
       expect(back).toHaveBeenCalledTimes(1);
     } finally {

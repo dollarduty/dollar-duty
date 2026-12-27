@@ -3,7 +3,17 @@ import type { ReactNode } from 'react';
 import { Icon, type IconName } from '../kit';
 import { Money } from '../ui/Money';
 
-export function Line({ label, amount, strong = false, colored = false }: { label: string; amount: number; strong?: boolean; colored?: boolean }) {
+export function Line({
+  label,
+  amount,
+  strong = false,
+  colored = false,
+}: {
+  label: string;
+  amount: number;
+  strong?: boolean;
+  colored?: boolean;
+}) {
   return (
     <div className="dd-insp-line" data-strong={strong || undefined}>
       <span>{label}</span>

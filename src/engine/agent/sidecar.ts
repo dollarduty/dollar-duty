@@ -34,16 +34,22 @@ export async function readSidecar(ctx: AgentContext): Promise<AgentSidecar> {
   } catch {
     throw new Error(`${name} in this budget isn’t JSON.`);
   }
-  if (!data || typeof data !== 'object' || Array.isArray(data)) throw new Error(`${name} in this budget isn’t a Dollar Duty sidecar.`);
+  if (!data || typeof data !== 'object' || Array.isArray(data))
+    throw new Error(`${name} in this budget isn’t a Dollar Duty sidecar.`);
   const file = data as Partial<AgentSidecar>;
   if (file.version !== AGENT_SIDECAR_VERSION) {
-    throw new Error(`This budget’s agent sidecar was saved by a later version of Dollar Duty (version ${String(file.version)}).`);
+    throw new Error(
+      `This budget’s agent sidecar was saved by a later version of Dollar Duty (version ${String(file.version)}).`,
+    );
   }
   return {
     version: AGENT_SIDECAR_VERSION,
     imports: file.imports && typeof file.imports === 'object' && !Array.isArray(file.imports) ? file.imports : {},
     undo: Array.isArray(file.undo) ? file.undo : [],
-    statementMaps: file.statementMaps && typeof file.statementMaps === 'object' && !Array.isArray(file.statementMaps) ? file.statementMaps : {},
+    statementMaps:
+      file.statementMaps && typeof file.statementMaps === 'object' && !Array.isArray(file.statementMaps)
+        ? file.statementMaps
+        : {},
   };
 }
 
@@ -67,7 +73,8 @@ export async function importsOfOtherDevices(ctx: AgentContext): Promise<AgentSid
     if (name === mine || !name.startsWith(`dollar-duty.${AGENT_SIDECAR_KIND}.`) || !name.endsWith('.json')) continue;
     try {
       const data = JSON.parse(await ctx.io.read(joined(folder, name))) as Partial<AgentSidecar>;
-      if (data?.imports && typeof data.imports === 'object' && !Array.isArray(data.imports)) Object.assign(out, data.imports);
+      if (data?.imports && typeof data.imports === 'object' && !Array.isArray(data.imports))
+        Object.assign(out, data.imports);
     } catch {
       // Another device's file mid-write or damaged: its keys are skipped, never this device's.
     }

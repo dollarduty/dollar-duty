@@ -29,7 +29,14 @@ function subscriptionIn(payments, today) {
   const last = payments[payments.length - 1];
   if (dayOf(today) - dayOf(last.date) > every.days + every.slack * 2) return null;
   const amount = -last.amount;
-  return { payee: last.payee, every: every.words, amount, perYear: amount * every.perYear, last: last.date, rose: amount > amounts[0] ? { from: amounts[0], since: payments.find((p) => -p.amount === amount).date } : null };
+  return {
+    payee: last.payee,
+    every: every.words,
+    amount,
+    perYear: amount * every.perYear,
+    last: last.date,
+    rose: amount > amounts[0] ? { from: amounts[0], since: payments.find((p) => -p.amount === amount).date } : null,
+  };
 }
 
 export default {
@@ -47,12 +54,29 @@ export default {
           byPayee.set(t.payee, [...(byPayee.get(t.payee) ?? []), t]);
         }
         const found = [...byPayee.values()]
-          .map((payments) => subscriptionIn(payments.sort((a, b) => a.date.localeCompare(b.date)), budget.today))
+          .map((payments) =>
+            subscriptionIn(
+              payments.sort((a, b) => a.date.localeCompare(b.date)),
+              budget.today,
+            ),
+          )
           .filter(Boolean)
           .sort((a, b) => b.perYear - a.perYear);
         const perYear = found.reduce((sum, s) => sum + s.perYear, 0);
-        const lines = found.map((s) => `  ${s.payee}: ${budget.money(s.amount)} a ${s.every}, ${budget.money(s.perYear)} a year${s.rose ? ` (was ${budget.money(s.rose.from)} until ${s.rose.since})` : ''}`);
-        return { summary: found.length ? [`${found.length} subscription${found.length === 1 ? '' : 's'}, ${budget.money(perYear)} a year:`, ...lines].join('\n') : 'No subscriptions found.', subscriptions: found, perYear };
+        const lines = found.map(
+          (s) =>
+            `  ${s.payee}: ${budget.money(s.amount)} a ${s.every}, ${budget.money(s.perYear)} a year${s.rose ? ` (was ${budget.money(s.rose.from)} until ${s.rose.since})` : ''}`,
+        );
+        return {
+          summary: found.length
+            ? [
+                `${found.length} subscription${found.length === 1 ? '' : 's'}, ${budget.money(perYear)} a year:`,
+                ...lines,
+              ].join('\n')
+            : 'No subscriptions found.',
+          subscriptions: found,
+          perYear,
+        };
       },
     },
   ],

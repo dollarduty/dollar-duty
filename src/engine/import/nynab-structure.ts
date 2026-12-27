@@ -5,10 +5,32 @@ import type { Line, PayeeModes, ScheduleDraft } from '../budget/model';
 import type { LoanTerms } from '../core/loans';
 import type { NynabCategory, NynabFrequency } from '../core/nynab-types';
 import type { Frequency } from '../core/schedule';
-import { categoryBudgetId, HIDDEN_MASTER, hiddenCategoryName, IMMEDIATE_INCOME, monthBudgetId, PRE_YNAB_DEBT_MASTER, preYnabDebtCategoryId, RESERVED_IMPORT_PAYEES, transferPayeeId } from '../core/schema';
+import {
+  categoryBudgetId,
+  HIDDEN_MASTER,
+  hiddenCategoryName,
+  IMMEDIATE_INCOME,
+  monthBudgetId,
+  PRE_YNAB_DEBT_MASTER,
+  preYnabDebtCategoryId,
+  RESERVED_IMPORT_PAYEES,
+  transferPayeeId,
+} from '../core/schema';
 import type { Target } from '../core/targets';
 import { nynabLoan } from './nynab-loans';
-import { addMonths, categoryOf, type Conversion, CREDIT_CARD_GROUP, flagOf, isCredit, live, monthOf, payeesOf, plural, typeOf } from './nynab-source';
+import {
+  addMonths,
+  categoryOf,
+  type Conversion,
+  CREDIT_CARD_GROUP,
+  flagOf,
+  isCredit,
+  live,
+  monthOf,
+  payeesOf,
+  plural,
+  typeOf,
+} from './nynab-source';
 import { nynabTarget } from './nynab-targets';
 import type { ImportProgress } from './progress';
 
@@ -32,7 +54,6 @@ const INT_MAX = 2147483647;
 /** Desktop's built-in master categories sit at 0, 1073741823 and 1610612735; the budget's own go after the last. */
 const FIRST_OWN_MASTER = 1610612735;
 
-
 /** A name made one desktop accepts: without the characters it refuses, not blank, and not one already `taken` (any case). */
 function fitName(name: string, taken: Set<string>, bad: RegExp, reserved: ReadonlySet<string> = new Set()): string {
   const base = name.replace(bad, '-').trim() || 'Unnamed';
@@ -43,9 +64,20 @@ function fitName(name: string, taken: Set<string>, bad: RegExp, reserved: Readon
 }
 
 /** `count` sortableIndexes from `from` to just below `to`, evenly apart, as desktop's renumbering spreads a list. */
-const spread = (count: number, from: number, to: number) => Array.from({ length: count }, (_, i) => from + Math.floor((i * (to - from)) / Math.max(count, 1)));
+const spread = (count: number, from: number, to: number) =>
+  Array.from({ length: count }, (_, i) => from + Math.floor((i * (to - from)) / Math.max(count, 1)));
 
-const RESERVED_MASTERS = new Set(['income', '__internal__', '__supplementalincome__', '__primaryincome__', '__split__', '__hidden__', 'hidden categories', 'add new category...', 'pre-ynab debt']);
+const RESERVED_MASTERS = new Set([
+  'income',
+  '__internal__',
+  '__supplementalincome__',
+  '__primaryincome__',
+  '__split__',
+  '__hidden__',
+  'hidden categories',
+  'add new category...',
+  'pre-ynab debt',
+]);
 
 /** Each group's place in the budget. The first slot is left empty: a new group goes before the first one, which needs room after desktop's built-in ones. */
 const groupSlots = (w: Conversion) => spread(w.ordered.length + 1, FIRST_OWN_MASTER + 1, INT_MAX).slice(1);
@@ -53,11 +85,24 @@ const groupSlots = (w: Conversion) => spread(w.ordered.length + 1, FIRST_OWN_MAS
 export function writeMonths(w: Conversion): void {
   const { months, transactions, thisMonth, replica } = w;
   // Hidden Categories, as Create New Budget writes it.
-  replica.write(HIDDEN_MASTER, { entityType: 'masterCategory', name: 'Hidden Categories', type: 'OUTFLOW', deleteable: false, sortableIndex: -1073741824, expanded: true });
+  replica.write(HIDDEN_MASTER, {
+    entityType: 'masterCategory',
+    name: 'Hidden Categories',
+    type: 'OUTFLOW',
+    deleteable: false,
+    sortableIndex: -1073741824,
+    expanded: true,
+  });
 
   // The months: every month of the source and of its transactions, and the 13 either side of this one desktop keeps.
-  const monthKeys = [...months.map((m) => monthOf(m.month)), ...transactions.map((t) => monthOf(t.date)), addMonths(thisMonth, -13), addMonths(thisMonth, 13)].sort();
-  for (let m = monthKeys[0]; m <= monthKeys[monthKeys.length - 1]; m = addMonths(m, 1)) replica.write(monthBudgetId(m), { entityType: 'monthlyBudget', month: `${m}-01` });
+  const monthKeys = [
+    ...months.map((m) => monthOf(m.month)),
+    ...transactions.map((t) => monthOf(t.date)),
+    addMonths(thisMonth, -13),
+    addMonths(thisMonth, 13),
+  ].sort();
+  for (let m = monthKeys[0]; m <= monthKeys[monthKeys.length - 1]; m = addMonths(m, 1))
+    replica.write(monthBudgetId(m), { entityType: 'monthlyBudget', month: `${m}-01` });
 }
 
 export function* writeAccounts(w: Conversion): Generator<ImportProgress, void, void> {
@@ -67,19 +112,46 @@ export function* writeAccounts(w: Conversion): Generator<ImportProgress, void, v
   const accountIndex = spread(accounts.length, 0, INT_MAX);
   // What each account held as reconciled: its reconciled transactions, in milliunits, the balance YNAB 4 keeps as the last reconciled one.
   const reconciledSum = new Map<string, number>();
-  for (const t of transactions) if (t.cleared === 'reconciled') reconciledSum.set(t.account_id, (reconciledSum.get(t.account_id) ?? 0) + t.amount);
+  for (const t of transactions)
+    if (t.cleared === 'reconciled') reconciledSum.set(t.account_id, (reconciledSum.get(t.account_id) ?? 0) + t.amount);
   yield w.progress('accounts', 0, accounts.length);
   let accountsDone = 0;
   for (let i = 0; i < accounts.length; i++) {
     const a = accounts[i];
     const id = a.id.toUpperCase();
     // YNAB's last reconciliation, kept as YNAB 4 keeps one: the day (yyyy-mm-dd) and the reconciled balance.
-    const reconciled = a.last_reconciled_at && /^\d{4}-\d{2}-\d{2}/.test(a.last_reconciled_at) ? { lastReconciledDate: a.last_reconciled_at.slice(0, 10), lastReconciledBalance: money(reconciledSum.get(a.id) ?? 0) } : { lastReconciledBalance: 0, lastReconciledDate: null };
+    const reconciled =
+      a.last_reconciled_at && /^\d{4}-\d{2}-\d{2}/.test(a.last_reconciled_at)
+        ? {
+            lastReconciledDate: a.last_reconciled_at.slice(0, 10),
+            lastReconciledBalance: money(reconciledSum.get(a.id) ?? 0),
+          }
+        : { lastReconciledBalance: 0, lastReconciledDate: null };
     accountId.set(a.id, id);
     const name = fitName(a.name, accountNames, /`/g);
     if (name !== a.name.trim()) changed.push(`Account “${a.name}” is named “${name}”.`);
-    replica.write(id, { entityType: 'account', accountName: name, accountType: typeOf(a) ?? (a.on_budget ? 'Checking' : 'OtherAsset'), onBudget: a.on_budget, hidden: a.closed, note: a.note?.trim() || null, sortableIndex: accountIndex[i], lastEnteredCheckNumber: -1, ...reconciled, isTombstone: false });
-    replica.write(transferPayeeId(id), { entityType: 'payee', name: `Transfer : ${name}`, enabled: !a.closed, autoFillCategoryId: null, autoFillAmount: 0, autoFillMemo: null, targetAccountId: id, isTombstone: false });
+    replica.write(id, {
+      entityType: 'account',
+      accountName: name,
+      accountType: typeOf(a) ?? (a.on_budget ? 'Checking' : 'OtherAsset'),
+      onBudget: a.on_budget,
+      hidden: a.closed,
+      note: a.note?.trim() || null,
+      sortableIndex: accountIndex[i],
+      lastEnteredCheckNumber: -1,
+      ...reconciled,
+      isTombstone: false,
+    });
+    replica.write(transferPayeeId(id), {
+      entityType: 'payee',
+      name: `Transfer : ${name}`,
+      enabled: !a.closed,
+      autoFillCategoryId: null,
+      autoFillAmount: 0,
+      autoFillMemo: null,
+      targetAccountId: id,
+      isTombstone: false,
+    });
     accountsDone++;
     yield w.progress('accounts', accountsDone, accounts.length);
   }
@@ -108,7 +180,16 @@ export function* writeCategories(w: Conversion): Generator<ImportProgress, void,
   for (const g of own) {
     const masterId = idFromSeed(`nynab/group/${g.id}`);
     const master = fitName(g.name, masterNames, /[:`]/g, RESERVED_MASTERS);
-    replica.write(masterId, { entityType: 'masterCategory', name: master, type: 'OUTFLOW', deleteable: true, expanded: true, sortableIndex: slots[ordered.indexOf(g)], isTombstone: false, ...(g.note?.trim() && { note: g.note.trim() }) });
+    replica.write(masterId, {
+      entityType: 'masterCategory',
+      name: master,
+      type: 'OUTFLOW',
+      deleteable: true,
+      expanded: true,
+      sortableIndex: slots[ordered.indexOf(g)],
+      isTombstone: false,
+      ...(g.note?.trim() && { note: g.note.trim() }),
+    });
     const mine = categories.filter((c) => c.category_group_id === g.id);
     const names = new Set<string>();
     const shown = mine.filter((c) => !c.hidden && !g.hidden);
@@ -119,7 +200,15 @@ export function* writeCategories(w: Conversion): Generator<ImportProgress, void,
       categoryId.set(c.id, id);
       categoryName.set(c.id, `${master}: ${name}`);
       const at = shown.indexOf(c);
-      if (at >= 0) replica.write(id, { entityType: 'category', name, type: 'OUTFLOW', masterCategoryId: masterId, sortableIndex: index[at], isTombstone: false });
+      if (at >= 0)
+        replica.write(id, {
+          entityType: 'category',
+          name,
+          type: 'OUTFLOW',
+          masterCategoryId: masterId,
+          sortableIndex: index[at],
+          isTombstone: false,
+        });
       else hidden.push({ id, name: hiddenCategoryName(master, name, masterId) });
       categoriesDone++;
       yield w.progress('categories', categoriesDone, categoryTotal);
@@ -130,7 +219,14 @@ export function* writeCategories(w: Conversion): Generator<ImportProgress, void,
   w.done += categoryTotal;
   const hiddenIndex = spread(hidden.length, 0, INT_MAX);
   hidden.forEach((h, i) => {
-    replica.write(h.id, { entityType: 'category', name: h.name, type: 'OUTFLOW', masterCategoryId: HIDDEN_MASTER, sortableIndex: hiddenIndex[i], isTombstone: false });
+    replica.write(h.id, {
+      entityType: 'category',
+      name: h.name,
+      type: 'OUTFLOW',
+      masterCategoryId: HIDDEN_MASTER,
+      sortableIndex: hiddenIndex[i],
+      isTombstone: false,
+    });
   });
 }
 
@@ -154,7 +250,16 @@ export function* writePayees(w: Conversion): Generator<ImportProgress, void, voi
     const id = idFromSeed(`nynab/payee/${p.id}`);
     payeeByName.set(name.toLowerCase(), id);
     payeeId.set(p.id, id);
-    replica.write(id, { entityType: 'payee', name, enabled: !RESERVED_IMPORT_PAYEES.has(name), autoFillCategoryId: null, autoFillAmount: 0, autoFillMemo: null, targetAccountId: null, isTombstone: false });
+    replica.write(id, {
+      entityType: 'payee',
+      name,
+      enabled: !RESERVED_IMPORT_PAYEES.has(name),
+      autoFillCategoryId: null,
+      autoFillAmount: 0,
+      autoFillMemo: null,
+      targetAccountId: null,
+      isTombstone: false,
+    });
   }
   w.done += src.payees.length;
   const locations = live(src.payee_locations).length;
@@ -182,7 +287,9 @@ export function writePayeeModes(w: Conversion): PayeeModes {
   return payeeModes;
 }
 
-export function* writeSchedules(w: Conversion): Generator<ImportProgress, { schedules: number; reminders: string[] | null }, void> {
+export function* writeSchedules(
+  w: Conversion,
+): Generator<ImportProgress, { schedules: number; reminders: string[] | null }, void> {
   const { src, scheduled, accountId, onBudget, changed, money, c } = w;
   // Scheduled transactions, from their next date.
   const scheduledSubs = live(src.scheduled_subtransactions);
@@ -208,7 +315,18 @@ export function* writeSchedules(w: Conversion): Generator<ImportProgress, { sche
       memo: s.memo ?? '',
       flag: flagOf(s.flag_color),
       frequency: FREQUENCY[s.frequency] ?? 'Once',
-      ...(lines.length && { lines: lines.map((l): Line => ({ id: null, categoryId: categoryOf(w, l.category_id), amount: money(l.amount), memo: l.memo ?? '', ...(l.transfer_account_id && accountId.get(l.transfer_account_id) && { transferAccountId: accountId.get(l.transfer_account_id) }) })) }),
+      ...(lines.length && {
+        lines: lines.map(
+          (l): Line => ({
+            id: null,
+            categoryId: categoryOf(w, l.category_id),
+            amount: money(l.amount),
+            memo: l.memo ?? '',
+            ...(l.transfer_account_id &&
+              accountId.get(l.transfer_account_id) && { transferAccountId: accountId.get(l.transfer_account_id) }),
+          }),
+        ),
+      }),
     };
     const id = idFromSeed(`nynab/scheduled/${s.id}`);
     const why = FIELDS.schedule.write(c, id, draft);
@@ -236,7 +354,8 @@ function paymentIds(w: Conversion): (k: NynabCategory) => string | undefined {
 
 /** Under new YNAB's rules each card's (and line of credit's) payment category is its Pre-YNAB Debt category, made for every card. */
 export function writeCardPayments(w: Conversion): void {
-  const { accounts, categories, creditCards, ordered, accountId, paymentCategory, categoryName, problems, c, replica } = w;
+  const { accounts, categories, creditCards, ordered, accountId, paymentCategory, categoryName, problems, c, replica } =
+    w;
   for (const a of accounts) {
     const id = accountId.get(a.id);
     if (!id || !isCredit(a)) continue;
@@ -254,8 +373,23 @@ export function writeCardPayments(w: Conversion): void {
   // The group and its cards in YNAB's order: the group where Credit Card Payments is, the cards as it lists them.
   if (creditCards && c.live(PRE_YNAB_DEBT_MASTER)) {
     replica.write(PRE_YNAB_DEBT_MASTER, { sortableIndex: groupSlots(w)[ordered.indexOf(creditCards)] });
-    const cards = [...new Set(categories.filter((k) => k.category_group_id === creditCards.id).map((k) => paymentCategory.get(k.id)).filter((id): id is string => !!id && !!c.live(id)))];
-    const rest = [...replica.entities.values()].filter((e) => e.entityType === 'category' && !e.isTombstone && e.masterCategoryId === PRE_YNAB_DEBT_MASTER && !cards.includes(e.entityId)).map((e) => e.entityId);
+    const cards = [
+      ...new Set(
+        categories
+          .filter((k) => k.category_group_id === creditCards.id)
+          .map((k) => paymentCategory.get(k.id))
+          .filter((id): id is string => !!id && !!c.live(id)),
+      ),
+    ];
+    const rest = [...replica.entities.values()]
+      .filter(
+        (e) =>
+          e.entityType === 'category' &&
+          !e.isTombstone &&
+          e.masterCategoryId === PRE_YNAB_DEBT_MASTER &&
+          !cards.includes(e.entityId),
+      )
+      .map((e) => e.entityId);
     const at = spread(cards.length + rest.length, 0, INT_MAX);
     for (const [i, id] of [...cards, ...rest].entries()) replica.write(id, { sortableIndex: at[i] });
   }
@@ -272,7 +406,10 @@ export function writeCategoryNotes(w: Conversion): void {
     if (id) FIELDS.categoryNote.write(c, id, k.note);
     else if (k.category_group_id === creditCards?.id) cardNotes++;
   }
-  if (cardNotes) dropped.push(`Notes of ${plural(cardNotes, 'credit card payment category', 'credit card payment categories')}: they need nYNAB’s numbers.`);
+  if (cardNotes)
+    dropped.push(
+      `Notes of ${plural(cardNotes, 'credit card payment category', 'credit card payment categories')}: they need nYNAB’s numbers.`,
+    );
 }
 
 export function targetsOf(w: Conversion): Record<string, Target> {
@@ -292,8 +429,14 @@ export function targetsOf(w: Conversion): Record<string, Target> {
     else if (payment) targets[payment] = { ...t, cardPayment: true };
     else if (k.category_group_id === creditCards?.id) cardTargets++;
   }
-  if (lostTargets) dropped.push(`Targets of ${plural(lostTargets, 'credit card payment category', 'credit card payment categories')}: they need nYNAB’s numbers.`);
-  if (cardTargets) dropped.push(`Targets of ${plural(cardTargets, 'credit card payment category', 'credit card payment categories')} that match no one card.`);
+  if (lostTargets)
+    dropped.push(
+      `Targets of ${plural(lostTargets, 'credit card payment category', 'credit card payment categories')}: they need nYNAB’s numbers.`,
+    );
+  if (cardTargets)
+    dropped.push(
+      `Targets of ${plural(cardTargets, 'credit card payment category', 'credit card payment categories')} that match no one card.`,
+    );
   return targets;
 }
 
@@ -318,6 +461,12 @@ export function* writeBudgeted(w: Conversion): Generator<ImportProgress, void, v
     }
   }
   w.done += months.length;
-  if (creditCardBudgeted) dropped.push(`Amounts budgeted to credit card payment categories in ${plural(creditCardBudgeted, 'category-month')} (YNAB4 has no such categories).`);
-  if (w.leftUncategorized) changed.push(`${plural(w.leftUncategorized, 'transaction')} on a category YNAB4 can’t have (a credit card payment or deleted category) came in uncategorized.`);
+  if (creditCardBudgeted)
+    dropped.push(
+      `Amounts budgeted to credit card payment categories in ${plural(creditCardBudgeted, 'category-month')} (YNAB4 has no such categories).`,
+    );
+  if (w.leftUncategorized)
+    changed.push(
+      `${plural(w.leftUncategorized, 'transaction')} on a category YNAB4 can’t have (a credit card payment or deleted category) came in uncategorized.`,
+    );
 }

@@ -12,7 +12,11 @@ export const NAME_BOX = `0 0 ${WORDMARK.width} 200`;
 const WORKER = 1.84;
 
 function svgOf(shapes: Shape[]): string {
-  const ramps = shapes.map(({ gradient: g }, i) => (g ? `<linearGradient id="launch-g${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${g.y0}" y2="${g.y1}"><stop stop-color="${g.from}"/><stop offset="1" stop-color="${g.to}"/></linearGradient>` : ''));
+  const ramps = shapes.map(({ gradient: g }, i) =>
+    g
+      ? `<linearGradient id="launch-g${i}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${g.y0}" y2="${g.y1}"><stop stop-color="${g.from}"/><stop offset="1" stop-color="${g.to}"/></linearGradient>`
+      : '',
+  );
   const paths = shapes.map(
     ({ at, d, fill, gradient, opacity = 1, stroke }, i) =>
       `<path d="${d}" fill="${gradient ? `url(#launch-g${i})` : fill}"${opacity === 1 ? '' : ` opacity="${opacity}"`}${at ? ` transform="translate(${at.x} ${at.y})"` : ''}${stroke ? ` stroke="${stroke.colour}" stroke-width="${stroke.width}" stroke-linejoin="round" stroke-linecap="${stroke.round ? 'round' : 'butt'}"` : ''}/>`,
@@ -21,7 +25,8 @@ function svgOf(shapes: Shape[]): string {
 }
 
 /** Him, with `face` on; `turn` is how far round the light is, from 0 to 1. */
-export const guySvg = (theme: Theme, face: Face = REST, blink = 0, turn = 0) => svgOf(drawCloseup(settingsOf(theme, face, blink), turn));
+export const guySvg = (theme: Theme, face: Face = REST, blink = 0, turn = 0) =>
+  svgOf(drawCloseup(settingsOf(theme, face, blink), turn));
 
 /** The whole picture, each worker in a group of its own to hop in. */
 export function sceneSvg(theme: Theme): string {
@@ -33,4 +38,5 @@ export function sceneSvg(theme: Theme): string {
   return `<g class="launch-him">${guySvg(theme)}</g>${crew.join('')}`;
 }
 
-export const nameSvg = (theme: Theme) => `<path d="${WORDMARK.dollar}" fill="${PAINT[theme].dollar}"/><path d="${WORDMARK.duty}" fill="${PAINT[theme].duty}"/>`;
+export const nameSvg = (theme: Theme) =>
+  `<path d="${WORDMARK.dollar}" fill="${PAINT[theme].dollar}"/><path d="${WORDMARK.duty}" fill="${PAINT[theme].duty}"/>`;

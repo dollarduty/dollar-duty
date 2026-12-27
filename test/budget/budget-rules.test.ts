@@ -18,7 +18,11 @@ const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
 const plan = () => parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));
 
 function phone(store: MemoryIO) {
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, rules: true, targets: true, loans: true },
+  });
   const origin = new Origin(store);
   // The day the example plan was fetched: the preview compares the phone's own month.
   origin.now = new Date(2026, 10, 21, 12).getTime();
@@ -29,7 +33,9 @@ function phone(store: MemoryIO) {
 async function imported(rules: Rules = 'ynab4') {
   const store = new MemoryIO();
   const first = phone(store);
-  const path = await first.budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules }));
+  const path = await first.budget.importBudget(
+    importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules }),
+  );
   await first.budget.open(path);
   return { store, path, ...first };
 }
@@ -40,9 +46,18 @@ describe('a budget on nYNAB’s rules', () => {
   it('imports from nYNAB keeping its numbers, the folder saying so for every device', async () => {
     const store = new MemoryIO();
     const { io, budget } = phone(store);
-    const path = await budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules: 'nynab' }));
+    const path = await budget.importBudget(
+      importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules: 'nynab' }),
+    );
     // Then its targets and its loans' details, in the importing device's own files (targets-session.test.ts, loans.test.ts).
-    expect(io.writes.map((w) => w.path.split('/').at(-1)?.replace(/^dollar-duty\.(targets|loans)\..*\.json$/, '$1'))).toEqual(['A.ydevice', 'Budget.yfull', 'readme.txt', RULES_FILE, 'Budget.ymeta', 'targets', 'loans']);
+    expect(
+      io.writes.map((w) =>
+        w.path
+          .split('/')
+          .at(-1)
+          ?.replace(/^dollar-duty\.(targets|loans)\..*\.json$/, '$1'),
+      ),
+    ).toEqual(['A.ydevice', 'Budget.yfull', 'readme.txt', RULES_FILE, 'Budget.ymeta', 'targets', 'loans']);
     expect(JSON.parse(store.files.get(`${path}/${RULES_FILE}`) ?? '')).toEqual({ rules: 'nynab' });
     await budget.open(path);
     expect(budget.view().rules).toBe('nynab');
@@ -63,7 +78,9 @@ describe('a budget on nYNAB’s rules', () => {
       if (path.endsWith(RULES_FILE)) throw new Error('the connection dropped');
       return create(path, text);
     };
-    await expect(budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules: 'nynab' }))).rejects.toThrow('the connection dropped');
+    await expect(
+      budget.importBudget(importSource({ name: 'Example', budget: plan(), formats: FORMATS, rules: 'nynab' })),
+    ).rejects.toThrow('the connection dropped');
     expect([...store.files.keys()].some((k) => k.endsWith('Budget.ymeta'))).toBe(false);
   });
 
@@ -72,7 +89,10 @@ describe('a budget on nYNAB’s rules', () => {
     store.files.set(`${path}/${RULES_FILE}`, JSON.stringify({ rules: 'something-later' }));
     await budget.sync();
     expect(budget.view().rules).toBe('nynab');
-    expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'failed', reason: expect.stringContaining('something-later') } });
+    expect(budget.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'failed', reason: expect.stringContaining('something-later') },
+    });
   });
 
   it('gives the screens nYNAB’s choices: no Income for next month, no arrow, a later-months line, card overspending marked', async () => {

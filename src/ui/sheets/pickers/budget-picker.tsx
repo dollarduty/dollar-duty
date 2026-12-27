@@ -114,7 +114,13 @@ export function BudgetChoices({
       <section className="ios-section">
         <div className="ios-group">
           {state.value.map((b) => (
-            <BudgetRow key={b.path} name={b.name} detail={b.edited ? editedLabel(b.edited) : null} selected={b.path === current} onPick={() => onPick(b.path)} />
+            <BudgetRow
+              key={b.path}
+              name={b.name}
+              detail={b.edited ? editedLabel(b.edited) : null}
+              selected={b.path === current}
+              onPick={() => onPick(b.path)}
+            />
           ))}
         </div>
         <p className="ios-section-footer">Budgets in the YNAB folder of your Dropbox.</p>
@@ -140,7 +146,15 @@ export function BudgetChoices({
 }
 
 /** The Budget menu's quick budget switcher: the same list as Settings, in a sheet. */
-export function BudgetPickerSheet({ current, onPick, onClose }: { current: string | null; onPick: (path: string) => void; onClose: () => void }) {
+export function BudgetPickerSheet({
+  current,
+  onPick,
+  onClose,
+}: {
+  current: string | null;
+  onPick: (path: string) => void;
+  onClose: () => void;
+}) {
   const sheet = useRef<IosSheet>(null);
   const nav = useRef<IosNavStack>(null);
   const [folders, setFolders] = useFolderPages(nav);
@@ -164,7 +178,13 @@ export function BudgetPickerSheet({ current, onPick, onClose }: { current: strin
         <CloseButton />
         <ios-page heading="Open Budgets">
           <div className="ios-page-body">
-            <BudgetChoices current={current} onPick={onPick} onChooseFolder={() => setFolders(['/'])} onCreate={() => setCreating(true)} onImport={() => setImporting(true)} />
+            <BudgetChoices
+              current={current}
+              onPick={onPick}
+              onChooseFolder={() => setFolders(['/'])}
+              onCreate={() => setCreating(true)}
+              onImport={() => setImporting(true)}
+            />
           </div>
         </ios-page>
         {creating && <NewBudgetPage onCreated={onPick} />}
@@ -178,15 +198,36 @@ export function BudgetPickerSheet({ current, onPick, onClose }: { current: strin
           />
         )}
         {/* Last, over the Import page too: its YNAB 4 opens them, and Back goes to its choices. */}
-        <FolderPages folders={folders} current={current} onPick={onPick} onOpen={(p) => setFolders((f) => [...f, p])} fromImport={importing} />
+        <FolderPages
+          folders={folders}
+          current={current}
+          onPick={onPick}
+          onOpen={(p) => setFolders((f) => [...f, p])}
+          fromImport={importing}
+        />
       </ios-nav-stack>
     </ios-sheet>
   );
 }
 
-function BudgetRow({ name, detail, selected, onPick }: { name: string; detail: string | null; selected: boolean; onPick: () => void }) {
+function BudgetRow({
+  name,
+  detail,
+  selected,
+  onPick,
+}: {
+  name: string;
+  detail: string | null;
+  selected: boolean;
+  onPick: () => void;
+}) {
   return (
-    <button type="button" className="ios-row budget-choice" aria-current={selected ? 'true' : undefined} onClick={onPick}>
+    <button
+      type="button"
+      className="ios-row budget-choice"
+      aria-current={selected ? 'true' : undefined}
+      onClick={onPick}
+    >
       <span className="ios-row-text grow">
         <span className="ios-row-title">{name}</span>
         {detail && <span className="ios-row-subtitle">{detail}</span>}
@@ -223,13 +264,22 @@ export function FolderChoices({
         </button>
       </Unavailable>
     );
-  if (!state.value.length) return <Unavailable title="No Folders" detail={fromImport ? YNAB4_NOT_HERE : 'Budgets are folders made by YNAB4.'} />;
+  if (!state.value.length)
+    return (
+      <Unavailable title="No Folders" detail={fromImport ? YNAB4_NOT_HERE : 'Budgets are folders made by YNAB4.'} />
+    );
   return (
     <section className="ios-section">
       <div className="ios-group">
         {state.value.map((e) =>
           e.kind === 'budget' ? (
-            <BudgetRow key={e.path} name={e.name} detail={null} selected={e.path === current} onPick={() => onPick(e.path)} />
+            <BudgetRow
+              key={e.path}
+              name={e.name}
+              detail={null}
+              selected={e.path === current}
+              onPick={() => onPick(e.path)}
+            />
           ) : (
             <button type="button" key={e.path} className="ios-row" onClick={() => onOpen(e.path)}>
               <FolderIcon />
@@ -244,10 +294,18 @@ export function FolderChoices({
   );
 }
 
-export const folderHeading = (path: string) => (path === '/' ? 'Dropbox' : path.split('/').at(-1) ?? '');
+export const folderHeading = (path: string) => (path === '/' ? 'Dropbox' : (path.split('/').at(-1) ?? ''));
 
 /** The Dropbox account, and signing out of it; `busy` while what waits is synced first. */
-export function AccountSection({ email, busy = false, onSignOut }: { email: string; busy?: boolean; onSignOut: () => void }) {
+export function AccountSection({
+  email,
+  busy = false,
+  onSignOut,
+}: {
+  email: string;
+  busy?: boolean;
+  onSignOut: () => void;
+}) {
   return (
     <section className="ios-section">
       <div className="ios-group">
@@ -280,7 +338,13 @@ export function StartingScreen({
   email,
   onRetry,
   onSignOut,
-}: { problem: string; empty?: boolean; email: string; onRetry: () => void; onSignOut: () => void }) {
+}: {
+  problem: string;
+  empty?: boolean;
+  email: string;
+  onRetry: () => void;
+  onSignOut: () => void;
+}) {
   if (empty) return <NoBudgetScreen email={email} onSignOut={onSignOut} />;
   return (
     <ios-nav-stack className="tab-stack picker-stack">
@@ -321,14 +385,22 @@ function NoBudgetScreen({ email, onSignOut }: { email: string; onSignOut: () => 
     <ios-nav-stack ref={nav} className="tab-stack picker-stack">
       <ios-page heading="Budget">
         <div className="ios-page-body">
-          <BudgetChoices current={null} onPick={open} onChooseFolder={() => setFolders(['/'])} onCreate={() => setCreating(true)} onImport={() => setImporting(true)} />
+          <BudgetChoices
+            current={null}
+            onPick={open}
+            onChooseFolder={() => setFolders(['/'])}
+            onCreate={() => setCreating(true)}
+            onImport={() => setImporting(true)}
+          />
           <section className="ios-section">
             <div className="ios-group">
               <a className="ios-row tinted" href={site.phone.demo}>
                 <span className="ios-row-label grow">Try the Demo</span>
               </a>
             </div>
-            <p className="ios-section-footer">The demo runs in this browser only. Nothing of it is written to your Dropbox.</p>
+            <p className="ios-section-footer">
+              The demo runs in this browser only. Nothing of it is written to your Dropbox.
+            </p>
           </section>
           <AccountSection email={email} onSignOut={onSignOut} />
         </div>
@@ -344,7 +416,13 @@ function NoBudgetScreen({ email, onSignOut }: { email: string; onSignOut: () => 
         />
       )}
       {/* Last, over the Import page too: its YNAB 4 opens them, and Back goes to its choices. */}
-      <FolderPages folders={folders} current={null} onPick={open} onOpen={(p) => setFolders((f) => [...f, p])} fromImport={importing} />
+      <FolderPages
+        folders={folders}
+        current={null}
+        onPick={open}
+        onOpen={(p) => setFolders((f) => [...f, p])}
+        fromImport={importing}
+      />
     </ios-nav-stack>
   );
 }
@@ -383,7 +461,19 @@ export function NewBudgetPage({ onCreated }: { onCreated: (path: string) => void
 }
 
 /** A page for each folder of `folders`, for budgets kept outside the YNAB folder. */
-function FolderPages({ folders, current, fromImport, onPick, onOpen }: { folders: string[]; current: string | null; fromImport: boolean; onPick: (path: string) => void; onOpen: (path: string) => void }) {
+function FolderPages({
+  folders,
+  current,
+  fromImport,
+  onPick,
+  onOpen,
+}: {
+  folders: string[];
+  current: string | null;
+  fromImport: boolean;
+  onPick: (path: string) => void;
+  onOpen: (path: string) => void;
+}) {
   return (
     <>
       {folders.map((path) => (
@@ -414,7 +504,17 @@ export function Spinner() {
     <div className="ios-spinner-wrap" role="progressbar" aria-label="Loading">
       <svg className="ios-spinner" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
         {Array.from({ length: 8 }, (_, i) => (
-          <rect key={i} x="9" y="1" width="2" height="5.5" rx="1" fill="currentColor" opacity={1 - i * 0.1} transform={`rotate(${-i * 45} 10 10)`} />
+          <rect
+            key={i}
+            x="9"
+            y="1"
+            width="2"
+            height="5.5"
+            rx="1"
+            fill="currentColor"
+            opacity={1 - i * 0.1}
+            transform={`rotate(${-i * 45} 10 10)`}
+          />
         ))}
       </svg>
     </div>
@@ -424,7 +524,14 @@ export function Spinner() {
 export function Check() {
   return (
     <svg className="ios-check" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -432,8 +539,17 @@ export function Check() {
 function FolderIcon({ large }: { large?: boolean }) {
   const size = large ? 44 : 24;
   return (
-    <svg className={large ? 'ios-empty-icon' : 'ios-row-icon folder-icon'} viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
-      <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2h7.4A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z" fill="currentColor" />
+    <svg
+      className={large ? 'ios-empty-icon' : 'ios-row-icon folder-icon'}
+      viewBox="0 0 24 24"
+      width={size}
+      height={size}
+      aria-hidden="true"
+    >
+      <path
+        d="M3 7.5A2.5 2.5 0 0 1 5.5 5h3.6l2 2h7.4A2.5 2.5 0 0 1 21 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"
+        fill="currentColor"
+      />
     </svg>
   );
 }

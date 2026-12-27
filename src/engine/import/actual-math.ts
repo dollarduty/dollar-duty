@@ -69,7 +69,12 @@ export function actualMonths(src: ActualBudget, today: string, through: string):
       const kept = last && (last.balance >= 0 || last.carryover) ? last.balance : 0;
       if (last) toBudget += last.balance - kept;
       const spent = activity.get(`${month}/${c.id}`) ?? 0;
-      categories.set(c.id, { budgeted: row?.amount ?? 0, activity: spent, balance: kept + (row?.amount ?? 0) + spent, carryover: row?.carryover ?? false });
+      categories.set(c.id, {
+        budgeted: row?.amount ?? 0,
+        activity: spent,
+        balance: kept + (row?.amount ?? 0) + spent,
+        carryover: row?.carryover ?? false,
+      });
       toBudget -= row?.amount ?? 0;
     }
     const heldByHand = held.get(month) ?? 0;

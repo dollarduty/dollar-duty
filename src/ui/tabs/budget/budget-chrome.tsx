@@ -5,14 +5,35 @@ import { FILTERS, type FilterId, TARGET_FILTERS } from './budget-view';
 
 const Check = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M5 12.5l4.5 4.5L19 7.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 /** Three lines, shorter towards the bottom: SF Symbols' line.3.horizontal.decrease. */
-export function FilterButton({ active, disabled, onClick }: { active: boolean; disabled?: boolean; onClick: () => void }) {
+export function FilterButton({
+  active,
+  disabled,
+  onClick,
+}: {
+  active: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <button type="button" className={`ios-bar-button ${active ? 'filtering' : ''}`} aria-label={active ? 'Views, filtered' : 'Views'} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      className={`ios-bar-button ${active ? 'filtering' : ''}`}
+      aria-label={active ? 'Views, filtered' : 'Views'}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <path d="M4 7h16M7 12h10M10 17h4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
@@ -71,7 +92,14 @@ export function FilterSheet({
           <div className="ios-group">
             {rows.map((f) => (
               // biome-ignore lint/a11y/useSemanticElements: an iOS checkmark row, not a radio input
-              <button type="button" key={f.id} className="ios-row views-row" role="radio" aria-checked={f.id === filter} onClick={() => onPick(f.id)}>
+              <button
+                type="button"
+                key={f.id}
+                className="ios-row views-row"
+                role="radio"
+                aria-checked={f.id === filter}
+                onClick={() => onPick(f.id)}
+              >
                 <span className="ios-row-label">{f.label}</span>
                 {f.id === filter && <Check />}
               </button>

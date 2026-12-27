@@ -15,7 +15,19 @@ describe('report routes', () => {
   });
 
   test('a full view comes back as it was', () => {
-    const r: Route = { page: 'reports', tab: 'spending', months: { from: '2026-09', to: '2026-11' }, accounts: ['A1', 'A2'], categories: [], payees: ['', 'P/1'], by: 'group', vs: 'year', inside: 'M1', selected: 'Category/__Uncategorized__', sort: 'change' };
+    const r: Route = {
+      page: 'reports',
+      tab: 'spending',
+      months: { from: '2026-09', to: '2026-11' },
+      accounts: ['A1', 'A2'],
+      categories: [],
+      payees: ['', 'P/1'],
+      by: 'group',
+      vs: 'year',
+      inside: 'M1',
+      selected: 'Category/__Uncategorized__',
+      sort: 'change',
+    };
     const { tab: _, ...rest } = r;
     expect(round(r)).toEqual(rest);
     expect(round({ page: 'reports', tab: 'net-worth' })).toEqual({ page: 'reports', tab: 'net-worth' });

@@ -53,11 +53,20 @@ const slimAccount = (a: Account): Account => ({
 });
 
 /** The Budget tab's month as last shown, without its notes' words (a row keeps the mark that it has one). */
-export function lastSeenBudget(view: Pick<BudgetView, 'months' | 'categories' | 'hiddenCategories' | 'rules'>, month: string): LastSeenBudget | null {
+export function lastSeenBudget(
+  view: Pick<BudgetView, 'months' | 'categories' | 'hiddenCategories' | 'rules'>,
+  month: string,
+): LastSeenBudget | null {
   const summary = view.months.find((m) => m.month === month);
   if (!summary) return null;
   const notes = Object.fromEntries(Object.keys(summary.notes).map((id) => [id, ' ']));
-  return { month, summary: { ...summary, note: '', notes }, categories: view.categories, hiddenCategories: view.hiddenCategories, rules: view.rules };
+  return {
+    month,
+    summary: { ...summary, note: '', notes },
+    categories: view.categories,
+    hiddenCategories: view.hiddenCategories,
+    rules: view.rules,
+  };
 }
 
 export function lastSeenAccounts(view: Pick<BudgetView, 'accounts' | 'hiddenAccounts'>): LastSeenAccounts {
@@ -77,7 +86,13 @@ export function lastSeenStore(settings: Settings) {
     const was = all[path]?.v === VERSION ? all[path] : undefined;
     // Later than every other, even within one millisecond, so the oldest is always the one dropped.
     const at = Math.max(Date.now(), ...Object.values(all).map((k) => (k.at ?? 0) + 1));
-    all[path] = { ...was, ...part, v: VERSION, at, currency: { locale: currency.locale, iso: currency.iso, dateLocale: currency.dateLocale, look: currency.look } };
+    all[path] = {
+      ...was,
+      ...part,
+      v: VERSION,
+      at,
+      currency: { locale: currency.locale, iso: currency.iso, dateLocale: currency.dateLocale, look: currency.look },
+    };
     const newest = Object.entries(all)
       .sort((a, b) => b[1].at - a[1].at)
       .slice(0, KEEP);

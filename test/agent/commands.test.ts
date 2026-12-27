@@ -5,7 +5,14 @@ import { describe, expect, it } from 'vitest';
 import { guide } from '../../src/engine/agent';
 import { assign, moveMoney } from '../../src/engine/agent/budget-write';
 import { createCategory, createGroup, hideCategory, renamePayee } from '../../src/engine/agent/categories-write';
-import { accounts, budget, categories, needsCategoryCommand as needsCategory, payeeHistory, transactions } from '../../src/engine/agent/read';
+import {
+  accounts,
+  budget,
+  categories,
+  needsCategoryCommand as needsCategory,
+  payeeHistory,
+  transactions,
+} from '../../src/engine/agent/read';
 import { reconcile } from '../../src/engine/agent/reconcile';
 import { goals, runway, spending, upcoming } from '../../src/engine/agent/reports';
 import { readSidecar } from '../../src/engine/agent/sidecar';
@@ -73,8 +80,14 @@ describe('agent read commands', () => {
   it('lists groups and categories with ids, hidden flagged', async () => {
     const { ctx } = await setUpAgent();
     const result = categories(ctx);
-    expect(result.categories.find((c) => c.name === 'Groceries')).toMatchObject({ id: 'A16', group: 'Everyday Expenses', hidden: false });
-    expect(result.groups.find((g) => g.name === 'Everyday Expenses')?.categories.some((c) => c.id === 'A16')).toBe(true);
+    expect(result.categories.find((c) => c.name === 'Groceries')).toMatchObject({
+      id: 'A16',
+      group: 'Everyday Expenses',
+      hidden: false,
+    });
+    expect(result.groups.find((g) => g.name === 'Everyday Expenses')?.categories.some((c) => c.id === 'A16')).toBe(
+      true,
+    );
     expect(result.summary).toContain('Groceries [A16]');
   });
 
@@ -100,8 +113,22 @@ describe('agent write commands', () => {
   it('add-transactions: identical same-day rows both stay, a second run adds nothing, and duplicates are flagged', async () => {
     const { ctx, root } = await setUpAgent();
     const rows = [
-      { account: 'Wallet', date: '2025-11-10', payee: 'Corner Market', category: 'Groceries', amount: '-12.34', memo: 'one' },
-      { account: 'Wallet', date: '2025-11-10', payee: 'Corner Market', category: 'Groceries', amount: '-12.34', memo: 'two' },
+      {
+        account: 'Wallet',
+        date: '2025-11-10',
+        payee: 'Corner Market',
+        category: 'Groceries',
+        amount: '-12.34',
+        memo: 'one',
+      },
+      {
+        account: 'Wallet',
+        date: '2025-11-10',
+        payee: 'Corner Market',
+        category: 'Groceries',
+        amount: '-12.34',
+        memo: 'two',
+      },
     ];
     const first = await addTransactions(ctx, { rows });
     expect(first.added).toHaveLength(2);
@@ -110,21 +137,36 @@ describe('agent write commands', () => {
     expect(first.backup?.file).toMatch(/^Backup_.*\.y4backup$/);
     expect(existsSync(join(root, 'YNAB', 'Two~D293CE43.ynab4', first.backup?.file ?? ''))).toBe(true);
 
-    const sameDay = transactions(ctx, { account: 'Wallet', text: 'Corner Market', from: '2025-11-10', to: '2025-11-10' });
+    const sameDay = transactions(ctx, {
+      account: 'Wallet',
+      text: 'Corner Market',
+      from: '2025-11-10',
+      to: '2025-11-10',
+    });
     expect(sameDay.transactions.filter((t) => t.amount === -12.34)).toHaveLength(2);
 
     const second = await addTransactions(ctx, { rows });
     expect(second.added).toEqual([]);
     expect(second.skipped).toHaveLength(2);
     expect(second.skipped.every((s) => s.reason.includes('already imported'))).toBe(true);
-    expect(transactions(ctx, { account: 'Wallet', from: '2025-11-10', to: '2025-11-10' }).transactions.filter((t) => t.amount === -12.34)).toHaveLength(2);
+    expect(
+      transactions(ctx, { account: 'Wallet', from: '2025-11-10', to: '2025-11-10' }).transactions.filter(
+        (t) => t.amount === -12.34,
+      ),
+    ).toHaveLength(2);
     expect(Object.keys((await readSidecar(ctx)).imports)).toHaveLength(2);
 
-    const dupRows = [{ account: 'Wallet', date: '2025-11-04', payee: 'Corner Market', category: 'Groceries', amount: '-210.05' }];
+    const dupRows = [
+      { account: 'Wallet', date: '2025-11-04', payee: 'Corner Market', category: 'Groceries', amount: '-210.05' },
+    ];
     const withDup = await addTransactions(ctx, { rows: dupRows });
     expect(withDup.added).toHaveLength(1);
     expect(withDup.possibleDuplicates).toHaveLength(1);
-    expect(withDup.possibleDuplicates[0].matches[0]).toMatchObject({ date: '2025-11-02', payee: 'Corner Market', amount: -210.05 });
+    expect(withDup.possibleDuplicates[0].matches[0]).toMatchObject({
+      date: '2025-11-02',
+      payee: 'Corner Market',
+      amount: -210.05,
+    });
     expect(withDup.summary).toContain('possible duplicate');
   });
 
@@ -181,7 +223,10 @@ describe('agent write commands', () => {
   it('edit and categorize update a transaction, and undo restores it', async () => {
     const { ctx } = await setUpAgent();
     const corner = transactions(ctx, { payee: 'Corner Market' }).transactions[0];
-    const edited = await editTransaction(ctx, { id: corner.id, fields: { amount: '-211.05', memo: 'edited', category: 'Restaurants' } });
+    const edited = await editTransaction(ctx, {
+      id: corner.id,
+      fields: { amount: '-211.05', memo: 'edited', category: 'Restaurants' },
+    });
     expect(edited.changed).toBe(true);
     expect(edited.changes.map((c) => c.field)).toEqual(expect.arrayContaining(['amount', 'categoryId', 'memo']));
     const afterEdit = transactions(ctx, { text: 'edited' }).transactions[0];
@@ -194,7 +239,10 @@ describe('agent write commands', () => {
     const uncat = needsCategory(ctx).rows[0];
     const categorized = await categorize(ctx, { ids: [uncat.id], category: 'Groceries' });
     expect(categorized.changed).toHaveLength(1);
-    expect(transactions(ctx, { text: 'Cafe' }).transactions[0]).toMatchObject({ category: 'Groceries', categoryId: 'A16' });
+    expect(transactions(ctx, { text: 'Cafe' }).transactions[0]).toMatchObject({
+      category: 'Groceries',
+      categoryId: 'A16',
+    });
     await undo(ctx);
     expect(transactions(ctx, { text: 'Cafe' }).transactions[0]).toMatchObject({ categoryId: null });
   });
@@ -232,13 +280,18 @@ describe('agent write commands', () => {
 
     const cat = await createCategory(ctx, { group: 'New Group', name: 'New Category' });
     expect(cat.changed).toBe(true);
-    expect(categories(ctx).categories.find((c) => c.id === cat.id)).toMatchObject({ name: 'New Category', hidden: false });
+    expect(categories(ctx).categories.find((c) => c.id === cat.id)).toMatchObject({
+      name: 'New Category',
+      hidden: false,
+    });
 
     const hidden = await hideCategory(ctx, { category: 'Groceries' });
     expect(hidden).toMatchObject({ changed: true, transactions: 3 });
     const cats = categories(ctx);
     expect(cats.categories.find((c) => c.id === 'A16')?.hidden).toBe(true);
-    expect(cats.groups.find((g) => g.name === 'Hidden Categories')?.categories.some((c) => c.id === 'A16' && c.hidden)).toBe(true);
+    expect(
+      cats.groups.find((g) => g.name === 'Hidden Categories')?.categories.some((c) => c.id === 'A16' && c.hidden),
+    ).toBe(true);
     const still = transactions(ctx, { category: 'Groceries' });
     expect(still.count).toBe(3);
     expect(still.transactions.every((t) => t.categoryId === 'A16')).toBe(true);
@@ -272,7 +325,9 @@ describe('reconcile and statements', () => {
     expect(result.reconciled).toBe(false);
     expect(result.difference).toBeCloseTo(-210.05, 2);
     expect(result.uncleared).toHaveLength(2);
-    expect(result.causes.some((c) => c.kind === 'single' && c.transactionIds[0] === 'ACF23E05-2A07-468A-7153-4EC57069EB1B')).toBe(true);
+    expect(
+      result.causes.some((c) => c.kind === 'single' && c.transactionIds[0] === 'ACF23E05-2A07-468A-7153-4EC57069EB1B'),
+    ).toBe(true);
     expect(result.adjustment).toBeNull();
     expect(accounts(ctx).accounts.find((a) => a.name === 'Wallet')?.lastReconciled).toBeNull();
   });
@@ -301,9 +356,19 @@ describe('reconcile and statements', () => {
     const result = await reconcile(ctx, { account: 'Wallet', balance: '200', date: '2025-11-30', adjust: true });
     expect(result.adjusted).toBe(true);
     expect(result.adjustment).toMatchObject({ amount: -50.5, payee: 'Reconciliation Balance Adjustment' });
-    const adjustment = transactions(ctx, { account: 'Wallet', text: 'Reconciliation Balance Adjustment' }).transactions[0];
-    expect(adjustment).toMatchObject({ amount: -50.5, cleared: true, reconciled: true, categoryId: result.adjustment?.categoryId });
-    const spendingCategoryIds = new Set(categories(ctx).categories.filter((c) => !c.income && !c.hidden).map((c) => c.id));
+    const adjustment = transactions(ctx, { account: 'Wallet', text: 'Reconciliation Balance Adjustment' })
+      .transactions[0];
+    expect(adjustment).toMatchObject({
+      amount: -50.5,
+      cleared: true,
+      reconciled: true,
+      categoryId: result.adjustment?.categoryId,
+    });
+    const spendingCategoryIds = new Set(
+      categories(ctx)
+        .categories.filter((c) => !c.income && !c.hidden)
+        .map((c) => c.id),
+    );
     expect(spendingCategoryIds.has(adjustment.categoryId ?? '')).toBe(false);
     expect(transactions(ctx).count).toBe(beforeCount + 1);
 
@@ -328,12 +393,21 @@ describe('reconcile and statements', () => {
       }),
     });
     expect(result.duplicates).toHaveLength(1);
-    expect(result.duplicates[0]).toMatchObject({ payee: 'Corner Market', existingId: 'ACF23E05-2A07-468A-7153-4EC57069EB1B' });
+    expect(result.duplicates[0]).toMatchObject({
+      payee: 'Corner Market',
+      existingId: 'ACF23E05-2A07-468A-7153-4EC57069EB1B',
+    });
     expect(result.missing).toHaveLength(1);
     expect(result.missing[0]).toMatchObject({ payee: 'New Shop', amount: -10 });
     expect(result.amountMismatches).toEqual([]);
     expect(result.wrongAccount).toEqual([]);
-    expect(result.balanceCheck).toMatchObject({ opening: 250.5, rowsTotal: -220.05, expectedClosing: 30.45, closing: 30.45, matches: true });
+    expect(result.balanceCheck).toMatchObject({
+      opening: 250.5,
+      rowsTotal: -220.05,
+      expectedClosing: 30.45,
+      closing: 30.45,
+      matches: true,
+    });
     expect(transactions(ctx).count).toBe(beforeCount);
   });
 
@@ -347,7 +421,11 @@ describe('reconcile and statements', () => {
       ],
     });
     expect(result.amountMismatches).toHaveLength(1);
-    expect(result.amountMismatches[0]).toMatchObject({ statementAmount: -211.05, existingAmount: -210.05, difference: -1 });
+    expect(result.amountMismatches[0]).toMatchObject({
+      statementAmount: -211.05,
+      existingAmount: -210.05,
+      difference: -1,
+    });
     expect(result.wrongAccount).toHaveLength(1);
     expect(result.wrongAccount[0]).toMatchObject({ amount: 1000, accountName: 'Savings' });
   });
@@ -356,7 +434,13 @@ describe('reconcile and statements', () => {
     const { ctx } = await setUpAgent();
     const text = 'Posted Date,Description,Debit,Credit\n2025-11-02,Corner Market,210.05,\n2025-11-10,New Shop,10.00,\n';
     const map = JSON.stringify({ date: 'Posted Date', payee: 'Description', debit: 'Debit', credit: 'Credit' });
-    const first = await diffStatement(ctx, { account: 'Wallet', fileName: 'statement.csv', text, bank: 'Test Bank', map });
+    const first = await diffStatement(ctx, {
+      account: 'Wallet',
+      fileName: 'statement.csv',
+      text,
+      bank: 'Test Bank',
+      map,
+    });
     expect(first.duplicates).toHaveLength(1);
     expect(first.missing).toHaveLength(1);
     expect(first.statement.map).toMatchObject({ date: 'Posted Date', debit: 'Debit' });
@@ -416,5 +500,3 @@ describe('agent reports and guide', () => {
     expect(result.guide).toContain('undo');
   });
 });
-
-

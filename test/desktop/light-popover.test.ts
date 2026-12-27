@@ -53,19 +53,34 @@ function Page({ log }: { log: string[] }) {
   return createElement(
     'div',
     null,
-    createElement('button', { type: 'button', id: 'row', onPointerDown: () => log.push('row pressed'), onClick: () => log.push('row clicked') }, 'Row'),
+    createElement(
+      'button',
+      {
+        type: 'button',
+        id: 'row',
+        onPointerDown: () => log.push('row pressed'),
+        onClick: () => log.push('row clicked'),
+      },
+      'Row',
+    ),
     createElement('button', { type: 'button', id: 'card-opener', ref: cardOpener }, 'Pill'),
     createElement(
       Popover,
       { triggerRef: cardOpener, isOpen: card, onOpenChange: setCard, className: 'card' },
       createElement('button', { type: 'button', id: 'list-opener', ref: listOpener }, 'To'),
-      createElement(Popover, { triggerRef: listOpener, isOpen: list, onOpenChange: setList, className: 'list' }, createElement('div', { id: 'option' }, 'G6')),
+      createElement(
+        Popover,
+        { triggerRef: listOpener, isOpen: list, onOpenChange: setList, className: 'list' },
+        createElement('div', { id: 'option' }, 'G6'),
+      ),
     ),
   );
 }
 
 function press(target: Element) {
-  target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
+  target.dispatchEvent(
+    new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', button: 0 }),
+  );
 }
 
 test('one press outside closes the list and its card, and the row still gets the press', async () => {

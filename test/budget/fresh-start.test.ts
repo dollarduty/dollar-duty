@@ -26,7 +26,17 @@ const example = () => parseNynab(readFileSync(join(__dirname, '../fixtures/nynab
 function householdWithClosed(rules: 'ynab4' | 'nynab'): NynabBudget {
   const b = household();
   if (rules === 'nynab') b.months = [];
-  b.accounts.push({ id: 'shut', name: 'Shut', type: 'savings', on_budget: true, closed: true, deleted: false, cleared_balance: 0, uncleared_balance: 0, balance: 0 });
+  b.accounts.push({
+    id: 'shut',
+    name: 'Shut',
+    type: 'savings',
+    on_budget: true,
+    closed: true,
+    deleted: false,
+    cleared_balance: 0,
+    uncleared_balance: 0,
+    balance: 0,
+  });
   return b;
 }
 
@@ -35,7 +45,16 @@ async function opened(source: NynabBudget, rules: 'ynab4' | 'nynab') {
   const origin = new Origin(store);
   origin.now = new Date(2026, 10, 28, 12).getTime();
   // Each budget is checked as its own device's (the validator follows one device), so each gets its own tab.
-  const tab = () => createBudget(origin.tab(new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true } })));
+  const tab = () =>
+    createBudget(
+      origin.tab(
+        new ValidatingIO(store, {
+          shapes: null,
+          unverified: 'collect',
+          may: { create: true, rules: true, targets: true, loans: true },
+        }),
+      ),
+    );
   const budget = tab();
   const path = await budget.importBudget(importSource({ name: 'Household', budget: source, formats: FORMATS, rules }));
   await budget.open(path);
@@ -82,7 +101,12 @@ describe.each([['ynab4'], ['nynab']] as const)('Make a Fresh Start on %s rules',
 
       // Every account with money, closed ones too; a closed one holding nothing is left out.
       const kept = [...before.accounts, ...before.hiddenAccounts.filter((a) => a.balance !== 0)];
-      const row = (a: BudgetView['accounts'][number]) => ({ name: a.name, onBudget: a.onBudget, hidden: a.hidden, balance: a.balance });
+      const row = (a: BudgetView['accounts'][number]) => ({
+        name: a.name,
+        onBudget: a.onBudget,
+        hidden: a.hidden,
+        balance: a.balance,
+      });
       expect([...after.accounts, ...after.hiddenAccounts].map(row)).toEqual(kept.map(row));
       for (const a of [...after.accounts, ...after.hiddenAccounts]) {
         expect([a.name, a.cleared, a.uncleared]).toEqual([a.name, a.balance, 0]);
@@ -98,17 +122,25 @@ describe.each([['ynab4'], ['nynab']] as const)('Make a Fresh Start on %s rules',
 
       // A debt account's debt: on YNAB 4's rules in its Pre-YNAB Debt category, carried as YNAB 4 carries it; on new
       // YNAB's, the card's payment category holds nothing yet.
-      const debts = [...after.accounts, ...after.hiddenAccounts].filter((a) => a.onBudget && isDebt(a.type) && a.balance < 0);
+      const debts = [...after.accounts, ...after.hiddenAccounts].filter(
+        (a) => a.onBudget && isDebt(a.type) && a.balance < 0,
+      );
       const debtGroup = after.groups.find((g) => g.debt);
       for (const a of debts) {
         const c = debtGroup?.categories.find((k) => k.name === a.name);
-        expect([a.name, thisMonth(after)?.categories[c?.id ?? '']]).toEqual([a.name, rules === 'ynab4' ? [0, a.balance, a.balance, 'carry'] : [0, 0, 0]]);
+        expect([a.name, thisMonth(after)?.categories[c?.id ?? '']]).toEqual([
+          a.name,
+          rules === 'ynab4' ? [0, a.balance, a.balance, 'carry'] : [0, 0, 0],
+        ]);
       }
 
       // The same groups and categories, hidden ones hidden; targets kept.
-      const names = (v: BudgetView) => v.groups.filter((g) => !g.debt).map((g) => [g.name, g.categories.map((c) => c.name)]);
+      const names = (v: BudgetView) =>
+        v.groups.filter((g) => !g.debt).map((g) => [g.name, g.categories.map((c) => c.name)]);
       expect(names(after)).toEqual(names(before));
-      expect(after.hiddenCategories.map((c) => c.name).sort()).toEqual(before.hiddenCategories.map((c) => c.name).sort());
+      expect(after.hiddenCategories.map((c) => c.name).sort()).toEqual(
+        before.hiddenCategories.map((c) => c.name).sort(),
+      );
       const targeted = (v: BudgetView) => {
         const all = [...v.categories, ...v.hiddenCategories, ...v.groups.flatMap((g) => g.categories)];
         return Object.entries(v.targets)

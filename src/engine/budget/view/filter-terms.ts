@@ -13,7 +13,12 @@ export const RECONCILED = 'Is:Reconciled';
 /** Every term that picks by cleared state: only one is ever kept, a new one replaces it. */
 const STATUS = ['is:uncleared', 'is:cleared', 'is:reconciled', 'is:cleared or reconciled', 'is:unreconciled'];
 
-const norm = (term: string) => term.replace(/\s*:\s*/, ':').replace(/\s+/g, ' ').trim().toLowerCase();
+const norm = (term: string) =>
+  term
+    .replace(/\s*:\s*/, ':')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .toLowerCase();
 
 /** Whether two terms are the same filter, however spaced or cased ("is: uncleared" is "Is:Uncleared"). */
 export function sameTerm(a: string, b: string): boolean {
@@ -63,7 +68,9 @@ export function withoutTerm(query: string, term: string, decimalComma = false): 
 
 /** A header balance pressed: its term on, or off when it was already on. Any other cleared-state term gives way. */
 export function toggleTerm(query: string, term: string, decimalComma = false): string {
-  return hasTerm(query, term, decimalComma) ? withoutTerm(query, term, decimalComma) : withTerm(query, term, decimalComma);
+  return hasTerm(query, term, decimalComma)
+    ? withoutTerm(query, term, decimalComma)
+    : withTerm(query, term, decimalComma);
 }
 
 /** The cleared-state term the search holds, if any: which header balance shows pressed. */
@@ -117,7 +124,14 @@ export function chipWords(term: string): ChipWords {
   const key = term.slice(0, colon).trim().toLowerCase();
   const value = term.slice(colon + 1).trim();
   if (key === 'is') return { kind: null, value: IS_WORDS[value.toLowerCase()] ?? value };
-  if (key === 'flag') return value.toLowerCase() === 'none' ? { kind: null, value: 'No flag' } : { kind: null, value: `${value[0]?.toUpperCase() ?? ''}${value.slice(1).toLowerCase()} flag`, flag: `${value[0]?.toUpperCase() ?? ''}${value.slice(1).toLowerCase()}` };
+  if (key === 'flag')
+    return value.toLowerCase() === 'none'
+      ? { kind: null, value: 'No flag' }
+      : {
+          kind: null,
+          value: `${value[0]?.toUpperCase() ?? ''}${value.slice(1).toLowerCase()} flag`,
+          flag: `${value[0]?.toUpperCase() ?? ''}${value.slice(1).toLowerCase()}`,
+        };
   const kind = KIND_WORDS[key];
   if (!kind) return { kind: null, value: term.trim() };
   return { kind, value: value || '(Blank)' };

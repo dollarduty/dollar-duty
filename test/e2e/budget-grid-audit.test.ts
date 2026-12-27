@@ -16,7 +16,11 @@ let page: Page;
 const errors: string[] = [];
 
 beforeAll(async () => {
-  server = await createServer({ configFile: 'vite.config.ts', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { port: 0, host: '127.0.0.1' },
+    logLevel: 'error',
+  });
   await server.listen();
   const address = server.httpServer?.address() as { port: number } | undefined;
   base = `http://127.0.0.1:${address?.port}`;
@@ -51,13 +55,23 @@ const cents = (s: string) => {
   return t === '' || t === '-' ? 0 : Math.round(Number.parseFloat(t) * 100);
 };
 /** Ready to Assign, signed: the button is named "Overbudgeted" once the month gives out more than it had. */
-const toBudget = async () => cents(await page.getByRole('button', { name: /(Available to Budget|Overbudgeted), November/ }).locator('[data-atb-amount]').innerText());
+const toBudget = async () =>
+  cents(
+    await page
+      .getByRole('button', { name: /(Available to Budget|Overbudgeted), November/ })
+      .locator('[data-atb-amount]')
+      .innerText(),
+  );
 const row = (name: string) => page.locator('[data-budget-row]', { hasText: name }).first();
 const cell = (name: string) => row(name).locator('[data-budget-cell]').first();
 const assigned = async (name: string) => cents(await cell(name).innerText());
 /** The category rows' names in DOM order (the name's own title, not a progress bar's). */
 const names = () =>
-  page.locator('tr[data-category-row]').evaluateAll((rows) => rows.map((r) => r.querySelector('.dd-name-line [title]')?.getAttribute('title') ?? '').filter(Boolean));
+  page
+    .locator('tr[data-category-row]')
+    .evaluateAll((rows) =>
+      rows.map((r) => r.querySelector('.dd-name-line [title]')?.getAttribute('title') ?? '').filter(Boolean),
+    );
 const field = () => page.locator('.dd-budget-field input');
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The month the grid's first Assigned figure belongs to ("2026-11"). */
@@ -151,11 +165,14 @@ it('P1: Shift-click on a category’s box picks every category from the last one
   const range = all.slice(1, 6);
   await page.getByRole('checkbox', { name: `Select ${range[0]}`, exact: true }).click();
   await page.getByRole('checkbox', { name: `Select ${range[4]}`, exact: true }).click({ modifiers: ['Shift'] });
-  for (const n of range) await expect.poll(() => page.getByRole('checkbox', { name: `Select ${n}`, exact: true }).isChecked()).toBe(true);
+  for (const n of range)
+    await expect.poll(() => page.getByRole('checkbox', { name: `Select ${n}`, exact: true }).isChecked()).toBe(true);
   // Nothing outside the range.
-  for (const n of [all[0], all[6]].filter(Boolean)) expect(await page.getByRole('checkbox', { name: `Select ${n}`, exact: true }).isChecked()).toBe(false);
+  for (const n of [all[0], all[6]].filter(Boolean))
+    expect(await page.getByRole('checkbox', { name: `Select ${n}`, exact: true }).isChecked()).toBe(false);
   await page.keyboard.press('Escape');
-  for (const n of range) expect(await page.getByRole('checkbox', { name: `Select ${n}`, exact: true }).isChecked()).toBe(false);
+  for (const n of range)
+    expect(await page.getByRole('checkbox', { name: `Select ${n}`, exact: true }).isChecked()).toBe(false);
   expect(errors).toEqual([]);
 }, 60_000);
 
@@ -214,7 +231,9 @@ it('P1: a screen reader hears each figure’s own column and row: four column he
   // as column heads, so the names column's head read "Categories Nothing to undo Nothing to redo Recent Moves …", and
   // no cell was a row head.
   const table = page.locator('table.dd-budget');
-  const heads = await table.getByRole('columnheader').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim() ?? ''));
+  const heads = await table
+    .getByRole('columnheader')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('aria-label') ?? e.textContent?.trim() ?? ''));
   expect(heads).toHaveLength(4);
   expect(heads[0]).toBe('Category');
   expect(heads[1]).toMatch(/^(Assigned|Budgeted)$/);
@@ -247,15 +266,31 @@ it('P2: the table logs no warning, and every target in it is 24px or spaced as W
   const tooSmall = await page.locator('table.dd-budget').evaluate((table) => {
     const targets = [...table.querySelectorAll<HTMLElement>('button, a, input:not(.dd-pick), label.dd-pick-hit')]
       .map((e) => ({ e, b: e.getBoundingClientRect() }))
-      .filter(({ e, b }) => b.width > 0 && b.height > 0 && b.top < innerHeight && b.bottom > 0 && getComputedStyle(e).visibility !== 'hidden');
+      .filter(
+        ({ e, b }) =>
+          b.width > 0 &&
+          b.height > 0 &&
+          b.top < innerHeight &&
+          b.bottom > 0 &&
+          getComputedStyle(e).visibility !== 'hidden',
+      );
     return targets
       .filter(({ e, b }) => {
         if (b.width >= 24 && b.height >= 24) return false;
         // The spacing exception: a 24px circle on the target's centre touches no other target.
         const [cx, cy] = [b.x + b.width / 2, b.y + b.height / 2];
-        return targets.some(({ e: o, b: r }) => o !== e && !o.contains(e) && !e.contains(o) && Math.max(r.left - cx, 0, cx - r.right) ** 2 + Math.max(r.top - cy, 0, cy - r.bottom) ** 2 < 144);
+        return targets.some(
+          ({ e: o, b: r }) =>
+            o !== e &&
+            !o.contains(e) &&
+            !e.contains(o) &&
+            Math.max(r.left - cx, 0, cx - r.right) ** 2 + Math.max(r.top - cy, 0, cy - r.bottom) ** 2 < 144,
+        );
       })
-      .map(({ e, b }) => `${e.getAttribute('aria-label') ?? e.textContent?.trim()} ${Math.round(b.width)}×${Math.round(b.height)}`);
+      .map(
+        ({ e, b }) =>
+          `${e.getAttribute('aria-label') ?? e.textContent?.trim()} ${Math.round(b.width)}×${Math.round(b.height)}`,
+      );
   });
   expect(tooSmall).toEqual([]);
   expect(warnings).toEqual([]);
@@ -281,11 +316,25 @@ it('P2-7: a wide Assigned figure widens its column rather than sit under its cel
         const range = document.createRange();
         if (money) range.selectNodeContents(money);
         const text = money ? range.getBoundingClientRect() : undefined;
-        const figure = text && money ? { left: money.hasAttribute('data-cut') ? Math.max(text.left, money.getBoundingClientRect().left) : text.left } : undefined;
+        const figure =
+          text && money
+            ? {
+                left: money.hasAttribute('data-cut')
+                  ? Math.max(text.left, money.getBoundingClientRect().left)
+                  : text.left,
+              }
+            : undefined;
         // The chevron's and clock's own glyphs, not their buttons: since 2026-12-16 the figure keeps clear of what they
         // draw (budget.css [data-budget-cell]), and their buttons' room runs on under it.
-        const lead = Math.max(...[...wrap.querySelectorAll(':scope > button:not([data-budget-cell]) svg')].filter((b) => getComputedStyle(b.parentElement!).opacity !== '0').map((b) => b.getBoundingClientRect().right + 2), wrap.getBoundingClientRect().left + 25);
-        return figure && figure.left < lead ? `${wrap.textContent?.trim()} starts ${Math.round(lead - figure.left)}px under` : '';
+        const lead = Math.max(
+          ...[...wrap.querySelectorAll(':scope > button:not([data-budget-cell]) svg')]
+            .filter((b) => getComputedStyle(b.parentElement!).opacity !== '0')
+            .map((b) => b.getBoundingClientRect().right + 2),
+          wrap.getBoundingClientRect().left + 25,
+        );
+        return figure && figure.left < lead
+          ? `${wrap.textContent?.trim()} starts ${Math.round(lead - figure.left)}px under`
+          : '';
       })
       .filter(Boolean),
   );
@@ -321,7 +370,9 @@ it('P2-5: a sum the field can’t read says why under the field on Enter, and a 
   await expect.poll(() => field().count()).toBe(0);
   expect(await assigned(name)).toBe(before);
   expect(await toBudget()).toBe(atb);
-  await expect.poll(() => page.locator('#dd-budget-say').innerText()).toMatch(new RegExp(`Couldn’t read “abc” as a sum\\. ${escapeRe(name)} left at`));
+  await expect
+    .poll(() => page.locator('#dd-budget-say').innerText())
+    .toMatch(new RegExp(`Couldn’t read “abc” as a sum\\. ${escapeRe(name)} left at`));
   expect(errors).toEqual([]);
 }, 60_000);
 
@@ -333,7 +384,11 @@ it('UX win: a typed figure is said back with its row’s Available and what is l
   await page.keyboard.press('Tab');
   const say = page.locator('#dd-budget-say');
   expect(await say.getAttribute('role')).toBe('status');
-  const atb = () => page.getByRole('button', { name: /(Available to Budget|Overbudgeted), November/ }).locator('[data-atb-amount]').innerText();
+  const atb = () =>
+    page
+      .getByRole('button', { name: /(Available to Budget|Overbudgeted), November/ })
+      .locator('[data-atb-amount]')
+      .innerText();
   const avail = (n: string) => row(n).locator('td.num').nth(2).innerText();
   await expect.poll(() => say.innerText()).toMatch(new RegExp(`^${escapeRe(first)}: \\w+ \\$25\\.00, Available `));
   // Every figure it says is the one on screen.

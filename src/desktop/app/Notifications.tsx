@@ -30,7 +30,8 @@ type Tone = ReturnType<typeof receiptTone>;
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 /** Undo's and Redo's keys on their buttons' tooltips, so the toast teaches the key the title bar has no button for. */
-const offerKey = (label: string) => (label === 'Undo' ? keyLabel('Z', MAC) : label === 'Redo' ? keyLabel('Z', MAC, true) : undefined);
+const offerKey = (label: string) =>
+  label === 'Undo' ? keyLabel('Z', MAC) : label === 'Redo' ? keyLabel('Z', MAC, true) : undefined;
 
 interface Note {
   id: number;
@@ -123,7 +124,12 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
       notesRef.current = [...notesRef.current, n];
       setNotes((x) => [...x, n]);
       const { lasts } = note;
-      if (lasts) timers.current.set(id, { left: lasts, start: Date.now(), handle: heldRef.current ? 0 : window.setTimeout(() => dismiss(id), lasts) });
+      if (lasts)
+        timers.current.set(id, {
+          left: lasts,
+          start: Date.now(),
+          handle: heldRef.current ? 0 : window.setTimeout(() => dismiss(id), lasts),
+        });
     },
     [dismiss],
   );
@@ -145,7 +151,13 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
               const still = scheduleOffer(open.view(), id);
               if (still) open.change(still.change);
             };
-            push({ tone, words: DATED_AHEAD.words(ahead.losesCheck), also: { label: DATED_AHEAD.schedule, run: schedule }, offer: undo, lasts: DATED_AHEAD_MS });
+            push({
+              tone,
+              words: DATED_AHEAD.words(ahead.losesCheck),
+              also: { label: DATED_AHEAD.schedule, run: schedule },
+              offer: undo,
+              lasts: DATED_AHEAD_MS,
+            });
             continue;
           }
           push({ tone, words: receiptWords(receipt), offer: undo, lasts: lastsFor(tone, !!offer) });
@@ -169,7 +181,10 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
             {LOAN_WORDS.offerCharge(o.escrow, o.accountName)} <Money amount={o.amount} symbol />
           </>
         ),
-        offer: { label: LOAN_WORDS.addCharge, run: () => void (stillOffered(open.view(), o) && open.change(loanCharge(o))) },
+        offer: {
+          label: LOAN_WORDS.addCharge,
+          run: () => void (stillOffered(open.view(), o) && open.change(loanCharge(o))),
+        },
         lasts: CHARGE_MS,
       });
   }, [view, open, push]);
@@ -177,7 +192,13 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
   const updateReady = useUpdateReady();
   useEffect(() => {
     if (!updateReady) return;
-    push({ about: 'update', tone: 'positive', words: UPDATE_READY_WORDS, offer: { label: UPDATE_REOPEN_LABEL, run: reopenApp }, lasts: 0 });
+    push({
+      about: 'update',
+      tone: 'positive',
+      words: UPDATE_READY_WORDS,
+      offer: { label: UPDATE_REOPEN_LABEL, run: reopenApp },
+      lasts: 0,
+    });
   }, [updateReady, push]);
 
   // The starter budget made for someone who had none: whose it is, and the way to one they already have, until closed.
@@ -187,7 +208,14 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
     const starter = starterOf(settings);
     if (saidStarter.current || !view.loaded || !starter.isNew(view.path)) return;
     saidStarter.current = true;
-    push({ about: 'starter', tone: 'positive', words: STARTER_WORDS.notice, offer: { label: STARTER_WORDS.other, run: onSwitch }, onClosed: starter.closeNotice, lasts: 0 });
+    push({
+      about: 'starter',
+      tone: 'positive',
+      words: STARTER_WORDS.notice,
+      offer: { label: STARTER_WORDS.other, run: onSwitch },
+      onClosed: starter.closeNotice,
+      lasts: 0,
+    });
   }, [settings, view.loaded, view.path, onSwitch, push]);
 
   // The sync problem: a toast when it starts or changes, gone when it clears, with "Synced" after it.
@@ -200,7 +228,13 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
     (p: Problem, lasts: number) => {
       for (const n of notesRef.current) if ((n.about === 'problem' || n.about === 'synced') && !n.out) dismiss(n.id);
       // Its button leaves the toast up: Try again can fail again, and the toast goes when the problem does.
-      push({ about: 'problem', tone: needsYou(p) ? 'error' : 'warning', words: problemWords(p), offer: fixFor(p, () => void open.sync()), lasts });
+      push({
+        about: 'problem',
+        tone: needsYou(p) ? 'error' : 'warning',
+        words: problemWords(p),
+        offer: fixFor(p, () => void open.sync()),
+        lasts,
+      });
     },
     [open, push, dismiss],
   );
@@ -211,7 +245,8 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
     if (problem && problem.kind !== 'offline') return sayProblem(problem, needsYou(problem) ? 0 : PASSING_MS);
     for (const n of notesRef.current) if (n.about === 'problem' && !n.out) dismiss(n.id);
     // Only when the sync that cleared it sent everything: "Every change is in Dropbox" has to be true.
-    if (!problem && was && status.kind === 'ok' && waiting === 0) push({ about: 'synced', tone: 'positive', words: 'Synced. Every change is in Dropbox.', lasts: SYNCED_MS });
+    if (!problem && was && status.kind === 'ok' && waiting === 0)
+      push({ about: 'synced', tone: 'positive', words: 'Synced. Every change is in Dropbox.', lasts: SYNCED_MS });
   }, [problem, status.kind, waiting, sayProblem, push, dismiss]);
   // Changes waiting STUCK_MS: one warning, until closed, each time they start to wait; gone once they are all up.
   const waitingSince = useWaitingSince();
@@ -225,7 +260,8 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
     // A problem that needs the person has its own toast up until closed, which says the changes are kept: not twice.
     const say = () => {
       const p = problemRef.current;
-      if (!(p && needsYou(p))) push({ about: 'stuck', tone: 'warning', words: stuckWords(waitingRef.current), lasts: 0 });
+      if (!(p && needsYou(p)))
+        push({ about: 'stuck', tone: 'warning', words: stuckWords(waitingRef.current), lasts: 0 });
     };
     const timer = window.setTimeout(say, Math.max(0, waitingSince + STUCK_MS - Date.now()));
     return () => clearTimeout(timer);
@@ -271,7 +307,12 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
   let acc = 0;
   shown.forEach((n, i) => {
     const h = heights[n.id] ?? 64;
-    last.current.set(n.id, held ? { y: acc, s: 1, o: 1, z: MAX - i, h } : { y: i * PEEK, s: 1 - i * 0.05, o: i < MAX ? 1 : 0, z: MAX - i, h: i ? front : h, behind: i > 0 });
+    last.current.set(
+      n.id,
+      held
+        ? { y: acc, s: 1, o: 1, z: MAX - i, h }
+        : { y: i * PEEK, s: 1 - i * 0.05, o: i < MAX ? 1 : 0, z: MAX - i, h: i ? front : h, behind: i > 0 },
+    );
     acc += h + GAP;
   });
   for (const id of last.current.keys()) if (!notes.some((n) => n.id === id)) last.current.delete(id);
@@ -315,7 +356,17 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
   );
 }
 
-function Slot({ note, pos, report, children }: { note: Note; pos: Pos; report: (id: number, h: number) => void; children: React.ReactNode }) {
+function Slot({
+  note,
+  pos,
+  report,
+  children,
+}: {
+  note: Note;
+  pos: Pos;
+  report: (id: number, h: number) => void;
+  children: React.ReactNode;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const [fresh, setFresh] = useState(true);
   useLayoutEffect(() => {
@@ -344,18 +395,35 @@ function Slot({ note, pos, report, children }: { note: Note; pos: Pos; report: (
   );
 }
 
-function NoteCard({ note, pos, held, onClose, onOffer, onAlso }: { note: Note; pos?: Pos; held: boolean; onClose: () => void; onOffer: () => void; onAlso: () => void }) {
+function NoteCard({
+  note,
+  pos,
+  held,
+  onClose,
+  onOffer,
+  onAlso,
+}: {
+  note: Note;
+  pos?: Pos;
+  held: boolean;
+  onClose: () => void;
+  onOffer: () => void;
+  onAlso: () => void;
+}) {
   const { tone, words, offer, also, lasts } = note;
   return (
-    <div
-      className="dd-note"
-      data-tone={tone}
-      data-behind={pos?.behind ? '' : undefined}
-      style={{ height: pos?.h }}
-    >
+    <div className="dd-note" data-tone={tone} data-behind={pos?.behind ? '' : undefined} style={{ height: pos?.h }}>
       <div className="dd-note-row">
         <span className="dd-note-glyph" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
             <path d={GLYPHS[tone]} />
           </svg>
         </span>
@@ -374,7 +442,13 @@ function NoteCard({ note, pos, held, onClose, onOffer, onAlso }: { note: Note; p
       <button type="button" className="dd-note-close" aria-label="Close" onClick={onClose}>
         <Icon name="close" size={12} />
       </button>
-      {lasts > 0 && <span className="dd-note-timer" aria-hidden="true" style={{ animationDuration: `${lasts}ms`, animationPlayState: held ? 'paused' : 'running' }} />}
+      {lasts > 0 && (
+        <span
+          className="dd-note-timer"
+          aria-hidden="true"
+          style={{ animationDuration: `${lasts}ms`, animationPlayState: held ? 'paused' : 'running' }}
+        />
+      )}
     </div>
   );
 }

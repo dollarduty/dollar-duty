@@ -7,7 +7,14 @@ import type { IosSheet } from './sheet';
 export function Check() {
   return (
     <svg className="ios-check" viewBox="0 0 24 24" width="18" height="18" aria-label="Selected">
-      <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M5 12.5l4.5 4.5L19 7.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -80,7 +87,17 @@ export function SearchField({
         <path d="M15.5 15.5L20 20" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
       </svg>
       {/* Not focused on open unless asked: the keyboard comes up only when you tap here, as in iOS. */}
-      <input ref={field} type="search" enterKeyHint="done" value={value} placeholder={placeholder} aria-label={placeholder} onInput={(e) => onInput(e.currentTarget.value)} autoComplete="off" autoCorrect="off" />
+      <input
+        ref={field}
+        type="search"
+        enterKeyHint="done"
+        value={value}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        onInput={(e) => onInput(e.currentTarget.value)}
+        autoComplete="off"
+        autoCorrect="off"
+      />
     </form>
   );
 }
@@ -91,7 +108,13 @@ export function SearchField({
  */
 export function CloseButton() {
   return (
-    <button type="button" slot="leading" className="ios-bar-button" aria-label="Close" onClick={(e) => e.currentTarget.closest<IosSheet>('ios-sheet')?.requestClose()}>
+    <button
+      type="button"
+      slot="leading"
+      className="ios-bar-button"
+      aria-label="Close"
+      onClick={(e) => e.currentTarget.closest<IosSheet>('ios-sheet')?.requestClose()}
+    >
       <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" />
       </svg>
@@ -100,26 +123,72 @@ export function CloseButton() {
 }
 
 /** The sheet's confirming button, tinted, with a check mark: Save, Move. */
-export function ConfirmButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }) {
+export function ConfirmButton({
+  label,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
   return (
-    <button type="button" slot="trailing" className="ios-bar-button prominent" aria-label={label} disabled={disabled} onClick={onClick}>
+    <button
+      type="button"
+      slot="trailing"
+      className="ios-bar-button prominent"
+      aria-label={label}
+      disabled={disabled}
+      onClick={onClick}
+    >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-        <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M5 12.5l4.5 4.5L19 7.5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   );
 }
 
 /** A row that shows a choice and opens the phone's own picker of `children` options. */
-export function SelectRow({ label, value, shown, onChange, children }: { label: string; value: string; shown: string; onChange: (v: string) => void; children: ReactNode }) {
+export function SelectRow({
+  label,
+  value,
+  shown,
+  onChange,
+  children,
+}: {
+  label: string;
+  value: string;
+  shown: string;
+  onChange: (v: string) => void;
+  children: ReactNode;
+}) {
   return (
     <label className="ios-row">
       <span className="ios-row-label">{label}</span>
       <span className="ios-row-value">{shown}</span>
       <svg className="ios-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-        <path d="M8 9l4-4 4 4M8 15l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M8 9l4-4 4 4M8 15l4 4 4-4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
-      <select className="ios-overlay" value={value} aria-label={label} onChange={(e) => onChange(e.currentTarget.value)}>
+      <select
+        className="ios-overlay"
+        value={value}
+        aria-label={label}
+        onChange={(e) => onChange(e.currentTarget.value)}
+      >
         {children}
       </select>
     </label>

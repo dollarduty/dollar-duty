@@ -29,20 +29,35 @@ export function createMaking(desk: Desk, sideFiles: SideFiles) {
     if (b.type !== 'Personal' && b.type !== 'Business') throw new Error(`There is no ${String(b.type)} budget.`);
     // Only a culture desktop has: it cannot open a budget in any other (and the money's format must be of its currency's).
     const money = desktopCulture(b.currencyLocale);
-    if (!money || !culturesOfCurrency(money.iso).length) throw new Error(`YNAB4 has no currency format ${b.currencyLocale}.`);
+    if (!money || !culturesOfCurrency(money.iso).length)
+      throw new Error(`YNAB4 has no currency format ${b.currencyLocale}.`);
     if (!desktopCulture(b.dateLocale)) throw new Error(`YNAB4 has no date format ${b.dateLocale}.`);
     desk.needsConnection('Creating a budget');
     const deviceGUID = env.newId();
     const made = await env.exclusive(async () => {
       const there = await instead();
-      return there ?? createBudget(env.folder, '/YNAB', name, b, { deviceGUID, friendlyName: storage.choices.get().deviceName }, desk.today().slice(0, 7), desk.hex, rules);
+      return (
+        there ??
+        createBudget(
+          env.folder,
+          '/YNAB',
+          name,
+          b,
+          { deviceGUID, friendlyName: storage.choices.get().deviceName },
+          desk.today().slice(0, 7),
+          desk.hex,
+          rules,
+        )
+      );
     });
     if (typeof made === 'string') return { path: made, made: false };
     storage.devices.remember(made.path, { deviceGUID, shortDeviceId: 'A' });
     if (rules === 'nynab') save(made.path, { ...read(made.path), rules });
     if (look)
       await sideFiles.keepLook(made.path, deviceGUID, b.currencyLocale, look).catch((e: unknown) => {
-        throw new Error(`The budget was made, but without its number format (${reason(e)}). Open it, then choose the format in Settings.`);
+        throw new Error(
+          `The budget was made, but without its number format (${reason(e)}). Open it, then choose the format in Settings.`,
+        );
       });
     return { path: made.path, made: true };
   }
@@ -59,7 +74,16 @@ export function createMaking(desk: Desk, sideFiles: SideFiles) {
     desk.needsConnection('Importing a budget');
     const deviceGUID = env.newId();
     const written = await env.exclusive(() =>
-      writeNewBudget(env.folder, '/YNAB', name, made.entities, made.knowledge, { deviceGUID, friendlyName: storage.choices.get().deviceName }, desk.hex, rules),
+      writeNewBudget(
+        env.folder,
+        '/YNAB',
+        name,
+        made.entities,
+        made.knowledge,
+        { deviceGUID, friendlyName: storage.choices.get().deviceName },
+        desk.hex,
+        rules,
+      ),
     );
     storage.devices.remember(written.path, { deviceGUID, shortDeviceId: 'A' });
     if (rules === 'nynab') save(written.path, { ...read(written.path), rules });
@@ -68,7 +92,9 @@ export function createMaking(desk: Desk, sideFiles: SideFiles) {
       try {
         await sideFiles.start(written.path, deviceGUID, 'schedules', importedReminders(made.reminders));
       } catch (e) {
-        throw new Error(`The budget was made, but without which schedules only remind you, so it would enter them on their day (${reason(e)}). Delete it, then import again.`);
+        throw new Error(
+          `The budget was made, but without which schedules only remind you, so it would enter them on their day (${reason(e)}). Delete it, then import again.`,
+        );
       }
     }
     // Its targets, beside the budget for every device; YNAB 4 never reads them.
@@ -90,7 +116,9 @@ export function createMaking(desk: Desk, sideFiles: SideFiles) {
     // How it writes numbers, the same way.
     if (look)
       await sideFiles.keepLook(written.path, deviceGUID, made.formats.currencyLocale, look).catch((e: unknown) => {
-        throw new Error(`The budget was made, but without its number format (${reason(e)}). Open it, then choose the format in Settings.`);
+        throw new Error(
+          `The budget was made, but without its number format (${reason(e)}). Open it, then choose the format in Settings.`,
+        );
       });
     // How its payees fill in their category, beside the budget the same way.
     if (Object.keys(made.payees).length) {

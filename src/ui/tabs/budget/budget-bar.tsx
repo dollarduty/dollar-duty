@@ -7,7 +7,18 @@ import { FilterButton } from './budget-chrome';
 import { MonthPicker } from './month-picker';
 import { SyncStatus } from './sync-status';
 
-export function BudgetBar({ ref, view, month, months, dates, filtered, onEdit, onFilter, onMonth, actions }: {
+export function BudgetBar({
+  ref,
+  view,
+  month,
+  months,
+  dates,
+  filtered,
+  onEdit,
+  onFilter,
+  onMonth,
+  actions,
+}: {
   ref: Ref<HTMLElement>;
   view: BudgetView;
   /** The month on show, and the ones it can be changed to: none while the budget is first read. */
@@ -37,9 +48,7 @@ export function BudgetBar({ ref, view, month, months, dates, filtered, onEdit, o
           <SyncStatus status={view.status} waiting={view.waiting} notSent={view.notSent} />
         </div>
       </div>
-      <div className="appbar-actions">
-        {actions}
-      </div>
+      <div className="appbar-actions">{actions}</div>
     </header>
   );
 }

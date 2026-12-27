@@ -18,7 +18,13 @@ export const REORDER_LIFT = 'reorder-lift';
  * With `withMenu`, the rows also open a menu on the same hold, as an iPhone's Home Screen icons do: the hold opens the
  * menu, and only a drag after it moves the row, closing the menu as it goes.
  */
-export function reorderable(container: HTMLElement, onMove: (from: number, to: number) => void, onLift?: () => void, handle?: string, withMenu = false): () => void {
+export function reorderable(
+  container: HTMLElement,
+  onMove: (from: number, to: number) => void,
+  onLift?: () => void,
+  handle?: string,
+  withMenu = false,
+): () => void {
   let row: HTMLElement | null = null;
   let rows: HTMLElement[] = [];
   /** Each row's middle as it was lifted, so rows of any height (a whole group of rows, say) find their place. */
@@ -151,7 +157,13 @@ export function reorderable(container: HTMLElement, onMove: (from: number, to: n
 }
 
 /** reorderable on the element `ref` holds, with the latest handlers. */
-export function useReorder(ref: RefObject<HTMLElement | null>, onMove: (from: number, to: number) => void, onLift?: () => void, handle?: string, withMenu = false) {
+export function useReorder(
+  ref: RefObject<HTMLElement | null>,
+  onMove: (from: number, to: number) => void,
+  onLift?: () => void,
+  handle?: string,
+  withMenu = false,
+) {
   const latest = useRef({ onMove, onLift });
   latest.current = { onMove, onLift };
   useBoundElement(

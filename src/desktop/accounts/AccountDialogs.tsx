@@ -74,14 +74,25 @@ export function AddAccount({ onClose, onAdded }: { onClose: () => void; onAdded?
               />
             </Labeled>
             <Labeled label={asset ? 'Balance today' : 'Owed today'}>
-              <MoneyField signed aria-label={asset ? 'Balance today' : 'Owed today'} currency={view.currency} value={text} placeholder={view.currency.plain(0)} onChange={setText} />
+              <MoneyField
+                signed
+                aria-label={asset ? 'Balance today' : 'Owed today'}
+                currency={view.currency}
+                value={text}
+                placeholder={view.currency.plain(0)}
+                onChange={setText}
+              />
             </Labeled>
           </Stack>
           <label style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
             <input type="checkbox" checked={!onBudget} onChange={(e) => setOnBudget(!e.target.checked)} /> Off budget
           </label>
           <Text style={{ color: 'var(--d-muted)' }}>
-            {name.trim() && nameProblem ? nameProblem : onBudget ? `Budget accounts hold money you budget: their balance counts in ${MONEY_WORDS[view.rules ?? 'ynab4'].toBudget}.` : 'Off-budget accounts track money outside the budget, such as investments or a mortgage.'}
+            {name.trim() && nameProblem
+              ? nameProblem
+              : onBudget
+                ? `Budget accounts hold money you budget: their balance counts in ${MONEY_WORDS[view.rules ?? 'ynab4'].toBudget}.`
+                : 'Off-budget accounts track money outside the budget, such as investments or a mortgage.'}
           </Text>
           <Stack style={{ flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8 }}>
             {problem && <Text style={{ color: 'var(--d-neg-fg)', marginRight: 'auto' }}>{problem}</Text>}
@@ -96,7 +107,15 @@ export function AddAccount({ onClose, onAdded }: { onClose: () => void; onAdded?
   );
 }
 
-export function EditAccount({ account, onClose, onDeleted }: { account: Account; onClose: () => void; onDeleted: () => void }) {
+export function EditAccount({
+  account,
+  onClose,
+  onDeleted,
+}: {
+  account: Account;
+  onClose: () => void;
+  onDeleted: () => void;
+}) {
   const view = useView();
   const change = useChange();
   const [name, setName] = useState(account.name);
@@ -129,13 +148,25 @@ export function EditAccount({ account, onClose, onDeleted }: { account: Account;
             <input type="checkbox" checked={!onBudget} onChange={(e) => setOnBudget(!e.target.checked)} /> Off budget
           </label>
           <Labeled label="Note">
-            <textarea aria-label="Note" value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="k-field" style={{ height: 'auto', padding: 8, resize: 'vertical' }} />
+            <textarea
+              aria-label="Note"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              rows={3}
+              className="k-field"
+              style={{ height: 'auto', padding: 8, resize: 'vertical' }}
+            />
           </Labeled>
           {name.trim() && nameProblem && <Text style={{ color: 'var(--d-neg-fg)' }}>{nameProblem}</Text>}
           {problem && <Text style={{ color: 'var(--d-neg-fg)' }}>{problem}</Text>}
           <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
             {account.deletable && (
-              <Button ref={deleteButton} variant="bare" style={{ color: 'var(--d-neg-fg)' }} onPress={() => setDeleting(true)}>
+              <Button
+                ref={deleteButton}
+                variant="bare"
+                style={{ color: 'var(--d-neg-fg)' }}
+                onPress={() => setDeleting(true)}
+              >
                 Delete account
               </Button>
             )}

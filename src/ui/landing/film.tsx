@@ -6,7 +6,15 @@ import bought from '../../assets/landing/purchase/purchase.json';
 import type { SketchName } from './sketch';
 import places from '../../assets/landing/workflows/workflows.json';
 
-const FILES = import.meta.glob<string>(['../../assets/landing/workflows/*.webp', '../../assets/landing/purchase/*.webp', '../../assets/landing/import/*.webp', '../../assets/landing/reports/*.webp'], { eager: true, import: 'default', query: '?url' });
+const FILES = import.meta.glob<string>(
+  [
+    '../../assets/landing/workflows/*.webp',
+    '../../assets/landing/purchase/*.webp',
+    '../../assets/landing/import/*.webp',
+    '../../assets/landing/reports/*.webp',
+  ],
+  { eager: true, import: 'default', query: '?url' },
+);
 
 /** One of the app's screens in both themes; the stylesheet shows the one that matches the page's. */
 export const Screen = ({ path, alt = '', w, h }: { path: string; alt?: string; w: number; h: number }) => (
@@ -14,7 +22,19 @@ export const Screen = ({ path, alt = '', w, h }: { path: string; alt?: string; w
     {(['light', 'dark'] as const).map((k) => {
       const src = FILES[`../../assets/landing/${path}-${k}.webp`];
       if (!src) throw new Error(`landing: src/assets/landing/${path}-${k}.webp is missing`);
-      return <img key={k} className={`landing-pic-${k}`} src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" draggable={false} />;
+      return (
+        <img
+          key={k}
+          className={`landing-pic-${k}`}
+          src={src}
+          alt={alt}
+          width={w}
+          height={h}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+        />
+      );
     })}
   </>
 );
@@ -57,7 +77,14 @@ export const WORKFLOWS: Workflow[] = [
     beats: [
       { frame: 'purchase/typed-0', lasts: 1100, look: [195, 422, 1] },
       // Near enough to read, with the amount and the keys both in view.
-      ...KEYS.map((key, n): Beat => ({ frame: `purchase/typed-${n + 1}`, lasts: n === KEYS.length - 1 ? 800 : 350, look: [195, 440, 1.1], tap: bought.taps[key] })),
+      ...KEYS.map(
+        (key, n): Beat => ({
+          frame: `purchase/typed-${n + 1}`,
+          lasts: n === KEYS.length - 1 ? 800 : 350,
+          look: [195, 440, 1.1],
+          tap: bought.taps[key],
+        }),
+      ),
       { frame: 'purchase/filled', lasts: 800, look: [195, 440, 1.1], tap: bought.taps.done },
       { frame: 'purchase/filled', lasts: 500, look: [195, 580, 1.25], tap: bought.taps.save },
       // Long enough to read what is left.
@@ -151,7 +178,15 @@ function Counting() {
     return () => cancelAnimationFrame(id);
   }, [from, to]);
   return (
-    <span className={`avail pos toast-pill landing-film-pill ${amount === to ? 'landed' : ''}`} style={{ left: share(left, PHONE.w), top: share(top, PHONE.h), width: share(width, PHONE.w), height: share(height, PHONE.h) }}>
+    <span
+      className={`avail pos toast-pill landing-film-pill ${amount === to ? 'landed' : ''}`}
+      style={{
+        left: share(left, PHONE.w),
+        top: share(top, PHONE.h),
+        width: share(width, PHONE.w),
+        height: share(height, PHONE.h),
+      }}
+    >
       <bdi className="money">${amount.toFixed(2)}</bdi>
     </span>
   );
@@ -168,7 +203,12 @@ export function Film({ of, playing }: { of: Workflow; playing: boolean }) {
   }, [playing, i, of]);
   const beat = of.beats[i];
   const [x, y, close] = beat.look;
-  const camera = { '--x': share(of.w / 2 - x, of.w), '--y': share(of.h / 2 - y, of.h), '--close': close, '--ratio': of.w / of.h } as CSSProperties;
+  const camera = {
+    '--x': share(of.w / 2 - x, of.w),
+    '--y': share(of.h / 2 - y, of.h),
+    '--close': close,
+    '--ratio': of.w / of.h,
+  } as CSSProperties;
   return (
     <div className="landing-film landing-stage" data-device={of.device} dir="ltr" aria-hidden="true">
       <div className="landing-film-device" style={camera}>
@@ -181,12 +221,23 @@ export function Film({ of, playing }: { of: Workflow; playing: boolean }) {
         )}
         <div className="landing-film-screen">
           {[...new Set(of.beats.map((b) => b.frame))].map((frame) => (
-            <div key={frame} className="landing-film-frame" data-frame={frame.split('/')[1]} data-on={frame === beat.frame || undefined}>
+            <div
+              key={frame}
+              className="landing-film-frame"
+              data-frame={frame.split('/')[1]}
+              data-on={frame === beat.frame || undefined}
+            >
               <Screen path={frame} w={of.w} h={of.h} />
               {frame === AFTER && beat.frame === AFTER && <Counting />}
             </div>
           ))}
-          {beat.tap && <i key={i} className="landing-film-tap" style={{ left: share(beat.tap[0], of.w), top: share(beat.tap[1], of.h) }} />}
+          {beat.tap && (
+            <i
+              key={i}
+              className="landing-film-tap"
+              style={{ left: share(beat.tap[0], of.w), top: share(beat.tap[1], of.h) }}
+            />
+          )}
         </div>
       </div>
     </div>

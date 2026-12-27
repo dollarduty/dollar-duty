@@ -4,7 +4,10 @@
 import type { Changed, Receipt } from './types';
 
 /** The watchers of a session's changes: `emit` tells each of them, `watch` adds one and returns the function that stops it. */
-export function createChanges(): { emit(budget: string | null, told?: Receipt[]): void; watch(listener: (changed: Changed) => void): () => void } {
+export function createChanges(): {
+  emit(budget: string | null, told?: Receipt[]): void;
+  watch(listener: (changed: Changed) => void): () => void;
+} {
   const listeners = new Set<(changed: Changed) => void>();
   return {
     /** Tells the watchers that `budget`'s state changed, with the receipts of that change. */

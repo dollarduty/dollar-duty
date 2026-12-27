@@ -40,11 +40,14 @@ function setup() {
   const root = mkdtempSync(join(tmpdir(), 'dollar-duty-session-ended-'));
   roots.push(root);
   mkdirSync(join(root, 'YNAB'), { recursive: true });
-  cpSync(join(__dirname, '..', 'fixtures', 'Test~D293CE43.ynab4'), join(root, 'YNAB', 'Test~D293CE43.ynab4'), { recursive: true });
+  cpSync(join(__dirname, '..', 'fixtures', 'Test~D293CE43.ynab4'), join(root, 'YNAB', 'Test~D293CE43.ynab4'), {
+    recursive: true,
+  });
   const base = fakeDropbox(root);
   let refuse: number | null = null;
   const fetch: Fetch = async (input, init) => {
-    if (refuse !== null) return new Response(JSON.stringify({ error_summary: 'expired_access_token/' }), { status: refuse });
+    if (refuse !== null)
+      return new Response(JSON.stringify({ error_summary: 'expired_access_token/' }), { status: refuse });
     return base.fetch(input, init);
   };
   const tokens = memoryKeyValue({ [TOKEN_KEY]: JSON.stringify(FAKE_TOKEN) });
@@ -70,7 +73,8 @@ function setup() {
   return { origin, budget, tokens, dropbox, draft, refuse: setRefuse };
 }
 
-const waitingRecord = (origin: Origin) => JSON.parse(origin.data.get(`dollar-duty.phone:${BUDGET}`) ?? '{}') as { log?: { steps?: unknown[] } };
+const waitingRecord = (origin: Origin) =>
+  JSON.parse(origin.data.get(`dollar-duty.phone:${BUDGET}`) ?? '{}') as { log?: { steps?: unknown[] } };
 const tokenOnDisk = (tokens: { getItem(k: string): string | null }) => tokens.getItem(TOKEN_KEY);
 
 it('a 401 on an API call clears the token, keeps waiting changes, and records why', async () => {
@@ -92,7 +96,19 @@ it('a 401 on an API call clears the token, keeps waiting changes, and records wh
 
   // Reconnecting clears the reason and uploads what was waiting.
   s.refuse(null);
-  vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ access_token: 'new-access', refresh_token: 'new-refresh', expires_in: 3600, account_id: 'dbid:test' }), { status: 200 }));
+  vi.stubGlobal(
+    'fetch',
+    async () =>
+      new Response(
+        JSON.stringify({
+          access_token: 'new-access',
+          refresh_token: 'new-refresh',
+          expires_in: 3600,
+          account_id: 'dbid:test',
+        }),
+        { status: 200 },
+      ),
+  );
   await s.dropbox.finishSignIn({ code: 'c', verifier: 'v', appKey: 'key' });
   expect(tokenOnDisk(s.tokens)).not.toBeNull();
   expect(s.dropbox.accessEnded()).toBe(false);
@@ -128,7 +144,14 @@ it('says so in the landing screen’s hero, whose buttons reconnect and never as
   origin.signedIn = false;
   origin.endedByDropbox = true;
   const budget = createBudget(origin.tab());
-  const device: Device = { settings: origin.settings, builtInAppKey: true, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE };
+  const device: Device = {
+    settings: origin.settings,
+    builtInAppKey: true,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  };
   const host = document.body.appendChild(document.createElement('div'));
   hosts.push(host);
   await act(() => render(createElement(App, { budgets: budget, device }), host));
@@ -138,7 +161,17 @@ it('says so in the landing screen’s hero, whose buttons reconnect and never as
   const pressed: string[] = [];
   const page = document.body.appendChild(document.createElement('div'));
   hosts.push(page);
-  await act(() => render(createElement(Landing, { onOpen: () => pressed.push('open'), onReconnect: () => pressed.push('reconnect'), demoHref: '?demo', signedOutByDropbox: true }), page));
+  await act(() =>
+    render(
+      createElement(Landing, {
+        onOpen: () => pressed.push('open'),
+        onReconnect: () => pressed.push('reconnect'),
+        demoHref: '?demo',
+        signedOutByDropbox: true,
+      }),
+      page,
+    ),
+  );
   const ways = [...page.querySelectorAll<HTMLButtonElement>('.landing-btn-primary')];
   expect(ways.map((b) => b.textContent)).toEqual(['Connect Dropbox', 'Connect Dropbox']);
   for (const b of ways) await act(() => b.click());

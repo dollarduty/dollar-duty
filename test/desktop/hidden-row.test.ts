@@ -29,4 +29,3 @@ describe('the Hidden Categories row', () => {
     expect(hiddenListedOpen(true, '')).toBe(true);
   });
 });
-

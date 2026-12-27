@@ -12,7 +12,15 @@ interface Summary {
   label: string;
   passed: number;
   failed: number;
-  results: { name: string; ok: boolean; error?: string; ms?: number; sleepMs?: number; findMs?: number; polls?: number }[];
+  results: {
+    name: string;
+    ok: boolean;
+    error?: string;
+    ms?: number;
+    sleepMs?: number;
+    findMs?: number;
+    polls?: number;
+  }[];
 }
 
 // Locally the checks run with reduced motion, which the app honours for its sheets, calendar and pads: waiting
@@ -40,7 +48,10 @@ afterAll(async () => {
 });
 
 async function runSuite(label: string): Promise<Summary> {
-  const context = await browser.newContext({ ...devices['iPhone 15'], reducedMotion: FULL_MOTION ? 'no-preference' : 'reduce' });
+  const context = await browser.newContext({
+    ...devices['iPhone 15'],
+    reducedMotion: FULL_MOTION ? 'no-preference' : 'reduce',
+  });
   try {
     const page = await context.newPage();
     const errors: string[] = [];
@@ -49,11 +60,19 @@ async function runSuite(label: string): Promise<Summary> {
     const started = Date.now();
     await page.goto(`${base}/test/e2e/index.html?demo&e2e=${label}`);
     log(label, `page loaded in ${Date.now() - started} ms`);
-    await page.waitForFunction(() => (window as unknown as { __e2e?: unknown }).__e2e !== undefined, undefined, { timeout: 120_000, polling: 250 });
+    await page.waitForFunction(() => (window as unknown as { __e2e?: unknown }).__e2e !== undefined, undefined, {
+      timeout: 120_000,
+      polling: 250,
+    });
     const summary = (await page.evaluate(() => (window as unknown as { __e2e: Summary }).__e2e)) as Summary;
     log(label, `${summary.passed} passed, ${summary.failed} failed in ${Date.now() - started} ms`);
-    for (const r of [...summary.results].sort((a, b) => (b.ms ?? 0) - (a.ms ?? 0))) log(label, `${r.ok ? 'ok  ' : 'FAIL'} ${String(r.ms ?? '?').padStart(6)} ms (sleep ${r.sleepMs ?? '?'}, find ${r.findMs ?? '?'}, ${r.polls ?? '?'} polls)  ${r.name}`);
-    if (errors.length) summary.results.push({ name: 'no uncaught errors in the page', ok: false, error: errors.join('\n') });
+    for (const r of [...summary.results].sort((a, b) => (b.ms ?? 0) - (a.ms ?? 0)))
+      log(
+        label,
+        `${r.ok ? 'ok  ' : 'FAIL'} ${String(r.ms ?? '?').padStart(6)} ms (sleep ${r.sleepMs ?? '?'}, find ${r.findMs ?? '?'}, ${r.polls ?? '?'} polls)  ${r.name}`,
+      );
+    if (errors.length)
+      summary.results.push({ name: 'no uncaught errors in the page', ok: false, error: errors.join('\n') });
     return summary;
   } finally {
     await context.close();

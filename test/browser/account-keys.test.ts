@@ -36,7 +36,10 @@ function dropbox(lookup: Lookup, store: KeptStore) {
     if (url.endsWith('/users/get_current_account')) {
       if (lookup === 'offline') throw new TypeError('Failed to fetch');
       if (lookup === 'refused') return new Response('busy', { status: 500 });
-      return new Response(JSON.stringify(lookup === 'ok' ? { email: 'a@b.c', account_id: ACCOUNT } : { email: 'a@b.c' }), { status: 200 });
+      return new Response(
+        JSON.stringify(lookup === 'ok' ? { email: 'a@b.c', account_id: ACCOUNT } : { email: 'a@b.c' }),
+        { status: 200 },
+      );
     }
     if (url.endsWith('/files/list_folder')) {
       const entries = [{ '.tag': 'file', name: 'Budget.yfull', path_display: FULL, rev: 'r1' }];
@@ -74,7 +77,14 @@ describe('keys by account id', () => {
   it('a sign-in keeps the account id Dropbox answers with', async () => {
     sessionStorage.setItem('dollar-duty.dropbox.verifier', JSON.stringify({ verifier: 'v', appKey: 'key' }));
     history.replaceState(null, '', '/?code=abc');
-    vi.stubGlobal('fetch', async () => new Response(JSON.stringify({ access_token: 'a', refresh_token: REFRESH, expires_in: 14400, account_id: ACCOUNT }), { status: 200 }));
+    vi.stubGlobal(
+      'fetch',
+      async () =>
+        new Response(
+          JSON.stringify({ access_token: 'a', refresh_token: REFRESH, expires_in: 14400, account_id: ACCOUNT }),
+          { status: 200 },
+        ),
+    );
     expect(await completeSignIn()).toBe(true);
     expect(tokenOnDisk().accountId).toBe(ACCOUNT);
   });
@@ -121,15 +131,18 @@ describe('a migration that cannot finish loses nothing', () => {
     };
   }
 
-  it.each(['throw', 'forget'] as const)('rollback: a write to the new key that %ss leaves the old key intact', async (fail) => {
-    localStorage.setItem(TOKEN_KEY, JSON.stringify(base));
-    const factory = new IDBFactory();
-    const inner = idbKept(factory);
-    await inner.put(OLD, FULL.toLowerCase(), { rev: 'r1', text: 'precious' });
-    await sync(dropbox('ok', failingPuts(inner, fail)).io);
-    expect(await inner.get(OLD, FULL.toLowerCase())).toEqual({ rev: 'r1', text: 'precious' });
-    expect(await inner.get(ACCOUNT, FULL.toLowerCase())).toBeNull();
-  });
+  it.each(['throw', 'forget'] as const)(
+    'rollback: a write to the new key that %ss leaves the old key intact',
+    async (fail) => {
+      localStorage.setItem(TOKEN_KEY, JSON.stringify(base));
+      const factory = new IDBFactory();
+      const inner = idbKept(factory);
+      await inner.put(OLD, FULL.toLowerCase(), { rev: 'r1', text: 'precious' });
+      await sync(dropbox('ok', failingPuts(inner, fail)).io);
+      expect(await inner.get(OLD, FULL.toLowerCase())).toEqual({ rev: 'r1', text: 'precious' });
+      expect(await inner.get(ACCOUNT, FULL.toLowerCase())).toBeNull();
+    },
+  );
 
   it('a failed migration still serves the file', async () => {
     localStorage.setItem(TOKEN_KEY, JSON.stringify(base));
@@ -140,17 +153,20 @@ describe('a migration that cannot finish loses nothing', () => {
 });
 
 describe('while the account id is unknown the old key stays in use', () => {
-  it.each(['offline', 'refused', 'no-id'] as const)('lookup %s: the old key is read and written, nothing moves', async (lookup) => {
-    localStorage.setItem(TOKEN_KEY, JSON.stringify(base));
-    const factory = new IDBFactory();
-    const store = idbKept(factory);
-    await store.put(OLD, FULL.toLowerCase(), { rev: 'r1', text: 'from the old key' });
-    const d = dropbox(lookup, store);
-    expect(await sync(d.io)).toBe('from the old key');
-    expect(d.downloads).toEqual([]);
-    expect(tokenOnDisk().accountId).toBeUndefined();
-    expect(await rawKeys(factory)).toEqual([`${OLD}\n${FULL.toLowerCase()}`]);
-  });
+  it.each(['offline', 'refused', 'no-id'] as const)(
+    'lookup %s: the old key is read and written, nothing moves',
+    async (lookup) => {
+      localStorage.setItem(TOKEN_KEY, JSON.stringify(base));
+      const factory = new IDBFactory();
+      const store = idbKept(factory);
+      await store.put(OLD, FULL.toLowerCase(), { rev: 'r1', text: 'from the old key' });
+      const d = dropbox(lookup, store);
+      expect(await sync(d.io)).toBe('from the old key');
+      expect(d.downloads).toEqual([]);
+      expect(tokenOnDisk().accountId).toBeUndefined();
+      expect(await rawKeys(factory)).toEqual([`${OLD}\n${FULL.toLowerCase()}`]);
+    },
+  );
 
   it('offline, a download is kept under the old key, and found once the id is learnt', async () => {
     localStorage.setItem(TOKEN_KEY, JSON.stringify(base));

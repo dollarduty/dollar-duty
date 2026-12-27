@@ -7,7 +7,12 @@ import type { useInspecting } from './use-inspecting';
 import type { Listed } from './use-listed';
 import type { ShownMonths } from './use-shown-months';
 
-export function useBudgetKeys(shown: ShownMonths, { chooseHidden, showHidden }: Listed, { openSearch }: CategorySearch, { picked, setPicked }: ReturnType<typeof useInspecting>) {
+export function useBudgetKeys(
+  shown: ShownMonths,
+  { chooseHidden, showHidden }: Listed,
+  { openSearch }: CategorySearch,
+  { picked, setPicked }: ReturnType<typeof useInspecting>,
+) {
   const { first, thisMonth, setWanted, setMost } = shown;
   // Actual's keys: left and right step a month, 0 goes back to this one (outside text fields and menus). ⌘F and / go to
   // the categories' search.
@@ -15,7 +20,13 @@ export function useBudgetKeys(shown: ShownMonths, { chooseHidden, showHidden }: 
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       // A checkbox takes no typing: from one, the page's keys still work (Escape lets go of what is picked).
-      const typing = t && ((t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'checkbox') || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable || t.closest('[role="menu"],[role="dialog"]'));
+      const typing =
+        t &&
+        ((t.tagName === 'INPUT' && (t as HTMLInputElement).type !== 'checkbox') ||
+          t.tagName === 'TEXTAREA' ||
+          t.tagName === 'SELECT' ||
+          t.isContentEditable ||
+          t.closest('[role="menu"],[role="dialog"]'));
       if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'f') {
         e.preventDefault();
         openSearch();

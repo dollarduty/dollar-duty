@@ -12,17 +12,45 @@ import { DINING, desktopVersion, sampleBudget } from '../support/sample-budget';
 // compareDeviceIds, as desktop decides it). The phone here holds a letter after A, as a device kept from before does, so it loses.
 const onLetters = (origin: Origin) => ({ ...origin.tab(), digitIds: () => false });
 
-const coffee = { accountId: 'CHK', transferAccountId: null, date: '2026-10-15', amount: -50, payee: { id: null, name: 'Corner Cafe' }, categoryId: DINING, memo: 'coffee', cleared: false, flag: null };
+const coffee = {
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-15',
+  amount: -50,
+  payee: { id: null, name: 'Corner Cafe' },
+  categoryId: DINING,
+  memo: 'coffee',
+  cleared: false,
+  flag: null,
+};
 
 /**
  * Desktop edits `entityId` at the same time as the phone, from knowledge that has not seen the phone's change. `seen`
  * is the entity as desktop has it, when that is from before a change of the phone's to it.
  */
-async function desktopEditsConcurrently(io: MemoryIO, entityId: string, patch: Record<string, unknown>, seen?: Record<string, unknown>) {
+async function desktopEditsConcurrently(
+  io: MemoryIO,
+  entityId: string,
+  patch: Record<string, unknown>,
+  seen?: Record<string, unknown>,
+) {
   const full = seen ?? (await openFolder(io, BUDGET, { as: 'phone' })).entities.get(entityId)!;
-  const { entityVersion: _ev, madeWithKnowledge: _mwk, isResolvedConflict: _irc, ...rest } = full as Record<string, unknown>;
+  const {
+    entityVersion: _ev,
+    madeWithKnowledge: _mwk,
+    isResolvedConflict: _irc,
+    ...rest
+  } = full as Record<string, unknown>;
   const v = desktopVersion();
-  io.files.set(`${DESKTOP}/A-${v}_A-${v + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: `A-${v}`, endVersion: `A-${v + 1}`, items: [{ ...rest, ...patch, entityVersion: `A-${v + 1}` }] }));
+  io.files.set(
+    `${DESKTOP}/A-${v}_A-${v + 1}.ydiff`,
+    JSON.stringify({
+      shortDeviceId: 'A',
+      startVersion: `A-${v}`,
+      endVersion: `A-${v + 1}`,
+      items: [{ ...rest, ...patch, entityVersion: `A-${v + 1}` }],
+    }),
+  );
 }
 
 describe('a change this phone saved that lost to desktop', () => {
@@ -42,7 +70,12 @@ describe('a change this phone saved that lost to desktop', () => {
     const receipts = listen(budget);
     await budget.sync();
     expect(receipts.all).toEqual([{ kind: 'change-lost', count: 1 }]);
-    expect(budget.view().accounts.find((a) => a.id === 'CHK')!.transactions.find((t) => t.id === txId)!.memo).toBe('desktop');
+    expect(
+      budget
+        .view()
+        .accounts.find((a) => a.id === 'CHK')!
+        .transactions.find((t) => t.id === txId)!.memo,
+    ).toBe('desktop');
 
     receipts.all.length = 0;
     await budget.sync();
@@ -57,7 +90,10 @@ describe('a change this phone saved that lost to desktop', () => {
     await budget.sync();
     budget.change({ addSchedule: { ...coffee, date: '2026-12-15', frequency: 'Monthly' } });
     await budget.sync();
-    const scheduleOf = async () => [...(await openFolder(io, BUDGET, { as: 'phone' })).entities.values()].find((e) => e.entityType === 'scheduledTransaction')!;
+    const scheduleOf = async () =>
+      [...(await openFolder(io, BUDGET, { as: 'phone' })).entities.values()].find(
+        (e) => e.entityType === 'scheduledTransaction',
+      )!;
     const before = await scheduleOf();
     const id = before.entityId;
 
@@ -83,7 +119,10 @@ describe('a change this phone saved that lost to desktop', () => {
     await budget.sync();
     budget.change({ addSchedule: { ...coffee, date: '2026-12-15', frequency: 'Monthly' } });
     await budget.sync();
-    const scheduleOf = async () => [...(await openFolder(io, BUDGET, { as: 'phone' })).entities.values()].find((e) => e.entityType === 'scheduledTransaction')!;
+    const scheduleOf = async () =>
+      [...(await openFolder(io, BUDGET, { as: 'phone' })).entities.values()].find(
+        (e) => e.entityType === 'scheduledTransaction',
+      )!;
     const before = await scheduleOf();
     const id = before.entityId;
     budget.change({ editSchedule: id, set: { amount: -60 } });

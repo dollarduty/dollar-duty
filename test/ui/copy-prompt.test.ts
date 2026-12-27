@@ -61,7 +61,8 @@ describe('the setup prompt', () => {
   });
 
   it('has its two commands in llms.txt too, in the same order', () => {
-    const commands = (text: string) => [...text.matchAll(/npx -y dollar-duty@latest (?:setup|guide)`/g)].map((m) => m[0]);
+    const commands = (text: string) =>
+      [...text.matchAll(/npx -y dollar-duty@latest (?:setup|guide)`/g)].map((m) => m[0]);
     expect(commands(llms)).toEqual(commands(SETUP_PROMPT));
   });
 

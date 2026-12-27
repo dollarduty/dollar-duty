@@ -13,7 +13,8 @@ import { useDark } from './use-dark';
  * an in-memory sample, in this device's view, so a computer tries the desktop. The dev server serves the phone alone,
  * so there it stays.
  */
-export const demoHref = (view: View, site: Site, desktopServed: boolean) => (view === 'desktop' && desktopServed ? site.desktop.demo : site.phone.demo);
+export const demoHref = (view: View, site: Site, desktopServed: boolean) =>
+  view === 'desktop' && desktopServed ? site.desktop.demo : site.phone.demo;
 
 /**
  * The first screen, with no budget open: the landing page, with Dropbox sign-in and the demo budget. `onSignIn` leaves
@@ -33,7 +34,13 @@ export function Connect({ onSignIn }: { onSignIn: (appKey: string) => void }) {
   const keyField = !device.builtInAppKey && (
     <label className="key-field">
       <span>Dropbox app key</span>
-      <input value={appKey} onInput={(e) => setAppKey(e.currentTarget.value.trim())} placeholder="From dropbox.com/developers" autoCapitalize="off" autoCorrect="off" />
+      <input
+        value={appKey}
+        onInput={(e) => setAppKey(e.currentTarget.value.trim())}
+        placeholder="From dropbox.com/developers"
+        autoCapitalize="off"
+        autoCorrect="off"
+      />
     </label>
   );
   return (

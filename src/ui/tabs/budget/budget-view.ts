@@ -2,9 +2,25 @@
 // (filters), whether each row draws a progress bar, and whether amounts are hidden. All of it is worked out
 // from the three numbers desktop already shows per category (budgeted, activity, available), so a filter or
 // bar can never disagree with the desktop. Kept on this phone only; none of it is written to the budget.
-import { type Bills, type Category, type CategoryMonth, type Currency, type Month, roundAmount, type TargetProgress, UNCATEGORIZED } from '../../../engine/budget/model';
+import {
+  type Bills,
+  type Category,
+  type CategoryMonth,
+  type Currency,
+  type Month,
+  roundAmount,
+  type TargetProgress,
+  UNCATEGORIZED,
+} from '../../../engine/budget/model';
 import { categoryMatches } from '../../../engine/budget/view';
-import { type FilterId, FILTERS, isViewChoice, passesFilter, TARGET_FILTERS, type ViewChoice } from '../../../engine/budget/plan';
+import {
+  type FilterId,
+  FILTERS,
+  isViewChoice,
+  passesFilter,
+  TARGET_FILTERS,
+  type ViewChoice,
+} from '../../../engine/budget/plan';
 import type { TabChoices } from './tab-choices';
 
 export { type FilterId, FILTERS, passesFilter, TARGET_FILTERS };
@@ -25,13 +41,20 @@ export function readPrefs(saved: Omit<TabChoices, 'collapsed'>): BudgetPrefs {
   };
 }
 
-
 // A summary line's figure, in the engine so both views sign it alike (UI-35).
 export { summaryPart } from '../../../engine/budget/plan';
 
 /** The month to open on: the one picked if the budget has it, else this month or the latest before it, else the first. */
-export function chooseMonth(months: Pick<Month, 'month'>[], picked: string | null, thisMonth: string): string | undefined {
-  return (picked && months.find((m) => m.month === picked)?.month) ?? [...months].reverse().find((m) => m.month <= thisMonth)?.month ?? months[0]?.month;
+export function chooseMonth(
+  months: Pick<Month, 'month'>[],
+  picked: string | null,
+  thisMonth: string,
+): string | undefined {
+  return (
+    (picked && months.find((m) => m.month === picked)?.month) ??
+    [...months].reverse().find((m) => m.month <= thisMonth)?.month ??
+    months[0]?.month
+  );
 }
 
 /** The categories of a budget, grouped in order, without the Income group. */
@@ -79,11 +102,26 @@ export function visibleGroups<C extends { id: string; name?: string }>(
       const all = cats.map((c) => ({ c, v: categories[c.id] ?? ([0, 0, 0] as CategoryMonth) }));
       return {
         group,
-        rows: all.filter((r) => (only ? only.has(r.c.id) : passesFilter(filter, r.v, currency, targets?.[r.c.id], owed[r.c.id], bills?.[r.c.id]?.short)) && categoryMatches(search, group, r.c.name ?? '')),
+        rows: all.filter(
+          (r) =>
+            (only
+              ? only.has(r.c.id)
+              : passesFilter(filter, r.v, currency, targets?.[r.c.id], owed[r.c.id], bills?.[r.c.id]?.short)) &&
+            categoryMatches(search, group, r.c.name ?? ''),
+        ),
         // Rounded as the engine rounds a month's sums, so a group never shows a floating-point remainder (UI-34).
-        budgeted: roundAmount(all.reduce((sum, r) => sum + r.v[0], 0), currency.digits),
-        outflows: roundAmount(all.reduce((sum, r) => sum + r.v[1], 0), currency.digits),
-        available: roundAmount(all.reduce((sum, r) => sum + r.v[2], 0), currency.digits),
+        budgeted: roundAmount(
+          all.reduce((sum, r) => sum + r.v[0], 0),
+          currency.digits,
+        ),
+        outflows: roundAmount(
+          all.reduce((sum, r) => sum + r.v[1], 0),
+          currency.digits,
+        ),
+        available: roundAmount(
+          all.reduce((sum, r) => sum + r.v[2], 0),
+          currency.digits,
+        ),
         overspent: all.filter((r) => passesFilter('overspent', r.v, currency)).length,
       };
     })
@@ -102,7 +140,12 @@ export const UNCATEGORIZED_CATEGORY: Category = {
  * Desktop's Uncategorized group, or null while there is no uncategorised money to show. It carries no entity, so it is built beside the real
  * groups rather than from `view.categories`, and never reaches the pickers.
  */
-export function uncategorizedGroup(categories: Record<string, CategoryMonth>, filter: FilterId, currency: Currency, search = ''): GroupRows<Category> | null {
+export function uncategorizedGroup(
+  categories: Record<string, CategoryMonth>,
+  filter: FilterId,
+  currency: Currency,
+  search = '',
+): GroupRows<Category> | null {
   const v = categories[UNCATEGORIZED];
   if (!v) return null;
   if (!categoryMatches(search, UNCATEGORIZED_CATEGORY.group, UNCATEGORIZED_CATEGORY.name)) return null;
@@ -132,9 +175,19 @@ export function collapsibleGroups(categories: Category[], hidden: Category[]): s
 /** What the hidden categories' header says: every one of them, whatever a search or filter leaves out. */
 export const hiddenWords = (count: number) => `${count} hidden ${count === 1 ? 'category' : 'categories'}`;
 
-export function hiddenGroup(hidden: Category[], categories: Record<string, CategoryMonth>, filter: FilterId, currency: Currency, targets?: Record<string, TargetProgress>, only?: Set<string>, search = ''): GroupRows<Category> | null {
+export function hiddenGroup(
+  hidden: Category[],
+  categories: Record<string, CategoryMonth>,
+  filter: FilterId,
+  currency: Currency,
+  targets?: Record<string, TargetProgress>,
+  only?: Set<string>,
+  search = '',
+): GroupRows<Category> | null {
   if (hidden.length === 0) return null;
-  return visibleGroups([['Hidden Categories', hidden]], categories, filter, currency, targets, {}, only, search)[0] ?? null;
+  return (
+    visibleGroups([['Hidden Categories', hidden]], categories, filter, currency, targets, {}, only, search)[0] ?? null
+  );
 }
 
 /** One of a month's overspent categories, for the Cover bar and its list: credit when new YNAB marks it owed on a card. */
@@ -148,7 +201,11 @@ export interface OverspentRow {
  * The month's overspent categories, in the budget's order: the visible ones, then the hidden ones (hidden categories stay
  * in the month's totals). Income is not a category to cover, and Uncategorized has no category entity to move money in.
  */
-export function overspentCategories(categories: Category[], month: Record<string, CategoryMonth>, hidden: Category[] = []): OverspentRow[] {
+export function overspentCategories(
+  categories: Category[],
+  month: Record<string, CategoryMonth>,
+  hidden: Category[] = [],
+): OverspentRow[] {
   const rows: OverspentRow[] = [];
   for (const c of [...categories, ...hidden]) {
     if (c.income) continue;

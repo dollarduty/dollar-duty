@@ -17,10 +17,27 @@ import { isCardType, preYnabDebtCategoryId, UNCATEGORIZED } from '../../core/sch
 import type { TargetProgress } from '../../core/targets';
 import type { Account, CategoryMonth, Month } from '../model';
 
-export type AutoAssign = 'underfunded' | 'assigned-last-month' | 'spent-last-month' | 'average-assigned' | 'average-spent' | 'reduce-overfunding' | 'reset-available' | 'reset-assigned';
+export type AutoAssign =
+  | 'underfunded'
+  | 'assigned-last-month'
+  | 'spent-last-month'
+  | 'average-assigned'
+  | 'average-spent'
+  | 'reduce-overfunding'
+  | 'reset-available'
+  | 'reset-assigned';
 
 /** The options in YNAB's order, worded as YNAB words them, the same in both views. */
-export const AUTO_ASSIGN: readonly AutoAssign[] = ['underfunded', 'assigned-last-month', 'spent-last-month', 'average-assigned', 'average-spent', 'reduce-overfunding', 'reset-available', 'reset-assigned'];
+export const AUTO_ASSIGN: readonly AutoAssign[] = [
+  'underfunded',
+  'assigned-last-month',
+  'spent-last-month',
+  'average-assigned',
+  'average-spent',
+  'reduce-overfunding',
+  'reset-available',
+  'reset-assigned',
+];
 export const AUTO_ASSIGN_WORDS: Record<AutoAssign, string> = {
   underfunded: 'Underfunded',
   'assigned-last-month': 'Assigned Last Month',
@@ -33,12 +50,18 @@ export const AUTO_ASSIGN_WORDS: Record<AutoAssign, string> = {
 };
 
 /** The same two for a card's payment category on its own: what was paid to the card. */
-const PAID_WORDS: Partial<Record<AutoAssign, string>> = { 'spent-last-month': 'Paid Last Month', 'average-spent': 'Average Paid' };
+const PAID_WORDS: Partial<Record<AutoAssign, string>> = {
+  'spent-last-month': 'Paid Last Month',
+  'average-spent': 'Average Paid',
+};
 
 /** What the cards owe, by their payment category's id: what an open card's balance is below zero, 0 when it isn't. */
-export function cardsOwe(accounts: readonly Pick<Account, 'id' | 'balance' | 'onBudget' | 'type'>[]): Record<string, number> {
+export function cardsOwe(
+  accounts: readonly Pick<Account, 'id' | 'balance' | 'onBudget' | 'type'>[],
+): Record<string, number> {
   const owed: Record<string, number> = {};
-  for (const a of accounts) if (a.onBudget && isCardType(a.type)) owed[preYnabDebtCategoryId(a.id)] = Math.max(0, -a.balance);
+  for (const a of accounts)
+    if (a.onBudget && isCardType(a.type)) owed[preYnabDebtCategoryId(a.id)] = Math.max(0, -a.balance);
   return owed;
 }
 
@@ -53,11 +76,19 @@ export function cardsOwe(accounts: readonly Pick<Account, 'id' | 'balance' | 'on
  * so the larger of the two is asked (DD Eval's Travel Rewards Card in January: $650.00, not both).
  * 0 when nothing, and always for Uncategorized.
  */
-export function underfundedOf(categoryId: string, cell: CategoryMonth | undefined, target: TargetProgress | undefined, owed?: number, covering?: number, bills = 0): number {
+export function underfundedOf(
+  categoryId: string,
+  cell: CategoryMonth | undefined,
+  target: TargetProgress | undefined,
+  owed?: number,
+  covering?: number,
+  bills = 0,
+): number {
   if (categoryId === UNCATEGORIZED) return 0;
   const short = target?.state === 'underfunded' ? target.underfunded : 0;
   const available = cell?.[2] ?? 0;
-  const gap = owed === undefined || target?.payoff || (covering !== undefined && target) ? 0 : owed - (covering ?? 0) - available;
+  const gap =
+    owed === undefined || target?.payoff || (covering !== undefined && target) ? 0 : owed - (covering ?? 0) - available;
   return Math.max(short, -available, gap, bills, 0);
 }
 
@@ -65,7 +96,12 @@ export function underfundedOf(categoryId: string, cell: CategoryMonth | undefine
  * What Reduce Overfunding takes off one category: beyond what its target asks, or for a card beyond what it owes. A card
  * being paid off by a date goes by its target. (DD Eval, December: $638.17 in all, its Everyday Card $88.46 of it.)
  */
-export function overfundedOf(categoryId: string, cell: CategoryMonth | undefined, target: TargetProgress | undefined, owed?: number): number {
+export function overfundedOf(
+  categoryId: string,
+  cell: CategoryMonth | undefined,
+  target: TargetProgress | undefined,
+  owed?: number,
+): number {
   if (categoryId === UNCATEGORIZED || !cell) return 0;
   if (owed !== undefined && !target?.payoff) return Math.max(0, Math.min(cell[2] - owed, cell[0]));
   return target?.state === 'overfunded' ? target.over : 0;
@@ -92,12 +128,17 @@ interface Inputs {
 }
 
 /** Each category's assigned under one option, in currency units, before leaving out what it doesn't change. */
-function amounts(kind: AutoAssign, { months, month, categoryIds, owed, digits }: Inputs, whole: boolean): Map<string, number> {
+function amounts(
+  kind: AutoAssign,
+  { months, month, categoryIds, owed, digits }: Inputs,
+  whole: boolean,
+): Map<string, number> {
   const byMonth = new Map(months.map((m) => [m.month, m]));
   const now = byMonth.get(month);
   const cellOf = (m: string, id: string) => byMonth.get(m)?.categories[id];
   /** What a category spent in a month; for a card's payment category, what was paid to the card. */
-  const spentIn = (m: string, id: string, card: boolean) => (card ? (byMonth.get(m)?.paid?.[id] ?? 0) : -(cellOf(m, id)?.[1] ?? 0));
+  const spentIn = (m: string, id: string, card: boolean) =>
+    card ? (byMonth.get(m)?.paid?.[id] ?? 0) : -(cellOf(m, id)?.[1] ?? 0);
   const scale = 10 ** digits;
   const units = (n: number) => Math.round(n * scale);
   const last = addMonths(month, -1);
@@ -110,7 +151,18 @@ function amounts(kind: AutoAssign, { months, month, categoryIds, owed, digits }:
     const target = now?.targets?.[id];
     switch (kind) {
       case 'underfunded':
-        out.set(id, assigned + underfundedOf(id, cell, target, card ? owed[id] : undefined, whole ? (now?.covering?.[id] ?? 0) : undefined, now?.bills?.[id]?.short));
+        out.set(
+          id,
+          assigned +
+            underfundedOf(
+              id,
+              cell,
+              target,
+              card ? owed[id] : undefined,
+              whole ? (now?.covering?.[id] ?? 0) : undefined,
+              now?.bills?.[id]?.short,
+            ),
+        );
         break;
       case 'reduce-overfunding':
         out.set(id, assigned - overfundedOf(id, cell, target, card ? owed[id] : undefined));
@@ -162,7 +214,14 @@ export function autoAssignOption(kind: AutoAssign, inputs: Inputs, whole = true)
     delta += after - before;
     if (after !== before) assign[id] = after;
   }
-  const figure = kind === 'underfunded' ? delta : kind === 'reduce-overfunding' ? -delta : kind === 'reset-available' || kind === 'reset-assigned' ? 0 : total;
+  const figure =
+    kind === 'underfunded'
+      ? delta
+      : kind === 'reduce-overfunding'
+        ? -delta
+        : kind === 'reset-available' || kind === 'reset-assigned'
+          ? 0
+          : total;
   const [only] = whole || inputs.categoryIds.length !== 1 ? [] : inputs.categoryIds;
   const label = (only !== undefined && only in inputs.owed && PAID_WORDS[kind]) || AUTO_ASSIGN_WORDS[kind];
   return { kind, label, figure: roundAmount(figure, digits), assign };
@@ -173,11 +232,16 @@ export function autoAssignOption(kind: AutoAssign, inputs: Inputs, whole = true)
  * `whole` false: for one category on its own (`categoryIds` holding just it), as YNAB's inspector lists them for it.
  */
 export function autoAssignOptions(inputs: Inputs, whole = true): AutoAssignOption[] {
-  return AUTO_ASSIGN.map((k) => autoAssignOption(k, inputs, whole)).filter((o) => (o.kind !== 'underfunded' && o.kind !== 'reduce-overfunding') || Object.keys(o.assign).length > 0);
+  return AUTO_ASSIGN.map((k) => autoAssignOption(k, inputs, whole)).filter(
+    (o) => (o.kind !== 'underfunded' && o.kind !== 'reduce-overfunding') || Object.keys(o.assign).length > 0,
+  );
 }
 
 /** What one category's assigned becomes under each option, for its cell's menu: those that would change it, in YNAB's order. */
-export function autoAssignCell(inputs: Omit<Inputs, 'categoryIds'>, categoryId: string): { kind: AutoAssign; label: string; amount: number }[] {
+export function autoAssignCell(
+  inputs: Omit<Inputs, 'categoryIds'>,
+  categoryId: string,
+): { kind: AutoAssign; label: string; amount: number }[] {
   return AUTO_ASSIGN.flatMap((kind) => {
     const o = autoAssignOption(kind, { ...inputs, categoryIds: [categoryId] }, false);
     return categoryId in o.assign ? [{ kind, label: o.label, amount: o.assign[categoryId] }] : [];
@@ -185,7 +249,16 @@ export function autoAssignCell(inputs: Omit<Inputs, 'categoryIds'>, categoryId: 
 }
 
 /** What the options read from a view of the budget for `month`: its shown categories, and on new YNAB's rules what the cards owe. */
-export function autoAssignInputs(view: { months: readonly Month[]; categories: readonly { id: string; income: boolean }[]; accounts: readonly Pick<Account, 'id' | 'balance' | 'onBudget' | 'type'>[]; rules: string; currency: { digits: number } }, month: string): Inputs {
+export function autoAssignInputs(
+  view: {
+    months: readonly Month[];
+    categories: readonly { id: string; income: boolean }[];
+    accounts: readonly Pick<Account, 'id' | 'balance' | 'onBudget' | 'type'>[];
+    rules: string;
+    currency: { digits: number };
+  },
+  month: string,
+): Inputs {
   return {
     months: view.months,
     month,
@@ -196,7 +269,12 @@ export function autoAssignInputs(view: { months: readonly Month[]; categories: r
 }
 
 /** What both views ask before an option is applied to a whole month; `categories` is how many it changes. */
-export function autoAssignQuestion(o: Pick<AutoAssignOption, 'kind' | 'figure' | 'assign'>, month: string, lastMonth: string, money: (n: number) => string): string {
+export function autoAssignQuestion(
+  o: Pick<AutoAssignOption, 'kind' | 'figure' | 'assign'>,
+  month: string,
+  lastMonth: string,
+  money: (n: number) => string,
+): string {
   const n = Object.keys(o.assign).length;
   const changes = `This changes ${n === 1 ? '1 category' : `${n} categories`}.`;
   switch (o.kind) {
@@ -220,4 +298,9 @@ export function autoAssignQuestion(o: Pick<AutoAssignOption, 'kind' | 'figure' |
 }
 
 /** The month's options are worded as YNAB's month panel words them: its two resets in the plural. */
-export const autoAssignMonthLabel = (kind: AutoAssign) => (kind === 'reset-available' ? 'Reset Available Amounts' : kind === 'reset-assigned' ? 'Reset Assigned Amounts' : AUTO_ASSIGN_WORDS[kind]);
+export const autoAssignMonthLabel = (kind: AutoAssign) =>
+  kind === 'reset-available'
+    ? 'Reset Available Amounts'
+    : kind === 'reset-assigned'
+      ? 'Reset Assigned Amounts'
+      : AUTO_ASSIGN_WORDS[kind];

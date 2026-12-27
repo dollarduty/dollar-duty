@@ -61,14 +61,25 @@ export function BudgetPage() {
   useEffect(() => {
     if (!chipsWidth) return;
     try {
-      localStorage.setItem(BUDGET_SIZES_KEY, JSON.stringify({ chips: chipsWidth, actions: actionsWidth, dates: view.currency.dates, more: list.hasTargets || view.customViews.views.length > 0 }));
+      localStorage.setItem(
+        BUDGET_SIZES_KEY,
+        JSON.stringify({
+          chips: chipsWidth,
+          actions: actionsWidth,
+          dates: view.currency.dates,
+          more: list.hasTargets || view.customViews.views.length > 0,
+        }),
+      );
     } catch {
       // Storage is blocked: the placeholder sizes its columns as a first visit's.
     }
   }, [chipsWidth, actionsWidth, view.currency.dates, list.hasTargets, view.customViews.views.length]);
   // Compact rows are shorter: the rows read the page's --dd-row (41px and a 1px line, or 30px when Compact is on).
   // The names column is sticky, so a month scrolled into view stops at its edge, not under it.
-  const rowHeight = { '--dd-row': rows.compact ? '30px' : '41px', scrollPaddingInlineStart: shown.names } as CSSProperties;
+  const rowHeight = {
+    '--dd-row': rows.compact ? '30px' : '41px',
+    scrollPaddingInlineStart: shown.names,
+  } as CSSProperties;
   // Shades at the months' edges while they scroll sideways (scroll-edges.ts).
   useScrollEdges(page);
 
@@ -76,106 +87,136 @@ export function BudgetPage() {
     // One scroll area: the table's header sticks at its top as the rows scroll under it. Narrower than the table's least
     // width (model/budget-grid.ts tableMinWidth) it scrolls sideways too.
     <SearchFind.Provider value={find.search}>
-    <InspectContext.Provider value={inspector.inspectContext}>
-    <PickedContext.Provider value={inspector.pickedContext}>
-    <MovesContext.Provider value={moves.context}>
-    <div className="dd-budget-wrap" data-least-row="" style={{ '--dd-page-least': `${shown.pageLeast}px` } as CSSProperties}>
-    <div className="dd-budget-pane">
-    <div ref={page} className="dd-budget-page" style={rowHeight} data-scrollbar-in-padding="" onPointerDownCapture={shown.followMonth} onFocusCapture={shown.followMonth}>
-      <CategoryTable
-        rules={view.rules}
-        groups={list.groups}
-        uncategorized={list.uncategorized}
-        hidden={list.hiddenListed}
-        hiddenOpen={list.hiddenOpen}
-        onToggleHidden={list.toggleHidden}
-        months={months}
-        thisMonth={thisMonth}
-        figure={shown.figure}
-        names={shown.names}
-        bars={rows.withBars}
-        // A search shows what it finds, inside a shut group too; the groups stay as they were for after.
-        collapsed={list.shut}
-        onToggle={list.toggle}
-        addingGroup={newGroup.addingGroup}
-        groupNames={view.groups.map((g) => g.name)}
-        onAddGroup={newGroup.addGroup}
-        onCloseNewGroup={newGroup.closeNewGroup}
-        fresh={newGroup.fresh}
-        onReveal={reveal}
-        corner={
-          <BudgetCorner
-            list={list}
-            find={find}
-            moves={moves}
-            monthNamed={several ? monthName(several.month, view.currency.dates) : undefined}
-            addingGroup={newGroup.addingGroup}
-            onAddGroup={newGroup.openNewGroup}
-            onViewDialog={setViewDialog}
-            onChipsWidth={setChipsWidth}
-            onActionsWidth={setActionsWidth}
-          />
-        }
-        search={<PageWords />}
-        cornerActions={<FoldAll collapseAll={list.collapseAll} onFold={list.foldAll} />}
-        rowsControl={<RowsControl mode={rows.mode} onMode={rows.chooseMode} />}
-        monthHead={(m) => (
-          <MonthCard
-            month={m}
-            inspected={m.month === several?.month}
-            warning={shown.warningOn === m.month ? shown.futureWarning ?? undefined : undefined}
-            onShowMonth={shown.goToMonth}
-          />
-        )}
-        empty={list.narrowed && list.listed === 0 ? <EmptyList list={list} month={several && monthName(several.month, view.currency.dates)} /> : undefined}
-      />
-      {/* The month strip, in the title bar's start (Titlebar's slot), as macOS Calendar's Today and arrows are: the
+      <InspectContext.Provider value={inspector.inspectContext}>
+        <PickedContext.Provider value={inspector.pickedContext}>
+          <MovesContext.Provider value={moves.context}>
+            <div
+              className="dd-budget-wrap"
+              data-least-row=""
+              style={{ '--dd-page-least': `${shown.pageLeast}px` } as CSSProperties}
+            >
+              <div className="dd-budget-pane">
+                <div
+                  ref={page}
+                  className="dd-budget-page"
+                  style={rowHeight}
+                  data-scrollbar-in-padding=""
+                  onPointerDownCapture={shown.followMonth}
+                  onFocusCapture={shown.followMonth}
+                >
+                  <CategoryTable
+                    rules={view.rules}
+                    groups={list.groups}
+                    uncategorized={list.uncategorized}
+                    hidden={list.hiddenListed}
+                    hiddenOpen={list.hiddenOpen}
+                    onToggleHidden={list.toggleHidden}
+                    months={months}
+                    thisMonth={thisMonth}
+                    figure={shown.figure}
+                    names={shown.names}
+                    bars={rows.withBars}
+                    // A search shows what it finds, inside a shut group too; the groups stay as they were for after.
+                    collapsed={list.shut}
+                    onToggle={list.toggle}
+                    addingGroup={newGroup.addingGroup}
+                    groupNames={view.groups.map((g) => g.name)}
+                    onAddGroup={newGroup.addGroup}
+                    onCloseNewGroup={newGroup.closeNewGroup}
+                    fresh={newGroup.fresh}
+                    onReveal={reveal}
+                    corner={
+                      <BudgetCorner
+                        list={list}
+                        find={find}
+                        moves={moves}
+                        monthNamed={several ? monthName(several.month, view.currency.dates) : undefined}
+                        addingGroup={newGroup.addingGroup}
+                        onAddGroup={newGroup.openNewGroup}
+                        onViewDialog={setViewDialog}
+                        onChipsWidth={setChipsWidth}
+                        onActionsWidth={setActionsWidth}
+                      />
+                    }
+                    search={<PageWords />}
+                    cornerActions={<FoldAll collapseAll={list.collapseAll} onFold={list.foldAll} />}
+                    rowsControl={<RowsControl mode={rows.mode} onMode={rows.chooseMode} />}
+                    monthHead={(m) => (
+                      <MonthCard
+                        month={m}
+                        inspected={m.month === several?.month}
+                        warning={shown.warningOn === m.month ? (shown.futureWarning ?? undefined) : undefined}
+                        onShowMonth={shown.goToMonth}
+                      />
+                    )}
+                    empty={
+                      list.narrowed && list.listed === 0 ? (
+                        <EmptyList list={list} month={several && monthName(several.month, view.currency.dates)} />
+                      ) : undefined
+                    }
+                  />
+                  {/* The month strip, in the title bar's start (Titlebar's slot), as macOS Calendar's Today and arrows are: the
           table's header no longer gives it a row of its own. */}
-      <InTitlebar>
-          <MonthStrip
-            first={shown.first}
-            count={months.length}
-            selected={inspected?.month}
-            current={thisMonth}
-            dates={view.currency.dates}
-            from={view.months[0]?.month ?? thisMonth}
-            to={view.months.at(-1)?.month ?? thisMonth}
-            landsAt={(m) => clampFirstMonth(view.months, m, months.length) ?? m}
-            // A month clicked, or picked, is the selected one too (its dot, its card's cap); the arrows only step.
-            onSelect={(m, reveal) => {
-              shown.goTo(m, reveal);
-              if (reveal === m) shown.setChosenMonth(m);
-            }}
-          />
-      </InTitlebar>
-      {/* Under a list a filter or search has cut down: how many show and what chose them, and the way back. */}
-      {list.narrowed && list.listed > 0 && (
-        <p className="dd-view-hint" role="note">
-          {list.words.hint}
-          <Button variant="bare" onPress={list.clearNarrowing}>
-            {list.words.clear}
-          </Button>
-        </p>
-      )}
-      {/* The count, read out as the list changes: nothing on screen says it where the field is. */}
-      <span role="status" className="dd-visually-hidden">
-        {list.narrowed ? list.words.say : ''}
-      </span>
-    </div>
-    {/* YNAB 4's: the scrollbar runs beside the rows alone. Over its strip beside the header, a box that carries the
+                  <InTitlebar>
+                    <MonthStrip
+                      first={shown.first}
+                      count={months.length}
+                      selected={inspected?.month}
+                      current={thisMonth}
+                      dates={view.currency.dates}
+                      from={view.months[0]?.month ?? thisMonth}
+                      to={view.months.at(-1)?.month ?? thisMonth}
+                      landsAt={(m) => clampFirstMonth(view.months, m, months.length) ?? m}
+                      // A month clicked, or picked, is the selected one too (its dot, its card's cap); the arrows only step.
+                      onSelect={(m, reveal) => {
+                        shown.goTo(m, reveal);
+                        if (reveal === m) shown.setChosenMonth(m);
+                      }}
+                    />
+                  </InTitlebar>
+                  {/* Under a list a filter or search has cut down: how many show and what chose them, and the way back. */}
+                  {list.narrowed && list.listed > 0 && (
+                    <p className="dd-view-hint" role="note">
+                      {list.words.hint}
+                      <Button variant="bare" onPress={list.clearNarrowing}>
+                        {list.words.clear}
+                      </Button>
+                    </p>
+                  )}
+                  {/* The count, read out as the list changes: nothing on screen says it where the field is. */}
+                  <span role="status" className="dd-visually-hidden">
+                    {list.narrowed ? list.words.say : ''}
+                  </span>
+                </div>
+                {/* YNAB 4's: the scrollbar runs beside the rows alone. Over its strip beside the header, a box that carries the
         header's lines on to the edge (budget.css .dd-scroll-plug). */}
-    <div className="dd-scroll-plug" aria-hidden="true" />
-    {/* Months under the pinned names, and more past the far edge (scroll-edges.ts, budget.css .dd-edge-shade). */}
-    <div className="dd-edge-shade dd-edge-start" aria-hidden="true" />
-    <div className="dd-edge-shade dd-edge-end" aria-hidden="true" />
-    </div>
-    {inspector.inspecting && inspected && <Inspector month={inspected} picked={inspector.picked} asked={inspector.asked} inView={list.viewed} onPick={(id) => inspector.setPicked(id ? [id] : [])} onClose={() => inspector.setInspecting(false)} />}
-    <ViewDialogHost dialog={viewDialog} targets={list.hasTargets} picked={inspector.picked} onDialog={setViewDialog} onChoose={list.setFilter} />
-    {moves.popover}
-    </div>
-    </MovesContext.Provider>
-    </PickedContext.Provider>
-    </InspectContext.Provider>
+                <div className="dd-scroll-plug" aria-hidden="true" />
+                {/* Months under the pinned names, and more past the far edge (scroll-edges.ts, budget.css .dd-edge-shade). */}
+                <div className="dd-edge-shade dd-edge-start" aria-hidden="true" />
+                <div className="dd-edge-shade dd-edge-end" aria-hidden="true" />
+              </div>
+              {inspector.inspecting && inspected && (
+                <Inspector
+                  month={inspected}
+                  picked={inspector.picked}
+                  asked={inspector.asked}
+                  inView={list.viewed}
+                  onPick={(id) => inspector.setPicked(id ? [id] : [])}
+                  onClose={() => inspector.setInspecting(false)}
+                />
+              )}
+              <ViewDialogHost
+                dialog={viewDialog}
+                targets={list.hasTargets}
+                picked={inspector.picked}
+                onDialog={setViewDialog}
+                onChoose={list.setFilter}
+              />
+              {moves.popover}
+            </div>
+          </MovesContext.Provider>
+        </PickedContext.Provider>
+      </InspectContext.Provider>
     </SearchFind.Provider>
   );
 }

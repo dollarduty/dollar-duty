@@ -6,10 +6,12 @@ export const AGE_OF_MONEY_REPORT_WORDS = {
   average: 'Average',
   understanding: 'Understanding Age of Money',
   description1: 'Age of Money is how long, on average, money sits in your account(s) between earning and spending it.',
-  description2: 'Want to have more time to make decisions? Tired of shifting money around at the last minute? Use Age of Money to help gauge the time between earning and spending.',
+  description2:
+    'Want to have more time to make decisions? Tired of shifting money around at the last minute? Use Age of Money to help gauge the time between earning and spending.',
   // Our engine has no ten-transaction minimum (YNAB's copy), so the empty state says what this page actually needs.
   emptyTitle: 'No Age of Money yet.',
-  emptyDescription: 'It is worked out from what has been spent from the budget’s cash accounts. Once something is, it shows here.',
+  emptyDescription:
+    'It is worked out from what has been spent from the budget’s cash accounts. Once something is, it shows here.',
 } as const;
 
 export interface AgeOfMoneyWindow {
@@ -41,18 +43,25 @@ export interface AgeOfMoneyReport {
 }
 
 /** Age of Money's months as YNAB's report takes them: from the first month with a figure to this month, no future months. */
-export function ageOfMoneyReport(months: readonly { month: string; days: number | null }[], current: string): AgeOfMoneyReport {
+export function ageOfMoneyReport(
+  months: readonly { month: string; days: number | null }[],
+  current: string,
+): AgeOfMoneyReport {
   const points = months
     .filter((m): m is AgeOfMoneyPoint => m.month <= current && m.days !== null)
     .map((m) => ({ month: m.month, days: m.days }))
     .sort((a, b) => a.month.localeCompare(b.month));
   // YNAB offers no window control until there is more than six months to choose from, and adds 2 Years past twelve.
-  const windows = points.length > 12 ? [...AGE_OF_MONEY_WINDOWS] : points.length > 6 ? AGE_OF_MONEY_WINDOWS.slice(0, 2) : [];
+  const windows =
+    points.length > 12 ? [...AGE_OF_MONEY_WINDOWS] : points.length > 6 ? AGE_OF_MONEY_WINDOWS.slice(0, 2) : [];
   return { points, current: points.at(-1)?.days ?? null, windows };
 }
 
 /** The latest months inside a window, and their average age for the dashed reference overlay. */
-export function ageOfMoneySlice(points: readonly AgeOfMoneyPoint[], monthsToShow: number): { points: AgeOfMoneyPoint[]; average: number | null } {
+export function ageOfMoneySlice(
+  points: readonly AgeOfMoneyPoint[],
+  monthsToShow: number,
+): { points: AgeOfMoneyPoint[]; average: number | null } {
   const shown = points.slice(-Math.max(1, monthsToShow));
   const average = shown.length === 0 ? null : shown.reduce((sum, p) => sum + p.days, 0) / shown.length;
   return { points: shown, average };

@@ -43,8 +43,11 @@ export class Sim {
 
   constructor(ids: string[], entities: string[]) {
     // Every device starts from the same snapshot, like opening one Budget.yfull.
-    const base = entities.map((id): Entity => ({ entityId: id, entityType: 'transaction', entityVersion: 'A-0', f1: 0, f2: 0 }));
-    for (const d of ids) this.devices.set(d, { device: openDevice(d, { entities: base }), visible: new Map(), published: 0 });
+    const base = entities.map(
+      (id): Entity => ({ entityId: id, entityType: 'transaction', entityVersion: 'A-0', f1: 0, f2: 0 }),
+    );
+    for (const d of ids)
+      this.devices.set(d, { device: openDevice(d, { entities: base }), visible: new Map(), published: 0 });
   }
 
   entity(device: string, entityId: string): Entity | undefined {
@@ -59,7 +62,15 @@ export class Sim {
     const d = this.devices.get(device)!.device;
     if (d.entities.get(entityId)?.isTombstone) return;
     d.write(entityId, { [field]: value });
-    this.ghosts.push({ kind: 'edit', device, entityId, field, value, counter: d.knowledge.get(device), knowledge: d.knowledge });
+    this.ghosts.push({
+      kind: 'edit',
+      device,
+      entityId,
+      field,
+      value,
+      counter: d.knowledge.get(device),
+      knowledge: d.knowledge,
+    });
   }
 
   delete(device: string, entityId: string) {
@@ -89,7 +100,8 @@ export class Sim {
       view.visible.set(p.name, p.content.slice(0, Math.max(1, Math.floor(p.content.length / 2))));
     } else {
       view.visible.set(p.name, p.content);
-      if (fault === 'duplicate') view.visible.set(p.name.replace('.ydiff', " (iPhone's conflicted copy 2026-10-16).ydiff"), p.content);
+      if (fault === 'duplicate')
+        view.visible.set(p.name.replace('.ydiff', " (iPhone's conflicted copy 2026-10-16).ydiff"), p.content);
     }
   }
 
@@ -114,7 +126,9 @@ export class Sim {
   }
 
   fingerprint(): string {
-    return [...this.devices.keys()].map((d) => `${d}:${this.knowledge(d)}:${this.published.length}:${this.state(d)}`).join('|');
+    return [...this.devices.keys()]
+      .map((d) => `${d}:${this.knowledge(d)}:${this.published.length}:${this.state(d)}`)
+      .join('|');
   }
 
   /** Replicated values only (what a user sees), per device. */

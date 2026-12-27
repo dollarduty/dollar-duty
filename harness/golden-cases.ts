@@ -12,7 +12,17 @@
 //
 // The maker refuses to change a golden unless the change is accepted, so this module never edits anything itself.
 
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  cpSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import type { Change } from '../src/engine/budget/changes';
@@ -103,7 +113,8 @@ export const beforeDir = (c: GoldenCase) => join(c.dir, 'before');
 /** Reads one case.json. */
 export function readCase(dir: string): GoldenCase {
   const raw = JSON.parse(readFileSync(join(dir, 'case.json'), 'utf8')) as Partial<GoldenCase>;
-  if (!raw.name || !raw.month || !raw.today || !raw.madeBy) throw new Error(`${dir}/case.json needs name, month, today and madeBy`);
+  if (!raw.name || !raw.month || !raw.today || !raw.madeBy)
+    throw new Error(`${dir}/case.json needs name, month, today and madeBy`);
   return {
     name: raw.name,
     dir,
@@ -216,7 +227,13 @@ export async function runPhoneWrites(folder: string, pw: PhoneWrites, o: { today
   // desktop made the case, or the dates it enters move with the calendar.
   const [y, m, d] = (o.today ?? '').split('-').map(Number);
   const clock = o.today ? () => new Date(y, m - 1, d, 12).getTime() : undefined;
-  const phone = await openPhone(folder, { folder: nodeIO, name: pw.name, newId: idsFor(pw.seed), clock, digitIds: pw.digitIds });
+  const phone = await openPhone(folder, {
+    folder: nodeIO,
+    name: pw.name,
+    newId: idsFor(pw.seed),
+    clock,
+    digitIds: pw.digitIds,
+  });
   const created = new Map<string, string[]>();
   const fill = (value: unknown): unknown => {
     if (typeof value === 'string') {
@@ -228,7 +245,8 @@ export async function runPhoneWrites(folder: string, pw: PhoneWrites, o: { today
       return id + (m[3] ?? '');
     }
     if (Array.isArray(value)) return value.map(fill);
-    if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v)]));
+    if (value && typeof value === 'object')
+      return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, fill(v)]));
     return value;
   };
   // A split's lines ride inside their transaction; flatten them so a case can name one.
@@ -258,7 +276,8 @@ export async function runPhoneWrites(folder: string, pw: PhoneWrites, o: { today
       } else {
         // The other side of a split's transfer line comes after the transactions the change made, so "$created:transaction:n"
         // names the split whatever its GUID; a case names the other side by its line ("…:subTransaction:2_T_0").
-        const lineSide = (id: string) => /_T_\d+$/.test(id) && now.get(id.replace(/_T_\d+$/, ''))?.entityType === 'subTransaction';
+        const lineSide = (id: string) =>
+          /_T_\d+$/.test(id) && now.get(id.replace(/_T_\d+$/, ''))?.entityType === 'subTransaction';
         ids.sort((a, b) => Number(lineSide(a)) - Number(lineSide(b)) || (a < b ? -1 : 1));
       }
       created.set(type, [...(created.get(type) ?? []), ...ids]);
@@ -268,21 +287,31 @@ export async function runPhoneWrites(folder: string, pw: PhoneWrites, o: { today
   const device = await phone.device();
   // A sync that sent something also backs the budget up (desktop does after a save); the backup is not this device's
   // state file, so it is set aside here as desktop's own retention does.
-  const ours = (tree: Map<string, string>) => new Map([...tree].filter(([p]) => !/(^|\/)Backup_[^/]*\.y4backup$/.test(p) && !p.includes('/Exports/')));
-  assertOnlyOwnFilesChanged(ours(before), ours(readTree(folder)), { deviceGUID: device.guid, shortDeviceId: device.letter });
+  const ours = (tree: Map<string, string>) =>
+    new Map([...tree].filter(([p]) => !/(^|\/)Backup_[^/]*\.y4backup$/.test(p) && !p.includes('/Exports/')));
+  assertOnlyOwnFilesChanged(ours(before), ours(readTree(folder)), {
+    deviceGUID: device.guid,
+    shortDeviceId: device.letter,
+  });
   const { dataPath } = await openFolder(nodeIO, folder, { as: 'phone' });
   const dir = pjoin(dataPath, device.guid);
   const diffs = (await nodeIO.list(dir)).filter((f) => f.endsWith('.ydiff')).sort();
   if (!diffs.length) throw new Error(`${pw.name} published no diff for its ${pw.changes.length} changes`);
   const unverified = new Set<string>();
   for (const name of diffs) {
-    const findings = checkDiffFile(name, await nodeIO.read(pjoin(dir, name)), shapes, { deviceGUID: device.guid, shortDeviceId: device.letter });
+    const findings = checkDiffFile(name, await nodeIO.read(pjoin(dir, name)), shapes, {
+      deviceGUID: device.guid,
+      shortDeviceId: device.letter,
+    });
     const bad = findings.filter((f) => f.severity === 'violation');
     if (bad.length) throw new ProtocolViolation(bad);
     for (const f of findings) unverified.add(f.key);
   }
   const unvouched = [...unverified].filter((k) => !(k in UNVERIFIED_ALLOWED));
-  if (unvouched.length) throw new Error(`${pw.name} wrote what desktop's own files never show, and no reason is on record: ${unvouched.join(', ')}`);
+  if (unvouched.length)
+    throw new Error(
+      `${pw.name} wrote what desktop's own files never show, and no reason is on record: ${unvouched.join(', ')}`,
+    );
   return { phone, device, diffs: diffs.length };
 }
 
@@ -297,10 +326,14 @@ export const DESKTOP_FRESH_FIELDS: Record<string, string> = {};
  * app's values are still desktop's own. Same list as the desktop judge's: a shape check is only as good as the oracle.
  */
 export const UNVERIFIED_ALLOWED: Record<string, string> = {
-  'category.cachedBalance': "Desktop's own cachedBalance, 0 in every snapshot the shapes are learned from; the app carries a desktop category's value unchanged when it renames or hides it.",
-  'scheduledTransaction': "Desktop's own shape. No fixture has one, so no shape is learned; the fields are the oracle's own register saves for a schedule, and desktop must load and save each back.",
-  'subTransaction': "Desktop's own shape. No fixture has a split, so no shape is learned; the fields are the oracle's own split editor saves, and desktop must load and save each back.",
-  'payeeStringCondition': "Desktop's own, the import rule a payee rename adds. No fixture has one, so no shape is learned; desktop must load it under the right payee.",
+  'category.cachedBalance':
+    "Desktop's own cachedBalance, 0 in every snapshot the shapes are learned from; the app carries a desktop category's value unchanged when it renames or hides it.",
+  scheduledTransaction:
+    "Desktop's own shape. No fixture has one, so no shape is learned; the fields are the oracle's own register saves for a schedule, and desktop must load and save each back.",
+  subTransaction:
+    "Desktop's own shape. No fixture has a split, so no shape is learned; the fields are the oracle's own split editor saves, and desktop must load and save each back.",
+  payeeStringCondition:
+    "Desktop's own, the import rule a payee rename adds. No fixture has one, so no shape is learned; desktop must load it under the right payee.",
 };
 
 /** Everything under `dir` by the path relative to it, for comparing a folder before and after a run. */
@@ -340,7 +373,10 @@ export interface SyncComparison {
  * Dollar Duty's state after its writes against the state desktop reached (input + after/), entity by entity. Only
  * DESKTOP_FRESH_FIELDS is set aside; every other value Dollar Duty wrote must be what desktop kept.
  */
-export function compareSyncStates(mine: ReadonlyMap<string, Entity>, desktop: ReadonlyMap<string, Entity>): SyncComparison {
+export function compareSyncStates(
+  mine: ReadonlyMap<string, Entity>,
+  desktop: ReadonlyMap<string, Entity>,
+): SyncComparison {
   const strip = (entities: ReadonlyMap<string, Entity>) => {
     const out = new Map<string, Entity>();
     for (const [id, e] of entities) {

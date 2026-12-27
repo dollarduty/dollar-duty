@@ -14,7 +14,9 @@ export interface SummaryLine {
 /** "Nov", in the budget's date locale. */
 function shortMonth(month: string, dates: string): string {
   const [y, m] = month.split('-').map(Number);
-  return new Intl.DateTimeFormat(dates.replace('_', '-'), { month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, 1));
+  return new Intl.DateTimeFormat(dates.replace('_', '-'), { month: 'short', timeZone: 'UTC' }).format(
+    Date.UTC(y, m - 1, 1),
+  );
 }
 
 /** The month before `month`, yyyy-mm. */
@@ -28,7 +30,10 @@ function previous(month: string): string {
  * On new YNAB's rules, also what later months have budgeted, which YNAB's screen takes from this month.
  */
 export function summaryLines(
-  month: Pick<Month, 'month' | 'notBudgetedLastMonth' | 'overspentLastMonth' | 'income' | 'budgeted' | 'assignedLater' | 'fromDebt'>,
+  month: Pick<
+    Month,
+    'month' | 'notBudgetedLastMonth' | 'overspentLastMonth' | 'income' | 'budgeted' | 'assignedLater' | 'fromDebt'
+  >,
   currency: Pick<Currency, 'sign' | 'dates'>,
 ): SummaryLine[] {
   const prev = shortMonth(previous(month.month), currency.dates);
@@ -38,13 +43,18 @@ export function summaryLines(
     return [
       { label: `Left over from ${prev}`, amount: month.notBudgetedLastMonth },
       { label: `Income for ${now}`, amount: month.income },
-      ...(month.fromDebt && currency.sign(month.fromDebt) !== 0 ? [{ label: 'Inflow from debt accounts', amount: month.fromDebt }] : []),
+      ...(month.fromDebt && currency.sign(month.fromDebt) !== 0
+        ? [{ label: 'Inflow from debt accounts', amount: month.fromDebt }]
+        : []),
       { label: `Cash overspending in ${prev}`, amount: -month.overspentLastMonth, takes: true },
       { label: `Assigned in ${now}`, amount: -month.budgeted, takes: true },
       { label: RULES_WORDS.assignedLater, amount: -month.assignedLater, takes: true },
     ];
   return [
-    { label: `${currency.sign(month.notBudgetedLastMonth) < 0 ? 'Overbudgeted' : 'Not Budgeted'} in ${prev}`, amount: month.notBudgetedLastMonth },
+    {
+      label: `${currency.sign(month.notBudgetedLastMonth) < 0 ? 'Overbudgeted' : 'Not Budgeted'} in ${prev}`,
+      amount: month.notBudgetedLastMonth,
+    },
     { label: `Overspent in ${prev}`, amount: -month.overspentLastMonth, takes: true },
     { label: `Income for ${now}`, amount: month.income },
     { label: `Budgeted in ${now}`, amount: -month.budgeted, takes: true },

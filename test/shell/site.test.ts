@@ -9,8 +9,10 @@ describe('the site', () => {
   });
 
   it('reads /demo and what is under it as the demo, and nothing else', () => {
-    for (const path of ['/demo', '/demo/', '/demo/budget', '/demo/accounts/A1']) expect(isDemoPath(path), path).toBe(true);
-    for (const path of ['/', '/budget', '/demos', '/demo-x', '/demosbudget', '/x/demo']) expect(isDemoPath(path), path).toBe(false);
+    for (const path of ['/demo', '/demo/', '/demo/budget', '/demo/accounts/A1'])
+      expect(isDemoPath(path), path).toBe(true);
+    for (const path of ['/', '/budget', '/demos', '/demo-x', '/demosbudget', '/x/demo'])
+      expect(isDemoPath(path), path).toBe(false);
     expect(withoutDemo('/demo')).toBe('/');
     expect(withoutDemo('/demo/accounts/A1')).toBe('/accounts/A1');
     expect(withoutDemo('/budget')).toBe('/budget');

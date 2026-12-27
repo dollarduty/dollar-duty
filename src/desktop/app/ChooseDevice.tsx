@@ -7,7 +7,13 @@ import type { Adoptable, OpenBudget } from '../../engine/budget/session';
 import { Button } from '../kit';
 import { failureWords } from '../../engine/words/problem';
 
-export function ChooseDevice({ devices, budget }: { devices: Adoptable[]; budget: Pick<OpenBudget, 'adoptDevice' | 'registerNewDevice'> }) {
+export function ChooseDevice({
+  devices,
+  budget,
+}: {
+  devices: Adoptable[];
+  budget: Pick<OpenBudget, 'adoptDevice' | 'registerNewDevice'>;
+}) {
   // The device asked about before it is taken, then the one being taken ('' for a new device), while it syncs.
   const [confirming, setConfirming] = useState<Adoptable | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -43,7 +49,11 @@ export function ChooseDevice({ devices, budget }: { devices: Adoptable[]; budget
             <Button isDisabled={taking} onPress={() => setConfirming(null)}>
               Back
             </Button>
-            <Button variant="primary" isDisabled={taking} onPress={() => run(d.deviceGUID, () => budget.adoptDevice(d.deviceGUID))}>
+            <Button
+              variant="primary"
+              isDisabled={taking}
+              onPress={() => run(d.deviceGUID, () => budget.adoptDevice(d.deviceGUID))}
+            >
               {taking ? 'Syncing…' : `Sync as ${d.letter}`}
             </Button>
           </div>
@@ -58,7 +68,10 @@ export function ChooseDevice({ devices, budget }: { devices: Adoptable[]; budget
         <header className="dd-chooser-head">
           <h2 id="dd-device-title">Is this browser one of these?</h2>
         </header>
-        <p className="dd-device-lead">This budget already has devices from Dollar Duty. If this browser was one of them before its data was cleared, choose it so it keeps its device slot. YNAB4 has only 26.</p>
+        <p className="dd-device-lead">
+          This budget already has devices from Dollar Duty. If this browser was one of them before its data was cleared,
+          choose it so it keeps its device slot. YNAB4 has only 26.
+        </p>
         {problem && (
           <p className="dd-device-lead dd-device-problem" role="alert">
             {problem}
@@ -66,7 +79,13 @@ export function ChooseDevice({ devices, budget }: { devices: Adoptable[]; budget
         )}
         <div className="dd-choices">
           {devices.map((d) => (
-            <button key={d.deviceGUID} type="button" className="dd-choice" disabled={busy !== null} onClick={() => setConfirming(d)}>
+            <button
+              key={d.deviceGUID}
+              type="button"
+              className="dd-choice"
+              disabled={busy !== null}
+              onClick={() => setConfirming(d)}
+            >
               <span className="dd-choice-name dd-device-name">
                 <span className="dd-device-letter" aria-hidden="true">
                   {d.letter}

@@ -43,7 +43,12 @@ export function HelpMenu({ page }: { page: string }) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
-      if (!isHelpKey(e) || e.defaultPrevented || (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))) return;
+      if (
+        !isHelpKey(e) ||
+        e.defaultPrevented ||
+        (t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable))
+      )
+        return;
       if (document.querySelector('[role="dialog"], [role="alertdialog"], [role="menu"]')) return;
       e.preventDefault();
       setOpen(true);
@@ -55,9 +60,24 @@ export function HelpMenu({ page }: { page: string }) {
   return (
     <>
       <Tooltip text={`${HELP_WORDS.help}  ?`}>
-        <IconButton ref={trigger} icon="help" size={16} label={HELP_WORDS.help} aria-haspopup="menu" aria-expanded={open} aria-keyshortcuts="?" onPress={() => setOpen(true)} />
+        <IconButton
+          ref={trigger}
+          icon="help"
+          size={16}
+          label={HELP_WORDS.help}
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-keyshortcuts="?"
+          onPress={() => setOpen(true)}
+        />
       </Tooltip>
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom end" style={{ minWidth: 200 }}>
+      <Popover
+        triggerRef={trigger}
+        isOpen={open}
+        onOpenChange={setOpen}
+        placement="bottom end"
+        style={{ minWidth: 200 }}
+      >
         <Menu
           label={HELP_WORDS.help}
           items={helpItems(releases().length > 0)}

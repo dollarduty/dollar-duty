@@ -35,7 +35,12 @@ export function useNewTransaction({ accountId, all, keep, onClose, reopened, pay
   useHoldsEdit(true);
   /** A new transaction in a Cash account starts cleared, as on the phone. */
   const clears = (id: string) => clearsOnEntry(view.accounts.find((a) => a.id === id));
-  const [row, setRow] = useState<NewRow>(() => reopened?.row ?? (payment ? paymentRow(payment, view.today, view.currency) : null) ?? blankRow(accountId, view.today, clears(accountId)));
+  const [row, setRow] = useState<NewRow>(
+    () =>
+      reopened?.row ??
+      (payment ? paymentRow(payment, view.today, view.currency) : null) ??
+      blankRow(accountId, view.today, clears(accountId)),
+  );
   /** The row as it opened or was last reset, untouched: ⌘Z there undoes the transaction just added, not typing. */
   const untouched = useRef<NewRow>(row);
   /** The transaction this row last added, which ⌘Z in the untouched fresh row takes back. */
@@ -54,10 +59,25 @@ export function useNewTransaction({ accountId, all, keep, onClose, reopened, pay
   const columns = useColumns();
   const { check, memo } = columns;
   /** The row's cells in Tab order; a transfer within the budget has no category. */
-  const orderOf = (r: NewRow): Field[] => [...(all ? ['account' as const] : []), 'date', ...(check ? ['checkNumber' as const] : []), 'payee', ...(needsCategory(r.accountId, r.payee && 'transferTo' in r.payee ? r.payee.transferTo : null, view) ? ['category' as const] : []), ...(memo ? ['memo' as const] : []), 'outflow', 'inflow'];
+  const orderOf = (r: NewRow): Field[] => [
+    ...(all ? ['account' as const] : []),
+    'date',
+    ...(check ? ['checkNumber' as const] : []),
+    'payee',
+    ...(needsCategory(r.accountId, r.payee && 'transferTo' in r.payee ? r.payee.transferTo : null, view)
+      ? ['category' as const]
+      : []),
+    ...(memo ? ['memo' as const] : []),
+    'outflow',
+    'inflow',
+  ];
   const order = orderOf(row);
   const account = (id: string) => view.accounts.find((a) => a.id === id)?.name ?? '';
-  const payeeText = !row.payee ? '' : 'transferTo' in row.payee ? `Transfer : ${account(row.payee.transferTo)}` : row.payee.payee.name;
+  const payeeText = !row.payee
+    ? ''
+    : 'transferTo' in row.payee
+      ? `Transfer : ${account(row.payee.transferTo)}`
+      : row.payee.payee.name;
   const categoryText = view.categories.find((c) => c.id === row.categoryId)?.name ?? '';
   const split = rowSplit(row, view.currency);
   /** The lines after an edit; none left is no split. */

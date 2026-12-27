@@ -42,16 +42,29 @@ const lists: Record<string, Choice[]> = {
   '/Clients': [{ path: OUTSIDE, name: 'Other', kind: 'budget', edited: null }],
 };
 function fakes() {
-  const find = vi.fn((path?: string) => Promise.resolve({ choices: lists[path ?? 'root'] ?? [], problem: null as never }));
+  const find = vi.fn((path?: string) =>
+    Promise.resolve({ choices: lists[path ?? 'root'] ?? [], problem: null as never }),
+  );
   const open = vi.fn(async () => undefined);
   const settings = { section: (_name: string, defaults: unknown) => ({ get: () => defaults, set: () => {} }) };
-  return { find, open, budgets: { find, open } as unknown as Budgets, device: { settings, account: { signedIn: () => false, email: async () => '' } } as never };
+  return {
+    find,
+    open,
+    budgets: { find, open } as unknown as Budgets,
+    device: { settings, account: { signedIn: () => false, email: async () => '' } } as never,
+  };
 }
 
 describe('Import’s YNAB4', () => {
   it('desktop: opens the budget explorer at Dropbox, and closing it goes back to Import', async () => {
     const { find, open, budgets, device } = fakes();
-    await draw(createElement(DesktopProvider, { budgets, device, children: createElement(BudgetEntryOverlay, { kind: 'import', current: '', onClose: () => {} }) }));
+    await draw(
+      createElement(DesktopProvider, {
+        budgets,
+        device,
+        children: createElement(BudgetEntryOverlay, { kind: 'import', current: '', onClose: () => {} }),
+      }),
+    );
     await press(W.sources.ynab4.title);
     await vi.waitFor(() => expect(button('Clients')).toBeDefined());
     expect(find.mock.calls).toEqual([['/']]);
@@ -77,7 +90,17 @@ describe('Import’s YNAB4', () => {
   it('phone: puts Dropbox’s folders over the Import page', async () => {
     const { budgets, device } = fakes();
     const onPick = vi.fn();
-    await draw(createElement(DeviceProvider, { value: device }, createElement(BudgetProvider, { value: budgets as never }, createElement(BudgetPickerSheet, { current: null, onPick, onClose: () => {} }))));
+    await draw(
+      createElement(
+        DeviceProvider,
+        { value: device },
+        createElement(
+          BudgetProvider,
+          { value: budgets as never },
+          createElement(BudgetPickerSheet, { current: null, onPick, onClose: () => {} }),
+        ),
+      ),
+    );
     await vi.waitFor(() => expect(button('Import')).toBeDefined());
     await press('Import');
     await press(W.sources.ynab4.title);
@@ -96,10 +119,23 @@ describe('Import’s YNAB4', () => {
   it('phone: Back goes one step at a time, from a file to the token to the three apps, and forgets the token', async () => {
     installIos();
     const { budgets, device } = fakes();
-    await draw(createElement(DeviceProvider, { value: device }, createElement(BudgetProvider, { value: budgets as never }, createElement(BudgetPickerSheet, { current: null, onPick: () => {}, onClose: () => {} }))));
+    await draw(
+      createElement(
+        DeviceProvider,
+        { value: device },
+        createElement(
+          BudgetProvider,
+          { value: budgets as never },
+          createElement(BudgetPickerSheet, { current: null, onPick: () => {}, onClose: () => {} }),
+        ),
+      ),
+    );
     await vi.waitFor(() => expect(button('Import')).toBeDefined());
     const top = () => [...document.body.querySelectorAll<HTMLElement>('ios-page')].at(-1)?.dataset.page;
-    const back = () => act(() => document.body.querySelector('ios-nav-stack')!.shadowRoot!.querySelector<HTMLButtonElement>('.back')!.click());
+    const back = () =>
+      act(() =>
+        document.body.querySelector('ios-nav-stack')!.shadowRoot!.querySelector<HTMLButtonElement>('.back')!.click(),
+      );
     const token = () => document.body.querySelector<HTMLInputElement>('input[aria-label="YNAB access token"]');
     await press('Import');
     await press(W.sources.ynab.title);
@@ -123,22 +159,38 @@ describe('Import’s YNAB4', () => {
     expect(top()).toBeUndefined();
   });
 
-  it.each(['desktop', 'phone'] as const)('%s: a .ynab4 zip chosen as a file is named, with the way to open the budget', async (which) => {
-    const onOpenYnab4 = vi.fn();
-    await draw(which === 'desktop' ? createElement(ImportBudget, { onCancel: () => {}, onOpenYnab4 }) : createElement(ImportBudgetPages, { onImported: () => {}, onOpenYnab4 }));
-    await press(W.sources.actual.title);
-    const bytes = await writeZip(['Budget.yfull', 'Budget.ymeta'].map((f) => ({ name: `Home~D293CE43.ynab4/${f}`, data: new TextEncoder().encode('{}'), modified: new Date(2026, 0, 1) })));
-    const file = { name: 'Home.zip', arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) } as unknown as File;
-    const input = document.body.querySelector<HTMLInputElement>('input[type="file"]')!;
-    Object.defineProperty(input, 'files', { configurable: true, value: [file] });
-    await act(() => {
-      input.dispatchEvent(new Event('change', { bubbles: true }));
-    });
+  it.each(['desktop', 'phone'] as const)(
+    '%s: a .ynab4 zip chosen as a file is named, with the way to open the budget',
+    async (which) => {
+      const onOpenYnab4 = vi.fn();
+      await draw(
+        which === 'desktop'
+          ? createElement(ImportBudget, { onCancel: () => {}, onOpenYnab4 })
+          : createElement(ImportBudgetPages, { onImported: () => {}, onOpenYnab4 }),
+      );
+      await press(W.sources.actual.title);
+      const bytes = await writeZip(
+        ['Budget.yfull', 'Budget.ymeta'].map((f) => ({
+          name: `Home~D293CE43.ynab4/${f}`,
+          data: new TextEncoder().encode('{}'),
+          modified: new Date(2026, 0, 1),
+        })),
+      );
+      const file = {
+        name: 'Home.zip',
+        arrayBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+      } as unknown as File;
+      const input = document.body.querySelector<HTMLInputElement>('input[type="file"]')!;
+      Object.defineProperty(input, 'files', { configurable: true, value: [file] });
+      await act(() => {
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      });
 
-    await vi.waitFor(() => expect(shownText()).toContain('This ZIP holds a YNAB4 budget, not an nYNAB plan.'));
-    expect(shownText()).toContain(YNAB4_GUIDANCE);
-    expect(document.body.querySelector('input[aria-label="YNAB access token"]')).toBeNull();
-    await press(W.openYnab4);
-    expect(onOpenYnab4).toHaveBeenCalledOnce();
-  });
+      await vi.waitFor(() => expect(shownText()).toContain('This ZIP holds a YNAB4 budget, not an nYNAB plan.'));
+      expect(shownText()).toContain(YNAB4_GUIDANCE);
+      expect(document.body.querySelector('input[aria-label="YNAB access token"]')).toBeNull();
+      await press(W.openYnab4);
+      expect(onOpenYnab4).toHaveBeenCalledOnce();
+    },
+  );
 });

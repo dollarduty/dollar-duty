@@ -13,15 +13,34 @@ const icons = {
 };
 
 /** The menu of `t`, or none while it is waiting to be written. */
-export function transactionMenu(t: Transaction, today: string, onChange: (change: Change) => void): MenuItem[][] | null {
+export function transactionMenu(
+  t: Transaction,
+  today: string,
+  onChange: (change: Change) => void,
+): MenuItem[][] | null {
   if (t.state === 'waiting') return null;
   return [
     [
       // A reconciled transaction is locked: it is unlocked in its sheet, which warns first, as the desktop does.
-      ...(t.reconciled ? [] : [{ label: t.cleared ? 'Mark as Uncleared' : 'Mark as Cleared', icon: icons.cleared, onSelect: () => onChange({ edit: t.id, set: { cleared: !t.cleared } }) }]),
+      ...(t.reconciled
+        ? []
+        : [
+            {
+              label: t.cleared ? 'Mark as Uncleared' : 'Mark as Cleared',
+              icon: icons.cleared,
+              onSelect: () => onChange({ edit: t.id, set: { cleared: !t.cleared } }),
+            },
+          ]),
       ...(t.review ? [{ label: 'Approve', icon: icons.approve, onSelect: () => onChange({ approve: t.id }) }] : []),
       { label: 'Duplicate', icon: icons.duplicate, onSelect: () => onChange({ duplicate: [t.id], today }) },
     ],
-    [{ label: 'Delete Transaction', icon: icons.delete, destructive: true, onSelect: () => onChange({ remove: t.id }) }],
+    [
+      {
+        label: 'Delete Transaction',
+        icon: icons.delete,
+        destructive: true,
+        onSelect: () => onChange({ remove: t.id }),
+      },
+    ],
   ];
 }

@@ -18,7 +18,9 @@ function setUp({ local }: { local: boolean }) {
   const work = mkdtempSync(join(tmpdir(), 'dollar-duty-cli-'));
   const root = join(work, local ? 'budget' : 'dropbox');
   const state = join(work, 'state.json');
-  cpSync(join(__dirname, 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), { recursive: true });
+  cpSync(join(__dirname, 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), {
+    recursive: true,
+  });
   // Only Dropbox is given a token: a folder on this computer must work with a state file that has none, and never ask.
   const dropbox = local ? undefined : fakeDropbox(root);
   if (dropbox) writeFileSync(state, JSON.stringify({ [TOKEN_KEY]: JSON.stringify(FAKE_TOKEN) }));
@@ -29,7 +31,8 @@ function setUp({ local }: { local: boolean }) {
     dropbox,
     deviceFolder,
     devices: () => readdirSync(deviceFolder()).sort(),
-    run: (o: { category?: string } = {}) => status({ budget, state, folder: local ? root : undefined, fetch: dropbox?.fetch, ...o }),
+    run: (o: { category?: string } = {}) =>
+      status({ budget, state, folder: local ? root : undefined, fetch: dropbox?.fetch, ...o }),
   };
 }
 
@@ -110,7 +113,11 @@ describe('the command line over Dropbox', () => {
       return listed(input, init);
     };
     await cli.run().catch(() => undefined);
-    expect(cli.dropbox!.uploads[0]).toMatchObject({ path: expect.stringMatching(/\/0\.ydevice$/), mode: 'add', refused: true });
+    expect(cli.dropbox!.uploads[0]).toMatchObject({
+      path: expect.stringMatching(/\/0\.ydevice$/),
+      mode: 'add',
+      refused: true,
+    });
     expect(readFileSync(join(cli.deviceFolder(), '0.ydevice'), 'utf8')).toBe('another device');
   });
 
@@ -141,7 +148,11 @@ describe('the command line over a folder on this computer', () => {
     // storage's create refusing one of them keeps them apart (exchange.ts registers a device ID; publish.ts claims a diff).
     await Promise.all([cli.run(), status({ budget, state: second, folder: cli.root })]);
     expect(cli.devices()).toEqual(['0.ydevice', '1.ydevice', 'A.ydevice', 'B.ydevice']);
-    const read = (letter: string) => JSON.parse(readFileSync(join(cli.deviceFolder(), `${letter}.ydevice`), 'utf8')) as { shortDeviceId: string; deviceGUID: string };
+    const read = (letter: string) =>
+      JSON.parse(readFileSync(join(cli.deviceFolder(), `${letter}.ydevice`), 'utf8')) as {
+        shortDeviceId: string;
+        deviceGUID: string;
+      };
     const registered = [read('0'), read('1')];
     expect(registered.map((device) => device.shortDeviceId)).toEqual(['0', '1']);
     // A device file that one had overwritten would name one device twice.

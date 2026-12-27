@@ -2,7 +2,14 @@
 // field ({ edit, set }); the new-transaction row is one { add }. The meaning is the phone's entry form's
 // (src/ui/sheets/entry/entry-form.ts), which test/desktop/register.test.ts holds this to: the same act makes the same
 // budget. Amounts are typed as Actual's Payment and Deposit (Outflow and Inflow here), each a sum the currency rounds.
-import { type Account, type Category, type Currency, type Payee, roundAmount, type Transaction } from '../../engine/budget/model';
+import {
+  type Account,
+  type Category,
+  type Currency,
+  type Payee,
+  roundAmount,
+  type Transaction,
+} from '../../engine/budget/model';
 import type { Autofill, Change } from '../../engine/budget/changes';
 import type { BudgetView } from '../../engine/budget/session';
 import type { CardPayment } from '../../engine/budget/plan';
@@ -25,7 +32,8 @@ import {
 export type { SplitLine } from '../../engine/edit';
 
 /** What the table needs of the budget. */
-export type RegisterLists = Pick<BudgetView, 'accounts' | 'categories' | 'payees' | 'currency'> & Partial<Pick<BudgetView, 'groups'>>;
+export type RegisterLists = Pick<BudgetView, 'accounts' | 'categories' | 'payees' | 'currency'> &
+  Partial<Pick<BudgetView, 'groups'>>;
 
 /** A payee as picked in the Payee cell: a payee (new when it has no id), or another account, which makes a transfer. */
 export type PayeePick = { payee: { id: string | null; name: string } } | { transferTo: string };
@@ -34,7 +42,11 @@ export type PayeePick = { payee: { id: string | null; name: string } } | { trans
  * The signed amount after typing into Outflow or Inflow: money out is negative. Typing into one column clears the
  * other, as Actual's table does; an empty cell is 0.
  */
-export function signedAmount(column: 'outflow' | 'inflow', text: string, currency: Pick<Currency, 'parse'>): number | null {
+export function signedAmount(
+  column: 'outflow' | 'inflow',
+  text: string,
+  currency: Pick<Currency, 'parse'>,
+): number | null {
   const n = text.trim() === '' ? 0 : typedAmount(text, currency);
   if (n === null) return null;
   return column === 'outflow' ? -n : n;
@@ -62,17 +74,37 @@ export interface NewRow {
 
 /** `cleared`: the row starts cleared (its account is Cash, clearsOnEntry). */
 export function blankRow(accountId: string, date: string, cleared = false): NewRow {
-  return { accountId, date, payee: null, memo: '', checkNumber: '', categoryId: null, outflow: '', inflow: '', cleared, lines: null };
+  return {
+    accountId,
+    date,
+    payee: null,
+    memo: '',
+    checkNumber: '',
+    categoryId: null,
+    outflow: '',
+    inflow: '',
+    cleared,
+    lines: null,
+  };
 }
 
 /** A payment to a card, filled in as far as it is known (engine/budget/plan/card-payment.ts), on the card's own register. */
 export function paymentRow(payment: CardPayment, date: string, currency: Pick<Currency, 'digits' | 'decimal'>): NewRow {
-  return { ...blankRow(payment.cardId, date), payee: payment.from ? { transferTo: payment.from } : null, inflow: payment.amount ? amountText(payment.amount, currency) : '' };
+  return {
+    ...blankRow(payment.cardId, date),
+    payee: payment.from ? { transferTo: payment.from } : null,
+    inflow: payment.amount ? amountText(payment.amount, currency) : '',
+  };
 }
 
 /** The row moved to `accountId`: Cleared follows that account (`clears`, clearsOnEntry) until the person sets it. */
 export function moveRow(row: NewRow, accountId: string, clears: boolean): NewRow {
-  return { ...row, accountId, cleared: row.clearedSet ? row.cleared : clears, payee: row.payee && 'transferTo' in row.payee && row.payee.transferTo === accountId ? null : row.payee };
+  return {
+    ...row,
+    accountId,
+    cleared: row.clearedSet ? row.cleared : clears,
+    payee: row.payee && 'transferTo' in row.payee && row.payee.transferTo === accountId ? null : row.payee,
+  };
 }
 
 /** The new row's lines as a SplitDraft, the amount typed being what they must come to. */
@@ -91,7 +123,11 @@ export function pickPayee(row: NewRow, pick: PayeePick, lists: RegisterLists, au
   const own = known?.autoFillCategoryId ? lists.categories.find((c) => c.id === known.autoFillCategoryId) : undefined;
   // A payee set to never fill one in gets none, guessed or left from the payee before.
   const never = known?.categorization === 'none';
-  const next: NewRow = { ...row, payee: pick, ...(row.categoryGuess && (own || never || !('payee' in pick)) && { categoryId: null, categoryGuess: null }) };
+  const next: NewRow = {
+    ...row,
+    payee: pick,
+    ...(row.categoryGuess && (own || never || !('payee' in pick)) && { categoryId: null, categoryGuess: null }),
+  };
   if (!('payee' in pick)) return next;
   if (known && autofill.memo && !row.memo.trim() && known.autoFillMemo) next.memo = known.autoFillMemo;
   if (known && autofill.amount && !row.outflow.trim() && !row.inflow.trim() && known.autoFillAmount) {
@@ -133,7 +169,15 @@ export function rowInput(row: NewRow, currency: Pick<Currency, 'parse'>): Transa
     checkNumber: row.checkNumber,
     cleared: row.cleared,
     flag: null,
-    lines: row.lines ? row.lines.map((l) => ({ id: null, categoryId: l.categoryId, amount: l.amount, memo: l.memo, transferTo: l.transferAccountId ?? null })) : null,
+    lines: row.lines
+      ? row.lines.map((l) => ({
+          id: null,
+          categoryId: l.categoryId,
+          amount: l.amount,
+          memo: l.memo,
+          transferTo: l.transferAccountId ?? null,
+        }))
+      : null,
   };
 }
 
@@ -159,14 +203,26 @@ export function addChange(row: NewRow, lists: RegisterLists): { change: Change; 
 }
 
 /** A choice in the Payee cell's list: payees by name, then the other accounts as transfers (Actual's PayeeAutocomplete). */
-export type PayeeOption = { kind: 'payee'; payee: Payee } | { kind: 'transfer'; account: Account } | { kind: 'new'; name: string };
+export type PayeeOption =
+  | { kind: 'payee'; payee: Payee }
+  | { kind: 'transfer'; account: Account }
+  | { kind: 'new'; name: string };
 
-export function payeeOptions(query: string, lists: RegisterLists, accountId: string | null, transfers: boolean): PayeeOption[] {
+export function payeeOptions(
+  query: string,
+  lists: RegisterLists,
+  accountId: string | null,
+  transfers: boolean,
+): PayeeOption[] {
   const q = query.trim().toLowerCase();
   // Best match first (engine/words/find.ts), as the phone's Payee page finds them.
   const payees = findAll(lists.payees, q, (p) => p.name);
   const exact = payees.some((p) => findScore(p.name, q) === 0);
-  const accounts = transfers ? lists.accounts.filter((a) => a.id !== accountId && (!q || findScore(a.name, q) !== null || 'transfer'.startsWith(q))) : [];
+  const accounts = transfers
+    ? lists.accounts.filter(
+        (a) => a.id !== accountId && (!q || findScore(a.name, q) !== null || 'transfer'.startsWith(q)),
+      )
+    : [];
   return [
     ...(q && !exact ? [{ kind: 'new' as const, name: query.trim() }] : []),
     ...payees.map((payee) => ({ kind: 'payee' as const, payee })),
@@ -192,27 +248,55 @@ export interface SplitDraft {
 
 /** The lines to edit: a split's own, or, splitting a plain transaction, one line with its category and nothing assigned yet (Actual's splitTransaction). */
 export function startSplit(t: Transaction): SplitDraft {
-  if (t.lines) return { total: t.amount, lines: t.lines.map(({ id, categoryId, amount, memo, transferAccountId }) => ({ id, categoryId, amount, memo, transferAccountId: transferAccountId ?? null })) };
+  if (t.lines)
+    return {
+      total: t.amount,
+      lines: t.lines.map(({ id, categoryId, amount, memo, transferAccountId }) => ({
+        id,
+        categoryId,
+        amount,
+        memo,
+        transferAccountId: transferAccountId ?? null,
+      })),
+    };
   return { total: t.amount, lines: [{ id: null, categoryId: t.categoryId, amount: 0, memo: '' }] };
 }
 
 /** What is still to assign to the lines: Actual's "Amount left". */
 export function amountLeft(d: SplitDraft, currency: Pick<Currency, 'digits'>): number {
-  return engineAmountLeft(d.total, d.lines.map((l) => l.amount), currency);
+  return engineAmountLeft(
+    d.total,
+    d.lines.map((l) => l.amount),
+    currency,
+  );
 }
 
 export function balanced(d: SplitDraft, currency: Pick<Currency, 'digits'>): boolean {
-  return engineBalanced(d.total, d.lines.map((l) => l.amount), currency);
+  return engineBalanced(
+    d.total,
+    d.lines.map((l) => l.amount),
+    currency,
+  );
 }
 
 /** Actual's Distribute: what is left shared among the lines with nothing assigned (engine/edit's distribute). */
 export function distribute(d: SplitDraft, currency: Pick<Currency, 'digits' | 'sign'>): SplitDraft {
-  const amounts = engineDistribute(d.total, d.lines.map((l) => l.amount), d.lines.map((l) => currency.sign(l.amount) === 0), currency);
+  const amounts = engineDistribute(
+    d.total,
+    d.lines.map((l) => l.amount),
+    d.lines.map((l) => currency.sign(l.amount) === 0),
+    currency,
+  );
   return { ...d, lines: d.lines.map((l, i) => ({ ...l, amount: amounts[i] })) };
 }
 
 /** A split's lines saved once they add up (engine/edit's splitChange). */
-export function splitChange(t: Transaction, d: SplitDraft, lists: RegisterLists, anyway = false): Change | null | 'confirm' {
+export function splitChange(
+  t: Transaction,
+  d: SplitDraft,
+  lists: RegisterLists,
+  anyway = false,
+): Change | null | 'confirm' {
   return engineSplitChange(t, d.total, d.lines, lists, anyway);
 }
 
@@ -225,7 +309,11 @@ export function removeLine(d: SplitDraft, index: number): SplitDraft {
   return { ...d, lines: d.lines.filter((_, i) => i !== index) };
 }
 
-export function editLine(d: SplitDraft, index: number, set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>): SplitDraft {
+export function editLine(
+  d: SplitDraft,
+  index: number,
+  set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>,
+): SplitDraft {
   return { ...d, lines: d.lines.map((l, i) => (i === index ? { ...l, ...set } : l)) };
 }
 
@@ -233,7 +321,12 @@ export function editLine(d: SplitDraft, index: number, set: Partial<Pick<SplitLi
  * A line typed into in the register. As YNAB 4's split editor does, a new amount on the last line that still leaves
  * some of the transaction to assign adds a blank line beneath it, for the rest.
  */
-export function lineEdit(d: SplitDraft, index: number, set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>, currency: Pick<Currency, 'digits' | 'sign'>): SplitDraft {
+export function lineEdit(
+  d: SplitDraft,
+  index: number,
+  set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): SplitDraft {
   const next = editLine(d, index, set);
   const last = index === d.lines.length - 1;
   const newAmount = set.amount !== undefined && currency.sign(set.amount - d.lines[index].amount) !== 0;
@@ -252,11 +345,29 @@ export interface RegisterBalances {
  * One account's own balances, or (null) All accounts': the open accounts' added up in whole minor units, off budget
  * too, closed ones not. All accounts' working balance is the engine's total, the figure the sidebar shows beside it.
  */
-export function registerBalances(view: Pick<BudgetView, 'accounts' | 'hiddenAccounts' | 'accountTotals' | 'currency'>, account: Account | null): RegisterBalances {
-  if (account) return { cleared: account.cleared, uncleared: account.uncleared, working: account.balance, reconciled: account.reconciled };
+export function registerBalances(
+  view: Pick<BudgetView, 'accounts' | 'hiddenAccounts' | 'accountTotals' | 'currency'>,
+  account: Account | null,
+): RegisterBalances {
+  if (account)
+    return {
+      cleared: account.cleared,
+      uncleared: account.uncleared,
+      working: account.balance,
+      reconciled: account.reconciled,
+    };
   // All accounts lists the closed ones' transactions, so its balances count them.
-  const sum = (pick: (a: Account) => number) => roundAmount([...view.accounts, ...view.hiddenAccounts].reduce((s, a) => s + pick(a), 0), view.currency.digits);
-  return { cleared: sum((a) => a.cleared), uncleared: sum((a) => a.uncleared), working: roundAmount(view.accountTotals.all + view.accountTotals.hidden, view.currency.digits), reconciled: sum((a) => a.reconciled) };
+  const sum = (pick: (a: Account) => number) =>
+    roundAmount(
+      [...view.accounts, ...view.hiddenAccounts].reduce((s, a) => s + pick(a), 0),
+      view.currency.digits,
+    );
+  return {
+    cleared: sum((a) => a.cleared),
+    uncleared: sum((a) => a.uncleared),
+    working: roundAmount(view.accountTotals.all + view.accountTotals.hidden, view.currency.digits),
+    reconciled: sum((a) => a.reconciled),
+  };
 }
 
 /** YNAB 4's prompt in a category field a transaction doesn't need : a tracking account's own transactions. A transfer says Transfer. */
@@ -266,7 +377,11 @@ export const NO_CATEGORY = '(Category not needed)';
  * A row's category as YNAB writes it: YNAB 4's "Group: Category", or (`short`, new YNAB's register) the category's name
  * alone; the engine's own words for income, a split, a transfer or none.
  */
-export function categoryLabel(t: Pick<Transaction, 'categoryId' | 'category' | 'split' | 'transferAccountId'>, categories: readonly Category[], short = false): string {
+export function categoryLabel(
+  t: Pick<Transaction, 'categoryId' | 'category' | 'split' | 'transferAccountId'>,
+  categories: readonly Category[],
+  short = false,
+): string {
   if (t.split || t.transferAccountId || !t.categoryId) return t.category;
   const c = categories.find((x) => x.id === t.categoryId);
   if (!c || c.income) return t.category;

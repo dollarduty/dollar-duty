@@ -7,7 +7,8 @@ import { adversarialPhone, emptyPhone, SETS } from '../../src/ui/fixtures/advers
 import { demoBudgets, ready, SYNC_STATES, withStatus } from '../../src/ui/fixtures/demo';
 import { GENERATED } from '../../src/ui/fixtures/generated';
 
-const march = (v: ReturnType<ReturnType<Awaited<ReturnType<typeof demoBudgets>>['opened']>['view']>) => v.months.find((m) => m.month === v.today.slice(0, 7));
+const march = (v: ReturnType<ReturnType<Awaited<ReturnType<typeof demoBudgets>>['opened']>['view']>) =>
+  v.months.find((m) => m.month === v.today.slice(0, 7));
 
 describe('story fixtures', () => {
   it('the demo budget opens synced', async () => {
@@ -60,11 +61,15 @@ describe('story fixtures', () => {
   });
 
   describe('generated budgets (fixtures/generated.ts)', () => {
-    const thisMonth = <M extends { month: string }>(v: { months: M[]; today: string }) => v.months.find((m) => m.month === v.today.slice(0, 7));
+    const thisMonth = <M extends { month: string }>(v: { months: M[]; today: string }) =>
+      v.months.find((m) => m.month === v.today.slice(0, 7));
 
     it('limits: the largest amount either way, and a single cent', async () => {
       const v = (await adversarialPhone(GENERATED.limits)).budgets.opened().view();
-      const amounts = v.accounts.flatMap((a) => a.transactions).filter((t) => t.id.startsWith('GEN-LIM')).map((t) => Math.abs(t.amount));
+      const amounts = v.accounts
+        .flatMap((a) => a.transactions)
+        .filter((t) => t.id.startsWith('GEN-LIM'))
+        .map((t) => Math.abs(t.amount));
       expect(amounts.length).toBeGreaterThan(5);
       expect(Math.max(...amounts)).toBeGreaterThan(1_000_000_000);
     });
@@ -87,14 +92,17 @@ describe('story fixtures', () => {
       const v = (await adversarialPhone(GENERATED.manyCategories)).budgets.opened().view();
       expect(v.categories.filter((c) => c.id.startsWith('GEN-MANY')).length).toBe(520);
       const m = thisMonth(v);
-      expect(Object.entries(m?.categories ?? {}).filter(([id, c]) => id.startsWith('GEN-MANY') && (c[0] || c[1])).length).toBeGreaterThan(20);
+      expect(
+        Object.entries(m?.categories ?? {}).filter(([id, c]) => id.startsWith('GEN-MANY') && (c[0] || c[1])).length,
+      ).toBeGreaterThan(20);
     });
 
     it('year boundary: money in December and in January', async () => {
       const v = (await adversarialPhone(GENERATED.yearBoundary)).budgets.opened().view();
       // The nearest New Year gone by, or in December the one coming (generated.ts yearBoundary).
       const year = Number(v.today.slice(0, 4)) - (v.today.slice(5, 7) === '12' ? 0 : 1);
-      for (const month of [`${year}-12`, `${year + 1}-01`]) expect(v.months.find((m) => m.month === month)?.categories.A18?.[0]).toBe(750);
+      for (const month of [`${year}-12`, `${year + 1}-01`])
+        expect(v.months.find((m) => m.month === month)?.categories.A18?.[0]).toBe(750);
     });
   });
 });

@@ -28,7 +28,12 @@ describe('going back', () => {
     changed();
     const top = stack.lastElementChild as HTMLElement;
     top.getAnimations = () => [{ animationName: 'pop' } as unknown as Animation];
-    return { stack, top, changed, bar: () => [stack.shadowRoot?.querySelector('.title')?.textContent, stack.hasAttribute('deep')] };
+    return {
+      stack,
+      top,
+      changed,
+      bar: () => [stack.shadowRoot?.querySelector('.title')?.textContent, stack.hasAttribute('deep')],
+    };
   };
 
   it('shows the bar of the page under at once, while the top one is still sliding', () => {

@@ -24,7 +24,11 @@ function captionOf(name: string): string {
   const c = group?.categories.find((x) => x.name === name);
   if (!c || !november) throw new Error(`no category ${name}`);
   const caption = rowCaption(november.categories[c.id], november.targets?.[c.id], view.currency, group?.debt);
-  return caption ? captionParts(caption).map((p) => (typeof p === 'number' ? view.currency.format(p) : p)).join('') : '';
+  return caption
+    ? captionParts(caption)
+        .map((p) => (typeof p === 'number' ? view.currency.format(p) : p))
+        .join('')
+    : '';
 }
 
 describe('a category row’s caption', () => {
@@ -66,6 +70,11 @@ describe('a category row’s caption', () => {
   });
 
   it('says only Overspent for a balance that came in below zero with nothing spent this month', () => {
-    expect(rowCaption([0, 0, -30], undefined, view.currency)).toEqual({ kind: 'status', text: 'Overspent', spent: 0, of: 0 });
+    expect(rowCaption([0, 0, -30], undefined, view.currency)).toEqual({
+      kind: 'status',
+      text: 'Overspent',
+      spent: 0,
+      of: 0,
+    });
   });
 });

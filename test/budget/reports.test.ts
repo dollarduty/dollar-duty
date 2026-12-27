@@ -2,24 +2,79 @@
 // writes for the same budget.
 import { describe, expect, it } from 'vitest';
 import { emptyLog } from '../../src/engine/budget/changes/log';
-import { buildReport, exportReport, NO_PAYEE, type ReportFilter, type ReportKind, reportChoices } from '../../src/engine/budget/reports/reports';
+import {
+  buildReport,
+  exportReport,
+  NO_PAYEE,
+  type ReportFilter,
+  type ReportKind,
+  reportChoices,
+} from '../../src/engine/budget/reports/reports';
 import { HIDDEN_MASTER, UNCATEGORIZED } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';
 import { reportTakeaway } from '../../src/engine/words/reports';
 
-const tx = (e: Partial<Entity> & { entityId: string }): Entity => ({ entityType: 'transaction', accountId: 'ACC', cleared: 'Uncleared', accepted: true, ...e }) as Entity;
+const tx = (e: Partial<Entity> & { entityId: string }): Entity =>
+  ({ entityType: 'transaction', accountId: 'ACC', cleared: 'Uncleared', accepted: true, ...e }) as Entity;
 
 const budget = (): Map<string, Entity> =>
   new Map(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
-      { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: false, sortableIndex: 2 },
-      { entityType: 'masterCategory', entityId: HIDDEN_MASTER, name: 'Hidden Categories', type: 'OUTFLOW', sortableIndex: -1073741824 },
-      { entityType: 'masterCategory', entityId: 'EVERYDAY', name: 'Everyday', type: 'OUTFLOW', sortableIndex: 1879048191 },
-      { entityType: 'category', entityId: 'FOOD', name: 'Groceries', type: 'OUTFLOW', masterCategoryId: 'EVERYDAY', sortableIndex: 1 },
-      { entityType: 'category', entityId: 'GAS', name: 'Fuel', type: 'OUTFLOW', masterCategoryId: 'EVERYDAY', sortableIndex: 2 },
-      { entityType: 'category', entityId: 'OLD', name: 'Everyday ` Old ` EVERYDAY', type: 'OUTFLOW', masterCategoryId: HIDDEN_MASTER, sortableIndex: 1 },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Bank',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
+      {
+        entityType: 'account',
+        entityId: 'SAV',
+        accountName: 'Savings',
+        accountType: 'Savings',
+        onBudget: false,
+        sortableIndex: 2,
+      },
+      {
+        entityType: 'masterCategory',
+        entityId: HIDDEN_MASTER,
+        name: 'Hidden Categories',
+        type: 'OUTFLOW',
+        sortableIndex: -1073741824,
+      },
+      {
+        entityType: 'masterCategory',
+        entityId: 'EVERYDAY',
+        name: 'Everyday',
+        type: 'OUTFLOW',
+        sortableIndex: 1879048191,
+      },
+      {
+        entityType: 'category',
+        entityId: 'FOOD',
+        name: 'Groceries',
+        type: 'OUTFLOW',
+        masterCategoryId: 'EVERYDAY',
+        sortableIndex: 1,
+      },
+      {
+        entityType: 'category',
+        entityId: 'GAS',
+        name: 'Fuel',
+        type: 'OUTFLOW',
+        masterCategoryId: 'EVERYDAY',
+        sortableIndex: 2,
+      },
+      {
+        entityType: 'category',
+        entityId: 'OLD',
+        name: 'Everyday ` Old ` EVERYDAY',
+        type: 'OUTFLOW',
+        masterCategoryId: HIDDEN_MASTER,
+        sortableIndex: 1,
+      },
       { entityType: 'payee', entityId: 'SHOP', name: 'Shop', enabled: true },
       { entityType: 'payee', entityId: 'BOSS', name: 'Employer', enabled: true },
       { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', enabled: true },
@@ -38,12 +93,32 @@ const budget = (): Map<string, Entity> =>
           { entityType: 'subTransaction', entityId: 'O3_1', amount: -30, categoryId: 'GAS' },
         ],
       }),
-      tx({ entityId: 'O4', date: '2026-10-01', amount: 2000, payeeId: 'BOSS', categoryId: 'Category/__ImmediateIncome__' }),
+      tx({
+        entityId: 'O4',
+        date: '2026-10-01',
+        amount: 2000,
+        payeeId: 'BOSS',
+        categoryId: 'Category/__ImmediateIncome__',
+      }),
       tx({ entityId: 'O5', date: '2026-10-04', amount: -10, categoryId: 'OLD' }),
       tx({ entityId: 'O6', date: '2026-10-05', amount: -7, payeeId: 'SHOP' }),
       // Money moved to an off-budget account is spent; the off-budget account's own transactions never are.
-      tx({ entityId: 'O7', date: '2026-10-10', amount: -50, payeeId: 'Payee/Transfer:SAV', categoryId: 'GAS', transferTransactionId: 'O7_T' }),
-      tx({ entityId: 'O7_T', accountId: 'SAV', date: '2026-10-10', amount: 50, payeeId: 'Payee/Transfer:ACC', transferTransactionId: 'O7' }),
+      tx({
+        entityId: 'O7',
+        date: '2026-10-10',
+        amount: -50,
+        payeeId: 'Payee/Transfer:SAV',
+        categoryId: 'GAS',
+        transferTransactionId: 'O7_T',
+      }),
+      tx({
+        entityId: 'O7_T',
+        accountId: 'SAV',
+        date: '2026-10-10',
+        amount: 50,
+        payeeId: 'Payee/Transfer:ACC',
+        transferTransactionId: 'O7',
+      }),
       tx({ entityId: 'SAV0', accountId: 'SAV', date: '2026-09-01', amount: 1000 }),
       { entityType: 'monthlyBudget', entityId: 'MB/2026-09', month: '2026-09-01' },
       { entityType: 'monthlyBudget', entityId: 'MB/2026-10', month: '2026-10-01' },
@@ -135,7 +210,12 @@ describe('export', () => {
   });
 
   it('Net Worth: each account at the end of each month, off-budget ones too', () => {
-    expect(lines('net-worth')).toEqual([`"Account","Sep '26","Oct '26"`, `"Bank",-$20.00,$1777.50`, `"Savings",$1000.00,$1050.00`, `"Net Worth",$980.00,$2827.50`]);
+    expect(lines('net-worth')).toEqual([
+      `"Account","Sep '26","Oct '26"`,
+      `"Bank",-$20.00,$1777.50`,
+      `"Savings",$1000.00,$1050.00`,
+      `"Net Worth",$980.00,$2827.50`,
+    ]);
     const report = buildReport(budget(), emptyLog(), 'net-worth', ALL, TODAY);
     expect(report.assets).toEqual([1000, 2827.5]);
     expect(report.liabilities).toEqual([20, 0]);
@@ -144,11 +224,22 @@ describe('export', () => {
 
 describe('filters', () => {
   it('narrows by payee, category and account', () => {
-    expect(lines('spending-by-payee', { ...ALL, payees: [NO_PAYEE] }).slice(1)).toEqual([`"[No Payee]",$0.00,$10.00,$5.00,$10.00`, `"TOTAL",$0.00,$10.00,$5.00,$10.00`]);
+    expect(lines('spending-by-payee', { ...ALL, payees: [NO_PAYEE] }).slice(1)).toEqual([
+      `"[No Payee]",$0.00,$10.00,$5.00,$10.00`,
+      `"TOTAL",$0.00,$10.00,$5.00,$10.00`,
+    ]);
     // A split counts by its lines: only the Fuel line of the split is left.
-    expect(lines('spending-by-category', { ...ALL, categories: ['GAS'] }).slice(1)).toEqual([`"Everyday","Fuel",$0.00,$80.00,$40.00,$80.00`, `"TOTAL","TOTAL",$0.00,$80.00,$40.00,$80.00`]);
-    expect(lines('spending-by-category', { ...ALL, categories: [UNCATEGORIZED] }).slice(1, 2)).toEqual([`"Uncategorized Transactions","Uncategorized Transactions",$0.00,$7.00,$3.50,$7.00`]);
-    expect(lines('net-worth', { ...ALL, accounts: ['SAV'] }).slice(1)).toEqual([`"Savings",$1000.00,$1050.00`, `"Net Worth",$1000.00,$1050.00`]);
+    expect(lines('spending-by-category', { ...ALL, categories: ['GAS'] }).slice(1)).toEqual([
+      `"Everyday","Fuel",$0.00,$80.00,$40.00,$80.00`,
+      `"TOTAL","TOTAL",$0.00,$80.00,$40.00,$80.00`,
+    ]);
+    expect(lines('spending-by-category', { ...ALL, categories: [UNCATEGORIZED] }).slice(1, 2)).toEqual([
+      `"Uncategorized Transactions","Uncategorized Transactions",$0.00,$7.00,$3.50,$7.00`,
+    ]);
+    expect(lines('net-worth', { ...ALL, accounts: ['SAV'] }).slice(1)).toEqual([
+      `"Savings",$1000.00,$1050.00`,
+      `"Net Worth",$1000.00,$1050.00`,
+    ]);
   });
 
   it('shows only the months chosen', () => {
@@ -161,7 +252,11 @@ describe('filters', () => {
 // $980.00 then $2827.50 (the figures the CSVs above pin).
 describe('takeaways', () => {
   const said = (kind: ReportKind, today = TODAY) =>
-    reportTakeaway(buildReport(budget(), emptyLog(), kind, ALL, TODAY), today, (m) => ({ '2026-09': 'September', '2026-10': 'October' })[m] ?? m)
+    reportTakeaway(
+      buildReport(budget(), emptyLog(), kind, ALL, TODAY),
+      today,
+      (m) => ({ '2026-09': 'September', '2026-10': 'October' })[m] ?? m,
+    )
       ?.map((p) => (typeof p === 'string' ? p : `[${p.amount}]`))
       .join('');
   it('compares the last whole month of spending with the one before', () => {

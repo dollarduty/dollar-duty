@@ -21,7 +21,10 @@ export function keepWithBudget(settings: Settings, budget: SettingsKeeper): () =
     settings.shared.adopt(held);
   };
   take();
-  const stops = [budget.watch(take), settings.shared.onChosen((changed) => budget.keep(changed, settings.shared.get()))];
+  const stops = [
+    budget.watch(take),
+    settings.shared.onChosen((changed) => budget.keep(changed, settings.shared.get())),
+  ];
   return () => {
     for (const stop of stops) stop();
   };

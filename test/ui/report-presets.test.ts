@@ -4,7 +4,23 @@
 import { describe, expect, it } from 'vitest';
 import { reportPresets, stepRange } from '../../src/ui/tabs/reports/report-filters';
 
-const MONTHS = ['2025-10', '2025-11', '2025-12', '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'];
+const MONTHS = [
+  '2025-10',
+  '2025-11',
+  '2025-12',
+  '2026-01',
+  '2026-02',
+  '2026-03',
+  '2026-04',
+  '2026-05',
+  '2026-06',
+  '2026-07',
+  '2026-08',
+  '2026-09',
+  '2026-10',
+  '2026-11',
+  '2026-12',
+];
 
 describe('report presets', () => {
   it('adds the longer spans to the registers’ choices, each within the months there are', () => {
@@ -18,7 +34,11 @@ describe('report presets', () => {
       ['Last Year', '2025-10', '2025-12'],
       ['All Dates', '2025-10', '2026-12'],
     ]);
-    expect(reportPresets(MONTHS.slice(10), '2026-11-30')[3]).toEqual({ label: 'Latest 12 Months', from: '2026-08', to: '2026-11' });
+    expect(reportPresets(MONTHS.slice(10), '2026-11-30')[3]).toEqual({
+      label: 'Latest 12 Months',
+      from: '2026-08',
+      to: '2026-11',
+    });
   });
 });
 

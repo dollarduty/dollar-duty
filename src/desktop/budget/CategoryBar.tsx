@@ -1,6 +1,14 @@
 // The progress bar under a category's name, and the caption beside it.
 import { Fragment, type ReactNode } from 'react';
-import { type BarParts, barParts, barWeeks, barWords, type RowCaption, captionChunks, rowCaption } from '../../engine/budget/plan';
+import {
+  type BarParts,
+  barParts,
+  barWeeks,
+  barWords,
+  type RowCaption,
+  captionChunks,
+  rowCaption,
+} from '../../engine/budget/plan';
 import type { Bills, Currency, CategoryMonth, TargetProgress } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { monthName } from '../model/months';
@@ -15,7 +23,9 @@ function RowCaptionText({ caption, amount }: { caption: RowCaption | null; amoun
   if (!caption) return null;
   const [main, more] = captionChunks(caption);
   const lead = typeof main[0] === 'number' ? main[0] : null;
-  const words = (lead === null ? main : main.slice(1)).map((p, i) => (i === 0 && typeof p === 'string' ? p.trimStart() : p));
+  const words = (lead === null ? main : main.slice(1)).map((p, i) =>
+    i === 0 && typeof p === 'string' ? p.trimStart() : p,
+  );
   const pieces = [lead === null ? [] : [lead], words, more].filter((p) => p.length);
   return (
     <span className={`dd-bar-caption${caption.kind === 'overspent' ? ' over' : ''}`}>
@@ -39,7 +49,21 @@ function RowCaptionText({ caption, amount }: { caption: RowCaption | null; amoun
  * target's weeks are marked off along it. The caption beside the name says the row's news in words; the bar says the
  * whole of it in its tooltip and to a screen reader.
  */
-export function WithBar({ cell, target, bills, debt, month, children }: { cell: CategoryMonth; target?: TargetProgress; bills?: Bills; debt: boolean; month?: string; children: ReactNode }) {
+export function WithBar({
+  cell,
+  target,
+  bills,
+  debt,
+  month,
+  children,
+}: {
+  cell: CategoryMonth;
+  target?: TargetProgress;
+  bills?: Bills;
+  debt: boolean;
+  month?: string;
+  children: ReactNode;
+}) {
   const { currency } = useView();
   const amount = (n: number) => <span className="money">{currency.format(n)}</span>;
   return (
@@ -48,17 +72,37 @@ export function WithBar({ cell, target, bills, debt, month, children }: { cell: 
           than the line, and the caption takes what is left, in whole pieces (without this, both were cut, "Dining / G…
           Oversp…"). The name's tooltip, the Available pill's and the inspector still say each whole. */}
       <div className="dd-name-line">
-        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flex: '0 1 auto', minWidth: '5em' }}>{children}</div>
+        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center', flex: '0 1 auto', minWidth: '5em' }}>
+          {children}
+        </div>
         {/* What new YNAB's row says: overspent, what a target still needs and by when, funded or on track, what was spent. */}
         <RowCaptionText caption={rowCaption(cell, target, currency, debt, bills)} amount={amount} />
       </div>
       {/* Overspending owed on a card (new YNAB's rules) in the pill's amber, as YNAB draws it, not red. */}
-      <CategoryBar parts={barParts(cell, target, currency)} target={target} credit={cell[3] === 'credit'} currency={currency} month={month} />
+      <CategoryBar
+        parts={barParts(cell, target, currency)}
+        target={target}
+        credit={cell[3] === 'credit'}
+        currency={currency}
+        month={month}
+      />
     </div>
   );
 }
 
-function CategoryBar({ parts: b, target, credit, currency, month }: { parts: BarParts; target?: TargetProgress; credit: boolean; currency: Currency; month?: string }) {
+function CategoryBar({
+  parts: b,
+  target,
+  credit,
+  currency,
+  month,
+}: {
+  parts: BarParts;
+  target?: TargetProgress;
+  credit: boolean;
+  currency: Currency;
+  month?: string;
+}) {
   // Hide Amounts blurs every .money; the bar's tooltip and spoken words are text, so they drop the figures themselves.
   const hidden = useAmountsHidden();
   const said = barWords(b, target, currency, hidden ? () => '•••' : (n) => currency.format(n));

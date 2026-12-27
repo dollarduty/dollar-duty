@@ -40,7 +40,8 @@ export function useDrop(over: Over) {
   const change = useChange();
   const [line, setLine] = useState<'above' | 'below' | null>(null);
   // A category dropped on a master category's row goes to its top, so only one line shows there.
-  const placeBelow = (d: Dragged, y: number, box: DOMRect) => ('category' in d && 'group' in over ? true : y > box.top + box.height / 2);
+  const placeBelow = (d: Dragged, y: number, box: DOMRect) =>
+    'category' in d && 'group' in over ? true : y > box.top + box.height / 2;
   /** Shows where the dragged row would go; whether it can go there. */
   const hover = (y: number, box: DOMRect) => {
     if (!dragging) return false;
@@ -58,7 +59,11 @@ export function useDrop(over: Over) {
     dragging = null;
     if (c) change(c);
   };
-  const finger = useFingerTarget('category' in over ? `c:${over.category}` : `g:${over.group}`, { hover, leave: () => setLine(null), land });
+  const finger = useFingerTarget('category' in over ? `c:${over.category}` : `g:${over.group}`, {
+    hover,
+    leave: () => setLine(null),
+    land,
+  });
   return {
     onDragOver: (e: DragEvent<HTMLElement>) => {
       if (!hover(e.clientY, e.currentTarget.getBoundingClientRect())) return;

@@ -19,7 +19,13 @@ export interface Fit {
  * @param width the text's width at a font size. Not proportional to the size: the system font tracks looser
  *   when smaller, so the size is measured again until it fits.
  */
-export function fitText(full: string, whole: string | null, room: number, base: number, width: (text: string, size: number) => number): Fit {
+export function fitText(
+  full: string,
+  whole: string | null,
+  room: number,
+  base: number,
+  width: (text: string, size: number) => number,
+): Fit {
   const steps = fitSteps(full, whole, room, base);
   let step = steps.next();
   while (!step.done) step = steps.next(width(...step.value));
@@ -31,7 +37,12 @@ export function fitText(full: string, whole: string | null, room: number, base: 
  * Many figures can then be fitted in lockstep, every one's text set before any is measured, so a screen of them
  * costs the browser a layout a round rather than one a measurement.
  */
-export function* fitSteps(full: string, whole: string | null, room: number, base: number): Generator<[text: string, size: number], Fit, number> {
+export function* fitSteps(
+  full: string,
+  whole: string | null,
+  room: number,
+  base: number,
+): Generator<[text: string, size: number], Fit, number> {
   function* at(text: string): Generator<[string, number], number, number> {
     if (room <= 0) return base;
     let size = base;

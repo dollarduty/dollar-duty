@@ -44,7 +44,9 @@ function typedFieldsWithOnChange(source: string): number[] {
 }
 
 it('no text field in the phone listens with onChange, which React fires per keystroke', () => {
-  const found = files(UI).flatMap((f) => typedFieldsWithOnChange(readFileSync(f, 'utf8')).map((line) => `${relative(UI, f)}:${line}`));
+  const found = files(UI).flatMap((f) =>
+    typedFieldsWithOnChange(readFileSync(f, 'utf8')).map((line) => `${relative(UI, f)}:${line}`),
+  );
   expect(found).toEqual([]);
 });
 
@@ -74,7 +76,10 @@ function keystroke(input: HTMLInputElement, value: string) {
 }
 
 it("typing a category's name saves nothing until the field is left, then saves it once", async () => {
-  const plan = mountPlan({ categories: [category('A1', 'Bills', 'Rent')], months: [monthOf('2026-10', { A1: [0, 0, 0] })] });
+  const plan = mountPlan({
+    categories: [category('A1', 'Bills', 'Rent')],
+    months: [monthOf('2026-10', { A1: [0, 0, 0] })],
+  });
   open.push(plan);
   await act(() => plan.root.querySelector<HTMLElement>('.appbar-leading [aria-label="Edit"]')?.click());
   const input = [...plan.root.querySelectorAll<HTMLInputElement>('.el-name')].find((n) => n.value === 'Rent');

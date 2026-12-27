@@ -15,7 +15,14 @@ function Harness({ other }: { other: boolean }) {
   return (
     <main className="app">
       <p role="status">{said}</p>
-      <ActionSheet open={open} title="This transaction will be deleted." action="Delete Transaction" other={other ? { label: 'Keep a Copy', run: close('Kept') } : undefined} onAction={close('Deleted')} onCancel={close('Cancelled')} />
+      <ActionSheet
+        open={open}
+        title="This transaction will be deleted."
+        action="Delete Transaction"
+        other={other ? { label: 'Keep a Copy', run: close('Kept') } : undefined}
+        onAction={close('Deleted')}
+        onCancel={close('Cancelled')}
+      />
     </main>
   );
 }

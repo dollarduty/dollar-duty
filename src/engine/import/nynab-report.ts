@@ -28,7 +28,16 @@ export interface AccountCheck {
  * - held: money held back by hand for later (Actual's), which YNAB 4 leaves in the month it is in.
  */
 export interface WalkLine {
-  kind: 'category' | 'card-payments' | 'uncategorized' | 'pre-ynab-debt' | 'source-only' | 'later-months' | 'card-debt' | 'source-gap' | 'held';
+  kind:
+    | 'category'
+    | 'card-payments'
+    | 'uncategorized'
+    | 'pre-ynab-debt'
+    | 'source-only'
+    | 'later-months'
+    | 'card-debt'
+    | 'source-gap'
+    | 'held';
   amount: number;
   name?: string;
 }
@@ -57,7 +66,14 @@ export interface ImportReport {
   categories: { month: string; name: string; source: number; ours: number }[];
   /** YNAB's Ready to Assign walked to Available to Budget: this month (or the source's last before it) and the next. */
   walks: ReadyToAssignWalk[];
-  counts: { accounts: number; categories: number; payees: number; transactions: number; schedules: number; months: number };
+  counts: {
+    accounts: number;
+    categories: number;
+    payees: number;
+    transactions: number;
+    schedules: number;
+    months: number;
+  };
   /** What YNAB 4 has no place for, left out: a sentence each, with how many. */
   dropped: string[];
   /** What was carried in a way YNAB 4 can hold, but not exactly as the source has it. */

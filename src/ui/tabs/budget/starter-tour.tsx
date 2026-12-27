@@ -54,7 +54,11 @@ export const TOUR_STEPS: TourStep[] = [
 
 const FALLBACK: TourStep = { id: 'swipe', kicker: '', title: '', body: '', target: '.cat-swipe', index: 0 };
 
-const sameRect = (a: DOMRect, b: DOMRect) => Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5 && Math.abs(a.width - b.width) < 0.5 && Math.abs(a.height - b.height) < 0.5;
+const sameRect = (a: DOMRect, b: DOMRect) =>
+  Math.abs(a.x - b.x) < 0.5 &&
+  Math.abs(a.y - b.y) < 0.5 &&
+  Math.abs(a.width - b.width) < 0.5 &&
+  Math.abs(a.height - b.height) < 0.5;
 
 /** The `index`th match of `step.target` that is on screen: the month pager keeps the months either side off the screen. */
 function useTargetRect(step: TourStep): DOMRect | null {
@@ -63,10 +67,25 @@ function useTargetRect(step: TourStep): DOMRect | null {
     const read = () => {
       const shown = [...document.querySelectorAll(step.target)].filter((e) => {
         const box = e.getBoundingClientRect();
-        return box.width > 0 && box.height > 0 && box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight;
+        return (
+          box.width > 0 &&
+          box.height > 0 &&
+          box.right > 0 &&
+          box.left < window.innerWidth &&
+          box.bottom > 0 &&
+          box.top < window.innerHeight
+        );
       });
       const box = shown[step.index]?.getBoundingClientRect();
-      setRect((was) => (box ? (was && sameRect(was, box) ? was : new DOMRect(box.x, box.y, box.width, box.height)) : was === null ? was : null));
+      setRect((was) =>
+        box
+          ? was && sameRect(was, box)
+            ? was
+            : new DOMRect(box.x, box.y, box.width, box.height)
+          : was === null
+            ? was
+            : null,
+      );
     };
     read();
     const timer = window.setInterval(read, 250);
@@ -85,7 +104,15 @@ function GestureGlyph({ kind }: { kind: StepId }) {
     return (
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <rect x="2.5" y="7.5" width="8.5" height="9" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" />
-        <path className="st-mirror" d="M13.5 12h7m-2.6-2.6L20.5 12l-2.6 2.6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          className="st-mirror"
+          d="M13.5 12h7m-2.6-2.6L20.5 12l-2.6 2.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     );
   }
@@ -93,14 +120,34 @@ function GestureGlyph({ kind }: { kind: StepId }) {
     return (
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <circle cx="12" cy="12" r="3.2" fill="currentColor" />
-        <path d="M12 5.2a6.8 6.8 0 0 1 6.8 6.8M6.4 14.6A6.8 6.8 0 0 0 12 18.8" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-        <path d="M12 2.4a9.6 9.6 0 0 1 9.6 9.6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" opacity=".45" />
+        <path
+          d="M12 5.2a6.8 6.8 0 0 1 6.8 6.8M6.4 14.6A6.8 6.8 0 0 0 12 18.8"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.7"
+          strokeLinecap="round"
+        />
+        <path
+          d="M12 2.4a9.6 9.6 0 0 1 9.6 9.6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity=".45"
+        />
       </svg>
     );
   }
   return (
     <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-      <path d="M12 4v10m-3.2-3.2L12 14l3.2-3.2M5.5 19.5h13" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 4v10m-3.2-3.2L12 14l3.2-3.2M5.5 19.5h13"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -155,7 +202,11 @@ export function StarterTour({ onDone }: { onDone: () => void }) {
   return (
     <div className="st-layer">
       {hole && (
-        <div className="st-hole" style={{ left: `${hole.left}px`, top: `${hole.top}px`, width: `${hole.width}px`, height: `${hole.height}px` }} aria-hidden="true" />
+        <div
+          className="st-hole"
+          style={{ left: `${hole.left}px`, top: `${hole.top}px`, width: `${hole.width}px`, height: `${hole.height}px` }}
+          aria-hidden="true"
+        />
       )}
       {!hole && <div className="st-scrim" aria-hidden="true" />}
       <section
@@ -187,7 +238,12 @@ export function StarterTour({ onDone }: { onDone: () => void }) {
             <button type="button" className="st-text" onClick={onDone}>
               Skip tour
             </button>
-            <button ref={primary} type="button" className="st-primary" onClick={() => (last ? onDone() : setStep(step + 1))}>
+            <button
+              ref={primary}
+              type="button"
+              className="st-primary"
+              onClick={() => (last ? onDone() : setStep(step + 1))}
+            >
               {last ? 'Done' : 'Next'}
             </button>
           </div>

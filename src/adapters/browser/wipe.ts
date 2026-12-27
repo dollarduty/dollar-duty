@@ -52,7 +52,11 @@ export async function wipeBrowser({
   local = safe(() => globalThis.localStorage),
   session = safe(() => globalThis.sessionStorage),
   idb = safe(() => globalThis.indexedDB),
-}: { local?: Keys; session?: Keys; idb?: IDBFactory } = {}): Promise<void> {
+}: {
+  local?: Keys;
+  session?: Keys;
+  idb?: IDBFactory;
+} = {}): Promise<void> {
   dropKeys(local);
   dropKeys(session);
   if (idb) await Promise.all(Object.values(DATABASES).map((d) => dropDatabase(idb, d.name)));

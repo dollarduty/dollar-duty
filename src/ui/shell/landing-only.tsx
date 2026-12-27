@@ -13,14 +13,17 @@ import { ErrorBanner } from './error-banner';
 export function LandingOnly({ device, failure: first = '' }: { device: Device; failure?: string }) {
   const [failure, setFailure] = useState(first);
   const [bannerClosed, setBannerClosed] = useState('');
-  const signIn = (appKey: string) => void device.account.signIn(appKey).catch((e) => setFailure(String((e as Error)?.message ?? e)));
+  const signIn = (appKey: string) =>
+    void device.account.signIn(appKey).catch((e) => setFailure(String((e as Error)?.message ?? e)));
   useEffect(() => {
     setBannerClosed('');
   }, [failure]);
   return (
     <DeviceProvider value={device}>
       <div className="app app-landing">
-        {failure && bannerClosed !== failure && <ErrorBanner onDismiss={() => setBannerClosed(failure)}>{failure}</ErrorBanner>}
+        {failure && bannerClosed !== failure && (
+          <ErrorBanner onDismiss={() => setBannerClosed(failure)}>{failure}</ErrorBanner>
+        )}
         <Connect onSignIn={signIn} />
       </div>
     </DeviceProvider>

@@ -8,7 +8,16 @@ import { guide, newBudgetSettings, pluginGuide, prepareImport, readImport, readY
 import { dayAt } from '../engine/budget/model';
 import { type Options, required } from './args';
 import { readClipboard, tokenFrom } from './clipboard';
-import { budgetNamed, hostFor, listBudgets, type NodeFetch, savedBudget, savedPlanFile, saveBudget, savePlan } from './host';
+import {
+  budgetNamed,
+  hostFor,
+  listBudgets,
+  type NodeFetch,
+  savedBudget,
+  savedPlanFile,
+  saveBudget,
+  savePlan,
+} from './host';
 import { pluginFiles, pluginFolder } from './plugins';
 import { installSkill, nodeProblem, RUN, skillHomes, skillText } from './setup';
 import { browserIsElsewhere, browserSignIn, finishSignIn, startSignIn } from './sign-in';
@@ -59,7 +68,11 @@ async function signIn({ command, options, state, fetch, json, out }: Session): P
   const { dropbox: signing } = createNodeEnv({ state: resolve(state), fetch });
   if (options.start || (options.finish === undefined && !options.paste && browserIsElsewhere())) {
     const url = await startSignIn({ dropbox: signing, appKey: appKey(options), state });
-    out(json ? JSON.stringify({ url }, null, 2) : `Open this page and allow Dollar Duty:\n\n  ${url}\n\nDropbox then shows a one-time sign-in code. It works once, for a few minutes, and only with the sign-in started here.\nThen run, by itself: ${RUN} ${command} --finish <code>`);
+    out(
+      json
+        ? JSON.stringify({ url }, null, 2)
+        : `Open this page and allow Dollar Duty:\n\n  ${url}\n\nDropbox then shows a one-time sign-in code. It works once, for a few minutes, and only with the sign-in started here.\nThen run, by itself: ${RUN} ${command} --finish <code>`,
+    );
     return false;
   }
   if (options.finish !== undefined) {
@@ -72,7 +85,12 @@ async function signIn({ command, options, state, fetch, json, out }: Session): P
     return true;
   }
   const { dropbox } = createNodeEnv({ state: resolve(state) });
-  await browserSignIn({ dropbox, appKey: appKey(options), log: out, command: command === 'sign-in' ? 'sign-in' : 'setup' });
+  await browserSignIn({
+    dropbox,
+    appKey: appKey(options),
+    log: out,
+    command: command === 'sign-in' ? 'sign-in' : 'setup',
+  });
   out(`Signed in to Dropbox as ${await dropbox.email()}.`);
   return true;
 }
@@ -101,7 +119,10 @@ async function setup(session: Session): Promise<void> {
   const { budgets } = hostFor({ state, folder, fetch });
   const all = await listBudgets(budgets);
   const current = savedBudget(state);
-  if (!all.length) out(`No budgets yet. Next: ${RUN} guide, then bring one over from nYNAB or Actual Budget (import), or start one: ${RUN} create-budget "<name>" --currency <ISO code>`);
+  if (!all.length)
+    out(
+      `No budgets yet. Next: ${RUN} guide, then bring one over from nYNAB or Actual Budget (import), or start one: ${RUN} create-budget "<name>" --currency <ISO code>`,
+    );
   else if (all.length === 1 || current) {
     const chosen = current ?? all[0].path;
     if (!current) saveBudget(state, chosen);
@@ -117,12 +138,23 @@ async function importedFile(session: Session): Promise<Awaited<ReturnType<typeof
   if (options.ynab) {
     if (path) throw new Error('Give a file or --ynab, not both.');
     const clipboard = Boolean(options['token-clipboard']);
-    if (clipboard && text('token-file') !== undefined) throw new Error('Give --token-clipboard or --token-file, not both.');
-    const from = clipboard ? '' : required(text('token-file'), '--token-clipboard (the person has just copied their YNAB access token), or --token-file <file|->');
-    const token = clipboard ? tokenFrom((session.clipboard ?? readClipboard)()) : from === '-' ? await session.readStdin() : readFileSync(resolve(from), 'utf8');
+    if (clipboard && text('token-file') !== undefined)
+      throw new Error('Give --token-clipboard or --token-file, not both.');
+    const from = clipboard
+      ? ''
+      : required(
+          text('token-file'),
+          '--token-clipboard (the person has just copied their YNAB access token), or --token-file <file|->',
+        );
+    const token = clipboard
+      ? tokenFrom((session.clipboard ?? readClipboard)())
+      : from === '-'
+        ? await session.readStdin()
+        : readFileSync(resolve(from), 'utf8');
     return readYnabPlan(token, text('plan'), session.fetch ?? fetch);
   }
-  if (options['token-clipboard'] || text('token-file') !== undefined || text('plan') !== undefined) throw new Error('--token-clipboard, --token-file and --plan go with --ynab.');
+  if (options['token-clipboard'] || text('token-file') !== undefined || text('plan') !== undefined)
+    throw new Error('--token-clipboard, --token-file and --plan go with --ynab.');
   const at = resolve(required(path, 'file to import (or --ynab --token-clipboard)'));
   // A YNAB 4 budget is a folder: named as one, not failed on as a file that can't be read.
   return readImport(/\.ynab4$/i.test(at) ? new Uint8Array() : new Uint8Array(readFileSync(at)), basename(at));
@@ -142,13 +174,25 @@ async function importBudget(session: Session): Promise<void> {
   const { options, state, folder, json, dryRun, out } = session;
   const text = (name: string) => textOf(options, name);
   const file = await importedFile(session);
-  const { preview, source } = await prepareImport({ file, name: text('name'), currency: text('currency'), rules: text('rules'), types: accountTypes(text('types')), language: Intl.DateTimeFormat().resolvedOptions().locale, today: dayAt(Date.now()) });
+  const { preview, source } = await prepareImport({
+    file,
+    name: text('name'),
+    currency: text('currency'),
+    rules: text('rules'),
+    types: accountTypes(text('types')),
+    language: Intl.DateTimeFormat().resolvedOptions().locale,
+    today: dayAt(Date.now()),
+  });
   if (dryRun) {
     const savedPlan = options.ynab && preview.ok ? savePlan(state, file.plan) : undefined;
     const next = savedPlan
       ? `The plan is kept in ${savedPlan} until it is imported: the token isn’t needed again. Next: show the person this and wait for their yes, then run, with the same --name and --rules: ${RUN} import "${savedPlan}"`
       : 'Next: show the person this and wait for their yes, then run it again without --dry-run.';
-    out(json ? asJson({ ...preview, dryRun: true, ...(savedPlan && { savedPlan }) }) : `Dry run, no budget made.\n${preview.summary}${preview.ok ? `\n${next}` : ''}`);
+    out(
+      json
+        ? asJson({ ...preview, dryRun: true, ...(savedPlan && { savedPlan }) })
+        : `Dry run, no budget made.\n${preview.summary}${preview.ok ? `\n${next}` : ''}`,
+    );
     return;
   }
   if (!preview.ok) throw new Error(`Nothing was imported.\n${preview.summary}`);
@@ -156,15 +200,29 @@ async function importBudget(session: Session): Promise<void> {
   const made = await budgets.importBudget(source);
   rmSync(savedPlanFile(state), { force: true });
   saveBudget(state, made);
-  out(json ? asJson({ ...preview, path: made }) : `Imported to ${made}. Commands now use it. Nothing changed in ${preview.from}.\n${preview.summary}`);
+  out(
+    json
+      ? asJson({ ...preview, path: made })
+      : `Imported to ${made}. Commands now use it. Nothing changed in ${preview.from}.\n${preview.summary}`,
+  );
 }
 
 async function budgets({ state, folder, fetch, json, out }: Session): Promise<void> {
   const { budgets: here } = hostFor({ state, folder, fetch });
   const all = await listBudgets(here);
   const current = savedBudget(state);
-  if (json) out(asJson({ budgets: all.map((b) => ({ name: b.name, path: b.path, edited: b.edited, current: b.path === current })) }));
-  else out(all.length ? all.map((b) => `${b.path === current ? '* ' : '  '}${b.name}  (${b.path})`).join('\n') : `No budgets yet. Make one: ${RUN} create-budget "<name>" --currency <ISO code>`);
+  if (json)
+    out(
+      asJson({
+        budgets: all.map((b) => ({ name: b.name, path: b.path, edited: b.edited, current: b.path === current })),
+      }),
+    );
+  else
+    out(
+      all.length
+        ? all.map((b) => `${b.path === current ? '* ' : '  '}${b.name}  (${b.path})`).join('\n')
+        : `No budgets yet. Make one: ${RUN} create-budget "<name>" --currency <ISO code>`,
+    );
 }
 
 async function use({ rest, state, folder, fetch, out }: Session): Promise<void> {
@@ -177,7 +235,10 @@ async function use({ rest, state, folder, fetch, out }: Session): Promise<void> 
 async function createBudget({ rest, options, state, folder, fetch, json, dryRun, out }: Session): Promise<void> {
   const { budgets: here } = hostFor({ state, folder, fetch });
   const name = required(rest.join(' ').trim(), 'name for the new budget');
-  if (options.type !== undefined) throw new Error('create-budget takes no --type: every budget starts with the same categories, which can then be changed.');
+  if (options.type !== undefined)
+    throw new Error(
+      'create-budget takes no --type: every budget starts with the same categories, which can then be changed.',
+    );
   const settings = newBudgetSettings({
     language: Intl.DateTimeFormat().resolvedOptions().locale,
     ...(options.currency !== undefined && { currency: String(options.currency) }),
@@ -193,7 +254,11 @@ async function createBudget({ rest, options, state, folder, fetch, json, dryRun,
   }
   const path = await here.create({ name, ...settings, rules });
   saveBudget(state, path);
-  out(json ? asJson({ path, rules, currencyLocale: settings.currencyLocale, dateLocale: settings.dateLocale }) : `Created the budget “${name}” at ${path} (${about}). Commands now use it.`);
+  out(
+    json
+      ? asJson({ path, rules, currencyLocale: settings.currencyLocale, dateLocale: settings.dateLocale })
+      : `Created the budget “${name}” at ${path} (${about}). Commands now use it.`,
+  );
 }
 
 /** Each by its name. */
@@ -206,7 +271,11 @@ export const OWN: Readonly<Record<string, (session: Session) => Promise<void> | 
   plugins({ state, json, out }) {
     const folder = pluginFolder(state);
     const files = pluginFiles(folder);
-    out(json ? asJson({ folder, files, guide: pluginGuide() }) : `${pluginGuide()}\n\nThe plugins folder: ${folder}\n${files.length ? `In it: ${files.join(', ')}` : 'It has none yet.'}`);
+    out(
+      json
+        ? asJson({ folder, files, guide: pluginGuide() })
+        : `${pluginGuide()}\n\nThe plugins folder: ${folder}\n${files.length ? `In it: ${files.join(', ')}` : 'It has none yet.'}`,
+    );
   },
   import: importBudget,
   budgets,

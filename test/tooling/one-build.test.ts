@@ -12,17 +12,27 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 let out = '';
 const read = (file: string) => readFileSync(join(out, file), 'utf8');
 /** The files a page links: its scripts, preloads, stylesheets and icons, but for the pictures it holds itself (vite.touch-icon.ts). */
-const linked = (html: string) => [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)].map(([, url]) => url).filter((url) => !url.startsWith('data:'));
+const linked = (html: string) =>
+  [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)]
+    .map(([, url]) => url)
+    .filter((url) => !url.startsWith('data:'));
 const precache = () => JSON.parse(/const PRECACHE = (\[.*?\]);/s.exec(read('sw.js'))?.[1] ?? '[]') as string[];
 
 beforeAll(() => {
   out = mkdtempSync(join(tmpdir(), 'dd-one-build-'));
   // A child process, not vite's build(): vitest sets NODE_ENV=test, and the app gets the production build.
-  execFileSync(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', out, '--emptyOutDir'], {
-    // The default base: a BASE_PATH in the shell would change what this checks.
-    env: { ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'BASE_PATH')), NODE_ENV: 'production' },
-    stdio: 'pipe',
-  });
+  execFileSync(
+    process.execPath,
+    ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', out, '--emptyOutDir'],
+    {
+      // The default base: a BASE_PATH in the shell would change what this checks.
+      env: {
+        ...Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'BASE_PATH')),
+        NODE_ENV: 'production',
+      },
+      stdio: 'pipe',
+    },
+  );
 }, 180_000);
 
 afterAll(() => {
@@ -30,7 +40,8 @@ afterAll(() => {
 });
 
 it('builds both pages and the desktop manifest', () => {
-  for (const file of ['index.html', 'desktop/index.html', 'desktop/manifest.webmanifest', 'sw.js']) expect(existsSync(join(out, file)), file).toBe(true);
+  for (const file of ['index.html', 'desktop/index.html', 'desktop/manifest.webmanifest', 'sw.js'])
+    expect(existsSync(join(out, file)), file).toBe(true);
 });
 
 it("links the phone's files relative to its page", () => {
@@ -56,11 +67,17 @@ it("precaches both pages, every file they link and the demo budget's, but no sou
   expect(kept.has('./')).toBe(true);
   expect(kept.has('./desktop/')).toBe(true);
   for (const page of ['index.html', 'desktop/index.html']) {
-    for (const url of linked(read(page)).filter((u) => /\/assets\//.test(u))) expect(kept.has(`./${url.replace(/^\.?\//, '')}`), `${page}: ${url}`).toBe(true);
+    for (const url of linked(read(page)).filter((u) => /\/assets\//.test(u)))
+      expect(kept.has(`./${url.replace(/^\.?\//, '')}`), `${page}: ${url}`).toBe(true);
   }
   expect([...kept].filter((name) => name.endsWith('.map'))).toEqual([]);
   // The demo budget's chunks, known by their source maps: the demo opened offline reads its budget from them.
-  const demo = readdirSync(join(out, 'assets')).filter((f) => f.endsWith('.js') && existsSync(join(out, 'assets', `${f}.map`)) && (JSON.parse(read(`assets/${f}.map`)).sources as string[]).every((src) => src.includes('/demo-budget/')));
+  const demo = readdirSync(join(out, 'assets')).filter(
+    (f) =>
+      f.endsWith('.js') &&
+      existsSync(join(out, 'assets', `${f}.map`)) &&
+      (JSON.parse(read(`assets/${f}.map`)).sources as string[]).every((src) => src.includes('/demo-budget/')),
+  );
   expect(demo.length).toBeGreaterThan(0);
   for (const file of demo) expect(kept.has(`./assets/${file}`), file).toBe(true);
 });
@@ -69,10 +86,15 @@ it("precaches both pages, every file they link and the demo budget's, but no sou
 // ships, so a story or a fixture budget can never ride along to a phone through a path the rule cannot see (a glob
 // import, a plugin, a config).
 it('ships no story and no fixture', () => {
-  const all = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? all(join(dir, e.name)) : [join(dir, e.name)]));
+  const all = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? all(join(dir, e.name)) : [join(dir, e.name)],
+    );
   const shipped = all(out).map((f) => relative(out, f));
   expect(shipped.some((f) => f.endsWith('.js'))).toBe(true);
   expect(shipped.filter((f) => /stories|fixture|storybook/i.test(f))).toEqual([]);
-  const leaks = shipped.filter((f) => /\.(js|html|css)$/.test(f) && /@storybook|storybook\/|\.stories\b|ui\/fixtures/.test(read(f)));
+  const leaks = shipped.filter(
+    (f) => /\.(js|html|css)$/.test(f) && /@storybook|storybook\/|\.stories\b|ui\/fixtures/.test(read(f)),
+  );
   expect(leaks).toEqual([]);
 });

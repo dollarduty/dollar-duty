@@ -11,27 +11,61 @@ import { listen } from '../support/receipts';
 import { DINING, desktopVersion, GROCERIES, sampleBudget } from '../support/sample-budget';
 import { FlakyIO } from '../sync/sim';
 
-const phoneDiffs = (io: MemoryIO) => [...io.files].filter(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP)).map(([, c]) => JSON.parse(c));
+const phoneDiffs = (io: MemoryIO) =>
+  [...io.files].filter(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP)).map(([, c]) => JSON.parse(c));
 
 /** Desktop imports what the phone published and then writes `patch` over the entity the phone wrote. */
 function desktopEdits(io: MemoryIO, entityId: string, patch: Record<string, unknown>) {
   const mine = phoneDiffs(io);
-  const item = mine.flatMap((d) => d.items).filter((i: { entityId: string }) => i.entityId === entityId).pop();
-  const top = mine.map((d) => String(d.endVersion).split(',').find((x: string) => x.startsWith('0-'))).sort().pop();
+  const item = mine
+    .flatMap((d) => d.items)
+    .filter((i: { entityId: string }) => i.entityId === entityId)
+    .pop();
+  const top = mine
+    .map((d) =>
+      String(d.endVersion)
+        .split(',')
+        .find((x: string) => x.startsWith('0-')),
+    )
+    .sort()
+    .pop();
   const v = desktopVersion();
-  io.files.set(`${DESKTOP}/A-${v}_A-${v + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: `${top},A-${v}`, endVersion: `${top},A-${v + 1}`, items: [{ ...item, entityVersion: `A-${v + 1}`, ...patch }] }));
+  io.files.set(
+    `${DESKTOP}/A-${v}_A-${v + 1}.ydiff`,
+    JSON.stringify({
+      shortDeviceId: 'A',
+      startVersion: `${top},A-${v}`,
+      endVersion: `${top},A-${v + 1}`,
+      items: [{ ...item, entityVersion: `A-${v + 1}`, ...patch }],
+    }),
+  );
 }
 
 const isDeviceFile = (p: string) => p.includes('/devices/');
 const isMyDiff = (p: string) => p.endsWith('.ydiff') && !p.startsWith(DESKTOP);
 
 /** Makes a change and syncs it with the write `where` says cut off, `when` it is attempted. */
-async function cutAfterUpload(change: (budget: Budget) => void, cut: { where: (path: string) => boolean; when: 'before' | 'after' } = { where: isDeviceFile, when: 'before' }, { registered = true } = {}) {
+async function cutAfterUpload(
+  change: (budget: Budget) => void,
+  cut: { where: (path: string) => boolean; when: 'before' | 'after' } = { where: isDeviceFile, when: 'before' },
+  { registered = true } = {},
+) {
   const io = sampleBudget();
   const flaky = new FlakyIO(io);
   const origin = new Origin(flaky as unknown as MemoryIO);
   // Not registered yet, but the budget is on the phone already (kept from before, say), so it can be changed.
-  if (!registered) origin.cache.set(BUDGET, [...(await exchange(sampleBudget(), BUDGET, { deviceGUID: null, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'elsewhere' }, () => undefined, Date.now)).entities.values()]);
+  if (!registered)
+    origin.cache.set(BUDGET, [
+      ...(
+        await exchange(
+          sampleBudget(),
+          BUDGET,
+          { deviceGUID: null, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'elsewhere' },
+          () => undefined,
+          Date.now,
+        )
+      ).entities.values(),
+    ]);
   const budget = createBudget(origin.tab());
   if (registered) {
     budget.open(BUDGET);
@@ -52,10 +86,22 @@ async function cutAfterUpload(change: (budget: Budget) => void, cut: { where: (p
 
 /** Every live entity of a type desktop loads from the folder with `field` set to `value`. */
 async function onDesktop(io: MemoryIO, type: string, field: string, value: unknown) {
-  return [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()].filter((e) => !e.isTombstone && e.entityType === type && e[field] === value);
+  return [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()].filter(
+    (e) => !e.isTombstone && e.entityType === type && e[field] === value,
+  );
 }
 
-const coffee = { accountId: 'CHK', transferAccountId: null, date: '2026-10-15', amount: -50, payee: { id: null, name: 'Corner Cafe' }, categoryId: DINING, memo: 'coffee', cleared: false, flag: null };
+const coffee = {
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-15',
+  amount: -50,
+  payee: { id: null, name: 'Corner Cafe' },
+  categoryId: DINING,
+  memo: 'coffee',
+  cleared: false,
+  flag: null,
+};
 
 describe('a change sent again after a sync was cut off', () => {
   it('leaves alone what desktop wrote over a transaction edit meanwhile', async () => {
@@ -63,11 +109,18 @@ describe('a change sent again after a sync was cut off', () => {
     desktopEdits(io, 'T2', { memo: 'desktop' });
     await budget.sync();
     expect(budget.view().status.kind).toBe('ok');
-    expect(budget.view().accounts.find((a) => a.id === 'CHK')!.transactions.find((t) => t.id === 'T2')!.memo).toBe('desktop');
+    expect(
+      budget
+        .view()
+        .accounts.find((a) => a.id === 'CHK')!
+        .transactions.find((t) => t.id === 'T2')!.memo,
+    ).toBe('desktop');
   });
 
   it('leaves alone a budgeted amount desktop set meanwhile', async () => {
-    const { io, budget } = await cutAfterUpload((b) => b.change({ budget: 80, month: '2026-10', categoryId: GROCERIES }));
+    const { io, budget } = await cutAfterUpload((b) =>
+      b.change({ budget: 80, month: '2026-10', categoryId: GROCERIES }),
+    );
     desktopEdits(io, `MCB/2026-10/${GROCERIES}`, { budgeted: 95 });
     await budget.sync();
     expect(budget.view().months.find((m) => m.month === '2026-10')!.categories[GROCERIES][0]).toBe(95);
@@ -81,7 +134,11 @@ describe('a change sent again after a sync was cut off', () => {
   });
 
   it('writes a transaction and its new payee once, whichever write was cut off', async () => {
-    for (const cut of [{ where: isDeviceFile, when: 'before' as const }, { where: isMyDiff, when: 'after' as const }, { where: isMyDiff, when: 'before' as const }]) {
+    for (const cut of [
+      { where: isDeviceFile, when: 'before' as const },
+      { where: isMyDiff, when: 'after' as const },
+      { where: isMyDiff, when: 'before' as const },
+    ]) {
       const { io, budget } = await cutAfterUpload((b) => b.change({ add: coffee }), cut);
       await budget.sync();
       expect(budget.view()).toMatchObject({ waiting: 0, status: { kind: 'ok' } });
@@ -91,7 +148,9 @@ describe('a change sent again after a sync was cut off', () => {
   });
 
   it('writes both sides of a transfer once, and each transfer payee once', async () => {
-    const { io, budget } = await cutAfterUpload((b) => b.change({ add: { ...coffee, transferAccountId: 'VISA', memo: 'card bill' } }));
+    const { io, budget } = await cutAfterUpload((b) =>
+      b.change({ add: { ...coffee, transferAccountId: 'VISA', memo: 'card bill' } }),
+    );
     await budget.sync();
     expect(await onDesktop(io, 'transaction', 'memo', 'card bill')).toHaveLength(2);
     expect(await onDesktop(io, 'payee', 'targetAccountId', 'VISA')).toHaveLength(1);
@@ -107,7 +166,9 @@ describe('a change sent again after a sync was cut off', () => {
   });
 
   it('creates a payee named in an edit once', async () => {
-    const { io, budget } = await cutAfterUpload((b) => b.change({ edit: 'T2', set: { payee: { id: null, name: 'New Grocer' } } }));
+    const { io, budget } = await cutAfterUpload((b) =>
+      b.change({ edit: 'T2', set: { payee: { id: null, name: 'New Grocer' } } }),
+    );
     await budget.sync();
     const payees = await onDesktop(io, 'payee', 'name', 'New Grocer');
     expect(payees).toHaveLength(1);
@@ -117,7 +178,11 @@ describe('a change sent again after a sync was cut off', () => {
   it('writes the transaction once when the very first sync is cut off after the diff', async () => {
     // Registration is the first device-file write; cut the one after the diff. The phone never hears back.
     let deviceFileWrites = 0;
-    const { io, budget } = await cutAfterUpload((b) => b.change({ add: coffee }), { where: (p) => isDeviceFile(p) && ++deviceFileWrites === 2, when: 'before' }, { registered: false });
+    const { io, budget } = await cutAfterUpload(
+      (b) => b.change({ add: coffee }),
+      { where: (p) => isDeviceFile(p) && ++deviceFileWrites === 2, when: 'before' },
+      { registered: false },
+    );
     await budget.sync();
     expect(await onDesktop(io, 'transaction', 'memo', 'coffee')).toHaveLength(1);
     expect(await onDesktop(io, 'payee', 'name', 'Corner Cafe')).toHaveLength(1);

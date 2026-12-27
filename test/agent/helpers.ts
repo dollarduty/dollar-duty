@@ -22,7 +22,9 @@ export async function setUpAgent(): Promise<AgentSetup> {
   const work = mkdtempSync(join(tmpdir(), 'dollar-duty-agent-'));
   const root = join(work, 'root');
   const state = join(work, 'state.json');
-  cpSync(join(__dirname, '..', 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), { recursive: true });
+  cpSync(join(__dirname, '..', 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), {
+    recursive: true,
+  });
   const { env } = createNodeEnv({ state, folder: root });
   const budgets = createBudgets(env);
   const open = await budgets.open(BUDGET);

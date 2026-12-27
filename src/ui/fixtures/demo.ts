@@ -99,7 +99,18 @@ export const withStatus = (budgets: Budgets, status: Status): Budgets => withVie
 export const withLoading = (budgets: Budgets): Budgets =>
   withView(budgets, (v) => ({
     ...v,
-    ...viewOf({ path: v.path, name: v.name, synced: null, rec: null, defaultAccount: v.defaultAccount, status: v.status, today: v.today, device: v.device, earlier: v.earlierChanges, waitingElsewhere: v.waitingElsewhere }),
+    ...viewOf({
+      path: v.path,
+      name: v.name,
+      synced: null,
+      rec: null,
+      defaultAccount: v.defaultAccount,
+      status: v.status,
+      today: v.today,
+      device: v.device,
+      earlier: v.earlierChanges,
+      waitingElsewhere: v.waitingElsewhere,
+    }),
     status: v.status,
     devices: v.devices,
     history: v.history,

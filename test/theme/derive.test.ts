@@ -38,11 +38,13 @@ function themes(p: Palette, more: boolean): Record<'light' | 'dark', Record<stri
 /** The pairs every palette must read, token by token: text, then what it sits on (bottom first), then the ratio. */
 const T = 'text';
 const PAIRS: [fg: string, on: string[], min: typeof T | number][] = [
-  ...['--ios-grouped-cell', '--ios-grouped-bg', '--ios-sheet-bg', '--ios-card'].flatMap((bg): [string, string[], typeof T][] => [
-    ['--ios-label', [bg], T],
-    ['--ios-secondary-label', [bg], T],
-    ['--ios-tint', [bg], T],
-  ]),
+  ...['--ios-grouped-cell', '--ios-grouped-bg', '--ios-sheet-bg', '--ios-card'].flatMap(
+    (bg): [string, string[], typeof T][] => [
+      ['--ios-label', [bg], T],
+      ['--ios-secondary-label', [bg], T],
+      ['--ios-tint', [bg], T],
+    ],
+  ),
   ['--ios-red', ['--ios-grouped-cell'], T],
   ['--ios-inflow', ['--ios-grouped-cell'], T],
   ['--ios-label', ['--ios-grouped-cell', '--ios-fill-tertiary'], T],
@@ -66,7 +68,11 @@ const PAIRS: [fg: string, on: string[], min: typeof T | number][] = [
   ['--pr-bar-credit', ['--pr-row'], 3],
   ['--pr-band', ['--pr-row'], 1.2],
   ['--pr-band-line', ['--pr-row'], 1.25],
-  ...['--pr-row', '--pr-band', '--ios-grouped-bg', '--ios-tint-soft'].map((bg): [string, string[], typeof T] => ['--money-neg-on-band', [bg], T]),
+  ...['--pr-row', '--pr-band', '--ios-grouped-bg', '--ios-tint-soft'].map((bg): [string, string[], typeof T] => [
+    '--money-neg-on-band',
+    [bg],
+    T,
+  ]),
 ];
 
 for (const [name, p] of Object.entries(PALETTES))
@@ -77,7 +83,8 @@ for (const [name, p] of Object.entries(PALETTES))
         const tokens = themes(p, more)[theme];
         for (const [fg, on, min] of PAIRS) {
           // The group band is accepted at the ratio it has (UI-25, token-contrast.test.ts ACCEPTED).
-          const need = fg === '--pr-band' && !more ? (theme === 'light' ? 1.09 : 1.1) : min === T ? (more ? 7 : 4.5) : min;
+          const need =
+            fg === '--pr-band' && !more ? (theme === 'light' ? 1.09 : 1.1) : min === T ? (more ? 7 : 4.5) : min;
           check(`${fg} on ${on.join(' over ')} is at least ${need}:1`, () => {
             const [base, ...layers] = on.map((t) => rgba(t, tokens));
             const bg = layers.reduce((under, top) => over(top, under), base);
@@ -97,8 +104,11 @@ for (const [name, p] of Object.entries(PALETTES))
 function desktop(p: Palette, theme: 'light' | 'dark'): Record<string, string | null> {
   const css = lookCss(p, readStyles(ROOT, LOOK_FILE).css);
   const raw: Record<string, string> = {};
-  for (const r of parse(css)) if (r.kind === 'style' && !r.contexts.length && r.selector === ':root') Object.assign(raw, definitions(r));
-  return Object.fromEntries(Object.entries(resolveTokens(raw)).map(([k, v]) => [k, v === null ? null : scheme(v, theme)]));
+  for (const r of parse(css))
+    if (r.kind === 'style' && !r.contexts.length && r.selector === ':root') Object.assign(raw, definitions(r));
+  return Object.fromEntries(
+    Object.entries(resolveTokens(raw)).map(([k, v]) => [k, v === null ? null : scheme(v, theme)]),
+  );
 }
 
 for (const [name, p] of Object.entries(PALETTES))
@@ -116,7 +126,9 @@ for (const [name, p] of Object.entries(PALETTES))
       const t = desktop(p, theme);
       for (const fg of ['--d-text', '--d-text-2', '--d-accent', '--d-inflow', '--d-neg-text'])
         for (const bg of ['--d-page', '--d-card', '--d-band', '--d-hover'])
-          check(`${fg} on ${bg} is at least 4.5:1, ${theme}`, () => expect(ratio(rgba(fg, t), rgba(bg, t))).toBeGreaterThanOrEqual(4.5));
+          check(`${fg} on ${bg} is at least 4.5:1, ${theme}`, () =>
+            expect(ratio(rgba(fg, t), rgba(bg, t))).toBeGreaterThanOrEqual(4.5),
+          );
     }
   });
 

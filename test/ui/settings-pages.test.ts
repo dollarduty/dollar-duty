@@ -12,7 +12,12 @@ describe('plan formats', () => {
   async function planPage(locale: string, iso: string | null, dateLocale: string) {
     const settings = await openSettings({ currency: currencyOf(locale, iso, dateLocale) });
     await settings.tap('Plan Settings');
-    const rows = Object.fromEntries([...settings.page().querySelectorAll('.ios-row:has(.ios-row-value)')].map((r) => [r.querySelector('.ios-row-label')!.textContent!, r.querySelector('.ios-row-value')!.textContent!]));
+    const rows = Object.fromEntries(
+      [...settings.page().querySelectorAll('.ios-row:has(.ios-row-value)')].map((r) => [
+        r.querySelector('.ios-row-label')!.textContent!,
+        r.querySelector('.ios-row-value')!.textContent!,
+      ]),
+    );
     await settings.close();
     return rows;
   }
@@ -26,7 +31,10 @@ describe('plan formats', () => {
     });
   });
   it('falls back to the region currency when YNAB4 stored no code', async () => {
-    expect(await planPage('en_US', null, 'en_US')).toMatchObject({ Currency: 'US Dollar', 'Date Format': '12/30/2026' });
+    expect(await planPage('en_US', null, 'en_US')).toMatchObject({
+      Currency: 'US Dollar',
+      'Date Format': '12/30/2026',
+    });
   });
 });
 
@@ -79,9 +87,17 @@ describe('new budget', () => {
 
 describe('the open budget', () => {
   it('is renamed, exported, put back to a backup and deleted from Plan Settings, each once Settings has closed', async () => {
-    for (const [label, act] of [['Rename Budget', 'rename'], ['Export', 'export'], ['Load Another Version', 'versions'], ['Delete Budget', 'delete']]) {
+    for (const [label, act] of [
+      ['Rename Budget', 'rename'],
+      ['Export', 'export'],
+      ['Load Another Version', 'versions'],
+      ['Delete Budget', 'delete'],
+    ]) {
       const asked: string[] = [];
-      const settings = await openSettings({ currency: currencyOf('en_US', null, 'en_US') }, { onBudget: (a) => asked.push(a) });
+      const settings = await openSettings(
+        { currency: currencyOf('en_US', null, 'en_US') },
+        { onBudget: (a) => asked.push(a) },
+      );
       await settings.tap('Plan Settings');
       await settings.tap(label);
       const sheet = settings.host.querySelector('ios-sheet') as HTMLElement;

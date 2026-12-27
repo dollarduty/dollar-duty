@@ -9,7 +9,10 @@ describe("the Budget tab's choices", () => {
     expect(TAB_CHOICES.defaults).toEqual({ bars: true, hideAmounts: false, filter: 'all', collapsed: [] });
   });
   it('reads folded groups that are not a list as none', () => {
-    expect(readTabChoices({ ...TAB_CHOICES.defaults, collapsed: 'Bills' })).toEqual({ ...TAB_CHOICES.defaults, collapsed: [] });
+    expect(readTabChoices({ ...TAB_CHOICES.defaults, collapsed: 'Bills' })).toEqual({
+      ...TAB_CHOICES.defaults,
+      collapsed: [],
+    });
   });
   it('keeps a list of folded groups as it is', () => {
     expect(readTabChoices({ ...TAB_CHOICES.defaults, collapsed: ['Bills'] }).collapsed).toEqual(['Bills']);

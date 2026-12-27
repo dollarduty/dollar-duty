@@ -17,7 +17,8 @@ export const FEEDBACK_SEND = 'Send Feedback';
 /** The desktop writes its menus and buttons in sentence case. */
 export const FEEDBACK_DESKTOP = 'Send feedback';
 export const FEEDBACK_SENDING = 'Sending…';
-export const FEEDBACK_ABOUT = 'Sent with the app’s version and the kind of device (iPhone, iPad, Android or computer). Never your budget, amounts or payees.';
+export const FEEDBACK_ABOUT =
+  'Sent with the app’s version and the kind of device (iPhone, iPad, Android or computer). Never your budget, amounts or payees.';
 
 export const REPORT = 'Report a Problem';
 export const REPORT_PLACEHOLDER = 'What happened, and what you expected';
@@ -25,9 +26,15 @@ export const REPORT_SEND = 'Send Report';
 /** The desktop writes its menus and buttons in sentence case. */
 export const REPORT_DESKTOP = 'Report a problem';
 export const REPORT_SEND_DESKTOP = 'Send report';
-export const REPORT_ABOUT = 'The details below go with your words, and nothing else: never your budget, names, amounts or notes.';
+export const REPORT_ABOUT =
+  'The details below go with your words, and nothing else: never your budget, names, amounts or notes.';
 
-const DEVICE_WORDS: Record<DeviceKind, string> = { iphone: 'iPhone', ipad: 'iPad', android: 'Android', desktop: 'Computer' };
+const DEVICE_WORDS: Record<DeviceKind, string> = {
+  iphone: 'iPhone',
+  ipad: 'iPad',
+  android: 'Android',
+  desktop: 'Computer',
+};
 const words = (w: string) => w.replaceAll('-', ' ');
 const ago = (s: number) => (s < 60 ? `${s}s` : s < 3600 ? `${Math.round(s / 60)}m` : `${Math.round(s / 3600)}h`);
 
@@ -43,14 +50,20 @@ export function reportDetails(f: Feedback): { label: string; value: string }[] {
           ...(c.rules ? [{ label: 'Budget rules', value: c.rules === 'ynab4' ? 'YNAB4' : 'nYNAB' }] : []),
           { label: 'Sync', value: words(c.sync) },
           ...(c.error ? [{ label: 'Error', value: c.error }] : []),
-          ...(c.recent.length ? [{ label: 'Just before', value: c.recent.map((r) => `${words(r.what)} (${ago(r.ago)})`).join(', ') }] : []),
+          ...(c.recent.length
+            ? [{ label: 'Just before', value: c.recent.map((r) => `${words(r.what)} (${ago(r.ago)})`).join(', ') }]
+            : []),
         ]
       : []),
   ];
 }
 
 /** What the app sends: the person's words, build and kind of device; never anything from the budget. */
-export function buildFeedback(text: string, context?: Context, homeScreen = matchMedia('(display-mode: standalone)').matches): Feedback {
+export function buildFeedback(
+  text: string,
+  context?: Context,
+  homeScreen = matchMedia('(display-mode: standalone)').matches,
+): Feedback {
   return {
     text,
     version: __APP_VERSION__,
@@ -64,7 +77,11 @@ export function buildFeedback(text: string, context?: Context, homeScreen = matc
 
 export async function sendFeedback(feedback: Feedback, post: typeof fetch = fetch): Promise<Sent> {
   try {
-    const res = await post(FEEDBACK_PATH, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(feedback) });
+    const res = await post(FEEDBACK_PATH, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(feedback),
+    });
     if (res.ok) return 'sent';
     if (res.status === 503) return 'not-set-up';
     if (res.status === 429) return 'busy';

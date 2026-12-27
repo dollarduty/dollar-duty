@@ -34,11 +34,28 @@ describe('the register', () => {
 });
 
 describe('the Scheduled Transactions band', () => {
-  const s = (id: string, date: string) => ({ id, accountId: 'CHK', accountName: 'Checking', date, frequency: 'Monthly', amount: -5, payee: 'Gym', category: '', memo: '', flag: null }) as unknown as Scheduled;
+  const s = (id: string, date: string) =>
+    ({
+      id,
+      accountId: 'CHK',
+      accountName: 'Checking',
+      date,
+      frequency: 'Monthly',
+      amount: -5,
+      payee: 'Gym',
+      category: '',
+      memo: '',
+      flag: null,
+    }) as unknown as Scheduled;
   const currency = { sign: (n: number) => Math.sign(n), date: (d: string) => d } as unknown as Currency;
   const draw = (items: Scheduled[]) => {
     document.body.innerHTML = '<div id="app"></div>';
-    act(() => render(createElement(ScheduledSection, { items, currency, money: String, today: '2026-12-11', onOpen: () => {} }), document.getElementById('app')!));
+    act(() =>
+      render(
+        createElement(ScheduledSection, { items, currency, money: String, today: '2026-12-11', onOpen: () => {} }),
+        document.getElementById('app')!,
+      ),
+    );
   };
   beforeEach(() => localStorage.clear());
 
@@ -48,7 +65,8 @@ describe('the Scheduled Transactions band', () => {
     expect(band.getAttribute('aria-expanded')).toBe('false');
     expect(band.textContent).toContain('Next 2026-12-15');
     // Folded rows stay mounted (Collapse keeps an edit in progress) but sit in a closed fold, hidden.
-    const shown = () => [...document.querySelectorAll('.scheduled-row')].filter((r) => !r.closest('.ios-collapse.closed'));
+    const shown = () =>
+      [...document.querySelectorAll('.scheduled-row')].filter((r) => !r.closest('.ios-collapse.closed'));
     expect(document.querySelectorAll('.scheduled-row')).toHaveLength(2);
     expect(shown()).toHaveLength(0);
     act(() => (band as HTMLButtonElement).click());

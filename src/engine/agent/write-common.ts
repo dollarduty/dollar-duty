@@ -20,7 +20,10 @@ export function madeSince(ctx: AgentContext, before: Ledger): string[] {
   return [...ctx.budget.ledger().records().keys()].filter((id) => !had.has(id));
 }
 
-export async function backupBeforeWrite(ctx: AgentContext, view: BudgetView): Promise<{ file: string; folder: string }> {
+export async function backupBeforeWrite(
+  ctx: AgentContext,
+  view: BudgetView,
+): Promise<{ file: string; folder: string }> {
   // In a group the backup is the group's, which reports it.
   if (ctx.group) return { file: '', folder: '' };
   noteRecords(ctx);
@@ -47,16 +50,26 @@ export async function syncAfterWrite(ctx: AgentContext, batch?: UndoBatch): Prom
   const view = ctx.budget.view();
   if (view.status.kind === 'error' && view.status.problem) throw new Error(problemWords(view.status.problem));
   const refused = told.flatMap((r) => {
-    if (r.kind === 'desktop-changed') return [`${r.count} change${r.count === 1 ? '' : 's'} not written: another device had changed the same thing since`];
-    if (r.kind === 'change-lost') return [`${r.count} change${r.count === 1 ? '' : 's'} lost: another device changed the same thing at the same time, and its version was kept`];
+    if (r.kind === 'desktop-changed')
+      return [
+        `${r.count} change${r.count === 1 ? '' : 's'} not written: another device had changed the same thing since`,
+      ];
+    if (r.kind === 'change-lost')
+      return [
+        `${r.count} change${r.count === 1 ? '' : 's'} lost: another device changed the same thing at the same time, and its version was kept`,
+      ];
     if (r.kind === 'not-sent') return [`“${r.label}” was set aside and waits on this device: ${r.reason}`];
     return [];
   });
-  if (refused.length) throw new Error(`The budget did not take this write. ${refused.join('; ')}. Read the budget again before retrying.`);
+  if (refused.length)
+    throw new Error(
+      `The budget did not take this write. ${refused.join('; ')}. Read the budget again before retrying.`,
+    );
   const before = recordsBefore.get(ctx);
   if (batch && before) {
     batch.written = {};
-    for (const [id, record] of ctx.budget.ledger().records()) if (before.get(id)?.revision !== record.revision) batch.written[id] = record.held();
+    for (const [id, record] of ctx.budget.ledger().records())
+      if (before.get(id)?.revision !== record.revision) batch.written[id] = record.held();
   }
 }
 
@@ -68,9 +81,13 @@ export function writeReport(_dryRun: boolean, backup?: { file: string; folder: s
   };
 }
 
-export function makeBatch(ctx: AgentContext, command: string, summary: string, actions: UndoBatch['actions']): UndoBatch {
+export function makeBatch(
+  ctx: AgentContext,
+  command: string,
+  summary: string,
+  actions: UndoBatch['actions'],
+): UndoBatch {
   const batch = { id: ctx.group?.batch ?? newBatchId(), at: nowIso(ctx), command, summary, actions };
   ctx.group?.steps.push(batch);
   return batch;
 }
-

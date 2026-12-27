@@ -38,7 +38,12 @@ function loadWorker(network: (request: FakeRequest) => Response) {
     .replace('__DESKTOP_PAGES__', JSON.stringify(DESKTOP_PAGES));
   runInNewContext(source, {
     self,
-    caches: { open: async () => cache, match: async (r: FakeRequest) => previous.get(key(r))?.clone(), keys: async () => [], delete: async () => true },
+    caches: {
+      open: async () => cache,
+      match: async (r: FakeRequest) => previous.get(key(r))?.clone(),
+      keys: async () => [],
+      delete: async () => true,
+    },
     fetch: async (r: FakeRequest) => network(r),
     URL,
     Response,
@@ -47,13 +52,26 @@ function loadWorker(network: (request: FakeRequest) => Response) {
   async function get(path: string, mode: string) {
     const request = { url: `${ORIGIN}${path}`, method: 'GET', mode };
     let answer: Promise<Response> | undefined;
-    onFetch({ request, respondWith: (p: Promise<Response>) => { answer = p; } });
+    onFetch({
+      request,
+      respondWith: (p: Promise<Response>) => {
+        answer = p;
+      },
+    });
     return answer;
   }
-  return { get, seedPrevious: (path: string, r: Response) => void previous.set(`${ORIGIN}${path}`, r), cached: (path: string) => stored.has(`${ORIGIN}${path}`), seed: (path: string, r: Response) => void stored.set(`${ORIGIN}${path}`, r) };
+  return {
+    get,
+    seedPrevious: (path: string, r: Response) => void previous.set(`${ORIGIN}${path}`, r),
+    cached: (path: string) => stored.has(`${ORIGIN}${path}`),
+    seed: (path: string, r: Response) => void stored.set(`${ORIGIN}${path}`, r),
+  };
 }
 
-const html = () => new Response('<!doctype html><title>Dollar Duty</title>', { headers: { 'content-type': 'text/html; charset=utf-8' } });
+const html = () =>
+  new Response('<!doctype html><title>Dollar Duty</title>', {
+    headers: { 'content-type': 'text/html; charset=utf-8' },
+  });
 
 it("doesn't keep the HTML page as a script the new build removed", async () => {
   const worker = loadWorker(html);
@@ -64,7 +82,10 @@ it("doesn't keep the HTML page as a script the new build removed", async () => {
 // Reopen in one tab lets the new worker in for every tab; one still on the old build loads its pages on demand.
 it("serves a tab of the previous build that build's own files", async () => {
   const worker = loadWorker(html);
-  worker.seedPrevious('/assets/reports-old.js', new Response('old', { headers: { 'content-type': 'text/javascript' } }));
+  worker.seedPrevious(
+    '/assets/reports-old.js',
+    new Response('old', { headers: { 'content-type': 'text/javascript' } }),
+  );
   expect(await (await worker.get('/assets/reports-old.js', 'cors'))!.text()).toBe('old');
 });
 
@@ -89,7 +110,9 @@ it("precaches the demo budget's files, so the demo opens offline", async () => {
     'assets/A-3c4d.js': { type: 'chunk', code: 'demo', facadeModuleId: demo },
   };
   let sw = '';
-  const plugin = serviceWorker() as unknown as { generateBundle(this: unknown, options: unknown, bundle: unknown): void };
+  const plugin = serviceWorker() as unknown as {
+    generateBundle(this: unknown, options: unknown, bundle: unknown): void;
+  };
   const emitFile = (f: { source: string }) => {
     sw = f.source;
   };
@@ -146,7 +169,12 @@ function loadLifecycle(seed: Record<string, Record<string, string>> = {}) {
   const drive = (type: string, data?: unknown) => {
     const listener = listeners.get(type)!;
     let task: Promise<unknown> = Promise.resolve();
-    listener({ data, waitUntil: (p: Promise<unknown>) => { task = p; } });
+    listener({
+      data,
+      waitUntil: (p: Promise<unknown>) => {
+        task = p;
+      },
+    });
     return task;
   };
   return {
@@ -222,9 +250,12 @@ it("one worker keeps both views: the desktop's page and bundles beside the phone
     'assets/A-3c4d.js': { type: 'chunk', code: 'demo', facadeModuleId: '/repo/src/adapters/browser/demo-budget/x' },
   };
   let sw = '';
-  const plugin = serviceWorker() as unknown as { generateBundle(this: unknown, options: unknown, bundle: unknown): void };
+  const plugin = serviceWorker() as unknown as {
+    generateBundle(this: unknown, options: unknown, bundle: unknown): void;
+  };
   plugin.generateBundle.call({ emitFile: (f: { source: string }) => (sw = f.source) }, {}, bundle);
-  for (const kept of ['./', './desktop/', './assets/index-1a2b.js', './assets/index-9z.js']) expect(sw).toContain(`"${kept}"`);
+  for (const kept of ['./', './desktop/', './assets/index-1a2b.js', './assets/index-9z.js'])
+    expect(sw).toContain(`"${kept}"`);
   expect(sw).not.toContain('.map"');
   expect(sw).toContain('"./assets/A-3c4d.js"');
 });

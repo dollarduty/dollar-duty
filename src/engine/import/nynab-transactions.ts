@@ -2,7 +2,13 @@
 import { FIELDS } from '../budget/changes';
 import type { Draft, Line } from '../budget/model';
 import type { NynabSubtransaction, NynabTransaction } from '../core/nynab-types';
-import { ACCOUNT_TYPES, IMMEDIATE_INCOME, preYnabDebtCategoryId, STARTING_BALANCE_PAYEE, transferPartnerId } from '../core/schema';
+import {
+  ACCOUNT_TYPES,
+  IMMEDIATE_INCOME,
+  preYnabDebtCategoryId,
+  STARTING_BALANCE_PAYEE,
+  transferPartnerId,
+} from '../core/schema';
 import type { Entity } from '../sync';
 import { categoryOf, type Conversion, flagOf, payeesOf, plural, typeOf } from './nynab-source';
 import type { ImportProgress } from './progress';
@@ -25,12 +31,24 @@ function lineTransfers({ transactions, subs }: Conversion): Map<string, NynabTra
     if (other?.account_id === s.transfer_account_id) lineOther.set(s.id, other);
   }
   const taken = new Set([...lineOther.values()].map((t) => t.id));
-  const orphanTx = transactions.filter((t) => t.transfer_account_id && !taken.has(t.id) && !(t.transfer_transaction_id && txById.has(t.transfer_transaction_id)));
+  const orphanTx = transactions.filter(
+    (t) =>
+      t.transfer_account_id &&
+      !taken.has(t.id) &&
+      !(t.transfer_transaction_id && txById.has(t.transfer_transaction_id)),
+  );
   for (const s of subs) {
     if (!s.transfer_account_id || lineOther.has(s.id)) continue;
     const parent = txById.get(s.transaction_id);
     if (!parent) continue;
-    const fits = orphanTx.filter((t) => !taken.has(t.id) && t.account_id === s.transfer_account_id && t.transfer_account_id === parent.account_id && t.date === parent.date && t.amount === -s.amount);
+    const fits = orphanTx.filter(
+      (t) =>
+        !taken.has(t.id) &&
+        t.account_id === s.transfer_account_id &&
+        t.transfer_account_id === parent.account_id &&
+        t.date === parent.date &&
+        t.amount === -s.amount,
+    );
     const match = fits.find((t) => (t.memo ?? '') === (s.memo ?? '')) ?? fits[0];
     if (match) {
       lineOther.set(s.id, match);
@@ -51,7 +69,8 @@ function writeState(w: Conversion, id: string, t: NynabTransaction): void {
   // Imported. (Once approved it stays as entered by hand, so a bank file imported later can still match it.)
   if (!t.approved) Object.assign(patch, { accepted: false, ...(t.import_id && { source: 'Imported' }) });
   if (flagOf(t.flag_color) !== (e.flag ?? null)) patch.flag = flagOf(t.flag_color);
-  if (t.import_id?.startsWith('YNAB:')) Object.assign(patch, { YNABID: t.import_id, importedPayee: t.import_payee_name_original?.trim() || null });
+  if (t.import_id?.startsWith('YNAB:'))
+    Object.assign(patch, { YNABID: t.import_id, importedPayee: t.import_payee_name_original?.trim() || null });
   if (Object.keys(patch).length) w.replica.write(id, patch);
 }
 
@@ -84,7 +103,18 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
       continue;
     }
     const lines = subsOf.get(t.id) ?? [];
-    const draft: Draft = { accountId: account, transferAccountId: null, date: t.date, amount: money(t.amount), payee: payeeOf(t.payee_id), categoryId: null, memo: t.memo ?? '', cleared: t.cleared !== 'uncleared', ...(t.cleared === 'reconciled' && { reconciled: true as const }), flag: flagOf(t.flag_color) };
+    const draft: Draft = {
+      accountId: account,
+      transferAccountId: null,
+      date: t.date,
+      amount: money(t.amount),
+      payee: payeeOf(t.payee_id),
+      categoryId: null,
+      memo: t.memo ?? '',
+      cleared: t.cleared !== 'uncleared',
+      ...(t.cleared === 'reconciled' && { reconciled: true as const }),
+      flag: flagOf(t.flag_color),
+    };
     let partner: NynabTransaction | undefined;
     if (lines.length) {
       draft.lines = lines.map((s): Line => {
@@ -94,7 +124,13 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
         const to = other && accountId.get(other.account_id);
         // A transfer line keeps a category only when the money leaves the budget, as YNAB 4 keeps one.
         const keeps = onBudget.get(t.account_id) && !(other && onBudget.get(other.account_id));
-        return { id: null, categoryId: keeps ? categoryOf(w, s.category_id) : null, amount: money(s.amount), memo: s.memo ?? '', ...(to && { transferAccountId: to }) };
+        return {
+          id: null,
+          categoryId: keeps ? categoryOf(w, s.category_id) : null,
+          amount: money(s.amount),
+          memo: s.memo ?? '',
+          ...(to && { transferAccountId: to }),
+        };
       });
     } else if (t.transfer_account_id) {
       partner = t.transfer_transaction_id ? txById.get(t.transfer_transaction_id) : undefined;
@@ -112,7 +148,16 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
       // A debt the account started with: YNAB 4 keeps it in the account's Pre-YNAB Debt category, out of the budget. Another
       // app that took it from the budget as income below zero (Actual) keeps it so, or its months wouldn't come out the same.
       const type = accountType.get(t.account_id);
-      if (!src.from && type && !ACCOUNT_TYPES[type].asset && onBudget.get(t.account_id) && t.amount < 0 && draft.payee?.name === STARTING_BALANCE_PAYEE && (draft.categoryId === null || draft.categoryId === IMMEDIATE_INCOME)) draft.categoryId = preYnabDebtCategoryId(account);
+      if (
+        !src.from &&
+        type &&
+        !ACCOUNT_TYPES[type].asset &&
+        onBudget.get(t.account_id) &&
+        t.amount < 0 &&
+        draft.payee?.name === STARTING_BALANCE_PAYEE &&
+        (draft.categoryId === null || draft.categoryId === IMMEDIATE_INCOME)
+      )
+        draft.categoryId = preYnabDebtCategoryId(account);
     }
     const why = FIELDS.tx.write(c, id, draft);
     if (why) {
@@ -128,9 +173,16 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
       if (other && typeof otherId === 'string') writeState(w, otherId, other);
     });
   }
-  if (unmatched) changed.push(`${plural(unmatched, 'transfer')} whose other side isn’t in the export came in as plain transactions.`);
-  if (memos) changed.push(`${plural(memos, 'transfer')} had a different memo on each side; YNAB4 keeps one memo for both, the first side’s.`);
-  if (linePayees) dropped.push(`Payees of ${plural(linePayees, 'split line')} (YNAB4’s split lines have no payee of their own).`);
+  if (unmatched)
+    changed.push(
+      `${plural(unmatched, 'transfer')} whose other side isn’t in the export came in as plain transactions.`,
+    );
+  if (memos)
+    changed.push(
+      `${plural(memos, 'transfer')} had a different memo on each side; YNAB4 keeps one memo for both, the first side’s.`,
+    );
+  if (linePayees)
+    dropped.push(`Payees of ${plural(linePayees, 'split line')} (YNAB4’s split lines have no payee of their own).`);
   if (flagNames) dropped.push(`Flag names on ${plural(flagNames, 'transaction')} (their colours are kept).`);
   w.done += transactions.length;
 }

@@ -31,7 +31,12 @@ export function scheduledNet(entities: Iterable<Entity>, month: string, digits: 
  * What the schedules will move into each card in `month` from another account, by card account id: a payment is negative,
  * as it comes out of the card's payment category (new YNAB's rules).
  */
-export function scheduledCardPayments(entities: Iterable<Entity>, month: string, digits: number, cards: ReadonlySet<string>): Map<string, number> {
+export function scheduledCardPayments(
+  entities: Iterable<Entity>,
+  month: string,
+  digits: number,
+  cards: ReadonlySet<string>,
+): Map<string, number> {
   const out = new Map<string, number>();
   for (const e of entities) {
     if (e.entityType !== 'scheduledTransaction' || e.isTombstone) continue;
@@ -39,13 +44,15 @@ export function scheduledCardPayments(entities: Iterable<Entity>, month: string,
     if (!r) continue;
     const times = occurrencesInRange(r, `${month}-01`, lastDay(month));
     if (!times) continue;
-    const lines = e.categoryId === SPLIT ? ((e.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone) : [e];
+    const lines =
+      e.categoryId === SPLIT ? ((e.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone) : [e];
     for (const l of lines) {
       const to = l.targetAccountId;
       if (typeof to !== 'string') continue;
       const amount = Number(l.amount ?? 0) * times;
       const add = (card: unknown, n: number) => {
-        if (typeof card === 'string' && cards.has(card) && n) out.set(card, roundAmount((out.get(card) ?? 0) + n, digits));
+        if (typeof card === 'string' && cards.has(card) && n)
+          out.set(card, roundAmount((out.get(card) ?? 0) + n, digits));
       };
       // Written from the paying account's side, or from the card's.
       add(to, amount);
@@ -55,7 +62,12 @@ export function scheduledCardPayments(entities: Iterable<Entity>, month: string,
   return out;
 }
 
-function scheduledByCategory(entities: Iterable<Entity>, month: string, digits: number, part: (amount: number) => number): Map<string, number> {
+function scheduledByCategory(
+  entities: Iterable<Entity>,
+  month: string,
+  digits: number,
+  part: (amount: number) => number,
+): Map<string, number> {
   const round = (n: number) => roundAmount(n, digits);
   const out = new Map<string, number>();
   const add = (categoryId: unknown, amount: number) => {
@@ -76,7 +88,8 @@ function scheduledByCategory(entities: Iterable<Entity>, month: string, digits: 
       if (s.isTombstone || typeof s.categoryId !== 'string') continue;
       byCategory.set(s.categoryId, (byCategory.get(s.categoryId) ?? 0) + round(of(s.amount)));
     }
-    for (const [categoryId, total] of byCategory) if (round(total) !== 0) add(categoryId, round(round(total) * times()));
+    for (const [categoryId, total] of byCategory)
+      if (round(total) !== 0) add(categoryId, round(round(total) * times()));
   }
   return out;
 }

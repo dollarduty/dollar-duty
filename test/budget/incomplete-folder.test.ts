@@ -10,9 +10,32 @@ import { ACCOUNT, BUDGET, DATA, DESKTOP, loadFixture } from '../support/fixture'
 import { Origin } from '../support/origin';
 import { desktopVersion, GROCERIES, sampleBudget } from '../support/sample-budget';
 
-const add = (memo: string) => ({ add: { accountId: ACCOUNT, transferAccountId: null, date: '2026-10-15', amount: -50, payee: { id: null, name: 'Cafe' }, categoryId: null, memo, cleared: false, flag: null } });
-const ROOT_LIST: Record<string, string> = { account: 'accounts', payee: 'payees', transaction: 'transactions', masterCategory: 'masterCategories', monthlyBudget: 'monthlyBudgets', scheduledTransaction: 'scheduledTransactions', accountMapping: 'accountMappings' };
-const onDesktop = async (io: MemoryIO) => [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()].filter((e) => e.entityType === 'transaction' && !e.isTombstone).map((e) => e.memo);
+const add = (memo: string) => ({
+  add: {
+    accountId: ACCOUNT,
+    transferAccountId: null,
+    date: '2026-10-15',
+    amount: -50,
+    payee: { id: null, name: 'Cafe' },
+    categoryId: null,
+    memo,
+    cleared: false,
+    flag: null,
+  },
+});
+const ROOT_LIST: Record<string, string> = {
+  account: 'accounts',
+  payee: 'payees',
+  transaction: 'transactions',
+  masterCategory: 'masterCategories',
+  monthlyBudget: 'monthlyBudgets',
+  scheduledTransaction: 'scheduledTransactions',
+  accountMapping: 'accountMappings',
+};
+const onDesktop = async (io: MemoryIO) =>
+  [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()]
+    .filter((e) => e.entityType === 'transaction' && !e.isTombstone)
+    .map((e) => e.memo);
 
 /** A folder whose next download of `path` fails, as a dropped connection does. */
 function dropping(io: MemoryIO) {
@@ -51,13 +74,17 @@ async function desktopFullSaves(io: MemoryIO) {
     budgetMetaData: [...desk.entities.values()].find((e) => e.entityType === 'budgetMetaData'),
     fileMetaData: { entityType: 'fileMetaData', budgetDataVersion: '4.2', currentKnowledge: knowledge },
   };
-  for (const e of desk.entities.values()) if (ROOT_LIST[e.entityType]) {
-    root[ROOT_LIST[e.entityType]] ??= [];
-    (root[ROOT_LIST[e.entityType]] as Entity[]).push(e);
-  }
+  for (const e of desk.entities.values())
+    if (ROOT_LIST[e.entityType]) {
+      root[ROOT_LIST[e.entityType]] ??= [];
+      (root[ROOT_LIST[e.entityType]] as Entity[]).push(e);
+    }
   io.files.set(`${DESKTOP}/Budget.yfull`, JSON.stringify(root));
   const device = JSON.parse(io.files.get(`${DATA}/devices/A.ydevice`)!);
-  io.files.set(`${DATA}/devices/A.ydevice`, JSON.stringify({ ...device, knowledge, knowledgeInFullBudgetFile: knowledge }));
+  io.files.set(
+    `${DATA}/devices/A.ydevice`,
+    JSON.stringify({ ...device, knowledge, knowledgeInFullBudgetFile: knowledge }),
+  );
   return knowledge;
 }
 
@@ -83,14 +110,27 @@ describe('a sync that cannot see the whole budget', () => {
     const OLD = 'C0C0C0C0-0000-4000-8000-000000000000';
     const desktop = JSON.parse(io.files.get(`${DATA}/devices/A.ydevice`)!);
     io.files.set(`${DATA}/${OLD}/Budget.yfull`, oldSnapshot);
-    io.files.set(`${DATA}/devices/C.ydevice`, JSON.stringify({ ...desktop, deviceGUID: OLD, shortDeviceId: 'C', friendlyName: 'old laptop', knowledge, knowledgeInFullBudgetFile: 'A-67' }));
+    io.files.set(
+      `${DATA}/devices/C.ydevice`,
+      JSON.stringify({
+        ...desktop,
+        deviceGUID: OLD,
+        shortDeviceId: 'C',
+        friendlyName: 'old laptop',
+        knowledge,
+        knowledgeInFullBudgetFile: 'A-67',
+      }),
+    );
     // Desktop's clean-up deletes diffs every recent device knows: here, the phone's own.
     for (const p of [...io.files.keys()]) if (p.endsWith('.ydiff') && !p.startsWith(DESKTOP)) io.files.delete(p);
 
     budget.change(add('third'));
     net.dropNext(`${DESKTOP}/Budget.yfull`);
     await budget.sync();
-    expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'failed', reason: expect.stringMatching(/network lost/) } });
+    expect(budget.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'failed', reason: expect.stringMatching(/network lost/) },
+    });
     expect(budget.view().waiting).toBe(1);
     expect([...io.files.keys()].filter((p) => p.endsWith('.ydiff') && !p.startsWith(DESKTOP))).toEqual([]);
 
@@ -105,10 +145,14 @@ describe('a sync that cannot see the whole budget', () => {
     budget.change(add('first'));
     await budget.sync();
     // Every file that knew of the phone's change is gone (its diffs and its own full file), but its device file still says it saw it.
-    for (const p of [...io.files.keys()]) if (/\.ydiff$|\/Budget\.yfull$/.test(p) && !p.startsWith(DESKTOP)) io.files.delete(p);
+    for (const p of [...io.files.keys()])
+      if (/\.ydiff$|\/Budget\.yfull$/.test(p) && !p.startsWith(DESKTOP)) io.files.delete(p);
     budget.change(add('second'));
     await budget.sync();
-    expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'failed', reason: expect.stringMatching(/less than this device has already seen/) } });
+    expect(budget.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'failed', reason: expect.stringMatching(/less than this device has already seen/) },
+    });
     expect(budget.view().waiting).toBe(1);
     expect([...io.files.keys()].filter((p) => p.endsWith('.ydiff') && !p.startsWith(DESKTOP))).toEqual([]);
   });
@@ -119,11 +163,29 @@ describe('a sync that cannot see the whole budget', () => {
     const v = desktopVersion();
     const mcb = `MCB/2026-10/${GROCERIES}`;
     const diff = (from: number, to: number, budgeted: number) =>
-      JSON.stringify({ shortDeviceId: 'A', startVersion: `A-${from}`, endVersion: `A-${to}`, items: [{ entityId: mcb, entityType: 'monthlyCategoryBudget', categoryId: GROCERIES, parentMonthlyBudgetId: 'MB/2026-10', budgeted, entityVersion: `A-${to}`, isTombstone: false }] });
+      JSON.stringify({
+        shortDeviceId: 'A',
+        startVersion: `A-${from}`,
+        endVersion: `A-${to}`,
+        items: [
+          {
+            entityId: mcb,
+            entityType: 'monthlyCategoryBudget',
+            categoryId: GROCERIES,
+            parentMonthlyBudgetId: 'MB/2026-10',
+            budgeted,
+            entityVersion: `A-${to}`,
+            isTombstone: false,
+          },
+        ],
+      });
     io.files.set(`${DESKTOP}/A-${v + 1}_A-${v + 2}.ydiff`, diff(v + 1, v + 2, 999));
     budget.change(add('waits'));
     await budget.sync();
-    expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'failed', reason: expect.stringMatching(/still syncing/) } });
+    expect(budget.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'failed', reason: expect.stringMatching(/still syncing/) },
+    });
     expect(budget.view().waiting).toBe(1);
 
     io.files.set(`${DESKTOP}/A-${v}_A-${v + 1}.ydiff`, diff(v, v + 1, 600));

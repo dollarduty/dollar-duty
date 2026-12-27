@@ -43,7 +43,13 @@ const NO_GROUPS: Set<string> = new Set();
  * sync button: the list pulls down to sync. The "…" menu opens Recent Moves here and asks the app for its Settings
  * through `onSettings`.
  */
-export function BudgetTab({ view, onChange, onSettings, installItem, offline }: {
+export function BudgetTab({
+  view,
+  onChange,
+  onSettings,
+  installItem,
+  offline,
+}: {
   view: BudgetView;
   onChange: (change: Change) => Saved | undefined;
   onSettings: () => void;
@@ -72,7 +78,10 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
     pick(m);
   };
   // Kept past closing the app, so the next open is on the month last used.
-  useEffect(() => keepMonth(settings, view.path, pickedMonth, currentMonth(view.today)), [settings, view.path, view.today, pickedMonth]);
+  useEffect(
+    () => keepMonth(settings, view.path, pickedMonth, currentMonth(view.today)),
+    [settings, view.path, view.today, pickedMonth],
+  );
   // This month, or the latest month before it, unless one was picked.
   const month = chooseMonth(months, pickedMonth, currentMonth(view.today));
   const ready = Boolean(view.loaded && month);
@@ -99,14 +108,24 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
 
   const always = [...(installItem ? [[installItem]] : []), [settingsItem(onSettings)]];
   const menu = ready
-    ? budgetMenu(view, month, choices, { undo: budget.undoOrRedo, showHistory: () => setShowHistory(true), showBudgets: () => setShowBudgets(true), onSettings, installItem })
+    ? budgetMenu(view, month, choices, {
+        undo: budget.undoOrRedo,
+        showHistory: () => setShowHistory(true),
+        showBudgets: () => setShowBudgets(true),
+        onSettings,
+        installItem,
+      })
     : always;
   const moneyWords = useMoneyWords(view.currency.format);
   const asksHide = (change: Change) => (month ? askHide(view, month, change, moneyWords) : null);
   const { status } = view;
   const { pending, firstOpen, shownMonth, outline, arriving } = useOpening(view, month, pickedMonth);
   // Only a problem the person must act on is a banner; one the next sync fixes is a quiet line under the month.
-  const warning = (status.kind === 'error' || status.kind === 'waiting') && !isQuiet(status.problem) && <div className="banner warn" role="alert">{problemWords(status.problem)}</div>;
+  const warning = (status.kind === 'error' || status.kind === 'waiting') && !isQuiet(status.problem) && (
+    <div className="banner warn" role="alert">
+      {problemWords(status.problem)}
+    </div>
+  );
   return (
     <>
       <div className="plan" ref={plan}>
@@ -117,7 +136,10 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
             month={shownMonth}
             months={pending ? [pending.summary] : firstOpen ? [] : months}
             dates={(pending ?? view).currency.dates}
-            filtered={prefs.filter !== 'all' && (FILTERS.some((f) => f.id === prefs.filter) || !!chosenView(prefs.filter, view.customViews?.views ?? []))}
+            filtered={
+              prefs.filter !== 'all' &&
+              (FILTERS.some((f) => f.id === prefs.filter) || !!chosenView(prefs.filter, view.customViews?.views ?? []))
+            }
             onEdit={() => setEditingCategories(true)}
             onFilter={() => setShowViews(true)}
             onMonth={setMonth}
@@ -136,20 +158,24 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
         )}
         {month && (
           <FilterSheet
-              open={showViews}
-              filter={prefs.filter}
-              targets={Object.keys(view.targets ?? {}).length > 0}
-              custom={view.customViews}
-              onPick={(filter) => {
-                changePrefs({ filter });
-                setShowViews(false);
-              }}
+            open={showViews}
+            filter={prefs.filter}
+            targets={Object.keys(view.targets ?? {}).length > 0}
+            custom={view.customViews}
+            onPick={(filter) => {
+              changePrefs({ filter });
+              setShowViews(false);
+            }}
             onClose={() => setShowViews(false)}
           />
         )}
         {view.loaded && month ? (
           // The list scrolls under a fixed bar, so pulling it down (to refresh) leaves the bar in place.
-          <div className={`tab-scroller${arriving ? ' figures-arrive' : ''}`} ref={scroller} data-scroll-indicator-below=".budget-page:not([inert]) .atb">
+          <div
+            className={`tab-scroller${arriving ? ' figures-arrive' : ''}`}
+            ref={scroller}
+            data-scroll-indicator-below=".budget-page:not([inert]) .atb"
+          >
             {offline && saysOffline(status) && <OfflineNotice status={status} onClose={offline.close} />}
             {warning}
             <ImportNote key={view.path} path={view.path} currency={view.currency} />
@@ -181,7 +207,8 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
               onShowMonth={setMonth}
             />
           </div>
-        ) : !view.loaded && (status.problem?.kind === 'unreadable' || status.problem?.kind === 'unsupported-browser') ? (
+        ) : !view.loaded &&
+          (status.problem?.kind === 'unreadable' || status.problem?.kind === 'unsupported-browser') ? (
           // The budget's own files could not be read, not Dropbox: desktop offers its latest backup. Any other failed
           // sync (a network or Dropbox error, a bug) is no reason to roll a healthy budget back to a backup; an old
           // browser without Web Locks says how to update instead.
@@ -190,8 +217,15 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
           <ChooseDevice devices={status.problem.devices} budget={budget} />
         ) : pending ? (
           <>
-            <WaitingList prefs={prefs} collapsed={collapsed} view={{ ...pending, months: [pending.summary], today: view.today, accounts: [] }} month={pending.month} />
-            <p className="pending-said" role="status">Loading your budget…</p>
+            <WaitingList
+              prefs={prefs}
+              collapsed={collapsed}
+              view={{ ...pending, months: [pending.summary], today: view.today, accounts: [] }}
+              month={pending.month}
+            />
+            <p className="pending-said" role="status">
+              Loading your budget…
+            </p>
           </>
         ) : firstOpen ? (
           <FirstOpen
@@ -204,7 +238,15 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
                   className="first-open-outline"
                   prefs={prefs}
                   collapsed={collapsed}
-                  view={{ months: [blankMonth(shownMonth ?? currentMonth(view.today), outline.categories)], categories: outline.categories, hiddenCategories: outline.hiddenCategories, currency: view.currency, today: view.today, rules: outline.rules, accounts: [] }}
+                  view={{
+                    months: [blankMonth(shownMonth ?? currentMonth(view.today), outline.categories)],
+                    categories: outline.categories,
+                    hiddenCategories: outline.hiddenCategories,
+                    currency: view.currency,
+                    today: view.today,
+                    rules: outline.rules,
+                    accounts: [],
+                  }}
                   month={shownMonth ?? currentMonth(view.today)}
                 />
               )
@@ -228,9 +270,31 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
           }}
         />
       )}
-      {showHistory && <HistorySheet history={view.history} dates={view.currency.dates} onToggle={budget.undoOrRedo} onClose={() => setShowHistory(false)} />}
-      {editingCategories && <EditCategoriesSheet groups={view.groups} hidden={view.hiddenCategories} asksHide={asksHide} onChange={onChange} onClose={() => setEditingCategories(false)} />}
-      <OpenSheet sheet={sheet} view={view} hidden={prefs.hideAmounts} asksHide={asksHide} onChange={onChange} onSheet={setSheet} />
+      {showHistory && (
+        <HistorySheet
+          history={view.history}
+          dates={view.currency.dates}
+          onToggle={budget.undoOrRedo}
+          onClose={() => setShowHistory(false)}
+        />
+      )}
+      {editingCategories && (
+        <EditCategoriesSheet
+          groups={view.groups}
+          hidden={view.hiddenCategories}
+          asksHide={asksHide}
+          onChange={onChange}
+          onClose={() => setEditingCategories(false)}
+        />
+      )}
+      <OpenSheet
+        sheet={sheet}
+        view={view}
+        hidden={prefs.hideAmounts}
+        asksHide={asksHide}
+        onChange={onChange}
+        onSheet={setSheet}
+      />
     </>
   );
 }

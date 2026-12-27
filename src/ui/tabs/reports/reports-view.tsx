@@ -23,7 +23,17 @@ type Page = 'age' | 'spending' | 'trend' | 'category' | 'desktop' | 'spend' | 's
 /**
  * The whole tab. When `reselect` goes up, the tab was tapped again, and the open page goes back.
  */
-export function ReportsTab({ view, reselect, onSettings, installItem }: { view: BudgetView; reselect: number; onSettings: () => void; installItem?: MenuItem }) {
+export function ReportsTab({
+  view,
+  reselect,
+  onSettings,
+  installItem,
+}: {
+  view: BudgetView;
+  reselect: number;
+  onSettings: () => void;
+  installItem?: MenuItem;
+}) {
   const nav = useRef<IosNavStack>(null);
   const [pages, setPages] = useState<Page[]>([]);
   // What a row's page changes on its way out waits for the page to be gone: a change that takes the row off the report
@@ -50,7 +60,9 @@ export function ReportsTab({ view, reselect, onSettings, installItem }: { view: 
   const { month, category, setCategory, choices, setKind, setInside, setBy } = reports;
   const money = (n: number) => view.currency.format(n);
   const hideAmounts = useHideAmounts();
-  const filterPage = pages.find((p): p is FilterPage => p === 'dates' || p === 'accounts' || p === 'categories' || p === 'payees');
+  const filterPage = pages.find(
+    (p): p is FilterPage => p === 'dates' || p === 'accounts' || p === 'categories' || p === 'payees',
+  );
   const open: OpenReport = {
     page: push,
     desktop: (kind) => {
@@ -108,14 +120,22 @@ export function ReportsTab({ view, reselect, onSettings, installItem }: { view: 
                     ))}
                   </div>
                 )}
-                {empty ? <div className="ios-empty">{REPORTS_EMPTY}</div> : <ReportsList view={view} choices={choices} pending={pending} open={open} />}
+                {empty ? (
+                  <div className="ios-empty">{REPORTS_EMPTY}</div>
+                ) : (
+                  <ReportsList view={view} choices={choices} pending={pending} open={open} />
+                )}
               </div>
             </>
           )}
         </ios-page>
         {pages.includes('age') && (
           <ios-page heading="Age of Money">
-            <AgePage ages={view.months.map((m) => ({ month: m.month, days: m.ageOfMoney ?? null }))} current={view.today.slice(0, 7)} dates={view.currency.dates} />
+            <AgePage
+              ages={view.months.map((m) => ({ month: m.month, days: m.ageOfMoney ?? null }))}
+              current={view.today.slice(0, 7)}
+              dates={view.currency.dates}
+            />
           </ios-page>
         )}
         {pages.includes('spending') && (
@@ -125,11 +145,19 @@ export function ReportsTab({ view, reselect, onSettings, installItem }: { view: 
         )}
         {pages.includes('trend') && (
           <ios-page heading="Budgeted vs. Spent">
-            <TrendPage view={view} month={month} category={category} money={money} onCategory={() => push('category')} />
+            <TrendPage
+              view={view}
+              month={month}
+              category={category}
+              money={money}
+              onCategory={() => push('category')}
+            />
           </ios-page>
         )}
         {pages.includes('desktop') && <DesktopReportPage view={view} reports={reports} push={push} />}
-        {pages.includes('spend') && <SpendingPages view={view} reports={reports} push={push} leave={leave} row={pages.includes('spend-row')} />}
+        {pages.includes('spend') && (
+          <SpendingPages view={view} reports={reports} push={push} leave={leave} row={pages.includes('spend-row')} />
+        )}
         {filterPage && <FilterPages view={view} reports={reports} page={filterPage} />}
         {pages.includes('category') && (
           <ios-page heading="Category">

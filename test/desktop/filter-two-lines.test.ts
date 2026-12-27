@@ -17,14 +17,23 @@ describe('the filter chips in two lines', () => {
 
   it('keep room for More at the end of the second line', () => {
     // Line one: All, Overspent, Underfunded (208); line two: Overfunded, Available and More (198); Snoozed would pass 220.
-    expect(chipsShown(order, widths, GAP, 220, MORE, 'all', 2)).toEqual({ shown: ['all', 'overspent', 'underfunded', 'overfunded', 'available'], more: ['snoozed'] });
+    expect(chipsShown(order, widths, GAP, 220, MORE, 'all', 2)).toEqual({
+      shown: ['all', 'overspent', 'underfunded', 'overfunded', 'available'],
+      more: ['snoozed'],
+    });
   });
 
   it('show the chosen one in the last place, when it would be in More', () => {
-    expect(chipsShown(order, widths, GAP, 220, MORE, 'snoozed', 2)).toEqual({ shown: ['all', 'overspent', 'underfunded', 'overfunded', 'snoozed'], more: ['available'] });
+    expect(chipsShown(order, widths, GAP, 220, MORE, 'snoozed', 2)).toEqual({
+      shown: ['all', 'overspent', 'underfunded', 'overfunded', 'snoozed'],
+      more: ['available'],
+    });
   });
 
   it('are as they were on one line when given one', () => {
-    expect(chipsShown(order, widths, GAP, 250, MORE, 'all', 1)).toEqual({ shown: ['all', 'overspent', 'underfunded'], more: ['overfunded', 'available', 'snoozed'] });
+    expect(chipsShown(order, widths, GAP, 250, MORE, 'all', 1)).toEqual({
+      shown: ['all', 'overspent', 'underfunded'],
+      more: ['overfunded', 'available', 'snoozed'],
+    });
   });
 });

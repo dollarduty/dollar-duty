@@ -12,7 +12,9 @@ function scrollbarWidth(area: HTMLElement): number {
   let widest = 0;
   // Not inside a table: no cell scrolls, and a register's thousands of cells were each asked for their style on every
   // change to the page.
-  const boxes = document.createTreeWalker(area, NodeFilter.SHOW_ELEMENT, (el) => (el.parentElement?.closest('table') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT));
+  const boxes = document.createTreeWalker(area, NodeFilter.SHOW_ELEMENT, (el) =>
+    el.parentElement?.closest('table') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT,
+  );
   while (boxes.nextNode()) {
     const el = boxes.currentNode;
     if (!(el instanceof HTMLElement)) continue;
@@ -29,7 +31,8 @@ function scrollbarWidth(area: HTMLElement): number {
       if (el.style.getPropertyValue('--dd-own-scrollbar') !== own) el.style.setProperty('--dd-own-scrollbar', own);
       // Its parent too, so a part beside it (the side panel's head and its close button) can end where its content does.
       const host = el.parentElement;
-      if (host && host.style.getPropertyValue('--dd-own-scrollbar') !== own) host.style.setProperty('--dd-own-scrollbar', own);
+      if (host && host.style.getPropertyValue('--dd-own-scrollbar') !== own)
+        host.style.setProperty('--dd-own-scrollbar', own);
       continue;
     }
     widest = Math.max(widest, width);

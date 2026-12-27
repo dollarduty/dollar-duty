@@ -5,7 +5,15 @@ import { type Currency, roundAmount } from '../../core/currency';
 import type { Entity } from '../../core/entity';
 import { addMonths, type Rules } from '../../core/math';
 import { type Recurrence, recurrenceOf } from '../../core/schedule';
-import { categoryBudgetId, DEFERRED_INCOME, HIDDEN_MASTER, IMMEDIATE_INCOME, isCleared, isTransferPayee, SPLIT } from '../../core/schema';
+import {
+  categoryBudgetId,
+  DEFERRED_INCOME,
+  HIDDEN_MASTER,
+  IMMEDIATE_INCOME,
+  isCleared,
+  isTransferPayee,
+  SPLIT,
+} from '../../core/schema';
 import { type Draft, MONEY_WORDS } from '../model';
 
 export interface LedgerAccount {
@@ -123,7 +131,20 @@ export interface LedgerLook {
   hiddenCategories: readonly { id: string; name: string }[];
 }
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 const monthName = (date: string): string => MONTHS[Number(date.slice(5, 7)) - 1] ?? '';
 
 const textOf = (v: unknown): string => (typeof v === 'string' ? v.trim() : '');
@@ -141,12 +162,14 @@ function heldBy(e: Entity): Record<string, unknown> {
   );
 }
 
-const linesOf = (e: Entity): Entity[] => (e.categoryId === SPLIT ? ((e.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone) : []);
+const linesOf = (e: Entity): Entity[] =>
+  e.categoryId === SPLIT ? ((e.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone) : [];
 
 export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook): Ledger {
   const { digits } = look.currency;
   const amountOf = (e: Entity): number => roundAmount(Number(e.amount ?? 0), digits);
-  const live = (type: string): Entity[] => [...entities.values()].filter((e) => e.entityType === type && !e.isTombstone);
+  const live = (type: string): Entity[] =>
+    [...entities.values()].filter((e) => e.entityType === type && !e.isTombstone);
   const one = (type: string, id: string): Entity | undefined => {
     const e = entities.get(id);
     return e?.entityType === type && !e.isTombstone ? e : undefined;
@@ -159,8 +182,17 @@ export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook
     lastReconciled: { date: idOf(e.lastReconciledDate), balance: Number(e.lastReconciledBalance ?? 0) },
   });
   const toGroup = (e: Entity): LedgerGroup => ({ id: e.entityId, name: String(e.name ?? '') });
-  const toCategory = (e: Entity): LedgerCategory => ({ id: e.entityId, name: shownNames().get(e.entityId) ?? String(e.name ?? ''), groupId: String(e.masterCategoryId ?? ''), hidden: e.masterCategoryId === HIDDEN_MASTER });
-  const toPayee = (e: Entity): LedgerPayee => ({ id: e.entityId, name: String(e.name ?? ''), transfer: isTransferPayee(e.entityId) });
+  const toCategory = (e: Entity): LedgerCategory => ({
+    id: e.entityId,
+    name: shownNames().get(e.entityId) ?? String(e.name ?? ''),
+    groupId: String(e.masterCategoryId ?? ''),
+    hidden: e.masterCategoryId === HIDDEN_MASTER,
+  });
+  const toPayee = (e: Entity): LedgerPayee => ({
+    id: e.entityId,
+    name: String(e.name ?? ''),
+    transfer: isTransferPayee(e.entityId),
+  });
 
   const shownNames = once(() => new Map([...look.categories, ...look.hiddenCategories].map((c) => [c.id, c.name])));
   const accounts = once(() => live('account').map(toAccount));
@@ -168,13 +200,15 @@ export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook
   const categories = once(() => live('category').map(toCategory));
   const payees = once(() => live('payee').map(toPayee));
 
-  const accountName = (id: string | null): string | null => (id === null ? null : (one('account', id)?.accountName as string | undefined) ?? null);
+  const accountName = (id: string | null): string | null =>
+    id === null ? null : ((one('account', id)?.accountName as string | undefined) ?? null);
   const payeeName = (id: string | null): string => (id === null ? '' : String(one('payee', id)?.name ?? ''));
 
   function categoryLabel(id: string | null, date: string, transfer: boolean, lines: number): string {
     if (id === SPLIT) return `Split (${lines})`;
     if (!id) return transfer ? 'Transfer' : '';
-    if (id === IMMEDIATE_INCOME) return look.rules === 'nynab' ? MONEY_WORDS.nynab.income : `Income for ${monthName(date)}`;
+    if (id === IMMEDIATE_INCOME)
+      return look.rules === 'nynab' ? MONEY_WORDS.nynab.income : `Income for ${monthName(date)}`;
     if (id === DEFERRED_INCOME) return `Income for ${monthName(addMonths(date.slice(0, 7), 1))}`;
     return shownNames().get(id) ?? String(one('category', id)?.name ?? '');
   }
@@ -199,7 +233,9 @@ export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook
     const date = String(e.date);
     const accountId = String(e.accountId ?? '');
     const payeeId = idOf(e.payeeId);
-    const lines = linesOf(e).map((s) => toLine(s, date, Boolean(s.transferTransactionId || s.targetAccountId) || isTransferPayee(s.payeeId), 0));
+    const lines = linesOf(e).map((s) =>
+      toLine(s, date, Boolean(s.transferTransactionId || s.targetAccountId) || isTransferPayee(s.payeeId), 0),
+    );
     return {
       ...toLine(e, date, Boolean(e.transferTransactionId) || isTransferPayee(e.payeeId), lines.length),
       accountId,
@@ -229,7 +265,15 @@ export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook
       const recurrence = recurrenceOf(e);
       if (!recurrence) return [];
       const to = isTransferPayee(e.payeeId) ? idOf(e.targetAccountId) : null;
-      return [{ id: e.entityId, payee: to ? `Transfer : ${accountName(to) ?? ''}` : payeeName(idOf(e.payeeId)), categoryId: e.categoryId === SPLIT ? null : idOf(e.categoryId), amount: amountOf(e), recurrence }];
+      return [
+        {
+          id: e.entityId,
+          payee: to ? `Transfer : ${accountName(to) ?? ''}` : payeeName(idOf(e.payeeId)),
+          categoryId: e.categoryId === SPLIT ? null : idOf(e.categoryId),
+          amount: amountOf(e),
+          recurrence,
+        },
+      ];
     }),
   );
 
@@ -260,10 +304,12 @@ export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook
     };
   }
 
-  const found = <T>(type: string, to: (e: Entity) => T) => (id: string): T | undefined => {
-    const e = one(type, id);
-    return e && to(e);
-  };
+  const found =
+    <T>(type: string, to: (e: Entity) => T) =>
+    (id: string): T | undefined => {
+      const e = one(type, id);
+      return e && to(e);
+    };
 
   return {
     get accounts() {
@@ -292,9 +338,17 @@ export function ledgerOf(entities: ReadonlyMap<string, Entity>, look: LedgerLook
     draft: found('transaction', toDraft),
     budgeted: (month, categoryId) => Number(entities.get(categoryBudgetId(month, categoryId))?.budgeted ?? 0),
     categoryInUse: (id) =>
-      live('transaction').some((e) => e.categoryId === id || ((e.subTransactions as Entity[] | undefined) ?? []).some((s) => !s.isTombstone && s.categoryId === id)) ||
-      live('monthlyCategoryBudget').some((e) => e.categoryId === id && Number(e.budgeted ?? 0) !== 0),
-    records: once(() => new Map([...entities].map(([id, e]) => [id, { revision: String(e.entityVersion ?? ''), held: () => heldBy(e) }]))),
+      live('transaction').some(
+        (e) =>
+          e.categoryId === id ||
+          ((e.subTransactions as Entity[] | undefined) ?? []).some((s) => !s.isTombstone && s.categoryId === id),
+      ) || live('monthlyCategoryBudget').some((e) => e.categoryId === id && Number(e.budgeted ?? 0) !== 0),
+    records: once(
+      () =>
+        new Map(
+          [...entities].map(([id, e]) => [id, { revision: String(e.entityVersion ?? ''), held: () => heldBy(e) }]),
+        ),
+    ),
   };
 }
 

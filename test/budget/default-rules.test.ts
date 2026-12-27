@@ -9,7 +9,10 @@ const HOME = { name: 'Home', type: 'Personal', currencyLocale: 'en_US', dateLoca
 
 function device(store: MemoryIO) {
   const origin = new Origin(store);
-  const tab = () => createBudget(origin.tab(new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true } })));
+  const tab = () =>
+    createBudget(
+      origin.tab(new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true } })),
+    );
   return { tab, budget: tab() };
 }
 

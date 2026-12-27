@@ -6,7 +6,12 @@ import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { expect, it, vi } from 'vitest';
 
-const view = (loaded: boolean) => ({ signedIn: true, path: '/B', loaded, status: { kind: 'ok', problem: null, lastSync: null } });
+const view = (loaded: boolean) => ({
+  signedIn: true,
+  path: '/B',
+  loaded,
+  status: { kind: 'ok', problem: null, lastSync: null },
+});
 let reads = 0;
 
 vi.mock('../../src/adapters/browser', async () => {
@@ -14,18 +19,41 @@ vi.mock('../../src/adapters/browser', async () => {
   // The shell reads whether amounts are hidden (ui/context/hide-amounts.ts) from the settings: nothing kept, so the defaults.
   // The launch screen follows the page's look (ui/shell/use-dark.ts); nothing here changes it.
   const appearance = { get: () => 'system', set: () => undefined, subscribe: () => () => undefined };
-  const settings = { appearance, section: (_: string, defaults: object) => ({ get: () => defaults, set: () => undefined }) };
-  return { createEnv: () => ({ env: {}, device: { settings, account: { signedIn: () => true, finishSignIn: async () => false, email: async () => '' }, view: { get: () => 'phone', choose: () => undefined, offer: () => null }, site: SITE } }) };
+  const settings = {
+    appearance,
+    section: (_: string, defaults: object) => ({ get: () => defaults, set: () => undefined }),
+  };
+  return {
+    createEnv: () => ({
+      env: {},
+      device: {
+        settings,
+        account: { signedIn: () => true, finishSignIn: async () => false, email: async () => '' },
+        view: { get: () => 'phone', choose: () => undefined, offer: () => null },
+        site: SITE,
+      },
+    }),
+  };
 });
 vi.mock('../support/one-budget', async (original) => ({
   ...(await original<typeof import('../support/one-budget')>()),
   createBudget: () => {
     // Loading at the first read, loaded at every read after; nothing is ever announced.
-    const open = { path: '/B', view: () => view(reads++ > 0), watch: () => () => undefined, undoOrRedo: () => undefined, change: () => undefined, sync: async () => undefined };
+    const open = {
+      path: '/B',
+      view: () => view(reads++ > 0),
+      watch: () => () => undefined,
+      undoOrRedo: () => undefined,
+      change: () => undefined,
+      sync: async () => undefined,
+    };
     return { opened: () => open, watch: () => () => undefined };
   },
 }));
-vi.mock('../../src/ui/shell/screen', () => ({ Main: ({ view }: { view: { loaded: boolean } }) => createElement('p', { id: 'state' }, view.loaded ? 'loaded' : 'loading') }));
+vi.mock('../../src/ui/shell/screen', () => ({
+  Main: ({ view }: { view: { loaded: boolean } }) =>
+    createElement('p', { id: 'state' }, view.loaded ? 'loaded' : 'loading'),
+}));
 
 it('shows a budget that finished loading before the app began listening', async () => {
   const { App } = await import('../../src/ui/shell/app');

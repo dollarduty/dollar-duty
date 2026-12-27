@@ -11,10 +11,30 @@ import { category, currency, money, monthOf } from '../support/plan';
 import { clearPhone, withBudget } from '../support/provider';
 
 const tx = (id: string, date: string, amount: number, payee: string): Transaction =>
-  ({ id, accountId: 'ACC', accountName: 'Visa', date, amount, payee, payeeId: null, category: 'Car Repair', categoryId: 'C1', transferAccountId: null, memo: null, cleared: false, reconciled: false, flag: null, split: false }) as Transaction;
+  ({
+    id,
+    accountId: 'ACC',
+    accountName: 'Visa',
+    date,
+    amount,
+    payee,
+    payeeId: null,
+    category: 'Car Repair',
+    categoryId: 'C1',
+    transferAccountId: null,
+    memo: null,
+    cleared: false,
+    reconciled: false,
+    flag: null,
+    split: false,
+  }) as Transaction;
 
 // Newest first, as the search lists them: $150 budgeted, $100 then $90 spent, a $15 refund last.
-const rows = [tx('T3', '2026-10-20', 15, 'Garage refund'), tx('T2', '2026-10-09', -90, 'Tyres'), tx('T1', '2026-10-03', -100, 'Garage')];
+const rows = [
+  tx('T3', '2026-10-20', 15, 'Garage refund'),
+  tx('T2', '2026-10-09', -90, 'Tyres'),
+  tx('T1', '2026-10-03', -100, 'Garage'),
+];
 const amounts = { T1: -100, T2: -90, T3: 15 };
 
 let root: HTMLElement | null = null;
@@ -29,11 +49,25 @@ afterEach(() => {
 function mount(carriedIn = 0) {
   const budgeted = 150;
   const activity = -175;
-  const months = [monthOf('2026-10', { C1: [budgeted * 100, activity * 100, (carriedIn + budgeted + activity) * 100] })];
+  const months = [
+    monthOf('2026-10', { C1: [budgeted * 100, activity * 100, (carriedIn + budgeted + activity) * 100] }),
+  ];
   const budget = { activity: () => ({ rows, amounts, moved: [], total: -175 }) };
   root = document.createElement('div');
   document.body.append(root);
-  render(withBudget(createElement(CategoryTransactionsSheet, { budget, view: { currency, months }, month: '2026-10', category: category('C1', 'Car', 'Car Repair'), onChange: () => undefined, onClose: () => {} })), root);
+  render(
+    withBudget(
+      createElement(CategoryTransactionsSheet, {
+        budget,
+        view: { currency, months },
+        month: '2026-10',
+        category: category('C1', 'Car', 'Car Repair'),
+        onChange: () => undefined,
+        onClose: () => {},
+      }),
+    ),
+    root,
+  );
   return root;
 }
 const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, ' ').trim();
@@ -66,8 +100,21 @@ describe('the balance sheet', () => {
 
   it('draws the rows with their amounts only, and the line where the money ran out', () => {
     const el = mount();
-    const items = [...el.querySelectorAll('.bal-tape > *')].map((n) => (n.classList.contains('cut') ? `cut: ${text(n)}` : n.classList.contains('row') ? `${text(n.querySelector('.who b'))} ${text(n.querySelector('.fig'))}` : null)).filter(Boolean);
-    expect(items).toEqual([`Garage refund +${money(1500)}`, `Tyres ${money(-9000)}`, 'cut: Ran out here · $150.00 available', `Garage ${money(-10000)}`]);
+    const items = [...el.querySelectorAll('.bal-tape > *')]
+      .map((n) =>
+        n.classList.contains('cut')
+          ? `cut: ${text(n)}`
+          : n.classList.contains('row')
+            ? `${text(n.querySelector('.who b'))} ${text(n.querySelector('.fig'))}`
+            : null,
+      )
+      .filter(Boolean);
+    expect(items).toEqual([
+      `Garage refund +${money(1500)}`,
+      `Tyres ${money(-9000)}`,
+      'cut: Ran out here · $150.00 available',
+      `Garage ${money(-10000)}`,
+    ]);
     expect(text(el.querySelector('.tot b'))).toBe('$175.00');
     expect(text(el.querySelector('.bal-tape .note'))).toBe('$25.00 over the $150.00 you had');
   });
@@ -81,7 +128,10 @@ describe('the balance sheet', () => {
   it('opens a tapped row in the entry sheet to edit', async () => {
     const el = mount();
     await act(() => el.querySelector<HTMLElement>('.bal-tape .row')!.click());
-    expect([...document.querySelectorAll('ios-sheet')].map((s) => s.getAttribute('label'))).toEqual(['Car Repair, October', 'Edit Transaction']);
+    expect([...document.querySelectorAll('ios-sheet')].map((s) => s.getAttribute('label'))).toEqual([
+      'Car Repair, October',
+      'Edit Transaction',
+    ]);
   });
 
   it('comes up at full height', () => {
@@ -91,7 +141,15 @@ describe('the balance sheet', () => {
 
   it('shows each row’s activity as the register does: a spend negative, a refund positive', () => {
     const el = mount();
-    expect([...el.querySelectorAll('.bal-tape .row .amt')].map(text)).toEqual([`+${money(1500)}`, money(-9000), money(-10000)]);
-    expect([...el.querySelectorAll('.bal-tape .row .amt')].map((n) => n.classList.contains('in'))).toEqual([true, false, false]);
+    expect([...el.querySelectorAll('.bal-tape .row .amt')].map(text)).toEqual([
+      `+${money(1500)}`,
+      money(-9000),
+      money(-10000),
+    ]);
+    expect([...el.querySelectorAll('.bal-tape .row .amt')].map((n) => n.classList.contains('in'))).toEqual([
+      true,
+      false,
+      false,
+    ]);
   });
 });

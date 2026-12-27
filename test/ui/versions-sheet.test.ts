@@ -11,5 +11,7 @@ it('names a backup Today, Yesterday, or by its date, with the time', () => {
   const earlier = new Date(2026, 2, 3, 18, 40);
   expect(versionLabel(today, now)).toBe(`Today at ${time(today)}`);
   expect(versionLabel(yesterday, now)).toBe(`Yesterday at ${time(yesterday)}`);
-  expect(versionLabel(earlier, now)).toBe(`${earlier.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${time(earlier)}`);
+  expect(versionLabel(earlier, now)).toBe(
+    `${earlier.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${time(earlier)}`,
+  );
 });

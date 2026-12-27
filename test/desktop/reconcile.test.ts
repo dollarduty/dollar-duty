@@ -6,11 +6,23 @@ import { currencyOf } from '../../src/engine/core/currency';
 import { clearedThrough, reconcileChange, reconcileDifference, statementBalance } from '../../src/engine/edit';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
-const account = { type: 'Checking', reconciled: 100, toReconcile: [['2026-10-01', -20.1], ['2026-10-20', 50], ['2026-11-02', -0.2]] } as unknown as Account;
+const account = {
+  type: 'Checking',
+  reconciled: 100,
+  toReconcile: [
+    ['2026-10-01', -20.1],
+    ['2026-10-20', 50],
+    ['2026-11-02', -0.2],
+  ],
+} as unknown as Account;
 
 describe('reconciling', () => {
   test('the cleared balance through the statement date, without float drift', () => {
-    expect([clearedThrough(account, '2026-09-30', usd), clearedThrough(account, '2026-10-01', usd), clearedThrough(account, '2026-11-30', usd)]).toEqual([100, 79.9, 129.7]);
+    expect([
+      clearedThrough(account, '2026-09-30', usd),
+      clearedThrough(account, '2026-10-01', usd),
+      clearedThrough(account, '2026-11-30', usd),
+    ]).toEqual([100, 79.9, 129.7]);
     expect(clearedThrough(account, '2026-10-31', usd)).toBe(129.9);
   });
 
@@ -23,7 +35,16 @@ describe('reconciling', () => {
   });
 
   test('Finish sends desktop’s reconcile, with the adjustment only when asked', () => {
-    expect(reconcileChange('A', '2026-10-31', 129.9, false)).toEqual({ reconcile: 'A', date: '2026-10-31', balance: 129.9 });
-    expect(reconcileChange('A', '2026-10-31', 130, true)).toEqual({ reconcile: 'A', date: '2026-10-31', balance: 130, adjust: true });
+    expect(reconcileChange('A', '2026-10-31', 129.9, false)).toEqual({
+      reconcile: 'A',
+      date: '2026-10-31',
+      balance: 129.9,
+    });
+    expect(reconcileChange('A', '2026-10-31', 130, true)).toEqual({
+      reconcile: 'A',
+      date: '2026-10-31',
+      balance: 130,
+      adjust: true,
+    });
   });
 });

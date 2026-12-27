@@ -12,7 +12,13 @@ import { dirname, join } from 'node:path';
 import type { Fetch } from '../../src/adapters/dropbox';
 
 /** A token the fake accepts: unexpired and with an account id, so nothing asks for a refresh or the account. */
-export const FAKE_TOKEN = { accessToken: 'token', refreshToken: 'refresh', expiresAt: Date.now() + 3_600_000, appKey: 'key', accountId: 'dbid:test' };
+export const FAKE_TOKEN = {
+  accessToken: 'token',
+  refreshToken: 'refresh',
+  expiresAt: Date.now() + 3_600_000,
+  appKey: 'key',
+  accountId: 'dbid:test',
+};
 
 const rev = (content: string | Uint8Array) => createHash('sha1').update(content).digest('hex').slice(0, 16);
 
@@ -34,7 +40,13 @@ export function fakeDropbox(root: string) {
         const p = `${path}/${name}`;
         return s.isDirectory()
           ? { '.tag': 'folder', name, path_display: p }
-          : { '.tag': 'file', name, path_display: p, server_modified: s.mtime.toISOString(), rev: rev(readFileSync(join(at, name))) };
+          : {
+              '.tag': 'file',
+              name,
+              path_display: p,
+              server_modified: s.mtime.toISOString(),
+              rev: rev(readFileSync(join(at, name))),
+            };
       });
       return json(200, { entries, cursor: '', has_more: false });
     }
@@ -56,7 +68,10 @@ export function fakeDropbox(root: string) {
     if (url.endsWith('/2/files/download')) {
       if (!existsSync(disk(arg.path))) return json(409, '{"error_summary":"path/not_found/"}');
       const content = readFileSync(disk(arg.path));
-      return new Response(content, { status: 200, headers: { 'Dropbox-API-Result': JSON.stringify({ rev: rev(content) }) } });
+      return new Response(content, {
+        status: 200,
+        headers: { 'Dropbox-API-Result': JSON.stringify({ rev: rev(content) }) },
+      });
     }
     if (url.endsWith('/2/files/upload')) {
       const refused = arg.mode === 'add' && existsSync(disk(arg.path));

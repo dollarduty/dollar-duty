@@ -8,7 +8,9 @@ export type Oklch = [number, number, number, number];
 
 /** oklch(L% C H) or oklch(L% C H / a), as [L 0–1, C, H, alpha]; null if `value` is something else. */
 export function oklch(value: string): Oklch | null {
-  const m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(value.trim().toLowerCase());
+  const m = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)\s*(?:\/\s*([\d.]+)(%?)\s*)?\)$/.exec(
+    value.trim().toLowerCase(),
+  );
   if (!m) return null;
   const alpha = m[5] === undefined ? 1 : Number(m[5]) / (m[6] ? 100 : 1);
   return [Number(m[1]) / (m[2] ? 100 : 1), Number(m[3]), Number(m[4]), alpha];
@@ -102,7 +104,8 @@ export function cssOklch([L, C, H, a]: Oklch): string {
 }
 
 /** `top` laid over the opaque `under`. */
-export const over = (top: Rgba, under: Rgba): Rgba => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1) as Rgba;
+export const over = (top: Rgba, under: Rgba): Rgba =>
+  [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1) as Rgba;
 
 function luminance([r, g, b]: Rgba): number {
   const [R, G, B] = [r, g, b].map((c) => decode(c / 255));

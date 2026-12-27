@@ -20,11 +20,17 @@ afterEach(async () => {
 
 async function landing() {
   host = document.body.appendChild(document.createElement('div'));
-  await act(() => render(createElement(Landing, { onOpen: () => {}, onReconnect: () => {}, demoHref: '?demo', feedback: landingFeedback }), host!));
+  await act(() =>
+    render(
+      createElement(Landing, { onOpen: () => {}, onReconnect: () => {}, demoHref: '?demo', feedback: landingFeedback }),
+      host!,
+    ),
+  );
   return host;
 }
 
-const feedbackLink = (el: HTMLElement) => [...el.querySelectorAll('button')].find((b) => b.textContent === 'Feedback') as HTMLButtonElement;
+const feedbackLink = (el: HTMLElement) =>
+  [...el.querySelectorAll('button')].find((b) => b.textContent === 'Feedback') as HTMLButtonElement;
 const note = (el: HTMLElement) => el.querySelector('.landing-feedback-note')?.textContent;
 
 async function type(el: HTMLElement, words: string) {
@@ -61,13 +67,17 @@ describe('feedback on the landing page', () => {
     expect(document.activeElement).toBe(field);
     expect(el.querySelector('.landing-feedback-count')?.textContent).toBe(`0/${MAX_FEEDBACK_LENGTH}`);
 
-    await act(() => void field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    await act(
+      () => void field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
+    );
     expect(el.querySelector('textarea')).toBeNull();
     expect(document.activeElement).toBe(link);
   });
 
   it('POSTs the feedback payload to FEEDBACK_PATH and shows the success text', async () => {
-    const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 204 }));
+    const fetchMock = vi.fn(
+      async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(null, { status: 204 }),
+    );
     vi.stubGlobal('fetch', fetchMock);
     const el = await landing();
     await act(() => void feedbackLink(el).click());
@@ -95,7 +105,10 @@ describe('feedback on the landing page', () => {
   });
 
   it('says feedback is not set up on 503, invalid on 400, and offline when the network fails', async () => {
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 503 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 503 })),
+    );
     let el = await landing();
     await act(() => void feedbackLink(el).click());
     await type(el, 'Love it');
@@ -105,7 +118,10 @@ describe('feedback on the landing page', () => {
     await act(() => render(null, el));
     el.remove();
 
-    vi.stubGlobal('fetch', vi.fn(async () => new Response(null, { status: 400 })));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response(null, { status: 400 })),
+    );
     el = await landing();
     await act(() => void feedbackLink(el).click());
     await type(el, 'Love it');
@@ -114,7 +130,10 @@ describe('feedback on the landing page', () => {
     await act(() => render(null, el));
     el.remove();
 
-    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Promise.reject(new TypeError('offline'))),
+    );
     el = await landing();
     await act(() => void feedbackLink(el).click());
     await type(el, 'Love it');

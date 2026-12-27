@@ -36,7 +36,12 @@ export function SortableList<K extends string>({
     isDisabled,
   });
   return (
-    <GridList aria-label={label} items={items.map((id) => ({ id }))} dragAndDropHooks={dragAndDropHooks} className={className}>
+    <GridList
+      aria-label={label}
+      items={items.map((id) => ({ id }))}
+      dragAndDropHooks={dragAndDropHooks}
+      className={className}
+    >
       {({ id }) => (
         <GridListItem id={id} textValue={textOf(id)} className={rowClassName}>
           <AriaButton slot="drag" className={gripClassName} aria-label={`Move ${textOf(id)}`}>

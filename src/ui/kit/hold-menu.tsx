@@ -40,7 +40,11 @@ type Open = { rect: DOMRect; source: HTMLElement; dragging: boolean };
  * Makes the element `ref` holds open `groups` as a menu on touch and hold, or a right click. Render what it returns.
  * With no groups (null or empty) the element behaves as before.
  */
-export function useHoldMenu(ref: RefObject<HTMLElement | null>, groups: MenuItem[][] | null, options: HoldMenuOptions): ReactNode {
+export function useHoldMenu(
+  ref: RefObject<HTMLElement | null>,
+  groups: MenuItem[][] | null,
+  options: HoldMenuOptions,
+): ReactNode {
   const [open, setOpen] = useState<Open | null>(null);
   const latest = useRef({ options, enabled: Boolean(groups?.some((g) => g.length)) });
   latest.current = { options, enabled: Boolean(groups?.some((g) => g.length)) };
@@ -60,14 +64,20 @@ export function useHoldMenu(ref: RefObject<HTMLElement | null>, groups: MenuItem
     let sink: Animation | null = null;
     const sinkIn = () => {
       if (springDuration() === 1) return;
-      sink = el.animate([{ scale: 1 }, { scale: SINK_SCALE }], { duration: HOLD_MENU_MS - SINK_DELAY_MS, delay: SINK_DELAY_MS, easing: 'cubic-bezier(0.3, 0, 0.4, 1)', fill: 'forwards' });
+      sink = el.animate([{ scale: 1 }, { scale: SINK_SCALE }], {
+        duration: HOLD_MENU_MS - SINK_DELAY_MS,
+        delay: SINK_DELAY_MS,
+        easing: 'cubic-bezier(0.3, 0, 0.4, 1)',
+        fill: 'forwards',
+      });
     };
     const sinkOut = (spring: boolean) => {
       if (!sink) return;
       const now = getComputedStyle(el).scale;
       sink.cancel();
       sink = null;
-      if (spring && now !== 'none' && now !== '1') el.animate([{ scale: now }, { scale: 1 }], { duration: springDuration(), easing: springEasing(true) });
+      if (spring && now !== 'none' && now !== '1')
+        el.animate([{ scale: now }, { scale: 1 }], { duration: springDuration(), easing: springEasing(true) });
     };
     /**
      * iOS starts its own text selection on a long press, about when the menu opens: on the row, or on the menu's layer
@@ -144,7 +154,8 @@ export function useHoldMenu(ref: RefObject<HTMLElement | null>, groups: MenuItem
         d.moved = true;
         return hover.current(e.clientX, e.clientY);
       }
-      if (start && e.pointerId === start.pointer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > SLOP_PX) cancel();
+      if (start && e.pointerId === start.pointer && Math.hypot(e.clientX - start.x, e.clientY - start.y) > SLOP_PX)
+        cancel();
     };
     const up = (e: PointerEvent) => {
       const d = drag.current;
@@ -244,7 +255,8 @@ export function useHoldMenu(ref: RefObject<HTMLElement | null>, groups: MenuItem
 }
 
 /** What the copy's own box keeps from the stylesheet: its place and size are the lifted holder's. */
-const OWN_BOX = /^(width|height|min-|max-|margin|position|inset|top|left|right|bottom|transform|translate|scale|rotate|visibility|transition|animation|z-index)/;
+const OWN_BOX =
+  /^(width|height|min-|max-|margin|position|inset|top|left|right|bottom|transform|translate|scale|rotate|visibility|transition|animation|z-index)/;
 
 /** Writes each element's computed style onto its copy, so the copy looks the same wherever it is put. */
 function bakeStyles(from: Element, to: Element, root = true) {
@@ -256,7 +268,8 @@ function bakeStyles(from: Element, to: Element, root = true) {
       to.style.setProperty(name, style.getPropertyValue(name));
     }
   }
-  for (let i = 0; i < from.children.length && i < to.children.length; i++) bakeStyles(from.children[i], to.children[i], false);
+  for (let i = 0; i < from.children.length && i < to.children.length; i++)
+    bakeStyles(from.children[i], to.children[i], false);
 }
 
 function HoldMenuPanel({
@@ -277,7 +290,13 @@ function HoldMenuPanel({
   const { rect, source } = open;
   const box = useRef<HTMLDivElement>(null);
   const lift = useRef<HTMLDivElement>(null);
-  const [place, setPlace] = useState<{ shift: number; top: number; above: boolean; side: 'left' | 'right'; x: number } | null>(null);
+  const [place, setPlace] = useState<{
+    shift: number;
+    top: number;
+    above: boolean;
+    side: 'left' | 'right';
+    x: number;
+  } | null>(null);
   const [closing, setClosing] = useState(false);
   const [hot, setHot] = useState<string | null>(null);
   const picked = useRef<MenuItem | null>(null);
@@ -321,7 +340,9 @@ function HoldMenuPanel({
     const vh = window.innerHeight;
     // The top inset while a turn holds it, and the room the other view's offer takes (views/view-offer.ts).
     const root = getComputedStyle(document.documentElement);
-    const top = Math.max(...['--safe-top', '--offer-room'].map((p) => Number.parseFloat(root.getPropertyValue(p)) || 0));
+    const top = Math.max(
+      ...['--safe-top', '--offer-room'].map((p) => Number.parseFloat(root.getPropertyValue(p)) || 0),
+    );
     const floor = vh - EDGE;
     const ceiling = top + EDGE;
     let shift = 0;
@@ -335,7 +356,13 @@ function HoldMenuPanel({
     // At the row's start edge, its inset kept, within the screen.
     const inset = 16;
     const x = rtl ? Math.max(EDGE, window.innerWidth - rect.right + inset) : Math.max(EDGE, rect.left + inset);
-    setPlace({ shift, top: Math.max(ceiling, Math.min(menuTop, floor - h)), above, side: rtl ? 'right' : 'left', x: Math.min(x, window.innerWidth - w - EDGE) });
+    setPlace({
+      shift,
+      top: Math.max(ceiling, Math.min(menuTop, floor - h)),
+      above,
+      side: rtl ? 'right' : 'left',
+      x: Math.min(x, window.innerWidth - w - EDGE),
+    });
   }, [rect, rtl]);
 
   const close = () => {
@@ -386,7 +413,11 @@ function HoldMenuPanel({
   });
 
   const style = place
-    ? ({ top: place.top, [place.side]: place.x, transformOrigin: `${place.above ? 'bottom' : 'top'} ${place.side}` } as const)
+    ? ({
+        top: place.top,
+        [place.side]: place.x,
+        transformOrigin: `${place.above ? 'bottom' : 'top'} ${place.side}`,
+      } as const)
     : { top: 0, left: 0, visibility: 'hidden' as const };
   return (
     <div className={`hold-menu-layer ${closing ? 'closing' : ''}`}>
@@ -397,9 +428,24 @@ function HoldMenuPanel({
         className="hold-menu-lift"
         ref={lift}
         aria-hidden="true"
-        style={{ top: rect.top, left: rect.left, width: rect.width, height: rect.height, ['--lift-y' as string]: `${place?.shift ?? 0}px`, ['--lift-scale' as string]: LIFT_SCALE }}
+        style={{
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+          ['--lift-y' as string]: `${place?.shift ?? 0}px`,
+          ['--lift-scale' as string]: LIFT_SCALE,
+        }}
       />
-      <div className={`bar-menu hold-menu ${place?.above ? 'above' : ''}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1} ref={box} style={style}>
+      <div
+        className={`bar-menu hold-menu ${place?.above ? 'above' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        tabIndex={-1}
+        ref={box}
+        style={style}
+      >
         {groups
           .filter((g) => g.length)
           .map((items, g) => (

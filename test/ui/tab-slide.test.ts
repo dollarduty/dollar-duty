@@ -21,7 +21,8 @@ const animate = Element.prototype.animate;
 
 const pages = () => [...root.querySelectorAll('.tab-page')];
 const onShow = () => pages().filter((p) => !p.hasAttribute('inert'));
-const tab = (name: string) => [...root.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith(name))!;
+const tab = (name: string) =>
+  [...root.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith(name))!;
 const endSlides = () => {
   for (const m of moves) m.end();
 };

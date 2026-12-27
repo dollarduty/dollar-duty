@@ -11,7 +11,26 @@ import { openSettings } from '../support/settings';
 import { clearPhone, phonePrefs, setPhonePrefs } from '../support/provider';
 
 const lists = {
-  accounts: [{ id: 'CHK', name: 'Checking', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false }],
+  accounts: [
+    {
+      id: 'CHK',
+      name: 'Checking',
+      onBudget: true,
+      type: 'Checking',
+      note: '',
+      hidden: false,
+      deletable: false,
+      cleared: 0,
+      uncleared: 0,
+      balance: 0,
+      reconciled: 0,
+      lastReconciled: null,
+      nextCheckNumber: 1,
+      toReconcile: [],
+      transactions: [],
+      more: false,
+    },
+  ],
   categories: [],
   payees: [],
   currency: currencyOf('en_US', null, 'en_US'),
@@ -22,7 +41,10 @@ const lists = {
 
 const OPERATORS = ['+', '−', '×', '÷', '='];
 /** The labels of the pad's keys. */
-const padKeys = () => [...document.querySelectorAll<HTMLElement>('.keys button')].map((b) => b.getAttribute('aria-label') ?? b.textContent?.trim());
+const padKeys = () =>
+  [...document.querySelectorAll<HTMLElement>('.keys button')].map(
+    (b) => b.getAttribute('aria-label') ?? b.textContent?.trim(),
+  );
 
 afterEach(() => clearPhone());
 
@@ -33,7 +55,9 @@ describe('Calculator Keys', () => {
 
   it('is a switch in Settings that the phone keeps', async () => {
     const settings = await openSettings();
-    const row = [...settings.host.querySelectorAll('label.ios-row')].find((r) => r.textContent?.includes('Calculator Keys'));
+    const row = [...settings.host.querySelectorAll('label.ios-row')].find((r) =>
+      r.textContent?.includes('Calculator Keys'),
+    );
     const input = row?.querySelector('input') as HTMLInputElement;
     expect(input.checked).toBe(false);
     await act(() => input.click());

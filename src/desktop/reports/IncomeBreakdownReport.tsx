@@ -5,7 +5,14 @@
 // browser. The figures and the graph are the engine's Income v. Expense report read by model/income-breakdown.ts; this
 // only draws it. No inspector: the page uses the desktop's whole width.
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { INCOME_SOURCES, linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
+import {
+  INCOME_SOURCES,
+  linesOf,
+  listKey,
+  type Report,
+  type ReportChoices,
+  type ReportFilter,
+} from '../../engine/budget/reports';
 import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { recalledOr, remember } from '../data/choices';
@@ -126,14 +133,18 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
   );
   const graph = useMemo(() => incomeBreakdown(report, options, currency.digits), [report, options, currency.digits]);
   const [width, chartEl] = useWidth();
-  const layout = useMemo(() => (width > 0 && graph.links.length ? layoutIncomeBreakdown(graph, width, rtl) : null), [graph, width, rtl]);
+  const layout = useMemo(
+    () => (width > 0 && graph.links.length ? layoutIncomeBreakdown(graph, width, rtl) : null),
+    [graph, width, rtl],
+  );
   const slotMemory: SlotMemory = useRef(null);
   const slotOf = slotsFor(
     slotMemory,
     graph.nodes.filter((n) => n.kind === 'expense').map((n) => n.categoryKey ?? n.id),
     'income-breakdown',
   );
-  const slotFor = (key: string | undefined): number | undefined => (key === undefined ? undefined : (slotOf.get(key) ?? 0));
+  const slotFor = (key: string | undefined): number | undefined =>
+    key === undefined ? undefined : (slotOf.get(key) ?? 0);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const [hover, setHover] = useState<{ type: 'node' | 'link'; id: string; x: number; y: number } | null>(null);
@@ -153,7 +164,10 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
   useEscapeClears(state.selected, () => select(null));
   const pickOf = (id: string) => graph.nodes.find((n) => n.id === id)?.pick;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, whose items are read again
-  const items = useMemo(() => (chosen ? open.reportItems('income-expense', filter) : []), [open, view, filter, chosen === undefined]);
+  const items = useMemo(
+    () => (chosen ? open.reportItems('income-expense', filter) : []),
+    [open, view, filter, chosen === undefined],
+  );
   const lines = useMemo(() => {
     if (!chosen) return [];
     const accounts = new Map(choices.accounts.map((a) => [a.id, a.name]));
@@ -173,7 +187,10 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
     if (!focus || !layout) return null;
     if (focus.type === 'node') {
       const links = layout.links.filter((l) => l.source === focus.id || l.target === focus.id);
-      return { links: new Set(links.map((l) => l.id)), nodes: new Set([focus.id, ...links.flatMap((l) => [l.source, l.target])]) };
+      return {
+        links: new Set(links.map((l) => l.id)),
+        nodes: new Set([focus.id, ...links.flatMap((l) => [l.source, l.target])]),
+      };
     }
     const link = layout.links.find((l) => l.id === focus.id);
     return link ? { links: new Set([link.id]), nodes: new Set([link.source, link.target]) } : null;
@@ -206,13 +223,18 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
         tip = (
           <div className="dd-trends-tip dd-tip-over" data-below={below || undefined} style={{ left, top: hover.y }}>
             <span className="dd-trends-tip-title">
-              {source.name} <span className="dd-ib-arrow dd-mirror" aria-hidden="true">→</span> {target.name}
+              {source.name}{' '}
+              <span className="dd-ib-arrow dd-mirror" aria-hidden="true">
+                →
+              </span>{' '}
+              {target.name}
             </span>
             <strong className="dd-trends-tip-figure">
               <Money amount={link.value} symbol />
             </strong>
             <em className="dd-trends-tip-share">
-              <span className="dd-pct">{percentWords(link.share * 100, currency.dates)}</span> of {link.shareOf === 'income' ? 'income' : 'spending'}
+              <span className="dd-pct">{percentWords(link.share * 100, currency.dates)}</span> of{' '}
+              {link.shareOf === 'income' ? 'income' : 'spending'}
             </em>
           </div>
         );
@@ -224,7 +246,11 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
       entrance={entrance}
       onPointerDown={(e) => {
         // Outside a flow, a node and the list, a press lets the selection go, as on Spending Breakdown.
-        if (state.selected !== undefined && !(e.target instanceof Element && e.target.closest('[data-keeps-selection]'))) select(null);
+        if (
+          state.selected !== undefined &&
+          !(e.target instanceof Element && e.target.closest('[data-keeps-selection]'))
+        )
+          select(null);
       }}
       bar={
         <ReportBar
@@ -244,8 +270,25 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
       {empty ? (
         <div className="dd-surface dd-empty dd-empty-small">
           <p>No months in this report.</p>
-          <p className="why">Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is reported; no figure changes.</p>
-          <Button onPress={() => go({ months: undefined, accounts: undefined, categories: undefined, payees: undefined, without: undefined, selected: undefined, inside: undefined })}>Reset the filters</Button>
+          <p className="why">
+            Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is
+            reported; no figure changes.
+          </p>
+          <Button
+            onPress={() =>
+              go({
+                months: undefined,
+                accounts: undefined,
+                categories: undefined,
+                payees: undefined,
+                without: undefined,
+                selected: undefined,
+                inside: undefined,
+              })
+            }
+          >
+            Reset the filters
+          </Button>
         </div>
       ) : (
         <div className="dd-ib">
@@ -254,19 +297,31 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
               <div className="dd-ib-stat">
                 <span className="dd-ib-stat-label">Income</span>
                 <span className="dd-ib-stat-value">
-                  <EntranceFigure value={graph.totalIncome} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                  <EntranceFigure
+                    value={graph.totalIncome}
+                    entrance={entrance}
+                    format={(n) => <Money amount={n} symbol />}
+                  />
                 </span>
               </div>
               <div className="dd-ib-stat">
                 <span className="dd-ib-stat-label">Spending</span>
                 <span className="dd-ib-stat-value">
-                  <EntranceFigure value={graph.totalExpense} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                  <EntranceFigure
+                    value={graph.totalExpense}
+                    entrance={entrance}
+                    format={(n) => <Money amount={n} symbol />}
+                  />
                 </span>
               </div>
               <div className="dd-ib-stat">
                 <span className="dd-ib-stat-label">Net</span>
                 <span className="dd-ib-stat-value">
-                  <EntranceFigure value={graph.net} entrance={entrance} format={(n) => <Money amount={n} symbol colored />} />
+                  <EntranceFigure
+                    value={graph.net}
+                    entrance={entrance}
+                    format={(n) => <Money amount={n} symbol colored />}
+                  />
                 </span>
               </div>
             </div>
@@ -334,11 +389,31 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
                         onMouseMove={move}
                         onMouseLeave={() => setHover(null)}
                       >
-                        <rect className="dd-ib-node-bar" data-kind={node.kind} data-slot={slotFor(node.categoryKey)} fill={sheenFill(uid, ibColorKey(node.kind, slotFor(node.categoryKey)))} x={node.x} y={node.y} width={node.width} height={node.height} rx={3} />
-                        <text className="dd-ib-node-name" x={node.label.x} y={node.label.y1} textAnchor={node.label.anchor}>
+                        <rect
+                          className="dd-ib-node-bar"
+                          data-kind={node.kind}
+                          data-slot={slotFor(node.categoryKey)}
+                          fill={sheenFill(uid, ibColorKey(node.kind, slotFor(node.categoryKey)))}
+                          x={node.x}
+                          y={node.y}
+                          width={node.width}
+                          height={node.height}
+                          rx={3}
+                        />
+                        <text
+                          className="dd-ib-node-name"
+                          x={node.label.x}
+                          y={node.label.y1}
+                          textAnchor={node.label.anchor}
+                        >
                           {labelOf(node, node.label.maxWidth)}
                         </text>
-                        <text className="dd-ib-node-value money" x={node.label.x} y={node.label.y2} textAnchor={node.label.anchor}>
+                        <text
+                          className="dd-ib-node-value money"
+                          x={node.label.x}
+                          y={node.label.y2}
+                          textAnchor={node.label.anchor}
+                        >
                           {`\u2066${currency.format(node.value)}\u2069`}
                         </text>
                       </g>
@@ -348,7 +423,10 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
               ) : (
                 <div className="dd-empty dd-empty-small">
                   <p>No flows to show.</p>
-                  <p className="why">Nothing came in or went out in these months, or the flows chosen in Display are hidden. Widen the months or filters, or turn a flow back on.</p>
+                  <p className="why">
+                    Nothing came in or went out in these months, or the flows chosen in Display are hidden. Widen the
+                    months or filters, or turn a flow back on.
+                  </p>
                 </div>
               )}
               {tip}
@@ -360,7 +438,11 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
                   <p key={i} className="dd-report-note dd-trends-note">
                     {note.map((part, k) =>
                       // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? <span key={k}>{part}</span> : <Money key={k} amount={part.amount} symbol />,
+                      typeof part === 'string' ? (
+                        <span key={k}>{part}</span>
+                      ) : (
+                        <Money key={k} amount={part.amount} symbol />
+                      ),
                     )}
                   </p>
                 ))}
@@ -374,7 +456,10 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
               label={chosen.name}
               lines={lines}
               total={chosen.value}
-              categories={(chosen.rows?.length !== 1 || chosen.rows[0].key === undefined) && chosen.rows?.[0]?.group !== INCOME_SOURCES}
+              categories={
+                (chosen.rows?.length !== 1 || chosen.rows[0].key === undefined) &&
+                chosen.rows?.[0]?.group !== INCOME_SOURCES
+              }
               onClose={() => select(null)}
             />
           )}
@@ -385,26 +470,51 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
 }
 
 /** The Display menu: Toolkit's five Income Breakdown toggles, in the report bar's filter-menu look. */
-function OptionsMenu({ options, onChange }: { options: IncomeBreakdownOptions; onChange: (patch: Partial<IncomeBreakdownOptions>) => void }) {
+function OptionsMenu({
+  options,
+  onChange,
+}: {
+  options: IncomeBreakdownOptions;
+  onChange: (patch: Partial<IncomeBreakdownOptions>) => void;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const keys = Object.keys(INCOME_BREAKDOWN_DEFAULTS) as (keyof IncomeBreakdownOptions)[];
   const changed = keys.some((k) => options[k] !== INCOME_BREAKDOWN_DEFAULTS[k]);
   const toggle = (key: keyof IncomeBreakdownOptions, label: string, disabled = false) => (
     <label style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
-      <input type="checkbox" checked={options[key]} disabled={disabled} onChange={(e) => onChange({ [key]: e.currentTarget.checked })} />
+      <input
+        type="checkbox"
+        checked={options[key]}
+        disabled={disabled}
+        onChange={(e) => onChange({ [key]: e.currentTarget.checked })}
+      />
       {label}
     </label>
   );
   return (
     <>
-      <Button ref={trigger} variant="normal" className="dd-filter-menu" data-on={changed || undefined} aria-haspopup="dialog" aria-expanded={open} onPress={() => setOpen(true)}>
+      <Button
+        ref={trigger}
+        variant="normal"
+        className="dd-filter-menu"
+        data-on={changed || undefined}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onPress={() => setOpen(true)}
+      >
         <span className="dd-filter-label">
           <bdi>Display</bdi>
         </span>
         <Icon name="caret" size={8} />
       </Button>
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start" style={{ padding: 10, minWidth: 220 }}>
+      <Popover
+        triggerRef={trigger}
+        isOpen={open}
+        onOpenChange={setOpen}
+        placement="bottom start"
+        style={{ padding: 10, minWidth: 220 }}
+      >
         <Stack className="dd-ib-options" style={{ gap: 8, flexShrink: 0 }}>
           {toggle('showIncome', 'Show income')}
           {toggle('showExpense', 'Show expenses')}

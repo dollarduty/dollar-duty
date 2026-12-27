@@ -13,18 +13,27 @@ const OTHER = '/YNAB/Other~AAAAAAAA.ynab4';
 
 describe('phoneChoices, the choices kept in the journal', () => {
   it('gives the defaults when nothing is saved', () => {
-    expect(phoneChoices(memoryKeyValue(), 'choices').get()).toEqual({ deviceName: 'iPhone (web)', defaultAccounts: {} });
+    expect(phoneChoices(memoryKeyValue(), 'choices').get()).toEqual({
+      deviceName: 'iPhone (web)',
+      defaultAccounts: {},
+    });
   });
   it('keeps a change across a new reader of the same storage, and leaves the other field as it was', () => {
     const storage = memoryKeyValue();
     phoneChoices(storage, 'choices').set({ deviceName: 'Pocket' });
     phoneChoices(storage, 'choices').set({ defaultAccounts: { [BUDGET]: 'VISA' } });
-    expect(phoneChoices(storage, 'choices').get()).toEqual({ deviceName: 'Pocket', defaultAccounts: { [BUDGET]: 'VISA' } });
+    expect(phoneChoices(storage, 'choices').get()).toEqual({
+      deviceName: 'Pocket',
+      defaultAccounts: { [BUDGET]: 'VISA' },
+    });
   });
   it('does not throw when the phone refuses the write', () => {
-    const full = { ...memoryKeyValue(), setItem: () => {
-      throw new Error('storage full');
-    } };
+    const full = {
+      ...memoryKeyValue(),
+      setItem: () => {
+        throw new Error('storage full');
+      },
+    };
     expect(() => phoneChoices(full, 'choices').set({ deviceName: 'Pocket' })).not.toThrow();
   });
 });

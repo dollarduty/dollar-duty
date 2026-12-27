@@ -29,13 +29,75 @@ const INITIAL: Record<string, unknown>[] = [
   { entityType: 'payee', entityId: 'P2', name: 'Cafe' },
   { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', targetAccountId: 'SAV' },
   { entityType: 'payee', entityId: 'Payee/Transfer:CHK', name: 'Transfer : Checking', targetAccountId: 'CHK' },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-10-01', amount: -10, payeeId: 'P1', categoryId: C1, memo: 'a', cleared: 'Uncleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T2', accountId: 'CHK', date: '2026-10-02', amount: -20, payeeId: 'P2', categoryId: C2, memo: null, cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'TR', accountId: 'CHK', date: '2026-10-03', amount: -50, payeeId: 'Payee/Transfer:SAV', categoryId: null, memo: 'save', cleared: 'Uncleared', accepted: true, targetAccountId: 'SAV', transferTransactionId: 'TR_T_0' },
-  { entityType: 'transaction', entityId: 'TR_T_0', accountId: 'SAV', date: '2026-10-03', amount: 50, payeeId: 'Payee/Transfer:CHK', categoryId: null, memo: 'save', cleared: 'Uncleared', accepted: true, targetAccountId: 'CHK', transferTransactionId: 'TR' },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-10-01',
+    amount: -10,
+    payeeId: 'P1',
+    categoryId: C1,
+    memo: 'a',
+    cleared: 'Uncleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T2',
+    accountId: 'CHK',
+    date: '2026-10-02',
+    amount: -20,
+    payeeId: 'P2',
+    categoryId: C2,
+    memo: null,
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'TR',
+    accountId: 'CHK',
+    date: '2026-10-03',
+    amount: -50,
+    payeeId: 'Payee/Transfer:SAV',
+    categoryId: null,
+    memo: 'save',
+    cleared: 'Uncleared',
+    accepted: true,
+    targetAccountId: 'SAV',
+    transferTransactionId: 'TR_T_0',
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'TR_T_0',
+    accountId: 'SAV',
+    date: '2026-10-03',
+    amount: 50,
+    payeeId: 'Payee/Transfer:CHK',
+    categoryId: null,
+    memo: 'save',
+    cleared: 'Uncleared',
+    accepted: true,
+    targetAccountId: 'CHK',
+    transferTransactionId: 'TR',
+  },
   { entityType: 'monthlyBudget', entityId: `MB/${MONTH}`, month: `${MONTH}-01`, note: null },
-  { entityType: 'monthlyCategoryBudget', entityId: `MCB/${MONTH}/${C1}`, categoryId: C1, parentMonthlyBudgetId: `MB/${MONTH}`, budgeted: 100, note: null },
-  { entityType: 'monthlyCategoryBudget', entityId: `MCB/${MONTH}/${C2}`, categoryId: C2, parentMonthlyBudgetId: `MB/${MONTH}`, budgeted: 200, note: null },
+  {
+    entityType: 'monthlyCategoryBudget',
+    entityId: `MCB/${MONTH}/${C1}`,
+    categoryId: C1,
+    parentMonthlyBudgetId: `MB/${MONTH}`,
+    budgeted: 100,
+    note: null,
+  },
+  {
+    entityType: 'monthlyCategoryBudget',
+    entityId: `MCB/${MONTH}/${C2}`,
+    categoryId: C2,
+    parentMonthlyBudgetId: `MB/${MONTH}`,
+    budgeted: 200,
+    note: null,
+  },
 ];
 
 /** The budget as a user would compare it: no ids, since a transaction created again has a new one. */
@@ -47,8 +109,22 @@ function observe(entities: ReadonlyMap<string, Entity>) {
     if (e.isTombstone) continue;
     if (e.entityType === 'transaction') {
       const partner = e.transferTransactionId ? entities.get(String(e.transferTransactionId)) : undefined;
-      const linked = e.transferTransactionId ? Boolean(partner && !partner.isTombstone && partner.transferTransactionId === e.entityId) : true;
-      txs.push([e.accountId, e.date, e.amount, name(e.payeeId), e.categoryId ?? '', e.memo ?? '', e.cleared !== 'Uncleared', e.targetAccountId ?? '', linked].join('|'));
+      const linked = e.transferTransactionId
+        ? Boolean(partner && !partner.isTombstone && partner.transferTransactionId === e.entityId)
+        : true;
+      txs.push(
+        [
+          e.accountId,
+          e.date,
+          e.amount,
+          name(e.payeeId),
+          e.categoryId ?? '',
+          e.memo ?? '',
+          e.cleared !== 'Uncleared',
+          e.targetAccountId ?? '',
+          linked,
+        ].join('|'),
+      );
     }
     if (e.entityType === 'monthlyCategoryBudget') budgets[e.entityId] = [e.budgeted, e.note ?? null];
     if (e.entityType === 'monthlyBudget') budgets[e.entityId] = e.note ?? null;
@@ -58,14 +134,30 @@ function observe(entities: ReadonlyMap<string, Entity>) {
 
 /** What the screens show, as a user compares it: every transaction's values, every budgeted amount and note. */
 function onScreen(v: BudgetData) {
-  const txs = v.accounts.flatMap((a) => a.transactions.map((t) => [t.accountId, t.date, t.amount, t.payee, t.categoryId ?? '', t.memo ?? '', t.cleared, t.transferAccountId ?? ''].join('|'))).sort();
+  const txs = v.accounts
+    .flatMap((a) =>
+      a.transactions.map((t) =>
+        [
+          t.accountId,
+          t.date,
+          t.amount,
+          t.payee,
+          t.categoryId ?? '',
+          t.memo ?? '',
+          t.cleared,
+          t.transferAccountId ?? '',
+        ].join('|'),
+      ),
+    )
+    .sort();
   const months = v.months.map((m) => [m.month, m.categories, m.note, m.notes]);
   return { txs, months };
 }
 
 /** What YNAB 4 desktop loads from the folder. */
 const holds = async (io: MemoryIO) => (await openFolder(io, BUDGET, { as: 'desktop' })).entities;
-const phoneDiffs = (io: MemoryIO) => [...io.files.keys()].filter((k) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP)).length;
+const phoneDiffs = (io: MemoryIO) =>
+  [...io.files.keys()].filter((k) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP)).length;
 
 class Phone {
   readonly io = desktopBudget(INITIAL);
@@ -130,7 +222,20 @@ class Phone {
     return this.change({ remove: id });
   }
   add(d: Partial<Draft>) {
-    return this.change({ add: { accountId: 'CHK', transferAccountId: null, date: '2026-10-05', amount: -1, payee: null, categoryId: null, memo: '', cleared: false, flag: null, ...d } });
+    return this.change({
+      add: {
+        accountId: 'CHK',
+        transferAccountId: null,
+        date: '2026-10-05',
+        amount: -1,
+        payee: null,
+        categoryId: null,
+        memo: '',
+        cleared: false,
+        flag: null,
+        ...d,
+      },
+    });
   }
 
   get history(): HistoryRow[] {
@@ -377,7 +482,15 @@ describe('transaction edits', () => {
 });
 
 describe('adding and deleting', () => {
-  const grocery: Partial<Draft> = { accountId: 'CHK', date: '2026-10-05', amount: -42, payee: { id: null, name: 'Market' }, categoryId: C1, memo: 'm', cleared: false };
+  const grocery: Partial<Draft> = {
+    accountId: 'CHK',
+    date: '2026-10-05',
+    amount: -42,
+    payee: { id: null, name: 'Market' },
+    categoryId: C1,
+    memo: 'm',
+    cleared: false,
+  };
   const addedId = (p: Phone) => p.shown().unsent[0].id;
 
   it('undoing an add that was never uploaded just forgets it, payee and all', async () => {
@@ -440,7 +553,9 @@ describe('adding and deleting', () => {
     await p.undo();
     const all = await holds(p.io);
     expect(observe(all)).toEqual(before);
-    const back = [...all.values()].find((e) => e.entityType === 'transaction' && !e.isTombstone && e.targetAccountId === 'SAV')!;
+    const back = [...all.values()].find(
+      (e) => e.entityType === 'transaction' && !e.isTombstone && e.targetAccountId === 'SAV',
+    )!;
     expect(back.transferTransactionId).toBe(`${back.entityId}_T_0`);
   });
 
@@ -506,9 +621,17 @@ type Cmd =
   | { t: 'flush' };
 
 const cmdArb: fc.Arbitrary<Cmd> = fc.oneof(
-  fc.record({ t: fc.constant('budget' as const), c: fc.constantFrom(0 as const, 1 as const), v: fc.integer({ min: 0, max: 900 }) }),
+  fc.record({
+    t: fc.constant('budget' as const),
+    c: fc.constantFrom(0 as const, 1 as const),
+    v: fc.integer({ min: 0, max: 900 }),
+  }),
   fc.record({ t: fc.constant('move' as const), v: fc.integer({ min: 1, max: 90 }) }),
-  fc.record({ t: fc.constant('note' as const), c: fc.constantFrom(0 as const, 1 as const, 2 as const), v: fc.integer({ min: 0, max: 50 }) }),
+  fc.record({
+    t: fc.constant('note' as const),
+    c: fc.constantFrom(0 as const, 1 as const, 2 as const),
+    v: fc.integer({ min: 0, max: 50 }),
+  }),
   fc.record({ t: fc.constant('edit' as const), w: fc.nat(20), field: fc.nat(4), v: fc.integer({ min: 1, max: 900 }) }),
   fc.record({ t: fc.constant('add' as const), v: fc.integer({ min: 1, max: 900 }), transfer: fc.boolean() }),
   fc.record({ t: fc.constant('delete' as const), w: fc.nat(20) }),
@@ -532,7 +655,14 @@ async function run(p: Phone, cmd: Cmd) {
       await p.flush();
       return;
     case 'add':
-      p.add({ date: '2026-10-09', amount: -cmd.v, payee: { id: null, name: 'New' }, categoryId: C1, memo: `add ${cmd.v}`, transferAccountId: cmd.transfer ? 'SAV' : null });
+      p.add({
+        date: '2026-10-09',
+        amount: -cmd.v,
+        payee: { id: null, name: 'New' },
+        categoryId: C1,
+        memo: `add ${cmd.v}`,
+        transferAccountId: cmd.transfer ? 'SAV' : null,
+      });
       return;
   }
   const live = p
@@ -545,7 +675,15 @@ async function run(p: Phone, cmd: Cmd) {
   const t = live[cmd.w % live.length];
   if (cmd.t === 'delete') return p.delete(t.id);
   const set: Partial<Draft> =
-    cmd.field === 0 ? { amount: -cmd.v } : cmd.field === 1 ? { memo: `memo ${cmd.v}` } : cmd.field === 2 ? { date: `2026-10-${String((cmd.v % 27) + 1).padStart(2, '0')}` } : cmd.field === 3 && !t.transferAccountId ? { categoryId: cmd.v % 2 ? C1 : C2 } : { cleared: !t.cleared };
+    cmd.field === 0
+      ? { amount: -cmd.v }
+      : cmd.field === 1
+        ? { memo: `memo ${cmd.v}` }
+        : cmd.field === 2
+          ? { date: `2026-10-${String((cmd.v % 27) + 1).padStart(2, '0')}` }
+          : cmd.field === 3 && !t.transferAccountId
+            ? { categoryId: cmd.v % 2 ? C1 : C2 }
+            : { cleared: !t.cleared };
   p.edit(t.id, set);
 }
 
@@ -566,17 +704,21 @@ describe('regressions found by the properties', () => {
 describe('properties', () => {
   it('undoing everything, with uploads in between, gives back the budget as it was', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.array(cmdArb, { minLength: 1, maxLength: 24 }), fc.array(fc.boolean(), { maxLength: 40 }), async (cmds, uploads) => {
-        const p = await phone();
-        const start = observe(await holds(p.io));
-        for (const c of cmds) await run(p, c);
-        await p.flush();
-        let i = 0;
-        while (p.nextUndo()) await p.undo(uploads[i++ % Math.max(1, uploads.length)] ?? true);
-        await p.flush();
-        expect(p.refusals).toBe(0);
-        expect(observe(await holds(p.io))).toEqual(start);
-      }),
+      fc.asyncProperty(
+        fc.array(cmdArb, { minLength: 1, maxLength: 24 }),
+        fc.array(fc.boolean(), { maxLength: 40 }),
+        async (cmds, uploads) => {
+          const p = await phone();
+          const start = observe(await holds(p.io));
+          for (const c of cmds) await run(p, c);
+          await p.flush();
+          let i = 0;
+          while (p.nextUndo()) await p.undo(uploads[i++ % Math.max(1, uploads.length)] ?? true);
+          await p.flush();
+          expect(p.refusals).toBe(0);
+          expect(observe(await holds(p.io))).toEqual(start);
+        },
+      ),
       { numRuns: runs(4000) },
     );
   }, 600_000);
@@ -624,13 +766,21 @@ describe('properties', () => {
           await p.flush();
           // Desktop changes some of the things the phone changed, to values the phone never uses.
           const now = await holds(p.io);
-          const changed = (id: string, field: string) => JSON.stringify(now.get(id)?.[field] ?? null) !== JSON.stringify(start.get(id)?.[field] ?? null);
+          const changed = (id: string, field: string) =>
+            JSON.stringify(now.get(id)?.[field] ?? null) !== JSON.stringify(start.get(id)?.[field] ?? null);
           const targets = [...now.values()].flatMap((e): [string, string][] =>
             e.entityType === 'monthlyCategoryBudget' || e.entityType === 'monthlyBudget'
-              ? (['budgeted', 'note'] as const).filter((f) => f in e && changed(e.entityId, f)).map((f) => [e.entityId, f])
+              ? (['budgeted', 'note'] as const)
+                  .filter((f) => f in e && changed(e.entityId, f))
+                  .map((f) => [e.entityId, f])
               : // A transfer is changed, on desktop as on the phone, from the side it was changed from: both sides move together.
-                e.entityType === 'transaction' && !e.entityId.endsWith('_T_0') && (changed(e.entityId, 'amount') || changed(e.entityId, 'memo') || !start.has(e.entityId))
-                ? [[e.entityId, 'amount'], [e.entityId, 'memo']]
+                e.entityType === 'transaction' &&
+                  !e.entityId.endsWith('_T_0') &&
+                  (changed(e.entityId, 'amount') || changed(e.entityId, 'memo') || !start.has(e.entityId))
+                ? [
+                    [e.entityId, 'amount'],
+                    [e.entityId, 'memo'],
+                  ]
                 : [],
           );
           const mine = new Map<string, unknown>();
@@ -658,7 +808,8 @@ describe('properties', () => {
             expect(e[key.slice(dot + 1)], key).toBe(value);
           }
           // A refused undo or redo left the history as it was, and nothing of it waits.
-          if (p.history.some((a) => a.blocked)) expect(p.history.filter((a) => a.blocked).every((a) => !a.pending)).toBe(true);
+          if (p.history.some((a) => a.blocked))
+            expect(p.history.filter((a) => a.blocked).every((a) => !a.pending)).toBe(true);
         },
       ),
       { numRuns: runs(4000) },

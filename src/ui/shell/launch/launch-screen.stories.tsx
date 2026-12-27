@@ -18,7 +18,16 @@ function InTheme(props: Omit<LaunchScreenProps, 'theme'>) {
 const meta = {
   title: 'Shell/Launch',
   component: InTheme,
-  args: { up: 'checking', leaving: null, mood: 'watch', words: { said: 'Checking for changes…' }, open: 3, still: false, onSaved: fn(), onRetry: fn() },
+  args: {
+    up: 'checking',
+    leaving: null,
+    mood: 'watch',
+    words: { said: 'Checking for changes…' },
+    open: 3,
+    still: false,
+    onSaved: fn(),
+    onRetry: fn(),
+  },
   loaders: [async () => ({ app: await demoLoader() })],
   render: (args, { loaded }) => {
     const { budgets, device } = loaded.app as Loaded;
@@ -44,11 +53,21 @@ export const Slow: Story = {
 };
 
 export const FirstOpen: Story = {
-  args: { up: 'reading', mood: 'eager', words: { said: 'Reading your budget…', more: 'Only the first time takes this long.' }, onSaved: undefined },
+  args: {
+    up: 'reading',
+    mood: 'eager',
+    words: { said: 'Reading your budget…', more: 'Only the first time takes this long.' },
+    onSaved: undefined,
+  },
 };
 
 export const FirstOpenWithoutDropbox: Story = {
-  args: { up: 'fails', mood: 'hopeful', words: { said: 'Can’t reach Dropbox. Your budget will open when you’re back online.' }, onSaved: undefined },
+  args: {
+    up: 'fails',
+    mood: 'hopeful',
+    words: { said: 'Can’t reach Dropbox. Your budget will open when you’re back online.' },
+    onSaved: undefined,
+  },
   play: async ({ args, canvasElement }) => {
     await userEvent.click(await within(canvasElement).findByRole('button', { name: 'Try Again' }));
     await expect(args.onRetry).toHaveBeenCalledOnce();
@@ -57,7 +76,12 @@ export const FirstOpenWithoutDropbox: Story = {
 
 const close = fn();
 export const SavedNumbers: Story = {
-  render: () => <OfflineNotice status={{ kind: 'error', problem: { kind: 'offline' }, lastSync: Date.now() - 3 * 3_600_000 }} onClose={close} />,
+  render: () => (
+    <OfflineNotice
+      status={{ kind: 'error', problem: { kind: 'offline' }, lastSync: Date.now() - 3 * 3_600_000 }}
+      onClose={close}
+    />
+  ),
   play: async ({ canvasElement }) => {
     const notice = await within(canvasElement).findByRole('alert');
     await expect(notice).toHaveTextContent('3 h ago');

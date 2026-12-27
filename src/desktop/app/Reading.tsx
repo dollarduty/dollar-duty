@@ -15,14 +15,32 @@ import { problemWords } from '../../engine/words/problem';
 import { Centered } from './Centered';
 import { recalled, remember } from '../data/choices';
 import { useBudgetFilter, useProgressBars } from '../data/progress-bars';
-import { columnWidths, figureWidth, FIGURE_MIN, monthAfter, monthCount, monthTense, namesWidth, PAGE_PADDING, shownMonths, tableMinWidth } from '../model/budget-grid';
+import {
+  columnWidths,
+  figureWidth,
+  FIGURE_MIN,
+  monthAfter,
+  monthCount,
+  monthTense,
+  namesWidth,
+  PAGE_PADDING,
+  shownMonths,
+  tableMinWidth,
+} from '../model/budget-grid';
 import { monthName, shortMonthName } from '../model/months';
 import { arrivedMonth } from '../model/place';
 import { SIDE_PANEL_WIDTH_KEY, storedPanelWidth } from '../model/side-panel-width';
 import { useElementWidth } from '../ui/element-width';
 import { InTitlebar } from '../ui/InTitlebar';
 import { onToggleInspector, publishInspectorShown, publishMonths } from '../ui/commands';
-import { BUDGET_SIZES_KEY, BUDGETED_WORD_KEY, parseBudgetSizes, rememberedBudgetedWord, type SkeletonRow, skeletonRows } from '../model/reading-skeleton';
+import {
+  BUDGET_SIZES_KEY,
+  BUDGETED_WORD_KEY,
+  parseBudgetSizes,
+  rememberedBudgetedWord,
+  type SkeletonRow,
+  skeletonRows,
+} from '../model/reading-skeleton';
 import { Button, Icon, IconButton, Paragraph, Stack } from '../kit';
 import { BudgetFilter } from '../budget/BudgetFilter';
 import { caretBox, groupHeadBox, nameBox, pickedBox } from '../budget/table-look';
@@ -41,7 +59,17 @@ const COMPACT_KEY = 'dd.desktop.budgetCompact';
 const ROW_COUNT = 30;
 
 /** `idle`: nothing is being read (no budget is open yet), so it never says one is. */
-export function Reading({ idle = false, onSwitch, page = 'budget', problem = null }: { idle?: boolean; onSwitch: () => void; page?: string; problem?: Problem | null }) {
+export function Reading({
+  idle = false,
+  onSwitch,
+  page = 'budget',
+  problem = null,
+}: {
+  idle?: boolean;
+  onSwitch: () => void;
+  page?: string;
+  problem?: Problem | null;
+}) {
   const [shown, setShown] = useState(false);
   const [slow, setSlow] = useState(false);
   useEffect(() => {
@@ -65,11 +93,18 @@ export function Reading({ idle = false, onSwitch, page = 'budget', problem = nul
   }
   return (
     <div className="dd-reading" aria-busy="true">
-      {page === 'budget' ? <Skeleton /> : page === 'reports' ? <ReportsSkeleton /> : <TableSkeleton kind={page === 'payees' || page === 'schedules' ? page : 'accounts'} />}
+      {page === 'budget' ? (
+        <Skeleton />
+      ) : page === 'reports' ? (
+        <ReportsSkeleton />
+      ) : (
+        <TableSkeleton kind={page === 'payees' || page === 'schedules' ? page : 'accounts'} />
+      )}
       {slow && (
         <div className="dd-reading-slow">
           <p>
-            <strong>Still reading the budget.</strong> A big budget or a slow connection takes longer; nothing has been changed.
+            <strong>Still reading the budget.</strong> A big budget or a slow connection takes longer; nothing has been
+            changed.
           </p>
           <span className="dd-reading-actions">
             {/* A fresh read: nothing can be changed before the budget is read, so starting over loses nothing. */}
@@ -95,7 +130,9 @@ function remembered(key: string): string | null {
 }
 
 /** A bar: where one of the budget's words or figures will be. */
-const Bar = ({ w, h }: { w: number | string; h?: number }) => <span className="dd-skel" style={{ width: typeof w === 'number' ? `${w}%` : w, height: h }} />;
+const Bar = ({ w, h }: { w: number | string; h?: number }) => (
+  <span className="dd-skel" style={{ width: typeof w === 'number' ? `${w}%` : w, height: h }} />
+);
 
 /** The budget page as BudgetPage draws it: the same table, corner, month cards, column heads, rows and inspector, in the
  *  page's own classes, so every line and control is where the page's will be. Only the budget's words and figures are bars.
@@ -135,17 +172,53 @@ function Skeleton() {
   // The title bar's months and inspector buttons are there from the first frame, as the page's are, and work: a choice
   // made while the budget is read is the page's when it arrives.
   useEffect(() => {
-    publishMonths({ most, shown: count, choose: (n) => { setMost(n); rememberText(MONTHS_KEY, String(n)); } });
+    publishMonths({
+      most,
+      shown: count,
+      choose: (n) => {
+        setMost(n);
+        rememberText(MONTHS_KEY, String(n));
+      },
+    });
     publishInspectorShown(inspector);
   });
-  useEffect(() => onToggleInspector(() => setInspector((on) => { remember(INSPECTOR_KEY, !on); return !on; })), []);
-  useEffect(() => () => { publishMonths(null); publishInspectorShown(null); }, []);
+  useEffect(
+    () =>
+      onToggleInspector(() =>
+        setInspector((on) => {
+          remember(INSPECTOR_KEY, !on);
+          return !on;
+        }),
+      ),
+    [],
+  );
+  useEffect(
+    () => () => {
+      publishMonths(null);
+      publishInspectorShown(null);
+    },
+    [],
+  );
   const noop = () => {};
   return (
-    <div className="dd-budget-wrap dd-skel-fade" aria-hidden="true" inert style={{ '--dd-page-least': `${pageLeast}px` } as CSSProperties}>
+    <div
+      className="dd-budget-wrap dd-skel-fade"
+      aria-hidden="true"
+      inert
+      style={{ '--dd-page-least': `${pageLeast}px` } as CSSProperties}
+    >
       <div className="dd-budget-pane">
-        <div ref={page} className="dd-budget-page dd-skel-budget" data-scrollbar-in-padding="" style={{ '--dd-row': compact ? '30px' : '41px' } as CSSProperties}>
-          <table className="dd-register dd-budget" data-months={count} style={{ minWidth: tableMinWidth(count, figure, names) }}>
+        <div
+          ref={page}
+          className="dd-budget-page dd-skel-budget"
+          data-scrollbar-in-padding=""
+          style={{ '--dd-row': compact ? '30px' : '41px' } as CSSProperties}
+        >
+          <table
+            className="dd-register dd-budget"
+            data-months={count}
+            style={{ minWidth: tableMinWidth(count, figure, names) }}
+          >
             <colgroup>
               <col />
             </colgroup>
@@ -162,7 +235,15 @@ function Skeleton() {
                 <td className="dd-corner">
                   <div className="dd-corner-box">
                     <div className="dd-corner-line">
-                      <BudgetFilter filter={isBuiltIn(kept) ? kept : 'all'} onFilter={noop} targets={sizes?.more ?? false} onNewView={noop} onEditView={noop} onManageViews={noop} onLeading={setLiveChips} />
+                      <BudgetFilter
+                        filter={isBuiltIn(kept) ? kept : 'all'}
+                        onFilter={noop}
+                        targets={sizes?.more ?? false}
+                        onNewView={noop}
+                        onEditView={noop}
+                        onManageViews={noop}
+                        onLeading={setLiveChips}
+                      />
                     </div>
                     <div className="dd-corner-actions-line">
                       <Button variant="bare" className="dd-corner-add">
@@ -187,8 +268,18 @@ function Skeleton() {
                   </div>
                 </td>
                 {months.map((m) => (
-                  <td key={m} colSpan={3} className="dd-month-head" data-month={m} data-tense={count > 1 ? monthTense(m, thisMonth) : undefined}>
-                    <section className="dd-month-card" data-month={m} data-inspected={(count > 1 && m === inspected) || undefined}>
+                  <td
+                    key={m}
+                    colSpan={3}
+                    className="dd-month-head"
+                    data-month={m}
+                    data-tense={count > 1 ? monthTense(m, thisMonth) : undefined}
+                  >
+                    <section
+                      className="dd-month-card"
+                      data-month={m}
+                      data-inspected={(count > 1 && m === inspected) || undefined}
+                    >
                       <div className="dd-month-card-top">
                         {/* The month is the calendar's, not the budget's: drawn as its words. */}
                         <div className="dd-month-date">
@@ -333,12 +424,14 @@ function Skeleton() {
             <Stack style={{ gap: 12, padding: '10px 14px' }}>
               {/* The month's summary: its lines are always these words; only the figures are the budget's. */}
               <section className="dd-insp-card">
-                {['Left over from last month', `${budgeted ?? 'Budgeted'} this month`, 'Activity', 'Available'].map((label, k) => (
-                  <div key={label} className="dd-insp-line" data-strong={k === 3 || undefined}>
-                    <span>{k === 1 && !budgeted ? <Bar w="130px" /> : label}</span>
-                    <Bar w={k === 3 ? '72px' : '60px'} />
-                  </div>
-                ))}
+                {['Left over from last month', `${budgeted ?? 'Budgeted'} this month`, 'Activity', 'Available'].map(
+                  (label, k) => (
+                    <div key={label} className="dd-insp-line" data-strong={k === 3 || undefined}>
+                      <span>{k === 1 && !budgeted ? <Bar w="130px" /> : label}</span>
+                      <Bar w={k === 3 ? '72px' : '60px'} />
+                    </div>
+                  ),
+                )}
               </section>
               {[2, 5].map((n, c) => (
                 <section key={n} className="dd-insp-card">
@@ -359,7 +452,17 @@ function Skeleton() {
       {/* The month strip in the title bar, as the page draws it there, on the same months. */}
       <InTitlebar>
         <div className="dd-skel-strip" inert>
-          <MonthStrip first={first} count={count} selected={count > 1 ? inspected : undefined} current={thisMonth} dates={dates} from={first} to={months.at(-1) ?? first} landsAt={(m) => m} onSelect={noop} />
+          <MonthStrip
+            first={first}
+            count={count}
+            selected={count > 1 ? inspected : undefined}
+            current={thisMonth}
+            dates={dates}
+            from={first}
+            to={months.at(-1) ?? first}
+            landsAt={(m) => m}
+            onSelect={noop}
+          />
         </div>
       </InTitlebar>
     </div>
@@ -402,9 +505,24 @@ const Figure = ({ w = 40, tall = false }: { w?: number; tall?: boolean }) => (
 /** What a cell holds when it is not a bar: a tick box, a round mark, a flag's room, a "…" menu, a cleared ring. */
 type Mark = 'box' | 'dot' | 'none' | 'dots' | 'ring';
 /** A list's or register's columns, as the page draws them: the heads' words (they never change), each column's share of the width, which end its figures sit at, and its marks. */
-const TABLES: Record<'payees' | 'schedules' | 'accounts', { heads: string[]; flex: number[]; end: number[]; tall: number; marks: Record<number, Mark> }> = {
-  payees: { heads: ['Name', 'Category', 'Rules', ''], flex: [671, 346, 170, 50], end: [], tall: 38, marks: { 3: 'dots' } },
-  schedules: { heads: ['Payee', 'Account', 'Category', 'Next date', 'Repeats', 'Amount', ''], flex: [275, 200, 366, 110, 140, 110, 50], end: [5], tall: 38, marks: { 6: 'dots' } },
+const TABLES: Record<
+  'payees' | 'schedules' | 'accounts',
+  { heads: string[]; flex: number[]; end: number[]; tall: number; marks: Record<number, Mark> }
+> = {
+  payees: {
+    heads: ['Name', 'Category', 'Rules', ''],
+    flex: [671, 346, 170, 50],
+    end: [],
+    tall: 38,
+    marks: { 3: 'dots' },
+  },
+  schedules: {
+    heads: ['Payee', 'Account', 'Category', 'Next date', 'Repeats', 'Amount', ''],
+    flex: [275, 200, 366, 110, 140, 110, 50],
+    end: [5],
+    tall: 38,
+    marks: { 6: 'dots' },
+  },
   accounts: {
     heads: ['', '', '', 'Date', 'Payee', 'Category', 'Memo', 'Outflow', 'Inflow', ''],
     flex: [48, 28, 40, 116, 198, 322, 228, 101, 101, 56],
@@ -459,7 +577,12 @@ function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
   const t = TABLES[kind];
   const rows = skeletonRows(24, 1);
   return (
-    <div className="dd-skel-page dd-skel-table" data-kind={kind} aria-hidden="true" style={{ '--dd-row': `${t.tall - 1}px` } as React.CSSProperties}>
+    <div
+      className="dd-skel-page dd-skel-table"
+      data-kind={kind}
+      aria-hidden="true"
+      style={{ '--dd-row': `${t.tall - 1}px` } as React.CSSProperties}
+    >
       <div className="dd-skel-pane">
         {kind === 'accounts' ? (
           <AccountHead />
@@ -479,7 +602,12 @@ function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
         <div className="dd-skel-heads dd-skel-tablehead">
           {t.flex.map((w, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
-            <span key={`${t.heads[i]}${i}`} className="dd-skel-cell" data-end={t.end.includes(i) || undefined} style={{ flex: `${w} 1 ${w}px` }}>
+            <span
+              key={`${t.heads[i]}${i}`}
+              className="dd-skel-cell"
+              data-end={t.end.includes(i) || undefined}
+              style={{ flex: `${w} 1 ${w}px` }}
+            >
               <span className="dd-skel-label">{t.heads[i]}</span>
             </span>
           ))}
@@ -490,8 +618,17 @@ function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
             <div key={i} className="dd-skel-row dd-skel-tablerow">
               {t.flex.map((w, c) => (
                 // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
-                <span key={`${t.heads[c]}${c}`} className="dd-skel-cell" data-end={t.end.includes(c) || undefined} style={{ flex: `${w} 1 ${w}px` }}>
-                  {t.marks[c] ? <MarkCell mark={t.marks[c]} /> : <Bar w={`${t.end.includes(c) ? 40 + ((i + c) % 3) * 12 : 38 + ((r.name + c * 9) % 5) * 11}%`} />}
+                <span
+                  key={`${t.heads[c]}${c}`}
+                  className="dd-skel-cell"
+                  data-end={t.end.includes(c) || undefined}
+                  style={{ flex: `${w} 1 ${w}px` }}
+                >
+                  {t.marks[c] ? (
+                    <MarkCell mark={t.marks[c]} />
+                  ) : (
+                    <Bar w={`${t.end.includes(c) ? 40 + ((i + c) % 3) * 12 : 38 + ((r.name + c * 9) % 5) * 11}%`} />
+                  )}
                 </span>
               ))}
             </div>
@@ -503,7 +640,16 @@ function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
 }
 
 /** Reports: the tabs in their own words, the filter chips, the chart's bars, and the side panel's cards. */
-const REPORT_TABS = ['Spending Breakdown', 'Spending Trends', 'Outflow Over Time', 'Income v. Expense', 'Income Breakdown', 'Net Worth', 'Balance Over Time', 'Age of Money'];
+const REPORT_TABS = [
+  'Spending Breakdown',
+  'Spending Trends',
+  'Outflow Over Time',
+  'Income v. Expense',
+  'Income Breakdown',
+  'Net Worth',
+  'Balance Over Time',
+  'Age of Money',
+];
 function ReportsSkeleton() {
   return (
     <div className="dd-skel-page" aria-hidden="true">

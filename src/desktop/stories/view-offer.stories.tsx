@@ -12,7 +12,14 @@ const meta = {
     const narrow = { ...app, device: { ...app.device, view: { ...app.device.view, offer: () => 'phone' as const } } };
     return desktopAt({ hash: '#/budget' })(args, { ...context, loaded: { ...context.loaded, app: narrow } });
   },
-  parameters: { moneyAudit: false, viewport: { options: { narrow: { name: 'Narrow window (500×760)', styles: { width: '500px', height: '760px' }, type: 'desktop' } } } },
+  parameters: {
+    moneyAudit: false,
+    viewport: {
+      options: {
+        narrow: { name: 'Narrow window (500×760)', styles: { width: '500px', height: '760px' }, type: 'desktop' },
+      },
+    },
+  },
   globals: { viewport: { value: 'narrow', isRotated: false } },
 } satisfies Meta;
 export default meta;

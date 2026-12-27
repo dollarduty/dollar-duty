@@ -10,9 +10,12 @@ it('shows the import screen of the app that is picked, and a chat for an assista
   const host = document.body.appendChild(document.createElement('div'));
   const shown = async (id: string) => {
     await act(() => render(createElement(Starts, { id, onPick: () => {} }), host));
-    return [...host.querySelectorAll('.landing-from-screen img')].map((i) => decodeURIComponent(i.getAttribute('src') ?? '').replace(/.*import\//, ''));
+    return [...host.querySelectorAll('.landing-from-screen img')].map((i) =>
+      decodeURIComponent(i.getAttribute('src') ?? '').replace(/.*import\//, ''),
+    );
   };
-  for (const id of ['ynab4', 'nynab', 'actual', 'fresh']) expect(await shown(id)).toEqual([`${id}-light.webp`, `${id}-dark.webp`]);
+  for (const id of ['ynab4', 'nynab', 'actual', 'fresh'])
+    expect(await shown(id)).toEqual([`${id}-light.webp`, `${id}-dark.webp`]);
   expect(await shown('agent')).toEqual([]);
   expect(host.querySelector('.landing-chat')).not.toBeNull();
   await act(() => render(null, host));

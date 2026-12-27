@@ -14,9 +14,36 @@ afterEach(async () => {
 /** The sections the Payee page shows for payees with these names. */
 async function sections(list: string[]) {
   open = await openEntry({
-    accounts: [{ id: 'CHK', name: 'Checking', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false }],
+    accounts: [
+      {
+        id: 'CHK',
+        name: 'Checking',
+        onBudget: true,
+        type: 'Checking',
+        note: '',
+        hidden: false,
+        deletable: false,
+        cleared: 0,
+        uncleared: 0,
+        balance: 0,
+        reconciled: 0,
+        lastReconciled: null,
+        nextCheckNumber: 1,
+        toReconcile: [],
+        transactions: [],
+        more: false,
+      },
+    ],
     categories: [],
-    payees: list.map((name, i) => ({ id: `P${i}`, name, autoFillCategoryId: null, autoFillMemo: '', autoFillAmount: 0, rules: [], used: false })),
+    payees: list.map((name, i) => ({
+      id: `P${i}`,
+      name,
+      autoFillCategoryId: null,
+      autoFillMemo: '',
+      autoFillAmount: 0,
+      rules: [],
+      used: false,
+    })),
     currency: currencyOf('en_US', null, 'en_US'),
     months: [],
     today: '2026-10-22',

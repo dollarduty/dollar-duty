@@ -11,7 +11,8 @@ import { parseFull, serializeFull } from '../../src/engine/sync/model';
 const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
 const TODAY = '2026-02-15';
 
-const live = (entities: Map<string, Entity>, type: string) => [...entities.values()].filter((e) => e.entityType === type && !e.isTombstone);
+const live = (entities: Map<string, Entity>, type: string) =>
+  [...entities.values()].filter((e) => e.entityType === type && !e.isTombstone);
 
 describe('importing an nYNAB budget', () => {
   it('reads the API reply, the older wrapper and the budget alone, and refuses what isn’t a budget', () => {
@@ -33,14 +34,22 @@ describe('importing an nYNAB budget', () => {
       return false;
     };
     expect(spreadsheet('PK\u0003\u0004\u0014\u0000rest of a zip')).toMatch('spreadsheet export');
-    expect(spreadsheet('\uFEFF"Month","Category Group/Category","Category Group","Category","Assigned","Activity","Available"\n')).toMatch('spreadsheet export');
-    expect(spreadsheet('\uFEFF"Account","Flag","Date","Payee","Category Group/Category"\n')).toMatch('spreadsheet export');
+    expect(
+      spreadsheet(
+        '\uFEFF"Month","Category Group/Category","Category Group","Category","Assigned","Activity","Available"\n',
+      ),
+    ).toMatch('spreadsheet export');
+    expect(spreadsheet('\uFEFF"Account","Flag","Date","Payee","Category Group/Category"\n')).toMatch(
+      'spreadsheet export',
+    );
     expect(spreadsheet('not json')).toBe(false);
   });
 
   it('suggests the source’s currency and date format among desktop’s', () => {
     expect(nynabFormats(budget(), 'en-US').formats).toEqual({ currencyLocale: 'en_US', dateLocale: 'en_US' });
-    expect(nynabFormats({ ...budget(), currency_format: { iso_code: 'XXX', decimal_digits: 2 } }, 'en-US').formats).toBeNull();
+    expect(
+      nynabFormats({ ...budget(), currency_format: { iso_code: 'XXX', decimal_digits: 2 } }, 'en-US').formats,
+    ).toBeNull();
   });
 
   it('comes out with every account’s balances and transactions as YNAB has them', () => {
@@ -58,15 +67,33 @@ describe('importing an nYNAB budget', () => {
   it('makes each kind of transfer a pair, with each side’s own state', () => {
     const { entities } = nynabToBudget(budget(), FORMATS, TODAY);
     const t4 = entities.get('T4A');
-    expect(t4).toMatchObject({ accountId: 'CHECKING', targetAccountId: 'CARD', transferTransactionId: 'T4A_T_0', cleared: 'Uncleared', memo: 'pay card' });
-    expect(entities.get('T4A_T_0')).toMatchObject({ accountId: 'CARD', amount: 100, transferTransactionId: 'T4A', cleared: 'Cleared' });
+    expect(t4).toMatchObject({
+      accountId: 'CHECKING',
+      targetAccountId: 'CARD',
+      transferTransactionId: 'T4A_T_0',
+      cleared: 'Uncleared',
+      memo: 'pay card',
+    });
+    expect(entities.get('T4A_T_0')).toMatchObject({
+      accountId: 'CARD',
+      amount: 100,
+      transferTransactionId: 'T4A',
+      cleared: 'Cleared',
+    });
     expect(entities.has('T4B')).toBe(false);
     // A split's line to the wallet, named by both sides; and one to the house matched by accounts, date, amount and memo.
-    for (const [split, to, cleared] of [['T5', 'WALLET', 'Cleared'], ['T7', 'HOUSE', 'Uncleared']] as const) {
+    for (const [split, to, cleared] of [
+      ['T5', 'WALLET', 'Cleared'],
+      ['T7', 'HOUSE', 'Uncleared'],
+    ] as const) {
       const e = entities.get(split);
       expect(e?.categoryId).toBe(SPLIT);
       const line = ((e?.subTransactions ?? []) as Entity[]).find((s) => s.targetAccountId === to);
-      expect(entities.get(String(line?.transferTransactionId))).toMatchObject({ accountId: to, transferTransactionId: line?.entityId, cleared });
+      expect(entities.get(String(line?.transferTransactionId))).toMatchObject({
+        accountId: to,
+        transferTransactionId: line?.entityId,
+        cleared,
+      });
     }
     expect(entities.has('T6')).toBe(false);
     expect(entities.has('T8')).toBe(false);
@@ -78,13 +105,25 @@ describe('importing an nYNAB budget', () => {
     const { entities, report } = nynabToBudget(budget(), FORMATS, TODAY);
     expect(entities.get('T1')?.categoryId).toBe(IMMEDIATE_INCOME);
     expect(entities.get('T2')?.categoryId).toBe('Category/PreYNABDebt/CARD');
-    expect(live(entities, 'masterCategory').map((m) => m.name)).toEqual(expect.arrayContaining(['Bills- Monthly', 'Pre-YNAB Debt']));
+    expect(live(entities, 'masterCategory').map((m) => m.name)).toEqual(
+      expect.arrayContaining(['Bills- Monthly', 'Pre-YNAB Debt']),
+    );
     expect(entities.get(PRE_YNAB_DEBT_MASTER)?.isTombstone).toBeFalsy();
-    const hidden = live(entities, 'category').filter((e) => e.masterCategoryId === HIDDEN_MASTER).map((e) => String(e.name));
-    expect(hidden).toEqual([expect.stringMatching(/^Bills- Monthly ` Phone ` /), expect.stringMatching(/^Fun ` Games ` /)]);
+    const hidden = live(entities, 'category')
+      .filter((e) => e.masterCategoryId === HIDDEN_MASTER)
+      .map((e) => String(e.name));
+    expect(hidden).toEqual([
+      expect.stringMatching(/^Bills- Monthly ` Phone ` /),
+      expect.stringMatching(/^Fun ` Games ` /),
+    ]);
     expect(live(entities, 'masterCategory').some((m) => m.name === 'Fun')).toBe(false);
     expect(live(entities, 'masterCategory').some((m) => m.name === 'Credit Card Payments')).toBe(false);
-    expect(entities.get('T10')).toMatchObject({ flag: 'Red', accepted: false, YNABID: 'YNAB:-20000:2026-01-12:1', importedPayee: 'SHOP 123' });
+    expect(entities.get('T10')).toMatchObject({
+      flag: 'Red',
+      accepted: false,
+      YNABID: 'YNAB:-20000:2026-01-12:1',
+      importedPayee: 'SHOP 123',
+    });
     expect(entities.get('WALLET')).toMatchObject({ hidden: true });
     expect(entities.has('GONE')).toBe(false);
     // "Shop" and "shop" are one payee in YNAB 4.
@@ -92,10 +131,15 @@ describe('importing an nYNAB budget', () => {
     const rent = live(entities, 'monthlyCategoryBudget').find((e) => e.budgeted === 550);
     expect(rent?.entityId).toMatch(/^MCB\/2026-01\//);
     expect(entities.get('MB/2026-01')?.note).toBe('First month');
-    expect(live(entities, 'scheduledTransaction').map((s) => [s.date, s.frequency, s.amount])).toEqual([['2026-03-05', 'Monthly', -500], ['2026-02-20', 'TwiceAMonth', -100]]);
+    expect(live(entities, 'scheduledTransaction').map((s) => [s.date, s.frequency, s.amount])).toEqual([
+      ['2026-03-05', 'Monthly', -500],
+      ['2026-02-20', 'TwiceAMonth', -100],
+    ]);
     // Targets come across, kept beside the budget (nynab-targets.test.ts), so they are not among what is left behind.
     expect(report.dropped.join(' ')).not.toMatch(/Targets/);
-    expect(report.dropped.join(' ')).toMatch(/1 payee location.*Payees of 1 split line.*Flag names on 1 transaction.*credit card payment categories in 1 category-month/);
+    expect(report.dropped.join(' ')).toMatch(
+      /1 payee location.*Payees of 1 split line.*Flag names on 1 transaction.*credit card payment categories in 1 category-month/,
+    );
     expect(report.changed.join(' ')).toMatch(/1 transfer whose other side.*different memo/);
   });
 

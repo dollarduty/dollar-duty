@@ -7,7 +7,22 @@
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
 import icon from '../../assets/brand/icon.svg';
 import type { ExportKind } from '../../engine/budget/reports';
-import { BANK_WORDS, bankLabel, BankProblem, type BankState, connectBank, deviceStorage, disconnectBank, type Formats, formatsOf, linksOf, readBank, refreshBank, roundingWarning, setBankLink } from '../../engine/edit';
+import {
+  BANK_WORDS,
+  bankLabel,
+  BankProblem,
+  type BankState,
+  connectBank,
+  deviceStorage,
+  disconnectBank,
+  type Formats,
+  formatsOf,
+  linksOf,
+  readBank,
+  refreshBank,
+  roundingWarning,
+  setBankLink,
+} from '../../engine/edit';
 import type { Appearance, Prefs } from '../../engine/prefs';
 import { sourceApp } from '../../engine/words/import-tour';
 import { failureWords, problemWords } from '../../engine/words/problem';
@@ -29,7 +44,12 @@ const Shown = createContext<readonly string[]>([]);
 function Card({ title, children }: { title: string; children: ReactNode }) {
   const id = cardId(title);
   return (
-    <section data-settings-card={id} className="dd-settings-card" aria-label={title} hidden={!useContext(Shown).includes(id)}>
+    <section
+      data-settings-card={id}
+      className="dd-settings-card"
+      aria-label={title}
+      hidden={!useContext(Shown).includes(id)}
+    >
       <h3>{title}</h3>
       {children}
     </section>
@@ -46,13 +66,28 @@ function Line({ words, plain, children }: { words: ReactNode; plain?: boolean; c
   );
 }
 
-function Check({ words, help, on, onChange }: { words: string; help?: string; on: boolean; onChange: (on: boolean) => void }) {
+function Check({
+  words,
+  help,
+  on,
+  onChange,
+}: {
+  words: string;
+  help?: string;
+  on: boolean;
+  onChange: (on: boolean) => void;
+}) {
   const helpId = useId();
   return (
     <div className="dd-settings-check">
       <label className="dd-settings-line">
         {words}
-        <input type="checkbox" checked={on} aria-describedby={help && helpId} onChange={(e) => onChange(e.target.checked)} />
+        <input
+          type="checkbox"
+          checked={on}
+          aria-describedby={help && helpId}
+          onChange={(e) => onChange(e.target.checked)}
+        />
       </label>
       {help && (
         <Text id={helpId} style={subdued}>
@@ -80,7 +115,15 @@ function versionLabel(at: Date, now = new Date()): string {
   return `${at.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${time}`;
 }
 
-export function SettingsWindow({ section = SETTINGS_SECTIONS[0].id, onSection, onClose }: { section?: SettingsSection; onSection: (section: SettingsSection) => void; onClose: () => void }) {
+export function SettingsWindow({
+  section = SETTINGS_SECTIONS[0].id,
+  onSection,
+  onClose,
+}: {
+  section?: SettingsSection;
+  onSection: (section: SettingsSection) => void;
+  onClose: () => void;
+}) {
   const body = useRef<HTMLDivElement>(null);
   const [find, setFind] = useState('');
   const [found, setFound] = useState<readonly string[] | null>(null);
@@ -88,7 +131,11 @@ export function SettingsWindow({ section = SETTINGS_SECTIONS[0].id, onSection, o
     setFind(typed);
     const q = typed.trim().toLowerCase();
     const words = (card: string) => body.current?.querySelector(`[data-settings-card="${card}"]`)?.textContent ?? '';
-    setFound(q ? SETTINGS_SECTIONS.flatMap((s) => s.cards.filter((c) => `${s.name} ${words(c)}`.toLowerCase().includes(q))) : null);
+    setFound(
+      q
+        ? SETTINGS_SECTIONS.flatMap((s) => s.cards.filter((c) => `${s.name} ${words(c)}`.toLowerCase().includes(q)))
+        : null,
+    );
     body.current?.scrollTo?.({ top: 0 });
   };
   const go = (id: SettingsSection) => {
@@ -103,7 +150,13 @@ export function SettingsWindow({ section = SETTINGS_SECTIONS[0].id, onSection, o
           {SETTINGS_GROUPS.map((group) => (
             <div key={group[0].id} className="dd-settings-group">
               {group.map((s) => (
-                <button key={s.id} type="button" className="k-layer" aria-current={(!found && s.id === section) || undefined} onClick={() => go(s.id)}>
+                <button
+                  key={s.id}
+                  type="button"
+                  className="k-layer"
+                  aria-current={(!found && s.id === section) || undefined}
+                  onClick={() => go(s.id)}
+                >
                   <Icon name={s.icon} size={16} />
                   {s.name}
                 </button>
@@ -113,7 +166,13 @@ export function SettingsWindow({ section = SETTINGS_SECTIONS[0].id, onSection, o
         </nav>
         {/* biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so the keyboard must reach it */}
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset brings a form's look and name; this is only the part that scrolls */}
-        <div ref={body} role="group" className="dd-settings-body" aria-label={found ? 'Settings found' : SETTINGS_SECTIONS.find((s) => s.id === section)?.name} tabIndex={0}>
+        <div
+          ref={body}
+          role="group"
+          className="dd-settings-body"
+          aria-label={found ? 'Settings found' : SETTINGS_SECTIONS.find((s) => s.id === section)?.name}
+          tabIndex={0}
+        >
           <Shown value={found ?? SETTINGS_SECTIONS.find((s) => s.id === section)?.cards ?? []}>
             <Cards />
           </Shown>
@@ -183,15 +242,22 @@ function Cards() {
     <>
       <Card title="Budget">
         <Text>
-          <strong>{view.name}</strong> is kept in your Dropbox and syncs with every device that opens it, YNAB4 included.
+          <strong>{view.name}</strong> is kept in your Dropbox and syncs with every device that opens it, YNAB4
+          included.
         </Text>
-        <Line words={`${syncing ? 'Syncing…' : `Last sync: ${sinceLabel(status.lastSync)}`} · ${waiting === 0 ? 'Nothing waiting to upload' : `${waiting} waiting to upload`}`}>
+        <Line
+          words={`${syncing ? 'Syncing…' : `Last sync: ${sinceLabel(status.lastSync)}`} · ${waiting === 0 ? 'Nothing waiting to upload' : `${waiting} waiting to upload`}`}
+        >
           <Button isDisabled={syncing} onPress={() => void open.sync()}>
             Sync now
           </Button>
         </Line>
         {status.problem && <Text style={{ color: 'var(--d-neg-fg)' }}>{problemWords(status.problem)}</Text>}
-        {view.irregular.length > 0 && <Text style={{ color: 'var(--d-warn-fg)' }}>{view.irregular.length} amounts in this budget aren’t whole cents; YNAB4 on your computer would round them.</Text>}
+        {view.irregular.length > 0 && (
+          <Text style={{ color: 'var(--d-warn-fg)' }}>
+            {view.irregular.length} amounts in this budget aren’t whole cents; YNAB4 on your computer would round them.
+          </Text>
+        )}
         {tour && (
           <Line words={`Imported from ${sourceApp(tour.app).name} in this browser.`}>
             <Button
@@ -211,19 +277,39 @@ function Cards() {
       <Card title="Autofill">
         <Text style={subdued}>What picking a payee fills in. Kept with this budget on all your devices.</Text>
         {(['category', 'memo', 'amount'] as const).map((k) => (
-          <Check key={k} words={k[0].toUpperCase() + k.slice(1)} on={prefs.autofill[k]} onChange={(on) => autofill({ [k]: on })} />
+          <Check
+            key={k}
+            words={k[0].toUpperCase() + k.slice(1)}
+            on={prefs.autofill[k]}
+            onChange={(on) => autofill({ [k]: on })}
+          />
         ))}
       </Card>
 
       <Card title="Register">
-        <Check words="Save transaction on Enter" help="Enter saves the transaction and closes the new row instead of starting another." on={prefs.saveOnEnter} onChange={(on) => setPref({ saveOnEnter: on })} />
-        <Check words="Deselect transactions on save" help="The register clears its selected rows after a change is saved." on={prefs.deselectOnSave} onChange={(on) => setPref({ deselectOnSave: on })} />
+        <Check
+          words="Save transaction on Enter"
+          help="Enter saves the transaction and closes the new row instead of starting another."
+          on={prefs.saveOnEnter}
+          onChange={(on) => setPref({ saveOnEnter: on })}
+        />
+        <Check
+          words="Deselect transactions on save"
+          help="The register clears its selected rows after a change is saved."
+          on={prefs.deselectOnSave}
+          onChange={(on) => setPref({ deselectOnSave: on })}
+        />
         <Text style={subdued}>Both are kept with this budget on all your devices.</Text>
       </Card>
 
       <Card title="Default account">
         <Line words="The account a new transaction starts in.">
-          <FieldSelect label="Default account" value={view.defaultAccount ?? ''} options={[{ value: '', label: 'Last used' }, ...view.accounts.map((a) => ({ value: a.id, label: a.name }))]} onChange={(id) => open.setDefaultAccount(id || null)} />
+          <FieldSelect
+            label="Default account"
+            value={view.defaultAccount ?? ''}
+            options={[{ value: '', label: 'Last used' }, ...view.accounts.map((a) => ({ value: a.id, label: a.name }))]}
+            onChange={(id) => open.setDefaultAccount(id || null)}
+          />
         </Line>
       </Card>
 
@@ -244,7 +330,10 @@ function Cards() {
       <BankCard />
 
       <Card title="Export">
-        <Text style={subdued}>Desktop’s File → Export: every transaction, or the budget, into the Exports folder beside the budget in Dropbox, or downloaded here.</Text>
+        <Text style={subdued}>
+          Desktop’s File → Export: every transaction, or the budget, into the Exports folder beside the budget in
+          Dropbox, or downloaded here.
+        </Text>
         {(
           [
             ['csv', 'Transactions (CSV)'],
@@ -263,14 +352,24 @@ function Cards() {
       </Card>
 
       <Card title="Earlier versions">
-        <Text style={subdued}>Desktop’s Load Another Version: the budget’s backups in Dropbox, newest first. Every device then loads the one picked; what they had not synced is lost.</Text>
+        <Text style={subdued}>
+          Desktop’s Load Another Version: the budget’s backups in Dropbox, newest first. Every device then loads the one
+          picked; what they had not synced is lost.
+        </Text>
         {backupProblem && <Text style={{ color: 'var(--d-neg-fg)' }}>{backupProblem}</Text>}
         {backups === null ? (
           <Text style={subdued}>Reading Dropbox…</Text>
         ) : backups.length === 0 ? (
           !backupProblem && <Text style={subdued}>No backups yet.</Text>
         ) : (
-          backups.map((b) => <BackupRow key={b.file} label={`${versionLabel(b.time)} · device ${b.letter}`} disabled={restoring} onRestore={(at) => setAsking({ backup: b, at })} />)
+          backups.map((b) => (
+            <BackupRow
+              key={b.file}
+              label={`${versionLabel(b.time)} · device ${b.letter}`}
+              disabled={restoring}
+              onRestore={(at) => setAsking({ backup: b, at })}
+            />
+          ))
         )}
       </Card>
 
@@ -282,12 +381,16 @@ function Cards() {
             value={deviceName}
             onChange={(e) => setDeviceName(e.target.value)}
             onBlur={() => {
-              if (deviceName.trim() && deviceName.trim() !== budgets.deviceName()) budgets.setDeviceName(deviceName.trim());
+              if (deviceName.trim() && deviceName.trim() !== budgets.deviceName())
+                budgets.setDeviceName(deviceName.trim());
               setDeviceName(budgets.deviceName());
             }}
           />
         </Line>
-        <Text style={subdued}>Other Dollar Duty devices on this budget show this name. YNAB4 doesn’t show device names. The next sync publishes a new name.</Text>
+        <Text style={subdued}>
+          Other Dollar Duty devices on this budget show this name. YNAB4 doesn’t show device names. The next sync
+          publishes a new name.
+        </Text>
       </Card>
 
       <Card title="About">
@@ -353,7 +456,10 @@ function PlanCard() {
   };
   return (
     <Card title="Plan settings">
-      <Text style={subdued}>How amounts and dates are written. Changes apply on every device; changing the currency doesn’t convert any amounts.</Text>
+      <Text style={subdued}>
+        How amounts and dates are written. Changes apply on every device; changing the currency doesn’t convert any
+        amounts.
+      </Text>
       <div ref={fieldsRef} className="dd-fields">
         <FormatFields formats={saving ?? formats} onChange={choose} />
       </div>
@@ -397,7 +503,9 @@ function BankCard() {
       setState(await work());
       setToken('');
     } catch (e) {
-      setProblem(e instanceof BankProblem ? e.message : 'SimpleFIN couldn’t be reached. Check your connection and try again.');
+      setProblem(
+        e instanceof BankProblem ? e.message : 'SimpleFIN couldn’t be reached. Check your connection and try again.',
+      );
       setState(readBank(deviceStorage()));
     }
     setBusy(false);
@@ -417,7 +525,11 @@ function BankCard() {
             value={token}
             onChange={(e) => setToken(e.target.value)}
           />
-          <Button variant="primary" isDisabled={busy || !token.trim()} onPress={() => void run(() => connectBank(token))}>
+          <Button
+            variant="primary"
+            isDisabled={busy || !token.trim()}
+            onPress={() => void run(() => connectBank(token))}
+          >
             {busy ? BANK_WORDS.connecting : BANK_WORDS.connect}
           </Button>
         </div>
@@ -443,8 +555,19 @@ function BankCard() {
                     <FieldSelect
                       label={`${sentence(BANK_WORDS.linked)}: ${bankLabel(b)}`}
                       value={linked}
-                      options={[{ value: '', label: sentence(BANK_WORDS.notLinked) }, ...view.accounts.map((a) => ({ value: a.id, label: a.name }))]}
-                      onChange={(next) => setState(next ? setBankLink(open.path, next, b.id) : linked ? setBankLink(open.path, linked, null) : state)}
+                      options={[
+                        { value: '', label: sentence(BANK_WORDS.notLinked) },
+                        ...view.accounts.map((a) => ({ value: a.id, label: a.name })),
+                      ]}
+                      onChange={(next) =>
+                        setState(
+                          next
+                            ? setBankLink(open.path, next, b.id)
+                            : linked
+                              ? setBankLink(open.path, linked, null)
+                              : state,
+                        )
+                      }
                     />
                   </Line>
                 );
@@ -460,11 +583,24 @@ function BankCard() {
 
 const sentence = (words: string) => words.replace(/(?<=\S )([A-Z])(?=[a-z])/g, (c) => c.toLowerCase());
 
-function BackupRow({ label, disabled, onRestore }: { label: string; disabled: boolean; onRestore: (at: HTMLElement) => void }) {
+function BackupRow({
+  label,
+  disabled,
+  onRestore,
+}: {
+  label: string;
+  disabled: boolean;
+  onRestore: (at: HTMLElement) => void;
+}) {
   const button = useRef<HTMLButtonElement>(null);
   return (
     <Line words={label} plain>
-      <Button ref={button} variant="bare" isDisabled={disabled} onPress={() => button.current && onRestore(button.current)}>
+      <Button
+        ref={button}
+        variant="bare"
+        isDisabled={disabled}
+        onPress={() => button.current && onRestore(button.current)}
+      >
         Load this version
       </Button>
     </Line>

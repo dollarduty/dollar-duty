@@ -11,7 +11,13 @@ function budgets() {
     watchers.add(l);
     return () => watchers.delete(l);
   }) as unknown as Budgets['watch'];
-  return { watch, watchers, emit: () => { for (const l of [...watchers]) l(); } };
+  return {
+    watch,
+    watchers,
+    emit: () => {
+      for (const l of [...watchers]) l();
+    },
+  };
 }
 function openBudget() {
   let made = {} as BudgetView;

@@ -6,7 +6,11 @@ import { type RefObject, useLayoutEffect } from 'react';
 
 /** Whether months lie under the names (start) and past the far edge (end). `scrollLeft` is negative in a right-to-left
  *  page in today's browsers, so only its size counts. A pixel's slack, for zoomed pages' fractional scroll. */
-export function scrollEdges(scrollLeft: number, scrollWidth: number, clientWidth: number): { start: boolean; end: boolean } {
+export function scrollEdges(
+  scrollLeft: number,
+  scrollWidth: number,
+  clientWidth: number,
+): { start: boolean; end: boolean } {
   const scrolled = Math.abs(scrollLeft);
   return { start: scrolled > 1, end: scrollWidth - clientWidth - scrolled > 1 };
 }
@@ -41,7 +45,8 @@ export function useScrollEdges(page: RefObject<HTMLElement | null>): void {
     const sizes = new ResizeObserver(size);
     sizes.observe(scroller, { box: 'content-box' });
     // The names column too: it can widen or narrow while the table keeps its width, the months giving or taking the room.
-    for (const el of [scroller.querySelector('table'), scroller.querySelector('.dd-corner')]) if (el) sizes.observe(el, { box: 'border-box' });
+    for (const el of [scroller.querySelector('table'), scroller.querySelector('.dd-corner')])
+      if (el) sizes.observe(el, { box: 'border-box' });
     scroller.addEventListener('scroll', read, { passive: true });
     return () => {
       sizes.disconnect();

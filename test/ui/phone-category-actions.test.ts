@@ -26,7 +26,9 @@ const draw = (node: ReturnType<typeof createElement>) => {
 };
 const text = (el: Element | null | undefined) => el?.textContent?.replace(/[\u2066-\u2069]/g, '').trim();
 const tap = (label: string) => {
-  const b = [...document.querySelectorAll<HTMLElement>('button')].find((x) => text(x) === label || x.getAttribute('aria-label') === label);
+  const b = [...document.querySelectorAll<HTMLElement>('button')].find(
+    (x) => text(x) === label || x.getAttribute('aria-label') === label,
+  );
   if (!b) throw new Error(`no ${label}`);
   return act(() => b.click());
 };
@@ -35,17 +37,24 @@ describe('a category’s Details sheet', () => {
   const food = category('A', 'Everyday', 'Food');
   const changes: Change[] = [];
   const details = (c: Category, of: Category[] = [c]) =>
-    draw(createElement(CategoryTransactionsSheet, {
-      budget: { activity: () => ({ rows: [], amounts: {}, moved: [], total: 0 }) },
-      view: { currency, months: [monthOf('2026-10', { A: [10, 0, 10] })], groups: [{ id: 'M', name: 'Everyday', debt: false, categories: of }], hiddenCategories: [] },
-      month: '2026-10',
-      category: food,
-      onChange: (change) => {
-        changes.push(change);
-        return undefined;
-      },
-      onClose: () => {},
-    }));
+    draw(
+      createElement(CategoryTransactionsSheet, {
+        budget: { activity: () => ({ rows: [], amounts: {}, moved: [], total: 0 }) },
+        view: {
+          currency,
+          months: [monthOf('2026-10', { A: [10, 0, 10] })],
+          groups: [{ id: 'M', name: 'Everyday', debt: false, categories: of }],
+          hiddenCategories: [],
+        },
+        month: '2026-10',
+        category: food,
+        onChange: (change) => {
+          changes.push(change);
+          return undefined;
+        },
+        onClose: () => {},
+      }),
+    );
   const rows = () => [...document.querySelectorAll('.balance-sheet .ios-row')].map(text);
 
   it('adds a note', async () => {
@@ -79,12 +88,25 @@ describe('Move Money', () => {
   let moves: Change[] = [];
   const move = (balances: Record<string, CategoryMonth>, available = 0) => {
     moves = [];
-    draw(createElement(MoveMoneySheet, { toBudget: { name: 'Ready to Assign', amount: available }, lists: { categories: cats, currency }, month: '2026-10', category: cats[0], categories: balances, money: (n) => currency.format(n), onMove: (c) => void moves.push(c), onClose: () => {} }));
+    draw(
+      createElement(MoveMoneySheet, {
+        toBudget: { name: 'Ready to Assign', amount: available },
+        lists: { categories: cats, currency },
+        month: '2026-10',
+        category: cats[0],
+        categories: balances,
+        money: (n) => currency.format(n),
+        onMove: (c) => void moves.push(c),
+        onClose: () => {},
+      }),
+    );
   };
   const missing = () => text(document.querySelector('.move-missing'));
   const picker = () => document.querySelector('.move-picker')?.getAttribute('aria-label');
   const pick = async (name = 'Fuel') => {
-    const row = [...document.querySelectorAll<HTMLElement>('.move-picker button')].find((b) => text(b)?.startsWith(name));
+    const row = [...document.querySelectorAll<HTMLElement>('.move-picker button')].find((b) =>
+      text(b)?.startsWith(name),
+    );
     if (!row) throw new Error(`no ${name}`);
     await act(() => row.click());
   };
@@ -108,7 +130,19 @@ describe('Move Money', () => {
     const drag = (dy: number) =>
       act(async () => {
         const grab = document.querySelector('.move-picker-grab')!;
-        const send = (type: string, y: number) => grab.dispatchEvent(new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerId: 1, isPrimary: true, button: 0, clientX: 200, clientY: y }));
+        const send = (type: string, y: number) =>
+          grab.dispatchEvent(
+            new PointerEvent(type, {
+              bubbles: true,
+              composed: true,
+              cancelable: true,
+              pointerId: 1,
+              isPrimary: true,
+              button: 0,
+              clientX: 200,
+              clientY: y,
+            }),
+          );
         document.querySelector('.move-picker')!.getBoundingClientRect = () => new DOMRect(0, 190, 412, 700);
         send('pointerdown', 210);
         for (let i = 1; i <= 10; i++) {
@@ -179,7 +213,9 @@ describe('Move Money', () => {
     expect(picker()).toBe('Take from');
     await pick('Ready to Assign');
     await tap('Select Another');
-    expect([...document.querySelectorAll('.move-picker button')].some((b) => text(b)?.startsWith('Ready to Assign'))).toBe(false);
+    expect(
+      [...document.querySelectorAll('.move-picker button')].some((b) => text(b)?.startsWith('Ready to Assign')),
+    ).toBe(false);
     await pick();
     await tap('Done');
     expect(moves).toEqual([

@@ -2,7 +2,16 @@
 // easing for every report's headline, chart and list, played once per session for each view shown (a module-level map
 // remembers what has played, so returning to a report is instant and only changing what it shows replays), the ring's
 // morph that carries each row's arc from where it was to where it now is, and FLIP for rows that move.
-import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
 import { useTween } from '../../views/tween';
 
 export interface Motion {
@@ -85,7 +94,10 @@ export function useReportEntrance(id: string, view: string): ReportEntrance {
     }, ms);
     return () => window.clearTimeout(timer);
   }, [active, ms, cur.token]);
-  const style = useMemo(() => ({ '--dd-enter-ms': `${ms}ms`, '--dd-enter-ease': REPORT_ENTER_EASE }) as CSSProperties, [ms]);
+  const style = useMemo(
+    () => ({ '--dd-enter-ms': `${ms}ms`, '--dd-enter-ease': REPORT_ENTER_EASE }) as CSSProperties,
+    [ms],
+  );
   return { run: cur.run, ms, play: ms > 0, active, style };
 }
 
@@ -101,7 +113,11 @@ export type Span = [number, number];
  * span starts at nothing at the ring's start, so the ring sweeps round; a key that is new starts as nothing at its own
  * start, so it opens in place; a key that went is dropped.
  */
-export function useMorph(target: Record<string, Span>, ms: number, replay: number): { spans: Record<string, Span>; settled: boolean } {
+export function useMorph(
+  target: Record<string, Span>,
+  ms: number,
+  replay: number,
+): { spans: Record<string, Span>; settled: boolean } {
   const zero = () => Object.fromEntries(Object.keys(target).map((k) => [k, [0, 0] as Span]));
   const [shown, setShown] = useState<Record<string, Span>>(() => (ms > 0 ? zero() : target));
   const [settled, setSettled] = useState(ms <= 0);
@@ -112,7 +128,9 @@ export function useMorph(target: Record<string, Span>, ms: number, replay: numbe
   useEffect(() => {
     const restart = lastReplay.current !== replay;
     lastReplay.current = replay;
-    const begin: Record<string, Span> = restart ? zero() : Object.fromEntries(Object.entries(target).map(([k, t]) => [k, from.current[k] ?? ([t[0], t[0]] as Span)]));
+    const begin: Record<string, Span> = restart
+      ? zero()
+      : Object.fromEntries(Object.entries(target).map(([k, t]) => [k, from.current[k] ?? ([t[0], t[0]] as Span)]));
     if (ms <= 0) {
       from.current = target;
       setShown(target);
@@ -126,7 +144,12 @@ export function useMorph(target: Record<string, Span>, ms: number, replay: numbe
       if (!t0) t0 = t;
       const p = Math.min(1, (t - t0) / ms);
       const e = easeReport(p);
-      const next = Object.fromEntries(Object.entries(target).map(([k, [a, b]]) => [k, [begin[k][0] + (a - begin[k][0]) * e, begin[k][1] + (b - begin[k][1]) * e] as Span]));
+      const next = Object.fromEntries(
+        Object.entries(target).map(([k, [a, b]]) => [
+          k,
+          [begin[k][0] + (a - begin[k][0]) * e, begin[k][1] + (b - begin[k][1]) * e] as Span,
+        ]),
+      );
       from.current = next;
       setShown(next);
       if (p < 1) raf = requestAnimationFrame(step);
@@ -155,7 +178,10 @@ export function useFlip<T extends HTMLElement>(ms: number, deps: unknown) {
       now.set(el.dataset.flip ?? '', top);
       const was = last.current.get(el.dataset.flip ?? '');
       if (ms > 0 && was !== undefined && Math.abs(was - top) > 1) {
-        el.animate([{ transform: `translateY(${was - top}px)` }, { transform: 'none' }], { duration: ms, easing: REPORT_ENTER_EASE });
+        el.animate([{ transform: `translateY(${was - top}px)` }, { transform: 'none' }], {
+          duration: ms,
+          easing: REPORT_ENTER_EASE,
+        });
       }
     }
     last.current = now;

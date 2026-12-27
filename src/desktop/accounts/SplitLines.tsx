@@ -17,7 +17,13 @@ type LineSet = Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'trans
 type RowKeys = Pick<HTMLAttributes<HTMLTableRowElement>, 'onKeyDown' | 'onKeyDownCapture'>;
 
 /** A line's cells in Tab order; a narrow window has no Memo column. A line to a budget account has no category. */
-const orderOf = (memo: boolean, category: boolean): Field[] => ['payee', ...(category ? ['category' as const] : []), ...(memo ? ['memo' as const] : []), 'outflow', 'inflow'];
+const orderOf = (memo: boolean, category: boolean): Field[] => [
+  'payee',
+  ...(category ? ['category' as const] : []),
+  ...(memo ? ['memo' as const] : []),
+  'outflow',
+  'inflow',
+];
 
 /** The lines of a split; `editable` false draws them as they are. A line's payee cell is the account it transfers to. */
 export function SplitLines({
@@ -52,13 +58,44 @@ export function SplitLines({
   return (
     <>
       {lines.map((l, i) => (
-        <LineRow key={l.id ?? `new-${i}`} line={l} accountId={accountId} all={all} editable={editable} open={editable && grew && i === lines.length - 1} onEdit={(set) => onEdit(i, set)} onRemove={() => onRemove(i)} onDown={onDown} rowKeys={rowKeys} />
+        <LineRow
+          key={l.id ?? `new-${i}`}
+          line={l}
+          accountId={accountId}
+          all={all}
+          editable={editable}
+          open={editable && grew && i === lines.length - 1}
+          onEdit={(set) => onEdit(i, set)}
+          onRemove={() => onRemove(i)}
+          onDown={onDown}
+          rowKeys={rowKeys}
+        />
       ))}
     </>
   );
 }
 
-function LineRow({ line, accountId, all, editable: editableLine, open: opens, onEdit, onRemove, onDown, rowKeys }: { line: SplitLine & { transfer?: boolean }; accountId: string; all: boolean; editable: boolean; /** Opens at its first cell when it first shows. */ open: boolean; onEdit: (set: LineSet) => boolean | undefined; onRemove: () => void; onDown?: () => void; rowKeys?: RowKeys }) {
+function LineRow({
+  line,
+  accountId,
+  all,
+  editable: editableLine,
+  open: opens,
+  onEdit,
+  onRemove,
+  onDown,
+  rowKeys,
+}: {
+  line: SplitLine & { transfer?: boolean };
+  accountId: string;
+  all: boolean;
+  editable: boolean /** Opens at its first cell when it first shows. */;
+  open: boolean;
+  onEdit: (set: LineSet) => boolean | undefined;
+  onRemove: () => void;
+  onDown?: () => void;
+  rowKeys?: RowKeys;
+}) {
   const { categories, currency, accounts } = useView();
   const [editing, setEditing] = useState<Field | null>(opens ? 'payee' : null);
   const [invalid, setInvalid] = useState(false);
@@ -86,7 +123,13 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
     setEditing(null);
     setInvalid(false);
   };
-  const cell = (field: Field, content: React.ReactNode, editor: (here: () => HTMLElement | null) => React.ReactNode, className?: string, can = true) => {
+  const cell = (
+    field: Field,
+    content: React.ReactNode,
+    editor: (here: () => HTMLElement | null) => React.ReactNode,
+    className?: string,
+    can = true,
+  ) => {
     let el: HTMLTableCellElement | null = null;
     const open = editing === field;
     const editable = can && editableLine;
@@ -116,7 +159,11 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
       align="right"
       sums
       invalid={invalid}
-      initial={(column === 'outflow') === out && currency.sign(line.amount) !== 0 ? amountText(Math.abs(line.amount), currency) : ''}
+      initial={
+        (column === 'outflow') === out && currency.sign(line.amount) !== 0
+          ? amountText(Math.abs(line.amount), currency)
+          : ''
+      }
       onCommit={(text, move) => {
         // An empty cell in the column the amount isn't in leaves it alone.
         if (!text.trim() && ((column === 'outflow') !== out || currency.sign(line.amount) === 0)) {
@@ -146,7 +193,13 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
     <tr className="line" {...rowKeys}>
       <td style={{ textAlign: 'center', padding: 0 }}>
         {editableLine && (
-          <button type="button" aria-label="Remove line" title="Remove line" onClick={onRemove} style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', color: 'var(--d-accent)' }}>
+          <button
+            type="button"
+            aria-label="Remove line"
+            title="Remove line"
+            onClick={onRemove}
+            style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', color: 'var(--d-accent)' }}
+          >
             <Icon name="close" size={8} />
           </button>
         )}
@@ -163,7 +216,8 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
           onPick={(id, move) => {
             const target = id ? accounts.find((a) => a.id === id) : undefined;
             const keepsCategory = !id || (onBudget && target?.onBudget === false);
-            if (id !== (line.transferAccountId ?? null)) onEdit({ transferAccountId: id, ...(!keepsCategory && { categoryId: null }) });
+            if (id !== (line.transferAccountId ?? null))
+              onEdit({ transferAccountId: id, ...(!keepsCategory && { categoryId: null }) });
             go('payee', move, here());
           }}
           onCancel={cancel}
@@ -171,7 +225,9 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
       ))}
       {cell(
         'category',
-        needsCategory ? categoryLabel({ categoryId: line.categoryId, category, split: false, transferAccountId: null }, categories) : category,
+        needsCategory
+          ? categoryLabel({ categoryId: line.categoryId, category, split: false, transferAccountId: null }, categories)
+          : category,
         (here) => (
           <CategoryCell
             initial={category}
@@ -185,20 +241,31 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
         line.categoryId || !needsCategory ? undefined : 'none',
         needsCategory,
       )}
-      {memo && cell('memo', <MemoText memo={line.memo} />, (here) => (
-        <TextCell
-          label="Line memo"
-          initial={line.memo}
-          onCommit={(text, move) => {
-            if (text.trim() !== line.memo.trim()) onEdit({ memo: text });
-            go('memo', move, here());
-            return true;
-          }}
-          onCancel={cancel}
-        />
-      ), undefined)}
+      {memo &&
+        cell(
+          'memo',
+          <MemoText memo={line.memo} />,
+          (here) => (
+            <TextCell
+              label="Line memo"
+              initial={line.memo}
+              onCommit={(text, move) => {
+                if (text.trim() !== line.memo.trim()) onEdit({ memo: text });
+                go('memo', move, here());
+                return true;
+              }}
+              onCancel={cancel}
+            />
+          ),
+          undefined,
+        )}
       {cell('outflow', out ? <Money amount={-line.amount} symbol /> : null, amountEditor('outflow'), 'num')}
-      {cell('inflow', !out && currency.sign(line.amount) !== 0 ? <Money amount={line.amount} symbol /> : null, amountEditor('inflow'), 'num')}
+      {cell(
+        'inflow',
+        !out && currency.sign(line.amount) !== 0 ? <Money amount={line.amount} symbol /> : null,
+        amountEditor('inflow'),
+        'num',
+      )}
       {columns.balance && <td />}
       {columns.cleared && <td />}
     </tr>
@@ -206,7 +273,21 @@ function LineRow({ line, accountId, all, editable: editableLine, open: opens, on
 }
 
 /** Actual's TransactionError row: what is still to assign, Distribute, Add Split, and (ours) Discard, as the budget can't keep lines that don't add up. */
-export function AmountLeft({ draft, all, onDistribute, onAddLine, onDiscard, rowKeys }: { draft: SplitDraft; all: boolean; onDistribute: () => void; onAddLine: () => void; onDiscard: () => void; rowKeys?: RowKeys }) {
+export function AmountLeft({
+  draft,
+  all,
+  onDistribute,
+  onAddLine,
+  onDiscard,
+  rowKeys,
+}: {
+  draft: SplitDraft;
+  all: boolean;
+  onDistribute: () => void;
+  onAddLine: () => void;
+  onDiscard: () => void;
+  rowKeys?: RowKeys;
+}) {
   const { currency } = useView();
   const left = amountLeft(draft, currency);
   const columns = useColumns();
@@ -215,7 +296,12 @@ export function AmountLeft({ draft, all, onDistribute, onAddLine, onDiscard, row
       <td colSpan={registerColumns(all, columns)} style={{ height: 36, backgroundColor: 'var(--d-neg-bg)' }}>
         <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 5, padding: '0 5px' }}>
           <Text style={{ color: 'var(--d-neg-fg)', whiteSpace: 'nowrap' }}>
-            Amount left: <Money amount={currency.sign(draft.total) < 0 ? -left : left} symbol style={{ fontWeight: 'var(--fw-medium)' }} />
+            Amount left:{' '}
+            <Money
+              amount={currency.sign(draft.total) < 0 ? -left : left}
+              symbol
+              style={{ fontWeight: 'var(--fw-medium)' }}
+            />
           </Text>
           <Text style={{ color: 'var(--d-neg-fg)', marginLeft: 10 }}>Not saved until the lines add up.</Text>
           <Stack style={{ flex: 1 }} />
@@ -240,5 +326,13 @@ export function AmountLeft({ draft, all, onDistribute, onAddLine, onDiscard, row
  */
 export function registerColumns(all: boolean, columns: Columns): number {
   // Seven always there: the select box, the review mark, Date, Payee, Category, Outflow and Inflow.
-  return 7 + Number(columns.flag) + Number(all) + Number(columns.check) + Number(columns.memo) + Number(columns.balance) + Number(columns.cleared);
+  return (
+    7 +
+    Number(columns.flag) +
+    Number(all) +
+    Number(columns.check) +
+    Number(columns.memo) +
+    Number(columns.balance) +
+    Number(columns.cleared)
+  );
 }

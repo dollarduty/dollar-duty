@@ -7,8 +7,22 @@ import { installScrollIndicator } from '../../src/ui/kit/scroll-indicator';
 function scroller(top: number, attrs: Record<string, string> = {}, content = 1200) {
   const el = document.body.appendChild(document.createElement('div'));
   for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
-  Object.defineProperties(el, { clientHeight: { value: 400 }, scrollHeight: { value: content }, scrollTop: { value: top, writable: true } });
-  el.getBoundingClientRect = () => ({ top: 0, right: 310, left: 10, bottom: 400, width: 300, height: 400, x: 10, y: 0, toJSON() {} });
+  Object.defineProperties(el, {
+    clientHeight: { value: 400 },
+    scrollHeight: { value: content },
+    scrollTop: { value: top, writable: true },
+  });
+  el.getBoundingClientRect = () => ({
+    top: 0,
+    right: 310,
+    left: 10,
+    bottom: 400,
+    width: 300,
+    height: 400,
+    x: 10,
+    y: 0,
+    toJSON() {},
+  });
   return el;
 }
 const scrolled = (el: Element) => el.dispatchEvent(new Event('scroll'));
@@ -47,7 +61,17 @@ describe('scroll indicator', () => {
     const el = scroller(400, { 'data-scroll-indicator-below': '.pin' });
     const pin = el.appendChild(document.createElement('div'));
     pin.className = 'pin';
-    pin.getBoundingClientRect = () => ({ top: 0, right: 310, left: 10, bottom: 84, width: 300, height: 84, x: 10, y: 0, toJSON() {} });
+    pin.getBoundingClientRect = () => ({
+      top: 0,
+      right: 310,
+      left: 10,
+      bottom: 84,
+      width: 300,
+      height: 84,
+      x: 10,
+      y: 0,
+      toJSON() {},
+    });
     scrolled(el);
     // Track = 400 - 84 (the pinned bottom, no padding here) - 4 = 312; the thumb is 312 * 400 / 1200 = 104 tall.
     // Halfway down the travel, so the thumb is halfway along the track: 84 + (312 - 104) / 2 = 188.

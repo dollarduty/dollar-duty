@@ -50,8 +50,10 @@ function compounds(selector: string): string[] {
 }
 
 /** Classes that take the layer, and a link in the sidebar. */
-const LAYERED = /\.(k-btn(-normal|-primary|-bare)?|k-chip|k-menu-item|k-layer|dd-account|dd-side-quiet|dd-bar-btn|dd-budget-name|dd-name-btn)(?![\w-])/;
-const STATE = /:hover|:active|\[data-hovered\]|\[data-pressed\]|\[data-focused\]|\[data-open\]|\[aria-expanded='true'\]/;
+const LAYERED =
+  /\.(k-btn(-normal|-primary|-bare)?|k-chip|k-menu-item|k-layer|dd-account|dd-side-quiet|dd-bar-btn|dd-budget-name|dd-name-btn)(?![\w-])/;
+const STATE =
+  /:hover|:active|\[data-hovered\]|\[data-pressed\]|\[data-focused\]|\[data-open\]|\[aria-expanded='true'\]/;
 
 /** The rule's selectors whose subject (its last compound) is a layered control, pseudo-elements left out. */
 function layered(selector: string): string[] {
@@ -59,7 +61,9 @@ function layered(selector: string): string[] {
     if (s.includes('::')) return false;
     const parts = compounds(s);
     const last = parts.at(-1) ?? '';
-    return LAYERED.test(last) || (/^a(?![\w-])/.test(last) && parts.slice(0, -1).some((p) => /\.dd-side(?![\w-])/.test(p)));
+    return (
+      LAYERED.test(last) || (/^a(?![\w-])/.test(last) && parts.slice(0, -1).some((p) => /\.dd-side(?![\w-])/.test(p)))
+    );
   });
 }
 
@@ -71,7 +75,8 @@ describe('only the layer draws a state', () => {
     if (!subjects.length) continue;
     const stated = subjects.filter((s) => STATE.test(compounds(s).at(-1) ?? ''));
     for (const d of rule.declarations) {
-      if (stated.length && /^(background(-.+)?|box-shadow|transform)$/.test(d.prop)) offences.push(`${stated.join(', ')} { ${d.prop}: ${d.value} }`);
+      if (stated.length && /^(background(-.+)?|box-shadow|transform)$/.test(d.prop))
+        offences.push(`${stated.join(', ')} { ${d.prop}: ${d.value} }`);
       // The shorthand (or `all`) resets the layer's background-image under it.
       if (d.prop === 'background' || d.prop === 'all') wipes.push(`${subjects.join(', ')} { ${d.prop}: ${d.value} }`);
     }

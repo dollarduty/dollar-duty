@@ -59,7 +59,8 @@ export function velocityOf(samples: readonly Sample[], now: number): number {
  */
 export function exitMotion(from: number, height: number, velocity: number): { duration: number; easing: string } {
   const remaining = Math.max(1, height - from);
-  if (velocity > 0 && remaining / velocity <= CLOSE_MS) return { duration: Math.max(MIN_CLOSE_MS, Math.round(remaining / velocity)), easing: 'linear' };
+  if (velocity > 0 && remaining / velocity <= CLOSE_MS)
+    return { duration: Math.max(MIN_CLOSE_MS, Math.round(remaining / velocity)), easing: 'linear' };
   // An ease-in, cubic-bezier(0.42, 0, 1, 1), whose first control point is raised so it starts at the finger's speed.
   const slope = Math.min(1, Math.max(0, (velocity * CLOSE_MS) / remaining));
   return { duration: CLOSE_MS, easing: `cubic-bezier(0.42, ${+(0.42 * slope).toFixed(4)}, 1, 1)` };
@@ -87,7 +88,11 @@ export function atTop(e: PointerEvent, sheet: HTMLElement): boolean {
  * Lets `sheet` be dragged down by a pointer that goes down where `grips` says. On release, `release(dismiss, dy)`
  * decides: dismiss, or spring back from `dy`. Returns the stop function.
  */
-export function dragToDismiss(sheet: HTMLElement, grips: (e: PointerEvent) => Grip, release: (dismiss: boolean, dy: number, velocity: number) => void): () => void {
+export function dragToDismiss(
+  sheet: HTMLElement,
+  grips: (e: PointerEvent) => Grip,
+  release: (dismiss: boolean, dy: number, velocity: number) => void,
+): () => void {
   let drag: { id: number; y: number; samples: Sample[] } | null = null;
   let pull: { id: number; x: number; y: number } | null = null;
   const start = (e: PointerEvent, y: number) => {
@@ -129,7 +134,11 @@ export function dragToDismiss(sheet: HTMLElement, grips: (e: PointerEvent) => Gr
     // A flick is judged by how the finger left, not by the whole drag.
     const velocity = velocityOf([...drag.samples, { y: e.clientY, at: e.timeStamp }], e.timeStamp);
     drag = null;
-    release(e.type === 'pointerup' && dismisses(dy, velocity, sheet.getBoundingClientRect().height), offsetFor(dy), velocity);
+    release(
+      e.type === 'pointerup' && dismisses(dy, velocity, sheet.getBoundingClientRect().height),
+      offsetFor(dy),
+      velocity,
+    );
     // A click only follows a pointerup; if none comes, the swallow must not eat the next real tap.
     setTimeout(() => sheet.removeEventListener('click', swallow, { capture: true }));
   };

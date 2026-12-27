@@ -4,8 +4,18 @@ import { describe, expect, it } from 'vitest';
 import { type BarParts, barWords } from '../../src/engine/budget/plan';
 import type { Currency } from '../../src/engine/budget/model';
 
-const currency = { format: (n: number) => `$${(n / 1000).toFixed(2)}`, sign: (n: number) => Math.sign(n) } as unknown as Currency;
-const bar = { spent: 148_250, available: 239_350, over: 0, needed: 0, later: 0, tone: 'available' } as unknown as BarParts;
+const currency = {
+  format: (n: number) => `$${(n / 1000).toFixed(2)}`,
+  sign: (n: number) => Math.sign(n),
+} as unknown as Currency;
+const bar = {
+  spent: 148_250,
+  available: 239_350,
+  over: 0,
+  needed: 0,
+  later: 0,
+  tone: 'available',
+} as unknown as BarParts;
 
 describe('barWords', () => {
   it('says the figures in the currency by default', () => {

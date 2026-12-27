@@ -33,7 +33,8 @@ export const DEMO_PATH = '/demo';
 export const isDemoPath = (pathname: string) => pathname === DEMO_PATH || pathname.startsWith(`${DEMO_PATH}/`);
 
 /** `pathname` without the demo's path: what the view's own routes read. /demo is the phone's /. */
-export const withoutDemo = (pathname: string) => (isDemoPath(pathname) ? pathname.slice(DEMO_PATH.length) || '/' : pathname);
+export const withoutDemo = (pathname: string) =>
+  isDemoPath(pathname) ? pathname.slice(DEMO_PATH.length) || '/' : pathname;
 
 /** The views, on every host. */
 export const SITE: Site = {

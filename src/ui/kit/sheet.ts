@@ -94,7 +94,16 @@ export class IosSheet extends HTMLElement {
       this.grab = root.querySelector('.grab')!;
       this.grab.addEventListener('click', () => this.toggleAttribute('expanded'));
       // A medium sheet dragged up goes to the large detent (the drag's upward travel is already resisted, so a little is enough).
-      dragToDismiss(this.dialog, (e) => this.grips(e), (dismiss, dy, velocity) => (dismiss ? this.requestClose(dy, velocity) : dy < -6 && this.getAttribute('detent') === 'medium' && !this.hasAttribute('expanded') ? this.expand(dy) : this.settle(dy)));
+      dragToDismiss(
+        this.dialog,
+        (e) => this.grips(e),
+        (dismiss, dy, velocity) =>
+          dismiss
+            ? this.requestClose(dy, velocity)
+            : dy < -6 && this.getAttribute('detent') === 'medium' && !this.hasAttribute('expanded')
+              ? this.expand(dy)
+              : this.settle(dy),
+      );
     }
     this.nameGrab();
     this.dialog.setAttribute('aria-label', this.getAttribute('label') ?? '');
@@ -163,7 +172,11 @@ export class IosSheet extends HTMLElement {
     };
     if (typeof this.dialog.animate !== 'function' || springDuration() <= 1) return done();
     const { duration, easing } = exitMotion(from, this.dialog.getBoundingClientRect().height, velocity);
-    const slide = this.dialog.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], { duration, easing, fill: 'forwards' });
+    const slide = this.dialog.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], {
+      duration,
+      easing,
+      fill: 'forwards',
+    });
     void finished(slide).then(done);
   }
 
@@ -177,14 +190,21 @@ export class IosSheet extends HTMLElement {
     const on = (selector: string) => target instanceof Element && target.closest(selector) !== null;
     // A panel over the sheet's content that is dragged away by itself (Move Money's list) moves alone.
     if (on('[data-drags-itself]')) return null;
-    if (e.clientY - this.dialog.getBoundingClientRect().top - Number.parseFloat(getComputedStyle(this.dialog).paddingTop) > GRAB_ZONE) return on('input, select, textarea, [contenteditable]') ? null : 'pull';
+    if (
+      e.clientY -
+        this.dialog.getBoundingClientRect().top -
+        Number.parseFloat(getComputedStyle(this.dialog).paddingTop) >
+      GRAB_ZONE
+    )
+      return on('input, select, textarea, [contenteditable]') ? null : 'pull';
     return on('button, a, input, select, textarea, [role="button"]') ? null : 'grab';
   }
 
   /** A drag that did not dismiss: back up to the sheet's place on the spring. */
   private settle(from: number) {
     this.dialog.style.transform = '';
-    if (from && typeof this.dialog.animate === 'function') animateSpring(this.dialog, [{ transform: `translateY(${from}px)` }, { transform: 'none' }], { fill: 'none' });
+    if (from && typeof this.dialog.animate === 'function')
+      animateSpring(this.dialog, [{ transform: `translateY(${from}px)` }, { transform: 'none' }], { fill: 'none' });
   }
 
   /** Announces the sheet's going, once per sheet, so the status bar's open count balances. */

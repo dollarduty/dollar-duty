@@ -30,8 +30,7 @@ function observe(figure: Figure) {
   // The column's width follows the text size and the screen width; refit when either changes.
   observer ??= new ResizeObserver((entries) => {
     for (const { target } of entries)
-      for (const f of byColumn.get(target) ?? [])
-        if (f.column.clientWidth !== f.last) refit(f);
+      for (const f of byColumn.get(target) ?? []) if (f.column.clientWidth !== f.last) refit(f);
   });
   const { column } = figure;
   const figures = byColumn.get(column) ?? new Set();
@@ -81,7 +80,13 @@ function fitWaiting() {
   }
 }
 
-export function FitText({ full, whole, className: cls, label, children }: {
+export function FitText({
+  full,
+  whole,
+  className: cls,
+  label,
+  children,
+}: {
   full: string;
   /** `full` without its decimals, when they are all zero; null otherwise. */
   whole: string | null;
@@ -118,8 +123,13 @@ export function FitText({ full, whole, className: cls, label, children }: {
         const s = getComputedStyle(b);
         const c = getComputedStyle(column);
         // getBoundingClientRect, not offsetWidth: the arrow is an SVG element, which has no offsetWidth.
-        const others = [...b.children].filter((e) => e !== t).reduce((w, e) => w + e.getBoundingClientRect().width + (parseFloat(s.columnGap) || 0), 0);
-        const pads = [s.paddingLeft, s.paddingRight, c.paddingLeft, c.paddingRight].reduce((sum, p) => sum + (parseFloat(p) || 0), 0);
+        const others = [...b.children]
+          .filter((e) => e !== t)
+          .reduce((w, e) => w + e.getBoundingClientRect().width + (parseFloat(s.columnGap) || 0), 0);
+        const pads = [s.paddingLeft, s.paddingRight, c.paddingLeft, c.paddingRight].reduce(
+          (sum, p) => sum + (parseFloat(p) || 0),
+          0,
+        );
         return { steps: fitSteps(full, whole, columnWidth - pads - others, base), base };
       },
     };

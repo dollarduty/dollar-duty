@@ -14,7 +14,12 @@ function TillPad({ digits = 2 }: { digits?: number }) {
       </output>
       {done && <p role="status">Entered {done}</p>}
       <div className="keypad">
-        <NumberKeys haptics={false} onKey={(k) => setText((t) => applyTillKey(t, k, digits))} onDone={() => setDone(text)} doneDisabled={!text} />
+        <NumberKeys
+          haptics={false}
+          onKey={(k) => setText((t) => applyTillKey(t, k, digits))}
+          onDone={() => setDone(text)}
+          doneDisabled={!text}
+        />
       </div>
     </main>
   );

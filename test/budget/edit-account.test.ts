@@ -8,11 +8,46 @@ import type { Entity } from '../../src/engine/sync';
 const DEBT = 'Category/PreYNABDebt/VISA';
 const synced = new Map<string, Entity>(
   [
-    { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, hidden: false, note: null, sortableIndex: 0 },
-    { entityType: 'account', entityId: 'VISA', accountName: 'Visa', accountType: 'CreditCard', onBudget: true, hidden: false, note: null, sortableIndex: 1073741823 },
-    { entityType: 'payee', entityId: 'Payee/Transfer:VISA', name: 'Transfer : Visa', enabled: true, targetAccountId: 'VISA' },
-    { entityType: 'masterCategory', entityId: 'MasterCategory/__PreYNABDebtMaster__', name: 'Pre-YNAB Debt', sortableIndex: 536870911 },
-    { entityType: 'category', entityId: DEBT, name: 'Visa', masterCategoryId: 'MasterCategory/__PreYNABDebtMaster__', sortableIndex: 0 },
+    {
+      entityType: 'account',
+      entityId: 'CHK',
+      accountName: 'Checking',
+      accountType: 'Checking',
+      onBudget: true,
+      hidden: false,
+      note: null,
+      sortableIndex: 0,
+    },
+    {
+      entityType: 'account',
+      entityId: 'VISA',
+      accountName: 'Visa',
+      accountType: 'CreditCard',
+      onBudget: true,
+      hidden: false,
+      note: null,
+      sortableIndex: 1073741823,
+    },
+    {
+      entityType: 'payee',
+      entityId: 'Payee/Transfer:VISA',
+      name: 'Transfer : Visa',
+      enabled: true,
+      targetAccountId: 'VISA',
+    },
+    {
+      entityType: 'masterCategory',
+      entityId: 'MasterCategory/__PreYNABDebtMaster__',
+      name: 'Pre-YNAB Debt',
+      sortableIndex: 536870911,
+    },
+    {
+      entityType: 'category',
+      entityId: DEBT,
+      name: 'Visa',
+      masterCategoryId: 'MasterCategory/__PreYNABDebtMaster__',
+      sortableIndex: 0,
+    },
   ].map((e) => [e.entityId, e as Entity]),
 );
 
@@ -23,7 +58,12 @@ function ids(): Ids {
 
 describe('editing an account', () => {
   it('renames it, its transfer payee and its debt category (a ":" becoming "-"), and saves its note and type', () => {
-    const out = record(emptyLog(), { editAccount: 'VISA', set: { name: ' Visa: Gold ', note: 'Joint', type: 'LineofCredit' } }, synced, ids());
+    const out = record(
+      emptyLog(),
+      { editAccount: 'VISA', set: { name: ' Visa: Gold ', note: 'Joint', type: 'LineofCredit' } },
+      synced,
+      ids(),
+    );
     expect(out.done).toBe('account-saved');
     const e = fold(synced, out.log).entities;
     expect(e.get('VISA')).toMatchObject({ accountName: 'Visa: Gold', note: 'Joint', accountType: 'LineofCredit' });
@@ -42,10 +82,16 @@ describe('editing an account', () => {
   });
 
   it('refuses another account’s name but lets a name change case, and records nothing unchanged', () => {
-    expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'checking' } }, synced, ids()).done).toBe('account-name-taken');
+    expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'checking' } }, synced, ids()).done).toBe(
+      'account-name-taken',
+    );
     expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'a`b' } }, synced, ids()).done).toBeNull();
-    expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'VISA' } }, synced, ids()).done).toBe('account-saved');
-    expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'Visa', hidden: false } }, synced, ids()).entry).toBe('');
+    expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'VISA' } }, synced, ids()).done).toBe(
+      'account-saved',
+    );
+    expect(record(emptyLog(), { editAccount: 'VISA', set: { name: 'Visa', hidden: false } }, synced, ids()).entry).toBe(
+      '',
+    );
   });
 
   it('switches it off budget, writing only that', () => {
@@ -71,15 +117,28 @@ describe('deleting an account', () => {
   });
 
   it('refuses an account with transactions, or with a scheduled transfer to it', () => {
-    expect(record(emptyLog(), { deleteAccount: 'VISA' }, new Map([...synced, ['T1', tx]]), ids()).done).toBe('account-in-use');
-    const scheduled = { entityType: 'scheduledTransaction', entityId: 'S1', accountId: 'CHK', targetAccountId: 'VISA' } as Entity;
-    expect(record(emptyLog(), { deleteAccount: 'VISA' }, new Map([...synced, ['S1', scheduled]]), ids()).done).toBe('account-in-use');
-    expect(record(emptyLog(), { deleteAccount: 'VISA' }, new Map([...synced, ['T1', { ...tx, isTombstone: true }]]), ids()).done).toBe('account-deleted');
+    expect(record(emptyLog(), { deleteAccount: 'VISA' }, new Map([...synced, ['T1', tx]]), ids()).done).toBe(
+      'account-in-use',
+    );
+    const scheduled = {
+      entityType: 'scheduledTransaction',
+      entityId: 'S1',
+      accountId: 'CHK',
+      targetAccountId: 'VISA',
+    } as Entity;
+    expect(record(emptyLog(), { deleteAccount: 'VISA' }, new Map([...synced, ['S1', scheduled]]), ids()).done).toBe(
+      'account-in-use',
+    );
+    expect(
+      record(emptyLog(), { deleteAccount: 'VISA' }, new Map([...synced, ['T1', { ...tx, isTombstone: true }]]), ids())
+        .done,
+    ).toBe('account-deleted');
   });
 });
 
 describe('moving an account', () => {
-  const index = (log: ReturnType<typeof record>['log'], id: string) => fold(synced, log).entities.get(id)?.sortableIndex;
+  const index = (log: ReturnType<typeof record>['log'], id: string) =>
+    fold(synced, log).entities.get(id)?.sortableIndex;
 
   it('takes the index desktop gives it between its new neighbours, at the top or at the end', () => {
     const top = record(emptyLog(), { moveAccount: 'VISA', before: 'CHK' }, synced, ids());

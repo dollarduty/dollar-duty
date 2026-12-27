@@ -17,12 +17,38 @@ export interface ChipOption<Id extends string> {
   'aria-label'?: string;
 }
 
-export function Chips<Id extends string>({ label, options, value, onChange, onClear, children }: { label: string; options: ChipOption<Id>[]; value: Id | null; onChange: (id: Id) => void; onClear?: () => void; children?: ReactNode }) {
+export function Chips<Id extends string>({
+  label,
+  options,
+  value,
+  onChange,
+  onClear,
+  children,
+}: {
+  label: string;
+  options: ChipOption<Id>[];
+  value: Id | null;
+  onChange: (id: Id) => void;
+  onClear?: () => void;
+  children?: ReactNode;
+}) {
   return (
     <div className="k-chips">
-      <RadioGroup aria-label={label} orientation="horizontal" value={value} onChange={(v) => onChange(v as Id)} className="k-chips-group">
+      <RadioGroup
+        aria-label={label}
+        orientation="horizontal"
+        value={value}
+        onChange={(v) => onChange(v as Id)}
+        className="k-chips-group"
+      >
         {options.map((o) => (
-          <Radio key={o.id} value={o.id} className="k-chip" aria-label={o['aria-label']} onPress={onClear && o.id === value ? onClear : undefined}>
+          <Radio
+            key={o.id}
+            value={o.id}
+            className="k-chip"
+            aria-label={o['aria-label']}
+            onPress={onClear && o.id === value ? onClear : undefined}
+          >
             <span className="k-chip-text" title={o.title}>
               {o.label}
             </span>

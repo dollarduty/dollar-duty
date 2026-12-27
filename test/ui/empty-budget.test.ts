@@ -43,8 +43,20 @@ async function setup() {
   const origin = new Origin(io);
   origin.now = new Date(2026, 11, 20, 12).getTime();
   const budget = createBudget(origin.tab(io));
-  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
-  const path = await budget.create({ name: 'Fresh Start', type: 'Personal', currencyLocale: 'en_US', dateLocale: 'en_US' });
+  const device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  } as unknown as Device;
+  const path = await budget.create({
+    name: 'Fresh Start',
+    type: 'Personal',
+    currencyLocale: 'en_US',
+    dateLocale: 'en_US',
+  });
   await budget.open(path);
   await vi.waitFor(() => expect(budget.view().loaded).toBe(true));
   return { budget, device };
@@ -54,7 +66,11 @@ function phoneTree(budget: Awaited<ReturnType<typeof setup>>['budget'], device: 
   return createElement(
     DeviceProvider,
     { value: device },
-    createElement(BudgetProvider, { value: budget }, createElement(OpenBudgetProvider, { value: budget.opened() }, child)),
+    createElement(
+      BudgetProvider,
+      { value: budget },
+      createElement(OpenBudgetProvider, { value: budget.opened() }, child),
+    ),
   );
 }
 
@@ -80,7 +96,16 @@ describe('an empty budget', () => {
   it('phone Reports says it fills in once transactions exist, without the zero average or comparison sentences', async () => {
     const { budget, device } = await setup();
     host = document.body.appendChild(document.createElement('div'));
-    await act(() => render(phoneTree(budget, device, createElement(ReportsTab, { view: budget.view(), reselect: 0, onSettings: () => {} })), host!));
+    await act(() =>
+      render(
+        phoneTree(
+          budget,
+          device,
+          createElement(ReportsTab, { view: budget.view(), reselect: 0, onSettings: () => {} }),
+        ),
+        host!,
+      ),
+    );
     expect(host.textContent).toContain(REPORTS_EMPTY);
     expect(host.textContent).not.toContain('On average, you spend what you make.');
     expect(host.textContent).not.toContain('the same as');
@@ -89,7 +114,16 @@ describe('an empty budget', () => {
   it('desktop All accounts says to add an account first and offers the Add account dialog, with the phone’s words', async () => {
     const { budget, device } = await setup();
     host = document.body.appendChild(document.createElement('div'));
-    await act(() => render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(AccountPage, { scheduleEditor: () => null, loanChart: () => null, accountId: 'all' }) }), host!));
+    await act(() =>
+      render(
+        createElement(DesktopProvider, {
+          budgets: budget,
+          device,
+          children: createElement(AccountPage, { scheduleEditor: () => null, loanChart: () => null, accountId: 'all' }),
+        }),
+        host!,
+      ),
+    );
     expect(host.textContent).toContain(ACCOUNT_FIRST);
     expect(host.textContent).not.toContain('Add Transaction starts the first one.');
     const add = buttonByText('Add account');
@@ -102,7 +136,9 @@ describe('an empty budget', () => {
     const { budget, device } = await setup();
     history.replaceState(null, '', '#/reports');
     host = document.body.appendChild(document.createElement('div'));
-    await act(() => render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(ReportsPage) }), host!));
+    await act(() =>
+      render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(ReportsPage) }), host!),
+    );
     expect(host.textContent).toContain(REPORTS_EMPTY);
     expect(host.textContent).not.toContain('No spending in these months.');
   });

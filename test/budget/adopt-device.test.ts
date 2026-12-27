@@ -12,10 +12,23 @@ import { GROCERIES, sampleBudget } from '../support/sample-budget';
 
 const onLetters = (origin: Origin) => ({ ...origin.tab(), digitIds: () => false });
 
-const draft = (memo: string) => ({ accountId: 'CHK', transferAccountId: null, date: '2026-10-20', amount: -25, payee: { id: null, name: 'Corner Shop' }, categoryId: GROCERIES, memo, cleared: false, flag: null });
-const letters = async (io: MemoryIO) => (await openFolder(io, BUDGET, { as: 'desktop' })).devices.map((d) => d.letter).sort();
+const draft = (memo: string) => ({
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-20',
+  amount: -25,
+  payee: { id: null, name: 'Corner Shop' },
+  categoryId: GROCERIES,
+  memo,
+  cleared: false,
+  flag: null,
+});
+const letters = async (io: MemoryIO) =>
+  (await openFolder(io, BUDGET, { as: 'desktop' })).devices.map((d) => d.letter).sort();
 const memos = async (io: MemoryIO) =>
-  [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()].filter((e) => e.entityType === 'transaction' && !e.isTombstone).map((e) => e.memo);
+  [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()]
+    .filter((e) => e.entityType === 'transaction' && !e.isTombstone)
+    .map((e) => e.memo);
 
 /** A phone that registered and sent one transaction; then a browser on the same budget with nothing kept (a wiped one). */
 async function wiped() {
@@ -34,7 +47,10 @@ async function wiped() {
 describe('a browser that lost its storage', () => {
   it('asks which device it is before it takes a letter', async () => {
     const { io, after } = await wiped();
-    expect(after.view().status).toMatchObject({ kind: 'error', problem: { kind: 'choose-device', devices: [{ letter: 'B', name: expect.any(String) }] } });
+    expect(after.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'choose-device', devices: [{ letter: 'B', name: expect.any(String) }] },
+    });
     expect(await letters(io)).toEqual(['A', 'B']);
   });
 
@@ -72,7 +88,9 @@ describe('the browser whose device was taken', () => {
     await old.sync();
     expect(old.view()).toMatchObject({ device: 'C', waiting: 0, status: { kind: 'ok' } });
     expect(await letters(io)).toEqual(['A', 'B', 'C']);
-    expect(await memos(io)).toEqual(expect.arrayContaining(['before the wipe', 'from the new browser', 'from the old browser']));
+    expect(await memos(io)).toEqual(
+      expect.arrayContaining(['before the wipe', 'from the new browser', 'from the old browser']),
+    );
   });
 });
 
@@ -91,7 +109,9 @@ describe('what taking a device back writes', () => {
     await after.sync();
     expect(after.view().status).toMatchObject({ kind: 'ok' });
     assertOnlyOwnFilesChanged(before, io.snapshot(), { deviceGUID: device.deviceGUID, shortDeviceId: device.letter });
-    expect(guarded.writes.filter((w) => w.path.includes('claim-'))).toEqual([{ op: 'create', path: `${DATA}/${device.deviceGUID}/claim-1.json` }]);
+    expect(guarded.writes.filter((w) => w.path.includes('claim-'))).toEqual([
+      { op: 'create', path: `${DATA}/${device.deviceGUID}/claim-1.json` },
+    ]);
   });
 
   it('is refused for a device this app did not write', async () => {

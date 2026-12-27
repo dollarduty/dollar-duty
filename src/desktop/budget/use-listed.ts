@@ -3,7 +3,15 @@
 import { useMemo, useState } from 'react';
 import type { BudgetView } from '../../engine/budget/session';
 import { type Category, type Month, UNCATEGORIZED } from '../../engine/budget/model';
-import { cardsOwe, chosenView, FILTERS, type FilterId, passesFilter, VIEW_WORDS, viewCategories } from '../../engine/budget/plan';
+import {
+  cardsOwe,
+  chosenView,
+  FILTERS,
+  type FilterId,
+  passesFilter,
+  VIEW_WORDS,
+  viewCategories,
+} from '../../engine/budget/plan';
 import { foldAllShuts } from '../../engine/budget/view';
 import { remember } from '../data/choices';
 import { useBudgetFilter } from '../data/progress-bars';
@@ -20,7 +28,13 @@ const HIDDEN_KEY = 'dd.desktop.showHidden';
 const HIDDEN_NAME = 'Hidden Categories';
 const NONE_SHUT: Set<string> = new Set();
 
-export function useListed(view: BudgetView, months: Month[], inspected: Month | undefined, search: string, setSearch: (search: string) => void) {
+export function useListed(
+  view: BudgetView,
+  months: Month[],
+  inspected: Month | undefined,
+  search: string,
+  setSearch: (search: string) => void,
+) {
   const [kept, setFilter] = useBudgetFilter();
   // The phone's filter may be one desktop doesn't offer: All here, and the phone keeps its choice.
   // The target filters only for a budget with targets.
@@ -44,7 +58,10 @@ export function useListed(view: BudgetView, months: Month[], inspected: Month | 
   const uncategorized =
     showsUncategorized(months, view.currency) &&
     !custom &&
-    (filter === 'all' || filterMonths.some((m) => passesFilter(filter, cellOf(m, UNCATEGORIZED), view.currency, m.targets?.[UNCATEGORIZED]))) &&
+    (filter === 'all' ||
+      filterMonths.some((m) =>
+        passesFilter(filter, cellOf(m, UNCATEGORIZED), view.currency, m.targets?.[UNCATEGORIZED]),
+      )) &&
     categoryMatches(search, UNCATEGORIZED_GROUP_NAME, UNCATEGORIZED_NAME);
   // The budget's own groups: what Expand all and Collapse all act on. Hidden Categories is not one of them: its arrow is
   // the only way to list the hidden categories (as Finder's hidden files are asked for), so Expand all never opens it;
@@ -68,26 +85,54 @@ export function useListed(view: BudgetView, months: Month[], inspected: Month | 
   // The filter keeps a category when the selected month has it (filterMonths; passesFilter reads the engine's three figures per cell, and
   // a card's payment category what the card owes); the search keeps the categories and master categories its terms find,
   // as the register's search finds transactions.
-  const inView = (c: Category) => (customIds ? customIds.has(c.id) : filter === 'all' || filterMonths.some((m) => passesFilter(filter, cellOf(m, c.id), view.currency, m.targets?.[c.id], owed[c.id], m.bills?.[c.id]?.short)));
+  const inView = (c: Category) =>
+    customIds
+      ? customIds.has(c.id)
+      : filter === 'all' ||
+        filterMonths.some((m) =>
+          passesFilter(filter, cellOf(m, c.id), view.currency, m.targets?.[c.id], owed[c.id], m.bills?.[c.id]?.short),
+        );
   const narrowed = choice !== 'all' || search.trim() !== '';
   const groups = view.groups
-    .map((g) => ({ ...g, categories: g.categories.filter((c) => inView(c) && categoryMatches(search, g.name, c.name)) }))
+    .map((g) => ({
+      ...g,
+      categories: g.categories.filter((c) => inView(c) && categoryMatches(search, g.name, c.name)),
+    }))
     .filter((g) => !narrowed || g.categories.length > 0);
   const listed = groups.reduce((n, g) => n + g.categories.length, 0) + (uncategorized ? 1 : 0);
   const hiddenListed = view.hiddenCategories.filter((c) => inView(c) && categoryMatches(search, HIDDEN_NAME, c.name));
   // The hidden categories are listed while their row is open, and while a search finds any: what was searched for shows,
   // as it does inside a shut group, and the row is as it was once the search is cleared (hiddenOpen, above).
   // What chose the list, in words: the filter's, or the view's own name.
-  const filterName = custom ? { label: custom.name, detail: VIEW_WORDS.detail(customIds?.size ?? 0) } : FILTERS.find((f) => f.id === filter);
+  const filterName = custom
+    ? { label: custom.name, detail: VIEW_WORDS.detail(customIds?.size ?? 0) }
+    : FILTERS.find((f) => f.id === filter);
   // Under a filter or search, what the inspector's month figures add up: the categories listed, the hidden ones while shown.
   const viewed = narrowed
     ? {
-        ids: [...(uncategorized ? [UNCATEGORIZED] : []), ...groups.flatMap((g) => g.categories.map((c) => c.id)), ...(hiddenOpen ? hiddenListed.map((c) => c.id) : [])],
-        name: choice !== 'all' && filterName ? (search.trim() ? `${filterName.label}, searched` : filterName.label) : 'Search',
+        ids: [
+          ...(uncategorized ? [UNCATEGORIZED] : []),
+          ...groups.flatMap((g) => g.categories.map((c) => c.id)),
+          ...(hiddenOpen ? hiddenListed.map((c) => c.id) : []),
+        ],
+        name:
+          choice !== 'all' && filterName
+            ? search.trim()
+              ? `${filterName.label}, searched`
+              : filterName.label
+            : 'Search',
       }
     : undefined;
   // The Overspent chip's count: the categories it lists in the selected month (search aside), Uncategorized and, while shown, the hidden ones too.
-  const overspent = overspentCount(filterMonths, [UNCATEGORIZED, ...view.groups.flatMap((g) => g.categories.map((c) => c.id)), ...(showHidden ? view.hiddenCategories.map((c) => c.id) : [])], view.currency);
+  const overspent = overspentCount(
+    filterMonths,
+    [
+      UNCATEGORIZED,
+      ...view.groups.flatMap((g) => g.categories.map((c) => c.id)),
+      ...(showHidden ? view.hiddenCategories.map((c) => c.id) : []),
+    ],
+    view.currency,
+  );
   // The Hidden Categories row's arrow (and ⇧⌘.): whether the hidden categories are listed, kept in this browser.
   function chooseHidden(on: boolean) {
     setShowHidden(on);

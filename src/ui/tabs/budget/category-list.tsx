@@ -2,8 +2,25 @@
 // work any out, so every figure stays the one desktop shows; the month view (month-view.tsx) owns editing and what
 // a tap does.
 import { Fragment, type ReactNode, type RefObject, useEffect, useRef } from 'react';
-import { type Bills, balanceKind, type CategoryMonth, type Currency, MONEY_WORDS, type Rules, RULES_WORDS, type TargetProgress } from '../../../engine/budget/model';
-import { barParts, barWeeks, barWords, captionParts, type RowCaption, rowCaption, TARGET_WORDS } from '../../../engine/budget/plan';
+import {
+  type Bills,
+  balanceKind,
+  type CategoryMonth,
+  type Currency,
+  MONEY_WORDS,
+  type Rules,
+  RULES_WORDS,
+  type TargetProgress,
+} from '../../../engine/budget/model';
+import {
+  barParts,
+  barWeeks,
+  barWords,
+  captionParts,
+  type RowCaption,
+  rowCaption,
+  TARGET_WORDS,
+} from '../../../engine/budget/plan';
 import { onPad, padText, typedSum } from '../../../engine/edit';
 import { FitText, type MenuItem, useHoldMenu } from '../../kit';
 import { animateSpring, finished, springDuration } from '../../kit/motion';
@@ -11,7 +28,17 @@ import { rubberBand } from '../../kit/swipe-pages';
 import type { Amount } from './amount';
 import { categoryMenuIcons } from './category-menu';
 
-export function GroupHeader({ name, closed, budgeted, available, amount, currency, rules, quiet, onToggle }: {
+export function GroupHeader({
+  name,
+  closed,
+  budgeted,
+  available,
+  amount,
+  currency,
+  rules,
+  quiet,
+  onToggle,
+}: {
   name: string;
   /** The hidden categories' header: the same line in grey, with no band, so it can't pass for a group of one's own. */
   quiet?: boolean;
@@ -27,9 +54,28 @@ export function GroupHeader({ name, closed, budgeted, available, amount, currenc
   const b = amount(budgeted);
   const a = amount(available);
   return (
-    <button type="button" className={`cat-group ${currency.sign(available) < 0 ? 'neg' : ''} ${quiet ? 'quiet' : ''}`} data-press onClick={onToggle} aria-expanded={!closed}>
-      <svg className={`rtl-mirror chevron ${closed ? 'closed' : ''}`} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-        <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    <button
+      type="button"
+      className={`cat-group ${currency.sign(available) < 0 ? 'neg' : ''} ${quiet ? 'quiet' : ''}`}
+      data-press
+      onClick={onToggle}
+      aria-expanded={!closed}
+    >
+      <svg
+        className={`rtl-mirror chevron ${closed ? 'closed' : ''}`}
+        viewBox="0 0 24 24"
+        width="16"
+        height="16"
+        aria-hidden="true"
+      >
+        <path
+          d="M6 9l6 6 6-6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
       <span className="cat-group-name">
         <span className="cat-group-title">{name}</span>
@@ -54,7 +100,14 @@ export function GroupHeader({ name, closed, budgeted, available, amount, currenc
 function CarryArrow() {
   return (
     <svg className="rtl-mirror carry" viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
-      <path d="M1.5 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M1.5 6h8M6.5 2.5L10 6l-3.5 3.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -123,7 +176,10 @@ function SwipeRow({ onMove, haptic, children }: { onMove: () => void; haptic?: (
     /** The action comes out from behind the row as it moves: it fades up, grows from its start edge and slides into place. */
     const pillAt = (x: number): Keyframe => {
       const p = Math.min(Math.max(x / ACTION_W, 0), 1);
-      return { opacity: Math.min(1, p * 1.6), transform: `translateX(${(p - 1) * 24 * dir}px) scale(${0.85 + 0.15 * p})` };
+      return {
+        opacity: Math.min(1, p * 1.6),
+        transform: `translateX(${(p - 1) * 24 * dir}px) scale(${0.85 + 0.15 * p})`,
+      };
     };
     const fullAt = () => Math.max(ACTION_W * 1.5, el.offsetWidth * FULL_SHARE);
     let full = false;
@@ -155,10 +211,15 @@ function SwipeRow({ onMove, haptic, children }: { onMove: () => void; haptic?: (
       full = false;
       const target = to * ACTION_W;
       // A short way to go takes a shorter spring, so a nudge doesn't drift.
-      const duration = springDuration() === 1 ? 1 : Math.max(220, Math.round((350 * Math.abs(target - offset)) / ACTION_W));
+      const duration =
+        springDuration() === 1 ? 1 : Math.max(220, Math.round((350 * Math.abs(target - offset)) / ACTION_W));
       running?.cancel();
       pillRunning?.cancel();
-      const spring = animateSpring(row, [{ transform: `translateX(${offset}px)` }, { transform: `translateX(${target}px)` }], { duration });
+      const spring = animateSpring(
+        row,
+        [{ transform: `translateX(${offset}px)` }, { transform: `translateX(${target}px)` }],
+        { duration },
+      );
       pillRunning = animateSpring(pill, [pillAt(offset), pillAt(target)], { duration });
       running = spring;
       place(target);
@@ -279,7 +340,25 @@ function SwipeRow({ onMove, haptic, children }: { onMove: () => void; haptic?: (
   );
 }
 
-export function CategoryRow({ name, v, amount, currency, bar, target, cardShort, bills, debt = false, editing, pending, note, menu = null, haptic, onTap, onBalance, onMove }: {
+export function CategoryRow({
+  name,
+  v,
+  amount,
+  currency,
+  bar,
+  target,
+  cardShort,
+  bills,
+  debt = false,
+  editing,
+  pending,
+  note,
+  menu = null,
+  haptic,
+  onTap,
+  onBalance,
+  onMove,
+}: {
   name: string;
   /** A card's payment category (new YNAB's rules): its caption says nothing, as YNAB's doesn't. */
   debt?: boolean;
@@ -328,9 +407,7 @@ export function CategoryRow({ name, v, amount, currency, bar, target, cardShort,
   const inner = (
     <>
       <span className="cat-line">
-        <span className="cat-name">
-          {note ? <NamedWithNote name={name} /> : name}
-        </span>
+        <span className="cat-name">{note ? <NamedWithNote name={name} /> : name}</span>
         <span className={`cat-budgeted ${pending ? 'pending' : ''}`}>
           {editing !== null ? (
             <span className="edit-value">
@@ -342,7 +419,20 @@ export function CategoryRow({ name, v, amount, currency, bar, target, cardShort,
           )}
         </span>
         <span className="cat-avail">
-          <FitText className={`avail ${kind}${credit ? ' credit' : ''}${under ? ' under' : ''}`} full={a.full} whole={a.whole} label={carry ? `${a.full}, carried into next month` : credit ? `${a.full}, ${RULES_WORDS.creditOverspent}` : under ? `${a.full}, ${bills ? TARGET_WORDS.bills(amount(bills.due).full, amount(short).full) : (cardShort === undefined ? TARGET_WORDS.pill : TARGET_WORDS.cardShort)(amount(short).full)}` : undefined}>
+          <FitText
+            className={`avail ${kind}${credit ? ' credit' : ''}${under ? ' under' : ''}`}
+            full={a.full}
+            whole={a.whole}
+            label={
+              carry
+                ? `${a.full}, carried into next month`
+                : credit
+                  ? `${a.full}, ${RULES_WORDS.creditOverspent}`
+                  : under
+                    ? `${a.full}, ${bills ? TARGET_WORDS.bills(amount(bills.due).full, amount(short).full) : (cardShort === undefined ? TARGET_WORDS.pill : TARGET_WORDS.cardShort)(amount(short).full)}`
+                    : undefined
+            }
+          >
             {carry && <CarryArrow />}
           </FitText>
         </span>
@@ -352,7 +442,11 @@ export function CategoryRow({ name, v, amount, currency, bar, target, cardShort,
           {/* Desktop's bar (CategoryTable CategoryBar), cut as new YNAB's is (engine barParts): striped what was spent, solid
               what is left, red past what there was money for (amber when owed on a card), an outlined stretch for what a
               target still asks of this month and bare track for later months; yellow while the target falls short. */}
-          <span className={`cat-bar t-${p.tone}${credit ? ' credit' : ''}`} role="img" aria-label={barWords(p, target, currency, (n) => amount(n).full)}>
+          <span
+            className={`cat-bar t-${p.tone}${credit ? ' credit' : ''}`}
+            role="img"
+            aria-label={barWords(p, target, currency, (n) => amount(n).full)}
+          >
             {(['spent', 'available', 'over', 'needed', 'later'] as const)
               .filter((k) => currency.sign(p[k]) > 0)
               .map((k) => (
@@ -384,7 +478,13 @@ export function CategoryRow({ name, v, amount, currency, bar, target, cardShort,
   );
   return (
     <>
-      {onMove ? <SwipeRow onMove={onMove} haptic={haptic}>{row}</SwipeRow> : row}
+      {onMove ? (
+        <SwipeRow onMove={onMove} haptic={haptic}>
+          {row}
+        </SwipeRow>
+      ) : (
+        row
+      )}
       {held}
     </>
   );
@@ -395,7 +495,15 @@ function RowCaptionText({ caption, amount }: { caption: RowCaption | null; amoun
   if (!caption) return null;
   return (
     <span className={`cat-bar-caption${caption.kind === 'overspent' ? ' over' : ''}`}>
-      {captionParts(caption).map((p, i) => (typeof p === 'number' ? <span key={i} className="money">{amount(p).full}</span> : <Fragment key={i}>{p}</Fragment>))}
+      {captionParts(caption).map((p, i) =>
+        typeof p === 'number' ? (
+          <span key={i} className="money">
+            {amount(p).full}
+          </span>
+        ) : (
+          <Fragment key={i}>{p}</Fragment>
+        ),
+      )}
     </span>
   );
 }

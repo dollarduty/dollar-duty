@@ -2,15 +2,48 @@
 // average month and the total over a stacked month chart (a line joining the month totals over the groups' bars), then a
 // card listing each month newest first, its total and how far it is from the average. The figures are the report's own
 // (engine/budget/reports/reports.ts); this only draws them. No inspector: the page uses the desktop's whole width.
-import { type CSSProperties, createContext, type Dispatch, memo, type ReactNode, type SetStateAction, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Bar, BarChart, type BarShapeProps, CartesianGrid, Line, Rectangle, ResponsiveContainer, XAxis, YAxis } from 'recharts';
+import {
+  type CSSProperties,
+  createContext,
+  type Dispatch,
+  memo,
+  type ReactNode,
+  type SetStateAction,
+  useContext,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import {
+  Bar,
+  BarChart,
+  type BarShapeProps,
+  CartesianGrid,
+  Line,
+  Rectangle,
+  ResponsiveContainer,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import { linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { useOpenBudget, useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';
 import { monthName, shortMonthName } from '../model/months';
-import { niceAxis, percentWords, toggleReportSelection, trendData, type TrendData, trendItems, trendPart, trendPick } from '../model/reports';
+import {
+  niceAxis,
+  percentWords,
+  toggleReportSelection,
+  trendData,
+  type TrendData,
+  trendItems,
+  trendPart,
+  trendPick,
+} from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
@@ -22,7 +55,16 @@ import { SliceTransactions, useBroughtIntoView, useEscapeClears } from './SliceT
 import { type SlotMemory, slotsFor } from './SpendingRing';
 
 // A bar's fill by its slot: 0 is the grey of the rest, 1–7 the hues. Spelt out so each name can be checked against reports.css.
-const SLOT_FILLS = ['var(--dd-s0)', 'var(--dd-s1)', 'var(--dd-s2)', 'var(--dd-s3)', 'var(--dd-s4)', 'var(--dd-s5)', 'var(--dd-s6)', 'var(--dd-s7)'];
+const SLOT_FILLS = [
+  'var(--dd-s0)',
+  'var(--dd-s1)',
+  'var(--dd-s2)',
+  'var(--dd-s3)',
+  'var(--dd-s4)',
+  'var(--dd-s5)',
+  'var(--dd-s6)',
+  'var(--dd-s7)',
+];
 const SLOT_COLORS = Object.fromEntries(SLOT_FILLS.map((fill, slot) => [`s${slot}`, fill]));
 
 export interface TrendsProps {
@@ -65,7 +107,13 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
   const { currency } = view;
   const entrance = useReportEntrance(
     'trends',
-    [filter.from, filter.to, listKey(filter, 'accounts'), listKey(filter, 'categories'), listKey(filter, 'payees')].join('|'),
+    [
+      filter.from,
+      filter.to,
+      listKey(filter, 'accounts'),
+      listKey(filter, 'categories'),
+      listKey(filter, 'payees'),
+    ].join('|'),
   );
   const data = useMemo(() => trendData(report, currency.digits), [report, currency.digits]);
   const slotMemory: SlotMemory = useRef(null);
@@ -96,7 +144,10 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
   // The part pointed at, or reached with Tab, and where its pop-up points.
   const [tip, setTip] = useState<PointedPart | null>(null);
   const tipPart = tip && trendPart(data, tip.pick);
-  const parts = useMemo<Parts>(() => ({ pressed: chosenPick, press: (pick) => pressRef.current(pick), point: setTip }), [chosenPick]);
+  const parts = useMemo<Parts>(
+    () => ({ pressed: chosenPick, press: (pick) => pressRef.current(pick), point: setTip }),
+    [chosenPick],
+  );
   const notes = reportNotes(report);
   // A new range or filter replays the bars growing in, as YNAB redraws the chart when its controls change.
   const chartKey = `${entrance.run}:${filter.from}:${filter.to}:${listKey(filter, 'accounts')}:${listKey(filter, 'categories')}:${listKey(filter, 'payees')}`;
@@ -108,15 +159,36 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
       entrance={entrance}
       onPointerDown={(e) => {
         // Outside a bar and the list, a press lets the selection go, as on Income Breakdown.
-        if (state.selected !== undefined && !(e.target instanceof Element && e.target.closest('[data-keeps-selection]'))) select(null);
+        if (
+          state.selected !== undefined &&
+          !(e.target instanceof Element && e.target.closest('[data-keeps-selection]'))
+        )
+          select(null);
       }}
       bar={<ReportBar choices={choices} filter={filter} go={go} filters={filters} exporter={exporter} />}
     >
       {empty ? (
         <div className="dd-surface dd-empty dd-empty-small">
           <p>No months in this report.</p>
-          <p className="why">Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is reported; no figure changes.</p>
-          <Button onPress={() => go({ months: undefined, accounts: undefined, categories: undefined, payees: undefined, without: undefined, selected: undefined, inside: undefined })}>Reset the filters</Button>
+          <p className="why">
+            Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is
+            reported; no figure changes.
+          </p>
+          <Button
+            onPress={() =>
+              go({
+                months: undefined,
+                accounts: undefined,
+                categories: undefined,
+                payees: undefined,
+                without: undefined,
+                selected: undefined,
+                inside: undefined,
+              })
+            }
+          >
+            Reset the filters
+          </Button>
         </div>
       ) : (
         <div className="dd-trends">
@@ -125,7 +197,11 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
               <div className="dd-trends-stat">
                 <span className="dd-trends-stat-label">Average monthly spending</span>
                 <span className="dd-spend-hero-figure dd-trends-stat-big">
-                  <EntranceFigure value={data.average} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                  <EntranceFigure
+                    value={data.average}
+                    entrance={entrance}
+                    format={(n) => <Money amount={n} symbol />}
+                  />
                 </span>
               </div>
               <div className="dd-trends-stat">
@@ -141,7 +217,15 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
                   <TrendChart key={chartKey} data={data} slotOf={slotOf} entrance={entrance} />
                 </PartsContext.Provider>
               ) : null}
-              {tip && tipPart && <TrendTip name={tipPart.group.label} value={tipPart.value} total={data.points.find((p) => p.month === tipPart.month)?.total ?? 0} x={tip.x} y={tip.y} />}
+              {tip && tipPart && (
+                <TrendTip
+                  name={tipPart.group.label}
+                  value={tipPart.value}
+                  total={data.points.find((p) => p.month === tipPart.month)?.total ?? 0}
+                  x={tip.x}
+                  y={tip.y}
+                />
+              )}
             </div>
             {notes.length > 0 && (
               <div className="dd-trends-notes">
@@ -150,7 +234,11 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
                   <p key={i} className="dd-report-note dd-trends-note">
                     {note.map((part, k) =>
                       // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? <span key={k}>{part}</span> : <Money key={k} amount={part.amount} symbol />,
+                      typeof part === 'string' ? (
+                        <span key={k}>{part}</span>
+                      ) : (
+                        <Money key={k} amount={part.amount} symbol />
+                      ),
                     )}
                   </p>
                 ))}
@@ -190,87 +278,115 @@ interface PointedPart {
 const PartsContext = createContext<Parts>({ pressed: undefined, press: () => {}, point: () => {} });
 
 /** The months' stacked bars under the line of their totals. Memoised: see Parts. */
-const TrendChart = memo(function TrendChart({ data, slotOf, entrance }: { data: TrendData; slotOf: Map<string, number>; entrance: ReportEntrance }) {
-  const { currency } = useView();
-  const rtl = useRtl();
-  const uid = sheenUid(useId());
-  const chartData = useMemo<ChartPoint[]>(
-    () =>
-      data.points.map((p) => {
-        const row: ChartPoint = { month: p.month, label: shortMonthName(p.month, currency.dates), total: p.total };
-        data.groups.forEach((g, i) => {
-          row[groupKey(i)] = p.values[g.key] ?? 0;
-        });
-        return row;
-      }),
-    [data, currency.dates],
-  );
-  const shownData = useMemo(() => (rtl ? [...chartData].reverse() : chartData), [chartData, rtl]);
-  const axis = useMemo(() => {
-    const values = shownData.flatMap((p) => [Number(p.total), ...data.groups.map((_, i) => Number(p[groupKey(i)] ?? 0))]);
-    return niceAxis(values, 8);
-  }, [shownData, data.groups]);
-  return (
-    <ResponsiveContainer width="100%" height={320}>
-      <BarChart data={shownData} margin={{ top: 16, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }} barCategoryGap="26%">
-        <SheenDefs uid={uid} colors={SLOT_COLORS} />
-        <CartesianGrid vertical={false} stroke="var(--d-card-line)" strokeDasharray="2 2" />
-        <XAxis
-          dataKey="label"
-          tick={{ fill: 'var(--d-text-2)', fontSize: 'var(--fs-caption)', fontWeight: 'var(--fw-medium)' }}
-          axisLine={{ stroke: 'var(--d-card-line)' }}
-          tickLine={false}
-          interval="preserveStartEnd"
-          minTickGap={4}
-        />
-        <YAxis
-          orientation={rtl ? 'right' : 'left'}
-          width={72}
-          domain={axis.domain}
-          ticks={axis.ticks}
-          interval={0}
-          tick={{ fill: 'var(--d-text-2)', fontSize: 'var(--fs-caption)', fontWeight: 'var(--fw-medium)' }}
-          axisLine={false}
-          tickLine={false}
-          tickFormatter={(v: number) => `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`}
-        />
-        {data.groups.map((g, i) => {
-          const slot = slotOf.get(g.key) ?? 0;
-          return (
-            <Bar
-              key={g.key}
-              dataKey={groupKey(i)}
-              name={g.label}
-              stackId="spending"
-              fill={sheenFill(uid, `s${slot}`)}
-              maxBarSize={80}
-              shape={(bar: BarShapeProps) => <TrendPart bar={bar} dataKey={groupKey(i)} group={g} />}
-              isAnimationActive={entrance.play}
-              animationDuration={entrance.ms}
-              animationEasing={REPORT_ENTER_EASE}
-            />
-          );
-        })}
-        <Line
-          type="linear"
-          dataKey="total"
-          name="Total spending"
-          stroke="var(--dd-trend-line)"
-          strokeWidth={1}
-          dot={{ r: 5, fill: 'var(--d-card)', stroke: 'var(--d-text)', strokeWidth: 2 }}
-          activeDot={false}
-          isAnimationActive={entrance.play}
-          animationDuration={entrance.ms}
-          animationEasing={REPORT_ENTER_EASE}
-          style={{ pointerEvents: 'none' }}
-        />
-      </BarChart>
-    </ResponsiveContainer>
-  );
-}, (a, b) => a.data === b.data && a.entrance.play === b.entrance.play);
+const TrendChart = memo(
+  function TrendChart({
+    data,
+    slotOf,
+    entrance,
+  }: {
+    data: TrendData;
+    slotOf: Map<string, number>;
+    entrance: ReportEntrance;
+  }) {
+    const { currency } = useView();
+    const rtl = useRtl();
+    const uid = sheenUid(useId());
+    const chartData = useMemo<ChartPoint[]>(
+      () =>
+        data.points.map((p) => {
+          const row: ChartPoint = { month: p.month, label: shortMonthName(p.month, currency.dates), total: p.total };
+          data.groups.forEach((g, i) => {
+            row[groupKey(i)] = p.values[g.key] ?? 0;
+          });
+          return row;
+        }),
+      [data, currency.dates],
+    );
+    const shownData = useMemo(() => (rtl ? [...chartData].reverse() : chartData), [chartData, rtl]);
+    const axis = useMemo(() => {
+      const values = shownData.flatMap((p) => [
+        Number(p.total),
+        ...data.groups.map((_, i) => Number(p[groupKey(i)] ?? 0)),
+      ]);
+      return niceAxis(values, 8);
+    }, [shownData, data.groups]);
+    return (
+      <ResponsiveContainer width="100%" height={320}>
+        <BarChart
+          data={shownData}
+          margin={{ top: 16, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}
+          barCategoryGap="26%"
+        >
+          <SheenDefs uid={uid} colors={SLOT_COLORS} />
+          <CartesianGrid vertical={false} stroke="var(--d-card-line)" strokeDasharray="2 2" />
+          <XAxis
+            dataKey="label"
+            tick={{ fill: 'var(--d-text-2)', fontSize: 'var(--fs-caption)', fontWeight: 'var(--fw-medium)' }}
+            axisLine={{ stroke: 'var(--d-card-line)' }}
+            tickLine={false}
+            interval="preserveStartEnd"
+            minTickGap={4}
+          />
+          <YAxis
+            orientation={rtl ? 'right' : 'left'}
+            width={72}
+            domain={axis.domain}
+            ticks={axis.ticks}
+            interval={0}
+            tick={{ fill: 'var(--d-text-2)', fontSize: 'var(--fs-caption)', fontWeight: 'var(--fw-medium)' }}
+            axisLine={false}
+            tickLine={false}
+            tickFormatter={(v: number) =>
+              `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`
+            }
+          />
+          {data.groups.map((g, i) => {
+            const slot = slotOf.get(g.key) ?? 0;
+            return (
+              <Bar
+                key={g.key}
+                dataKey={groupKey(i)}
+                name={g.label}
+                stackId="spending"
+                fill={sheenFill(uid, `s${slot}`)}
+                maxBarSize={80}
+                shape={(bar: BarShapeProps) => <TrendPart bar={bar} dataKey={groupKey(i)} group={g} />}
+                isAnimationActive={entrance.play}
+                animationDuration={entrance.ms}
+                animationEasing={REPORT_ENTER_EASE}
+              />
+            );
+          })}
+          <Line
+            type="linear"
+            dataKey="total"
+            name="Total spending"
+            stroke="var(--dd-trend-line)"
+            strokeWidth={1}
+            dot={{ r: 5, fill: 'var(--d-card)', stroke: 'var(--d-text)', strokeWidth: 2 }}
+            activeDot={false}
+            isAnimationActive={entrance.play}
+            animationDuration={entrance.ms}
+            animationEasing={REPORT_ENTER_EASE}
+            style={{ pointerEvents: 'none' }}
+          />
+        </BarChart>
+      </ResponsiveContainer>
+    );
+  },
+  (a, b) => a.data === b.data && a.entrance.play === b.entrance.play,
+);
 
 /** A group's part of a month's bar: a button that lists its transactions. */
-function TrendPart({ bar, dataKey, group }: { bar: BarShapeProps; dataKey: string; group: TrendData['groups'][number] }) {
+function TrendPart({
+  bar,
+  dataKey,
+  group,
+}: {
+  bar: BarShapeProps;
+  dataKey: string;
+  group: TrendData['groups'][number];
+}) {
   const { currency } = useView();
   const { pressed, press, point } = useContext(PartsContext);
   const row = bar.payload as ChartPoint;
@@ -322,7 +438,11 @@ function TrendTip({ name, value, total, x, y }: { name: string; value: number; t
   }, [name, value, x]);
   const share = total === 0 ? 0 : (value / total) * 100;
   return (
-    <div ref={ref} className="dd-trends-tip dd-tip-over" style={{ left: x + shift, top: y, '--dd-tip-shift': `${shift}px` } as CSSProperties}>
+    <div
+      ref={ref}
+      className="dd-trends-tip dd-tip-over"
+      style={{ left: x + shift, top: y, '--dd-tip-shift': `${shift}px` } as CSSProperties}
+    >
       <span className="dd-trends-tip-title">{name}</span>
       <strong className="dd-trends-tip-figure">
         <Money amount={value} symbol />
@@ -386,7 +506,10 @@ function MonthTable({ data, anySpent }: { data: TrendData; anySpent: boolean }) 
               <td colSpan={3} className="dd-trends-empty">
                 <div className="dd-empty dd-empty-small">
                   <p>No spending in these months.</p>
-                  <p className="why">Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter, may find some.</p>
+                  <p className="why">
+                    Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter,
+                    may find some.
+                  </p>
                 </div>
               </td>
             </tr>

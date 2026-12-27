@@ -19,7 +19,8 @@ interface Selection {
   /** The day on the phone's clock, "yyyy-mm-dd": the months shown run on from its month, and a view kept across midnight moves on. */
   today: string;
 }
-const sameSelection = (a: Selection, b: Selection) => (Object.keys(a) as (keyof Selection)[]).every((k) => a[k] === b[k]);
+const sameSelection = (a: Selection, b: Selection) =>
+  (Object.keys(a) as (keyof Selection)[]).every((k) => a[k] === b[k]);
 const IDLE = { kind: 'idle', problem: null } as const;
 
 /**

@@ -6,7 +6,10 @@ import { useEffect, useState } from 'react';
 import { isViewChoice, type ViewChoice } from '../../engine/budget/plan';
 import { useDevice } from './context';
 
-export const BUDGET_TAB = { name: 'budget-tab', defaults: { bars: true, hideAmounts: false, filter: 'all', collapsed: [] as string[] } };
+export const BUDGET_TAB = {
+  name: 'budget-tab',
+  defaults: { bars: true, hideAmounts: false, filter: 'all', collapsed: [] as string[] },
+};
 
 /** The Budget tab's filter or custom view, kept with the phone's (budget-view.ts's words and choices): which categories are in view. */
 export function useBudgetFilter(): [ViewChoice, (filter: ViewChoice) => void] {

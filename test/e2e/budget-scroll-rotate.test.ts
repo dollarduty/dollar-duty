@@ -29,7 +29,12 @@ const LANDSCAPE = { width: 852, height: 300 };
 const measure = (page: Page) =>
   page.evaluate(() => {
     const s = document.querySelector<HTMLElement>('.tab-scroller')!;
-    return { scrollHeight: s.scrollHeight, clientHeight: s.clientHeight, padding: Number.parseFloat(getComputedStyle(s).paddingBottom), away: !!document.querySelector('.dock.away') };
+    return {
+      scrollHeight: s.scrollHeight,
+      clientHeight: s.clientHeight,
+      padding: Number.parseFloat(getComputedStyle(s).paddingBottom),
+      away: !!document.querySelector('.dock.away'),
+    };
   });
 
 it('with every group collapsed, the list can still scroll in portrait, in landscape and back in portrait, and the bar stays', async () => {

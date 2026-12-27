@@ -13,8 +13,14 @@ describe('the account chip’s sync line', () => {
   });
 
   it('says changes waiting, quietly until they have waited ten minutes', () => {
-    expect(syncNote({ ...ok, waiting: 2, waitingSince: now - 1000 }, now)).toMatchObject({ line: '2 waiting', tone: 'ok' });
-    expect(syncNote({ ...ok, waiting: 2, waitingSince: now - STUCK_MS }, now)).toMatchObject({ line: '2 waiting', tone: 'warning' });
+    expect(syncNote({ ...ok, waiting: 2, waitingSince: now - 1000 }, now)).toMatchObject({
+      line: '2 waiting',
+      tone: 'ok',
+    });
+    expect(syncNote({ ...ok, waiting: 2, waitingSince: now - STUCK_MS }, now)).toMatchObject({
+      line: '2 waiting',
+      tone: 'warning',
+    });
   });
 
   it('says a sync runs, and reading before the budget is read', () => {
@@ -24,14 +30,26 @@ describe('the account chip’s sync line', () => {
 
   it('names a problem in the phone’s words, amber when it passes on its own, red when it needs the person', () => {
     const offline: Problem = { kind: 'offline' };
-    expect(syncNote({ ...ok, problem: offline, waiting: 3 }, now)).toMatchObject({ line: 'Offline · 3 waiting', tone: 'warning' });
+    expect(syncNote({ ...ok, problem: offline, waiting: 3 }, now)).toMatchObject({
+      line: 'Offline · 3 waiting',
+      tone: 'warning',
+    });
     expect(syncNote({ ...ok, problem: offline }, now).line).toBe('Offline');
-    expect(syncNote({ ...ok, problem: { kind: 'still-waiting' } as Problem, waiting: 4 }, now).line).toBe('4 waiting to upload');
-    expect(syncNote({ ...ok, problem: { kind: 'signed-out' } as Problem }, now)).toMatchObject({ line: 'Signed out', tone: 'error' });
+    expect(syncNote({ ...ok, problem: { kind: 'still-waiting' } as Problem, waiting: 4 }, now).line).toBe(
+      '4 waiting to upload',
+    );
+    expect(syncNote({ ...ok, problem: { kind: 'signed-out' } as Problem }, now)).toMatchObject({
+      line: 'Signed out',
+      tone: 'error',
+    });
   });
 
   it('keeps a problem in sight while the next sync runs, and when it last synced in the menu', () => {
-    expect(syncNote({ ...ok, syncing: true, problem: { kind: 'offline' } }, now)).toEqual({ line: 'Offline', tone: 'warning', menu: 'Syncing…' });
+    expect(syncNote({ ...ok, syncing: true, problem: { kind: 'offline' } }, now)).toEqual({
+      line: 'Offline',
+      tone: 'warning',
+      menu: 'Syncing…',
+    });
     expect(syncNote({ ...ok, problem: { kind: 'offline' } }, now).menu).toBe('Synced 3 min ago');
   });
 });

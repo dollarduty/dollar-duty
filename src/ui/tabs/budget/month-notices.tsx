@@ -9,19 +9,41 @@ import { overspentCategories } from './budget-view';
 import { currentMonth, formatMonth } from './months';
 import type { MonthRows, MonthSource } from './use-month-rows';
 
-export function ToBudget({ view, summary, money, onAssign }: { view: MonthSource; summary: Month; money: (n: number) => string; onAssign: () => void }) {
+export function ToBudget({
+  view,
+  summary,
+  money,
+  onAssign,
+}: {
+  view: MonthSource;
+  summary: Month;
+  money: (n: number) => string;
+  onAssign: () => void;
+}) {
   const atb = summary.availableToBudget;
   // The figure that fits beside the label: the pill keeps one line, shrinking the amount rather than wrapping the label.
   const atbText = money(atb);
   return (
-    <button type="button" className={`atb ${balanceKind(view.currency, atb)}`} onClick={onAssign} aria-haspopup="dialog">
+    <button
+      type="button"
+      className={`atb ${balanceKind(view.currency, atb)}`}
+      onClick={onAssign}
+      aria-haspopup="dialog"
+    >
       <span className="atb-money">
         <FitText className="atb-amount" full={atbText} whole={null} label={atbText} />
       </span>
       <span className="atb-label">
         {toBudgetHeading(view.rules, balanceKind(view.currency, atb))}
         <svg className="rtl-mirror atb-arrow" viewBox="0 0 26 26" aria-hidden="true">
-          <path d="M7.5 13h10.2M13.6 8.6l4.4 4.4-4.4 4.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M7.5 13h10.2M13.6 8.6l4.4 4.4-4.4 4.4"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
       </span>
     </button>
@@ -30,7 +52,10 @@ export function ToBudget({ view, summary, money, onAssign }: { view: MonthSource
 
 /** The month's overspent categories, and the way to cover them. */
 export function CoverBar({ view, summary, onCover }: { view: MonthSource; summary: Month; onCover: () => void }) {
-  const cover = useMemo(() => overspentCategories(view.categories, summary.categories, view.hiddenCategories), [view.categories, view.hiddenCategories, summary.categories]);
+  const cover = useMemo(
+    () => overspentCategories(view.categories, summary.categories, view.hiddenCategories),
+    [view.categories, view.hiddenCategories, summary.categories],
+  );
   if (cover.length === 0) return null;
   return (
     <button type="button" className="cover-bar" aria-haspopup="dialog" onClick={onCover}>
@@ -42,7 +67,17 @@ export function CoverBar({ view, summary, onCover }: { view: MonthSource; summar
 }
 
 /** Money taken from the future: the first future month below zero (not on that month itself, whose own figure is already red). */
-export function FutureWarning({ view, month, money, onShowMonth }: { view: MonthSource; month: string; money: (n: number) => string; onShowMonth?: (month: string) => void }) {
+export function FutureWarning({
+  view,
+  month,
+  money,
+  onShowMonth,
+}: {
+  view: MonthSource;
+  month: string;
+  money: (n: number) => string;
+  onShowMonth?: (month: string) => void;
+}) {
   const warning = negativeFutureMonth(view.months, currentMonth(view.today), view.currency);
   if (!warning || warning.month === month) return null;
   const warningWords = futureWarningWords(view.rules, formatMonth(warning.month, view.currency.dates));
@@ -61,14 +96,29 @@ export function FutureWarning({ view, month, money, onShowMonth }: { view: Month
       <span className="future-warning-text">{warningWords}</span>
       <bdi className="money">{money(warning.availableToBudget)}</bdi>
       <svg className="rtl-mirror future-warning-arrow" viewBox="0 0 26 26" aria-hidden="true">
-        <path d="M7.5 13h10.2M13.6 8.6l4.4 4.4-4.4 4.4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M7.5 13h10.2M13.6 8.6l4.4 4.4-4.4 4.4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   );
 }
 
 /** What a search or a filter leaves out of the list, and the way back from it. */
-export function NarrowedNotes({ rows, search, onClearSearch }: { rows: MonthRows; search: string; onClearSearch?: () => void }) {
+export function NarrowedNotes({
+  rows,
+  search,
+  onClearSearch,
+}: {
+  rows: MonthRows;
+  search: string;
+  onClearSearch?: () => void;
+}) {
   const { q, listed, words, filterLabel, groupsInView } = rows;
   return (
     <>

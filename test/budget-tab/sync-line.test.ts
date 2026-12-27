@@ -21,13 +21,24 @@ describe('the phone’s sync line under the month', () => {
   });
 
   it('says Syncing… while old numbers are being brought up to date', () => {
-    expect(syncLine({ ...fresh, lastSync: now - 40 * min, syncing: true })).toMatchObject({ line: 'Syncing…', stale: true });
+    expect(syncLine({ ...fresh, lastSync: now - 40 * min, syncing: true })).toMatchObject({
+      line: 'Syncing…',
+      stale: true,
+    });
   });
 
   it('names the age in place of the problem when old, the problem and the waiting count when fresh', () => {
-    expect(syncLine({ ...fresh, problem: offline, waiting: 3 })).toMatchObject({ line: 'Offline · 3 waiting', stale: false });
-    expect(syncLine({ ...fresh, problem: offline, waiting: 3, lastSync: now - 2 * 60 * min })).toMatchObject({ line: 'Synced 2 h ago', stale: true });
-    expect(syncLine({ ...fresh, problem: { kind: 'transport', detail: 'x' }, lastSync: now - 20 * min })).toMatchObject({ line: 'Synced 20 min ago', stale: true });
+    expect(syncLine({ ...fresh, problem: offline, waiting: 3 })).toMatchObject({
+      line: 'Offline · 3 waiting',
+      stale: false,
+    });
+    expect(syncLine({ ...fresh, problem: offline, waiting: 3, lastSync: now - 2 * 60 * min })).toMatchObject({
+      line: 'Synced 2 h ago',
+      stale: true,
+    });
+    expect(syncLine({ ...fresh, problem: { kind: 'transport', detail: 'x' }, lastSync: now - 20 * min })).toMatchObject(
+      { line: 'Synced 20 min ago', stale: true },
+    );
   });
 
   it('leaves a budget never synced on this phone to the first read', () => {

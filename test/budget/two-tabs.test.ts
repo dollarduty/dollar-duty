@@ -39,7 +39,10 @@ class GatedIO implements BrowseIO {
   private held = false;
   private frozen = false;
   /** `freezeAfterUpload`: the tab is suspended (iOS backgrounds it) or closed right after its diff is uploaded. */
-  constructor(private readonly inner: BrowseIO, private readonly opts: { freezeAfterUpload?: boolean } = {}) {}
+  constructor(
+    private readonly inner: BrowseIO,
+    private readonly opts: { freezeAfterUpload?: boolean } = {},
+  ) {}
   release() {
     this.open();
   }
@@ -66,9 +69,29 @@ class GatedIO implements BrowseIO {
     });
 }
 
-const coffee = (memo: string) => ({ add: { accountId: ACCOUNT, transferAccountId: null, date: '2026-10-15', amount: -50, payee: { id: null, name: 'Corner Cafe' }, categoryId: DINING, memo, cleared: false, flag: null } });
+const coffee = (memo: string) => ({
+  add: {
+    accountId: ACCOUNT,
+    transferAccountId: null,
+    date: '2026-10-15',
+    amount: -50,
+    payee: { id: null, name: 'Corner Cafe' },
+    categoryId: DINING,
+    memo,
+    cleared: false,
+    flag: null,
+  },
+});
 
-type Item = { entityId: string; entityType: string; entityVersion: string; name?: string; memo?: string; isTombstone?: boolean; payeeId?: string };
+type Item = {
+  entityId: string;
+  entityType: string;
+  entityVersion: string;
+  name?: string;
+  memo?: string;
+  isTombstone?: boolean;
+  payeeId?: string;
+};
 
 /** Every item of every diff this phone (device B) published, with the file it came from. */
 function phoneItems(io: MemoryIO, guid: string): (Item & { file: string })[] {
@@ -86,7 +109,8 @@ const tick = () => new Promise((r) => setTimeout(r, 0));
 /** Device B's version stamps that name more than one entity state (C7). */
 function reusedStamps(io: MemoryIO, guid: string): string[] {
   const byStamp = new Map<string, Set<string>>();
-  for (const { file: _f, ...state } of phoneItems(io, guid)) byStamp.set(state.entityVersion, (byStamp.get(state.entityVersion) ?? new Set()).add(JSON.stringify(state)));
+  for (const { file: _f, ...state } of phoneItems(io, guid))
+    byStamp.set(state.entityVersion, (byStamp.get(state.entityVersion) ?? new Set()).add(JSON.stringify(state)));
   return [...byStamp].filter(([, states]) => states.size > 1).map(([stamp]) => stamp);
 }
 
@@ -107,12 +131,24 @@ const COFFEE_SHOP = {
   shortDeviceId: 'A',
   startVersion: 'A-67',
   endVersion: 'A-68',
-  items: [{ entityType: 'payee', entityId: 'P-DESKTOP', entityVersion: 'A-68', name: 'Corner Cafe', enabled: true, autoFillCategoryId: null, isTombstone: false }],
+  items: [
+    {
+      entityType: 'payee',
+      entityId: 'P-DESKTOP',
+      entityVersion: 'A-68',
+      name: 'Corner Cafe',
+      enabled: true,
+      autoFillCategoryId: null,
+      isTombstone: false,
+    },
+  ],
 };
 
 /** Desktop left open: it takes in whatever diffs its knowledge does not already cover. The files it skipped as known. */
 async function desktopSyncsAgain(io: MemoryIO, desktop: ReturnType<typeof openDevice>) {
-  const files = [...io.files].filter(([k]) => k.startsWith(`${DATA}/`) && k.endsWith('.ydiff')).map(([k, content]) => ({ name: k.split('/').pop()!, content, path: k }));
+  const files = [...io.files]
+    .filter(([k]) => k.startsWith(`${DATA}/`) && k.endsWith('.ydiff'))
+    .map(([k, content]) => ({ name: k.split('/').pop()!, content, path: k }));
   const { alreadyKnown } = await desktop.receive(files);
   return files.filter((f) => alreadyKnown.includes(f.name)).map((f) => f.path);
 }
@@ -120,7 +156,11 @@ async function desktopSyncsAgain(io: MemoryIO, desktop: ReturnType<typeof openDe
 /** Desktop as it opens the folder now, and stays open. */
 const desktopOpens = async (io: MemoryIO) => openDevice('A', await openFolder(io, BUDGET, { as: 'desktop' }));
 
-const memosIn = (r: { entities: ReadonlyMap<string, Entity> }) => ([...r.entities.values()] as Item[]).filter((e) => e.entityType === 'transaction' && !e.isTombstone && (e.memo === 'coffee' || e.memo === 'tea')).map((e) => e.memo).sort();
+const memosIn = (r: { entities: ReadonlyMap<string, Entity> }) =>
+  ([...r.entities.values()] as Item[])
+    .filter((e) => e.entityType === 'transaction' && !e.isTombstone && (e.memo === 'coffee' || e.memo === 'tea'))
+    .map((e) => e.memo)
+    .sort();
 
 /** This browser's device GUID in the budget, as the tabs keep it. */
 const deviceOf = (origin: Origin) => JSON.parse(origin.data.get('dollar-duty.devices')!)[BUDGET].deviceGUID as string;
@@ -160,7 +200,10 @@ it('two tabs syncing at once publish one consistent history that desktop loads i
   expect(tab1.budget.view().waiting).toBe(0);
   expect(overlappingDiffs(io, guid), 'device B published overlapping diffs').toEqual([]);
   expect(reusedStamps(io, guid), 'device B version stamps reused for different entity states').toEqual([]);
-  expect(memosIn(await openFolder(io, BUDGET, { as: 'desktop' })), 'desktop has coffee and tea, once each').toEqual(['coffee', 'tea']);
+  expect(memosIn(await openFolder(io, BUDGET, { as: 'desktop' })), 'desktop has coffee and tea, once each').toEqual([
+    'coffee',
+    'tea',
+  ]);
 });
 
 it('a diff from the second tab is not skipped by desktop as already known', async () => {
@@ -203,7 +246,13 @@ it('a diff from the second tab is not skipped by desktop as already known', asyn
 
   expect(tab2.budget.view().waiting).toBe(0);
   const phone = await openFolder(io, BUDGET, { as: 'phone' });
-  expect(skipped.filter((p) => p.includes(`/${guid}/`)).map((p) => p.split('/').pop()!).filter((f) => !importedBefore.has(f)), 'desktop skipped a phone diff as already known').toEqual([]);
+  expect(
+    skipped
+      .filter((p) => p.includes(`/${guid}/`))
+      .map((p) => p.split('/').pop()!)
+      .filter((f) => !importedBefore.has(f)),
+    'desktop skipped a phone diff as already known',
+  ).toEqual([]);
   expect(reusedStamps(io, guid)).toEqual([]);
   expect(memosIn(desktop), 'desktop has tea').toEqual(['coffee', 'tea']);
   expect(memosIn(phone), 'Dollar Duty shows what desktop has').toEqual(memosIn(desktop));

@@ -31,9 +31,14 @@ for (const theme of ['light', 'dark'] as const)
     const tint = rgba('--d-pick-bg', t);
     const ink = rgba('--d-pick-ink', t);
     const hovered = over([ink[0], ink[1], ink[2], ink[3] * 0.08], tint);
-    for (const [where, bg] of [['at rest', tint], ['under the pointer', hovered]] as const)
+    for (const [where, bg] of [
+      ['at rest', tint],
+      ['under the pointer', hovered],
+    ] as const)
       for (const fg of ['--d-text', '--d-text-2', '--d-zero-fg', '--d-neg-text'])
-        check(`${fg} is at least 4.5:1 ${where}`, () => expect(ratio(over(rgba(fg, t), bg), bg)).toBeGreaterThanOrEqual(4.5));
+        check(`${fg} is at least 4.5:1 ${where}`, () =>
+          expect(ratio(over(rgba(fg, t), bg), bg)).toBeGreaterThanOrEqual(4.5),
+        );
   });
 
 for (const theme of ['light', 'dark'] as const)

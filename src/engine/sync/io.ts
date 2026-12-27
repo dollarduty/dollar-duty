@@ -1,7 +1,5 @@
 // The ports a budget folder is read and written through, and the join of its paths. Storage-agnostic.
 
-
-
 /**
  * What a store throws when it can say why a request failed. The kind only changes the words the person reads, never what
  * the sync does: every caller treats it like any other failure.

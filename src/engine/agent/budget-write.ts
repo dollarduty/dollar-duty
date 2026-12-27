@@ -80,7 +80,10 @@ export async function assign(ctx: AgentContext, input: AssignInput): Promise<Ass
       description: `Set ${category.name} in ${month} back to Budgeted ${f(before)}`,
     },
   ];
-  const summary = [`${category.name} in ${month}: Budgeted ${f(before)} → ${f(after)}`, `Backup: ${backup.file} in ${backup.folder}`].join('\n');
+  const summary = [
+    `${category.name} in ${month}: Budgeted ${f(before)} → ${f(after)}`,
+    `Backup: ${backup.file} in ${backup.folder}`,
+  ].join('\n');
   const batch = makeBatch(ctx, 'assign', `Set ${category.name} in ${month} to ${f(after)}`, actions);
   const sidecar = await readSidecar(ctx);
   sidecar.undo = [batch, ...sidecar.undo];

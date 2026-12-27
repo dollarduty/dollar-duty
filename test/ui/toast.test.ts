@@ -18,7 +18,9 @@ describe('what the toast says', () => {
   it('words each thing a change can do', () => {
     expect(receiptWords({ kind: 'recorded', done: 'transaction-saved', entry: 'h1' })).toBe('Transaction saved');
     expect(receiptWords({ kind: 'recorded', done: 'marked-uncleared', entry: 'h1' })).toBe('Marked uncleared');
-    expect(receiptWords({ kind: 'recorded', done: 'split-on-desktop', entry: '' })).toBe('Move splits with a transfer in YNAB4 on your computer');
+    expect(receiptWords({ kind: 'recorded', done: 'split-on-desktop', entry: '' })).toBe(
+      'Move splits with a transfer in YNAB4 on your computer',
+    );
   });
 
   it('words undo and redo, and a refusal of either', () => {
@@ -30,13 +32,23 @@ describe('what the toast says', () => {
 
   it('says which kind of step desktop changed, so a refused redo is not called an undo', () => {
     expect(receiptWords({ kind: 'desktop-changed', verb: 'undo', count: 1 })).toBe("Couldn't undo: changed on desktop");
-    expect(receiptWords({ kind: 'desktop-changed', verb: 'undo', count: 3 })).toBe("Couldn't undo 3 changes: changed on desktop");
+    expect(receiptWords({ kind: 'desktop-changed', verb: 'undo', count: 3 })).toBe(
+      "Couldn't undo 3 changes: changed on desktop",
+    );
     expect(receiptWords({ kind: 'desktop-changed', verb: 'redo', count: 1 })).toBe("Couldn't redo: changed on desktop");
-    expect(receiptWords({ kind: 'desktop-changed', verb: 'save', count: 2 })).toBe('Couldn\'t save 2 changes: changed on desktop');
+    expect(receiptWords({ kind: 'desktop-changed', verb: 'save', count: 2 })).toBe(
+      "Couldn't save 2 changes: changed on desktop",
+    );
   });
 
   it('says what set a change aside, and that it stays on the phone', () => {
-    expect(receiptWords({ kind: 'not-sent', label: 'Added transaction: Corner Shop -$25.00', reason: 'Account not found in the budget' })).toBe(
+    expect(
+      receiptWords({
+        kind: 'not-sent',
+        label: 'Added transaction: Corner Shop -$25.00',
+        reason: 'Account not found in the budget',
+      }),
+    ).toBe(
       'Couldn\'t send "Added transaction: Corner Shop -$25.00": Account not found in the budget. It stays on this phone.',
     );
   });
@@ -69,7 +81,9 @@ describe('why a sync left something waiting', () => {
 
   it('says why each kind of sync left something', () => {
     expect(unsyncedWords({ kind: 'offline' })).toBe("Couldn't sync: you're offline.");
-    expect(unsyncedWords({ kind: 'failed', problem: { kind: 'failed', reason: 'Dropbox is busy' } })).toBe("Couldn't sync: Dropbox is busy");
+    expect(unsyncedWords({ kind: 'failed', problem: { kind: 'failed', reason: 'Dropbox is busy' } })).toBe(
+      "Couldn't sync: Dropbox is busy",
+    );
     expect(unsyncedWords({ kind: 'unsendable' })).toBe("Couldn't sync: a change can't be sent to the budget.");
   });
 });
@@ -88,7 +102,12 @@ describe('the toast', () => {
         },
       },
       // A view with no months: nothing on screen moves, so the toast says what happened in words.
-      open: { path: AT, undoOrRedo, change: vi.fn(), view: () => ({ months: [], categories: [], hiddenCategories: [], rules: 'ynab4' }) as unknown as BudgetView },
+      open: {
+        path: AT,
+        undoOrRedo,
+        change: vi.fn(),
+        view: () => ({ months: [], categories: [], hiddenCategories: [], rules: 'ynab4' }) as unknown as BudgetView,
+      },
       say: (r: Receipt, budget = AT) => listener?.({ budget, told: [r] }),
       undoOrRedo,
       listening: () => listener !== undefined,
@@ -136,7 +155,9 @@ describe('the toast', () => {
     await act(() => f.say({ kind: 'recorded', done: 'group-saved', entry: 'h4' }));
     expect(host.querySelector('.toast')).toBeNull();
     await act(() => f.say({ kind: 'recorded', done: 'reorder-on-desktop', entry: '' }));
-    expect(host.querySelector('.toast')?.textContent).toBe('Reorder this in YNAB4 on your computer, which can make room');
+    expect(host.querySelector('.toast')?.textContent).toBe(
+      'Reorder this in YNAB4 on your computer, which can make room',
+    );
     await act(() => f.say({ kind: 'recorded', done: 'category-name-taken', entry: '' }));
     expect(host.querySelector('.toast')?.textContent).toBe('Another category there already has that name');
   });

@@ -18,7 +18,11 @@ const meta = {
     await waitFor(() => expect(canvasElement.querySelector('.report-total .money')).not.toBeNull());
     // Once the push has slid the report in.
     const page = canvasElement.querySelector('ios-page:last-of-type') as HTMLElement;
-    await waitFor(() => expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)));
+    await waitFor(() =>
+      expect(Math.round(page.getBoundingClientRect().left)).toBe(
+        Math.round(canvasElement.getBoundingClientRect().left),
+      ),
+    );
   },
 } satisfies Meta;
 export default meta;
@@ -63,14 +67,20 @@ export const LargestTextBudgetedVsSpent: Story = {
     // Entertainment (A18), where the huge set's ₹999-crore outflow went.
     await userEvent.click(await within(canvasElement).findByRole('button', { name: /^Category/ }));
     await settled();
-    await userEvent.click((await within(canvasElement).findAllByRole('button', { name: /Entertainment/ })).at(-1) as HTMLElement);
+    await userEvent.click(
+      (await within(canvasElement).findAllByRole('button', { name: /Entertainment/ })).at(-1) as HTMLElement,
+    );
     await settled();
     const page = await waitFor(() => {
       const p = canvasElement.querySelector<HTMLElement>('ios-page:last-of-type');
       expect(p?.querySelector('.figure-pair')).toBeTruthy();
       return p as HTMLElement;
     });
-    await waitFor(() => expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)));
+    await waitFor(() =>
+      expect(Math.round(page.getBoundingClientRect().left)).toBe(
+        Math.round(canvasElement.getBoundingClientRect().left),
+      ),
+    );
     await settled();
     await expect(await expectLabelsWhole(page, '.figure-pair .money')).toBeGreaterThan(1);
   },
@@ -96,7 +106,11 @@ export const Loading: Story = {
 /** The first page: Reflect-style cards, each with its headline figure and a chart of the last few months. */
 const openCards = async (canvasElement: HTMLElement) => {
   await openTab(canvasElement, /^Reports/);
-  await waitFor(() => expect(canvasElement.querySelectorAll('.reflect-card svg[role="img"], .reflect-card svg[aria-hidden="true"]').length).toBeGreaterThan(2));
+  await waitFor(() =>
+    expect(
+      canvasElement.querySelectorAll('.reflect-card svg[role="img"], .reflect-card svg[aria-hidden="true"]').length,
+    ).toBeGreaterThan(2),
+  );
   await settled();
 };
 
@@ -104,7 +118,8 @@ export const Cards: Story = {
   play: async ({ canvasElement }) => {
     await openCards(canvasElement);
     const body = within(canvasElement);
-    for (const name of [/^Spending Breakdown/, /^Income vs\. Expense/, /^Net Worth/]) await expect(body.getByRole('button', { name })).toBeInTheDocument();
+    for (const name of [/^Spending Breakdown/, /^Income vs\. Expense/, /^Net Worth/])
+      await expect(body.getByRole('button', { name })).toBeInTheDocument();
   },
 };
 
@@ -136,7 +151,9 @@ const openSpending = async (canvasElement: HTMLElement) => {
     expect(p?.querySelector('.report-spent-card')).toBeTruthy();
     return p as HTMLElement;
   });
-  await waitFor(() => expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)));
+  await waitFor(() =>
+    expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)),
+  );
   await settled();
   return page;
 };
@@ -162,7 +179,9 @@ export const SpendingRightToLeft: Story = {
   play: async ({ canvasElement }) => {
     const page = await openSpending(canvasElement);
     await expectSignsOnTheLeft(page);
-    const [back, , forward] = [...page.querySelectorAll<HTMLElement>('.report-range button')].map((b) => b.getBoundingClientRect().left);
+    const [back, , forward] = [...page.querySelectorAll<HTMLElement>('.report-range button')].map(
+      (b) => b.getBoundingClientRect().left,
+    );
     await expect(back).toBeGreaterThan(forward);
   },
 };
@@ -175,7 +194,9 @@ const openReport = async (canvasElement: HTMLElement, card: RegExp) => {
     expect(p?.querySelector('.report-overview svg.reflect-pickable')).toBeTruthy();
     return p as HTMLElement;
   });
-  await waitFor(() => expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)));
+  await waitFor(() =>
+    expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)),
+  );
   await settled();
   return page;
 };
@@ -186,7 +207,8 @@ const pickTheFirstMonth = async (page: HTMLElement, whole: RegExp) => {
   const head = page.querySelector('.report-overview-head') as HTMLElement;
   const box = svg.getBoundingClientRect();
   const first = box.left + 10;
-  const touch = (type: string) => svg.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: first, clientY: box.top + 40, pointerId: 1 }));
+  const touch = (type: string) =>
+    svg.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: first, clientY: box.top + 40, pointerId: 1 }));
   touch('pointerdown');
   touch('pointerup');
   await waitFor(() => expect(head.textContent).not.toMatch(whole));
@@ -229,7 +251,11 @@ export const AgeOfMoneyPage: Story = {
       expect(p?.querySelector('.report-overview svg.reflect-pickable')).toBeTruthy();
       return p as HTMLElement;
     });
-    await waitFor(() => expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)));
+    await waitFor(() =>
+      expect(Math.round(page.getBoundingClientRect().left)).toBe(
+        Math.round(canvasElement.getBoundingClientRect().left),
+      ),
+    );
     await settled();
     await pickTheFirstMonth(page, /Current/);
   },
@@ -247,7 +273,11 @@ export const AgeOfMoneyRightToLeft: Story = {
       expect(p?.querySelector('.report-age-card svg.reflect-pickable')).toBeTruthy();
       return p as HTMLElement;
     });
-    await waitFor(() => expect(Math.round(page.getBoundingClientRect().left)).toBe(Math.round(canvasElement.getBoundingClientRect().left)));
+    await waitFor(() =>
+      expect(Math.round(page.getBoundingClientRect().left)).toBe(
+        Math.round(canvasElement.getBoundingClientRect().left),
+      ),
+    );
     await settled();
     const points = [...page.querySelectorAll<SVGCircleElement>('.report-age-card svg circle.reflect-point')];
     await expect(points.length).toBe(2);

@@ -7,7 +7,19 @@ import { Button, IconButton } from './Button';
 import { Popover } from './Popover';
 import { Paragraph, Stack } from './Text';
 
-export function Dialog({ title, width = 600, className, onClose, children }: { title: string; width?: number; /** For a dialog laid out by its own rules: a head that stays, a body that scrolls. */ className?: string; onClose: () => void; children: ReactNode }) {
+export function Dialog({
+  title,
+  width = 600,
+  className,
+  onClose,
+  children,
+}: {
+  title: string;
+  width?: number /** For a dialog laid out by its own rules: a head that stays, a body that scrolls. */;
+  className?: string;
+  onClose: () => void;
+  children: ReactNode;
+}) {
   return (
     <ModalOverlay isOpen isDismissable onOpenChange={(open) => !open && onClose()} className="k-overlay">
       <Modal className="k-modal" style={{ width }}>
@@ -25,9 +37,25 @@ export function Dialog({ title, width = 600, className, onClose, children }: { t
 
 /** The budget chooser's and its forms' card on the dimmed app, with a head of its own (desktop/app/launch.css draws it). With
  *  onClose, Escape and a click outside close it; without (no budget open) it stays, as there is nothing to go back to. */
-export function LaunchOverlay({ label, onClose, width = 460, children }: { label: string; onClose?: () => void; width?: number; children: ReactNode }) {
+export function LaunchOverlay({
+  label,
+  onClose,
+  width = 460,
+  children,
+}: {
+  label: string;
+  onClose?: () => void;
+  width?: number;
+  children: ReactNode;
+}) {
   return (
-    <ModalOverlay isOpen isDismissable={!!onClose} isKeyboardDismissDisabled={!onClose} onOpenChange={(open) => !open && onClose?.()} className="k-overlay">
+    <ModalOverlay
+      isOpen
+      isDismissable={!!onClose}
+      isKeyboardDismissDisabled={!onClose}
+      onOpenChange={(open) => !open && onClose?.()}
+      className="k-overlay"
+    >
       <Modal className="k-modal" style={{ width }}>
         <AriaDialog aria-label={label} className="dd-launch-card">
           {children}
@@ -37,9 +65,30 @@ export function LaunchOverlay({ label, onClose, width = 460, children }: { label
   );
 }
 
-export function Confirm({ triggerRef, message, okText = 'OK', other, onConfirm, onCancel }: { triggerRef: RefObject<HTMLElement | null>; message: string; okText?: string; /** A safer way out, between Cancel and OK. */ other?: { text: string; onPress: () => void }; onConfirm: () => void; onCancel: () => void }) {
+export function Confirm({
+  triggerRef,
+  message,
+  okText = 'OK',
+  other,
+  onConfirm,
+  onCancel,
+}: {
+  triggerRef: RefObject<HTMLElement | null>;
+  message: string;
+  okText?: string /** A safer way out, between Cancel and OK. */;
+  other?: { text: string; onPress: () => void };
+  onConfirm: () => void;
+  onCancel: () => void;
+}) {
   return (
-    <Popover modal triggerRef={triggerRef} isOpen onOpenChange={(open) => !open && onCancel()} placement="bottom end" className="k-confirm">
+    <Popover
+      modal
+      triggerRef={triggerRef}
+      isOpen
+      onOpenChange={(open) => !open && onCancel()}
+      placement="bottom end"
+      className="k-confirm"
+    >
       <AriaDialog aria-label={message} className="k-confirm-body">
         <Paragraph>{message}</Paragraph>
         <Stack row justify="flex-end" gap={8}>

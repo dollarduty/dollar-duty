@@ -41,9 +41,11 @@ export interface Context {
 export const RECENT = 20;
 
 /** One of the app's own fixed words ("money-moved"), or null for anything that could be something else. */
-export const readWord = (v: unknown): string | null => (typeof v === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) && v.length <= 48 ? v : null);
+export const readWord = (v: unknown): string | null =>
+  typeof v === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) && v.length <= 48 ? v : null;
 /** An error's kind and up to three places in the code, or null. */
-export const readError = (v: unknown): string | null => (typeof v === 'string' && /^[A-Za-z]{1,40}( at [\w.-]{1,80}:\d{1,7}:\d{1,7}){0,3}$/.test(v) ? v : null);
+export const readError = (v: unknown): string | null =>
+  typeof v === 'string' && /^[A-Za-z]{1,40}( at [\w.-]{1,80}:\d{1,7}:\d{1,7}){0,3}$/.test(v) ? v : null;
 
 function readContext(v: unknown): Context | null {
   if (typeof v !== 'object' || v === null) return null;
@@ -53,7 +55,8 @@ function readContext(v: unknown): Context | null {
   const error = c.error === undefined ? undefined : readError(c.error);
   if (c.view !== 'phone' && c.view !== 'desktop') return null;
   if (c.rules !== undefined && c.rules !== 'ynab4' && c.rules !== 'nynab') return null;
-  if (!screen || !sync || error === null || typeof c.window !== 'string' || !/^\d{1,5}x\d{1,5}$/.test(c.window)) return null;
+  if (!screen || !sync || error === null || typeof c.window !== 'string' || !/^\d{1,5}x\d{1,5}$/.test(c.window))
+    return null;
   if (!Array.isArray(c.recent) || c.recent.length > RECENT) return null;
   const recent: Context['recent'] = [];
   for (const r of c.recent as ({ what?: unknown; ago?: unknown } | null)[]) {
@@ -61,7 +64,15 @@ function readContext(v: unknown): Context | null {
     if (!what || !Number.isInteger(r?.ago) || (r?.ago as number) < 0) return null;
     recent.push({ what, ago: r?.ago as number });
   }
-  return { view: c.view, screen, window: c.window, ...(c.rules && { rules: c.rules }), sync, ...(error && { error }), recent };
+  return {
+    view: c.view,
+    screen,
+    window: c.window,
+    ...(c.rules && { rules: c.rules }),
+    sync,
+    ...(error && { error }),
+    recent,
+  };
 }
 
 export const FEEDBACK_PATH = '/feedback';
@@ -79,7 +90,15 @@ export function readFeedback(body: unknown): Feedback | null {
   if (!DEVICES.includes(b.device as DeviceKind) || typeof b.homeScreen !== 'boolean') return null;
   const context = b.context === undefined ? undefined : readContext(b.context);
   if (context === null) return null;
-  return { text: b.text.trim(), version: b.version, commit: b.commit, built: b.built, device: b.device as DeviceKind, homeScreen: b.homeScreen, ...(context && { context }) };
+  return {
+    text: b.text.trim(),
+    version: b.version,
+    commit: b.commit,
+    built: b.built,
+    device: b.device as DeviceKind,
+    homeScreen: b.homeScreen,
+    ...(context && { context }),
+  };
 }
 
 /** The kind of device from the browser's user agent, coarsely: no model, no OS version. */

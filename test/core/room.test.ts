@@ -6,7 +6,8 @@ const MIN = -2147483648;
 const MAX = 2147483647;
 
 const freeAfter = (indexes: readonly number[], at: number) => (indexes[at + 1] ?? MAX) - indexes[at] - 1;
-const movedAt = (before: readonly number[], after: readonly number[]) => before.flatMap((x, i) => (x === after[i] ? [] : [i]));
+const movedAt = (before: readonly number[], after: readonly number[]) =>
+  before.flatMap((x, i) => (x === after[i] ? [] : [i]));
 
 function expectRoom(before: readonly number[], at: number): number[] {
   const input = [...before];

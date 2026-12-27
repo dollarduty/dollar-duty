@@ -5,7 +5,16 @@
 // Every folder here is made with mkdtempSync under the system's temporary folder, and removed after the test: never the
 // person's own budget folder.
 import { type ChildProcess, fork } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -94,7 +103,10 @@ describe('a local folder on disk', () => {
       // The callback keeps a closed channel from being an unhandled 'error' event.
       for (const child of children) child.send('go', () => undefined);
       await Promise.all(children.map(exited));
-      const reported = reporters.map(({ writer, file }) => ({ writer, ...(JSON.parse(readFileSync(file, 'utf8')) as Report) }));
+      const reported = reporters.map(({ writer, file }) => ({
+        writer,
+        ...(JSON.parse(readFileSync(file, 'utf8')) as Report),
+      }));
 
       // Every path has exactly one winner, and the file holds that winner's content.
       const winners = new Map<number, string>();
@@ -103,7 +115,9 @@ describe('a local folder on disk', () => {
       for (let i = 0; i < RACE_PATHS; i++) {
         const winner = winners.get(i);
         expect(winner, `path ${i} was created by no one`).toBeDefined();
-        expect(readFileSync(join(root, 'YNAB', 'Race~1.ynab4', 'data1~X', 'devices', `${i}.ydevice`), 'utf8')).toBe(`${winner}:${i}`);
+        expect(readFileSync(join(root, 'YNAB', 'Race~1.ynab4', 'data1~X', 'devices', `${i}.ydevice`), 'utf8')).toBe(
+          `${winner}:${i}`,
+        );
       }
       // The two writers' successes add up to the 50 paths, so no path was won by both.
       expect(reported.reduce((n, r) => n + r.won.length, 0)).toBe(RACE_PATHS);
@@ -131,7 +145,13 @@ function writerChild(root: string, writer: string, result: string): ChildProcess
     cwd: join(__dirname, '..', '..'),
     execPath: process.execPath,
     execArgv: [],
-    env: { ...process.env, DOLLAR_DUTY_CREATE_ROOT: root, DOLLAR_DUTY_CREATE_WRITER: writer, DOLLAR_DUTY_CREATE_COUNT: String(RACE_PATHS), DOLLAR_DUTY_CREATE_RESULT: result },
+    env: {
+      ...process.env,
+      DOLLAR_DUTY_CREATE_ROOT: root,
+      DOLLAR_DUTY_CREATE_WRITER: writer,
+      DOLLAR_DUTY_CREATE_COUNT: String(RACE_PATHS),
+      DOLLAR_DUTY_CREATE_RESULT: result,
+    },
     stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
 }
@@ -156,6 +176,8 @@ function exited(child: ChildProcess): Promise<void> {
       printed += String(d);
     });
     child.once('error', reject);
-    child.once('exit', (code) => (code === 0 ? resolve() : reject(new Error(`a writer exited (${code}):\n${printed}`))));
+    child.once('exit', (code) =>
+      code === 0 ? resolve() : reject(new Error(`a writer exited (${code}):\n${printed}`)),
+    );
   });
 }

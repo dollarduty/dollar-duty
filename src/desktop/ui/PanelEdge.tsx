@@ -4,9 +4,19 @@
 import { type PointerEvent, useLayoutEffect, useRef, useState } from 'react';
 import { dragPanel, keyPanel, panelMost, SIDE_PANEL_MAX_REM, SIDE_PANEL_MIN } from '../model/side-panel-width';
 
-export function PanelEdge({ label, onWidth, onReset }: { label: string; onWidth: (w: number) => void; onReset: () => void }) {
+export function PanelEdge({
+  label,
+  onWidth,
+  onReset,
+}: {
+  label: string;
+  onWidth: (w: number) => void;
+  onReset: () => void;
+}) {
   const edge = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ start: number; x: number; rtl: boolean; room: number; page: number; most: number } | null>(null);
+  const drag = useRef<{ start: number; x: number; rtl: boolean; room: number; page: number; most: number } | null>(
+    null,
+  );
   const [now, setNow] = useState<number | null>(null);
   const [most, setMost] = useState<number | null>(null);
   const pane = () => edge.current?.parentElement ?? null;
@@ -16,7 +26,8 @@ export function PanelEdge({ label, onWidth, onReset }: { label: string; onWidth:
   // The least the page beside it needs (the budget's one whole month, BudgetPage), set on the row they share.
   const page = () => parseFloat(getComputedStyle(pane() ?? document.body).getPropertyValue('--dd-page-least')) || 0;
   // Its most, at the reader's text size (the stylesheet's is in rem too).
-  const cap = () => Math.floor(SIDE_PANEL_MAX_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
+  const cap = () =>
+    Math.floor(SIDE_PANEL_MAX_REM * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16));
   const rtl = () => (edge.current ? getComputedStyle(edge.current).direction === 'rtl' : false);
   const measure = () => {
     setNow(width());

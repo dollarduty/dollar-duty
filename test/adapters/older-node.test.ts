@@ -14,13 +14,23 @@ const refusing = <T extends typeof CompressionStream | typeof DecompressionStrea
 };
 
 const node18 = () =>
-  ({ crypto: undefined, CompressionStream: refusing(CompressionStream), DecompressionStream: refusing(DecompressionStream) }) as unknown as typeof native;
+  ({
+    crypto: undefined,
+    CompressionStream: refusing(CompressionStream),
+    DecompressionStream: refusing(DecompressionStream),
+  }) as unknown as typeof native;
 
 describe('what an older Node lacks', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('gets crypto, and zips that a current Node reads and writes alike', async () => {
-    const entries = [{ name: 'a.txt', data: new TextEncoder().encode('budget '.repeat(5000)), modified: new Date(2026, 0, 2, 3, 4, 6) }];
+    const entries = [
+      {
+        name: 'a.txt',
+        data: new TextEncoder().encode('budget '.repeat(5000)),
+        modified: new Date(2026, 0, 2, 3, 4, 6),
+      },
+    ];
     const byCurrent = await writeZip(entries);
 
     const on = node18();
@@ -31,7 +41,11 @@ describe('what an older Node lacks', () => {
     vi.stubGlobal('DecompressionStream', on.DecompressionStream);
     expect(await readZip(byCurrent)).toEqual(entries);
     const byOlder = await writeZip(entries);
-    await expect(new Response(new Blob([new Uint8Array([255, 255, 255])]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()).rejects.toThrow();
+    await expect(
+      new Response(
+        new Blob([new Uint8Array([255, 255, 255])]).stream().pipeThrough(new DecompressionStream('deflate-raw')),
+      ).arrayBuffer(),
+    ).rejects.toThrow();
 
     vi.unstubAllGlobals();
     expect(await readZip(byOlder)).toEqual(entries);

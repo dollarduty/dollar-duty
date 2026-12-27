@@ -8,7 +8,12 @@ let server: ViteDevServer;
 let base = '';
 
 beforeAll(async () => {
-  server = await createServer({ configFile: 'vite.config.ts', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error', optimizeDeps: { noDiscovery: true, include: [] } });
+  server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { port: 0, host: '127.0.0.1' },
+    logLevel: 'error',
+    optimizeDeps: { noDiscovery: true, include: [] },
+  });
   await server.listen();
   base = `http://127.0.0.1:${(server.httpServer?.address() as { port: number } | undefined)?.port}`;
 }, 60_000);
@@ -17,7 +22,14 @@ afterAll(async () => {
   await server?.close();
 });
 
-it.each(['/desktop/', '/desktop/?demo', '/desktop/index.html', '/budget', '/accounts/A1?demo', '/demo/budget?demo=local'])('serves the desktop page at %s', async (path) => {
+it.each([
+  '/desktop/',
+  '/desktop/?demo',
+  '/desktop/index.html',
+  '/budget',
+  '/accounts/A1?demo',
+  '/demo/budget?demo=local',
+])('serves the desktop page at %s', async (path) => {
   const response = await fetch(base + path);
   expect(response.status).toBe(200);
   const html = await response.text();

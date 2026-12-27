@@ -27,7 +27,8 @@ export function compareStates(left: ReadonlyMap<string, Entity>, right: Readonly
       if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) fields[k] = [a[k], b[k]];
     }
     if (Object.keys(fields).length) out.differing.push({ entityId: id, entityType: l.entityType, fields });
-    for (const k of DERIVED_FIELDS) if (k in l && k in r && JSON.stringify(l[k]) !== JSON.stringify(r[k])) out.derivedDiffering++;
+    for (const k of DERIVED_FIELDS)
+      if (k in l && k in r && JSON.stringify(l[k]) !== JSON.stringify(r[k])) out.derivedDiffering++;
   }
   for (const id of right.keys()) if (!left.has(id)) out.onlyRight.push(id);
   return out;

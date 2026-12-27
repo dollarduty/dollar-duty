@@ -20,10 +20,31 @@ async function desktopBudgets(io: MemoryIO, categoryId: string, amount: number) 
   const v = known.get('A');
   const start = known.toString();
   const end = start.replace(`A-${v}`, `A-${v + 1}`);
-  io.files.set(`${DESKTOP}/${start}_A-${v + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: start, endVersion: end, items: [{ entityType: 'monthlyCategoryBudget', entityId: cell(categoryId), entityVersion: `A-${v + 1}`, categoryId, parentMonthlyBudgetId: `MB/${MONTH}`, budgeted: amount, overspendingHandling: null, note: null, isTombstone: false }] }));
+  io.files.set(
+    `${DESKTOP}/${start}_A-${v + 1}.ydiff`,
+    JSON.stringify({
+      shortDeviceId: 'A',
+      startVersion: start,
+      endVersion: end,
+      items: [
+        {
+          entityType: 'monthlyCategoryBudget',
+          entityId: cell(categoryId),
+          entityVersion: `A-${v + 1}`,
+          categoryId,
+          parentMonthlyBudgetId: `MB/${MONTH}`,
+          budgeted: amount,
+          overspendingHandling: null,
+          note: null,
+          isTombstone: false,
+        },
+      ],
+    }),
+  );
 }
 
-const onDesktop = async (io: MemoryIO, categoryId: string) => Number((await openFolder(io, BUDGET, { as: 'desktop' })).entities.get(cell(categoryId))?.budgeted ?? 0);
+const onDesktop = async (io: MemoryIO, categoryId: string) =>
+  Number((await openFolder(io, BUDGET, { as: 'desktop' })).entities.get(cell(categoryId))?.budgeted ?? 0);
 
 async function phone(): Promise<{ io: MemoryIO; origin: Origin; budget: Budget }> {
   const io = sampleBudget();

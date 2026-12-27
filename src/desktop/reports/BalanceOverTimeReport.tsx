@@ -5,7 +5,16 @@
 // figures are the engine's month-end account balances from the Net Worth report (engine/budget/reports/reports.ts); this only
 // arranges and draws them. No inspector: the page uses the desktop's whole width.
 import { type ReactNode, useMemo, useState } from 'react';
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip as ChartTooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { TooltipContentProps } from 'recharts';
 import { listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
@@ -39,7 +48,15 @@ const TONES = ['neg', 'flat', 'pos'] as const;
 const DIRECTIONS = ['down', null, 'up'] as const;
 
 /** The palette slot for a line: the reports' validated categorical hues, cycling if more than seven accounts show. */
-const SERIES = ['var(--dd-s1)', 'var(--dd-s2)', 'var(--dd-s3)', 'var(--dd-s4)', 'var(--dd-s5)', 'var(--dd-s6)', 'var(--dd-s7)'];
+const SERIES = [
+  'var(--dd-s1)',
+  'var(--dd-s2)',
+  'var(--dd-s3)',
+  'var(--dd-s4)',
+  'var(--dd-s5)',
+  'var(--dd-s6)',
+  'var(--dd-s7)',
+];
 const seriesColor = (i: number) => SERIES[i % SERIES.length];
 
 export function BalanceOverTimeReport({ report, choices, filter, filters, exporter, go }: BalanceOverTimeProps) {
@@ -51,9 +68,20 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
   const [step, setStep] = useState(true);
   const entrance = useReportEntrance(
     'balance-over-time',
-    [filter.from, filter.to, listKey(filter, 'accounts'), listKey(filter, 'categories'), listKey(filter, 'payees'), grouped ? 'grouped' : 'accounts', step ? 'step' : 'line'].join('|'),
+    [
+      filter.from,
+      filter.to,
+      listKey(filter, 'accounts'),
+      listKey(filter, 'categories'),
+      listKey(filter, 'payees'),
+      grouped ? 'grouped' : 'accounts',
+      step ? 'step' : 'line',
+    ].join('|'),
   );
-  const data = useMemo(() => balanceOverTimeData(report, grouped, currency.digits, thisMonth), [report, grouped, currency.digits, thisMonth]);
+  const data = useMemo(
+    () => balanceOverTimeData(report, grouped, currency.digits, thisMonth),
+    [report, grouped, currency.digits, thisMonth],
+  );
   const chartData = useMemo<ChartPoint[]>(
     () =>
       data.months.map((month, m) => {
@@ -94,7 +122,21 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
               ? 'No account is chosen for the months chosen. Pick an account in All accounts; the filters only choose what is reported.'
               : 'Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is reported; no figure changes.'}
           </p>
-          <Button onPress={() => go({ months: undefined, accounts: undefined, categories: undefined, payees: undefined, without: undefined, selected: undefined, inside: undefined })}>Reset the filters</Button>
+          <Button
+            onPress={() =>
+              go({
+                months: undefined,
+                accounts: undefined,
+                categories: undefined,
+                payees: undefined,
+                without: undefined,
+                selected: undefined,
+                inside: undefined,
+              })
+            }
+          >
+            Reset the filters
+          </Button>
         </div>
       ) : (
         <div className="dd-bal">
@@ -104,7 +146,11 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
                 <div className="dd-nw-headline">
                   <span className="dd-nw-label">{summaryLabel}</span>
                   <span className="dd-spend-hero-figure dd-nw-value">
-                    <EntranceFigure value={data.balance} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                    <EntranceFigure
+                      value={data.balance}
+                      entrance={entrance}
+                      format={(n) => <Money amount={n} symbol />}
+                    />
                   </span>
                 </div>
                 <div className="dd-nw-stats">
@@ -112,10 +158,16 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
                     <span className="dd-nw-stat-label">Change in balance</span>
                     <span className="dd-nw-stat-value dd-nw-delta" data-tone={tone}>
                       {direction && <Icon name={direction === 'up' ? 'arrow-up' : 'arrow-down'} size={12} />}
-                      {direction && <span className="dd-sr">{`${direction === 'up' ? 'Up' : 'Down'} in balance: `}</span>}
+                      {direction && (
+                        <span className="dd-sr">{`${direction === 'up' ? 'Up' : 'Down'} in balance: `}</span>
+                      )}
                       <span className="dd-nw-delta-text" dir="ltr">
                         {changeSign > 0 && '+'}
-                        <EntranceFigure value={data.change} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                        <EntranceFigure
+                          value={data.change}
+                          entrance={entrance}
+                          format={(n) => <Money amount={n} symbol />}
+                        />
                       </span>
                     </span>
                   </div>
@@ -132,13 +184,18 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
                   </button>
                 </div>
                 <label className="dd-bal-check">
-                  <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.currentTarget.checked)} /> Group accounts
+                  <input type="checkbox" checked={grouped} onChange={(e) => setGrouped(e.currentTarget.checked)} />{' '}
+                  Group accounts
                 </label>
               </div>
             </div>
             <div className="dd-trends-chart">
               <ResponsiveContainer className="dd-money-y" width="100%" height={320}>
-                <LineChart key={chartKey} data={shownData} margin={{ top: 10, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}>
+                <LineChart
+                  key={chartKey}
+                  data={shownData}
+                  margin={{ top: 10, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}
+                >
                   <CartesianGrid vertical={false} stroke="var(--d-card-line)" strokeDasharray="2 2" />
                   {axis.domain[0] < 0 && <ReferenceLine y={0} stroke="var(--d-card-line)" />}
                   <XAxis
@@ -159,7 +216,9 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
                     axisLine={false}
                     tickLine={false}
                     tickMargin={6}
-                    tickFormatter={(v: number) => `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`}
+                    tickFormatter={(v: number) =>
+                      `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`
+                    }
                   />
                   {data.series.map((s, i) => (
                     <Line
@@ -206,7 +265,11 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
                   <p key={i} className="dd-report-note dd-trends-note">
                     {note.map((part, k) =>
                       // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? <span key={k}>{part}</span> : <Money key={k} amount={part.amount} symbol />,
+                      typeof part === 'string' ? (
+                        <span key={k}>{part}</span>
+                      ) : (
+                        <Money key={k} amount={part.amount} symbol />
+                      ),
                     )}
                   </p>
                 ))}

@@ -8,11 +8,18 @@ import { expect, it, vi } from 'vitest';
 import type { Backup } from '../../src/engine/budget/session';
 import { LoadError } from '../../src/ui/tabs/budget/load-error';
 
-const backup: Backup = { file: 'Backup_2026-10-26T09-00-00_A_G.y4backup', time: new Date(), letter: 'A', deviceGUID: 'G' };
+const backup: Backup = {
+  file: 'Backup_2026-10-26T09-00-00_A_G.y4backup',
+  time: new Date(),
+  letter: 'A',
+  deviceGUID: 'G',
+};
 
 async function shown(backups: Backup[], restoreLatest = vi.fn(async () => backups[0] ?? null)) {
   const root = document.createElement('div');
-  await act(async () => render(createElement(LoadError, { budget: { backups: async () => backups, restoreLatest } }), root));
+  await act(async () =>
+    render(createElement(LoadError, { budget: { backups: async () => backups, restoreLatest } }), root),
+  );
   return { root, restoreLatest };
 }
 
@@ -25,7 +32,10 @@ it('offers the latest backup, and restores on the tap', async () => {
 });
 
 it('says why when no backup could be loaded', async () => {
-  const { root } = await shown([backup], vi.fn(async () => Promise.reject(new Error('Not a zip.'))));
+  const { root } = await shown(
+    [backup],
+    vi.fn(async () => Promise.reject(new Error('Not a zip.'))),
+  );
   await act(async () => root.querySelector('button')?.click());
   await vi.waitFor(() => expect(root.textContent).toContain('No backup could be loaded. Not a zip.'));
 });

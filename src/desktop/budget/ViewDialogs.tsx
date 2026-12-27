@@ -6,7 +6,20 @@
 // searched; a new view starts from the categories picked in the table; and Manage Views reorders by keyboard as well as
 // by dragging.
 import { useId, useMemo, useState } from 'react';
-import { type CustomView, type CustomViewValue, customViewId, FILTERS, type FilterId, newViewId, VIEW_NAME_MAX, VIEW_WORDS, type ViewChoice, viewCategories, viewChoice, viewProblem } from '../../engine/budget/plan';
+import {
+  type CustomView,
+  type CustomViewValue,
+  customViewId,
+  FILTERS,
+  type FilterId,
+  newViewId,
+  VIEW_NAME_MAX,
+  VIEW_WORDS,
+  type ViewChoice,
+  viewCategories,
+  viewChoice,
+  viewProblem,
+} from '../../engine/budget/plan';
 import { useOpenBudget, useView } from '../data/context';
 import { Button, Dialog, IconButton, Paragraph, SortableList, Stack, TextField } from '../kit';
 import { categoryMatches } from '../model/category-search';
@@ -47,7 +60,19 @@ export function toggleCategory(p: Picks, group: { id: string; categories: { id: 
 }
 
 /** A checkbox that can be ticked, unticked or partly ticked (a group with some of its categories). */
-function Check({ checked, mixed, label, title, onChange }: { checked: boolean; mixed?: boolean; label: string; title?: string; onChange: () => void }) {
+function Check({
+  checked,
+  mixed,
+  label,
+  title,
+  onChange,
+}: {
+  checked: boolean;
+  mixed?: boolean;
+  label: string;
+  title?: string;
+  onChange: () => void;
+}) {
   return (
     <label className="dd-view-check" title={title}>
       <input
@@ -64,21 +89,41 @@ function Check({ checked, mixed, label, title, onChange }: { checked: boolean; m
 }
 
 /** New Custom View, or with `editing`, Edit Custom View. `preset`: the categories picked in the table, ticked to start with. */
-export function ViewEditor({ editing, preset = [], onSaved, onClose }: { editing?: CustomView; preset?: readonly string[]; onSaved: (id: string) => void; onClose: () => void }) {
+export function ViewEditor({
+  editing,
+  preset = [],
+  onSaved,
+  onClose,
+}: {
+  editing?: CustomView;
+  preset?: readonly string[];
+  onSaved: (id: string) => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const open = useOpenBudget();
   const nameId = useId();
   const [name, setName] = useState(editing?.name ?? '');
-  const [picks, setPicks] = useState<Picks>(() => ({ groups: new Set(editing?.groups ?? []), categories: new Set(editing?.categories ?? preset.filter((id) => view.groups.some((g) => g.categories.some((c) => c.id === id)))) }));
+  const [picks, setPicks] = useState<Picks>(() => ({
+    groups: new Set(editing?.groups ?? []),
+    categories: new Set(
+      editing?.categories ?? preset.filter((id) => view.groups.some((g) => g.categories.some((c) => c.id === id))),
+    ),
+  }));
   const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const count = viewCategories({ groups: [...picks.groups], categories: [...picks.categories] }, view.groups).size + [...picks.groups].filter((id) => view.groups.find((g) => g.id === id)?.categories.length === 0).length;
+  const count =
+    viewCategories({ groups: [...picks.groups], categories: [...picks.categories] }, view.groups).size +
+    [...picks.groups].filter((id) => view.groups.find((g) => g.id === id)?.categories.length === 0).length;
   const others = view.customViews.views.filter((v) => v.id !== editing?.id);
   const listed = view.groups
     .map((g) => ({ g, shown: g.categories.filter((c) => categoryMatches(search, g.name, c.name)) }))
-    .filter(({ g, shown }) => shown.length > 0 || (!search.trim() && g.categories.length === 0) || categoryMatches(search, g.name, ''));
+    .filter(
+      ({ g, shown }) =>
+        shown.length > 0 || (!search.trim() && g.categories.length === 0) || categoryMatches(search, g.name, ''),
+    );
 
   const save = async () => {
     const refused = viewProblem(name, count, others);
@@ -110,7 +155,11 @@ export function ViewEditor({ editing, preset = [], onSaved, onClose }: { editing
   };
 
   return (
-    <Dialog title={editing ? VIEW_WORDS.editTitle : VIEW_WORDS.newTitle} width={520} onClose={busy ? () => undefined : onClose}>
+    <Dialog
+      title={editing ? VIEW_WORDS.editTitle : VIEW_WORDS.newTitle}
+      width={520}
+      onClose={busy ? () => undefined : onClose}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -123,7 +172,15 @@ export function ViewEditor({ editing, preset = [], onSaved, onClose }: { editing
             <label htmlFor={nameId} className="dd-view-label">
               {VIEW_WORDS.name}
             </label>
-            <TextField id={nameId} autoFocus value={name} onChange={setName} maxLength={VIEW_NAME_MAX} placeholder={VIEW_WORDS.namePlaceholder} disabled={busy} />
+            <TextField
+              id={nameId}
+              autoFocus
+              value={name}
+              onChange={setName}
+              maxLength={VIEW_NAME_MAX}
+              placeholder={VIEW_WORDS.namePlaceholder}
+              disabled={busy}
+            />
           </Stack>
           <Stack row align="center" justify="space-between" gap={8}>
             <span className="dd-view-label">{VIEW_WORDS.pick}</span>
@@ -131,23 +188,41 @@ export function ViewEditor({ editing, preset = [], onSaved, onClose }: { editing
               {count} {count === 1 ? 'category' : 'categories'}
             </span>
           </Stack>
-          <TextField aria-label="Search categories" placeholder="Search categories" value={search} onChange={setSearch} disabled={busy} />
+          <TextField
+            aria-label="Search categories"
+            placeholder="Search categories"
+            value={search}
+            onChange={setSearch}
+            disabled={busy}
+          />
           <fieldset className="dd-view-picks" disabled={busy} aria-label="Categories to include">
             {listed.map(({ g, shown }) => {
               const whole = picks.groups.has(g.id);
               const some = g.categories.some((c) => picks.categories.has(c.id));
               return (
                 <div key={g.id} className="dd-view-group">
-                  <Check checked={whole} mixed={some} label={g.name} title={VIEW_WORDS.wholeGroup} onChange={() => setPicks((p) => toggleGroup(p, g))} />
+                  <Check
+                    checked={whole}
+                    mixed={some}
+                    label={g.name}
+                    title={VIEW_WORDS.wholeGroup}
+                    onChange={() => setPicks((p) => toggleGroup(p, g))}
+                  />
                   {shown.map((c) => (
                     <div key={c.id} className="dd-view-cat">
-                      <Check checked={whole || picks.categories.has(c.id)} label={c.name} onChange={() => setPicks((p) => toggleCategory(p, g, c.id))} />
+                      <Check
+                        checked={whole || picks.categories.has(c.id)}
+                        label={c.name}
+                        onChange={() => setPicks((p) => toggleCategory(p, g, c.id))}
+                      />
                     </div>
                   ))}
                 </div>
               );
             })}
-            {listed.length === 0 && <Paragraph style={{ margin: 0, color: 'var(--d-muted)' }}>No categories match.</Paragraph>}
+            {listed.length === 0 && (
+              <Paragraph style={{ margin: 0, color: 'var(--d-muted)' }}>No categories match.</Paragraph>
+            )}
           </fieldset>
           {problem && (
             <Paragraph role="alert" style={{ margin: 0, color: 'var(--d-neg-fg)' }}>
@@ -194,7 +269,17 @@ export function reorder<T>(list: T[], moving: T[], target: T, position: 'before'
 }
 
 /** Manage Views: every chip but All, in order, dragged (or moved with the keyboard) to reorder; a view's Edit and Delete. */
-export function ManageViews({ targets, onEdit, onNew, onClose }: { targets: boolean; onEdit: (view: CustomView) => void; onNew: () => void; onClose: () => void }) {
+export function ManageViews({
+  targets,
+  onEdit,
+  onNew,
+  onClose,
+}: {
+  targets: boolean;
+  onEdit: (view: CustomView) => void;
+  onNew: () => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const open = useOpenBudget();
   const [busy, setBusy] = useState(false);
@@ -203,8 +288,12 @@ export function ManageViews({ targets, onEdit, onNew, onClose }: { targets: bool
   const { views, order } = view.customViews;
   const filters = desktopFilters(targets);
   // What desktop draws, All aside; the phone's own filters keep their places in the order saved (order, below).
-  const shown = useMemo(() => order.filter((id) => id !== 'all' && (customViewId(id) !== null || filters.includes(id as FilterId))), [order, filters]);
-  const labelOf = (id: ViewChoice) => views.find((v) => viewChoice(v.id) === id)?.name ?? FILTERS.find((f) => f.id === id)?.label ?? id;
+  const shown = useMemo(
+    () => order.filter((id) => id !== 'all' && (customViewId(id) !== null || filters.includes(id as FilterId))),
+    [order, filters],
+  );
+  const labelOf = (id: ViewChoice) =>
+    views.find((v) => viewChoice(v.id) === id)?.name ?? FILTERS.find((f) => f.id === id)?.label ?? id;
 
   const run = async (changes: Parameters<typeof open.setViews>[0]) => {
     setBusy(true);
@@ -217,12 +306,22 @@ export function ManageViews({ targets, onEdit, onNew, onClose }: { targets: bool
       setBusy(false);
     }
   };
-  const move = (moving: ViewChoice[], target: ViewChoice, position: 'before' | 'after') => void run({ order: reorder(order, moving, target, position) });
+  const move = (moving: ViewChoice[], target: ViewChoice, position: 'before' | 'after') =>
+    void run({ order: reorder(order, moving, target, position) });
 
   return (
     <Dialog title={VIEW_WORDS.manageViews} width={460} onClose={busy ? () => undefined : onClose}>
       <Stack style={{ gap: 12 }}>
-        <SortableList label={VIEW_WORDS.views} items={shown} textOf={labelOf} onMove={move} isDisabled={busy} className="dd-manage-views" rowClassName="dd-manage-row" gripClassName="dd-manage-grip">
+        <SortableList
+          label={VIEW_WORDS.views}
+          items={shown}
+          textOf={labelOf}
+          onMove={move}
+          isDisabled={busy}
+          className="dd-manage-views"
+          rowClassName="dd-manage-row"
+          gripClassName="dd-manage-grip"
+        >
           {(id) => {
             const custom = views.find((v) => viewChoice(v.id) === id);
             const label = labelOf(id);
@@ -249,12 +348,37 @@ export function ManageViews({ targets, onEdit, onNew, onClose }: { targets: bool
                 ) : (
                   <Stack row gap={2}>
                     {/* Up and down, for a reader who would rather not drag; the grip moves by keyboard too (Enter, arrows). */}
-                    <IconButton icon="caret" size={10} label={`Move ${label} up`} className="dd-manage-up" isDisabled={busy || at === 0} onPress={() => move([id], shown[at - 1], 'before')} />
-                    <IconButton icon="caret" size={10} label={`Move ${label} down`} isDisabled={busy || at === shown.length - 1} onPress={() => move([id], shown[at + 1], 'after')} />
+                    <IconButton
+                      icon="caret"
+                      size={10}
+                      label={`Move ${label} up`}
+                      className="dd-manage-up"
+                      isDisabled={busy || at === 0}
+                      onPress={() => move([id], shown[at - 1], 'before')}
+                    />
+                    <IconButton
+                      icon="caret"
+                      size={10}
+                      label={`Move ${label} down`}
+                      isDisabled={busy || at === shown.length - 1}
+                      onPress={() => move([id], shown[at + 1], 'after')}
+                    />
                     {custom && (
                       <>
-                        <IconButton icon="edit" size={12} label={`${VIEW_WORDS.editView}: ${label}`} isDisabled={busy} onPress={() => onEdit(custom)} />
-                        <IconButton icon="trash" size={12} label={`${VIEW_WORDS.deleteView}: ${label}`} isDisabled={busy} onPress={() => setDeleting(id)} />
+                        <IconButton
+                          icon="edit"
+                          size={12}
+                          label={`${VIEW_WORDS.editView}: ${label}`}
+                          isDisabled={busy}
+                          onPress={() => onEdit(custom)}
+                        />
+                        <IconButton
+                          icon="trash"
+                          size={12}
+                          label={`${VIEW_WORDS.deleteView}: ${label}`}
+                          isDisabled={busy}
+                          onPress={() => setDeleting(id)}
+                        />
                       </>
                     )}
                   </Stack>
@@ -284,25 +408,42 @@ export function ManageViews({ targets, onEdit, onNew, onClose }: { targets: bool
 /** Which of the views' dialogs is open; an edit opened from Manage Views goes back to it. */
 export type ViewDialog = { kind: 'new' } | { kind: 'edit'; view: CustomView; back?: boolean } | { kind: 'manage' };
 
-export function ViewDialogHost({ dialog: viewDialog, targets, picked, onDialog, onChoose }: { dialog: ViewDialog | null; targets: boolean; picked: readonly string[]; onDialog: (dialog: ViewDialog | null) => void; onChoose: (filter: ViewChoice) => void }) {
+export function ViewDialogHost({
+  dialog: viewDialog,
+  targets,
+  picked,
+  onDialog,
+  onChoose,
+}: {
+  dialog: ViewDialog | null;
+  targets: boolean;
+  picked: readonly string[];
+  onDialog: (dialog: ViewDialog | null) => void;
+  onChoose: (filter: ViewChoice) => void;
+}) {
   return (
     <>
-    {viewDialog?.kind === 'manage' && (
-      <ManageViews targets={targets} onEdit={(v) => onDialog({ kind: 'edit', view: v, back: true })} onNew={() => onDialog({ kind: 'new' })} onClose={() => onDialog(null)} />
-    )}
-    {(viewDialog?.kind === 'new' || viewDialog?.kind === 'edit') && (
-      <ViewEditor
-        key={viewDialog.kind === 'edit' ? viewDialog.view.id : 'new'}
-        editing={viewDialog.kind === 'edit' ? viewDialog.view : undefined}
-        preset={viewDialog.kind === 'new' ? picked : undefined}
-        onSaved={(id) => {
-          // A new view is chosen as it is made, as YNAB's is; an edit keeps whatever is chosen.
-          if (viewDialog.kind === 'new') onChoose(viewChoice(id));
-          onDialog(viewDialog.kind === 'edit' && viewDialog.back ? { kind: 'manage' } : null);
-        }}
-        onClose={() => onDialog(viewDialog.kind === 'edit' && viewDialog.back ? { kind: 'manage' } : null)}
-      />
-    )}
+      {viewDialog?.kind === 'manage' && (
+        <ManageViews
+          targets={targets}
+          onEdit={(v) => onDialog({ kind: 'edit', view: v, back: true })}
+          onNew={() => onDialog({ kind: 'new' })}
+          onClose={() => onDialog(null)}
+        />
+      )}
+      {(viewDialog?.kind === 'new' || viewDialog?.kind === 'edit') && (
+        <ViewEditor
+          key={viewDialog.kind === 'edit' ? viewDialog.view.id : 'new'}
+          editing={viewDialog.kind === 'edit' ? viewDialog.view : undefined}
+          preset={viewDialog.kind === 'new' ? picked : undefined}
+          onSaved={(id) => {
+            // A new view is chosen as it is made, as YNAB's is; an edit keeps whatever is chosen.
+            if (viewDialog.kind === 'new') onChoose(viewChoice(id));
+            onDialog(viewDialog.kind === 'edit' && viewDialog.back ? { kind: 'manage' } : null);
+          }}
+          onClose={() => onDialog(viewDialog.kind === 'edit' && viewDialog.back ? { kind: 'manage' } : null)}
+        />
+      )}
     </>
   );
 }

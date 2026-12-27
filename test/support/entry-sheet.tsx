@@ -10,7 +10,10 @@ import { withBudget } from './provider';
 
 type Lists = Parameters<typeof EntrySheet>[0]['lists'];
 
-export async function openEntry(lists: Lists, options: { editing?: Transaction; accountId?: string; startDate?: string; onSave?: (c: Change) => Saved } = {}) {
+export async function openEntry(
+  lists: Lists,
+  options: { editing?: Transaction; accountId?: string; startDate?: string; onSave?: (c: Change) => Saved } = {},
+) {
   const host = document.body.appendChild(document.createElement('div'));
   const saved: Change[] = [];
   await act(() =>
@@ -70,7 +73,8 @@ export async function openEntry(lists: Lists, options: { editing?: Transaction; 
     async amount(digits: string) {
       await tap(one('.big-amount'));
       // The pad has no clear key: delete back out as many times as the amount shows characters.
-      for (let left = one('.big-amount').textContent?.length ?? 0; left > 0; left--) await tap(one('.keys button[aria-label="back"]'));
+      for (let left = one('.big-amount').textContent?.length ?? 0; left > 0; left--)
+        await tap(one('.keys button[aria-label="back"]'));
       for (const d of digits) await tap(one(`.keys button[aria-label="${d}"]`));
       await tap(one('.key.done'));
     },
@@ -81,13 +85,20 @@ export async function openEntry(lists: Lists, options: { editing?: Transaction; 
     },
     /** The transaction type shown, and the ones the menu offers. */
     kindShown: () => (one('select[aria-label="Transaction type"]') as HTMLSelectElement).value,
-    kindsOffered: () => [...(one('select[aria-label="Transaction type"]') as HTMLSelectElement).options].map((o) => o.value),
+    kindsOffered: () =>
+      [...(one('select[aria-label="Transaction type"]') as HTMLSelectElement).options].map((o) => o.value),
     kindLocked: () => (one('select[aria-label="Transaction type"]') as HTMLSelectElement).disabled,
     /** Opens the Payee page and reads its payees under their section headings. */
     async payeeSections() {
       await tap(rowWith('Payee'));
       return [...all('ios-page').pop()!.querySelectorAll('section.ios-section')]
-        .map((section) => [section.querySelector('.ios-section-header')?.textContent ?? '', [...section.querySelectorAll('.ios-row-label')].map((n) => n.textContent!)] as const)
+        .map(
+          (section) =>
+            [
+              section.querySelector('.ios-section-header')?.textContent ?? '',
+              [...section.querySelectorAll('.ios-row-label')].map((n) => n.textContent!),
+            ] as const,
+        )
         .filter(([heading]) => heading !== 'Payments and Transfers');
     },
     /** Opens the Payee page and says whether it offers "Transfer Between Accounts". */
@@ -111,13 +122,15 @@ export async function openEntry(lists: Lists, options: { editing?: Transaction; 
         input.dispatchEvent(new Event('input', { bubbles: true }));
       });
     },
-    cleared: (on: boolean) => act(() => {
-      // A tap, as React hears a checkbox: by its click, not a change event.
-      const box = one('input[role="switch"]') as HTMLInputElement;
-      if (box.checked !== on) box.click();
-    }),
+    cleared: (on: boolean) =>
+      act(() => {
+        // A tap, as React hears a checkbox: by its click, not a change event.
+        const box = one('input[role="switch"]') as HTMLInputElement;
+        if (box.checked !== on) box.click();
+      }),
     flag: (name: string) => tap(one(`input[name="flag"][aria-label="${name || 'No flag'}"]`)),
-    kind: (kind: 'out' | 'in' | 'transfer') => choose(one('select[aria-label="Transaction type"]') as HTMLSelectElement, kind),
+    kind: (kind: 'out' | 'in' | 'transfer') =>
+      choose(one('select[aria-label="Transaction type"]') as HTMLSelectElement, kind),
     /** Opens the calendar from the Date row and taps a day of the month shown. */
     async date(iso: string) {
       await tap(rowWith('Date'));
@@ -133,17 +146,25 @@ export async function openEntry(lists: Lists, options: { editing?: Transaction; 
       await tap(one('.cal-title'));
     },
     /** The choices the Repeat row offers, as the person reads them. */
-    repeatOffered: () => [...(one('select[aria-label="Repeat"]') as HTMLSelectElement).options].map((o) => o.textContent),
+    repeatOffered: () =>
+      [...(one('select[aria-label="Repeat"]') as HTMLSelectElement).options].map((o) => o.textContent),
     /** Taps the month and year heading, which opens (or closes) the wheels. */
     openWheels: () => tap(one('.cal-title')),
     /** The month and year the open wheels have chosen. */
-    wheelsOn: () => ({ month: one('.cal-wheel[aria-label="Month"] [aria-selected="true"]').textContent, year: one('.cal-wheel[aria-label="Year"] [aria-selected="true"]').textContent }),
+    wheelsOn: () => ({
+      month: one('.cal-wheel[aria-label="Month"] [aria-selected="true"]').textContent,
+      year: one('.cal-wheel[aria-label="Year"] [aria-selected="true"]').textContent,
+    }),
     /** The month and year the calendar heads its grid with, and whether the wheels are open. */
     calendarShown: () => ({ title: one('.cal-title').textContent, wheels: host.querySelector('.cal-wheels') !== null }),
     /** Taps a day of the month the calendar shows. */
     day(iso: string) {
       const [y, m, d] = iso.split('-').map(Number);
-      return tap(one(`.cal-day[aria-label="${new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(new Date(y, m - 1, d))}"]`));
+      return tap(
+        one(
+          `.cal-day[aria-label="${new Intl.DateTimeFormat('en-US', { dateStyle: 'full' }).format(new Date(y, m - 1, d))}"]`,
+        ),
+      );
     },
     payee: (name: string) => pick('Payee', name),
     /** Types a name no payee has and taps "Create … Payee". */
@@ -167,9 +188,18 @@ export async function openEntry(lists: Lists, options: { editing?: Transaction; 
     from: (name: string) => pick('From', name),
     to: (name: string) => pick('To', name),
     /** The rows of the form with their values, e.g. { Payee: 'Shop', Category: 'Food' }. */
-    rows: () => Object.fromEntries(all('.ios-group > button.ios-row, .ios-group > .ios-row').map((r) => [r.querySelector('.ios-row-label')?.textContent ?? '', r.querySelector('.ios-row-value')?.textContent ?? ''])),
+    rows: () =>
+      Object.fromEntries(
+        all('.ios-group > button.ios-row, .ios-group > .ios-row').map((r) => [
+          r.querySelector('.ios-row-label')?.textContent ?? '',
+          r.querySelector('.ios-row-value')?.textContent ?? '',
+        ]),
+      ),
     /** Whether the number pad is up, and whether the calendar is open. */
-    state: () => ({ pad: one('ios-page').classList.contains('with-pad'), calendar: host.querySelector('.ios-expand.open') !== null }),
+    state: () => ({
+      pad: one('ios-page').classList.contains('with-pad'),
+      calendar: host.querySelector('.ios-expand.open') !== null,
+    }),
     saveEnabled: () => !(one('button[aria-label="Save"]') as HTMLButtonElement).disabled,
     /** The reason line Save showed when the phone refused it, or '' when there is none. */
     saveError: () => host.querySelector('.entry-save-error')?.textContent ?? '',
@@ -177,7 +207,9 @@ export async function openEntry(lists: Lists, options: { editing?: Transaction; 
     async save({ ask = false } = {}) {
       const before = saved.length;
       await tap(one('button[aria-label="Save"]'));
-      const anyway = [...host.querySelectorAll('button')].find((b) => b.textContent?.trim() === 'Save Without Category' || b.textContent?.trim() === 'Save Anyway');
+      const anyway = [...host.querySelectorAll('button')].find(
+        (b) => b.textContent?.trim() === 'Save Without Category' || b.textContent?.trim() === 'Save Anyway',
+      );
       if (anyway && !ask) await tap(anyway as HTMLElement);
       return saved.length > before ? saved[saved.length - 1] : undefined;
     },

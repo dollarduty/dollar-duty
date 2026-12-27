@@ -32,8 +32,22 @@ describe('a budget’s views files', () => {
 
   it('merge view by view across devices, the newest edit winning, a removal kept as null', async () => {
     const io = folder();
-    await writeEntries(io, BUDGET, 'views', PHONE, { v1: bills, v2: { ...bills, name: 'Fun' } }, '2026-12-11T10:00:00.000Z');
-    await writeEntries(io, BUDGET, 'views', DESK, { v1: { ...bills, name: 'Bills & rent' } }, '2026-12-11T09:00:00.000Z');
+    await writeEntries(
+      io,
+      BUDGET,
+      'views',
+      PHONE,
+      { v1: bills, v2: { ...bills, name: 'Fun' } },
+      '2026-12-11T10:00:00.000Z',
+    );
+    await writeEntries(
+      io,
+      BUDGET,
+      'views',
+      DESK,
+      { v1: { ...bills, name: 'Bills & rent' } },
+      '2026-12-11T09:00:00.000Z',
+    );
     await writeEntries(io, BUDGET, 'views', PHONE, { v2: null }, '2026-12-11T08:00:00.000Z');
     // The desk's edit came after the phone's (it had read it), though its clock was behind; so did the phone's removal.
     expect(await viewsOf(io)).toEqual({ v1: { ...bills, name: 'Bills & rent' }, v2: null });
@@ -43,15 +57,28 @@ describe('a budget’s views files', () => {
     const io = folder();
     io.files.set(`${BUDGET}/${entriesFileName('views', DESK)}`, JSON.stringify({ version: 2, views: {} }));
     expect(await readEntries(io, BUDGET, 'views')).toEqual({ unknown: 2 });
-    await expect(writeEntries(io, BUDGET, 'views', PHONE, { v1: bills }, '2026-12-11T10:00:00.000Z')).rejects.toThrow(/views were saved by a later version/);
+    await expect(writeEntries(io, BUDGET, 'views', PHONE, { v1: bills }, '2026-12-11T10:00:00.000Z')).rejects.toThrow(
+      /views were saved by a later version/,
+    );
   });
 
   it('leave targets’ files in the format they had: { version: 1, targets }', async () => {
     const io = folder();
-    await writeEntries(io, BUDGET, 'targets', PHONE, { food: { type: 'NEED', amount: 100 } }, '2026-12-11T10:00:00.000Z');
+    await writeEntries(
+      io,
+      BUDGET,
+      'targets',
+      PHONE,
+      { food: { type: 'NEED', amount: 100 } },
+      '2026-12-11T10:00:00.000Z',
+    );
     const file = JSON.parse(io.files.get(`${BUDGET}/${entriesFileName('targets', PHONE)}`) ?? '');
     expect(Object.keys(file)).toEqual(['version', 'targets']);
-    expect(file.targets.food).toEqual({ value: { type: 'NEED', amount: 100 }, stamp: '2026-12-11T10:00:00.000Z', by: PHONE });
+    expect(file.targets.food).toEqual({
+      value: { type: 'NEED', amount: 100 },
+      stamp: '2026-12-11T10:00:00.000Z',
+      by: PHONE,
+    });
     expect(await readEntries(io, BUDGET, 'views')).toEqual({ entries: {} });
   });
 });

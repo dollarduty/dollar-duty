@@ -34,7 +34,14 @@ const page = (root: HTMLElement) =>
 const visible = (selector: string) =>
   [...document.querySelectorAll<HTMLElement>(selector)].filter((e) => {
     const box = e.getBoundingClientRect();
-    return box.width > 0 && box.height > 0 && box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight;
+    return (
+      box.width > 0 &&
+      box.height > 0 &&
+      box.right > 0 &&
+      box.left < window.innerWidth &&
+      box.bottom > 0 &&
+      box.top < window.innerHeight
+    );
   });
 
 const dialogNamed = (root: HTMLElement, name: RegExp) => within(root).findByRole('dialog', { name });
@@ -90,7 +97,9 @@ export const StepsThroughAndFinishes: Story = {
     if (!holeEl || !atbEl) throw new Error('no ring or Available to Budget');
     const hole = holeEl.getBoundingClientRect();
     const atb = atbEl.getBoundingClientRect();
-    await expect(hole.left <= atb.left && hole.right >= atb.right && hole.top <= atb.top && hole.bottom >= atb.bottom).toBe(false);
+    await expect(
+      hole.left <= atb.left && hole.right >= atb.right && hole.top <= atb.top && hole.bottom >= atb.bottom,
+    ).toBe(false);
     await userEvent.click(within(third).getByRole('button', { name: 'Done' }));
 
     await waitFor(() => expect(canvasElement.querySelector('.st-layer')).toBeNull());

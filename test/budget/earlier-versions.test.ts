@@ -33,7 +33,10 @@ describe('what an earlier version left, and nothing unsent in it', () => {
   it('per budget, an earlier version’s record with no unsent change is removed with its history', () => {
     const origin = phoneWith({
       'dollar-duty.phones': JSON.stringify([PHONE]),
-      [`dollar-duty.phone:${PHONE}`]: JSON.stringify({ queue: { transactions: [], budgets: [], edits: [], notes: [] }, history: { entries: [] } }),
+      [`dollar-duty.phone:${PHONE}`]: JSON.stringify({
+        queue: { transactions: [], budgets: [], edits: [], notes: [] },
+        history: { entries: [] },
+      }),
     });
     const budget = createBudget(origin.tab());
     expect(origin.data.has(`dollar-duty.phone:${PHONE}`)).toBe(false);
@@ -53,7 +56,10 @@ describe('an unsent change an earlier version left', () => {
   it('is counted per budget too, in an earlier version’s record', () => {
     const origin = phoneWith({
       'dollar-duty.phones': JSON.stringify([PHONE]),
-      [`dollar-duty.phone:${PHONE}`]: JSON.stringify({ queue: { transactions: [txn], budgets: [], edits: [], notes: [] }, history: { entries: [] } }),
+      [`dollar-duty.phone:${PHONE}`]: JSON.stringify({
+        queue: { transactions: [txn], budgets: [], edits: [], notes: [] },
+        history: { entries: [] },
+      }),
     });
     expect(createBudget(origin.tab()).view().earlierChanges).toBe(1);
   });
@@ -62,12 +68,19 @@ describe('an unsent change an earlier version left', () => {
     const origin = phoneWith({
       'dollar-duty.queue': JSON.stringify([txn]),
       'dollar-duty.phones': JSON.stringify([PHONE]),
-      [`dollar-duty.phone:${PHONE}`]: JSON.stringify({ queue: { transactions: [txn], budgets: [], edits: [], notes: [] }, history: { entries: [] } }),
+      [`dollar-duty.phone:${PHONE}`]: JSON.stringify({
+        queue: { transactions: [txn], budgets: [], edits: [], notes: [] },
+        history: { entries: [] },
+      }),
     });
     const budget = createBudget(origin.tab());
     budget.discardEarlier();
     expect(budget.view().earlierChanges).toBe(0);
-    expect([...origin.data.keys()].filter((k) => k.startsWith('dollar-duty.queue') || k.includes('phone:') || k === 'dollar-duty.phones')).toEqual([]);
+    expect(
+      [...origin.data.keys()].filter(
+        (k) => k.startsWith('dollar-duty.queue') || k.includes('phone:') || k === 'dollar-duty.phones',
+      ),
+    ).toEqual([]);
   });
 });
 

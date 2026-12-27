@@ -7,7 +7,16 @@
 import { ALL_COMMANDS, budgetVersion, requireVersion, usageOf } from '../engine/agent';
 import { inputsOf, parseArgs } from './args';
 import { usage } from './help';
-import { DEFAULT_STATE, type Host, hostFor, isBudgetPath, type NodeFetch, openBudget, type Place, whichBudget } from './host';
+import {
+  DEFAULT_STATE,
+  type Host,
+  hostFor,
+  isBudgetPath,
+  type NodeFetch,
+  openBudget,
+  type Place,
+  whichBudget,
+} from './host';
 import { OWN, type Session } from './own';
 import { withPlugins } from './plugins';
 
@@ -21,7 +30,10 @@ export interface StatusOptions extends Place {
 }
 
 /** The current month's amount available for each category (the budget tab's categories), one line each. */
-export async function status({ budget, category, state = DEFAULT_STATE, folder, fetch }: StatusOptions, host: Host = hostFor({ state, folder, fetch })): Promise<string[]> {
+export async function status(
+  { budget, category, state = DEFAULT_STATE, folder, fetch }: StatusOptions,
+  host: Host = hostFor({ state, folder, fetch }),
+): Promise<string[]> {
   const view = (await openBudget(budget, host, folder)).budget.view();
   const month = view.months.find((m) => m.month === view.today.slice(0, 7));
   if (!month) throw new Error(`${budget} has no month ${view.today.slice(0, 7)}`);
@@ -65,11 +77,31 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
   const json = Boolean(options.json);
   const dryRun = Boolean(options['dry-run']);
   if (!name || name === 'help' || options.help) {
-    out(json ? JSON.stringify(commands.map(({ run: _, ...c }) => ({ ...c, usage: usageOf(c as (typeof commands)[number]) })), null, 2) : usage(commands));
+    out(
+      json
+        ? JSON.stringify(
+            commands.map(({ run: _, ...c }) => ({ ...c, usage: usageOf(c as (typeof commands)[number]) })),
+            null,
+            2,
+          )
+        : usage(commands),
+    );
     return;
   }
   if (Object.hasOwn(OWN, name)) {
-    const session: Session = { command: name, rest, options, state, folder, fetch: deps.fetch, json, dryRun, out, readStdin, clipboard: deps.clipboard };
+    const session: Session = {
+      command: name,
+      rest,
+      options,
+      state,
+      folder,
+      fetch: deps.fetch,
+      json,
+      dryRun,
+      out,
+      readStdin,
+      clipboard: deps.clipboard,
+    };
     await OWN[name](session);
     return;
   }
@@ -78,7 +110,8 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
     out(usage(commands));
     throw new Error(`Unknown command: ${name}`);
   }
-  const named = options.budget !== undefined ? String(options.budget) : isBudgetPath(rest[0] ?? '') ? rest.shift() : undefined;
+  const named =
+    options.budget !== undefined ? String(options.budget) : isBudgetPath(rest[0] ?? '') ? rest.shift() : undefined;
   // Before the host, which starts to sync: a command that is missing something needs no sign-in to say so.
   const input = command ? await inputsOf(command, rest, options, readStdin) : {};
   // One host for the whole command: two would each take the sync's lock.

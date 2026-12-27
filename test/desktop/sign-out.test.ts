@@ -35,18 +35,26 @@ describe('signing out of the desktop', () => {
 
   it('warns, offline, that what waits would be discarded', async () => {
     const { b } = budgets(two, two, { kind: 'offline' });
-    expect(await syncBeforeSignOut(b)).toEqual({ why: "Couldn't sync: you're offline.", warning: '2 changes not synced yet will be discarded.' });
+    expect(await syncBeforeSignOut(b)).toEqual({
+      why: "Couldn't sync: you're offline.",
+      warning: '2 changes not synced yet will be discarded.',
+    });
   });
 
   it('names every budget that still has something waiting', async () => {
     const elsewhere: Waiting = { name: 'Home', waiting: 1, waitingElsewhere: [{ name: 'Other', waiting: 3 }] };
     const { b } = budgets(elsewhere, elsewhere, { kind: 'unsendable' });
-    expect((await syncBeforeSignOut(b))?.warning).toBe('1 change in Home and 3 changes in Other not synced yet will be discarded.');
+    expect((await syncBeforeSignOut(b))?.warning).toBe(
+      '1 change in Home and 3 changes in Other not synced yet will be discarded.',
+    );
   });
 
   it('drops the token, then stops every sync, then empties the browser', async () => {
     const order: string[] = [];
-    const account = { signOut: () => order.push('token'), forgetBrowser: async () => void order.push('browser') } as unknown as Account;
+    const account = {
+      signOut: () => order.push('token'),
+      forgetBrowser: async () => void order.push('browser'),
+    } as unknown as Account;
     const b = { forget: () => order.push('syncs') } as unknown as Budgets;
     await leave(b, account);
     expect(order).toEqual(['token', 'syncs', 'browser']);

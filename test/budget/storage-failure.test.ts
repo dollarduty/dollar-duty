@@ -8,7 +8,18 @@ import { listen } from '../support/receipts';
 import { GROCERIES, sampleBudget } from '../support/sample-budget';
 import type { MemoryIO } from '../../src/engine/sync';
 
-const draft = (over: object = {}) => ({ accountId: 'CHK', transferAccountId: null, date: '2026-10-20', amount: -25, payee: { id: null, name: 'Corner Shop' }, categoryId: GROCERIES, memo: 'milk', cleared: false, flag: null, ...over });
+const draft = (over: object = {}) => ({
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-20',
+  amount: -25,
+  payee: { id: null, name: 'Corner Shop' },
+  categoryId: GROCERIES,
+  memo: 'milk',
+  cleared: false,
+  flag: null,
+  ...over,
+});
 
 /** An open budget whose storage can be made to refuse writes, as a full one does. */
 async function opened() {
@@ -46,14 +57,20 @@ describe('a write the phone refuses', () => {
     const { budget, fill } = await opened();
     fill();
     expect(() => budget.change({ add: draft() })).not.toThrow();
-    expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'not-saved', reason: expect.stringMatching(/quota/i) } });
+    expect(budget.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'not-saved', reason: expect.stringMatching(/quota/i) },
+    });
   });
 
   it('change() reports saved, or why not, so the entry sheet can react', async () => {
     const { budget, fill, free } = await opened();
     expect(budget.change({ add: draft({ memo: 'kept' }) })).toEqual({ saved: true });
     fill();
-    expect(budget.change({ add: draft({ memo: 'refused' }) })).toMatchObject({ saved: false, problem: { kind: 'not-saved', reason: expect.stringMatching(/quota/i) } });
+    expect(budget.change({ add: draft({ memo: 'refused' }) })).toMatchObject({
+      saved: false,
+      problem: { kind: 'not-saved', reason: expect.stringMatching(/quota/i) },
+    });
     free();
     expect(budget.change({ add: draft({ memo: 'kept again' }) })).toEqual({ saved: true });
   });

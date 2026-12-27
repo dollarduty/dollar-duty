@@ -6,16 +6,21 @@ import { useBack } from './back';
 
 /** The controls Tab reaches in `box`, in order: enabled, and not inside a part hidden from assistive tech. */
 const reachable = (box: HTMLElement) =>
-  [...box.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')].filter(
-    (el) => !el.matches(':disabled') && !el.closest('[aria-hidden="true"], [inert]'),
-  );
+  [
+    ...box.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'),
+  ].filter((el) => !el.matches(':disabled') && !el.closest('[aria-hidden="true"], [inert]'));
 
 /**
  * Keeps focus in `box` while it is in the page. `placed` is false while the popover is still hidden, being measured:
  * focus waits for it. `first` picks the control to focus on opening (the first one Tab reaches if it finds none); with
  * none, the box itself takes focus, so it needs tabindex="-1".
  */
-export function usePopoverFocus(box: RefObject<HTMLElement | null>, placed: boolean, onClose: () => void, first?: (box: HTMLElement) => HTMLElement | null) {
+export function usePopoverFocus(
+  box: RefObject<HTMLElement | null>,
+  placed: boolean,
+  onClose: () => void,
+  first?: (box: HTMLElement) => HTMLElement | null,
+) {
   useBack(true, onClose);
 
   // On opening, what had focus is where focus goes back to when the popover goes.
@@ -25,7 +30,8 @@ export function usePopoverFocus(box: RefObject<HTMLElement | null>, placed: bool
     return () => {
       // Only if focus was still with the popover (or lost with it): a tap elsewhere that moved it is left alone.
       const now = document.activeElement;
-      if (opener?.isConnected && (!now || now === document.body || el?.contains(now))) opener.focus({ preventScroll: true });
+      if (opener?.isConnected && (!now || now === document.body || el?.contains(now)))
+        opener.focus({ preventScroll: true });
     };
   }, [box]);
 
@@ -43,7 +49,12 @@ export function usePopoverFocus(box: RefObject<HTMLElement | null>, placed: bool
       e.preventDefault();
       if (!controls.length) return el.focus();
       const at = controls.indexOf(document.activeElement as HTMLElement);
-      const next = at < 0 ? (e.shiftKey ? controls.length - 1 : 0) : (at + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
+      const next =
+        at < 0
+          ? e.shiftKey
+            ? controls.length - 1
+            : 0
+          : (at + (e.shiftKey ? -1 : 1) + controls.length) % controls.length;
       controls[next].focus();
     };
     window.addEventListener('keydown', onKey);

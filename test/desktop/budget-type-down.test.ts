@@ -35,27 +35,40 @@ afterEach(async () => {
 });
 
 const row = (id: string) =>
-  h('tr', { key: id, 'data-budget-row': '' }, h('td', null, id), h('td', null, h(BudgetedCell, { month: '2026-12', categoryId: id, name: id, budgeted: 0, waiting: false })));
+  h(
+    'tr',
+    { key: id, 'data-budget-row': '' },
+    h('td', null, id),
+    h('td', null, h(BudgetedCell, { month: '2026-12', categoryId: id, name: id, budgeted: 0, waiting: false })),
+  );
 const openField = () => host.querySelector<HTMLInputElement>('input');
-const press = (key: string) => act(() => void openField()?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
+const press = (key: string) =>
+  act(() => void openField()?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })));
 
-it.each(['Tab', 'Enter', 'ArrowDown'])('%s after a figure leaves the next row’s field open and its figure selected, so typing replaces it', async (key) => {
-  await act(() => render(h('table', null, h('tbody', null, row('Rent'), row('Food'))), host));
-  await act(() => host.querySelector<HTMLElement>('[data-budget-cell]')?.click());
-  const first = openField();
-  if (first) first.value = '11';
-  await press(key);
-  expect(changes).toEqual([{ budget: 11, month: '2026-12', categoryId: 'Rent' }]);
-  const next = openField();
-  expect(next?.getAttribute('aria-label')).toMatch(/^Food,/);
-  expect([next?.selectionStart, next?.selectionEnd]).toEqual([0, next?.value.length]);
-  expect(host.querySelectorAll('input')).toHaveLength(1);
-});
+it.each(['Tab', 'Enter', 'ArrowDown'])(
+  '%s after a figure leaves the next row’s field open and its figure selected, so typing replaces it',
+  async (key) => {
+    await act(() => render(h('table', null, h('tbody', null, row('Rent'), row('Food'))), host));
+    await act(() => host.querySelector<HTMLElement>('[data-budget-cell]')?.click());
+    const first = openField();
+    if (first) first.value = '11';
+    await press(key);
+    expect(changes).toEqual([{ budget: 11, month: '2026-12', categoryId: 'Rent' }]);
+    const next = openField();
+    expect(next?.getAttribute('aria-label')).toMatch(/^Food,/);
+    expect([next?.selectionStart, next?.selectionEnd]).toEqual([0, next?.value.length]);
+    expect(host.querySelectorAll('input')).toHaveLength(1);
+  },
+);
 
-it.each([['down', 'third'], ['up', 'first']] as const)('Enter in the register opens the same field a row %s before another key can come', (move, to) => {
+it.each([
+  ['down', 'third'],
+  ['up', 'first'],
+] as const)('Enter in the register opens the same field a row %s before another key can come', (move, to) => {
   const opened: string[] = [];
   const table = host.appendChild(document.createElement('table'));
-  table.innerHTML = '<tbody><tr id="first"><td data-field="outflow"></td></tr><tr id="second"><td data-field="outflow"></td></tr><tr id="third"><td data-field="outflow"></td></tr></tbody>';
+  table.innerHTML =
+    '<tbody><tr id="first"><td data-field="outflow"></td></tr><tr id="second"><td data-field="outflow"></td></tr><tr id="third"><td data-field="outflow"></td></tr></tbody>';
   table.addEventListener('click', (e) => opened.push((e.target as HTMLElement).closest('tr')?.id ?? ''));
   const cell = table.querySelector<HTMLElement>('#second td');
   if (cell) openBelow(cell, 'outflow', move);

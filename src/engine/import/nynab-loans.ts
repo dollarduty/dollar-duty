@@ -3,11 +3,19 @@ import { idFromSeed } from '../budget/changes';
 import { type LoanKind, type LoanTerms, onDay } from '../core/loans';
 import type { NynabAccount, NynabAccountType, NynabTransaction } from '../core/nynab-types';
 
-const LOAN_KIND: Partial<Record<NynabAccountType, LoanKind>> = { mortgage: 'mortgage', autoLoan: 'auto', studentLoan: 'student', personalLoan: 'personal', medicalDebt: 'medical', otherDebt: 'other' };
+const LOAN_KIND: Partial<Record<NynabAccountType, LoanKind>> = {
+  mortgage: 'mortgage',
+  autoLoan: 'auto',
+  studentLoan: 'student',
+  personalLoan: 'personal',
+  medicalDebt: 'medical',
+  otherDebt: 'other',
+};
 
 /** An account's loan details as new YNAB keeps them, in Dollar Duty's terms; null when it has none. */
 export function nynabLoan(a: NynabAccount): LoanTerms | null {
-  const by = (d: Record<string, number> | null | undefined, unit: number) => Object.fromEntries(Object.entries(d ?? {}).map(([day, v]) => [day.slice(0, 10), v / unit]));
+  const by = (d: Record<string, number> | null | undefined, unit: number) =>
+    Object.fromEntries(Object.entries(d ?? {}).map(([day, v]) => [day.slice(0, 10), v / unit]));
   const rates = by(a.debt_interest_rates, 1000);
   const payments = by(a.debt_minimum_payments, 1000);
   const escrow = by(a.debt_escrow_amounts, 1000);
@@ -32,8 +40,12 @@ export function loanCharges(a: NynabAccount, own: NynabTransaction[], scale: num
   if (!terms || !own.length) return [];
   type Cleared = 'cleared' | 'uncleared';
   const stateOf = (t: NynabTransaction): Cleared => (t.cleared === 'uncleared' ? 'uncleared' : 'cleared');
-  const sum = (ts: NynabTransaction[], state: Cleared) => ts.reduce((n, t) => (stateOf(t) === state ? n + t.amount : n), 0);
-  const missing = { cleared: a.cleared_balance - sum(own, 'cleared'), uncleared: a.uncleared_balance - sum(own, 'uncleared') };
+  const sum = (ts: NynabTransaction[], state: Cleared) =>
+    ts.reduce((n, t) => (stateOf(t) === state ? n + t.amount : n), 0);
+  const missing = {
+    cleared: a.cleared_balance - sum(own, 'cleared'),
+    uncleared: a.uncleared_balance - sum(own, 'uncleared'),
+  };
   if ((!missing.cleared && !missing.uncleared) || missing.cleared > 0 || missing.uncleared > 0) return [];
 
   const charge = (of: NynabTransaction, amount: number, cleared: Cleared): NynabTransaction => ({
@@ -70,5 +82,7 @@ export function loanCharges(a: NynabAccount, own: NynabTransaction[], scale: num
     return true;
   });
   if (settled) return made;
-  return (['cleared', 'uncleared'] as const).flatMap((state) => (missing[state] ? [charge(days[days.length - 1], missing[state], state)] : []));
+  return (['cleared', 'uncleared'] as const).flatMap((state) =>
+    missing[state] ? [charge(days[days.length - 1], missing[state], state)] : [],
+  );
 }

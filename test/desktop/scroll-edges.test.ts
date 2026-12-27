@@ -16,12 +16,12 @@ describe('the edge cues', () => {
     expect(scrollEdges(120, 798, 499)).toEqual({ start: true, end: true });
   });
 
-  test('show only the names one at the end, a zoomed page\'s fraction short of it too', () => {
+  test("show only the names one at the end, a zoomed page's fraction short of it too", () => {
     expect(scrollEdges(299, 798, 499)).toEqual({ start: true, end: false });
     expect(scrollEdges(298.5, 798, 499)).toEqual({ start: true, end: false });
   });
 
-  test('read a right-to-left page\'s negative scroll the same', () => {
+  test("read a right-to-left page's negative scroll the same", () => {
     expect(scrollEdges(-120, 798, 499)).toEqual({ start: true, end: true });
     expect(scrollEdges(-299, 798, 499)).toEqual({ start: true, end: false });
   });

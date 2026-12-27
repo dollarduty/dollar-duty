@@ -13,7 +13,19 @@ const BLINKS: ReadonlySet<Mood> = new Set<Mood>(['watch', 'eager', 'hopeful']);
 const ROUND = 10;
 
 /** Him and his crew. A tap tickles him; keep on and he goes dizzy. */
-function Mascot({ leaving, mood, open, still, theme }: { leaving: boolean; mood: Mood; open: number; still: boolean; theme: Theme }) {
+function Mascot({
+  leaving,
+  mood,
+  open,
+  still,
+  theme,
+}: {
+  leaving: boolean;
+  mood: Mood;
+  open: number;
+  still: boolean;
+  theme: Theme;
+}) {
   const svg = useRef<SVGSVGElement>(null);
   const shown = useRef<Face>(REST);
   const born = useRef<number | null>(null);
@@ -41,7 +53,8 @@ function Mascot({ leaving, mood, open, still, theme }: { leaving: boolean; mood:
     const draw = (face: Face, blink: number, turn: number) => {
       shown.current = face;
       him.innerHTML = guySvg(theme, face, blink, turn);
-      for (const [i, worker] of crew.entries()) worker.setAttribute('transform', `translate(0 ${-(face.lift + (face.hops[i] ?? 0)).toFixed(1)})`);
+      for (const [i, worker] of crew.entries())
+        worker.setAttribute('transform', `translate(0 ${-(face.lift + (face.hops[i] ?? 0)).toFixed(1)})`);
     };
     if (still) {
       draw(heldFace(playing), 0, 0);
@@ -81,7 +94,11 @@ function Name({ theme }: { theme: Theme }) {
 }
 
 /** The colours and lengths the stylesheet takes (styles/shell/launch.css). */
-export const launchVars = (theme: Theme) => ({ '--launch-paper': PAINT[theme].paper, '--launch-ink': PAINT[theme].ink, '--launch-line': PAINT[theme].duty });
+export const launchVars = (theme: Theme) => ({
+  '--launch-paper': PAINT[theme].paper,
+  '--launch-ink': PAINT[theme].ink,
+  '--launch-line': PAINT[theme].duty,
+});
 
 export interface LaunchScreenProps {
   /** What is up; once he goes, what was. */
@@ -100,9 +117,19 @@ export interface LaunchScreenProps {
 }
 
 export function LaunchScreen({ up, leaving, mood, words, open, theme, still, onSaved, onRetry }: LaunchScreenProps) {
-  const vars = { ...launchVars(theme), '--launch-stays': `${leaving?.stays ?? 0}ms`, '--launch-goes': `${leaving?.goes ?? 0}ms` } as CSSProperties;
+  const vars = {
+    ...launchVars(theme),
+    '--launch-stays': `${leaving?.stays ?? 0}ms`,
+    '--launch-goes': `${leaving?.goes ?? 0}ms`,
+  } as CSSProperties;
   return (
-    <div className="launch" style={vars} data-up={up} data-leaving={leaving ? leaving.goodbye : undefined} data-still={still || undefined}>
+    <div
+      className="launch"
+      style={vars}
+      data-up={up}
+      data-leaving={leaving ? leaving.goodbye : undefined}
+      data-still={still || undefined}
+    >
       <div className="launch-paper" />
       <div className="launch-top">
         <Name theme={theme} />

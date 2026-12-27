@@ -9,7 +9,12 @@ import { budget } from './household';
 
 const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
 const TODAY = '2026-02-15';
-const NOTES: Record<string, string> = { 'c-rent': '  Due on the 1st\nMade-up landlord ', 'c-phone': 'Family plan', 'c-games': 'عيد 🎮', 'c-card': 'Pay in full' };
+const NOTES: Record<string, string> = {
+  'c-rent': '  Due on the 1st\nMade-up landlord ',
+  'c-phone': 'Family plan',
+  'c-games': 'عيد 🎮',
+  'c-card': 'Pay in full',
+};
 
 function noted(rules: 'ynab4' | 'nynab') {
   const b = budget();
@@ -26,14 +31,20 @@ const notesIn = (entities: Entities, rules: 'ynab4' | 'nynab') => {
   return Object.fromEntries(rows.flatMap((c) => (c.note ? [[c.name, c.note]] : [])));
 };
 
-const OWN = { Rent: 'Due on the 1st\nMade-up landlord', 'Bills- Monthly: Phone': 'Family plan', 'Fun: Games': 'عيد 🎮' };
+const OWN = {
+  Rent: 'Due on the 1st\nMade-up landlord',
+  'Bills- Monthly: Phone': 'Family plan',
+  'Fun: Games': 'عيد 🎮',
+};
 
 describe('category notes on import', () => {
   it('come across on YNAB4’s rules, a card payment category’s reported left out', () => {
     const made = noted('ynab4');
     expect(made.report.ok).toBe(true);
     expect(notesIn(made.entities, 'ynab4')).toEqual(OWN);
-    expect(made.report.dropped.filter((d) => d.startsWith('Notes'))).toEqual(['Notes of 1 credit card payment category: they need nYNAB’s numbers.']);
+    expect(made.report.dropped.filter((d) => d.startsWith('Notes'))).toEqual([
+      'Notes of 1 credit card payment category: they need nYNAB’s numbers.',
+    ]);
   });
 
   it('come across on nYNAB’s rules, the card payment category’s too', () => {
@@ -45,7 +56,8 @@ describe('category notes on import', () => {
 
   it.each(['ynab4', 'nynab'] as const)('are kept by a fresh start, a group’s too (%s rules)', (rules) => {
     const { entities } = noted(rules);
-    for (const e of entities.values()) if (e.entityType === 'masterCategory' && e.name === 'Bills- Monthly') e.note = 'From checking';
+    for (const e of entities.values())
+      if (e.entityType === 'masterCategory' && e.name === 'Bills- Monthly') e.note = 'From checking';
     const before = notesIn(entities, rules);
     expect(before).toMatchObject({ ...OWN, 'Bills- Monthly': 'From checking' });
     const plan = freshStart(entities.values(), { name: 'Fresh', today: TODAY, rules, targets: {} });

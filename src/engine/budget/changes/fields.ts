@@ -3,10 +3,55 @@
 // are built on these and know nothing of the entities' shapes.
 import type { Handling } from '../../core/math';
 import { recurrenceOf, startDayOf } from '../../core/schedule';
-import { type AccountType, categoryBudgetId, flagOf, isCleared, isIncome, monthOfCategoryBudget, preYnabDebtCategoryId, SPLIT, transferPayeeId } from '../../core/schema';
+import {
+  type AccountType,
+  categoryBudgetId,
+  flagOf,
+  isCleared,
+  isIncome,
+  monthOfCategoryBudget,
+  preYnabDebtCategoryId,
+  SPLIT,
+  transferPayeeId,
+} from '../../core/schema';
 import type { Entity } from '../../sync';
 import { matchedCopies, originalOfCopy, writeImported, writeMatch, writeUnmatch } from './importing';
-import { addAccount, addCategory, addMaster, cell, combinePayee, create, createSchedule, debtCategory, deleteAccount, draftOf, entry, formatsProblem, hideAccount, indexOf, isMatched, linesOf, liveAs, liveOf, noteCheckNumber, onAccount, onTx, payeeName, removeCategory, renameAccount, sameAmount, scheduled, scheduleDraftOf, subCategoriesOf, subsOf, subTransactions, syncOtherSides, text, transaction, transferPayee } from './records';
+import {
+  addAccount,
+  addCategory,
+  addMaster,
+  cell,
+  combinePayee,
+  create,
+  createSchedule,
+  debtCategory,
+  deleteAccount,
+  draftOf,
+  entry,
+  formatsProblem,
+  hideAccount,
+  indexOf,
+  isMatched,
+  linesOf,
+  liveAs,
+  liveOf,
+  noteCheckNumber,
+  onAccount,
+  onTx,
+  payeeName,
+  removeCategory,
+  renameAccount,
+  sameAmount,
+  scheduled,
+  scheduleDraftOf,
+  subCategoriesOf,
+  subsOf,
+  subTransactions,
+  syncOtherSides,
+  text,
+  transaction,
+  transferPayee,
+} from './records';
 import type { Ctx, Field, Line, RuleOperator, Values } from '../model';
 
 const equal = <V>(a: V, b: V) => a === b;
@@ -18,9 +63,16 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
     read: (c, id) => {
       const e = c.live(id);
       if (e?.entityType !== 'budgetMetaData') return undefined;
-      return { currencyLocale: String(e.currencyLocale ?? ''), dateLocale: String(e.dateLocale ?? ''), currencyISOSymbol: (e.currencyISOSymbol as string | null | undefined) ?? null };
+      return {
+        currencyLocale: String(e.currencyLocale ?? ''),
+        dateLocale: String(e.dateLocale ?? ''),
+        currencyISOSymbol: (e.currencyISOSymbol as string | null | undefined) ?? null,
+      };
     },
-    same: (a, b) => a.currencyLocale === b.currencyLocale && a.dateLocale === b.dateLocale && a.currencyISOSymbol === b.currencyISOSymbol,
+    same: (a, b) =>
+      a.currencyLocale === b.currencyLocale &&
+      a.dateLocale === b.dateLocale &&
+      a.currencyISOSymbol === b.currencyISOSymbol,
     write: (c, id, v) => {
       const problem = formatsProblem(v);
       if (problem) return problem;
@@ -29,7 +81,8 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       const patch: Partial<Entity> = {};
       if (e.currencyLocale !== v.currencyLocale) patch.currencyLocale = v.currencyLocale;
       if (e.dateLocale !== v.dateLocale) patch.dateLocale = v.dateLocale;
-      if (((e.currencyISOSymbol as string | null | undefined) ?? null) !== v.currencyISOSymbol) patch.currencyISOSymbol = v.currencyISOSymbol;
+      if (((e.currencyISOSymbol as string | null | undefined) ?? null) !== v.currencyISOSymbol)
+        patch.currencyISOSymbol = v.currencyISOSymbol;
       if (Object.keys(patch).length) c.replica.write(id, patch);
       return undefined;
     },
@@ -41,7 +94,9 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       // A card's payment category on new YNAB's rules is its Pre-YNAB Debt category, made when money is first assigned to it.
       const month = monthOfCategoryBudget(id);
       const categoryId = month ? id.slice(categoryBudgetId(month, '').length) : '';
-      const accountId = categoryId.startsWith(preYnabDebtCategoryId('')) ? categoryId.slice(preYnabDebtCategoryId('').length) : null;
+      const accountId = categoryId.startsWith(preYnabDebtCategoryId(''))
+        ? categoryId.slice(preYnabDebtCategoryId('').length)
+        : null;
       if (accountId && !c.live(categoryId)) {
         if (c.live(accountId)?.entityType !== 'account') return 'The account is gone';
         const why = debtCategory(c, accountId);
@@ -50,8 +105,16 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       return cell(c, id, { budgeted: c.round(v) });
     },
   },
-  overspending: { read: (c, id) => (c.live(id)?.overspendingHandling as Handling | null | undefined) ?? null, same: equal, write: (c, id, v) => cell(c, id, { overspendingHandling: v }) },
-  note: { read: (c, id) => text(c.live(id)?.note), same: sameText, write: (c, id, v) => cell(c, id, { note: v.trim() || null }) },
+  overspending: {
+    read: (c, id) => (c.live(id)?.overspendingHandling as Handling | null | undefined) ?? null,
+    same: equal,
+    write: (c, id, v) => cell(c, id, { overspendingHandling: v }),
+  },
+  note: {
+    read: (c, id) => text(c.live(id)?.note),
+    same: sameText,
+    write: (c, id, v) => cell(c, id, { note: v.trim() || null }),
+  },
   tx: {
     read: (c, id) => {
       const e = transaction(c, id);
@@ -59,7 +122,14 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
     },
     // What a transaction must still look like for deleting it to be what the person meant. A transfer's payee
     // and category follow its accounts, so only plain transactions are held to them.
-    same: (a, b, c) => (!a || !b ? a === b : a.date === b.date && sameAmount(a.amount, b.amount, c) && sameText(a.memo, b.memo) && (Boolean(a.transferAccountId || b.transferAccountId) || (a.categoryId === b.categoryId && payeeName(a.payee) === payeeName(b.payee)))),
+    same: (a, b, c) =>
+      !a || !b
+        ? a === b
+        : a.date === b.date &&
+          sameAmount(a.amount, b.amount, c) &&
+          sameText(a.memo, b.memo) &&
+          (Boolean(a.transferAccountId || b.transferAccountId) ||
+            (a.categoryId === b.categoryId && payeeName(a.payee) === payeeName(b.payee))),
     write: (c, id, v) => {
       if (v) return create(c, id, v);
       // biome-ignore lint/style/noNonNullAssertion: a field is written only on a transaction the log already holds
@@ -81,8 +151,18 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       return scheduleDraftOf(c, e);
     },
     // What a schedule must still look like for deleting it to be what the person meant.
-    same: (a, b, c) => (!a || !b ? a === b : a.date === b.date && a.frequency === b.frequency && sameAmount(a.amount, b.amount, c) && sameText(a.memo, b.memo) && a.transferAccountId === b.transferAccountId && (Boolean(a.transferAccountId) || (a.categoryId === b.categoryId && payeeName(a.payee) === payeeName(b.payee)))),
-    write: (c, id, v) => (v ? createSchedule(c, id, v, startDayOf(v.frequency, v.date)) : void c.replica.write(id, { isTombstone: true })),
+    same: (a, b, c) =>
+      !a || !b
+        ? a === b
+        : a.date === b.date &&
+          a.frequency === b.frequency &&
+          sameAmount(a.amount, b.amount, c) &&
+          sameText(a.memo, b.memo) &&
+          a.transferAccountId === b.transferAccountId &&
+          (Boolean(a.transferAccountId) ||
+            (a.categoryId === b.categoryId && payeeName(a.payee) === payeeName(b.payee))),
+    write: (c, id, v) =>
+      v ? createSchedule(c, id, v, startDayOf(v.frequency, v.date)) : void c.replica.write(id, { isTombstone: true }),
   },
   recurrence: {
     read: (c, id) => {
@@ -94,17 +174,52 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
     write: (c, id, v) => {
       // biome-ignore lint/style/noNonNullAssertion: a recurrence is written only on a schedule the log holds
       const now = recurrenceOf(scheduled(c, id)!)!;
-      return void c.replica.write(id, { ...(now.date !== v.date && { date: v.date }), ...(now.frequency !== v.frequency && { frequency: v.frequency }), ...(now.startDay !== v.startDay && { twiceAMonthStartDay: v.startDay }) });
+      return void c.replica.write(id, {
+        ...(now.date !== v.date && { date: v.date }),
+        ...(now.frequency !== v.frequency && { frequency: v.frequency }),
+        ...(now.startDay !== v.startDay && { twiceAMonthStartDay: v.startDay }),
+      });
     },
   },
-  date: onTx((e) => String(e.date), equal, (v) => ({ date: v }), true),
-  amount: onTx((e, c) => c.round(Number(e.amount ?? 0)), sameAmount, (v, _, c) => ({ amount: c.round(v) }), true),
-  memo: onTx((e) => text(e.memo), sameText, (v) => ({ memo: v.trim() || null }), true),
-  cleared: onTx((e) => isCleared(e.cleared), equal, (v, e) => ({ cleared: v ? (e.cleared === 'Reconciled' ? 'Reconciled' : 'Cleared') : 'Uncleared' })),
-  reconciled: onTx((e) => e.cleared === 'Reconciled', equal, (v) => ({ cleared: v ? 'Reconciled' : 'Cleared' })),
+  date: onTx(
+    (e) => String(e.date),
+    equal,
+    (v) => ({ date: v }),
+    true,
+  ),
+  amount: onTx(
+    (e, c) => c.round(Number(e.amount ?? 0)),
+    sameAmount,
+    (v, _, c) => ({ amount: c.round(v) }),
+    true,
+  ),
+  memo: onTx(
+    (e) => text(e.memo),
+    sameText,
+    (v) => ({ memo: v.trim() || null }),
+    true,
+  ),
+  cleared: onTx(
+    (e) => isCleared(e.cleared),
+    equal,
+    (v, e) => ({ cleared: v ? (e.cleared === 'Reconciled' ? 'Reconciled' : 'Cleared') : 'Uncleared' }),
+  ),
+  reconciled: onTx(
+    (e) => e.cleared === 'Reconciled',
+    equal,
+    (v) => ({ cleared: v ? 'Reconciled' : 'Cleared' }),
+  ),
   // One side only: approving a transfer is a fact for each side.
-  accepted: onTx((e) => e.accepted !== false, equal, (v) => ({ accepted: v })),
-  flag: onTx((e) => (e.flag as string | null) ?? null, equal, (v) => ({ flag: flagOf(v) })),
+  accepted: onTx(
+    (e) => e.accepted !== false,
+    equal,
+    (v) => ({ accepted: v }),
+  ),
+  flag: onTx(
+    (e) => (e.flag as string | null) ?? null,
+    equal,
+    (v) => ({ flag: flagOf(v) }),
+  ),
   // A transaction's own: never copied to the other side of a transfer. One that reads as a number becomes its account's last.
   checkNumber: {
     read: (c, id) => {
@@ -120,7 +235,11 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       return undefined;
     },
   },
-  categoryId: onTx((e) => (e.categoryId as string | null) ?? null, equal, (v) => ({ categoryId: v })),
+  categoryId: onTx(
+    (e) => (e.categoryId as string | null) ?? null,
+    equal,
+    (v) => ({ categoryId: v }),
+  ),
   // The other side of a transfer now comes from (or goes to) the new account: its target and transfer payee follow.
   accountId: {
     read: (c, id) => {
@@ -132,12 +251,17 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       // biome-ignore lint/style/noNonNullAssertion: an account is written only on a transaction the log already holds
       const e = entry(c, id)!;
       if (c.live(v)?.entityType !== 'account') return 'Account not found in the budget';
-      const partner = e.entityType === 'transaction' && e.transferTransactionId ? transaction(c, String(e.transferTransactionId)) : undefined;
+      const partner =
+        e.entityType === 'transaction' && e.transferTransactionId
+          ? transaction(c, String(e.transferTransactionId))
+          : undefined;
       // Desktop may have changed the transfer since: never one from an account to itself.
-      if (e.targetAccountId === v || partner?.accountId === v) return 'A transfer can’t go to the account it comes from';
+      if (e.targetAccountId === v || partner?.accountId === v)
+        return 'A transfer can’t go to the account it comes from';
       c.replica.write(id, { accountId: v });
       if (e.entityType === 'transaction') noteCheckNumber(c, v, text(e.checkNumber));
-      if (partner && partner.transferTransactionId === id) c.replica.write(partner.entityId, { targetAccountId: v, payeeId: transferPayee(c, v) });
+      if (partner && partner.transferTransactionId === id)
+        c.replica.write(partner.entityId, { targetAccountId: v, payeeId: transferPayee(c, v) });
       return undefined;
     },
   },
@@ -146,11 +270,23 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
   lines: (() => {
     const field = onTx<Line[]>(
       (e, c) => (e.categoryId === SPLIT ? linesOf(c, e) : []),
-      (a, b, c) => a.length === b.length && a.every((l, i) => l.categoryId === b[i].categoryId && (l.transferAccountId ?? null) === (b[i].transferAccountId ?? null) && sameAmount(l.amount, b[i].amount, c) && sameText(l.memo, b[i].memo)),
+      (a, b, c) =>
+        a.length === b.length &&
+        a.every(
+          (l, i) =>
+            l.categoryId === b[i].categoryId &&
+            (l.transferAccountId ?? null) === (b[i].transferAccountId ?? null) &&
+            sameAmount(l.amount, b[i].amount, c) &&
+            sameText(l.memo, b[i].memo),
+        ),
       (v, e, c) => {
         if (!v.length) return { subTransactions: [] };
         const subs = subTransactions(c, e.entityId, v, c.seed, undefined, e.entityType === 'scheduledTransaction');
-        return { categoryId: SPLIT, amount: c.round(subs.reduce((sum, s) => sum + Number(s.amount), 0)), subTransactions: subs };
+        return {
+          categoryId: SPLIT,
+          amount: c.round(subs.reduce((sum, s) => sum + Number(s.amount), 0)),
+          subTransactions: subs,
+        };
       },
     );
     return {
@@ -179,17 +315,36 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       // Undoing an add: the account goes with what it brought, as desktop deletes an account. Its debt category's
       // month rows go too: desktop can't load a row whose category is gone.
       const debt = preYnabDebtCategoryId(id);
-      const rows = liveOf(c, 'monthlyCategoryBudget').filter((e) => e.categoryId === debt).map((e) => e.entityId);
-      for (const k of [id, transferPayeeId(id), debt, ...rows]) if (c.live(k)) c.replica.write(k, { isTombstone: true });
+      const rows = liveOf(c, 'monthlyCategoryBudget')
+        .filter((e) => e.categoryId === debt)
+        .map((e) => e.entityId);
+      for (const k of [id, transferPayeeId(id), debt, ...rows])
+        if (c.live(k)) c.replica.write(k, { isTombstone: true });
     },
   },
   accountName: onAccount((e) => text(e.accountName), sameText, renameAccount),
-  accountNote: onAccount((e) => text(e.note), sameText, (c, id, v) => void c.replica.write(id, { note: v.trim() || null })),
-  accountType: onAccount((e) => e.accountType as AccountType, equal, (c, id, v) => void c.replica.write(id, { accountType: v })),
+  accountNote: onAccount(
+    (e) => text(e.note),
+    sameText,
+    (c, id, v) => void c.replica.write(id, { note: v.trim() || null }),
+  ),
+  accountType: onAccount(
+    (e) => e.accountType as AccountType,
+    equal,
+    (c, id, v) => void c.replica.write(id, { accountType: v }),
+  ),
   hidden: onAccount((e) => e.hidden === true, equal, hideAccount),
   // Desktop's account editor switches this alone: the transactions keep their categories, and its math follows the account.
-  accountOnBudget: onAccount((e) => e.onBudget !== false, equal, (c, id, v) => void c.replica.write(id, { onBudget: v })),
-  accountIndex: onAccount((e) => Number(e.sortableIndex ?? 0), equal, (c, id, v) => void c.replica.write(id, { sortableIndex: v })),
+  accountOnBudget: onAccount(
+    (e) => e.onBudget !== false,
+    equal,
+    (c, id, v) => void c.replica.write(id, { onBudget: v }),
+  ),
+  accountIndex: onAccount(
+    (e) => Number(e.sortableIndex ?? 0),
+    equal,
+    (c, id, v) => void c.replica.write(id, { sortableIndex: v }),
+  ),
   // A live account reads false; once deleted it reads as gone, so an undo of the delete is refused.
   accountDeleted: onAccount(() => false, equal, deleteAccount),
   lastReconciled: onAccount(
@@ -217,14 +372,23 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
     same: (a, b) => (!a || !b ? a === b : sameText(a.name, b.name)),
     write: addMaster,
   },
-  categoryName: { read: (c, id) => (liveAs(c, id, 'category') ? text(c.live(id)?.name) : undefined), same: sameText, write: (c, id, v) => void c.replica.write(id, { name: v.trim() }) },
+  categoryName: {
+    read: (c, id) => (liveAs(c, id, 'category') ? text(c.live(id)?.name) : undefined),
+    same: sameText,
+    write: (c, id, v) => void c.replica.write(id, { name: v.trim() }),
+  },
   /** A category's or master category's own note; '' removes it, written null as desktop's Delete leaves it. */
   categoryNote: {
-    read: (c, id) => (liveAs(c, id, 'category') || liveAs(c, id, 'masterCategory') ? text(c.live(id)?.note) : undefined),
+    read: (c, id) =>
+      liveAs(c, id, 'category') || liveAs(c, id, 'masterCategory') ? text(c.live(id)?.note) : undefined,
     same: sameText,
     write: (c, id, v) => void c.replica.write(id, { note: v.trim() || null }),
   },
-  masterName: { read: (c, id) => (liveAs(c, id, 'masterCategory') ? text(c.live(id)?.name) : undefined), same: sameText, write: (c, id, v) => void c.replica.write(id, { name: v.trim() }) },
+  masterName: {
+    read: (c, id) => (liveAs(c, id, 'masterCategory') ? text(c.live(id)?.name) : undefined),
+    same: sameText,
+    write: (c, id, v) => void c.replica.write(id, { name: v.trim() }),
+  },
   categoryPlace: {
     read: (c, id) => {
       const e = liveAs(c, id, 'category');
@@ -236,7 +400,11 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       c.replica.write(id, { masterCategoryId: v.masterId, sortableIndex: v.index, name: v.name.trim() });
     },
   },
-  masterIndex: { read: (c, id) => (liveAs(c, id, 'masterCategory') ? indexOf(c.live(id) as Entity) : undefined), same: equal, write: (c, id, v) => void c.replica.write(id, { sortableIndex: v }) },
+  masterIndex: {
+    read: (c, id) => (liveAs(c, id, 'masterCategory') ? indexOf(c.live(id) as Entity) : undefined),
+    same: equal,
+    write: (c, id, v) => void c.replica.write(id, { sortableIndex: v }),
+  },
   masterLive: {
     read: (c, id) => {
       const e = c.replica.entities.get(id);
@@ -265,41 +433,84 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
       return void c.replica.write(id, { isTombstone: true });
     },
   },
-  payeeName: { read: (c, id) => (liveAs(c, id, 'payee') ? text(c.live(id)?.name) : undefined), same: sameText, write: (c, id, v) => void c.replica.write(id, { name: v.trim() }) },
-  payeeEnabled: { read: (c, id) => (liveAs(c, id, 'payee') ? c.live(id)?.enabled !== false : undefined), same: equal, write: (c, id, v) => void c.replica.write(id, { enabled: v }) },
+  payeeName: {
+    read: (c, id) => (liveAs(c, id, 'payee') ? text(c.live(id)?.name) : undefined),
+    same: sameText,
+    write: (c, id, v) => void c.replica.write(id, { name: v.trim() }),
+  },
+  payeeEnabled: {
+    read: (c, id) => (liveAs(c, id, 'payee') ? c.live(id)?.enabled !== false : undefined),
+    same: equal,
+    write: (c, id, v) => void c.replica.write(id, { enabled: v }),
+  },
   // As accountDeleted: a live payee reads null, and once combined it is gone, so an undo is refused.
   payeeCombined: { read: (c, id) => (liveAs(c, id, 'payee') ? null : undefined), same: equal, write: combinePayee },
   payeeRule: {
     read: (c, id) => {
       const e = liveAs(c, id, 'payeeStringCondition');
-      return e ? { operator: e.operator as RuleOperator, operand: text(e.operand), payeeId: String(e.parentPayeeId) } : null;
+      return e
+        ? { operator: e.operator as RuleOperator, operand: text(e.operand), payeeId: String(e.parentPayeeId) }
+        : null;
     },
-    same: (a, b) => (!a || !b ? a === b : (a.operator ?? 'Is') === (b.operator ?? 'Is') && a.operand.toLowerCase() === b.operand.toLowerCase() && a.payeeId === b.payeeId),
+    same: (a, b) =>
+      !a || !b
+        ? a === b
+        : (a.operator ?? 'Is') === (b.operator ?? 'Is') &&
+          a.operand.toLowerCase() === b.operand.toLowerCase() &&
+          a.payeeId === b.payeeId,
     write: (c, id, v) => {
       if (!v) return void c.replica.write(id, { isTombstone: true });
       if (!liveAs(c, v.payeeId, 'payee')) return 'Payee not found in the budget';
       // A rule removed and put back keeps its id, as one entity desktop can load again.
-      c.replica.write(id, { ...(!c.replica.entities.has(id) && { entityType: 'payeeStringCondition' }), operator: v.operator ?? 'Is', operand: v.operand, parentPayeeId: v.payeeId, isTombstone: false });
+      c.replica.write(id, {
+        ...(!c.replica.entities.has(id) && { entityType: 'payeeStringCondition' }),
+        operator: v.operator ?? 'Is',
+        operand: v.operand,
+        parentPayeeId: v.payeeId,
+        isTombstone: false,
+      });
     },
   },
   payeeCategory: {
-    read: (c, id) => (liveAs(c, id, 'payee') ? ((c.live(id)?.autoFillCategoryId as string | null | undefined) ?? null) : undefined),
+    read: (c, id) =>
+      liveAs(c, id, 'payee') ? ((c.live(id)?.autoFillCategoryId as string | null | undefined) ?? null) : undefined,
     same: equal,
     write: (c, id, v) => {
       if (v !== null && !isIncome(v) && !liveAs(c, v, 'category')) return 'Category not found in the budget';
       c.replica.write(id, { autoFillCategoryId: v });
     },
   },
-  payee: onTx((e, c) => (e.payeeId ? { id: String(e.payeeId), name: text(c.live(String(e.payeeId))?.name) } : null), (a, b) => payeeName(a) === payeeName(b), (v, e, c) => ({ payeeId: c.payee(v, (e.categoryId as string | null) ?? null) })),
+  payee: onTx(
+    (e, c) => (e.payeeId ? { id: String(e.payeeId), name: text(c.live(String(e.payeeId))?.name) } : null),
+    (a, b) => payeeName(a) === payeeName(b),
+    (v, e, c) => ({ payeeId: c.payee(v, (e.categoryId as string | null) ?? null) }),
+  ),
   imported: {
     // Not imported, or deleted since: none. What an undo must still find is the same import, unmatched.
     read: (c, id) => {
       const e = c.replica.entities.get(id);
       if (!e || e.isTombstone) return null;
       if (e.entityType !== 'transaction') return undefined;
-      return { accountId: String(e.accountId), date: String(e.date), amount: c.round(Number(e.amount ?? 0)), payee: null, categoryId: (e.categoryId as string | null) ?? null, memo: (e.memo as string | null) ?? null, checkNumber: (e.checkNumber as string | null) ?? null, importedPayee: (e.importedPayee as string | null) ?? null, ynabId: text(e.YNABID), fitId: (e.FITID as string | null) ?? null, lines: null, transfer: e.targetAccountId && e.transferTransactionId ? { accountId: String(e.targetAccountId), partnerId: String(e.transferTransactionId) } : null };
+      return {
+        accountId: String(e.accountId),
+        date: String(e.date),
+        amount: c.round(Number(e.amount ?? 0)),
+        payee: null,
+        categoryId: (e.categoryId as string | null) ?? null,
+        memo: (e.memo as string | null) ?? null,
+        checkNumber: (e.checkNumber as string | null) ?? null,
+        importedPayee: (e.importedPayee as string | null) ?? null,
+        ynabId: text(e.YNABID),
+        fitId: (e.FITID as string | null) ?? null,
+        lines: null,
+        transfer:
+          e.targetAccountId && e.transferTransactionId
+            ? { accountId: String(e.targetAccountId), partnerId: String(e.transferTransactionId) }
+            : null,
+      };
     },
-    same: (a, b, c) => (!a || !b ? a === b : a.ynabId === b.ynabId && a.accountId === b.accountId && sameAmount(a.amount, b.amount, c)),
+    same: (a, b, c) =>
+      !a || !b ? a === b : a.ynabId === b.ynabId && a.accountId === b.accountId && sameAmount(a.amount, b.amount, c),
     write: (c, id, v) => {
       if (v) return writeImported(c, id, v);
       // biome-ignore lint/style/noNonNullAssertion: read found it live

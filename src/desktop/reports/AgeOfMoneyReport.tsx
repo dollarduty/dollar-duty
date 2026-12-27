@@ -4,10 +4,25 @@
 // engine's monthly ages (engine/budget/view/age-of-money.ts); this only draws them. No inspector: the page uses the desktop's
 // whole width.
 import { useId, useMemo, useState } from 'react';
-import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip as ChartTooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { TooltipContentProps, XAxisTickContentProps } from 'recharts';
 import { AGE_OF_MONEY_WORDS } from '../../engine/budget/view';
-import { AGE_OF_MONEY_REPORT_WORDS, AGE_OF_MONEY_WINDOWS, ageOfMoneyReport, ageOfMoneySlice, type AgeOfMoneyWindow } from '../../engine/words/age-of-money-report';
+import {
+  AGE_OF_MONEY_REPORT_WORDS,
+  AGE_OF_MONEY_WINDOWS,
+  ageOfMoneyReport,
+  ageOfMoneySlice,
+  type AgeOfMoneyWindow,
+} from '../../engine/words/age-of-money-report';
 import { useView } from '../data/context';
 import { shortMonthName } from '../model/months';
 import { EntranceFigure } from './EntranceFigure';
@@ -26,7 +41,11 @@ export function AgeOfMoneyReport() {
   const uid = sheenUid(useId());
   const currentMonth = view.today.slice(0, 7);
   const data = useMemo(
-    () => ageOfMoneyReport(view.months.map((m) => ({ month: m.month, days: m.ageOfMoney ?? null })), currentMonth),
+    () =>
+      ageOfMoneyReport(
+        view.months.map((m) => ({ month: m.month, days: m.ageOfMoney ?? null })),
+        currentMonth,
+      ),
     [view.months, currentMonth],
   );
   const [windowId, setWindowId] = useState<AgeOfMoneyWindow['id']>('6m');
@@ -69,7 +88,11 @@ export function AgeOfMoneyReport() {
                 <span className="dd-aom-label">{AGE_OF_MONEY_REPORT_WORDS.current}</span>
                 <span className="dd-spend-hero-figure dd-aom-value">
                   <span className="dd-aom-days">
-                    <EntranceFigure value={data.current ?? 0} entrance={entrance} format={(n) => <bdi>{AGE_OF_MONEY_WORDS.days(Math.round(n))}</bdi>} />
+                    <EntranceFigure
+                      value={data.current ?? 0}
+                      entrance={entrance}
+                      format={(n) => <bdi>{AGE_OF_MONEY_WORDS.days(Math.round(n))}</bdi>}
+                    />
                   </span>
                 </span>
               </div>
@@ -77,7 +100,12 @@ export function AgeOfMoneyReport() {
                 // biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset
                 <div className="dd-rows-control dd-aom-windows" role="group" aria-label="Timeframe">
                   {data.windows.map((w) => (
-                    <button key={w.id} type="button" aria-pressed={w.id === selected.id} onClick={() => setWindowId(w.id)}>
+                    <button
+                      key={w.id}
+                      type="button"
+                      aria-pressed={w.id === selected.id}
+                      onClick={() => setWindowId(w.id)}
+                    >
                       {w.label}
                     </button>
                   ))}
@@ -86,7 +114,11 @@ export function AgeOfMoneyReport() {
             </div>
             <div className="dd-aom-chart">
               <ResponsiveContainer width="100%" height={300}>
-                <AreaChart key={chartKey} data={shownData} margin={{ top: 12, right: rtl ? 0 : 12, left: rtl ? 12 : 0, bottom: 0 }}>
+                <AreaChart
+                  key={chartKey}
+                  data={shownData}
+                  margin={{ top: 12, right: rtl ? 0 : 12, left: rtl ? 12 : 0, bottom: 0 }}
+                >
                   <SheenDefs uid={uid} colors={AOM_COLORS} />
                   <CartesianGrid vertical={false} stroke="var(--d-card-line)" strokeDasharray="2 2" />
                   <XAxis
@@ -140,7 +172,9 @@ export function AgeOfMoneyReport() {
                     animationEasing={REPORT_ENTER_EASE}
                   />
                   <ChartTooltip
-                    content={(props) => <AgeTip {...(props as TooltipContentProps<number, string>)} average={average} />}
+                    content={(props) => (
+                      <AgeTip {...(props as TooltipContentProps<number, string>)} average={average} />
+                    )}
                     cursor={{ stroke: 'var(--d-inflow)', strokeDasharray: '2 2', strokeWidth: 1 }}
                     isAnimationActive={false}
                     offset={14}

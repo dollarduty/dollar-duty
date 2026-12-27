@@ -7,7 +7,15 @@ import { Tooltip as AriaTooltip, TooltipTrigger } from 'react-aria-components';
 /** How long the pointer rests before the tip shows, in ms: long enough that passing over a row of icons shows none. */
 const DELAY = 500;
 
-export function Tooltip({ text, children, placement = 'bottom' }: { text: string; children: ReactElement; placement?: 'top' | 'bottom' | 'start' | 'end' }) {
+export function Tooltip({
+  text,
+  children,
+  placement = 'bottom',
+}: {
+  text: string;
+  children: ReactElement;
+  placement?: 'top' | 'bottom' | 'start' | 'end';
+}) {
   return (
     <TooltipTrigger delay={DELAY} closeDelay={0}>
       {children}

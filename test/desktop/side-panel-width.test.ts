@@ -1,5 +1,11 @@
 import { describe, expect, test } from 'vitest';
-import { dragPanel, SIDE_PANEL_MIN, panelMost, keyPanel, storedPanelWidth } from '../../src/desktop/model/side-panel-width';
+import {
+  dragPanel,
+  SIDE_PANEL_MIN,
+  panelMost,
+  keyPanel,
+  storedPanelWidth,
+} from '../../src/desktop/model/side-panel-width';
 
 // The side panel (History, the budget's inspector) sits at the reading end, so its edge widens it moving toward the start, and it never takes more than
 // half the room it shares with the page (as new YNAB's), nor less than its least.

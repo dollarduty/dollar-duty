@@ -32,16 +32,37 @@ async function openRow() {
   const budget = createBudget(origin.tab());
   budget.open('/YNAB/Test~D293CE43.ynab4');
   await vi.waitFor(() => expect(budget.view().loaded).toBe(true));
-  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+  const device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  } as unknown as Device;
   host = document.body.appendChild(document.createElement('div'));
-  await act(() => render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(AccountPage, { scheduleEditor: () => null, loanChart: () => null, accountId: 'CHK' }) }), host!));
-  await click([...document.querySelectorAll<HTMLElement>('button')].find((b) => /add transaction|new transaction/i.test(b.textContent ?? ''))!);
+  await act(() =>
+    render(
+      createElement(DesktopProvider, {
+        budgets: budget,
+        device,
+        children: createElement(AccountPage, { scheduleEditor: () => null, loanChart: () => null, accountId: 'CHK' }),
+      }),
+      host!,
+    ),
+  );
+  await click(
+    [...document.querySelectorAll<HTMLElement>('button')].find((b) =>
+      /add transaction|new transaction/i.test(b.textContent ?? ''),
+    )!,
+  );
   return { budget };
 }
 
 const row = () => document.querySelector<HTMLElement>('[data-new-row]');
 const field = (label: string) => document.querySelector<HTMLInputElement>(`[aria-label="${label}"]`);
-const button = (name: string) => [...document.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent?.trim() === name)!;
+const button = (name: string) =>
+  [...document.querySelectorAll<HTMLElement>('button')].find((b) => b.textContent?.trim() === name)!;
 
 async function click(el: HTMLElement) {
   await act(() => el.click());
@@ -50,7 +71,9 @@ async function click(el: HTMLElement) {
 /** A key on whatever has the keyboard, as a person's would land. */
 async function press(key: string) {
   await act(() => {
-    (document.activeElement ?? document.body).dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
+    (document.activeElement ?? document.body).dispatchEvent(
+      new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+    );
   });
   await frame();
 }
@@ -97,7 +120,11 @@ describe('Escape in the new transaction row', () => {
   it('keeps the keyboard in the row after an option is clicked', async () => {
     await openRow();
     await open('Category');
-    await click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => !o.textContent?.includes('Split Transaction'))!);
+    await click(
+      [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => !o.textContent?.includes('Split Transaction'),
+      )!,
+    );
     expect(document.querySelector('[role="listbox"]')).toBeNull();
     expect(row()!.contains(document.activeElement)).toBe(true);
     await press('Escape');
@@ -112,7 +139,11 @@ describe('Escape in the new transaction row', () => {
   it('closes a split line’s cell first, then the row', async () => {
     await openRow();
     await open('Category');
-    await click([...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.textContent?.includes('Split Transaction'))!);
+    await click(
+      [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) =>
+        o.textContent?.includes('Split Transaction'),
+      )!,
+    );
     await click(row()!.nextElementSibling!.querySelector<HTMLElement>('[data-field="outflow"]')!);
     field('Line outflow')!.focus();
     await press('Escape');
@@ -151,8 +182,13 @@ describe('Save in the new transaction row', () => {
 describe('the new row’s category list', () => {
   const groceries = async () => {
     await open('Category');
-    const name = (budget!.view().categories.find((c) => c.id === GROCERIES)!).name;
-    return { name, option: [...document.querySelectorAll<HTMLElement>('[role="option"]')].find((o) => o.querySelector('.dd-catpick-name')?.textContent === name)! };
+    const name = budget!.view().categories.find((c) => c.id === GROCERIES)!.name;
+    return {
+      name,
+      option: [...document.querySelectorAll<HTMLElement>('[role="option"]')].find(
+        (o) => o.querySelector('.dd-catpick-name')?.textContent === name,
+      )!,
+    };
   };
   let budget: Awaited<ReturnType<typeof openRow>>['budget'] | undefined;
 
@@ -161,7 +197,8 @@ describe('the new row’s category list', () => {
     await type('Date', '08/10/2026');
     await act(() => field('Date')!.blur());
     const view = budget.view();
-    const held = (month: string) => view.currency.format(view.months.find((m) => m.month === month)!.categories[GROCERIES][2]);
+    const held = (month: string) =>
+      view.currency.format(view.months.find((m) => m.month === month)!.categories[GROCERIES][2]);
     expect(held('2026-08')).not.toBe(held('2026-10'));
     const { name, option } = await groceries();
     expect(option.textContent).toBe(name + held('2026-08'));
@@ -177,7 +214,9 @@ describe('the new row’s category list', () => {
     const now = view.currency.format(view.months.find((m) => m.month === '2026-10')!.categories[GROCERIES][2]);
     const { name, option } = await groceries();
     expect(option.textContent).toBe(name + now);
-    const income = [...document.querySelectorAll<HTMLElement>('[role="option"]')].filter((o) => /^Income/.test(o.textContent ?? ''));
+    const income = [...document.querySelectorAll<HTMLElement>('[role="option"]')].filter((o) =>
+      /^Income/.test(o.textContent ?? ''),
+    );
     expect(income.length).toBeGreaterThan(0);
     for (const o of income) expect(o.querySelector('.money')).toBeNull();
     await type('Category', now);

@@ -20,14 +20,18 @@ export function readClipboard(platform = process.platform): string {
       // Not on this computer, or nothing to read: the next one.
     }
   }
-  throw new Error('The clipboard could not be read here. Save the token in a file instead, and pass --token-file <file>.');
+  throw new Error(
+    'The clipboard could not be read here. Save the token in a file instead, and pass --token-file <file>.',
+  );
 }
 
 /** The token in the clipboard's text. Anything else copied is refused before it is sent anywhere, and isn't shown. */
 export function tokenFrom(clipboard: string): string {
   const text = clipboard.trim();
   if (!/^[\w-]{40,100}$/.test(text)) {
-    throw new Error('What was copied last isn’t a YNAB access token. Copy the whole token from the top of YNAB’s Developer Settings page (it is only shown whole once, right after Generate), copy nothing else, and run this again.');
+    throw new Error(
+      'What was copied last isn’t a YNAB access token. Copy the whole token from the top of YNAB’s Developer Settings page (it is only shown whole once, right after Generate), copy nothing else, and run this again.',
+    );
   }
   return text;
 }

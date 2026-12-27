@@ -18,7 +18,8 @@ export function primeKeyboard(host: Element | null) {
   input.setAttribute('aria-hidden', 'true');
   input.tabIndex = -1;
   // 16px, so iOS does not zoom the page to it.
-  input.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px;border:0;padding:0';
+  input.style.cssText =
+    'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none;font-size:16px;border:0;padding:0';
   // Inside the sheet, not the page: the sheet is a modal dialog (everything outside it is inert), and a page that is not on
   // top is inert too, so only a child of the sheet keeps focus.
   host.appendChild(input);

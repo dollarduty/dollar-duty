@@ -27,7 +27,9 @@ describe('the IndexedDB helper', () => {
     const factory = new IDBFactory();
     const older = idbStore(() => factory, { name: 'test', version: 1, stores: ['budgets'] }, 'budgets');
     await older('readwrite', put('/YNAB/A', 'kept'));
-    const newer = idbStore(() => factory, { name: 'test', version: 2, stores: ['budgets', 'notes'] }, 'notes', { resolveWhenBlocked: true });
+    const newer = idbStore(() => factory, { name: 'test', version: 2, stores: ['budgets', 'notes'] }, 'notes', {
+      resolveWhenBlocked: true,
+    });
     await newer('readwrite', put('n', 'new'));
     expect(await newer('readonly', get('n'))).toBe('new');
   });

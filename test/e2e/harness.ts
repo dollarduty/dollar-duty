@@ -66,7 +66,8 @@ export async function waitFor<T>(find: () => T | null | undefined | false, what:
     spent.find += performance.now() - t;
     spent.polls++;
     if (found) return found;
-    if (performance.now() - start > timeout) throw new AssertionError(`Timed out waiting for ${what}${diagnose ? ` [${diagnose()}]` : ''}`);
+    if (performance.now() - start > timeout)
+      throw new AssertionError(`Timed out waiting for ${what}${diagnose ? ` [${diagnose()}]` : ''}`);
     await sleep(30);
   }
 }
@@ -99,7 +100,13 @@ export function accessibleName(el: Element): string {
   const label = el.getAttribute('aria-label');
   if (label) return label.trim();
   const labelledBy = el.getAttribute('aria-labelledby');
-  if (labelledBy) return labelledBy.split(' ').map((id) => document.getElementById(id)?.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim();
+  if (labelledBy)
+    return labelledBy
+      .split(' ')
+      .map((id) => document.getElementById(id)?.textContent ?? '')
+      .join(' ')
+      .replace(/\s+/g, ' ')
+      .trim();
   return visibleText(el);
 }
 
@@ -109,7 +116,8 @@ export function visibleText(el: Element): string {
 }
 
 // Strings match the whole name, ignoring a leading "+" icon drawn as text.
-const matches = (text: string, want: string | RegExp) => (typeof want === 'string' ? text.replace(/^\+ /, '') === want : want.test(text));
+const matches = (text: string, want: string | RegExp) =>
+  typeof want === 'string' ? text.replace(/^\+ /, '') === want : want.test(text);
 
 /** While a modal layer (a sheet or dialog) is up, only it can be reached, as with a finger. */
 function scope(): ParentNode {
@@ -121,11 +129,19 @@ function scope(): ParentNode {
   return root instanceof ShadowRoot ? root.host : top;
 }
 
-const CLICKABLE = 'button, [role="button"], [role="menuitemradio"], [role="menuitem"], [role="option"], [role="tab"], a[href], summary';
+const CLICKABLE =
+  'button, [role="button"], [role="menuitemradio"], [role="menuitem"], [role="option"], [role="tab"], a[href], summary';
 
 /** A visible button (or button-like element) by accessible name. A toast's own Close is left out: in these checks "Close" is always a sheet's. */
 export function findButton(name: string | RegExp): HTMLElement | null {
-  return (allElements(scope()).filter((el) => el.matches(CLICKABLE) && !el.matches('.toast-close') && isShown(el) && matches(accessibleName(el), name)) as HTMLElement[])[0] ?? null;
+  return (
+    (
+      allElements(scope()).filter(
+        (el) =>
+          el.matches(CLICKABLE) && !el.matches('.toast-close') && isShown(el) && matches(accessibleName(el), name),
+      ) as HTMLElement[]
+    )[0] ?? null
+  );
 }
 
 export async function button(name: string | RegExp) {
@@ -146,10 +162,17 @@ export async function dockButton(name: string | RegExp) {
 
 /** A visible form control by its label, aria-label or placeholder. */
 export function findField(name: string | RegExp): HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null {
-  const fields = allElements(scope()).filter((el) => el.matches('input, select, textarea')) as (HTMLInputElement | HTMLSelectElement)[];
+  const fields = allElements(scope()).filter((el) => el.matches('input, select, textarea')) as (
+    | HTMLInputElement
+    | HTMLSelectElement
+  )[];
   return (
     fields.find((f) => {
-      const names = [f.getAttribute('aria-label') ?? '', f.getAttribute('placeholder') ?? '', f.closest('label') ? accessibleName(f.closest('label')!) : ''];
+      const names = [
+        f.getAttribute('aria-label') ?? '',
+        f.getAttribute('placeholder') ?? '',
+        f.closest('label') ? accessibleName(f.closest('label')!) : '',
+      ];
       const box = f.closest('label') ?? f;
       return names.some((n) => n && matches(n.trim(), name)) && (isShown(f) || isShown(box));
     }) ?? null
@@ -213,7 +236,15 @@ export async function gone(find: () => Element | null, what: string, timeout = 4
 }
 
 export async function run(label: string) {
-  const results: { name: string; ok: boolean; error?: string; ms: number; sleepMs?: number; findMs?: number; polls?: number }[] = [];
+  const results: {
+    name: string;
+    ok: boolean;
+    error?: string;
+    ms: number;
+    sleepMs?: number;
+    findMs?: number;
+    polls?: number;
+  }[] = [];
   for (const t of tests) {
     const start = performance.now();
     spent.sleep = spent.find = spent.polls = 0;
@@ -222,7 +253,13 @@ export async function run(label: string) {
       await t.fn();
       results.push({ name: t.name, ok: true, ms: Math.round(performance.now() - start), ...where() });
     } catch (e) {
-      results.push({ name: t.name, ok: false, error: `${String((e as Error).message ?? e)}${e instanceof AssertionError && diagnose && !String(e.message).includes('[') ? ` [${diagnose()}]` : ''}`, ms: Math.round(performance.now() - start), ...where() });
+      results.push({
+        name: t.name,
+        ok: false,
+        error: `${String((e as Error).message ?? e)}${e instanceof AssertionError && diagnose && !String(e.message).includes('[') ? ` [${diagnose()}]` : ''}`,
+        ms: Math.round(performance.now() - start),
+        ...where(),
+      });
     }
     try {
       await cleanup?.();
@@ -243,7 +280,6 @@ export async function run(label: string) {
   document.body.append(box);
   return summary;
 }
-
 
 // ---- What waits to upload, as the screen shows it ----
 

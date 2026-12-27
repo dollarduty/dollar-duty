@@ -17,7 +17,10 @@ function whole(convert: (data: Uint8Array) => Uint8Array) {
 }
 
 /** `Native`, with deflate-raw when it refuses that format. */
-function withRaw<T extends typeof CompressionStream | typeof DecompressionStream>(Native: T, convert: (data: Uint8Array) => Uint8Array): T {
+function withRaw<T extends typeof CompressionStream | typeof DecompressionStream>(
+  Native: T,
+  convert: (data: Uint8Array) => Uint8Array,
+): T {
   try {
     new Native('deflate-raw');
     return Native;

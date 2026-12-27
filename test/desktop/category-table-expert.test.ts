@@ -35,6 +35,11 @@ describe("the inspector's month figures under a filter", () => {
     categories: { a: [0, -100, -100], b: [40, -60, -20], c: [500, -10, 600], [UNCATEGORIZED]: [0, -35, -35] },
   } as unknown as Month;
   it("add up the categories listed, as YNAB's Overspent summary does", () => {
-    expect(pickedTotals(month, [UNCATEGORIZED, 'a', 'b'], usd)).toEqual({ budgeted: 40, activity: -195, available: -155, start: 0 });
+    expect(pickedTotals(month, [UNCATEGORIZED, 'a', 'b'], usd)).toEqual({
+      budgeted: 40,
+      activity: -195,
+      available: -155,
+      start: 0,
+    });
   });
 });

@@ -20,7 +20,9 @@ const NODE_MAJOR = 18;
 
 export function nodeProblem(version = process.versions.node): string | null {
   const major = Number(version.split('.')[0]);
-  return major >= NODE_MAJOR ? null : `Dollar Duty needs Node ${NODE_MAJOR} or newer; this is Node ${version}. Install the current Node from nodejs.org, then run setup again.`;
+  return major >= NODE_MAJOR
+    ? null
+    : `Dollar Duty needs Node ${NODE_MAJOR} or newer; this is Node ${version}. Install the current Node from nodejs.org, then run setup again.`;
 }
 
 /** The skill, as Claude Code and Codex read it (SKILL.md with a name and description). */
@@ -61,7 +63,9 @@ at a time, never joined with \`&&\`. Start with
 
 /** The skill folders of the assistants on this computer that read skills: Claude Code's, and Codex's. */
 export function skillHomes(home = homedir()): string[] {
-  return [join(home, '.claude'), join(home, '.codex')].filter((dir) => existsSync(dir)).map((dir) => join(dir, 'skills', 'dollar-duty'));
+  return [join(home, '.claude'), join(home, '.codex')]
+    .filter((dir) => existsSync(dir))
+    .map((dir) => join(dir, 'skills', 'dollar-duty'));
 }
 
 /** Writes the skill into each assistant's skill folder; returns the files written. */

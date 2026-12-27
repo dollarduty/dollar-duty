@@ -13,7 +13,10 @@ type Theme = 'light' | 'dark';
 
 const all = parse(readStyles(new URL('../..', import.meta.url).pathname).css);
 const styleRules = (inside: (c: string) => boolean) =>
-  all.filter((r): r is Extract<typeof r, { kind: 'style' }> => r.kind === 'style' && r.contexts.every((c) => c.startsWith('@layer') || inside(c)));
+  all.filter(
+    (r): r is Extract<typeof r, { kind: 'style' }> =>
+      r.kind === 'style' && r.contexts.every((c) => c.startsWith('@layer') || inside(c)),
+  );
 const rules = styleRules(() => false);
 /** The same, with Increase Contrast's overrides (iOS Settings > Accessibility > Display; CSS prefers-contrast: more). */
 const MORE = '@media (prefers-contrast: more)';
@@ -39,7 +42,10 @@ function themes(more = false): Record<Theme, Record<string, string | null>> {
  */
 function drawn(selectors: string | string[], prop: string): string {
   for (const selector of [selectors].flat()) {
-    const value = rules.filter((r) => parseSelectors(r.selector).includes(selector)).flatMap((r) => r.declarations.filter((d) => d.prop === prop)).at(-1)?.value;
+    const value = rules
+      .filter((r) => parseSelectors(r.selector).includes(selector))
+      .flatMap((r) => r.declarations.filter((d) => d.prop === prop))
+      .at(-1)?.value;
     if (value) return value;
   }
   throw new Error(`${[selectors].flat().join(' or ')} sets no ${prop}`);
@@ -70,33 +76,93 @@ const PAIRS: Pair[] = [
     { name: `tint (a link, a bar button) on ${bg}`, fg: '--ios-tint', on: [bg], min: TEXT },
   ]),
   // The landing page's hero: a navy of its own in each theme.
-  { name: 'the hero’s headline and links on its navy', fg: drawn('.landing-hero-words', '--landing-text'), on: ['var(--hero-bg)'], min: TEXT },
-  { name: 'the money’s word in the hero’s headline (large, bold)', fg: drawn('.landing', '--landing-accent'), on: ['var(--hero-bg)'], min: LARGE },
-  { name: 'the hero’s lead on its navy', fg: drawn('.landing-hero-words', '--landing-text-2'), on: ['var(--hero-bg)'], min: TEXT },
-  { name: 'the top bar’s links over the hero', fg: drawn('.landing-nav[data-over-hero]', '--landing-text'), on: ['var(--hero-bg)', drawn('.landing-nav[data-over-hero]', 'background')], min: TEXT },
+  {
+    name: 'the hero’s headline and links on its navy',
+    fg: drawn('.landing-hero-words', '--landing-text'),
+    on: ['var(--hero-bg)'],
+    min: TEXT,
+  },
+  {
+    name: 'the money’s word in the hero’s headline (large, bold)',
+    fg: drawn('.landing', '--landing-accent'),
+    on: ['var(--hero-bg)'],
+    min: LARGE,
+  },
+  {
+    name: 'the hero’s lead on its navy',
+    fg: drawn('.landing-hero-words', '--landing-text-2'),
+    on: ['var(--hero-bg)'],
+    min: TEXT,
+  },
+  {
+    name: 'the top bar’s links over the hero',
+    fg: drawn('.landing-nav[data-over-hero]', '--landing-text'),
+    on: ['var(--hero-bg)', drawn('.landing-nav[data-over-hero]', 'background')],
+    min: TEXT,
+  },
   // The lightest thing that passes behind that glass: the picture of the app, white in light. Only in passing, so it
   // clears 4.5 with room to spare but isn't held to Increase Contrast's 7.
-  { name: 'the top bar’s links over the hero’s picture', fg: drawn('.landing-nav[data-over-hero]', '--landing-text'), on: ['--ios-grouped-cell', drawn('.landing-nav[data-over-hero]', 'background')], min: 5.5 },
-  { name: 'the top bar’s button over the hero', fg: drawn('.landing-nav[data-over-hero]', '--landing-on-ink'), on: [drawn('.landing-nav[data-over-hero]', '--landing-ink')], min: TEXT },
-  { name: 'a key typed in the hero’s field', fg: drawn('.landing-key input', 'color'), on: [drawn('.key-field input', 'background')], min: TEXT },
-  { name: 'the hero’s filled button', fg: drawn('.landing-hero-words', '--landing-on-ink'), on: [drawn('.landing-hero-words', '--landing-ink')], min: TEXT },
+  {
+    name: 'the top bar’s links over the hero’s picture',
+    fg: drawn('.landing-nav[data-over-hero]', '--landing-text'),
+    on: ['--ios-grouped-cell', drawn('.landing-nav[data-over-hero]', 'background')],
+    min: 5.5,
+  },
+  {
+    name: 'the top bar’s button over the hero',
+    fg: drawn('.landing-nav[data-over-hero]', '--landing-on-ink'),
+    on: [drawn('.landing-nav[data-over-hero]', '--landing-ink')],
+    min: TEXT,
+  },
+  {
+    name: 'a key typed in the hero’s field',
+    fg: drawn('.landing-key input', 'color'),
+    on: [drawn('.key-field input', 'background')],
+    min: TEXT,
+  },
+  {
+    name: 'the hero’s filled button',
+    fg: drawn('.landing-hero-words', '--landing-on-ink'),
+    on: [drawn('.landing-hero-words', '--landing-ink')],
+    min: TEXT,
+  },
   { name: 'red (Delete, an overspent figure) on a cell', fg: '--ios-red', on: ['--ios-grouped-cell'], min: TEXT },
   { name: 'the error banner’s words on its red', fg: '--ios-error-fg', on: ['--ios-error-bg'], min: TEXT },
   { name: 'inflow on a cell', fg: '--ios-inflow', on: ['--ios-grouped-cell'], min: TEXT },
-  { name: 'label on a fill (Move Money, a filter chip)', fg: '--ios-label', on: ['--ios-grouped-cell', '--ios-fill-tertiary'], min: TEXT },
+  {
+    name: 'label on a fill (Move Money, a filter chip)',
+    fg: '--ios-label',
+    on: ['--ios-grouped-cell', '--ios-fill-tertiary'],
+    min: TEXT,
+  },
   { name: 'on-tint on tint (a filled button)', fg: '--ios-on-tint', on: ['--ios-tint'], min: TEXT },
   { name: 'on-inflow on inflow', fg: '--ios-on-inflow', on: ['--ios-inflow'], min: TEXT },
   { name: 'the C on a cleared dot', fg: '--ios-on-inflow', on: ['--ios-cleared'], min: TEXT },
-  { name: 'a cleared dot, or a reconciled padlock, on a cell', fg: '--ios-cleared', on: ['--ios-grouped-cell'], min: LARGE },
+  {
+    name: 'a cleared dot, or a reconciled padlock, on a cell',
+    fg: '--ios-cleared',
+    on: ['--ios-grouped-cell'],
+    min: LARGE,
+  },
   { name: 'warning text on its band', fg: '--ios-warn-text', on: ['--ios-warn-bg'], min: TEXT },
   { name: 'label on the tint-soft edit field', fg: '--ios-label', on: ['--ios-tint-soft'], min: TEXT },
   // UI-29: the line at the end of a register, "No older transactions", as activity.css draws it.
-  ...['--ios-grouped-bg', '--ios-grouped-cell'].map((bg) => ({ name: `the end of a list on ${bg}`, fg: drawn('.list-end', 'color'), on: [bg], min: TEXT })),
+  ...['--ios-grouped-bg', '--ios-grouped-cell'].map((bg) => ({
+    name: `the end of a list on ${bg}`,
+    fg: drawn('.list-end', 'color'),
+    on: [bg],
+    min: TEXT,
+  })),
   // As shell.css draws them.
   { name: 'the tab badge', fg: drawn('.badge', 'color'), on: [drawn('.badge', 'background')], min: TEXT },
   // The toast is glass over whatever is under it: the screen's background, or a Budget list row.
   ...['--ios-grouped-bg', '--pr-row'].flatMap((under) => [
-    { name: `the toast over ${under}`, fg: drawn('.toast', 'color'), on: [under, drawn('.toast', 'background-color')], min: TEXT },
+    {
+      name: `the toast over ${under}`,
+      fg: drawn('.toast', 'color'),
+      on: [under, drawn('.toast', 'background-color')],
+      min: TEXT,
+    },
     {
       name: `the toast action, on its fill on the toast over ${under}`,
       fg: drawn('.toast-action', 'color'),
@@ -113,9 +179,24 @@ const PAIRS: Pair[] = [
   { name: 'a positive Balance pill', fg: '--pr-pos-fg', on: ['--pr-pos-bg'], min: TEXT },
   { name: 'a negative Balance pill', fg: '--pr-neg-fg', on: ['--pr-neg-bg'], min: TEXT },
   { name: 'a credit Balance pill', fg: '--pr-credit-fg', on: ['--pr-credit-bg'], min: TEXT },
-  { name: 'the Cover count on its badge', fg: drawn('.cover-count', 'color'), on: [drawn('.cover-count', 'background')], min: TEXT },
-  { name: 'the Cover action on its tint-soft pill', fg: drawn('.cover-action', 'color'), on: [drawn('.cover-action', 'background')], min: TEXT },
-  { name: 'a zero Balance pill', fg: drawn('.avail.zero', 'color'), on: ['--pr-row', drawn('.avail.zero', 'background')], min: TEXT },
+  {
+    name: 'the Cover count on its badge',
+    fg: drawn('.cover-count', 'color'),
+    on: [drawn('.cover-count', 'background')],
+    min: TEXT,
+  },
+  {
+    name: 'the Cover action on its tint-soft pill',
+    fg: drawn('.cover-action', 'color'),
+    on: [drawn('.cover-action', 'background')],
+    min: TEXT,
+  },
+  {
+    name: 'a zero Balance pill',
+    fg: drawn('.avail.zero', 'color'),
+    on: ['--pr-row', drawn('.avail.zero', 'background')],
+    min: TEXT,
+  },
   { name: 'the Available to Budget pill', fg: '--pr-atb-fg', on: ['--pr-atb-bg'], min: TEXT },
   {
     name: "a red summary pill's label",
@@ -130,8 +211,7 @@ const PAIRS: Pair[] = [
 ];
 
 /** The pairs that fail today, by theme and name, each under its finding. */
-const KNOWN_FAILURES: Record<string, string> = {
-};
+const KNOWN_FAILURES: Record<string, string> = {};
 
 /**
  * Pairs that fail AA by choice, each with the floor it must keep so it cannot quietly get worse. UI-17: iOS's own dark
@@ -156,16 +236,19 @@ for (const theme of ['light', 'dark'] as const) {
       const known = KNOWN_FAILURES[`${theme}: ${name}`];
       const accepted = ACCEPTED[`${theme}: ${name}`];
       const floor = accepted?.floor ?? min;
-      check(`${name} is at least ${floor}:1${known ? ` (fails: ${known})` : accepted ? ` (accepted: ${accepted.finding})` : ''}`, () => {
-        const [base, ...layers] = on.map((p) => rgba(p, tokens[theme]));
-        expect(base[3], `${on[0]} must be opaque`).toBe(1);
-        const bg = layers.reduce((under, top) => over(top, under), base);
-        const [r0, g0, b0, a0] = rgba(fg, tokens[theme]);
-        const r = ratio(over([r0, g0, b0, a0 * Number(opacity ?? 1)], bg), bg);
-        // A known failure must still fail: once it passes, its entry goes, so it cannot quietly regress later.
-        if (known) expect(r, `${known} is fixed: delete it from KNOWN_FAILURES`).toBeLessThan(min);
-        else expect(r).toBeGreaterThanOrEqual(floor);
-      });
+      check(
+        `${name} is at least ${floor}:1${known ? ` (fails: ${known})` : accepted ? ` (accepted: ${accepted.finding})` : ''}`,
+        () => {
+          const [base, ...layers] = on.map((p) => rgba(p, tokens[theme]));
+          expect(base[3], `${on[0]} must be opaque`).toBe(1);
+          const bg = layers.reduce((under, top) => over(top, under), base);
+          const [r0, g0, b0, a0] = rgba(fg, tokens[theme]);
+          const r = ratio(over([r0, g0, b0, a0 * Number(opacity ?? 1)], bg), bg);
+          // A known failure must still fail: once it passes, its entry goes, so it cannot quietly regress later.
+          if (known) expect(r, `${known} is fixed: delete it from KNOWN_FAILURES`).toBeLessThan(min);
+          else expect(r).toBeGreaterThanOrEqual(floor);
+        },
+      );
     }
   });
 }

@@ -13,13 +13,19 @@ function phone(store: MemoryIO) {
   return { io, origin, budget: createBudget(origin.tab(io)) };
 }
 
-const viewFiles = (store: MemoryIO, path: string) => [...store.files.keys()].filter((k) => k.startsWith(`${path}/dollar-duty.views.`));
+const viewFiles = (store: MemoryIO, path: string) =>
+  [...store.files.keys()].filter((k) => k.startsWith(`${path}/dollar-duty.views.`));
 
 describe('custom views on the budgets the screens use', () => {
   it('reach another device at its next sync: saved, reordered, removed, each device writing only its own file', async () => {
     const store = new MemoryIO();
     const first = phone(store);
-    const path = await first.budget.create({ name: 'Home', type: 'Personal', currencyLocale: 'en_US', dateLocale: 'en_US' });
+    const path = await first.budget.create({
+      name: 'Home',
+      type: 'Personal',
+      currencyLocale: 'en_US',
+      dateLocale: 'en_US',
+    });
     await first.budget.open(path);
     await first.budget.sync();
     const other = phone(store);
@@ -28,7 +34,12 @@ describe('custom views on the budgets the screens use', () => {
     const group = first.budget.view().groups[0];
     const cat = group.categories[0].id;
 
-    await first.budget.opened().setViews({ views: { v1: { name: 'Bills', groups: [group.id], categories: [] }, v2: { name: 'One', groups: [], categories: [cat] } } });
+    await first.budget.opened().setViews({
+      views: {
+        v1: { name: 'Bills', groups: [group.id], categories: [] },
+        v2: { name: 'One', groups: [], categories: [cat] },
+      },
+    });
     expect(first.budget.view().customViews.views.map((v) => v.name)).toEqual(['Bills', 'One']);
     await other.budget.sync();
     expect(other.budget.view().customViews.views.map((v) => v.name)).toEqual(['Bills', 'One']);
@@ -46,11 +57,18 @@ describe('custom views on the budgets the screens use', () => {
   it('are refused, changing nothing, while offline', async () => {
     const store = new MemoryIO();
     const first = phone(store);
-    const path = await first.budget.create({ name: 'Home', type: 'Personal', currencyLocale: 'en_US', dateLocale: 'en_US' });
+    const path = await first.budget.create({
+      name: 'Home',
+      type: 'Personal',
+      currencyLocale: 'en_US',
+      dateLocale: 'en_US',
+    });
     await first.budget.open(path);
     await first.budget.sync();
     first.origin.online = false;
-    await expect(first.budget.opened().setViews({ views: { v1: { name: 'Bills', groups: [], categories: ['x'] } } })).rejects.toThrow(/connection to Dropbox/);
+    await expect(
+      first.budget.opened().setViews({ views: { v1: { name: 'Bills', groups: [], categories: ['x'] } } }),
+    ).rejects.toThrow(/connection to Dropbox/);
     expect(viewFiles(store, path)).toEqual([]);
   });
 });

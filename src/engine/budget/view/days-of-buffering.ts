@@ -15,7 +15,13 @@
 // It changes no money figure and works the same on YNAB 4's rules and new YNAB's: both supply the same account balances
 // and transactions to it.
 import { roundAmount } from '../../core/currency';
-import { isTransferPayee, MANUAL_ADJUSTMENT_PAYEE, RECONCILE_ADJUSTMENT_PAYEE, SPLIT, STARTING_BALANCE_PAYEE } from '../../core/schema';
+import {
+  isTransferPayee,
+  MANUAL_ADJUSTMENT_PAYEE,
+  RECONCILE_ADJUSTMENT_PAYEE,
+  SPLIT,
+  STARTING_BALANCE_PAYEE,
+} from '../../core/schema';
 import type { Entity } from '../../sync';
 import type { DaysOfBufferingResult } from '../model';
 
@@ -57,19 +63,31 @@ const dayNumber = (date: string): number | null => {
 /**
  * Days of Buffering for one budget, from its existing account balances and its transaction entities of any rules.
  */
-export function daysOfBuffering(entities: Iterable<Entity>, accounts: readonly DaysOfBufferingAccount[], options: DaysOfBufferingOptions): DaysOfBufferingResult {
+export function daysOfBuffering(
+  entities: Iterable<Entity>,
+  accounts: readonly DaysOfBufferingAccount[],
+  options: DaysOfBufferingOptions,
+): DaysOfBufferingResult {
   const all = [...entities];
   const today = dayNumber(options.today);
   const lookbackMonths = options.lookbackMonths ?? DAYS_OF_BUFFERING_LOOKBACK;
   const lookbackDays = lookbackMonths === 'all' ? 0 : Math.max(0, lookbackMonths) * 30;
   const digits = options.digits ?? 2;
   const open = accounts.filter((a) => !a.hidden);
-  const balance = roundAmount(open.filter((a) => a.onBudget && !(options.excludeCreditCards && a.type === 'CreditCard')).reduce((sum, a) => sum + a.balance, 0), digits);
+  const balance = roundAmount(
+    open
+      .filter((a) => a.onBudget && !(options.excludeCreditCards && a.type === 'CreditCard'))
+      .reduce((sum, a) => sum + a.balance, 0),
+    digits,
+  );
   // Closed accounts' outflows were spending too: only their balance is left out.
   const onBudget = new Set(accounts.filter((a) => a.onBudget).map((a) => a.id));
   const skippedPayees = new Set([STARTING_BALANCE_PAYEE, RECONCILE_ADJUSTMENT_PAYEE, MANUAL_ADJUSTMENT_PAYEE]);
-  const payees = new Map(all.filter((e) => e.entityType === 'payee' && !e.isTombstone).map((e) => [e.entityId, String(e.name ?? '')]));
-  const skippedPayee = (payeeId: unknown) => isTransferPayee(payeeId) || skippedPayees.has(payees.get(String(payeeId ?? '')) ?? '');
+  const payees = new Map(
+    all.filter((e) => e.entityType === 'payee' && !e.isTombstone).map((e) => [e.entityId, String(e.name ?? '')]),
+  );
+  const skippedPayee = (payeeId: unknown) =>
+    isTransferPayee(payeeId) || skippedPayees.has(payees.get(String(payeeId ?? '')) ?? '');
   const isTransfer = (e: Entity) => Boolean(e.transferTransactionId || e.targetAccountId) || isTransferPayee(e.payeeId);
   /** What a transaction takes out, positive: a split's non-transfer lines, else its own amount. */
   const outflowOf = (e: Entity): number => {
@@ -111,7 +129,12 @@ export function daysOfBuffering(entities: Iterable<Entity>, accounts: readonly D
   const daysOfBudgeting = lookbackDays !== 0 ? Math.min(lookbackDays, span) : span;
   const averageDailyOutflow = daysOfBudgeting > 0 ? totalOutflow / daysOfBudgeting : 0;
   const raw = averageDailyOutflow > 0 ? balance / averageDailyOutflow : 0;
-  const days = spendingDays.size < MIN_DAYS || !(averageDailyOutflow > 0) ? null : raw < 10 ? Math.round(raw * 10) / 10 : Math.floor(raw);
+  const days =
+    spendingDays.size < MIN_DAYS || !(averageDailyOutflow > 0)
+      ? null
+      : raw < 10
+        ? Math.round(raw * 10) / 10
+        : Math.floor(raw);
   return { balance, totalOutflow, averageDailyOutflow, daysOfBudgeting, spendingDays: spendingDays.size, days };
 }
 

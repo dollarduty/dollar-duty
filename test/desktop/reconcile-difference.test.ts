@@ -19,9 +19,23 @@ it('draws the plus inside the figure it belongs to', async () => {
   const view = { currency, today: '2026-12-20' } as unknown as BudgetView;
   const open = { view: () => view };
   const budgets = { opened: () => open, watch: () => () => {} } as unknown as Budgets;
-  const account = { id: 'a', name: 'Checking', type: 'Checking', reconciled: 100, toReconcile: [], uncleared: [] } as unknown as Account;
+  const account = {
+    id: 'a',
+    name: 'Checking',
+    type: 'Checking',
+    reconciled: 100,
+    toReconcile: [],
+    uncleared: [],
+  } as unknown as Account;
   const none = () => {};
-  const bar = createElement(ReconcilingMessage, { account, statement: { date: '2026-12-20', balance: 100.3 }, onClear: none, onFinish: none, onAdjust: none, onExit: none });
+  const bar = createElement(ReconcilingMessage, {
+    account,
+    statement: { date: '2026-12-20', balance: 100.3 },
+    onClear: none,
+    onFinish: none,
+    onAdjust: none,
+    onExit: none,
+  });
   await act(() => render(createElement(DesktopProvider, { budgets, device: {} as Device, children: bar }), host));
   const figures = [...host.querySelectorAll('.money')].map((m) => m.textContent?.replace(/[\u2066-\u2069]/g, ''));
   expect(figures).toContain('+$0.30');

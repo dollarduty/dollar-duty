@@ -8,7 +8,8 @@ import { DESKTOP_PAGES } from './src/desktop/model/routes';
 
 /** A picture of the landing page (src/assets/landing), as the bundle emits it. */
 export const isLandingPicture = (file: { type: string; originalFileNames?: readonly string[] }) =>
-  file.type === 'asset' && !!file.originalFileNames?.some((name) => name.replaceAll('\\', '/').includes('src/assets/landing/'));
+  file.type === 'asset' &&
+  !!file.originalFileNames?.some((name) => name.replaceAll('\\', '/').includes('src/assets/landing/'));
 
 export function serviceWorker(): Plugin {
   return {
@@ -29,7 +30,8 @@ export function serviceWorker(): Plugin {
       }
       // Only public/'s own files: its folders (the iOS launch images in splash/) are read once, when the app is added to
       // the Home Screen, and would only weigh down every phone's cache.
-      for (const entry of readdirSync(publicDir, { withFileTypes: true })) if (entry.isFile()) sources.set(entry.name, readFileSync(new URL(entry.name, publicDir)));
+      for (const entry of readdirSync(publicDir, { withFileTypes: true }))
+        if (entry.isFile()) sources.set(entry.name, readFileSync(new URL(entry.name, publicDir)));
 
       const sorted = [...sources].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
       const names = sorted.map(([name]) => name);

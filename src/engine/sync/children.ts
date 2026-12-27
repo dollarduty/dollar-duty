@@ -3,13 +3,18 @@ import { childlessKey, SEPARATE_CHILDREN, type Entity } from './model';
 
 type ListSpec = (typeof SEPARATE_CHILDREN)[string][number];
 /** A child list that a diff held inside the parent. */
-export interface FoundList { spec: ListSpec; children: Entity[] }
+export interface FoundList {
+  spec: ListSpec;
+  children: Entity[];
+}
 
 const NO_LISTS: ListSpec[] = [];
 const listsOf = (entity: Entity): ListSpec[] => SEPARATE_CHILDREN[entity.entityType] ?? NO_LISTS;
 
 const LIST_BY_CHILD_TYPE = new Map<string, ListSpec>(
-  Object.values(SEPARATE_CHILDREN).flat().map((spec) => [spec.childType, spec]),
+  Object.values(SEPARATE_CHILDREN)
+    .flat()
+    .map((spec) => [spec.childType, spec]),
 );
 
 /** The `childless` key of the list this entity is in, or null when it is in none. */

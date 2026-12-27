@@ -12,11 +12,35 @@ import type { Entity } from '../../src/engine/sync';
 const map = (list: Record<string, unknown>[]) => new Map(list.map((e) => [String(e.entityId), e as Entity]));
 const BASE = [
   { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-  { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
+  {
+    entityType: 'account',
+    entityId: 'ACC',
+    accountName: 'Bank',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 1,
+  },
   { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1 },
-  { entityType: 'category', entityId: 'FOOD', name: 'Groceries', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
+  {
+    entityType: 'category',
+    entityId: 'FOOD',
+    name: 'Groceries',
+    type: 'OUTFLOW',
+    masterCategoryId: 'BILLS',
+    sortableIndex: 1,
+  },
   { entityType: 'payee', entityId: 'SB', name: 'Starting Balance', enabled: true },
-  { entityType: 'transaction', entityId: 'OPEN', accountId: 'ACC', date: '2026-10-01', amount: 1000, payeeId: 'SB', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
+  {
+    entityType: 'transaction',
+    entityId: 'OPEN',
+    accountId: 'ACC',
+    date: '2026-10-01',
+    amount: 1000,
+    payeeId: 'SB',
+    categoryId: 'Category/__ImmediateIncome__',
+    cleared: 'Cleared',
+    accepted: true,
+  },
 ];
 let n = 0;
 const ids = (): Ids => ({ entityId: () => `ID${++n}`, actId: () => `ACT${++n}`, now: () => 0 });
@@ -38,13 +62,20 @@ describe('file shapes', () => {
 </BANKTRANLIST></STMTRS></STMTTRNRS></BANKMSGSRSV1></OFX>`;
     const a = readImportFile(xml, 'ofx').accounts[0];
     expect(a).toMatchObject({ fid: '555', bankAccountId: '12345' });
-    expect(a.transactions[0]).toMatchObject({ date: '2026-10-07', amount: -12.5, fitId: 'X1', payee: 'Cafe & Co', memo: 'latte' });
+    expect(a.transactions[0]).toMatchObject({
+      date: '2026-10-07',
+      amount: -12.5,
+      fitId: 'X1',
+      payee: 'Cafe & Co',
+      memo: 'latte',
+    });
     expect(a.transactions[1]).toMatchObject({ date: '2026-10-08', amount: -100, fitId: 'X2', checkNumber: '1042' });
   });
 
   it('reads a CSV split by ";" with German dates and amounts', () => {
     // The header row names the columns desktop knows (Date, Payee, Category, Memo, Outflow, Inflow).
-    const text = 'Date;Payee;Category;Memo;Outflow;Inflow\n07.10.2026;Bäcker;;Brot;"1.234,56";\n08.10.2026;Arbeit;;;;"2.000,00"\n';
+    const text =
+      'Date;Payee;Category;Memo;Outflow;Inflow\n07.10.2026;Bäcker;;Brot;"1.234,56";\n08.10.2026;Arbeit;;;;"2.000,00"\n';
     const a = readImportFile(text, 'csv').accounts[0];
     const p = planOf(text, 'csv', 'DMY', 'de_DE');
     expect(a.transactions.map((t) => t.payee)).toEqual(['Bäcker', 'Arbeit']);
@@ -60,21 +91,48 @@ describe('payee rules', () => {
     map([
       ...BASE,
       { entityType: 'payee', entityId: 'AMZ', name: 'Amazon', enabled: true, autoFillCategoryId: 'FOOD' },
-      { entityType: 'payeeStringCondition', entityId: 'R1', parentPayeeId: 'AMZ', operator: 'Starts with', operand: 'AMZN' },
+      {
+        entityType: 'payeeStringCondition',
+        entityId: 'R1',
+        parentPayeeId: 'AMZ',
+        operator: 'Starts with',
+        operand: 'AMZN',
+      },
       { entityType: 'payee', entityId: 'OFF', name: 'Old Shop', enabled: false },
-      { entityType: 'payeeStringCondition', entityId: 'R2', parentPayeeId: 'OFF', operator: 'Contains', operand: 'SHOP' },
+      {
+        entityType: 'payeeStringCondition',
+        entityId: 'R2',
+        parentPayeeId: 'OFF',
+        operator: 'Contains',
+        operand: 'SHOP',
+      },
     ]);
 
   it('renames an imported payee by its rule and fills the payee category, keeping the bank name', () => {
     const synced = withRules();
-    const out = record(emptyLog(), { import: planOf('!Type:Bank\nD10/07/2026\nT-9.99\nPAMZN Mktp US*123\n^\n', 'qif') }, synced, ids());
+    const out = record(
+      emptyLog(),
+      { import: planOf('!Type:Bank\nD10/07/2026\nT-9.99\nPAMZN Mktp US*123\n^\n', 'qif') },
+      synced,
+      ids(),
+    );
     const e = fold(synced, out.log).entities.get('Transaction/YNAB:-9.99:2026-10-07:1')!;
     expect(e).toMatchObject({ payeeId: 'AMZ', categoryId: 'FOOD', importedPayee: 'AMZN Mktp US*123' });
   });
 
   it('skips a disabled payee and keeps a category the file gives', () => {
     const synced = withRules();
-    const out = record(emptyLog(), { import: planOf('!Type:Bank\nD10/07/2026\nT-5\nPCorner SHOP\n^\nD10/08/2026\nT-7\nPAMZN 9\nLBills:Groceries\n^\n', 'qif') }, synced, ids());
+    const out = record(
+      emptyLog(),
+      {
+        import: planOf(
+          '!Type:Bank\nD10/07/2026\nT-5\nPCorner SHOP\n^\nD10/08/2026\nT-7\nPAMZN 9\nLBills:Groceries\n^\n',
+          'qif',
+        ),
+      },
+      synced,
+      ids(),
+    );
     const e = fold(synced, out.log).entities;
     const shop = e.get('Transaction/YNAB:-5.00:2026-10-07:1')!;
     expect(shop.payeeId).not.toBe('OFF');
@@ -84,7 +142,18 @@ describe('payee rules', () => {
 });
 
 describe('match tie-breaks', () => {
-  const hand = (id: string, date: string, payee: string, check?: string) => ({ entityType: 'transaction', entityId: id, accountId: 'ACC', date, amount: -50, payeeId: payee, categoryId: 'FOOD', cleared: 'Uncleared', accepted: true, ...(check ? { checkNumber: check } : {}) });
+  const hand = (id: string, date: string, payee: string, check?: string) => ({
+    entityType: 'transaction',
+    entityId: id,
+    accountId: 'ACC',
+    date,
+    amount: -50,
+    payeeId: payee,
+    categoryId: 'FOOD',
+    cleared: 'Uncleared',
+    accepted: true,
+    ...(check ? { checkNumber: check } : {}),
+  });
   const payees = [
     { entityType: 'payee', entityId: 'P-GAS', name: 'Gas Station', enabled: true },
     { entityType: 'payee', entityId: 'P-GYM', name: 'Gym', enabled: true },
@@ -95,7 +164,12 @@ describe('match tie-breaks', () => {
   };
 
   it('prefers the same check number over a nearer date', () => {
-    const synced = map([...BASE, ...payees, hand('NEAR', '2026-10-10', 'P-GAS', '7'), hand('CHECK', '2026-10-03', 'P-GYM', '12')]);
+    const synced = map([
+      ...BASE,
+      ...payees,
+      hand('NEAR', '2026-10-10', 'P-GAS', '7'),
+      hand('CHECK', '2026-10-03', 'P-GYM', '12'),
+    ]);
     expect(matchOf(synced, '!Type:Bank\nD10/10/2026\nT-50\nN12\nPSomeone\n^\n')).toBe('CHECK');
   });
 

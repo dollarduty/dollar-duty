@@ -16,7 +16,9 @@ describe('the cleared mark', () => {
     expect(out).not.toMatch(/>R</);
   });
   it('draws an unreconciled one as the C, a toggle when it can change', () => {
-    expect(html({ cleared: true, onToggle: () => {} })).toMatch(/<button[^>]*class="dd-cleared on"[^>]*aria-pressed="true"[^>]*>C<\/button>/);
+    expect(html({ cleared: true, onToggle: () => {} })).toMatch(
+      /<button[^>]*class="dd-cleared on"[^>]*aria-pressed="true"[^>]*>C<\/button>/,
+    );
     expect(html({ cleared: false })).toMatch(/<span[^>]*class="dd-cleared"[^>]*>C<\/span>/);
   });
   it("names the column in its heading with the outlined C, not a cleared transaction's fill", () => {

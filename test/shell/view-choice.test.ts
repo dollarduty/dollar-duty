@@ -7,7 +7,14 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createDropbox, TOKEN_KEY } from '../../src/adapters/dropbox';
-import { DESKTOP_MIN_SCREEN, DESKTOP_MIN_WINDOW, offeredView, type Screen, VIEW_KEY, viewFor } from '../../src/engine/prefs/view';
+import {
+  DESKTOP_MIN_SCREEN,
+  DESKTOP_MIN_WINDOW,
+  offeredView,
+  type Screen,
+  VIEW_KEY,
+  viewFor,
+} from '../../src/engine/prefs/view';
 import { fillFirstPaint, firstPaintValues } from '../../vite.first-paint';
 
 const RAW = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
@@ -21,15 +28,27 @@ const PHONE: Screen = { finePointer: false, width: 390, window: 390 };
 const SIGNED_IN = '{"refreshToken":"r"}';
 
 /** What the inline script does on a page at `url` on this device, with `token` kept as Dropbox's (false: none): where it sends the page (null: it stays), and the manifest it links. */
-function run(url: string, saved: string | null, s: Screen, token: string | false = SIGNED_IN): { sent: string | null; manifest: string | null } {
+function run(
+  url: string,
+  saved: string | null,
+  s: Screen,
+  token: string | false = SIGNED_IN,
+): { sent: string | null; manifest: string | null } {
   const at = new URL(url);
   let sent: string | null = null;
   let manifest: string | null = null;
-  vi.stubGlobal('location', { hostname: at.hostname, search: at.search, hash: at.hash, pathname: at.pathname, replace: (to: string) => {
+  vi.stubGlobal('location', {
+    hostname: at.hostname,
+    search: at.search,
+    hash: at.hash,
+    pathname: at.pathname,
+    replace: (to: string) => {
       sent = new URL(to, at).href;
     },
   });
-  vi.stubGlobal('localStorage', { getItem: (k: string) => (k === VIEW_KEY ? saved : k === TOKEN_KEY && token !== false ? token : null) });
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => (k === VIEW_KEY ? saved : k === TOKEN_KEY && token !== false ? token : null),
+  });
   vi.stubGlobal('matchMedia', (q: string) => ({ matches: q === '(pointer: fine)' && s.finePointer }));
   vi.stubGlobal('screen', { width: s.width });
   vi.stubGlobal('innerWidth', s.window);
@@ -44,7 +63,8 @@ function run(url: string, saved: string | null, s: Screen, token: string | false
   new Function(viewScript(fillFirstPaint(RAW)) ?? '')();
   return { sent, manifest };
 }
-const sentTo = (url: string, saved: string | null, s: Screen, token: string | false = SIGNED_IN) => run(url, saved, s, token).sent;
+const sentTo = (url: string, saved: string | null, s: Screen, token: string | false = SIGNED_IN) =>
+  run(url, saved, s, token).sent;
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -94,7 +114,9 @@ describe('the view each device gets', () => {
       for (const s of [COMPUTER, PHONE]) {
         const did = run('https://dollarduty.org/', saved, s, false);
         expect(did.sent, `saved=${saved}`).toBeNull();
-        expect(did.manifest).toBe(viewFor(saved, s) === 'desktop' ? '/desktop/manifest.webmanifest' : '/manifest.webmanifest');
+        expect(did.manifest).toBe(
+          viewFor(saved, s) === 'desktop' ? '/desktop/manifest.webmanifest' : '/manifest.webmanifest',
+        );
       }
     }
   });
@@ -110,9 +132,17 @@ describe('the view each device gets', () => {
   });
 
   it('signed in exactly when the app is, so the desktop never sends the page back: a token that does not read is signed out', () => {
-    for (const [kept, want] of [[SIGNED_IN, true], ['null', false], ['', false], ['{broken', false]] as const) {
+    for (const [kept, want] of [
+      [SIGNED_IN, true],
+      ['null', false],
+      ['', false],
+      ['{broken', false],
+    ] as const) {
       const tokens = new Map([[TOKEN_KEY, kept]]);
-      expect(createDropbox({ getItem: (k) => tokens.get(k) ?? null, setItem: () => {}, removeItem: () => {} }).signedIn(), kept).toBe(want);
+      expect(
+        createDropbox({ getItem: (k) => tokens.get(k) ?? null, setItem: () => {}, removeItem: () => {} }).signedIn(),
+        kept,
+      ).toBe(want);
       expect(sentTo('https://dd.example/', null, COMPUTER, kept) !== null, kept).toBe(want);
     }
   });
@@ -125,7 +155,15 @@ describe('the view each device gets', () => {
   });
 
   it('a deep link is never moved: Dropbox’s sign-in return, the demo by its query, a hash, another page', () => {
-    for (const url of ['https://dd.example/?code=abc&state=x', 'https://dd.example/?demo', 'https://dd.example/#x', 'https://dd.example/demo?rows=10', 'https://dollarduty.org/budget', 'https://dollarduty.org/demo/budget', 'https://dollarduty.org/accounts/A1']) {
+    for (const url of [
+      'https://dd.example/?code=abc&state=x',
+      'https://dd.example/?demo',
+      'https://dd.example/#x',
+      'https://dd.example/demo?rows=10',
+      'https://dollarduty.org/budget',
+      'https://dollarduty.org/demo/budget',
+      'https://dollarduty.org/accounts/A1',
+    ]) {
       expect(sentTo(url, 'desktop', COMPUTER), url).toBeNull();
     }
   });
@@ -153,7 +191,8 @@ describe('the other view, offered when the window crosses the line', () => {
   it('offers nothing to a person who chose a view: their choice holds whatever the window does', () => {
     for (const saved of ['phone', 'desktop']) {
       for (const here of ['phone', 'desktop'] as const) {
-        for (const s of [COMPUTER, PHONE, { ...COMPUTER, window: 300 }]) expect(offeredView(here, saved, s), `${saved} ${here}`).toBeNull();
+        for (const s of [COMPUTER, PHONE, { ...COMPUTER, window: 300 }])
+          expect(offeredView(here, saved, s), `${saved} ${here}`).toBeNull();
       }
     }
   });

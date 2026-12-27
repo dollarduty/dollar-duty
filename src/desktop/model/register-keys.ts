@@ -2,7 +2,18 @@
 // selected rows cleared or uncleared, ⌘K approves them, ⌘N (or ⌘ and the keypad's .) starts a new transaction, Delete deletes them (and Backspace
 // on a Mac), ⌘A selects every row. Escape, ours, lets go of the selection; M, ⇧U, ⇧D and ⇧T are YNAB web's. ⌘ is Ctrl away from a Mac. Plain keys and ⌘A leave a field being typed in alone.
 
-export type RegisterCommand = 'toggle-cleared' | 'approve' | 'new' | 'delete' | 'select-all' | 'deselect' | 'match' | 'unmatch' | 'duplicate' | 'recurring' | 'edit';
+export type RegisterCommand =
+  | 'toggle-cleared'
+  | 'approve'
+  | 'new'
+  | 'delete'
+  | 'select-all'
+  | 'deselect'
+  | 'match'
+  | 'unmatch'
+  | 'duplicate'
+  | 'recurring'
+  | 'edit';
 
 type Key = { key: string; code: string; metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean };
 
@@ -46,4 +57,3 @@ export function clearedToggle(rows: { cleared: boolean; reconciled: boolean }[])
   if (!open.length) return null;
   return !open.every((r) => r.cleared);
 }
-

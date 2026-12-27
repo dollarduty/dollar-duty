@@ -27,7 +27,8 @@ describe('the showcase budget', () => {
     expect(spent.length).toBeGreaterThan(40);
     for (const t of spent) {
       expect(entities.has(t.payeeId as string), String(t.payeeId)).toBe(true);
-      if (String(t.categoryId).startsWith('SHOW-')) expect(entities.has(t.categoryId as string), String(t.categoryId)).toBe(true);
+      if (String(t.categoryId).startsWith('SHOW-'))
+        expect(entities.has(t.categoryId as string), String(t.categoryId)).toBe(true);
     }
   });
 
@@ -41,7 +42,8 @@ describe('the showcase budget', () => {
     expect(month.targets?.['SHOW-C-phone']?.state).toBe('underfunded');
     expect(month.availableToBudget).toBeGreaterThan(0);
     // Only this month is overspent, and the card owes only what it was used for since it was last paid.
-    for (const m of view.months.filter((x) => x.month < '2026-11')) expect(Math.min(...Object.values(m.categories).map((c) => c[2])), m.month).toBeGreaterThanOrEqual(0);
+    for (const m of view.months.filter((x) => x.month < '2026-11'))
+      expect(Math.min(...Object.values(m.categories).map((c) => c[2])), m.month).toBeGreaterThanOrEqual(0);
     expect(view.accounts.find((x) => x.name === 'Travel Card')?.balance).toBeGreaterThan(-1000);
   });
 });

@@ -28,7 +28,8 @@ export interface Breakdown {
 export function spendingBreakdown(report: Report | null, count = 5): Breakdown {
   if (report?.kind !== 'spending-by-category') return { total: 0, top: [], rest: 0 };
   const total = report.rows.find((r) => r.kind === 'total')?.total ?? 0;
-  const leaves = (rows: ReportRow[]): ReportRow[] => rows.flatMap((r) => (r.children.length ? leaves(r.children) : r.kind === 'line' || r.kind === 'group' ? [r] : []));
+  const leaves = (rows: ReportRow[]): ReportRow[] =>
+    rows.flatMap((r) => (r.children.length ? leaves(r.children) : r.kind === 'line' || r.kind === 'group' ? [r] : []));
   const all = leaves(report.rows)
     .filter((r) => r.total > 0)
     .map((r, i) => ({ id: r.key ?? `${r.master ?? ''}:${r.label}:${i}`, name: r.label, spent: r.total }))
@@ -49,7 +50,11 @@ export function flows(report: Report | null): MonthFlow[] {
   if (report?.kind !== 'income-expense') return [];
   const income = report.rows.find((r) => r.kind === 'total' && r.label === 'Total Income');
   const expenses = report.rows.find((r) => r.kind === 'total' && r.label === 'Total Expenses');
-  return report.months.map((month, i) => ({ month, income: income?.values[i] ?? 0, spending: Math.abs(expenses?.values[i] ?? 0) }));
+  return report.months.map((month, i) => ({
+    month,
+    income: income?.values[i] ?? 0,
+    spending: Math.abs(expenses?.values[i] ?? 0),
+  }));
 }
 
 export interface MonthWorth {

@@ -24,23 +24,48 @@ describe('importing a budget from nYNAB', () => {
     const { store, io, budget } = setup();
     const path = await budget.importBudget(importSource({ name: 'Household', budget: household(), formats: FORMATS }));
     expect(path).toMatch(/^\/YNAB\/Household~[0-9A-F]{8}\.ynab4$/);
-    expect(io.writes.slice(0, 4).map((w) => w.path.split('/').at(-1))).toEqual(['A.ydevice', 'Budget.yfull', 'readme.txt', 'Budget.ymeta']);
+    expect(io.writes.slice(0, 4).map((w) => w.path.split('/').at(-1))).toEqual([
+      'A.ydevice',
+      'Budget.yfull',
+      'readme.txt',
+      'Budget.ymeta',
+    ]);
     const desktop = await openFolder(store, path, { as: 'desktop' });
     const accounts = computeBudget(desktop.entities.values(), 2).accounts;
-    expect(['CHECKING', 'CARD', 'HOUSE', 'WALLET'].map((id) => [accounts.get(id)?.cleared, accounts.get(id)?.uncleared])).toEqual([[50000, -26000], [-10000, -10000], [0, 5000], [10000, 0]]);
+    expect(
+      ['CHECKING', 'CARD', 'HOUSE', 'WALLET'].map((id) => [accounts.get(id)?.cleared, accounts.get(id)?.uncleared]),
+    ).toEqual([
+      [50000, -26000],
+      [-10000, -10000],
+      [0, 5000],
+      [10000, 0],
+    ]);
 
     const opened = await budget.open(path);
-    expect(budget.view()).toMatchObject({ path: opened.path, name: 'Household', loaded: true, device: 'A', waiting: 0, status: { kind: 'ok' } });
+    expect(budget.view()).toMatchObject({
+      path: opened.path,
+      name: 'Household',
+      loaded: true,
+      device: 'A',
+      waiting: 0,
+      status: { kind: 'ok' },
+    });
   });
 
   it('refuses an export whose accounts wouldn’t come out right, a bad name, or no connection, writing nothing', async () => {
     const { store, origin, budget } = setup();
     const wrong = household();
     wrong.accounts[1].uncleared_balance -= 1000;
-    await expect(budget.importBudget(importSource({ name: 'Household', budget: wrong, formats: FORMATS }))).rejects.toThrow('wouldn’t come out as YNAB has it: Card');
-    await expect(budget.importBudget(importSource({ name: 'A/B', budget: household(), formats: FORMATS }))).rejects.toThrow('cannot contain');
+    await expect(
+      budget.importBudget(importSource({ name: 'Household', budget: wrong, formats: FORMATS })),
+    ).rejects.toThrow('wouldn’t come out as YNAB has it: Card');
+    await expect(
+      budget.importBudget(importSource({ name: 'A/B', budget: household(), formats: FORMATS })),
+    ).rejects.toThrow('cannot contain');
     origin.online = false;
-    await expect(budget.importBudget(importSource({ name: 'Household', budget: household(), formats: FORMATS }))).rejects.toThrow('needs a connection');
+    await expect(
+      budget.importBudget(importSource({ name: 'Household', budget: household(), formats: FORMATS })),
+    ).rejects.toThrow('needs a connection');
     expect(store.files.size).toBe(0);
   });
 });

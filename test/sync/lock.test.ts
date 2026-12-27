@@ -15,7 +15,10 @@ describe('the sync lock', () => {
   it('runs the sync and returns its result when no other tab holds the lock', async () => {
     const locks = new FakeLocks();
     const waited: string[] = [];
-    const result = await withSyncLock(NAME, async () => 42, { locks: locks.tab(), onWaiting: () => waited.push('waiting') });
+    const result = await withSyncLock(NAME, async () => 42, {
+      locks: locks.tab(),
+      onWaiting: () => waited.push('waiting'),
+    });
     expect(result).toBe(42);
     expect(waited).toEqual([]);
     expect(locks.held(NAME)).toBeUndefined();
@@ -25,13 +28,20 @@ describe('the sync lock', () => {
     const locks = new FakeLocks();
     const order: string[] = [];
     const first = deferred();
-    const a = withSyncLock(NAME, async () => {
-      order.push('a starts');
-      await first.promise;
-      order.push('a ends');
-    }, { locks: locks.tab() });
+    const a = withSyncLock(
+      NAME,
+      async () => {
+        order.push('a starts');
+        await first.promise;
+        order.push('a ends');
+      },
+      { locks: locks.tab() },
+    );
     await tick();
-    const b = withSyncLock(NAME, async () => void order.push('b runs'), { locks: locks.tab(), onWaiting: () => order.push('b waiting') });
+    const b = withSyncLock(NAME, async () => void order.push('b runs'), {
+      locks: locks.tab(),
+      onWaiting: () => order.push('b waiting'),
+    });
     await tick();
     expect(order).toEqual(['a starts', 'b waiting']);
     first.resolve();
@@ -42,7 +52,9 @@ describe('the sync lock', () => {
   it('releases the lock when the sync fails (L6)', async () => {
     const locks = new FakeLocks();
     const tab = locks.tab();
-    await expect(withSyncLock(NAME, async () => Promise.reject(new Error('network lost')), { locks: tab })).rejects.toThrow('network lost');
+    await expect(
+      withSyncLock(NAME, async () => Promise.reject(new Error('network lost')), { locks: tab }),
+    ).rejects.toThrow('network lost');
     expect(locks.held(NAME)).toBeUndefined();
     await expect(withSyncLock(NAME, async () => 'next', { locks: locks.tab() })).resolves.toBe('next');
   });
@@ -53,9 +65,13 @@ describe('the sync lock', () => {
     void withSyncLock(NAME, () => new Promise(() => {}), { locks: frozen });
     await tick();
     let ran = false;
-    const b = withSyncLock(NAME, async () => {
-      ran = true;
-    }, { locks: locks.tab() });
+    const b = withSyncLock(
+      NAME,
+      async () => {
+        ran = true;
+      },
+      { locks: locks.tab() },
+    );
     await tick();
     expect(ran).toBe(false);
     frozen.close();
@@ -65,9 +81,15 @@ describe('the sync lock', () => {
 
   it('refuses without the Web Locks API, and never runs the sync (L2)', async () => {
     let ran = false;
-    await expect(withSyncLock(NAME, async () => {
-      ran = true;
-    }, { locks: undefined })).rejects.toThrow(/can't sync safely: it has no Web Locks/);
+    await expect(
+      withSyncLock(
+        NAME,
+        async () => {
+          ran = true;
+        },
+        { locks: undefined },
+      ),
+    ).rejects.toThrow(/can't sync safely: it has no Web Locks/);
     expect(ran).toBe(false);
   });
 
@@ -75,9 +97,11 @@ describe('the sync lock', () => {
     vi.stubGlobal('navigator', { locks: grantingLocks() });
     try {
       let ran = false;
-      await expect(withSyncLock(NAME, async () => {
-        ran = true;
-      })).rejects.toThrow(/can't sync safely: it has no Web Locks/);
+      await expect(
+        withSyncLock(NAME, async () => {
+          ran = true;
+        }),
+      ).rejects.toThrow(/can't sync safely: it has no Web Locks/);
       expect(ran).toBe(false);
     } finally {
       vi.unstubAllGlobals();
@@ -88,7 +112,10 @@ describe('the sync lock', () => {
 describe('the granting lock the demo uses', () => {
   it('runs the sync and returns its result, as withSyncLock expects, even when asked not to wait', async () => {
     const waited: string[] = [];
-    const result = await withSyncLock(NAME, async () => 'done', { locks: grantingLocks(), onWaiting: () => waited.push('waiting') });
+    const result = await withSyncLock(NAME, async () => 'done', {
+      locks: grantingLocks(),
+      onWaiting: () => waited.push('waiting'),
+    });
     expect(result).toBe('done');
     expect(waited).toEqual([]);
   });

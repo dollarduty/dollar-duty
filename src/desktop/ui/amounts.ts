@@ -26,11 +26,8 @@ export function hideAmounts(on: boolean): void {
 
 /** Whether the figures are hidden, kept current for a menu that ticks it. */
 export function useAmountsHidden(): boolean {
-  return useSyncExternalStore(
-    (w) => {
-      watchers.add(w);
-      return () => watchers.delete(w);
-    },
-    amountsHidden,
-  );
+  return useSyncExternalStore((w) => {
+    watchers.add(w);
+    return () => watchers.delete(w);
+  }, amountsHidden);
 }

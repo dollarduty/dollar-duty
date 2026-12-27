@@ -137,21 +137,34 @@ function Main() {
     const previous = open.path;
     const opened = await budgets.open(at);
     const got = opened.view();
-    const missing = got.status.problem?.kind === 'failed' && /not[_ ]?found|no such file|enoent/i.test(got.status.problem.reason);
+    const missing =
+      got.status.problem?.kind === 'failed' && /not[_ ]?found|no such file|enoent/i.test(got.status.problem.reason);
     if ((!got.loaded && Boolean(got.status.problem)) || missing) {
       forgetRecent(at);
       if (previous && previous !== at) await budgets.open(previous);
       setSwitching(true);
     }
   };
-  if (leaving) return <Centered><Text style={{ color: 'var(--d-muted)' }}>Signing out…</Text></Centered>;
+  if (leaving)
+    return (
+      <Centered>
+        <Text style={{ color: 'var(--d-muted)' }}>Signing out…</Text>
+      </Centered>
+    );
   if (signIn.finishing && !account.signedIn()) return <Waiting />;
   // Signed out, the landing page at / on this host signs in (the dev server's too), and Dropbox sends it back here.
   if (!account.signedIn()) return <SignedOut failure={signIn.failure} />;
   if (!open.path || !view.path) return <Starting onSignOut={signOut} />;
   return (
     <>
-      <Frame key={view.path} onSwitch={() => setSwitching(true)} onOpen={(at) => void openRecent(at)} onImport={() => openEntry('import')} onNew={() => openEntry('new')} onSignOut={signOut} />
+      <Frame
+        key={view.path}
+        onSwitch={() => setSwitching(true)}
+        onOpen={(at) => void openRecent(at)}
+        onImport={() => openEntry('import')}
+        onNew={() => openEntry('new')}
+        onSignOut={signOut}
+      />
       {switching && <BudgetChooser current={open.path} onCancel={() => setSwitching(false)} />}
       {entry && <BudgetEntryOverlay kind={entry} current={open.path} onClose={closeEntry} />}
     </>
@@ -251,11 +264,29 @@ function keepWidth(w: number | null): void {
   }
 }
 
-function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: { idle?: boolean; onSwitch: () => void; onOpen: (path: string) => void; onImport: () => void; onNew: () => void; onSignOut: () => void }) {
+function Frame({
+  idle = false,
+  onSwitch,
+  onOpen,
+  onImport,
+  onNew,
+  onSignOut,
+}: {
+  idle?: boolean;
+  onSwitch: () => void;
+  onOpen: (path: string) => void;
+  onImport: () => void;
+  onNew: () => void;
+  onSignOut: () => void;
+}) {
   const route = useRoute();
   const settings = useSettingsRoute();
   // A problem report says which page it came from.
-  const reportScreen = settings ? 'settings' : route.page === 'reports' ? `reports-${route.tab ?? 'spending'}` : route.page;
+  const reportScreen = settings
+    ? 'settings'
+    : route.page === 'reports'
+      ? `reports-${route.tab ?? 'spending'}`
+      : route.page;
   useEffect(() => noteScreen(reportScreen), [reportScreen]);
   // Folded, the sidebar is a rail of its icons (chrome.css); kept in this browser.
   const [folded, setFolded] = useState(() => recalled(FOLD_KEY));
@@ -294,15 +325,30 @@ function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: {
   if (!settled && read) setRead(false);
   let page: React.ReactNode;
   // A browser that lost its storage asks which of the budget's devices it is; nothing loads until it is answered.
-  if (!settled) page = view.status.problem?.kind === 'choose-device' ? <ChooseDevice devices={view.status.problem.devices} budget={open} /> : <Reading idle={idle} onSwitch={onSwitch} page={route.page} problem={view.status.problem} />;
-  else if (route.page === 'accounts') page = <AccountPage key={hrefOf(route)} accountId={route.accountId} search={route.search} months={route.months} txn={route.txn} loanChart={LoanChart} scheduleEditor={ScheduleEditor} />;
+  if (!settled)
+    page =
+      view.status.problem?.kind === 'choose-device' ? (
+        <ChooseDevice devices={view.status.problem.devices} budget={open} />
+      ) : (
+        <Reading idle={idle} onSwitch={onSwitch} page={route.page} problem={view.status.problem} />
+      );
+  else if (route.page === 'accounts')
+    page = (
+      <AccountPage
+        key={hrefOf(route)}
+        accountId={route.accountId}
+        search={route.search}
+        months={route.months}
+        txn={route.txn}
+        loanChart={LoanChart}
+        scheduleEditor={ScheduleEditor}
+      />
+    );
   else if (route.page === 'budget') page = <BudgetPage />;
   else if (route.page === 'schedules') page = <SchedulesPage />;
   else if (route.page === 'payees') page = <PayeesPage />;
   else page = <ReportsPage />;
-  const titlebar = (
-    <Titlebar route={route} budget={{ onSwitch, onOpen, onImport, onNew }} />
-  );
+  const titlebar = <Titlebar route={route} budget={{ onSwitch, onOpen, onImport, onNew }} />;
   const sidebar = (
     <div className="dd-side-wrap" data-folded={folded || undefined}>
       <div className="dd-side-slide">
@@ -314,7 +360,12 @@ function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: {
   const content = (
     // The class goes once the fade has played: on Budget it fades rows, which a month step draws anew, so left on it
     // would fade them again at every step.
-    <Stack ref={area} className={settled && !read ? 'dd-arrive' : undefined} onAnimationEnd={(e) => e.animationName === 'dd-arrive' && setRead(true)} style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }}>
+    <Stack
+      ref={area}
+      className={settled && !read ? 'dd-arrive' : undefined}
+      onAnimationEnd={(e) => e.animationName === 'dd-arrive' && setRead(true)}
+      style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }}
+    >
       {/* A page read less often loads its code when first opened: the frame stays, the page area blank meanwhile. */}
       <Suspense fallback={null}>{page}</Suspense>
     </Stack>
@@ -323,7 +374,17 @@ function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: {
     // In the installed window the title bar runs the window's width above the sidebar, so Back and Forward at its start
     // never move (PageNav.tsx), and it clears the window's own controls. In a tab, which has the browser's Back and
     // Forward instead, the sidebar runs the window's height and the title bar sits beside it, over the page alone.
-    <Stack ref={shell} data-frame={own ? 'window' : 'tab'} style={{ height: '100%', flexDirection: own ? 'column' : 'row', backgroundColor: 'var(--d-page)', color: 'var(--d-text)', ...(sideWidth ? ({ '--dd-side-width': `${sideWidth}px` } as React.CSSProperties) : {}) }}>
+    <Stack
+      ref={shell}
+      data-frame={own ? 'window' : 'tab'}
+      style={{
+        height: '100%',
+        flexDirection: own ? 'column' : 'row',
+        backgroundColor: 'var(--d-page)',
+        color: 'var(--d-text)',
+        ...(sideWidth ? ({ '--dd-side-width': `${sideWidth}px` } as React.CSSProperties) : {}),
+      }}
+    >
       {own ? (
         <Stack className="dd-frame-scroll">
           <Stack ref={frame} className="dd-frame">
@@ -343,9 +404,7 @@ function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: {
           <Stack className="dd-frame-scroll">
             <Stack ref={frame} className="dd-frame">
               {titlebar}
-              <Stack style={{ flex: 1, minHeight: 0, flexDirection: 'row' }}>
-                {content}
-              </Stack>
+              <Stack style={{ flex: 1, minHeight: 0, flexDirection: 'row' }}>{content}</Stack>
             </Stack>
           </Stack>
         </>
@@ -353,7 +412,11 @@ function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: {
       {/* Over the page it was opened from, which stays as it was. */}
       {settings && settled && (
         <Suspense fallback={null}>
-          <SettingsWindow section={settings.section} onSection={(section) => replaceRoute({ page: 'settings', section })} onClose={closeSettings} />
+          <SettingsWindow
+            section={settings.section}
+            onSection={(section) => replaceRoute({ page: 'settings', section })}
+            onClose={closeSettings}
+          />
         </Suspense>
       )}
       <Notifications onSwitch={onSwitch} />
@@ -362,5 +425,3 @@ function Frame({ idle = false, onSwitch, onOpen, onImport, onNew, onSignOut }: {
     </Stack>
   );
 }
-
-

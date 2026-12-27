@@ -54,7 +54,11 @@ export function browserInstallEnvironment(): InstallEnvironment {
   let displayStandalone = false;
   try {
     if (typeof matchMedia === 'function') {
-      displayStandalone = ['(display-mode: standalone)', '(display-mode: minimal-ui)', '(display-mode: fullscreen)'].some((query) => matchMedia(query).matches);
+      displayStandalone = [
+        '(display-mode: standalone)',
+        '(display-mode: minimal-ui)',
+        '(display-mode: fullscreen)',
+      ].some((query) => matchMedia(query).matches);
     }
   } catch {
     displayStandalone = false;
@@ -87,7 +91,14 @@ export function homeScreenHintPending(settings: Settings): boolean {
 function ShareGlyph() {
   return (
     <svg className="install-share-icon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-      <path d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M12 15V3m-4 4 4-4 4 4M7 10H5v11h14V10h-2"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }
@@ -104,10 +115,17 @@ export function HomeScreenHint({ onClose, onContinue }: HomeScreenHintProps) {
   const { settings } = useDevice();
   const [shown, setShown] = useState(() => homeScreenHintPending(settings));
   if (!shown) return null;
-  return <HomeScreenDialog settings={settings} onClose={onClose} onContinue={onContinue} onDone={() => setShown(false)} />;
+  return (
+    <HomeScreenDialog settings={settings} onClose={onClose} onContinue={onContinue} onDone={() => setShown(false)} />
+  );
 }
 
-function HomeScreenDialog({ settings, onClose, onContinue, onDone }: HomeScreenHintProps & { settings: Settings; onDone: () => void }) {
+function HomeScreenDialog({
+  settings,
+  onClose,
+  onContinue,
+  onDone,
+}: HomeScreenHintProps & { settings: Settings; onDone: () => void }) {
   const titleId = useId();
   const box = useRef<HTMLDivElement>(null);
   const seen = () => settings.section(HINT.name, HINT.defaults).set({ dismissed: true });
@@ -136,9 +154,12 @@ function HomeScreenDialog({ settings, onClose, onContinue, onDone }: HomeScreenH
           Add to Home Screen first
         </h2>
         <p className="landing-install-body">
-          Tap Share <ShareGlyph />, then <strong>Add to Home Screen</strong>. Open Dollar Duty from its icon and connect Dropbox there.
+          Tap Share <ShareGlyph />, then <strong>Add to Home Screen</strong>. Open Dollar Duty from its icon and connect
+          Dropbox there.
         </p>
-        <p className="landing-install-why">The Home Screen app keeps its own sign-in, so adding it first avoids a second sign-in and a second device.</p>
+        <p className="landing-install-why">
+          The Home Screen app keeps its own sign-in, so adding it first avoids a second sign-in and a second device.
+        </p>
         <div className="landing-install-actions">
           <button type="button" className="landing-btn landing-btn-primary landing-btn-lg" onClick={close}>
             Got it

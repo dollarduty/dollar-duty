@@ -8,18 +8,69 @@ import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const HIDDEN = 'MasterCategory/__Hidden__';
-const tx = (id: string, date: string, amount: number, categoryId: string) => ({ entityType: 'transaction', entityId: id, accountId: 'ACC', date, amount, categoryId, cleared: 'Cleared' });
+const tx = (id: string, date: string, amount: number, categoryId: string) => ({
+  entityType: 'transaction',
+  entityId: id,
+  accountId: 'ACC',
+  date,
+  amount,
+  categoryId,
+  cleared: 'Cleared',
+});
 const synced = new Map<string, Entity>(
   [
     { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true },
-    { entityType: 'masterCategory', entityId: HIDDEN, name: 'Hidden Categories', type: 'OUTFLOW', sortableIndex: -1073741824 },
+    {
+      entityType: 'masterCategory',
+      entityId: HIDDEN,
+      name: 'Hidden Categories',
+      type: 'OUTFLOW',
+      sortableIndex: -1073741824,
+    },
     { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1879048191 },
-    { entityType: 'category', entityId: 'FOOD', name: 'Food', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
-    { entityType: 'category', entityId: 'RENT', name: 'Rent', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 2 },
-    { entityType: 'category', entityId: 'OLD', name: 'Bills ` Old ` BILLS', type: 'OUTFLOW', masterCategoryId: HIDDEN, sortableIndex: 1 },
-    ...['01', '02', '03', '04', '05'].map((m) => ({ entityType: 'monthlyBudget', entityId: `MB/2026-${m}`, month: `2026-${m}-01` })),
-    { entityType: 'monthlyCategoryBudget', entityId: 'MCB/2026-04/RENT', categoryId: 'RENT', parentMonthlyBudgetId: 'MB/2026-04', budgeted: 500 },
-    { entityType: 'monthlyCategoryBudget', entityId: 'MCB/2026-04/OLD', categoryId: 'OLD', parentMonthlyBudgetId: 'MB/2026-04', budgeted: 40 },
+    {
+      entityType: 'category',
+      entityId: 'FOOD',
+      name: 'Food',
+      type: 'OUTFLOW',
+      masterCategoryId: 'BILLS',
+      sortableIndex: 1,
+    },
+    {
+      entityType: 'category',
+      entityId: 'RENT',
+      name: 'Rent',
+      type: 'OUTFLOW',
+      masterCategoryId: 'BILLS',
+      sortableIndex: 2,
+    },
+    {
+      entityType: 'category',
+      entityId: 'OLD',
+      name: 'Bills ` Old ` BILLS',
+      type: 'OUTFLOW',
+      masterCategoryId: HIDDEN,
+      sortableIndex: 1,
+    },
+    ...['01', '02', '03', '04', '05'].map((m) => ({
+      entityType: 'monthlyBudget',
+      entityId: `MB/2026-${m}`,
+      month: `2026-${m}-01`,
+    })),
+    {
+      entityType: 'monthlyCategoryBudget',
+      entityId: 'MCB/2026-04/RENT',
+      categoryId: 'RENT',
+      parentMonthlyBudgetId: 'MB/2026-04',
+      budgeted: 500,
+    },
+    {
+      entityType: 'monthlyCategoryBudget',
+      entityId: 'MCB/2026-04/OLD',
+      categoryId: 'OLD',
+      parentMonthlyBudgetId: 'MB/2026-04',
+      budgeted: 40,
+    },
     tx('T1', '2026-01-05', -30, 'FOOD'),
     tx('T2', '2026-02-05', -60, 'FOOD'),
     tx('T3', '2026-03-05', -90, 'FOOD'),
@@ -67,10 +118,17 @@ describe('Quick Budget for a whole month', () => {
   });
 
   it('leaves a cell with an amount, unless every cell is made 0', () => {
-    const last = record(emptyLog(), { quickBudget: 'budgeted-last-month', month: '2026-05', today: TODAY }, synced, ids());
+    const last = record(
+      emptyLog(),
+      { quickBudget: 'budgeted-last-month', month: '2026-05', today: TODAY },
+      synced,
+      ids(),
+    );
     expect(budgeted(last.log, 'MCB/2026-05/RENT')).toBe(500);
     expect(budgeted(last.log, 'MCB/2026-05/FOOD')).toBeUndefined();
-    expect(record(last.log, { quickBudget: 'budgeted-last-month', month: '2026-05', today: TODAY }, synced, ids()).done).toBe('nothing-to-fill');
+    expect(
+      record(last.log, { quickBudget: 'budgeted-last-month', month: '2026-05', today: TODAY }, synced, ids()).done,
+    ).toBe('nothing-to-fill');
     const zero = record(emptyLog(), { quickBudget: 'zero', month: '2026-04', today: TODAY }, synced, ids());
     expect(budgeted(zero.log, 'MCB/2026-04/RENT')).toBe(0);
     expect(budgeted(zero.log, 'MCB/2026-04/OLD')).toBe(40);
@@ -86,8 +144,12 @@ describe('overspending handling', () => {
     // May takes April's choice, so April's overspending carries into May's balance.
     const may = computeBudget(e.values(), 2).months.find((m) => m.month === '2026-05');
     expect(may?.categories.get('FOOD')).toMatchObject({ handling: 'Confined', balance: -12000 });
-    expect(record(out.log, { overspending: 'Confined', month: '2026-05', categoryId: 'FOOD' }, synced, ids()).done).toBe(null);
-    expect(record(emptyLog(), { overspending: 'AffectsBuffer', month: '2026-04', categoryId: 'FOOD' }, synced, ids()).done).toBe(null);
+    expect(
+      record(out.log, { overspending: 'Confined', month: '2026-05', categoryId: 'FOOD' }, synced, ids()).done,
+    ).toBe(null);
+    expect(
+      record(emptyLog(), { overspending: 'AffectsBuffer', month: '2026-04', categoryId: 'FOOD' }, synced, ids()).done,
+    ).toBe(null);
     const back = fold(synced, toggle(out.log, out.entry, synced, ids())!.log).entities;
     expect(back.get('MCB/2026-04/FOOD')?.overspendingHandling ?? null).toBe(null);
   });

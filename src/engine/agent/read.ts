@@ -3,7 +3,16 @@ import { type Account, type Category, type Month, UNCATEGORIZED, roundAmount, to
 import { HIDDEN_MASTER } from '../core';
 import { needsCategory } from '../edit';
 import type { AgentContext } from './types';
-import { accountList, allCategories, parseDay, parseMonth, requireView, resolveAccount, resolveCategory, resolvePayee } from './util';
+import {
+  accountList,
+  allCategories,
+  parseDay,
+  parseMonth,
+  requireView,
+  resolveAccount,
+  resolveCategory,
+  resolvePayee,
+} from './util';
 
 export interface AccountsResult {
   summary: string;
@@ -81,7 +90,14 @@ export interface TransactionsResult {
     transferAccountId: string | null;
     transferTo: string | null;
     split: boolean;
-    lines?: { id: string; categoryId: string | null; category: string; amount: number; memo: string; transferTo: string | null }[];
+    lines?: {
+      id: string;
+      categoryId: string | null;
+      category: string;
+      amount: number;
+      memo: string;
+      transferTo: string | null;
+    }[];
   }[];
 }
 
@@ -89,8 +105,10 @@ export function transactions(ctx: AgentContext, query: TransactionsQuery = {}): 
   const view = requireView(ctx);
   const ledger = ctx.budget.ledger();
   const account = query.account !== undefined ? resolveAccount(view, query.account) : undefined;
-  const category = query.category !== undefined ? resolveCategory(view, query.category, { allowUncategorized: true }) : undefined;
-  const payee = query.payee !== undefined ? resolvePayee(ledger, query.payee, { transfer: true, mustExist: true }) : undefined;
+  const category =
+    query.category !== undefined ? resolveCategory(view, query.category, { allowUncategorized: true }) : undefined;
+  const payee =
+    query.payee !== undefined ? resolvePayee(ledger, query.payee, { transfer: true, mustExist: true }) : undefined;
   const from = query.from !== undefined ? parseDay(query.from, 'from date') : undefined;
   const to = query.to !== undefined ? parseDay(query.to, 'to date') : undefined;
   const needle = query.text?.trim().toLowerCase();
@@ -98,7 +116,8 @@ export function transactions(ctx: AgentContext, query: TransactionsQuery = {}): 
   let rows = [...ledger.transactions];
   if (account) rows = rows.filter((r) => r.accountId === account.id);
   if (category) {
-    if (category.id === UNCATEGORIZED) rows = rows.filter((r) => r.categoryId === null && needsCategory(r.accountId, r.transferAccountId, { accounts }));
+    if (category.id === UNCATEGORIZED)
+      rows = rows.filter((r) => r.categoryId === null && needsCategory(r.accountId, r.transferAccountId, { accounts }));
     else rows = rows.filter((r) => r.categoryId === category.id || r.lines.some((l) => l.categoryId === category.id));
   }
   if (payee) rows = rows.filter((r) => r.payeeId === payee.id || r.payee.toLowerCase() === payee.name.toLowerCase());
@@ -116,7 +135,8 @@ export function transactions(ctx: AgentContext, query: TransactionsQuery = {}): 
     rows = rows.filter(
       (r) =>
         (r.categoryId === null && needsCategory(r.accountId, r.transferAccountId, { accounts })) ||
-        (r.split && r.lines.some((l) => l.categoryId === null && needsCategory(r.accountId, l.transferAccountId, { accounts }))),
+        (r.split &&
+          r.lines.some((l) => l.categoryId === null && needsCategory(r.accountId, l.transferAccountId, { accounts }))),
     );
   }
   const out = rows.map((r) => ({
@@ -178,9 +198,24 @@ export interface BudgetResult {
     id: string;
     name: string;
     debt: boolean;
-    categories: { id: string; name: string; budgeted: number; activity: number; available: number; overspent: boolean }[];
+    categories: {
+      id: string;
+      name: string;
+      budgeted: number;
+      activity: number;
+      available: number;
+      overspent: boolean;
+    }[];
   }[];
-  categories: { id: string; name: string; group: string; budgeted: number; activity: number; available: number; overspent: boolean }[];
+  categories: {
+    id: string;
+    name: string;
+    group: string;
+    budgeted: number;
+    activity: number;
+    available: number;
+    overspent: boolean;
+  }[];
 }
 
 function budgetRow(month: Month, id: string): [number, number, number, string?] {
@@ -216,7 +251,14 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
             debt: false,
             categories: hidden.map((c) => {
               const [budgeted, activity, available, over] = budgetRow(m, c.id);
-              return { id: c.id, name: c.name, budgeted, activity, available, overspent: Boolean(over) || available < 0 };
+              return {
+                id: c.id,
+                name: c.name,
+                budgeted,
+                activity,
+                available,
+                overspent: Boolean(over) || available < 0,
+              };
             }),
           },
         ]
@@ -234,9 +276,13 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
   const lines = [`${month}  ${label}: ${f(m.availableToBudget)}  Budgeted ${f(m.budgeted)}  Activity ${f(m.outflows)}`];
   for (const g of groups) {
     lines.push(`${g.name}`);
-    for (const c of g.categories) lines.push(`  ${c.name}: Budgeted ${f(c.budgeted)}, Activity ${f(c.activity)}, Available ${f(c.available)}${c.overspent ? ' (overspent)' : ''}`);
+    for (const c of g.categories)
+      lines.push(
+        `  ${c.name}: Budgeted ${f(c.budgeted)}, Activity ${f(c.activity)}, Available ${f(c.available)}${c.overspent ? ' (overspent)' : ''}`,
+      );
   }
-  if (overspending.length) lines.push(`Overspending: ${overspending.map((o) => `${o.category} ${f(o.available)}`).join(', ')}`);
+  if (overspending.length)
+    lines.push(`Overspending: ${overspending.map((o) => `${o.category} ${f(o.available)}`).join(', ')}`);
   return {
     summary: lines.join('\n'),
     month,
@@ -266,7 +312,14 @@ export function categories(ctx: AgentContext): CategoriesResult {
   const income = view.categories.filter((c) => c.income);
   const groups = [
     ...(income.length
-      ? [{ id: '__income__', name: 'Income', debt: false, categories: income.map((c) => ({ id: c.id, name: c.name, hidden: false })) }]
+      ? [
+          {
+            id: '__income__',
+            name: 'Income',
+            debt: false,
+            categories: income.map((c) => ({ id: c.id, name: c.name, hidden: false })),
+          },
+        ]
       : []),
     ...view.groups.map((g) => ({
       id: g.id,
@@ -275,14 +328,24 @@ export function categories(ctx: AgentContext): CategoriesResult {
       categories: g.categories.map((c) => ({ id: c.id, name: c.name, hidden: false })),
     })),
     ...(hidden.length
-      ? [{ id: HIDDEN_MASTER, name: 'Hidden Categories', debt: false, categories: hidden.map((c) => ({ id: c.id, name: c.name, hidden: true })) }]
+      ? [
+          {
+            id: HIDDEN_MASTER,
+            name: 'Hidden Categories',
+            debt: false,
+            categories: hidden.map((c) => ({ id: c.id, name: c.name, hidden: true })),
+          },
+        ]
       : []),
   ];
   const flat = [
     ...view.categories.map((c) => ({ id: c.id, name: c.name, group: c.group, income: c.income, hidden: false })),
     ...hidden.map((c) => ({ id: c.id, name: c.name, group: 'Hidden Categories', income: false, hidden: true })),
   ];
-  const lines = groups.flatMap((g) => [g.name, ...g.categories.map((c) => `  ${c.name} [${c.id}]${c.hidden ? ' (hidden)' : ''}`)]);
+  const lines = groups.flatMap((g) => [
+    g.name,
+    ...g.categories.map((c) => `  ${c.name} [${c.id}]${c.hidden ? ' (hidden)' : ''}`),
+  ]);
   return { summary: lines.join('\n'), groups, categories: flat };
 }
 
@@ -309,12 +372,20 @@ export function payeeHistory(ctx: AgentContext, input: { payee: string }): Payee
     if (r.split) {
       for (const l of r.lines) {
         if (!l.categoryId) continue;
-        const entry = categoryCounts.get(l.categoryId) ?? { id: l.categoryId, name: names.get(l.categoryId) ?? l.category, count: 0 };
+        const entry = categoryCounts.get(l.categoryId) ?? {
+          id: l.categoryId,
+          name: names.get(l.categoryId) ?? l.category,
+          count: 0,
+        };
         entry.count++;
         categoryCounts.set(l.categoryId, entry);
       }
     } else if (r.categoryId && r.categoryId !== UNCATEGORIZED) {
-      const entry = categoryCounts.get(r.categoryId) ?? { id: r.categoryId, name: names.get(r.categoryId) ?? r.category, count: 0 };
+      const entry = categoryCounts.get(r.categoryId) ?? {
+        id: r.categoryId,
+        name: names.get(r.categoryId) ?? r.category,
+        count: 0,
+      };
       entry.count++;
       categoryCounts.set(r.categoryId, entry);
     }
@@ -322,7 +393,10 @@ export function payeeHistory(ctx: AgentContext, input: { payee: string }): Payee
   const categories = [...categoryCounts.values()].sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
   const usualCategory = categories[0] ?? null;
   // A transfer to or from the payee's account says nothing about what a purchase from it usually costs.
-  const amounts = rows.filter((r) => !r.transferAccountId).map((r) => r.amount).sort((a, b) => a - b);
+  const amounts = rows
+    .filter((r) => !r.transferAccountId)
+    .map((r) => r.amount)
+    .sort((a, b) => a - b);
   let typicalAmount: number | null = null;
   if (amounts.length) {
     const mid = amounts.length >> 1;
@@ -393,9 +467,18 @@ export function needsCategoryCommand(ctx: AgentContext): NeedsCategoryResult {
   }
   rows.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   const f = view.currency.format;
-  const lines = rows.slice(0, 50).map((r) => `${r.id}${r.lineId ? `/${r.lineId}` : ''}  ${r.date}  ${r.account}  ${r.payee || '(no payee)'}  ${f(r.amount)}${r.memo ? ` — ${r.memo}` : ''}`);
+  const lines = rows
+    .slice(0, 50)
+    .map(
+      (r) =>
+        `${r.id}${r.lineId ? `/${r.lineId}` : ''}  ${r.date}  ${r.account}  ${r.payee || '(no payee)'}  ${f(r.amount)}${r.memo ? ` — ${r.memo}` : ''}`,
+    );
   if (rows.length > 50) lines.push(`… ${rows.length - 50} more (use --json for all)`);
-  return { summary: rows.length ? `Needs a category: ${rows.length}\n${lines.join('\n')}` : 'No transactions need a category.', count: rows.length, rows };
+  return {
+    summary: rows.length ? `Needs a category: ${rows.length}\n${lines.join('\n')}` : 'No transactions need a category.',
+    count: rows.length,
+    rows,
+  };
 }
 
 // Keep the imports used by helpers in this module visibly typed for older TypeScript settings.

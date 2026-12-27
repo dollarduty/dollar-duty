@@ -28,7 +28,8 @@ function nameButtonLeast(button: Element): number {
     range.selectNodeContents(file);
     words = range.getBoundingClientRect().width;
   }
-  let around = px(s.paddingInlineStart) + px(s.paddingInlineEnd) + px(s.borderInlineStartWidth) + px(s.borderInlineEndWidth);
+  let around =
+    px(s.paddingInlineStart) + px(s.paddingInlineEnd) + px(s.borderInlineStartWidth) + px(s.borderInlineEndWidth);
   for (const el of button.children) {
     if (el.classList.contains('dd-budget-path')) continue;
     const c = getComputedStyle(el);
@@ -92,7 +93,13 @@ function boxLeast(el: Element): number {
   const s = getComputedStyle(el);
   const min = px(s.minWidth);
   if (!min || !px(s.flexGrow)) return el.getBoundingClientRect().width;
-  return s.boxSizing === 'border-box' ? min : min + px(s.paddingInlineStart) + px(s.paddingInlineEnd) + px(s.borderInlineStartWidth) + px(s.borderInlineEndWidth);
+  return s.boxSizing === 'border-box'
+    ? min
+    : min +
+        px(s.paddingInlineStart) +
+        px(s.paddingInlineEnd) +
+        px(s.borderInlineStartWidth) +
+        px(s.borderInlineEndWidth);
 }
 
 /** What a row of panes needs at its least: its padding, and each pane's least and margins, skipping those floated over it. */
@@ -126,7 +133,17 @@ export function useBarLeast(frame: RefObject<HTMLElement | null>): void {
     const watch = () => {
       const bar = host.querySelector(':scope .dd-titlebar');
       const row = host.querySelector(':scope [data-least-row]');
-      const next = [...(bar ? [bar, ...bar.querySelectorAll(':scope > .dd-titlebar-start > *, :scope > .dd-titlebar-page > *, :scope > .dd-titlebar-end > *')] : []), ...(row ? [row, ...row.children] : [])];
+      const next = [
+        ...(bar
+          ? [
+              bar,
+              ...bar.querySelectorAll(
+                ':scope > .dd-titlebar-start > *, :scope > .dd-titlebar-page > *, :scope > .dd-titlebar-end > *',
+              ),
+            ]
+          : []),
+        ...(row ? [row, ...row.children] : []),
+      ];
       for (const el of watched) if (!next.includes(el)) sizes.unobserve(el);
       for (const el of next) if (!watched.includes(el)) sizes.observe(el, { box: 'border-box' });
       watched = next;
@@ -152,7 +169,10 @@ export function useBarLeast(frame: RefObject<HTMLElement | null>): void {
     const counts = (r: MutationRecord) =>
       (r.type === 'characterData' && Boolean(r.target.parentElement?.closest('.dd-titlebar'))) ||
       (r.target instanceof Element && (r.target.closest('.dd-titlebar') || r.target.hasAttribute('data-least-row'))) ||
-      [...r.addedNodes, ...r.removedNodes].some((n) => n instanceof Element && (n.matches('[data-least-row], .dd-titlebar') || n.querySelector('[data-least-row]')));
+      [...r.addedNodes, ...r.removedNodes].some(
+        (n) =>
+          n instanceof Element && (n.matches('[data-least-row], .dd-titlebar') || n.querySelector('[data-least-row]')),
+      );
     const tree = new MutationObserver((records) => {
       if (queued || !records.some(counts)) return;
       queued = requestAnimationFrame(() => {

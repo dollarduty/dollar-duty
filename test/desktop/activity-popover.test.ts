@@ -18,9 +18,19 @@ const payment = { id: 't1', date: '2026-12-03', amount: -785.37, payee: 'Payment
 
 async function foot(moved: { categoryId: string; name: string; amount: number }[], total: number): Promise<string> {
   const view = { currency } as unknown as BudgetView;
-  const open = { view: () => view, categorySearch: () => 'Category: Visa', activity: () => ({ rows: [payment], amounts: {}, moved, total }) };
+  const open = {
+    view: () => view,
+    categorySearch: () => 'Category: Visa',
+    activity: () => ({ rows: [payment], amounts: {}, moved, total }),
+  };
   const budgets = { opened: () => open, watch: () => () => {} } as unknown as Budgets;
-  const cell = createElement(ActivityPopover, { month: '2026-12', categoryId: 'visa', name: 'Visa', amount: total, children: 'open' });
+  const cell = createElement(ActivityPopover, {
+    month: '2026-12',
+    categoryId: 'visa',
+    name: 'Visa',
+    amount: total,
+    children: 'open',
+  });
   await act(() => render(createElement(DesktopProvider, { budgets, device: {} as Device, children: cell }), host));
   await act(() => host.querySelector<HTMLElement>('a')!.click());
   return document.querySelector('.dd-activity-foot > span')!.textContent!;

@@ -27,7 +27,17 @@ export function openRowMenu(row: HTMLElement, x: number, y: number) {
   hear?.();
 }
 
-export function SelectionMenu({ chosen, accountId, keep, onClear }: { chosen: Transaction[]; accountId: string; keep: (c: Change) => boolean; onClear: () => void }) {
+export function SelectionMenu({
+  chosen,
+  accountId,
+  keep,
+  onClear,
+}: {
+  chosen: Transaction[];
+  accountId: string;
+  keep: (c: Change) => boolean;
+  onClear: () => void;
+}) {
   const does = useSelectionActions(chosen, accountId, keep, onClear);
   const moreRef = useRef<HTMLButtonElement>(null);
   const categorizeRef = useRef<HTMLButtonElement>(null);
@@ -60,7 +70,10 @@ export function SelectionMenu({ chosen, accountId, keep, onClear }: { chosen: Tr
   /** A menu's choice opens the next popup once the menu has closed. */
   const then = (next: Popup) => setTimeout(() => setPopup(next), 0);
 
-  const buttonRefs: Record<string, React.RefObject<HTMLButtonElement | null>> = { categorize: categorizeRef, flag: flagRef };
+  const buttonRefs: Record<string, React.RefObject<HTMLButtonElement | null>> = {
+    categorize: categorizeRef,
+    flag: flagRef,
+  };
 
   const pick = (n: string) => {
     close();
@@ -78,21 +91,53 @@ export function SelectionMenu({ chosen, accountId, keep, onClear }: { chosen: Tr
       <div className="dd-selection" role="group" aria-label={`Actions for ${chosen.length} selected`}>
         <Text className="dd-selection-count">{chosen.length} selected</Text>
         {does.actions.map((a) => (
-          <Button key={a.name} ref={buttonRefs[a.name]} variant="bare" className="dd-tool" isDisabled={'disabled' in a && a.disabled} onPress={() => (a.name === 'approve' ? does.pick('approve') : openFromBar(a.name as Popup))}>
+          <Button
+            key={a.name}
+            ref={buttonRefs[a.name]}
+            variant="bare"
+            className="dd-tool"
+            isDisabled={'disabled' in a && a.disabled}
+            onPress={() => (a.name === 'approve' ? does.pick('approve') : openFromBar(a.name as Popup))}
+          >
             {a.text}
           </Button>
         ))}
-        <Button ref={moreRef} variant="bare" className="dd-tool" onPress={() => openFromBar('menu')} aria-label="More actions">
+        <Button
+          ref={moreRef}
+          variant="bare"
+          className="dd-tool"
+          onPress={() => openFromBar('menu')}
+          aria-label="More actions"
+        >
           More <Icon name="caret" size={8} />
         </Button>
-        <Button ref={deleteRef} variant="bare" className="dd-tool dd-selection-delete" onPress={() => openFromBar('delete')}>
+        <Button
+          ref={deleteRef}
+          variant="bare"
+          className="dd-tool dd-selection-delete"
+          onPress={() => openFromBar('delete')}
+        >
           <Icon name="trash" size={16} /> {does.deletion.text}
         </Button>
       </div>
-      <Popover triggerRef={point} isOpen={popup === 'context'} onOpenChange={(o) => !o && close()} placement="bottom start">
-        <Menu label={`Actions for ${chosen.length} selected`} items={[...does.actions, Menu.line, ...does.items, Menu.line, does.deletion]} onMenuSelect={pick} />
+      <Popover
+        triggerRef={point}
+        isOpen={popup === 'context'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
+        <Menu
+          label={`Actions for ${chosen.length} selected`}
+          items={[...does.actions, Menu.line, ...does.items, Menu.line, does.deletion]}
+          onMenuSelect={pick}
+        />
       </Popover>
-      <Popover triggerRef={from(moreRef)} isOpen={popup === 'menu'} onOpenChange={(o) => !o && close()} placement="bottom start">
+      <Popover
+        triggerRef={from(moreRef)}
+        isOpen={popup === 'menu'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
         <Menu label="More actions" items={does.items} onMenuSelect={pick} />
       </Popover>
       <SelectionPopups

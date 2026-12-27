@@ -33,16 +33,39 @@ export function NewTransaction(props: NewTransactionProps) {
         <NewTransactionCells at={at} all={all} />
       </tr>
       {split && (
-        <SplitLines lines={split.lines} accountId={row.accountId} all={all} editable onEdit={(i, set) => {
+        <SplitLines
+          lines={split.lines}
+          accountId={row.accountId}
+          all={all}
+          editable
+          onEdit={(i, set) => {
             setLines((d) => lineEdit(d, i, set, currency));
             return lineEdit(split, i, set, currency).lines.length > split.lines.length;
-          }} onRemove={(i) => setLines((d) => removeLine(d, i))} onDown={enter} rowKeys={escapes} />
+          }}
+          onRemove={(i) => setLines((d) => removeLine(d, i))}
+          onDown={enter}
+          rowKeys={escapes}
+        />
       )}
       {split && !balanced(split, currency) && (
-        <AmountLeft draft={split} all={all} onDistribute={() => setLines((d) => distribute(d, currency))} onAddLine={() => setLines(addLine)} onDiscard={at.discardSplit} rowKeys={escapes} />
+        <AmountLeft
+          draft={split}
+          all={all}
+          onDistribute={() => setLines((d) => distribute(d, currency))}
+          onAddLine={() => setLines(addLine)}
+          onDiscard={at.discardSplit}
+          rowKeys={escapes}
+        />
       )}
       <NewTransactionFoot at={at} all={all} onClose={onClose} />
-      {at.asking && <Confirm triggerRef={{ current: at.asking }} message="Add it without a category?" onConfirm={at.addAnyway} onCancel={at.dontAdd} />}
+      {at.asking && (
+        <Confirm
+          triggerRef={{ current: at.asking }}
+          message="Add it without a category?"
+          onConfirm={at.addAnyway}
+          onCancel={at.dontAdd}
+        />
+      )}
     </>
   );
 }

@@ -23,7 +23,9 @@ export function startAppearance(settings: Settings): void {
     root.dataset.theme = next;
     shown = next;
     // The window's own title bar (an installed window without the overlay) takes the page's colour, light or dark.
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
     for (const w of watchers) w();
   };
   flip = () => settings.appearance.set(shown === 'dark' ? 'light' : 'dark');
@@ -42,11 +44,8 @@ export function toggleAppearance(): void {
 
 /** The look drawn now, kept current for the title bar's button. */
 export function useShownAppearance(): Shown {
-  return useSyncExternalStore(
-    (w) => {
-      watchers.add(w);
-      return () => watchers.delete(w);
-    },
-    shownAppearance,
-  );
+  return useSyncExternalStore((w) => {
+    watchers.add(w);
+    return () => watchers.delete(w);
+  }, shownAppearance);
 }

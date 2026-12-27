@@ -10,8 +10,20 @@ import { BUDGET, loadFixture } from '../support/fixture';
 async function withDiffs() {
   const io = loadFixture();
   const phone = { deviceGUID: null, newDeviceGUID: 'BBBBBBBB-0000-4000-8000-000000000001', friendlyName: 'My iPhone' };
-  const first = await exchange(io, BUDGET, phone, (r) => void r.write('P-1', { entityType: 'payee', name: 'Shop' }), () => 0);
-  await exchange(io, BUDGET, { ...phone, deviceGUID: first.device.deviceGUID }, (r) => void r.write('P-2', { entityType: 'payee', name: 'Cafe' }), () => 0);
+  const first = await exchange(
+    io,
+    BUDGET,
+    phone,
+    (r) => void r.write('P-1', { entityType: 'payee', name: 'Shop' }),
+    () => 0,
+  );
+  await exchange(
+    io,
+    BUDGET,
+    { ...phone, deviceGUID: first.device.deviceGUID },
+    (r) => void r.write('P-2', { entityType: 'payee', name: 'Cafe' }),
+    () => 0,
+  );
   return io;
 }
 

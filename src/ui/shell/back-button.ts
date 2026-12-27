@@ -56,4 +56,8 @@ export function watchBackButton(press: Press): { rearm: () => void; stop: () => 
 }
 
 /** Whether this device's Back is worth watching: any but an iPhone or iPad. */
-export const hasBackButton = ({ userAgent, maxTouchPoints }: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> = navigator) => !(/iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1));
+export const hasBackButton = ({
+  userAgent,
+  maxTouchPoints,
+}: Pick<Navigator, 'userAgent' | 'maxTouchPoints'> = navigator) =>
+  !(/iPad|iPhone|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && maxTouchPoints > 1));

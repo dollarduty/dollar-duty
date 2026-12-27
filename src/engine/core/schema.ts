@@ -22,15 +22,19 @@ export const BUILT_IN_MASTER_INDEXES = [0, 1073741823, 1610612735] as const;
  * Desktop makes them itself, but some budgets hold them as entities too, at their built-in indexes; desktop takes
  * those for its own, which no category list shows (BaseCategoryContainer) and no edit reaches.
  */
-export const isBuiltInMaster = (id: unknown) => id === 'MasterCategory/__Income__' || id === 'MasterCategory/__Internal__';
+export const isBuiltInMaster = (id: unknown) =>
+  id === 'MasterCategory/__Income__' || id === 'MasterCategory/__Internal__';
 
 /**
  * Desktop's name for a hidden category, "OldMaster ` Sub ` OldMasterId" (MangledHiddenNameComponents), which is how
  * it knows where to show it again. Neither name may hold a "`".
  */
-export const hiddenCategoryName = (masterName: string, name: string, masterId: string) => `${masterName.trim()} \` ${name.trim()} \` ${masterId.trim()}`;
+export const hiddenCategoryName = (masterName: string, name: string, masterId: string) =>
+  `${masterName.trim()} \` ${name.trim()} \` ${masterId.trim()}`;
 /** The parts of a hidden category's name; the old master's id is null in desktop's older two-part form. */
-export function hiddenCategoryParts(name: string): { masterName: string; name: string; masterId: string | null } | null {
+export function hiddenCategoryParts(
+  name: string,
+): { masterName: string; name: string; masterId: string | null } | null {
   const parts = name.split('`').map((p) => p.trim());
   if (parts.length !== 2 && parts.length !== 3) return null;
   return { masterName: parts[0], name: parts[1], masterId: parts[2] || null };
@@ -51,7 +55,8 @@ export const monthOfCategoryBudget = (entityId: string) => /^MCB\/(\d{4}-\d{2})\
 
 /** YNAB 4's flag colours. */
 export const FLAGS = ['Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'] as const;
-export const flagOf = (flag: unknown): string | null => (typeof flag === 'string' && (FLAGS as readonly string[]).includes(flag) ? flag : null);
+export const flagOf = (flag: unknown): string | null =>
+  typeof flag === 'string' && (FLAGS as readonly string[]).includes(flag) ? flag : null;
 
 /** A transaction's `cleared`: "Cleared" and "Reconciled" are cleared; anything else, or none, is not. */
 export const isCleared = (state: unknown) => state === 'Cleared' || state === 'Reconciled';
@@ -90,7 +95,38 @@ export const RECONCILE_ADJUSTMENT_PAYEE = 'Reconciliation Balance Adjustment';
 export const MANUAL_ADJUSTMENT_PAYEE = 'Manual Balance Adjustment';
 export const AUTOMATIC_MEMO = 'Entered automatically by YNAB';
 /** Payee names desktop reserves for imported transactions: a payee of one of these names is created disabled. */
-export const RESERVED_IMPORT_PAYEES: ReadonlySet<string> = new Set(['ACH Credit', 'ACH Debit', 'ACH Deposit', 'Automatic Deposit', 'Automatic Withdrawal', 'Bank Card Purchase', 'Cash', 'Cashed Check', 'Check', 'Checkcard Purchase', 'Credit', 'Credit Memo', 'Customer Withdrawal', 'Debit Memo', 'Deposit', 'Deposit - Thank you', 'Forced Check', 'Home Banking Xfer', 'Inclearings Check', 'Miline Transfer-in', 'Miline Transfer-out', 'Purchase', 'Point of Sale', 'POS Refund', 'On-US Check Withdrawal', 'Starting Balance', 'Teller Cashed Check', 'Transfer Credit', 'Transfer Debit', 'Withdrawal']);
+export const RESERVED_IMPORT_PAYEES: ReadonlySet<string> = new Set([
+  'ACH Credit',
+  'ACH Debit',
+  'ACH Deposit',
+  'Automatic Deposit',
+  'Automatic Withdrawal',
+  'Bank Card Purchase',
+  'Cash',
+  'Cashed Check',
+  'Check',
+  'Checkcard Purchase',
+  'Credit',
+  'Credit Memo',
+  'Customer Withdrawal',
+  'Debit Memo',
+  'Deposit',
+  'Deposit - Thank you',
+  'Forced Check',
+  'Home Banking Xfer',
+  'Inclearings Check',
+  'Miline Transfer-in',
+  'Miline Transfer-out',
+  'Purchase',
+  'Point of Sale',
+  'POS Refund',
+  'On-US Check Withdrawal',
+  'Starting Balance',
+  'Teller Cashed Check',
+  'Transfer Credit',
+  'Transfer Debit',
+  'Withdrawal',
+]);
 
 /** The highest and lowest sortableIndex a file can hold (32 bits). */
 const INT_MAX = 2147483647;

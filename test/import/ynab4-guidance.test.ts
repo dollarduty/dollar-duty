@@ -26,7 +26,9 @@ describe('telling a YNAB4 budget from an nYNAB plan in Import', () => {
   });
 
   it('names a YNAB4 folder or budget file by its name, before reading its bytes as JSON', async () => {
-    const error = await parseNynabFile(enc.encode(JSON.stringify(budget())), 'Home~D293CE43.ynab4').catch((e: unknown) => e);
+    const error = await parseNynabFile(enc.encode(JSON.stringify(budget())), 'Home~D293CE43.ynab4').catch(
+      (e: unknown) => e,
+    );
     expect(error).toMatchObject({ spreadsheet: false, ynab4: true });
     expect((error as Error).message).toContain('This is a YNAB4 budget, not an nYNAB plan.');
     expect((error as Error).message).toContain(YNAB4_GUIDANCE);

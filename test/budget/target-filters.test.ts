@@ -8,11 +8,26 @@ import type { TargetProgress } from '../../src/engine/core/targets';
 import { desktopFilters, shownFilter } from '../../src/desktop/budget/BudgetFilter';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
-const progress = (state: TargetProgress['state']): TargetProgress => ({ need: 10, asks: 10, over: 0, underfunded: state === 'underfunded' ? 5 : 0, funded: 5, left: 5, percent: 50, state, due: 'month', day: 30 });
+const progress = (state: TargetProgress['state']): TargetProgress => ({
+  need: 10,
+  asks: 10,
+  over: 0,
+  underfunded: state === 'underfunded' ? 5 : 0,
+  funded: 5,
+  left: 5,
+  percent: 50,
+  state,
+  due: 'month',
+  day: 30,
+});
 
 describe('the target filters', () => {
   it('are named as nYNAB names them', () => {
-    expect(FILTERS.filter((f) => ['underfunded', 'overfunded', 'snoozed'].includes(f.id)).map((f) => f.label)).toEqual(['Underfunded', 'Overfunded', 'Snoozed']);
+    expect(FILTERS.filter((f) => ['underfunded', 'overfunded', 'snoozed'].includes(f.id)).map((f) => f.label)).toEqual([
+      'Underfunded',
+      'Overfunded',
+      'Snoozed',
+    ]);
   });
 
   for (const state of ['underfunded', 'overfunded', 'snoozed'] as const)

@@ -77,7 +77,11 @@ describe('outflow over time', () => {
     expect(clipped.average?.days[1]).toEqual({ day: 2, value: 0.15 });
     expect(clipped.average?.days[4]).toEqual({ day: 5, value: 20 });
     expect(clipped.average?.days[30]).toEqual({ day: 31, value: 0 });
-    expect(outflowOverTime(ITEMS, { ...base, firstData: '2026-08' }).average?.months).toEqual(['2026-09', '2026-10', '2026-11']);
+    expect(outflowOverTime(ITEMS, { ...base, firstData: '2026-08' }).average?.months).toEqual([
+      '2026-09',
+      '2026-10',
+      '2026-11',
+    ]);
     expect(outflowOverTime(ITEMS, { ...base, firstData: '2026-12' }).average).toBeNull();
     expect(outflowOverTime(ITEMS, { ...base, firstData: '2026-08', averageMonths: 0 }).average).toBeNull();
   });
@@ -110,12 +114,21 @@ describe('outflow over time', () => {
     expect(ahead.total).toBe(85.8);
     expect(ahead.averageMonth).toBe(21.45);
     // A range wholly ahead has no month to divide by.
-    expect(outflowOverTime(ITEMS, { ...base, from: '2027-01', to: '2027-03', today: '2026-11-10' }).averageMonth).toBe(0);
+    expect(outflowOverTime(ITEMS, { ...base, from: '2027-01', to: '2027-03', today: '2026-11-10' }).averageMonth).toBe(
+      0,
+    );
   });
 
   test('the daily average skips days a month does not have', () => {
     const items = [item('2026-01-30', 30), item('2026-01-31', 31), item('2026-03-30', 10), item('2026-03-31', 11)];
-    const data = outflowOverTime(items, { from: '2026-03', to: '2026-03', today: '2026-04-15', firstData: '2026-01', cumulative: false, averageMonths: 3 });
+    const data = outflowOverTime(items, {
+      from: '2026-03',
+      to: '2026-03',
+      today: '2026-04-15',
+      firstData: '2026-01',
+      cumulative: false,
+      averageMonths: 3,
+    });
     expect(data.average?.months).toEqual(['2026-01', '2026-02', '2026-03']);
     // The 28th is in all three months; the 30th and 31st aren't in February, so it neither counts nor adds a zero.
     expect(data.average?.days[27]).toEqual({ day: 28, value: 0 });
@@ -125,7 +138,14 @@ describe('outflow over time', () => {
 
   test('the same month of two years gets two colours', () => {
     const items = [item('2025-11-02', 1), item('2026-01-02', 1), item('2026-11-02', 1)];
-    const data = outflowOverTime(items, { from: '2025-11', to: '2026-11', today: '2026-12-01', firstData: '2025-11', cumulative: false, averageMonths: 0 });
+    const data = outflowOverTime(items, {
+      from: '2025-11',
+      to: '2026-11',
+      today: '2026-12-01',
+      firstData: '2025-11',
+      cumulative: false,
+      averageMonths: 0,
+    });
     expect(data.lines.map((l) => [l.month, l.slot])).toEqual([
       ['2025-11', 1],
       ['2026-01', 2],

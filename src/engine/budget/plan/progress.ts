@@ -58,7 +58,11 @@ export interface BarParts {
   aside?: number;
 }
 
-export function barParts([budgeted, activity, available]: CategoryMonth, target: TargetProgress | undefined, currency: Currency): BarParts {
+export function barParts(
+  [budgeted, activity, available]: CategoryMonth,
+  target: TargetProgress | undefined,
+  currency: Currency,
+): BarParts {
   const outflow = Math.max(0, -activity);
   const t = target && target.state !== 'snoozed' ? target : undefined;
   if (currency.sign(available) < 0) {

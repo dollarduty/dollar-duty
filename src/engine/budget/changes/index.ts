@@ -7,7 +7,17 @@ export { categoryNameProblem } from './categories';
 export { movedAhead, scheduleOffer } from './dated-ahead';
 export { deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP, hideMoneyWords } from './delete-words';
 export { FIELDS } from './fields';
-export { BANK_FITID, importCounts, type Outcome as ImportOutcome, type ImportPlan, type Planned as ImportPreview, type ImportRow, type Planned, ruleMatches, transferCounts } from './importing';
+export {
+  BANK_FITID,
+  importCounts,
+  type Outcome as ImportOutcome,
+  type ImportPlan,
+  type Planned as ImportPreview,
+  type ImportRow,
+  type Planned,
+  ruleMatches,
+  transferCounts,
+} from './importing';
 export { apply, creations, emptyLog, fold, type Ids, type Log, settle } from './log';
 export { previewImport } from './matching';
 export { type Autofill, DESKTOP_AUTOFILL, payeeNameProblem, RULE_OPERATORS } from './payees';

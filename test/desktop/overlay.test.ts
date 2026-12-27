@@ -6,7 +6,10 @@ import { startOverlay, type WindowControlsOverlay } from '../../src/desktop/app/
 function fakeRoot() {
   const props = new Map<string, string>();
   const dataset: Record<string, string> = {};
-  const root = { dataset, style: { setProperty: (k: string, v: string) => props.set(k, v), removeProperty: (k: string) => props.delete(k) } };
+  const root = {
+    dataset,
+    style: { setProperty: (k: string, v: string) => props.set(k, v), removeProperty: (k: string) => props.delete(k) },
+  };
   return { root: root as unknown as HTMLElement, props, dataset };
 }
 
@@ -19,7 +22,11 @@ test('a Mac window: the traffic lights take the left, nothing the right', () => 
   const { root, props, dataset } = fakeRoot();
   startOverlay(root, fakeOverlay({ x: 78, width: 1362, height: 33 }) as WindowControlsOverlay, () => 1440);
   expect('overlay' in dataset).toBe(true);
-  expect(Object.fromEntries(props)).toEqual({ '--dd-bar-left': '78px', '--dd-bar-right': '0px', '--dd-bar-height': '33px' });
+  expect(Object.fromEntries(props)).toEqual({
+    '--dd-bar-left': '78px',
+    '--dd-bar-right': '0px',
+    '--dd-bar-height': '33px',
+  });
 });
 
 test('switched off from the window, the page is a plain page again; on again, it follows the new geometry', () => {

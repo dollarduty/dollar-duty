@@ -138,9 +138,17 @@ function connectFolder(options: {
 }): BrowseIO {
   const { storage, mock, existingFolder } = options;
   let loading: Promise<MemoryIO> | null = null;
-  const save = (io: MemoryIO) => storage.setItem(DEMO_CONNECT_FILES_KEY, JSON.stringify({ scenario: mock.folder, files: Object.fromEntries(io.files) }));
+  const save = (io: MemoryIO) =>
+    storage.setItem(
+      DEMO_CONNECT_FILES_KEY,
+      JSON.stringify({ scenario: mock.folder, files: Object.fromEntries(io.files) }),
+    );
   const load = async (): Promise<MemoryIO> => {
-    const stored = readJSON<{ scenario?: string; files?: Record<string, string> } | null>(storage, DEMO_CONNECT_FILES_KEY, null);
+    const stored = readJSON<{ scenario?: string; files?: Record<string, string> } | null>(
+      storage,
+      DEMO_CONNECT_FILES_KEY,
+      null,
+    );
     if (stored?.scenario === mock.folder && stored.files) return new MemoryIO(new Map(Object.entries(stored.files)));
     const io = mock.folder === 'existing' ? await existingFolder() : new MemoryIO();
     save(io);
@@ -155,7 +163,9 @@ function connectFolder(options: {
   const run = async <T>(work: (folder: MemoryIO) => Promise<T>, changed = false): Promise<T> => {
     if (mock.network === 'offline' || mock.network === 'error') {
       await slow(250);
-      throw mock.network === 'offline' ? new Error('Failed to fetch') : new StoreFailure('transport', 'Dropbox answered 500');
+      throw mock.network === 'offline'
+        ? new Error('Failed to fetch')
+        : new StoreFailure('transport', 'Dropbox answered 500');
     }
     if (mock.network === 'slow') await slow(500);
     const folder = await io();
@@ -199,7 +209,9 @@ export function createConnectEnv(ports: { existingFolder: () => Promise<MemoryIO
   const storedAccount = readJSON<Partial<MockAccountState> | null>(app, DEMO_CONNECT_ACCOUNT_KEY, null);
   const state: MockAccountState = {
     signedIn: storedAccount?.signedIn === true,
-    accessEnded: storedAccount?.accessEnded === true || (!storedAccount && new URLSearchParams(location.search).get('ended') === '1'),
+    accessEnded:
+      storedAccount?.accessEnded === true ||
+      (!storedAccount && new URLSearchParams(location.search).get('ended') === '1'),
     email: typeof storedAccount?.email === 'string' ? storedAccount.email : 'demo@example.com',
   };
   const saveAccount = () => app.setItem(DEMO_CONNECT_ACCOUNT_KEY, JSON.stringify(state));
@@ -211,7 +223,10 @@ export function createConnectEnv(ports: { existingFolder: () => Promise<MemoryIO
   const journal: Journal = { ...scoped, onOtherTab: () => undefined };
   const env: Env = {
     journal,
-    snapshot: { load: async (path) => cached.get(path) ?? null, save: async (path, entities) => void cached.set(path, entities) },
+    snapshot: {
+      load: async (path) => cached.get(path) ?? null,
+      save: async (path, entities) => void cached.set(path, entities),
+    },
     folder: connectFolder({ storage: app, mock, existingFolder: ports.existingFolder }),
     exclusive: (fn, onWaiting) => withSyncLock('dollar-duty-sync-demo', fn, { locks, onWaiting }),
     clock: Date.now,
@@ -282,5 +297,9 @@ export function createConnectEnv(ports: { existingFolder: () => Promise<MemoryIO
   const browserView = deviceView(browserStorage, browserScreen);
   const view: Device['view'] = { get: () => 'phone', choose: (next) => browserView.choose(next), offer: () => null };
 
-  return { env, device: { settings, builtInAppKey, storageKept: () => null, account, view, site: SITE }, storageBlocked: false };
+  return {
+    env,
+    device: { settings, builtInAppKey, storageKept: () => null, account, view, site: SITE },
+    storageBlocked: false,
+  };
 }

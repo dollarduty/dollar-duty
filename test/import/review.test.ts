@@ -8,13 +8,19 @@ import { budget } from './household';
 
 const DAY = '2026-11-21';
 const plan = () => parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));
-const settled = (review: ReturnType<typeof createImportReview>) => vi.waitFor(() => expect(review.get().made).not.toBeNull());
+const settled = (review: ReturnType<typeof createImportReview>) =>
+  vi.waitFor(() => expect(review.get().made).not.toBeNull());
 const host = (write: (source: ImportSource) => Promise<string>) => {
   const log: string[] = [];
-  return { log, write: (s: ImportSource) => {
-    log.push('write');
-    return write(s);
-  }, onWriting: (on: boolean) => void log.push(`writing ${on}`), open: (path: string) => void log.push(`open ${path}`) };
+  return {
+    log,
+    write: (s: ImportSource) => {
+      log.push('write');
+      return write(s);
+    },
+    onWriting: (on: boolean) => void log.push(`writing ${on}`),
+    open: (path: string) => void log.push(`open ${path}`),
+  };
 };
 
 describe('an import’s review', () => {

@@ -4,9 +4,24 @@ import { type Context, deviceKind, type Feedback, readFeedback } from '../src/fe
 import { reportDetails, sendFeedback } from '../src/feedback/send';
 import { type D1, storeFeedback } from '../worker/index';
 
-const good: Feedback = { text: 'Love it', version: '1.2.0', commit: 'abc1234', built: '2026-10-27', device: 'iphone', homeScreen: true };
+const good: Feedback = {
+  text: 'Love it',
+  version: '1.2.0',
+  commit: 'abc1234',
+  built: '2026-10-27',
+  device: 'iphone',
+  homeScreen: true,
+};
 
-const context: Context = { view: 'phone', screen: 'budget', window: '390x844', rules: 'nynab', sync: 'error-offline', error: 'TypeError at index-ab12.js:1:2345', recent: [{ what: 'money-moved', ago: 12 }] };
+const context: Context = {
+  view: 'phone',
+  screen: 'budget',
+  window: '390x844',
+  rules: 'nynab',
+  sync: 'error-offline',
+  error: 'TypeError at index-ab12.js:1:2345',
+  recent: [{ what: 'money-moved', ago: 12 }],
+};
 
 describe('a feedback message', () => {
   it('keeps only its own fields, so nothing else from the page is stored', () => {
@@ -45,20 +60,43 @@ describe('a problem report’s context', () => {
   });
 
   it('is shown in full before it is sent', () => {
-    const shown = reportDetails({ ...good, context }).map((d) => d.value).join('\n');
-    for (const part of ['1.2.0', 'abc1234', '2026-10-27', 'iPhone', 'installed app', 'budget', 'phone view', '390x844', 'nYNAB', 'error offline', 'TypeError at index-ab12.js:1:2345', 'money moved (12s)']) expect(shown).toContain(part);
+    const shown = reportDetails({ ...good, context })
+      .map((d) => d.value)
+      .join('\n');
+    for (const part of [
+      '1.2.0',
+      'abc1234',
+      '2026-10-27',
+      'iPhone',
+      'installed app',
+      'budget',
+      'phone view',
+      '390x844',
+      'nYNAB',
+      'error offline',
+      'TypeError at index-ab12.js:1:2345',
+      'money moved (12s)',
+    ])
+      expect(shown).toContain(part);
   });
 });
 
 describe('the Worker', () => {
-  const post = (body: unknown, method = 'POST') => new Request('https://site/feedback', { method, body: method === 'POST' ? JSON.stringify(body) : undefined });
+  const post = (body: unknown, method = 'POST') =>
+    new Request('https://site/feedback', { method, body: method === 'POST' ? JSON.stringify(body) : undefined });
   const fakeDb = (full = false) => {
     const rows: unknown[][] = [];
-    const db: D1 = { prepare: () => ({ bind: (...values) => ({ run: async () => {
-      if (full) return { meta: { changes: 0 } };
-      rows.push(values);
-      return { meta: { changes: 1 } };
-    } }) }) };
+    const db: D1 = {
+      prepare: () => ({
+        bind: (...values) => ({
+          run: async () => {
+            if (full) return { meta: { changes: 0 } };
+            rows.push(values);
+            return { meta: { changes: 1 } };
+          },
+        }),
+      }),
+    };
     return { db, rows };
   };
 
@@ -79,7 +117,11 @@ describe('the Worker', () => {
         else to.enqueue(new Uint8Array(1000).fill(32));
       },
     });
-    const request = new Request('https://site/feedback', { method: 'POST', body: endless, duplex: 'half' } as RequestInit);
+    const request = new Request('https://site/feedback', {
+      method: 'POST',
+      body: endless,
+      duplex: 'half',
+    } as RequestInit);
     expect(request.headers.get('Content-Length')).toBeNull();
     expect((await storeFeedback(request, db)).status).toBe(413);
     expect(sent).toBeLessThan(40_000);
@@ -88,7 +130,9 @@ describe('the Worker', () => {
 
   it('refuses what is not JSON, and reads a letter split between two pieces', async () => {
     const { db, rows } = fakeDb();
-    expect((await storeFeedback(new Request('https://site/feedback', { method: 'POST', body: '{' }), db)).status).toBe(400);
+    expect((await storeFeedback(new Request('https://site/feedback', { method: 'POST', body: '{' }), db)).status).toBe(
+      400,
+    );
     const bytes = new TextEncoder().encode(JSON.stringify({ ...good, text: 'é' }));
     const at = bytes.indexOf(0xc3) + 1;
     const pieces = new ReadableStream<Uint8Array>({
@@ -98,7 +142,14 @@ describe('the Worker', () => {
         to.close();
       },
     });
-    expect((await storeFeedback(new Request('https://site/feedback', { method: 'POST', body: pieces, duplex: 'half' } as RequestInit), db)).status).toBe(204);
+    expect(
+      (
+        await storeFeedback(
+          new Request('https://site/feedback', { method: 'POST', body: pieces, duplex: 'half' } as RequestInit),
+          db,
+        )
+      ).status,
+    ).toBe(204);
     expect(rows[0][1]).toBe('é');
   });
 
@@ -129,6 +180,10 @@ describe('sending from the app', () => {
     expect(await sendFeedback(good, answering(204))).toBe('sent');
     expect(await sendFeedback(good, answering(503))).toBe('not-set-up');
     expect(await sendFeedback(good, answering(500))).toBe('failed');
-    expect(await sendFeedback(good, (async () => { throw new TypeError('offline'); }) as typeof fetch)).toBe('offline');
+    expect(
+      await sendFeedback(good, (async () => {
+        throw new TypeError('offline');
+      }) as typeof fetch),
+    ).toBe('offline');
   });
 });

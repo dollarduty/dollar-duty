@@ -15,25 +15,37 @@ function listOf(value: SqliteValue | undefined): RulePart[] {
   }
 }
 /** Which line of a split an action is for; 0 for the transaction itself. */
-const splitIndexOf = (a: RulePart): number => Number((a.options as { splitIndex?: unknown } | null | undefined)?.splitIndex ?? 0) || 0;
+const splitIndexOf = (a: RulePart): number =>
+  Number((a.options as { splitIndex?: unknown } | null | undefined)?.splitIndex ?? 0) || 0;
 const asText = (value: unknown): string | null => (typeof value === 'string' && value ? value : null);
 /** The amount a schedule's transactions get (github.com/actualbudget/actual/packages/loot-core/src/shared/schedules.ts, getScheduledAmount). */
 function scheduledAmount(value: unknown): number {
   if (typeof value === 'number' && Number.isFinite(value)) return Math.round(value);
   const range = value as { num1?: unknown; num2?: unknown } | null | undefined;
-  return range && typeof range === 'object' ? Math.round(((Number(range.num1) || 0) + (Number(range.num2) || 0)) / 2) : 0;
+  return range && typeof range === 'object'
+    ? Math.round(((Number(range.num1) || 0) + (Number(range.num2) || 0)) / 2)
+    : 0;
 }
 function recurrenceOf(value: unknown): string | ActualRecurrence | null {
   const isDay = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
   if (isDay(value)) return value;
   const r = value as ActualRecurrence | null | undefined;
-  return r && typeof r === 'object' && ['daily', 'weekly', 'monthly', 'yearly'].includes(r.frequency) && isDay(r.start) ? r : null;
+  return r && typeof r === 'object' && ['daily', 'weekly', 'monthly', 'yearly'].includes(r.frequency) && isDay(r.start)
+    ? r
+    : null;
 }
 
-export function readSchedules({ rows }: Tables, { accountIds, resolveCategory, resolvePayee }: Lookups): ActualSchedule[] {
+export function readSchedules(
+  { rows }: Tables,
+  { accountIds, resolveCategory, resolvePayee }: Lookups,
+): ActualSchedule[] {
   // Schedules: the next date from schedules_next_date (its local one while the two timestamps agree, as Actual's
   // v_schedules view picks it), and the rest from the conditions and actions of the rule behind each.
-  const ruleById = new Map(rows('rules').filter((row) => !bool(row.tombstone)).map((row) => [text(row.id), row]));
+  const ruleById = new Map(
+    rows('rules')
+      .filter((row) => !bool(row.tombstone))
+      .map((row) => [text(row.id), row]),
+  );
   const nextDates = new Map<string, string>();
   for (const row of rows('schedules_next_date')) {
     if (bool(row.tombstone)) continue;
@@ -48,9 +60,13 @@ export function readSchedules({ rows }: Tables, { accountIds, resolveCategory, r
     if (!id || !rule) continue;
     const conditions = listOf(rule.conditions);
     const actions = listOf(rule.actions);
-    const is = (field: string, stored: string) => conditions.find((c) => c.op === 'is' && (c.field === field || c.field === stored))?.value;
-    const setTo = (field: string) => actions.find((a) => a.op === 'set' && a.field === field && !splitIndexOf(a))?.value;
-    const amount = conditions.find((c) => c.field === 'amount' && (c.op === 'is' || c.op === 'isapprox' || c.op === 'isbetween'));
+    const is = (field: string, stored: string) =>
+      conditions.find((c) => c.op === 'is' && (c.field === field || c.field === stored))?.value;
+    const setTo = (field: string) =>
+      actions.find((a) => a.op === 'set' && a.field === field && !splitIndexOf(a))?.value;
+    const amount = conditions.find(
+      (c) => c.field === 'amount' && (c.op === 'is' || c.op === 'isapprox' || c.op === 'isbetween'),
+    );
     const accountId = asText(is('account', 'acct'));
     const payee = resolvePayee(asText(is('payee', 'description')));
     const memo = setTo('notes');

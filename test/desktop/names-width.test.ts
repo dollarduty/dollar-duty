@@ -1,15 +1,26 @@
 // The names column is at least wide enough for the filter's first two chips whole, at any text size: its least width
 // grows past CATEGORY_WIDTH only when the chips need it, and the months and figure columns make room for that width.
 import { describe, expect, test } from 'vitest';
-import { actionsLeast, CATEGORY_WIDTH, CORNER_INSET, figureWidth, FIGURE_MIN, NAMES_ROOMY, NAMES_SHARE, namesRoom, namesWidth, tableMinWidth } from '../../src/desktop/model/budget-grid';
+import {
+  actionsLeast,
+  CATEGORY_WIDTH,
+  CORNER_INSET,
+  figureWidth,
+  FIGURE_MIN,
+  NAMES_ROOMY,
+  NAMES_SHARE,
+  namesRoom,
+  namesWidth,
+  tableMinWidth,
+} from '../../src/desktop/model/budget-grid';
 
-describe('the names column\'s least width', () => {
+describe("the names column's least width", () => {
   test('stays at CATEGORY_WIDTH while the first two chips fit in it', () => {
     expect(namesWidth(0)).toBe(CATEGORY_WIDTH);
     expect(namesWidth(CATEGORY_WIDTH - CORNER_INSET - 1)).toBe(CATEGORY_WIDTH);
   });
 
-  test('grows to hold the first two chips whole, with the corner\'s inset, at a larger text size', () => {
+  test("grows to hold the first two chips whole, with the corner's inset, at a larger text size", () => {
     expect(namesWidth(230.4)).toBe(231 + CORNER_INSET);
     expect(namesWidth(300)).toBe(300 + CORNER_INSET);
   });
@@ -23,7 +34,7 @@ describe('the names column\'s least width', () => {
 });
 
 // 2026-12-04: the names column at 200px, and the search's icon sat past its edge, over the month card beside it.
-describe('the corner\'s actions line', () => {
+describe("the corner's actions line", () => {
   // About what the corner measured: Add group 104px, Undo, Redo and Recent Moves 26px each, the search 26px, 2px gaps,
   // the line reaching 5px and 7px past the corner's inset.
   const ICONS = [104, 78, 26];
@@ -33,7 +44,7 @@ describe('the corner\'s actions line', () => {
     expect(actionsLeast([], 0, 2, -12)).toBe(0);
   });
 
-  test('leaves out the tools\' words, which go when the column is narrow', () => {
+  test("leaves out the tools' words, which go when the column is narrow", () => {
     expect(actionsLeast([104, 78 + 140, 26], 140, 2, -12)).toBe(actionsLeast(ICONS, 0, 2, -12));
   });
 

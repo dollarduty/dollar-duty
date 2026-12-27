@@ -10,7 +10,8 @@ import { sampleBudget } from '../support/sample-budget';
 const OTHER = '/YNAB/Other~11111111.ynab4';
 
 /** The waiting steps the phone keeps for a budget, as the journal holds them on this origin. */
-const stepsWaiting = (origin: Origin, path: string) => JSON.parse(origin.data.get(`dollar-duty.phone:${path}`) ?? '{"log":{"steps":[]}}').log.steps.length;
+const stepsWaiting = (origin: Origin, path: string) =>
+  JSON.parse(origin.data.get(`dollar-duty.phone:${path}`) ?? '{"log":{"steps":[]}}').log.steps.length;
 
 describe('switching budgets', () => {
   afterEach(() => vi.useRealTimers());

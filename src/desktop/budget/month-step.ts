@@ -37,7 +37,9 @@ export function useMonthStep(first: string, shown: number, page: RefObject<HTMLE
     });
     const from = stepFrom(moved.way, moved.months, width, getComputedStyle(el).direction === 'rtl');
     const timing = { duration: motionMs('--d-dur-enter'), easing: motionEase('--d-ease-out') };
-    const started = seen.flatMap((row) => [...row.querySelectorAll<HTMLElement>(cells)]).map((cell) => cell.animate([from, {}], timing));
+    const started = seen
+      .flatMap((row) => [...row.querySelectorAll<HTMLElement>(cells)])
+      .map((cell) => cell.animate([from, {}], timing));
     playing.current = started;
     // The column words leave their own cells while they slide (budget.css).
     el.toggleAttribute('data-step-slide', true);

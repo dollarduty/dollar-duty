@@ -86,12 +86,21 @@ describe('the recents store', () => {
       { path: home, name: 'Home', folder: 'YNAB' },
     ]);
     // The open budget is left out first, so a name shared only with it needs no folder.
-    localStorage.setItem(RECENTS_KEY, JSON.stringify([{ path: other, name: 'Home' }, { path: work, name: 'Work' }]));
+    localStorage.setItem(
+      RECENTS_KEY,
+      JSON.stringify([
+        { path: other, name: 'Home' },
+        { path: work, name: 'Work' },
+      ]),
+    );
     expect(quickRecents(storedRecents(), other)).toEqual([{ path: work, name: 'Work' }]);
   });
 
   it('ignores malformed or duplicate stored entries', () => {
-    localStorage.setItem(RECENTS_KEY, JSON.stringify([{ path: home, name: 'Home' }, { path: home, name: 'Home again' }, { path: 4 }, null]));
+    localStorage.setItem(
+      RECENTS_KEY,
+      JSON.stringify([{ path: home, name: 'Home' }, { path: home, name: 'Home again' }, { path: 4 }, null]),
+    );
     expect(storedRecents()).toEqual([{ path: home, name: 'Home' }]);
     localStorage.setItem(RECENTS_KEY, 'not json');
     expect(storedRecents()).toEqual([]);
@@ -107,7 +116,14 @@ describe('the title bar budget menu’s quick switch', () => {
     host = document.body.appendChild(document.createElement('div'));
     await act(() =>
       render(
-        createElement(BudgetName, { name: 'Demo', path: other, onSwitch: () => {}, onImport: () => {}, onNew: () => {}, onOpen }),
+        createElement(BudgetName, {
+          name: 'Demo',
+          path: other,
+          onSwitch: () => {},
+          onImport: () => {},
+          onNew: () => {},
+          onOpen,
+        }),
         host!,
       ),
     );

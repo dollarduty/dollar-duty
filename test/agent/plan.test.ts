@@ -7,7 +7,13 @@ import { type AgentContext, guide, newBudgetSettings } from '../../src/engine/ag
 import { addAccount, closeAccount, renameAccount, setOpeningBalance } from '../../src/engine/agent/accounts-write';
 import { applyPlan } from '../../src/engine/agent/apply';
 import { assign } from '../../src/engine/agent/budget-write';
-import { createCategory, hideCategory, renameCategory, renameGroup, unhideCategory } from '../../src/engine/agent/categories-write';
+import {
+  createCategory,
+  hideCategory,
+  renameCategory,
+  renameGroup,
+  unhideCategory,
+} from '../../src/engine/agent/categories-write';
 import { coverSpending } from '../../src/engine/agent/cover';
 import { accounts, budget, categories, transactions } from '../../src/engine/agent/read';
 import { readSidecar } from '../../src/engine/agent/sidecar';
@@ -18,7 +24,8 @@ import { folderBytes, setUpAgent } from './helpers';
 
 const names = (ctx: AgentContext) => categories(ctx).categories.map((c) => c.name);
 const balance = (ctx: AgentContext, name: string) => accounts(ctx).accounts.find((a) => a.name === name);
-const cell = (ctx: AgentContext, month: string, name: string) => budget(ctx, { month }).categories.find((c) => c.name === name);
+const cell = (ctx: AgentContext, month: string, name: string) =>
+  budget(ctx, { month }).categories.find((c) => c.name === name);
 
 const PLAN = [
   { do: 'create-group', name: 'Loans' },
@@ -27,7 +34,10 @@ const PLAN = [
   { do: 'assign', month: '2025-11', category: 'Car EMI', amount: '125' },
   { do: 'set-target', category: 'Car EMI', amount: '125', every: 'month' },
   { do: 'set-target', category: 'Car EMI', amount: '150', every: 'month' },
-  { do: 'add-transactions', rows: [{ account: 'Wallet', date: '2025-11-20', payee: 'Lender', category: 'Car EMI', amount: '-125' }] },
+  {
+    do: 'add-transactions',
+    rows: [{ account: 'Wallet', date: '2025-11-20', payee: 'Lender', category: 'Car EMI', amount: '-125' }],
+  },
 ];
 
 describe('apply', () => {
@@ -53,14 +63,22 @@ describe('apply', () => {
     expect(ctx.budget.view().targets[id]).toBeUndefined();
     expect(transactions(ctx, { payee: 'Lender' }).count).toBe(0);
     // The rows it added can be added again.
-    expect((await addTransactions(ctx, { rows: [{ account: 'Wallet', date: '2025-11-20', payee: 'Lender', amount: '-125' }] })).added).toHaveLength(1);
+    expect(
+      (
+        await addTransactions(ctx, {
+          rows: [{ account: 'Wallet', date: '2025-11-20', payee: 'Lender', amount: '-125' }],
+        })
+      ).added,
+    ).toHaveLength(1);
   });
 
   it('a step that can’t be made leaves the budget and this device as they were', async () => {
     const { ctx, root } = await setUpAgent();
     await ctx.budget.sync();
     const [files, view] = [folderBytes(root), names(ctx)];
-    await expect(applyPlan(ctx, { steps: [...PLAN, { do: 'assign', month: '2025-11', category: 'Nowhere', amount: '1' }] })).rejects.toThrow(/Step 8 \(assign\): Category not found: Nowhere.*Nothing was written/);
+    await expect(
+      applyPlan(ctx, { steps: [...PLAN, { do: 'assign', month: '2025-11', category: 'Nowhere', amount: '1' }] }),
+    ).rejects.toThrow(/Step 8 \(assign\): Category not found: Nowhere.*Nothing was written/);
     expect(names(ctx)).toEqual(view);
     await ctx.budget.sync();
     expect(names(ctx)).toEqual(view);
@@ -86,7 +104,10 @@ describe('apply', () => {
       ctx.budget.change({ addGroup: { name: 'Half' } });
       synced = ctx.budget.sync();
       await new Promise((r) => setTimeout(r, 50));
-      during = ctx.budget.ledger().groups.filter((g) => g.name === 'Half').map((g) => ctx.budget.ledger().records().get(g.id)?.revision ?? '');
+      during = ctx.budget
+        .ledger()
+        .groups.filter((g) => g.name === 'Half')
+        .map((g) => ctx.budget.ledger().records().get(g.id)?.revision ?? '');
     }, false);
     await synced;
     expect(during).toHaveLength(1);
@@ -95,10 +116,20 @@ describe('apply', () => {
 
   it('says which field or step it doesn’t know before anything is worked out', async () => {
     const { ctx } = await setUpAgent();
-    await expect(applyPlan(ctx, { steps: [{ do: 'assign', month: '2025-11', categry: 'Fuel', amount: 1 }] })).rejects.toThrow(/Step 1 \(assign\): no field “categry”/);
-    await expect(applyPlan(ctx, { steps: [{ do: 'delete-category', category: 'Fuel' }] })).rejects.toThrow(/“do” must be one of/);
-    await expect(applyPlan(ctx, { steps: [{ do: 'assign', month: '2025-11', category: 'Fuel' }] })).rejects.toThrow(/missing amount/);
-    await expect(addTransactions(ctx, { rows: [{ account: 'Wallet', date: '2025-11-20', amount: '-1', transfer_to: 'Savings' } as never] })).rejects.toThrow(/Row 1: a transaction has no field “transfer_to”/);
+    await expect(
+      applyPlan(ctx, { steps: [{ do: 'assign', month: '2025-11', categry: 'Fuel', amount: 1 }] }),
+    ).rejects.toThrow(/Step 1 \(assign\): no field “categry”/);
+    await expect(applyPlan(ctx, { steps: [{ do: 'delete-category', category: 'Fuel' }] })).rejects.toThrow(
+      /“do” must be one of/,
+    );
+    await expect(applyPlan(ctx, { steps: [{ do: 'assign', month: '2025-11', category: 'Fuel' }] })).rejects.toThrow(
+      /missing amount/,
+    );
+    await expect(
+      addTransactions(ctx, {
+        rows: [{ account: 'Wallet', date: '2025-11-20', amount: '-1', transfer_to: 'Savings' } as never],
+      }),
+    ).rejects.toThrow(/Row 1: a transaction has no field “transfer_to”/);
   });
 });
 
@@ -112,7 +143,8 @@ describe('cover-spending', () => {
     const result = await coverSpending(ctx, { from: '2025-08', to: '2025-11' });
     expect(result.covered).toEqual(dry.covered);
     expect(result.availableToBudget).toBe(dry.availableToBudget);
-    for (const month of ['2025-08', '2025-09', '2025-10', '2025-11']) expect(budget(ctx, { month }).overspending).toEqual([]);
+    for (const month of ['2025-08', '2025-09', '2025-10', '2025-11'])
+      expect(budget(ctx, { month }).overspending).toEqual([]);
     expect(cell(ctx, '2025-11', 'Groceries')).toEqual(groceries);
     expect((await coverSpending(ctx, { from: '2025-08', to: '2025-11' })).changed).toBe(false);
     await undo(ctx);
@@ -155,12 +187,17 @@ describe('set-opening-balance', () => {
     expect(transactions(ctx, { account: 'Bank', payee: 'Starting Balance' }).transactions[0].amount).toBe(1000);
     expect(transactions(ctx, { account: 'Visa', payee: 'Starting Balance' }).transactions[0].amount).toBe(-60);
     expect(balance(ctx, 'Visa')?.working).toBe(-100);
-    await expect(setOpeningBalance(ctx, { account: 'Bank', balance: '-900', date: '2025-11-15' })).rejects.toThrow(/missing or entered twice/);
+    await expect(setOpeningBalance(ctx, { account: 'Bank', balance: '-900', date: '2025-11-15' })).rejects.toThrow(
+      /missing or entered twice/,
+    );
     await undo(ctx);
     expect(transactions(ctx, { account: 'Bank', payee: 'Starting Balance' }).transactions[0].amount).toBe(0);
     await undo(ctx);
     expect(balance(ctx, 'Bank')).toBeUndefined();
-    const together = [{ do: 'add-account', name: 'Bank', type: 'savings', date: '2025-10-31' }, { do: 'set-opening-balance', account: 'Bank', balance: '5' }];
+    const together = [
+      { do: 'add-account', name: 'Bank', type: 'savings', date: '2025-10-31' },
+      { do: 'set-opening-balance', account: 'Bank', balance: '5' },
+    ];
     await expect(applyPlan(ctx, { steps: together })).rejects.toThrow(/second plan/);
   });
 });
@@ -169,8 +206,15 @@ describe('transfers', () => {
   it('are cleared on both sides when the row is cleared, unless told not to', async () => {
     const { ctx } = await setUpAgent();
     const row = { account: 'Wallet', amount: '-10', transferTo: 'Savings', cleared: true };
-    await addTransactions(ctx, { rows: [{ ...row, date: '2025-11-21' }, { ...row, date: '2025-11-22', transferCleared: false }, { ...row, date: '2025-11-23', cleared: false }] });
-    const other = (date: string) => transactions(ctx, { account: 'Savings', from: date, to: date }).transactions.map((t) => t.cleared);
+    await addTransactions(ctx, {
+      rows: [
+        { ...row, date: '2025-11-21' },
+        { ...row, date: '2025-11-22', transferCleared: false },
+        { ...row, date: '2025-11-23', cleared: false },
+      ],
+    });
+    const other = (date: string) =>
+      transactions(ctx, { account: 'Savings', from: date, to: date }).transactions.map((t) => t.cleared);
     expect([other('2025-11-21'), other('2025-11-22'), other('2025-11-23')]).toEqual([[true], [false], [false]]);
     await undo(ctx);
     expect(other('2025-11-21')).toEqual([]);
@@ -192,10 +236,16 @@ describe('the guide’s loan recipes', () => {
       ],
     });
     const savings = balance(ctx, 'Savings')?.working ?? 0;
-    await addTransactions(ctx, { rows: payout.map((r: { category?: string }) => (r.category ? { ...r, category: income } : r)) });
+    await addTransactions(ctx, {
+      rows: payout.map((r: { category?: string }) => (r.category ? { ...r, category: income } : r)),
+    });
     expect(balance(ctx, 'Car Loan')).toMatchObject({ onBudget: false, working: -100000, cleared: -100000 });
     expect(balance(ctx, 'Savings')?.working).toBe(savings + 98000);
-    expect(transactions(ctx, { account: 'Savings', from: '2026-08-01' }).transactions[0]).toMatchObject({ amount: 98000, categoryId: income, cleared: true });
+    expect(transactions(ctx, { account: 'Savings', from: '2026-08-01' }).transactions[0]).toMatchObject({
+      amount: 98000,
+      categoryId: income,
+      cleared: true,
+    });
 
     await addTransactions(ctx, { rows: emi });
     expect(balance(ctx, 'Car Loan')).toMatchObject({ working: -91000, cleared: -91000 });
@@ -206,12 +256,23 @@ describe('the guide’s loan recipes', () => {
   it('its plan and its rows have only fields the commands know', async () => {
     const { ctx } = await setUpAgent();
     const [plan, rows] = blocks;
-    await applyPlan(ctx, { steps: [{ do: 'add-account', name: 'Visa', type: 'credit-card' }, { do: 'create-category', group: 'Everyday Expenses', name: 'Clothing 2' }] });
+    await applyPlan(ctx, {
+      steps: [
+        { do: 'add-account', name: 'Visa', type: 'credit-card' },
+        { do: 'create-category', group: 'Everyday Expenses', name: 'Clothing 2' },
+      ],
+    });
     const known = new Set(names(ctx));
-    const steps = plan.steps.filter((s: { category?: string; do: string }) => s.do !== 'hide-category' || known.has(s.category ?? ''));
+    const steps = plan.steps.filter(
+      (s: { category?: string; do: string }) => s.do !== 'hide-category' || known.has(s.category ?? ''),
+    );
     await applyPlan(ctx, { steps });
     const has = (c?: string) => (c && !known.has(c) ? 'Groceries' : c);
-    const fitted = rows.map((r: { category?: string; splits?: { category?: string }[] }) => ({ ...r, ...(r.category && { category: has(r.category) }), ...(r.splits && { splits: r.splits.map((l) => ({ ...l, category: has(l.category) })) }) }));
+    const fitted = rows.map((r: { category?: string; splits?: { category?: string }[] }) => ({
+      ...r,
+      ...(r.category && { category: has(r.category) }),
+      ...(r.splits && { splits: r.splits.map((l) => ({ ...l, category: has(l.category) })) }),
+    }));
     expect((await addTransactions(ctx, { rows: fitted })).added).toHaveLength(3);
   });
 });
@@ -245,7 +306,10 @@ describe('renaming, closing and showing again', () => {
     await hideCategory(ctx, { category: 'Fuel' });
     await expect(renameCategory(ctx, { category: 'Fuel', name: 'Petrol' })).rejects.toThrow(/hidden/);
     await unhideCategory(ctx, { category: 'Fuel' });
-    expect(categories(ctx).categories.find((c) => c.name === 'Fuel')).toMatchObject({ group: 'Everyday Expenses', hidden: false });
+    expect(categories(ctx).categories.find((c) => c.name === 'Fuel')).toMatchObject({
+      group: 'Everyday Expenses',
+      hidden: false,
+    });
     expect((await unhideCategory(ctx, { category: 'Fuel' })).changed).toBe(false);
     await undo(ctx);
     expect(ctx.budget.view().categories.some((c) => c.name === 'Fuel')).toBe(false);
@@ -256,16 +320,26 @@ describe('renaming, closing and showing again', () => {
     await hideCategory(ctx, { category: 'Fuel' });
     await createCategory(ctx, { group: 'Everyday Expenses', name: 'Fuel' });
     const hidden = ctx.budget.view().hiddenCategories.find((c) => c.name.endsWith('Fuel'));
-    await expect(unhideCategory(ctx, { category: hidden?.id ?? '' })).rejects.toThrow(/already has a category of that name/);
-    await assign(ctx, { month: '2025-11', category: ctx.budget.view().categories.find((c) => c.name === 'Fuel')?.id ?? '', amount: '1' });
+    await expect(unhideCategory(ctx, { category: hidden?.id ?? '' })).rejects.toThrow(
+      /already has a category of that name/,
+    );
+    await assign(ctx, {
+      month: '2025-11',
+      category: ctx.budget.view().categories.find((c) => c.name === 'Fuel')?.id ?? '',
+      amount: '1',
+    });
   });
 });
 
 describe('a budget an agent makes', () => {
   it('starts with the app’s categories, whatever its currency', () => {
     for (const currency of ['INR', 'USD']) {
-      const names = [...newBudgetEntities(newBudgetSettings({ currency, language: 'en-US' }), '2026-12').entities.values()].map((e) => e.name);
-      expect(names).toEqual(expect.arrayContaining(STARTER_CATEGORIES.flatMap(([group, categories]) => [group, ...categories])));
+      const names = [
+        ...newBudgetEntities(newBudgetSettings({ currency, language: 'en-US' }), '2026-12').entities.values(),
+      ].map((e) => e.name);
+      expect(names).toEqual(
+        expect.arrayContaining(STARTER_CATEGORIES.flatMap(([group, categories]) => [group, ...categories])),
+      );
       expect(names).not.toContain('Student Loan');
     }
     expect(newBudgetSettings({ currency: 'INR', language: 'en-US' }).currencyLocale).toBe('hi_IN');

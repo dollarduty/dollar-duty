@@ -20,7 +20,19 @@ const VIEWS = [...files(join(SRC, 'ui')), ...files(join(SRC, 'desktop'))].filter
 });
 
 /** The Changes that carry a typed amount or name, as an object literal's first key with a value. */
-const KEYS = ['add', 'budget', 'move', 'quickBudget', 'overspending', 'addAccount', 'reconcile', 'adjustBalance', 'renamePayee', 'addSchedule', 'editSchedule'];
+const KEYS = [
+  'add',
+  'budget',
+  'move',
+  'quickBudget',
+  'overspending',
+  'addAccount',
+  'reconcile',
+  'adjustBalance',
+  'renamePayee',
+  'addSchedule',
+  'editSchedule',
+];
 const LITERAL = new RegExp(`\\{\\s*(${KEYS.join('|')}):\\s+(?![A-Z]\\w*[<;,}])`);
 /** An edit that sets an amount or a split's lines. */
 const EDIT_AMOUNT = /\{\s*edit:[^}]*set:\s*\{[^}]*\b(amount|lines)\b/;
@@ -39,10 +51,10 @@ test('the views read typed money and build these Changes only through src/engine
 });
 
 test('the guard sees what it guards against', () => {
-  expect(breaches("const n = currency.parse(text);")).toHaveLength(1);
-  expect(breaches("change({ budget: 5, month, categoryId });")).toHaveLength(1);
-  expect(breaches("onMove({ move: amountOf(leg), month, from, to });")).toHaveLength(1);
-  expect(breaches("keep({ edit: t.id, set: { amount: -5 } });")).toHaveLength(1);
+  expect(breaches('const n = currency.parse(text);')).toHaveLength(1);
+  expect(breaches('change({ budget: 5, month, categoryId });')).toHaveLength(1);
+  expect(breaches('onMove({ move: amountOf(leg), month, from, to });')).toHaveLength(1);
+  expect(breaches('keep({ edit: t.id, set: { amount: -5 } });')).toHaveLength(1);
   expect(breaches("export function LoadError({ budget }: { budget: Pick<OpenBudget, 'backups'> }) {")).toHaveLength(0);
-  expect(breaches("const x = JSON.parse(text);")).toHaveLength(0);
+  expect(breaches('const x = JSON.parse(text);')).toHaveLength(0);
 });

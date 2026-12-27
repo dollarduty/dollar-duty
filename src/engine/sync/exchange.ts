@@ -75,7 +75,19 @@ export interface Joining {
  * Whenever the load could not start from this device's full file, the diffs of its archives that the full file it did
  * start from lacks are put back first (archive.ts restoreArchives), and the load runs again.
  */
-export async function exchange<T>(io: SyncIO, budgetPath: string, me: Joining, edit: (replica: Editing, device: Device) => T, clock: () => number, options: { snapshot?: boolean; cleanup?: { now: number }; digitIds?: boolean; onProgress?: LoadOptions['onProgress'] } = {}): Promise<Exchanged<T>> {
+export async function exchange<T>(
+  io: SyncIO,
+  budgetPath: string,
+  me: Joining,
+  edit: (replica: Editing, device: Device) => T,
+  clock: () => number,
+  options: {
+    snapshot?: boolean;
+    cleanup?: { now: number };
+    digitIds?: boolean;
+    onProgress?: LoadOptions['onProgress'];
+  } = {},
+): Promise<Exchanged<T>> {
   const taken = new Set<string>();
   const newGUID = me.newDeviceGUID;
   const restored: string[] = [];
@@ -84,7 +96,8 @@ export async function exchange<T>(io: SyncIO, budgetPath: string, me: Joining, e
   for (;;) {
     const state = await readFolder(io, budgetPath);
     // A registration cut off before the caller heard back left a device file under `newGUID`: that is this device.
-    const byGUID = (guid: string | null) => (guid ? state.devices.find((d) => d.device.deviceGUID === guid)?.device : undefined);
+    const byGUID = (guid: string | null) =>
+      guid ? state.devices.find((d) => d.device.deviceGUID === guid)?.device : undefined;
     const mine = byGUID(who.deviceGUID) ?? byGUID(newGUID);
     // A device file desktop can't read still holds its letter.
     for (const d of state.devices) taken.add(d.device.shortDeviceId);
@@ -95,8 +108,19 @@ export async function exchange<T>(io: SyncIO, budgetPath: string, me: Joining, e
     // With digits there is no such question: a new device costs none of YNAB 4's letters.
     const ours = !mine && who.ask && !options.digitIds ? adoptable(state.devices.map((d) => d.device)) : [];
     if (!shortDeviceId && options.digitIds) {
-      const idle = 'entries' in io ? await idlestDigitDevice(io as BrowseIO, state.dataPath, state.devices.map((d) => d.device), clock()) : null;
-      if (!idle) throw new Error('All ten of Dollar Duty\'s device numbers in this budget belong to browsers that synced in the last 30 days. Your entries are saved here; sync again once one of them has been unused for 30 days.');
+      const idle =
+        'entries' in io
+          ? await idlestDigitDevice(
+              io as BrowseIO,
+              state.dataPath,
+              state.devices.map((d) => d.device),
+              clock(),
+            )
+          : null;
+      if (!idle)
+        throw new Error(
+          "All ten of Dollar Duty's device numbers in this budget belong to browsers that synced in the last 30 days. Your entries are saved here; sync again once one of them has been unused for 30 days.",
+        );
       const claim = await nextClaim(io, state.dataPath, idle.deviceGUID, who.friendlyName, clock());
       // Another browser took it first; look again.
       if (claim !== null) who = { ...who, deviceGUID: idle.deviceGUID, claim };
@@ -104,37 +128,80 @@ export async function exchange<T>(io: SyncIO, budgetPath: string, me: Joining, e
     }
     if (!shortDeviceId) {
       if (ours.length) throw new ChooseDeviceError(ours);
-      throw new Error(`This budget already has ${LETTER_LIMIT} devices, the most YNAB4 allows. Compact the budget in YNAB4 on your computer: it frees every letter, and each device registers again.`);
+      throw new Error(
+        `This budget already has ${LETTER_LIMIT} devices, the most YNAB4 allows. Compact the budget in YNAB4 on your computer: it frees every letter, and each device registers again.`,
+      );
     }
-    const { replica, report } = await loadReplica(io, state, { device: shortDeviceId, mode: 'resilient', checkRewrite: !!options.snapshot, onProgress: options.onProgress });
+    const { replica, report } = await loadReplica(io, state, {
+      device: shortDeviceId,
+      mode: 'resilient',
+      checkRewrite: !!options.snapshot,
+      onProgress: options.onProgress,
+    });
     // This device's full file, missing or unreadable: the diffs its archives took out go back before anything else, and
     // the next full file is written anew, whatever knowledge the device file names.
     const ownFailed = report.attempts.some((a) => a.device === shortDeviceId);
     if (!healed && mine?.hasFullKnowledge && report.snapshotDevice !== shortDeviceId && 'readBytes' in io) {
       healed = true;
-      const back = await restoreArchives(io as BrowseIO, state, mine.deviceGUID, parseVV(report.snapshotKnowledge) ?? new Map());
+      const back = await restoreArchives(
+        io as BrowseIO,
+        state,
+        mine.deviceGUID,
+        parseVV(report.snapshotKnowledge) ?? new Map(),
+      );
       if (back.length) {
         restored.push(...back);
         continue;
       }
     }
-    const device: Device = { deviceGUID: mine?.deviceGUID ?? newGUID, shortDeviceId, friendlyName: mine?.friendlyName ?? who.friendlyName, fullFile: mine?.hasFullKnowledge && !ownFailed ? mine.knowledgeInFullBudgetFile : null };
+    const device: Device = {
+      deviceGUID: mine?.deviceGUID ?? newGUID,
+      shortDeviceId,
+      friendlyName: mine?.friendlyName ?? who.friendlyName,
+      fullFile: mine?.hasFullKnowledge && !ownFailed ? mine.knowledgeInFullBudgetFile : null,
+    };
     assertWhole(state, report, replica, mine);
     // Before registering, never before the load: a budget that cannot be loaded says so, not this.
     if (ours.length) throw new ChooseDeviceError(ours);
     const lost = lostStamps(report, shortDeviceId);
     if (!mine && !(await register(io, state, replica, device))) continue;
-    if (mine && (await topClaim(io, state.dataPath, mine.deviceGUID)) > (who.claim ?? 0)) throw new ReplacedError(mine.shortDeviceId);
+    if (mine && (await topClaim(io, state.dataPath, mine.deviceGUID)) > (who.claim ?? 0))
+      throw new ReplacedError(mine.shortDeviceId);
     const edited = edit(replica, device);
     const result = await publish(io, state, replica, device, clock);
-    if (!result && mine?.knowledge !== formatVV(replica.knowledge)) await saveDeviceFile(io, state, device, replica, 'write');
+    if (!result && mine?.knowledge !== formatVV(replica.knowledge))
+      await saveDeviceFile(io, state, device, replica, 'write');
     // Best effort, as a backup is: the changes are published by now, and a full file that fails costs none of them.
-    const full = options.snapshot ? await saveSnapshot(io, state, replica, device, report, async () => (await topClaim(io, state.dataPath, device.deviceGUID)) <= (who.claim ?? 0)).catch((e) => ({ device, outcome: { failed: String(e) } })) : null;
+    const full = options.snapshot
+      ? await saveSnapshot(
+          io,
+          state,
+          replica,
+          device,
+          report,
+          async () => (await topClaim(io, state.dataPath, device.deviceGUID)) <= (who.claim ?? 0),
+        ).catch((e) => ({ device, outcome: { failed: String(e) } }))
+      : null;
     const saved = full?.device ?? device;
-    const cleanup = options.cleanup && full ? await cleanUp(io, state, saved, formatVV(replica.knowledge), options.cleanup.now, full.outcome) : null;
+    const cleanup =
+      options.cleanup && full
+        ? await cleanUp(io, state, saved, formatVV(replica.knowledge), options.cleanup.now, full.outcome)
+        : null;
     const others = state.devices.map((d) => d.device).filter((d) => d.deviceGUID !== device.deviceGUID);
     const devices = letterUsage([...others, { ...saved, clientId: CLIENT_ID }], device.deviceGUID);
-    return { device: saved, published: result?.file ?? null, entities: replica.entities, knowledge: formatVV(replica.knowledge), devices, edited, lost, claim: who.claim ?? 0, snapshot: full?.outcome ?? null, cleanup, restored };
+    return {
+      device: saved,
+      published: result?.file ?? null,
+      entities: replica.entities,
+      knowledge: formatVV(replica.knowledge),
+      devices,
+      edited,
+      lost,
+      claim: who.claim ?? 0,
+      snapshot: full?.outcome ?? null,
+      cleanup,
+      restored,
+    };
   }
 }
 
@@ -150,7 +217,8 @@ function lostStamps(report: LoadReport, device: string): { stamp: string; entity
   const conflicts = report.import?.conflicts ?? [];
   const latest = new Map<string, number>();
   for (const c of conflicts) {
-    for (const s of [c.local, c.incoming].map(parseStamp)) if (s.device === device) latest.set(c.entityId, Math.max(latest.get(c.entityId) ?? 0, s.counter));
+    for (const s of [c.local, c.incoming].map(parseStamp))
+      if (s.device === device) latest.set(c.entityId, Math.max(latest.get(c.entityId) ?? 0, s.counter));
   }
   return conflicts.flatMap((c) => {
     const losing = c.kept ? c.incoming : c.local;
@@ -166,14 +234,21 @@ function lostStamps(report: LoadReport, device: string): { stamp: string; entity
  * says it already had.
  */
 function assertWhole(state: FolderState, report: LoadReport, replica: Replica, mine: DeviceFile | undefined) {
-  const waiting = [...state.unreadableDevices.map((d) => d.file), ...report.unreadableDiffs.map((d) => d.file), ...report.cantImport];
+  const waiting = [
+    ...state.unreadableDevices.map((d) => d.file),
+    ...report.unreadableDiffs.map((d) => d.file),
+    ...report.cantImport,
+  ];
   if (waiting.length) {
     throw new IncompleteFolderError(
       `The budget folder is still syncing from another device (${waiting.length === 1 ? waiting[0] : `${waiting.length} files`}). Your entries are saved on this device; the next sync tries again.`,
     );
   }
   const had = mine && Knowledge.parse(mine.knowledge);
-  if (had && !Knowledge.of(replica.knowledge).covers(Knowledge.of(new Map([[mine.shortDeviceId, had.get(mine.shortDeviceId)]])))) {
+  if (
+    had &&
+    !Knowledge.of(replica.knowledge).covers(Knowledge.of(new Map([[mine.shortDeviceId, had.get(mine.shortDeviceId)]])))
+  ) {
     throw new IncompleteFolderError(
       `The budget folder holds less than this device has already seen (${mine.shortDeviceId}-${had.get(mine.shortDeviceId)}, the folder has ${mine.shortDeviceId}-${replica.knowledge.get(mine.shortDeviceId) ?? 0}). Nothing was sent; your entries are saved on this device. Open the budget in YNAB4 on your computer and let it sync, then sync again.`,
     );
@@ -194,8 +269,16 @@ async function register(io: SyncIO, state: FolderState, replica: Replica, device
 }
 
 /** The clean-up, on storage that can delete and list file times; a failure part-way leaves what it deleted, each judged on its own. */
-async function cleanUp(io: SyncIO, state: Parameters<typeof cleanUpDiffs>[1], me: Device, knowledge: string, now: number, after: SnapshotOutcome): Promise<CleanupOutcome> {
+async function cleanUp(
+  io: SyncIO,
+  state: Parameters<typeof cleanUpDiffs>[1],
+  me: Device,
+  knowledge: string,
+  now: number,
+  after: SnapshotOutcome,
+): Promise<CleanupOutcome> {
   const store = io as Partial<CleanupIO>;
-  if (!store.entries || !store.remove || !store.readBytes || !store.createBytes) return { skipped: 'this storage cannot keep an archive or delete files' };
+  if (!store.entries || !store.remove || !store.readBytes || !store.createBytes)
+    return { skipped: 'this storage cannot keep an archive or delete files' };
   return cleanUpDiffs(io as CleanupIO, state, me, knowledge, now, after).catch((e) => ({ skipped: `failed: ${e}` }));
 }

@@ -10,13 +10,19 @@ import { parse, parseSelectors, readStyles, resolveTokens, type Rule } from '../
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 type Style = Extract<Rule, { kind: 'style' }>;
-const STYLE = parse(readStyles(ROOT, 'src/desktop/theme.css').css).filter((r): r is Style => r.kind === 'style' && !r.contexts.length);
+const STYLE = parse(readStyles(ROOT, 'src/desktop/theme.css').css).filter(
+  (r): r is Style => r.kind === 'style' && !r.contexts.length,
+);
 const decl = (selector: string, prop: string) =>
   STYLE.filter((r) => parseSelectors(r.selector).includes(selector))
     .flatMap((r) => r.declarations.filter((d) => d.prop === prop))
     .at(-1)?.value;
 /** One side of a desktop role, as the ramp step it names. */
-const rootDecls = new Map(STYLE.filter((r) => parseSelectors(r.selector).includes(':root')).flatMap((r) => r.declarations.map((d) => [d.prop, d.value] as const)));
+const rootDecls = new Map(
+  STYLE.filter((r) => parseSelectors(r.selector).includes(':root')).flatMap((r) =>
+    r.declarations.map((d) => [d.prop, d.value] as const),
+  ),
+);
 const side = (role: string, theme: 'light' | 'dark') => {
   const m = /^light-dark\(var\((--[\w-]+)\), var\((--[\w-]+)\)\)$/.exec(rootDecls.get(role) ?? '');
   return m ? rootDecls.get(m[theme === 'light' ? 1 : 2]) : undefined;
@@ -65,10 +71,38 @@ describe("light money pills match nYNAB's", () => {
 
 // [pill, desktop fill, desktop ink, phone fill, phone ink, then YNAB's fill and ink in each theme]
 const PILLS = [
-  { kind: 'pos', bg: '--d-avail-pos-bg', ink: '--d-avail-pos-ink', phone: 'pos', light: ['#aee865', '#073500'], dark: ['#77b922', '#0b2b00'] },
-  { kind: 'under', bg: '--d-credit-bg', ink: '--d-credit-ink', phone: 'credit', light: ['#f7d755', '#332100'], dark: ['#f4c81d', '#2b2000'] },
-  { kind: 'neg.credit', bg: '--d-credit-bg', ink: '--d-credit-ink', phone: 'credit', light: ['#f7d755', '#332100'], dark: ['#f4c81d', '#2b2000'] },
-  { kind: 'neg', bg: '--d-avail-neg-bg', ink: '--d-avail-neg-ink', phone: 'neg', light: ['#faaea4', '#490308'], dark: ['#bf2f3d', '#ffffff'] },
+  {
+    kind: 'pos',
+    bg: '--d-avail-pos-bg',
+    ink: '--d-avail-pos-ink',
+    phone: 'pos',
+    light: ['#aee865', '#073500'],
+    dark: ['#77b922', '#0b2b00'],
+  },
+  {
+    kind: 'under',
+    bg: '--d-credit-bg',
+    ink: '--d-credit-ink',
+    phone: 'credit',
+    light: ['#f7d755', '#332100'],
+    dark: ['#f4c81d', '#2b2000'],
+  },
+  {
+    kind: 'neg.credit',
+    bg: '--d-credit-bg',
+    ink: '--d-credit-ink',
+    phone: 'credit',
+    light: ['#f7d755', '#332100'],
+    dark: ['#f4c81d', '#2b2000'],
+  },
+  {
+    kind: 'neg',
+    bg: '--d-avail-neg-bg',
+    ink: '--d-avail-neg-ink',
+    phone: 'neg',
+    light: ['#faaea4', '#490308'],
+    dark: ['#bf2f3d', '#ffffff'],
+  },
 ] as const;
 
 describe.each(['light', 'dark'] as const)("Available pills in %s are the YNAB app's", (theme) => {

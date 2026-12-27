@@ -14,7 +14,15 @@ function files(dir: string): string[] {
 }
 
 test('no source file or config reaches @actual-app/components', () => {
-  const sources = [...files(join(ROOT, 'src')), ...files(join(ROOT, '.storybook')), ...files(join(ROOT, '.storybook-desktop')), join(ROOT, 'vite.config.ts'), join(ROOT, 'tsconfig.json')];
-  const reaching = sources.filter((f) => readFileSync(f, 'utf8').includes('@actual-app/')).map((f) => relative(ROOT, f));
+  const sources = [
+    ...files(join(ROOT, 'src')),
+    ...files(join(ROOT, '.storybook')),
+    ...files(join(ROOT, '.storybook-desktop')),
+    join(ROOT, 'vite.config.ts'),
+    join(ROOT, 'tsconfig.json'),
+  ];
+  const reaching = sources
+    .filter((f) => readFileSync(f, 'utf8').includes('@actual-app/'))
+    .map((f) => relative(ROOT, f));
   expect(reaching).toEqual([]);
 });

@@ -61,7 +61,8 @@ export class MemoryIO implements BrowseIO {
 
   async moveFolder(from: string, to: string): Promise<void> {
     const [src, dst] = [`${from}/`, `${to}/`];
-    if ([...this.files.keys()].some((k) => k.toLowerCase().startsWith(dst.toLowerCase()))) throw new Error(`Already exists: ${to}`);
+    if ([...this.files.keys()].some((k) => k.toLowerCase().startsWith(dst.toLowerCase())))
+      throw new Error(`Already exists: ${to}`);
     for (const [k, v] of [...this.files]) {
       if (!k.startsWith(src)) continue;
       const moved = dst + k.slice(src.length);

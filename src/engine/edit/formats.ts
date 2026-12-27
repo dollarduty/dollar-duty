@@ -4,7 +4,20 @@
 import { decimalDigits, desktopCurrencySymbol } from '../core/currency';
 import { desktopAmountFormat, desktopDateFormat } from '../core/desktop-locales';
 import { currencyCultureFor, desktopCulture, desktopCultureFor } from '../core/desktop-cultures';
-import { cultureForDates, cultureForLook, currencyName, DATE_FORMATS, type DateFormat, lookOfCulture, NUMBER_FORMATS, type NumberLook, type Placement, PLACEMENTS, sameLook, separatorsOf } from '../core/number-look';
+import {
+  cultureForDates,
+  cultureForLook,
+  currencyName,
+  DATE_FORMATS,
+  type DateFormat,
+  lookOfCulture,
+  NUMBER_FORMATS,
+  type NumberLook,
+  type Placement,
+  PLACEMENTS,
+  sameLook,
+  separatorsOf,
+} from '../core/number-look';
 
 /** What the budget is saved with: YNAB 4's cultures for money and dates, and the look Dollar Duty shows money in. */
 export interface Formats {
@@ -14,13 +27,21 @@ export interface Formats {
 }
 
 /** The formats a budget has, from its currency. */
-export const formatsOf = (c: { locale: string; dateLocale: string; look: NumberLook }): Formats => ({ currencyLocale: c.locale, dateLocale: c.dateLocale, look: c.look });
+export const formatsOf = (c: { locale: string; dateLocale: string; look: NumberLook }): Formats => ({
+  currencyLocale: c.locale,
+  dateLocale: c.dateLocale,
+  look: c.look,
+});
 
 /** The formats of these cultures, money as they usually write it. */
-export const usualFormats = (f: Pick<Formats, 'currencyLocale' | 'dateLocale'>): Formats => ({ ...f, look: lookOfCulture(f.currencyLocale) });
+export const usualFormats = (f: Pick<Formats, 'currencyLocale' | 'dateLocale'>): Formats => ({
+  ...f,
+  look: lookOfCulture(f.currencyLocale),
+});
 
 /** The currency `f` writes, by ISO code; '' when desktop has no such culture. */
-export const currencyOfFormats = (f: Pick<Formats, 'currencyLocale'>): string => desktopCulture(f.currencyLocale)?.iso ?? '';
+export const currencyOfFormats = (f: Pick<Formats, 'currencyLocale'>): string =>
+  desktopCulture(f.currencyLocale)?.iso ?? '';
 
 /** Another currency, in the format it is usually written in: `language`'s own, or the date format's, else its main one. Unchanged when YNAB 4 hasn't `iso`. */
 export function withCurrency(f: Formats, iso: string, language: string): Formats {
@@ -31,21 +52,32 @@ export function withCurrency(f: Formats, iso: string, language: string): Formats
 /** Another number format or place for the sign, saved in the YNAB 4 culture nearest it: the budget's own while none is nearer. */
 export function withNumbers(f: Formats, patch: Partial<NumberLook>, language: string): Formats {
   const look = { ...f.look, ...patch };
-  const currencyLocale = cultureForLook(currencyOfFormats(f), look, [f.currencyLocale, desktopCultureFor(language).name]) ?? f.currencyLocale;
+  const currencyLocale =
+    cultureForLook(currencyOfFormats(f), look, [f.currencyLocale, desktopCultureFor(language).name]) ??
+    f.currencyLocale;
   return { ...f, currencyLocale, look };
 }
 
 /** Another date format. */
-export const withDates = (f: Formats, format: DateFormat, language: string): Formats => ({ ...f, dateLocale: cultureForDates(format, [f.dateLocale, desktopCultureFor(language).name, f.currencyLocale]) });
+export const withDates = (f: Formats, format: DateFormat, language: string): Formats => ({
+  ...f,
+  dateLocale: cultureForDates(format, [f.dateLocale, desktopCultureFor(language).name, f.currencyLocale]),
+});
 
-export const dateFormatOf = (f: Pick<Formats, 'dateLocale'>): DateFormat => desktopDateFormat(f.dateLocale) as DateFormat;
+export const dateFormatOf = (f: Pick<Formats, 'dateLocale'>): DateFormat =>
+  desktopDateFormat(f.dateLocale) as DateFormat;
 
 /** 30 December 2026 as `format` writes it ("30/12/2026"): a day whose day and month can't be mistaken. */
 const dateSample = (format: string): string => format.replace('YYYY', '2026').replace('MM', '12').replace('DD', '30');
 
-const PLACEMENT_WORDS: Record<Placement, string> = { before: 'Before amount', after: 'After amount', hidden: 'Don’t show' };
+const PLACEMENT_WORDS: Record<Placement, string> = {
+  before: 'Before amount',
+  after: 'After amount',
+  hidden: 'Don’t show',
+};
 
-const placed = (placement: Placement, symbol: string, number: string) => `${placement === 'before' ? symbol : ''}${number}${placement === 'after' ? symbol : ''}`;
+const placed = (placement: Placement, symbol: string, number: string) =>
+  `${placement === 'before' ? symbol : ''}${number}${placement === 'after' ? symbol : ''}`;
 
 /** The menus' words, the same in both views, and new YNAB's. */
 export const FORMAT_WORDS = {
@@ -58,7 +90,8 @@ export const FORMAT_WORDS = {
 };
 
 /** The menus' choices beside new YNAB's own words for them; `symbol` is the currency's. */
-export const placementOptions = (f: Formats, symbol: string): { value: Placement; label: string }[] => PLACEMENTS.map((value) => ({ value, label: `${PLACEMENT_WORDS[value]} (${placed(value, symbol, f.look.number)})` }));
+export const placementOptions = (f: Formats, symbol: string): { value: Placement; label: string }[] =>
+  PLACEMENTS.map((value) => ({ value, label: `${PLACEMENT_WORDS[value]} (${placed(value, symbol, f.look.number)})` }));
 export const NUMBER_OPTIONS = NUMBER_FORMATS.map((value) => ({ value, label: value }));
 export const DATE_OPTIONS = DATE_FORMATS.map((value) => ({ value, label: dateSample(value) }));
 
@@ -84,6 +117,11 @@ export function roundingWarning(f: Formats, next: Formats): string | null {
   const [from, to] = [decimalDigits(f.currencyLocale), decimalDigits(next.currencyLocale)];
   if (to >= from) return null;
   const name = currencyName(currencyOfFormats(next));
-  const [has, rounded] = to === 0 ? ['no decimal places', 'a whole number'] : to === 1 ? ['1 decimal place', '1 decimal place'] : [`${to} decimal places`, `${to} decimal places`];
+  const [has, rounded] =
+    to === 0
+      ? ['no decimal places', 'a whole number']
+      : to === 1
+        ? ['1 decimal place', '1 decimal place']
+        : [`${to} decimal places`, `${to} decimal places`];
   return `${name} has ${has}. Amounts aren’t converted, and YNAB4 on your computer rounds each one to ${rounded}.`;
 }

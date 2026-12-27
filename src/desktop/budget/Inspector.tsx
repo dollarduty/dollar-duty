@@ -5,8 +5,28 @@
 // name, or from a category's menu (Target…); ✕ or Escape shuts it. Targets are kept beside the budget, never in YNAB 4's
 // files (engine/sync/entries-file.ts), so YNAB 4 shows none of this.
 import { createContext, useContext, useRef, useState } from 'react';
-import { addMonths, type Category, MONEY_WORDS, type Month, roundAmount, RULES_WORDS, type Target, type TargetProgress, UNCATEGORIZED } from '../../engine/budget/model';
-import { type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOption, autoAssignOptions, autoAssignQuestion, cardOfPayment, describeTarget, TARGET_WORDS } from '../../engine/budget/plan';
+import {
+  addMonths,
+  type Category,
+  MONEY_WORDS,
+  type Month,
+  roundAmount,
+  RULES_WORDS,
+  type Target,
+  type TargetProgress,
+  UNCATEGORIZED,
+} from '../../engine/budget/model';
+import {
+  type AutoAssignOption,
+  autoAssignInputs,
+  autoAssignMonthLabel,
+  autoAssignOption,
+  autoAssignOptions,
+  autoAssignQuestion,
+  cardOfPayment,
+  describeTarget,
+  TARGET_WORDS,
+} from '../../engine/budget/plan';
 import { CardPanel } from './CardPanel';
 import { CardTitle, Line } from './insp-parts';
 import { useChange, useOpenBudget, useView } from '../data/context';
@@ -15,7 +35,26 @@ import { overspentTotal, upcomingTotal } from '../model/inspector-totals';
 import { type PickedFrom, pickedTotals } from '../model/selection';
 import { monthName, monthOf } from '../model/months';
 import { fillAdds, quickBudgetFills } from '../model/quick-budget';
-import { autoAssignChange, budgetTo, cellFills, coverAmong, amountAsked, dayAsked, DAYS, dueAsked, everyFor, formOf, quickBudgetChange, type TargetEvery, type TargetForm, targetOf, underfundedChange, wholeAsked, type HideOffer, type hideOffer } from '../../engine/edit';
+import {
+  autoAssignChange,
+  budgetTo,
+  cellFills,
+  coverAmong,
+  amountAsked,
+  dayAsked,
+  DAYS,
+  dueAsked,
+  everyFor,
+  formOf,
+  quickBudgetChange,
+  type TargetEvery,
+  type TargetForm,
+  targetOf,
+  underfundedChange,
+  wholeAsked,
+  type HideOffer,
+  type hideOffer,
+} from '../../engine/edit';
 import { Money } from '../ui/Money';
 import { NoteEditor } from '../ui/NoteEditor';
 import { Button, Confirm, MoneyField, Select, Stack, Text } from '../kit';
@@ -49,7 +88,21 @@ export const usePicked = () => useContext(PickedContext);
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
 /** `asked` changes each time it is asked for again while open, which brings focus back to it, as a new category does. */
-export function Inspector({ month, picked, asked, inView, onPick, onClose }: { month: Month; picked: readonly string[]; asked: number; inView?: InView; onPick: (id: string | null) => void; onClose: () => void }) {
+export function Inspector({
+  month,
+  picked,
+  asked,
+  inView,
+  onPick,
+  onClose,
+}: {
+  month: Month;
+  picked: readonly string[];
+  asked: number;
+  inView?: InView;
+  onPick: (id: string | null) => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const all: Category[] = [...view.groups.flatMap((g) => g.categories), ...view.hiddenCategories];
   // Only those still in the budget: one deleted since it was picked drops out.
@@ -76,7 +129,12 @@ export function Inspector({ month, picked, asked, inView, onPick, onClose }: { m
         onClose={onClose}
       >
         <Stack style={{ gap: 12, padding: '10px 14px' }}>
-          <AvailableCard start={available - budgeted - activity} budgeted={budgeted} activity={activity} available={available} />
+          <AvailableCard
+            start={available - budgeted - activity}
+            budgeted={budgeted}
+            activity={activity}
+            available={available}
+          />
           <TotalsCard month={month} ids={[UNCATEGORIZED]} />
         </Stack>
       </SidePanel>
@@ -118,7 +176,11 @@ export function Inspector({ month, picked, asked, inView, onPick, onClose }: { m
       asked={asked}
       onClose={onClose}
     >
-      {category ? <CategoryInspector key={category.id} month={month} category={category} /> : <MonthTargets month={month} inView={inView} onPick={onPick} />}
+      {category ? (
+        <CategoryInspector key={category.id} month={month} category={category} />
+      ) : (
+        <MonthTargets month={month} inView={inView} onPick={onPick} />
+      )}
     </SidePanel>
   );
 }
@@ -129,7 +191,11 @@ export function Inspector({ month, picked, asked, inView, onPick, onClose }: { m
  */
 function SelectionInspector({ month, categories }: { month: Month; categories: Category[] }) {
   const view = useView();
-  const t = pickedTotals(month, categories.map((c) => c.id), view.currency);
+  const t = pickedTotals(
+    month,
+    categories.map((c) => c.id),
+    view.currency,
+  );
   return (
     <Stack style={{ gap: 12, padding: '10px 14px' }}>
       <Text className="dd-insp-names">{categories.map((c) => c.name).join(', ')}</Text>
@@ -151,7 +217,8 @@ function CategoryInspector({ month, category }: { month: Month; category: Catego
   const nynab = view.rules === 'nynab';
   // What the schedules will still do to the category this month (a card's payment has its figure in Month.bills alone).
   const coming = month.upcoming[category.id] ?? -(month.bills?.[category.id]?.due ?? 0);
-  const after = nynab && view.currency.sign(coming) !== 0 ? roundAmount(available + coming, view.currency.digits) : undefined;
+  const after =
+    nynab && view.currency.sign(coming) !== 0 ? roundAmount(available + coming, view.currency.digits) : undefined;
   // 'credit' is all card spending; 'cash' may be partly card spending, which the view doesn't split.
   const overspending = nynab && view.currency.sign(available) < 0 ? month.categories[category.id]?.[3] : undefined;
   const about =
@@ -181,13 +248,30 @@ function NoteCard({ category }: { category: Category }) {
   return (
     <section className="dd-insp-card" aria-label="Note">
       {note && <CardTitle icon="note">Note</CardTitle>}
-      <Button ref={trigger} variant="bare" className="dd-insp-pick" aria-label={note ? `Edit note, ${category.name}` : undefined} aria-description={note || undefined} onPress={() => setOpen(true)}>
+      <Button
+        ref={trigger}
+        variant="bare"
+        className="dd-insp-pick"
+        aria-label={note ? `Edit note, ${category.name}` : undefined}
+        aria-description={note || undefined}
+        onPress={() => setOpen(true)}
+      >
         {/* The whole note, wrapped as typed: a pick line otherwise cuts its first child short. */}
-        <span dir="auto" style={note ? { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } : { color: 'var(--d-muted)' }}>
+        <span
+          dir="auto"
+          style={note ? { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' } : { color: 'var(--d-muted)' }}
+        >
           {note || 'Add a note'}
         </span>
       </Button>
-      {open && <NoteEditor triggerRef={trigger} note={note} onSave={(n) => change({ categoryNote: category.id, note: n })} onClose={() => setOpen(false)} />}
+      {open && (
+        <NoteEditor
+          triggerRef={trigger}
+          note={note}
+          onSave={(n) => change({ categoryNote: category.id, note: n })}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </section>
   );
 }
@@ -196,7 +280,21 @@ function NoteCard({ category }: { category: Category }) {
  * What Available is made of: what was left from last month, what was budgeted and spent this month, and what is left. A
  * category's, or with none selected the whole month's, as YNAB's month summary (the budget's column heads show no totals).
  */
-function AvailableCard({ start, budgeted, activity, available, heading, about }: { start: number; budgeted: number; activity: number; available: number; heading?: string; about?: string }) {
+function AvailableCard({
+  start,
+  budgeted,
+  activity,
+  available,
+  heading,
+  about,
+}: {
+  start: number;
+  budgeted: number;
+  activity: number;
+  available: number;
+  heading?: string;
+  about?: string;
+}) {
   const view = useView();
   return (
     <section className="dd-insp-card" aria-label={heading ?? 'Available'}>
@@ -243,7 +341,15 @@ function FillCard(props: { month: Month; categoryId?: string; categoryIds?: read
  * menu offers, set at once; for the month or the categories picked, the month's fills, each with what it would add, asked
  * first as YNAB 4's are. A fill of the picked fills theirs alone (the change's categoryIds). Undone from Edit → Undo.
  */
-function QuickBudgetCard({ month, categoryId, categoryIds }: { month: Month; categoryId?: string; categoryIds?: readonly string[] }) {
+function QuickBudgetCard({
+  month,
+  categoryId,
+  categoryIds,
+}: {
+  month: Month;
+  categoryId?: string;
+  categoryIds?: readonly string[];
+}) {
   const view = useView();
   const change = useChange();
   const { currency } = view;
@@ -292,8 +398,14 @@ function QuickBudgetCard({ month, categoryId, categoryIds }: { month: Month; cat
   const fills = quickBudgetFills(view.months, month.month, view.today, currency, categoryIds && ids.length);
   // New YNAB's Auto-Assign "Underfunded", first while a target falls short (QuickBudget.tsx's menu offers it too).
   const whole = underfundedChange(month);
-  const short: Record<string, number> = whole && 'underfunded' in whole ? Object.fromEntries(Object.entries(whole.underfunded).filter(([id]) => !categoryIds || ids.includes(id))) : {};
-  const shortBy = roundAmount(Object.values(short).reduce((a, b) => a + b, 0), currency.digits);
+  const short: Record<string, number> =
+    whole && 'underfunded' in whole
+      ? Object.fromEntries(Object.entries(whole.underfunded).filter(([id]) => !categoryIds || ids.includes(id)))
+      : {};
+  const shortBy = roundAmount(
+    Object.values(short).reduce((a, b) => a + b, 0),
+    currency.digits,
+  );
   const shortCount = Object.keys(short).length;
   const asked = asking ? fills.find((f) => f.kind === asking) : undefined;
   const apply = () => {
@@ -313,7 +425,11 @@ function QuickBudgetCard({ month, categoryId, categoryIds }: { month: Month; cat
       {asking && (
         <Confirm
           triggerRef={trigger}
-          message={asking === 'underfunded' ? TARGET_WORDS.fillQuestion(shortCount, named, currency.format(shortBy)) : (asked?.question ?? '')}
+          message={
+            asking === 'underfunded'
+              ? TARGET_WORDS.fillQuestion(shortCount, named, currency.format(shortBy))
+              : (asked?.question ?? '')
+          }
           okText={asking === 'underfunded' ? TARGET_WORDS.fill : asked?.label}
           onConfirm={apply}
           onCancel={() => setAsking(null)}
@@ -345,9 +461,7 @@ function CoverCard({ month, categoryIds }: { month: Month; categoryIds: readonly
         <span>From the others picked</span>
         <Money amount={covered} symbol />
       </Button>
-      {currency.sign(short) > 0 && (
-        <Line label="Still overspent" amount={-short} />
-      )}
+      {currency.sign(short) > 0 && <Line label="Still overspent" amount={-short} />}
       {asking && (
         <Confirm
           triggerRef={trigger}
@@ -369,7 +483,15 @@ function CoverCard({ month, categoryIds }: { month: Month; categoryIds: readonly
  * figures YNAB's panel shows, or one category's. A month's is asked first, as it changes many categories; a category's
  * is applied at once, as its budgeted cell's menu applies it. Either is undone from Edit → Undo.
  */
-function AutoAssignCard({ month, categoryId, categoryIds }: { month: Month; categoryId?: string; categoryIds?: readonly string[] }) {
+function AutoAssignCard({
+  month,
+  categoryId,
+  categoryIds,
+}: {
+  month: Month;
+  categoryId?: string;
+  categoryIds?: readonly string[];
+}) {
   const view = useView();
   const change = useChange();
   const { currency } = view;
@@ -379,7 +501,10 @@ function AutoAssignCard({ month, categoryId, categoryIds }: { month: Month; cate
   const options = categoryId
     ? autoAssignOptions({ ...inputs, categoryIds: [categoryId] }, false)
     : categoryIds
-      ? autoAssignOptions({ ...inputs, categoryIds: inputs.categoryIds.filter((id) => categoryIds.includes(id)) }, false)
+      ? autoAssignOptions(
+          { ...inputs, categoryIds: inputs.categoryIds.filter((id) => categoryIds.includes(id)) },
+          false,
+        )
       : autoAssignOptions(inputs);
   const [asking, setAsking] = useState<AutoAssignOption | null>(null);
   const buttons = useRef(new Map<string, HTMLButtonElement | null>());
@@ -410,7 +535,12 @@ function AutoAssignCard({ month, categoryId, categoryIds }: { month: Month; cate
       {asking && (
         <Confirm
           triggerRef={trigger}
-          message={autoAssignQuestion(asking, monthName(month.month, currency.dates), monthName(addMonths(month.month, -1), currency.dates), currency.format)}
+          message={autoAssignQuestion(
+            asking,
+            monthName(month.month, currency.dates),
+            monthName(addMonths(month.month, -1), currency.dates),
+            currency.format,
+          )}
           okText={autoAssignMonthLabel(asking.kind)}
           onConfirm={() => {
             apply(asking);
@@ -423,7 +553,17 @@ function AutoAssignCard({ month, categoryId, categoryIds }: { month: Month; cate
   );
 }
 
-function TargetCard({ month, category, target, progress }: { month: Month; category: Category; target: Target | undefined; progress: TargetProgress | undefined }) {
+function TargetCard({
+  month,
+  category,
+  target,
+  progress,
+}: {
+  month: Month;
+  category: Category;
+  target: Target | undefined;
+  progress: TargetProgress | undefined;
+}) {
   const view = useView();
   const open = useOpenBudget();
   const change = useChange();
@@ -446,11 +586,21 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
   };
   if (editing || !target)
     return editing ? (
-      <TargetEditor category={category} month={month} target={target} busy={busy} problem={problem} onSave={(t) => void save(t)} onCancel={() => setEditing(false)} />
+      <TargetEditor
+        category={category}
+        month={month}
+        target={target}
+        busy={busy}
+        problem={problem}
+        onSave={(t) => void save(t)}
+        onCancel={() => setEditing(false)}
+      />
     ) : (
       <section className="dd-insp-card" aria-label="Target">
         <CardTitle icon="target">Target</CardTitle>
-        <Text style={{ color: 'var(--d-muted)' }}>How much does {category.name} need? A target says what to budget each month to get there.</Text>
+        <Text style={{ color: 'var(--d-muted)' }}>
+          How much does {category.name} need? A target says what to budget each month to get there.
+        </Text>
         <Button onPress={() => setEditing(true)}>Create target</Button>
       </section>
     );
@@ -458,12 +608,21 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
   const percent = progress?.percent ?? 0;
   const nynab = view.rules === 'nynab';
   // Auto-Assign's Underfunded for this category alone, applied as its card below applies it.
-  const fill = nynab && progress?.state === 'underfunded' ? autoAssignOption('underfunded', { ...autoAssignInputs(view, month.month), categoryIds: [category.id] }, false) : undefined;
+  const fill =
+    nynab && progress?.state === 'underfunded'
+      ? autoAssignOption('underfunded', { ...autoAssignInputs(view, month.month), categoryIds: [category.id] }, false)
+      : undefined;
   const fillChange = fill && autoAssignChange(fill, month.month);
   return (
     <section className="dd-insp-card" aria-label="Target">
       <CardTitle icon="target">Target</CardTitle>
-      <Text style={{ fontWeight: 'var(--fw-semibold)' }}>{describeTarget(target, (n) => currency.format(n), (m) => monthName(m, currency.dates))}</Text>
+      <Text style={{ fontWeight: 'var(--fw-semibold)' }}>
+        {describeTarget(
+          target,
+          (n) => currency.format(n),
+          (m) => monthName(m, currency.dates),
+        )}
+      </Text>
       {progress ? (
         <>
           <div className="dd-insp-meter" aria-hidden="true" data-state={progress.state}>
@@ -471,9 +630,15 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
           </div>
           <div className="dd-insp-line">
             <Text style={{ color: progress.state === 'underfunded' ? 'var(--d-credit-fg)' : 'var(--d-muted)' }}>
-              {progress.state === 'snoozed' ? TARGET_WORDS.snoozed : progress.state === 'underfunded' ? TARGET_WORDS.needed(currency.format(progress.underfunded)) : `${percent}% funded`}
+              {progress.state === 'snoozed'
+                ? TARGET_WORDS.snoozed
+                : progress.state === 'underfunded'
+                  ? TARGET_WORDS.needed(currency.format(progress.underfunded))
+                  : `${percent}% funded`}
             </Text>
-            {nynab && (progress.state === 'underfunded' || progress.state === 'snoozed') && <Text style={{ color: 'var(--d-muted)' }}>{percent}% funded</Text>}
+            {nynab && (progress.state === 'underfunded' || progress.state === 'snoozed') && (
+              <Text style={{ color: 'var(--d-muted)' }}>{percent}% funded</Text>
+            )}
           </div>
           {target.type !== 'TB' && <Line label="Needed this month" amount={progress.asks} />}
           {progress.balance === undefined ? (
@@ -481,7 +646,10 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
           ) : (
             <>
               <Line label={progress.payoff ? 'Needed for payoff' : 'Balance needed'} amount={progress.balance} />
-              <Line label={progress.payoff ? 'Available for payment' : 'Current balance'} amount={cellOf(month, category.id)[2]} />
+              <Line
+                label={progress.payoff ? 'Available for payment' : 'Current balance'}
+                amount={cellOf(month, category.id)[2]}
+              />
             </>
           )}
           <Line label="To go" amount={progress.left} strong />
@@ -494,7 +662,9 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
           )}
         </>
       ) : (
-        <Text style={{ color: 'var(--d-muted)' }}>It starts in {monthName((target.created ?? month.month).slice(0, 7), currency.dates)}.</Text>
+        <Text style={{ color: 'var(--d-muted)' }}>
+          It starts in {monthName((target.created ?? month.month).slice(0, 7), currency.dates)}.
+        </Text>
       )}
       {problem && (
         <Text role="alert" style={{ color: 'var(--d-warn-fg)' }}>
@@ -503,7 +673,11 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
       )}
       <div className="dd-insp-actions">
         <Button onPress={() => setEditing(true)}>Edit target</Button>
-        <Button variant="bare" isDisabled={busy} onPress={() => void save({ ...target, snoozed: snoozed ? null : month.month })}>
+        <Button
+          variant="bare"
+          isDisabled={busy}
+          onPress={() => void save({ ...target, snoozed: snoozed ? null : month.month })}
+        >
           {snoozed ? 'Unsnooze' : 'Snooze this month'}
         </Button>
         <Button variant="bare" isDisabled={busy} onPress={(e) => setRemoving(e.target as HTMLElement)}>
@@ -526,7 +700,23 @@ function TargetCard({ month, category, target, progress }: { month: Month; categ
   );
 }
 
-function TargetEditor({ category, month, target, busy, problem, onSave, onCancel }: { category: Category; month: Month; target: Target | undefined; busy: boolean; problem: string | null; onSave: (t: Target) => void; onCancel: () => void }) {
+function TargetEditor({
+  category,
+  month,
+  target,
+  busy,
+  problem,
+  onSave,
+  onCancel,
+}: {
+  category: Category;
+  month: Month;
+  target: Target | undefined;
+  busy: boolean;
+  problem: string | null;
+  onSave: (t: Target) => void;
+  onCancel: () => void;
+}) {
   const view = useView();
   const { currency } = view;
   const [form, setForm] = useState<TargetForm>(() => formOf(target, currency));
@@ -537,8 +727,13 @@ function TargetEditor({ category, month, target, busy, problem, onSave, onCancel
   };
   const due = dueAsked(form.every);
   // Due months from this month, three years on; "No date" first where a date is optional.
-  const months = Array.from({ length: 37 }, (_, i) => addMonths(monthOf(view.today) > month.month ? monthOf(view.today) : month.month, i));
-  const dueOptions: (readonly [string, string])[] = [...(due === 'optional' || !form.due ? [['', due === 'optional' ? 'No date' : 'Choose a month'] as const] : []), ...months.map((m) => [m, monthName(m, currency.dates)] as const)];
+  const months = Array.from({ length: 37 }, (_, i) =>
+    addMonths(monthOf(view.today) > month.month ? monthOf(view.today) : month.month, i),
+  );
+  const dueOptions: (readonly [string, string])[] = [
+    ...(due === 'optional' || !form.due ? [['', due === 'optional' ? 'No date' : 'Choose a month'] as const] : []),
+    ...months.map((m) => [m, monthName(m, currency.dates)] as const),
+  ];
   if (form.due && !months.includes(form.due)) dueOptions.push([form.due, monthName(form.due, currency.dates)]);
   const submit = () => {
     const made = targetOf(form, target, view.today, currency);
@@ -557,12 +752,25 @@ function TargetEditor({ category, month, target, busy, problem, onSave, onCancel
       <CardTitle icon="target">{target ? 'Edit target' : 'Create target'}</CardTitle>
       <div className="dd-insp-field">
         <span>How often</span>
-        <Select aria-label="How often" options={everyFor(target)} value={form.every} onChange={(every: TargetEvery) => set({ every })} />
+        <Select
+          aria-label="How often"
+          options={everyFor(target)}
+          value={form.every}
+          onChange={(every: TargetEvery) => set({ every })}
+        />
       </div>
-      {amountAsked(form.every) && <div className="dd-insp-field">
-        <span>{form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'Amount'}</span>
-        <MoneyField currency={currency} value={form.amount} onChange={(amount) => set({ amount })} aria-label="Amount" autoFocus />
-      </div>}
+      {amountAsked(form.every) && (
+        <div className="dd-insp-field">
+          <span>{form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'Amount'}</span>
+          <MoneyField
+            currency={currency}
+            value={form.amount}
+            onChange={(amount) => set({ amount })}
+            aria-label="Amount"
+            autoFocus
+          />
+        </div>
+      )}
       {wholeAsked(form.every) && (
         <div className="dd-insp-field">
           <span>Each time</span>
@@ -580,25 +788,45 @@ function TargetEditor({ category, month, target, busy, problem, onSave, onCancel
       {form.every === 'week' && (
         <div className="dd-insp-field">
           <span>By</span>
-          <Select aria-label="Weekday" options={WEEKDAYS.map((d, i) => [i, d] as const)} value={form.weekday} onChange={(weekday: number) => set({ weekday })} />
+          <Select
+            aria-label="Weekday"
+            options={WEEKDAYS.map((d, i) => [i, d] as const)}
+            value={form.weekday}
+            onChange={(weekday: number) => set({ weekday })}
+          />
         </div>
       )}
       {form.every === 'months' && (
         <div className="dd-insp-field">
           <span>Every</span>
-          <Select aria-label="Every how many months" options={Array.from({ length: 10 }, (_, i) => [i + 2, `${i + 2} months`] as const)} value={form.months} onChange={(n: number) => set({ months: n })} />
+          <Select
+            aria-label="Every how many months"
+            options={Array.from({ length: 10 }, (_, i) => [i + 2, `${i + 2} months`] as const)}
+            value={form.months}
+            onChange={(n: number) => set({ months: n })}
+          />
         </div>
       )}
       {due && (
         <div className="dd-insp-field">
           <span>{form.every === 'months' || form.every === 'year' ? 'Next due' : 'Due'}</span>
-          <Select aria-label="Due month" options={dueOptions} value={form.due} onChange={(d: string) => set({ due: d })} />
+          <Select
+            aria-label="Due month"
+            options={dueOptions}
+            value={form.due}
+            onChange={(d: string) => set({ due: d })}
+          />
         </div>
       )}
       {dayAsked(form.every) && (
         <div className="dd-insp-field">
           <span>By the</span>
-          <Select aria-label="Due day" options={DAYS} value={form.day} onChange={(day: number | null) => set({ day })} />
+          <Select
+            aria-label="Due day"
+            options={DAYS}
+            value={form.day}
+            onChange={(day: number | null) => set({ day })}
+          />
         </div>
       )}
       {(missing || problem) && (
@@ -630,7 +858,10 @@ function FutureCard({ month }: { month: Month }) {
   const { currency } = view;
   if (view.rules !== 'nynab') return null;
   const later = view.months.filter((m) => m.month > month.month && currency.sign(m.budgeted) !== 0);
-  const total = roundAmount(later.reduce((n, m) => n + m.budgeted, 0), currency.digits);
+  const total = roundAmount(
+    later.reduce((n, m) => n + m.budgeted, 0),
+    currency.digits,
+  );
   if (currency.sign(total) === 0) return null;
   return (
     <section className="dd-insp-card" aria-label={RULES_WORDS.assignedLater}>
@@ -659,9 +890,20 @@ function MonthTargets({ month, inView, onPick }: { month: Month; inView?: InView
   // Under a filter or search, the categories it lists, added up (selection.ts pickedTotals), and said so in its heading.
   const viewed = inView && pickedTotals(month, inView.ids, view.currency);
   const summary = viewed ? (
-    <AvailableCard start={viewed.start} budgeted={viewed.budgeted} activity={viewed.activity} available={viewed.available} heading={`${inView.name}: ${inView.ids.length} ${inView.ids.length === 1 ? 'category' : 'categories'}`} />
+    <AvailableCard
+      start={viewed.start}
+      budgeted={viewed.budgeted}
+      activity={viewed.activity}
+      available={viewed.available}
+      heading={`${inView.name}: ${inView.ids.length} ${inView.ids.length === 1 ? 'category' : 'categories'}`}
+    />
   ) : (
-    <AvailableCard start={month.remaining - month.budgeted - month.outflows} budgeted={month.budgeted} activity={month.outflows} available={month.remaining} />
+    <AvailableCard
+      start={month.remaining - month.budgeted - month.outflows}
+      budgeted={month.budgeted}
+      activity={month.outflows}
+      available={month.remaining}
+    />
   );
   if (!entries.length)
     return (
@@ -671,7 +913,9 @@ function MonthTargets({ month, inView, onPick }: { month: Month; inView?: InView
         {future}
         <div className="dd-empty dd-empty-small">
           <p>No targets this month.</p>
-          <p className="why">Click a category’s name to give it one: how much it needs each week, month or year, or by a date.</p>
+          <p className="why">
+            Click a category’s name to give it one: how much it needs each week, month or year, or by a date.
+          </p>
         </div>
         {autoAssign}
       </Stack>

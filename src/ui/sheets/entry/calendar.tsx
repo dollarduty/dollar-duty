@@ -24,7 +24,17 @@ const WHEEL_ROW = 44;
 const smooth = () => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
 /** One rolling column, like the wheels of iOS's Add Alarm: it snaps a row to the middle band, and a tap on a row rolls it there. */
-function Wheel({ label, items, index, onChange }: { label: string; items: string[]; index: number; onChange: (i: number) => void }) {
+function Wheel({
+  label,
+  items,
+  index,
+  onChange,
+}: {
+  label: string;
+  items: string[];
+  index: number;
+  onChange: (i: number) => void;
+}) {
   const el = useRef<HTMLDivElement>(null);
   const settle = useRef(0);
   useLayoutEffect(() => {
@@ -60,7 +70,15 @@ function Wheel({ label, items, index, onChange }: { label: string; items: string
       }}
     >
       {items.map((item, i) => (
-        <button type="button" key={item} role="option" tabIndex={-1} aria-selected={i === index} className={`cal-wheel-item ${i === index ? 'on' : ''}`} onClick={() => roll(i)}>
+        <button
+          type="button"
+          key={item}
+          role="option"
+          tabIndex={-1}
+          aria-selected={i === index}
+          className={`cal-wheel-item ${i === index ? 'on' : ''}`}
+          onClick={() => roll(i)}
+        >
           {item}
         </button>
       ))}
@@ -69,8 +87,21 @@ function Wheel({ label, items, index, onChange }: { label: string; items: string
 }
 
 /** The month and year wheels that stand in for the grid, so a date years away is a few rolls and not hundreds of taps. */
-function MonthYearWheels({ view, now, loc, onView }: { view: Date; now: string; loc: string; onView: (view: Date) => void }) {
-  const months = useMemo(() => [...Array(12)].map((_, m) => new Intl.DateTimeFormat(loc, { month: 'long' }).format(new Date(2023, m, 1))), [loc]);
+function MonthYearWheels({
+  view,
+  now,
+  loc,
+  onView,
+}: {
+  view: Date;
+  now: string;
+  loc: string;
+  onView: (view: Date) => void;
+}) {
+  const months = useMemo(
+    () => [...Array(12)].map((_, m) => new Intl.DateTimeFormat(loc, { month: 'long' }).format(new Date(2023, m, 1))),
+    [loc],
+  );
   const years = useMemo(() => {
     const thisYear = parseISO(now).getFullYear();
     const first = Math.min(thisYear, view.getFullYear()) - 40;
@@ -79,8 +110,18 @@ function MonthYearWheels({ view, now, loc, onView }: { view: Date; now: string; 
   }, []);
   return (
     <div className="cal-wheels">
-      <Wheel label="Month" items={months} index={view.getMonth()} onChange={(m) => onView(new Date(view.getFullYear(), m, 1))} />
-      <Wheel label="Year" items={years.map(String)} index={years.indexOf(view.getFullYear())} onChange={(i) => onView(new Date(years[i], view.getMonth(), 1))} />
+      <Wheel
+        label="Month"
+        items={months}
+        index={view.getMonth()}
+        onChange={(m) => onView(new Date(view.getFullYear(), m, 1))}
+      />
+      <Wheel
+        label="Year"
+        items={years.map(String)}
+        index={years.indexOf(view.getFullYear())}
+        onChange={(i) => onView(new Date(years[i], view.getMonth(), 1))}
+      />
     </div>
   );
 }
@@ -89,7 +130,17 @@ function MonthYearWheels({ view, now, loc, onView }: { view: Date; now: string; 
  * The calendar under the Date row, like UIDatePicker's inline style. Months sit in a horizontal
  * scroll-snap strip (previous, shown, next), so a swipe follows the finger and settles natively.
  */
-export function Calendar({ value, dates, now, onPick }: { value: string; dates: string; now: string; onPick: (date: string) => void }) {
+export function Calendar({
+  value,
+  dates,
+  now,
+  onPick,
+}: {
+  value: string;
+  dates: string;
+  now: string;
+  onPick: (date: string) => void;
+}) {
   const [view, setView] = useState(() => {
     const d = parseISO(value);
     return new Date(d.getFullYear(), d.getMonth(), 1);
@@ -127,35 +178,73 @@ export function Calendar({ value, dates, now, onPick }: { value: string; dates: 
     return { date: d, label: relativeDay(d, now) ?? `${weekday} ${parseISO(d).getDate()}` };
   });
   // 1 January 2023 was a Sunday.
-  const weekdays = useMemo(() => [...Array(7)].map((_, i) => new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2023, 0, 1 + i)).toUpperCase()), [loc]);
+  const weekdays = useMemo(
+    () =>
+      [...Array(7)].map((_, i) =>
+        new Intl.DateTimeFormat(loc, { weekday: 'short' }).format(new Date(2023, 0, 1 + i)).toUpperCase(),
+      ),
+    [loc],
+  );
   useLayoutEffect(() => center(strip.current), [year, month, picking]);
 
   return (
     <div className="calendar">
       <div className="cal-quick">
         {quick.map((q) => (
-          <button type="button" key={q.date} className={`chip-btn ${q.date === value ? 'on' : ''}`} onClick={() => onPick(q.date)}>
+          <button
+            type="button"
+            key={q.date}
+            className={`chip-btn ${q.date === value ? 'on' : ''}`}
+            onClick={() => onPick(q.date)}
+          >
             {q.label}
           </button>
         ))}
       </div>
       <div className="cal-head">
-        <button type="button" className="cal-title" aria-expanded={picking} aria-label={`${new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(view)}, choose month and year`} onClick={() => setPicking(!picking)}>
+        <button
+          type="button"
+          className="cal-title"
+          aria-expanded={picking}
+          aria-label={`${new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(view)}, choose month and year`}
+          onClick={() => setPicking(!picking)}
+        >
           {new Intl.DateTimeFormat(loc, { month: 'long', year: 'numeric' }).format(view)}
           <svg className="rtl-mirror cal-title-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         {!picking && (
           <>
             <button type="button" className="cal-nav" aria-label="Previous month" onClick={() => go(-1)}>
               <svg className="rtl-mirror" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M15 5l-7 7 7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
             <button type="button" className="cal-nav" aria-label="Next month" onClick={() => go(1)}>
               <svg className="rtl-mirror" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-                <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M9 5l7 7-7 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.4"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </button>
           </>
@@ -182,12 +271,29 @@ export function Calendar({ value, dates, now, onPick }: { value: string; dates: 
 }
 
 /** The rows of weeks a month fills: its first day's weekday offset plus its days, in sevens. */
-const weeksIn = (first: Date) => Math.ceil((first.getDay() + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) / 7);
+const weeksIn = (first: Date) =>
+  Math.ceil((first.getDay() + new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()) / 7);
 
-function MonthGrid({ first, value, now, loc, hidden, onPick }: { first: Date; value: string; now: string; loc: string; hidden: boolean; onPick: (date: string) => void }) {
+function MonthGrid({
+  first,
+  value,
+  now,
+  loc,
+  hidden,
+  onPick,
+}: {
+  first: Date;
+  value: string;
+  now: string;
+  loc: string;
+  hidden: boolean;
+  onPick: (date: string) => void;
+}) {
   // Only the weeks the month fills, so a five-week month has no empty sixth row.
   const start = new Date(first.getFullYear(), first.getMonth(), 1 - first.getDay());
-  const cells = [...Array(weeksIn(first) * 7)].map((_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i));
+  const cells = [...Array(weeksIn(first) * 7)].map(
+    (_, i) => new Date(start.getFullYear(), start.getMonth(), start.getDate() + i),
+  );
   const full = new Intl.DateTimeFormat(loc, { dateStyle: 'full' });
   return (
     <div className="cal-grid" aria-hidden={hidden}>
@@ -195,7 +301,8 @@ function MonthGrid({ first, value, now, loc, hidden, onPick }: { first: Date; va
         const d = dayAt(c);
         const outside = c.getMonth() !== first.getMonth();
         return (
-          <button type="button"
+          <button
+            type="button"
             key={d}
             tabIndex={hidden ? -1 : undefined}
             className={`cal-day ${d === value ? 'on' : ''} ${d === now ? 'today' : ''} ${outside ? 'outside' : ''} ${d > now ? 'future' : ''}`}

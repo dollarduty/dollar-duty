@@ -65,7 +65,8 @@ export const DONE: Record<Extract<Receipt, { kind: 'recorded' }>['done'], string
   'split-on-desktop': 'Move splits with a transfer in YNAB4 on your computer',
   'split-line-side': 'Change this in its split: it’s one line of a split in another account',
   'match-on-desktop': 'Unmatch this in YNAB4 on your computer: it has a split or a transfer',
-  'debt-on-desktop': 'Add this account in YNAB4 on your computer: its Pre-YNAB Debt category needs room this budget doesn\u2019t have',
+  'debt-on-desktop':
+    'Add this account in YNAB4 on your computer: its Pre-YNAB Debt category needs room this budget doesn\u2019t have',
   'transactions-imported': 'Transactions imported',
   'nothing-imported': 'Nothing new to import',
   unmatched: 'Transactions unmatched',
@@ -87,14 +88,28 @@ export const DONE: Record<Extract<Receipt, { kind: 'recorded' }>['done'], string
 
 /** What desktop says cannot be undone: deleting an account, a category or a master category, and combining payees. */
 // Entering the due scheduled transactions is desktop's own doing as it opens a budget, never the person's to take back.
-export const FINAL: ReadonlySet<string> = new Set(['account-deleted', 'category-deleted', 'group-deleted', 'payee-combined', 'payees-renamed', 'scheduled-entered-due']);
+export const FINAL: ReadonlySet<string> = new Set([
+  'account-deleted',
+  'category-deleted',
+  'group-deleted',
+  'payee-combined',
+  'payees-renamed',
+  'scheduled-entered-due',
+]);
 
 /**
  * Arranging the list shows itself: the row is already where it was dropped or the name is already typed, so there is nothing to say, and nothing to take back.
  * An assigned amount shows itself too: the cell and Ready to Assign already hold the new number, and its Undo is in Recent Moves (phone), and Edit → Undo, its key and History (desktop).
  * Scheduled transactions entered on their day are what the person set up, so they go in without a word.
  */
-export const QUIET: ReadonlySet<string> = new Set(['category-moved', 'group-moved', 'category-saved', 'group-saved', 'budgeted-changed', 'scheduled-entered-due']);
+export const QUIET: ReadonlySet<string> = new Set([
+  'category-moved',
+  'group-moved',
+  'category-saved',
+  'group-saved',
+  'budgeted-changed',
+  'scheduled-entered-due',
+]);
 
 const changes = (n: number) => `${n} change${n === 1 ? '' : 's'}`;
 
@@ -140,11 +155,17 @@ export function receiptWords(r: Receipt): string {
     case 'refused':
       return `Can't ${r.verb}: changed since`;
     case 'desktop-changed':
-      return r.count === 1 ? `Couldn't ${r.verb}: changed on desktop` : `Couldn't ${r.verb} ${r.count} changes: changed on desktop`;
+      return r.count === 1
+        ? `Couldn't ${r.verb}: changed on desktop`
+        : `Couldn't ${r.verb} ${r.count} changes: changed on desktop`;
     case 'change-lost':
-      return r.count === 1 ? 'Changed on desktop at the same time; desktop’s version kept.' : `${r.count} changes were changed on desktop at the same time; desktop’s version kept.`;
+      return r.count === 1
+        ? 'Changed on desktop at the same time; desktop’s version kept.'
+        : `${r.count} changes were changed on desktop at the same time; desktop’s version kept.`;
     case 'change-reapplied':
-      return r.count === 1 ? 'Changed on desktop at the same time; your edit was sent again on top.' : `${r.count} edits were changed on desktop at the same time; they were sent again on top.`;
+      return r.count === 1
+        ? 'Changed on desktop at the same time; your edit was sent again on top.'
+        : `${r.count} edits were changed on desktop at the same time; they were sent again on top.`;
     case 'not-sent':
       return `Couldn't send "${r.label}": ${r.reason}. It stays on this phone.`;
   }
@@ -167,7 +188,6 @@ export function offerOf(r: Receipt): { label: 'Undo' | 'Redo'; entry: string } |
       return null;
   }
 }
-
 
 /** What a recorded change did not do: the budget declined it and said why. */
 const DECLINED: ReadonlySet<Extract<Receipt, { kind: 'recorded' }>['done']> = new Set([
@@ -224,4 +244,5 @@ export const SHOWN_IN_PLACE: ReadonlySet<string> = new Set([
 export const quiet = (r: Receipt) => r.kind === 'recorded' && (QUIET.has(r.done) || SHOWN_IN_PLACE.has(r.done));
 
 /** The question before moving a reconciled transaction, on the phone and on desktop. */
-export const RECONCILED_MOVE = 'This transaction is reconciled. If you move it, this account will no longer match the bank balance you reconciled to. Move it anyway?';
+export const RECONCILED_MOVE =
+  'This transaction is reconciled. If you move it, this account will no longer match the bank balance you reconciled to. Move it anyway?';

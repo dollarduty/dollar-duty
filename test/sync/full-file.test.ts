@@ -13,7 +13,15 @@ const FULL_FILES = [
 
 /** The same JSON, whatever order an object's keys are in. */
 const sorted = (x: unknown): unknown =>
-  Array.isArray(x) ? x.map(sorted) : x && typeof x === 'object' ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, v]) => [k, sorted(v)])) : x;
+  Array.isArray(x)
+    ? x.map(sorted)
+    : x && typeof x === 'object'
+      ? Object.fromEntries(
+          Object.entries(x)
+            .sort(([a], [b]) => (a < b ? -1 : 1))
+            .map(([k, v]) => [k, sorted(v)]),
+        )
+      : x;
 
 describe('serializeFull', () => {
   it.each(FULL_FILES)('writes back what desktop wrote: %s', (path) => {
@@ -21,7 +29,14 @@ describe('serializeFull', () => {
     const read = parseFull(text);
     const written = serializeFull(read.entities, read.knowledge ?? '', read.extraRoot);
     expect(sorted(JSON.parse(written))).toEqual(sorted(JSON.parse(text)));
-    expect(Object.keys(JSON.parse(written)).slice(0, 6)).toEqual(['payees', 'transactions', 'accounts', 'budgetMetaData', 'monthlyBudgets', 'fileMetaData']);
+    expect(Object.keys(JSON.parse(written)).slice(0, 6)).toEqual([
+      'payees',
+      'transactions',
+      'accounts',
+      'budgetMetaData',
+      'monthlyBudgets',
+      'fileMetaData',
+    ]);
   });
 });
 
@@ -41,8 +56,12 @@ describe('zip', () => {
   });
 
   it('refuses what is not a zip, and an entry that fails its check', async () => {
-    await expect(readZip(new TextEncoder().encode('not a zip at all, no end record here'))).rejects.toThrow('Not a zip file');
-    const zip = await writeZip([{ name: 'a', data: new TextEncoder().encode('hello'), modified: new Date(2026, 0, 1) }]);
+    await expect(readZip(new TextEncoder().encode('not a zip at all, no end record here'))).rejects.toThrow(
+      'Not a zip file',
+    );
+    const zip = await writeZip([
+      { name: 'a', data: new TextEncoder().encode('hello'), modified: new Date(2026, 0, 1) },
+    ]);
     zip[14] ^= 0xff;
     // The local header's CRC is not the one read; break the central directory's instead.
     const central = zip.length - 22 - 46 - 1;

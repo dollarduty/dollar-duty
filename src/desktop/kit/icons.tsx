@@ -48,7 +48,9 @@ const GLYPHS = {
     </>
   ),
   // A folder and a tick: Open a budget's folders, and the budget that is open.
-  folder: <path d="M3 7.5A2.5 2.5 0 015.5 5h3.6l2 2h7.4A2.5 2.5 0 0121 9.5v8a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z" />,
+  folder: (
+    <path d="M3 7.5A2.5 2.5 0 015.5 5h3.6l2 2h7.4A2.5 2.5 0 0121 9.5v8a2.5 2.5 0 01-2.5 2.5h-13A2.5 2.5 0 013 17.5z" />
+  ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   payees: (
     <>
@@ -249,7 +251,17 @@ const GLYPHS = {
 
 export type IconName = keyof typeof GLYPHS;
 
-export function Icon({ name, size = 14, style, className }: { name: IconName; size?: number; style?: CSSProperties; className?: string }) {
+export function Icon({
+  name,
+  size = 14,
+  style,
+  className,
+}: {
+  name: IconName;
+  size?: number;
+  style?: CSSProperties;
+  className?: string;
+}) {
   return (
     <svg
       viewBox="0 0 24 24"

@@ -5,14 +5,28 @@ import { describe, expect, it } from 'vitest';
 import { reorderable } from '../../src/ui/kit/reorder';
 import { dragToDismiss } from '../../src/ui/kit/sheet-drag';
 
-const at = (type: string, y: number) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0, clientX: 10, clientY: y });
+const at = (type: string, y: number) =>
+  new PointerEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 1,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: 0,
+    clientX: 10,
+    clientY: y,
+  });
 
 function sheetWith(inner: HTMLElement) {
   const sheet = document.createElement('div');
   sheet.append(inner);
   document.body.append(sheet);
   const released: boolean[] = [];
-  dragToDismiss(sheet, () => 'pull', (dismiss) => released.push(dismiss));
+  dragToDismiss(
+    sheet,
+    () => 'pull',
+    (dismiss) => released.push(dismiss),
+  );
   return { sheet, released };
 }
 

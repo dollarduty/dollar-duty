@@ -29,7 +29,9 @@ describe('where the space for a tapped row starts', () => {
   });
   it('lifts a row low on the screen all the way above the pad once its header pins', () => {
     // Before, the header's current bottom (448) capped the lift at 614 - 448 - 8 = 158 px, short of the 256 px needed.
-    expect(revealBy({ top: 614, bottom: 703 }, clearBelow([46, 108], { height: 48, pinsAt: 108 }), 447)).toBe(703 - 447);
+    expect(revealBy({ top: 614, bottom: 703 }, clearBelow([46, 108], { height: 48, pinsAt: 108 }), 447)).toBe(
+      703 - 447,
+    );
   });
   it('is below the bars alone without a header', () => {
     expect(clearBelow([46, 108])).toBe(108);

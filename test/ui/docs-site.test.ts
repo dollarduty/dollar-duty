@@ -21,13 +21,22 @@ afterEach(async () => {
 async function open(address: string) {
   history.replaceState(null, '', address);
   const kept = new Map<string, string>();
-  const settings = createSettings({ getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v), removeItem: (k: string) => void kept.delete(k) } as never, { prefix: 't.', defaultAppKey: '' });
+  const settings = createSettings(
+    {
+      getItem: (k: string) => kept.get(k) ?? null,
+      setItem: (k: string, v: string) => void kept.set(k, v),
+      removeItem: (k: string) => void kept.delete(k),
+    } as never,
+    { prefix: 't.', defaultAppKey: '' },
+  );
   host = document.body.appendChild(document.createElement('div'));
   await act(() => render(createElement(DocsSite, { settings }), host));
 }
 const title = () => host.querySelector('h1')?.textContent;
-const link = (name: string) => [...host.querySelectorAll<HTMLAnchorElement>('a')].find((a) => a.textContent === name) as HTMLAnchorElement;
-const click = (el: HTMLElement, how: MouseEventInit = {}) => act(() => void el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...how })));
+const link = (name: string) =>
+  [...host.querySelectorAll<HTMLAnchorElement>('a')].find((a) => a.textContent === name) as HTMLAnchorElement;
+const click = (el: HTMLElement, how: MouseEventInit = {}) =>
+  act(() => void el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...how })));
 
 it('gives each page its address and its name in the tab', async () => {
   await open('/docs');
@@ -61,7 +70,9 @@ it('lands an old help link on its page, under the page’s own address', async (
 
 it('opens the group of the page shown, and folds it', async () => {
   await open('/docs/sync');
-  const group = [...host.querySelectorAll<HTMLButtonElement>('.docs-group')].find((b) => b.textContent === 'Sync and data safety') as HTMLButtonElement;
+  const group = [...host.querySelectorAll<HTMLButtonElement>('.docs-group')].find(
+    (b) => b.textContent === 'Sync and data safety',
+  ) as HTMLButtonElement;
   expect(host.querySelector('.docs-side [aria-current="page"]')?.textContent).toBe('Sync, Dropbox and working offline');
   expect(host.querySelectorAll('.docs-group[aria-expanded="true"]')).toHaveLength(1);
   await click(group);

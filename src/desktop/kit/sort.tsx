@@ -31,7 +31,13 @@ export function SortHead({
   const state = shown ? (sort ? 'sorted' : 'natural') : undefined;
   const dir = shown?.dir ?? 'asc';
   return (
-    <th className={className} style={style} title={title} aria-sort={shown ? (shown.dir === 'asc' ? 'ascending' : 'descending') : undefined} data-sort={state}>
+    <th
+      className={className}
+      style={style}
+      title={title}
+      aria-sort={shown ? (shown.dir === 'asc' ? 'ascending' : 'descending') : undefined}
+      data-sort={state}
+    >
       <button type="button" className="dd-sort dd-sort-head" onClick={() => onSort(id)}>
         {children}
         <Icon name={dir === 'asc' ? 'arrow-up' : 'arrow-down'} size={11} className="dd-sort-arrow rtl-mirror" />

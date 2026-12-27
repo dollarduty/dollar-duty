@@ -11,7 +11,12 @@ import { Icon, Menu, Popover } from '../kit';
 const NONE = '__none__';
 
 /** Each flag's pennant in its colour, for the menus. */
-const ICONS = Object.fromEntries(FLAGS.map((f) => [f, <Icon key={f} name="flag" size={16} className="dd-pennant" style={{ color: FLAG_COLORS[f] }} />]));
+const ICONS = Object.fromEntries(
+  FLAGS.map((f) => [
+    f,
+    <Icon key={f} name="flag" size={16} className="dd-pennant" style={{ color: FLAG_COLORS[f] }} />,
+  ]),
+);
 
 /**
  * The flags to pick from, for a row's flag and for the selected rows' (SelectionMenu.tsx): No flag, then the six. A
@@ -30,7 +35,12 @@ export function FlagChoices({ onPick }: { onPick: (flag: string | null) => void 
       <Menu
         label="Flag"
         items={[
-          { name: NONE, text: 'No flag', icon: <Icon name="flag-outline" size={16} className="dd-pennant" style={{ color: 'var(--d-muted)' }} />, key: '0' },
+          {
+            name: NONE,
+            text: 'No flag',
+            icon: <Icon name="flag-outline" size={16} className="dd-pennant" style={{ color: 'var(--d-muted)' }} />,
+            key: '0',
+          },
           Menu.line,
           ...FLAGS.map((f, i) => ({ name: f, text: f, icon: ICONS[f], key: String(i + 1) })),
         ]}

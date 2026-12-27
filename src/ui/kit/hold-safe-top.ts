@@ -4,7 +4,10 @@
 // the app reads the top inset through --safe-top, falling back to env(safe-area-inset-top): it is unset at rest, and
 // during a turn it holds the inset as it was before the turn began, until the turn has settled.
 
-type Win = Pick<Window, 'innerWidth' | 'addEventListener' | 'removeEventListener' | 'getComputedStyle' | 'setTimeout' | 'clearTimeout'> & {
+type Win = Pick<
+  Window,
+  'innerWidth' | 'addEventListener' | 'removeEventListener' | 'getComputedStyle' | 'setTimeout' | 'clearTimeout'
+> & {
   document: Pick<Document, 'documentElement' | 'createElement' | 'body'>;
 };
 
@@ -22,7 +25,8 @@ export function installSafeTopHold(win: Win = window): () => void {
   const root = win.document.documentElement;
   const probe = win.document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
-  probe.style.cssText = 'position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)';
+  probe.style.cssText =
+    'position:fixed;top:0;left:0;width:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top)';
   win.document.body.appendChild(probe);
   const read = () => win.getComputedStyle(probe).paddingTop;
 

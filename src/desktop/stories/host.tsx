@@ -39,7 +39,9 @@ function Host({ app, place }: { app: DesktopLoaded['app']; place: Place }) {
 /** A story's render: the desktop at `place`, over the budget its loader made. */
 export const desktopAt =
   (place: Place) =>
-  (_args: unknown, { loaded }: { loaded: Record<string, unknown> }): ReactElement => <Host app={(loaded as unknown as DesktopLoaded).app} place={place} />;
+  (_args: unknown, { loaded }: { loaded: Record<string, unknown> }): ReactElement => (
+    <Host app={(loaded as unknown as DesktopLoaded).app} place={place} />
+  );
 
 /** A story's render of a few desktop components drawn in the desktop's data, over the budget its loader made (no page chrome). */
 export const boardAt =

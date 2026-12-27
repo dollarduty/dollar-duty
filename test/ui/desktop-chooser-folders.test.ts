@@ -28,7 +28,9 @@ afterEach(async () => {
 
 async function show(options: { lists?: Record<string, Choice[]>; current?: string } = {}) {
   const byPath = options.lists ?? lists;
-  const find = vi.fn((path?: string) => Promise.resolve({ choices: byPath[path ?? 'root'] ?? [], problem: null as never }));
+  const find = vi.fn((path?: string) =>
+    Promise.resolve({ choices: byPath[path ?? 'root'] ?? [], problem: null as never }),
+  );
   const open = vi.fn(async () => undefined);
   const budgets = { find, open } as unknown as Budgets;
   // New Budget starts from the choices kept on this device: none here, so the defaults.
@@ -94,7 +96,9 @@ describe('the desktop budget chooser', () => {
     ];
     const { open } = await show({ lists: { root } });
     const rows = () => [...document.body.querySelectorAll<HTMLButtonElement>('[data-row]')];
-    await vi.waitFor(() => expect(rows().map((r) => r.textContent)).toEqual(['HomeYNAB', 'TripYNAB', 'HomeYNAB / Archive']));
+    await vi.waitFor(() =>
+      expect(rows().map((r) => r.textContent)).toEqual(['HomeYNAB', 'TripYNAB', 'HomeYNAB / Archive']),
+    );
     await act(() => rows()[0].click());
     expect(open).not.toHaveBeenCalled();
     await act(() => rows()[2].click());
@@ -115,7 +119,10 @@ describe('the desktop budget chooser', () => {
   it('is a dialog over the app, its Import and New Budget too, whether a budget is open or none is', async () => {
     const card = () => document.body.querySelector('.k-overlay .dd-launch-card')?.getAttribute('aria-label');
     for (const current of [HOME, ''])
-      for (const [form, heading] of [['Import budget', 'Import budget'], ['New budget', 'New Budget']]) {
+      for (const [form, heading] of [
+        ['Import budget', 'Import budget'],
+        ['New budget', 'New Budget'],
+      ]) {
         await show({ current });
         await vi.waitFor(() => expect(button('Home')).toBeDefined());
         expect(card()).toBe('Open a budget');

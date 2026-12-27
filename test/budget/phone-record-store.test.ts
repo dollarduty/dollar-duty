@@ -6,10 +6,19 @@ const emptyLog = () => ({ acts: [], steps: [], flight: null, moved: {} });
 
 function memory(): StorageLike & { data: Map<string, string> } {
   const data = new Map<string, string>();
-  return { data, getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) };
+  return {
+    data,
+    getItem: (k) => data.get(k) ?? null,
+    setItem: (k, v) => void data.set(k, v),
+    removeItem: (k) => void data.delete(k),
+  };
 }
 const AT = 'budgets/My Budget~ABC.ynab4';
-const setup = (storage: StorageLike = memory()) => ({ storage, keys: budgetKeys(), store: phoneRecordStore(storage, budgetKeys()) });
+const setup = (storage: StorageLike = memory()) => ({
+  storage,
+  keys: budgetKeys(),
+  store: phoneRecordStore(storage, budgetKeys()),
+});
 
 describe('budgetKeys', () => {
   it('puts every key under the prefix, one record per budget path', () => {
@@ -46,26 +55,51 @@ describe('phoneRecordStore', () => {
   });
 
   it('reads a missing record as the empty record', () => {
-    expect(setup().store.read(AT)).toEqual({ told: [], toldLosses: [], lastAccountId: null, lastSyncAt: null, devices: null, log: emptyLog() });
+    expect(setup().store.read(AT)).toEqual({
+      told: [],
+      toldLosses: [],
+      lastAccountId: null,
+      lastSyncAt: null,
+      devices: null,
+      log: emptyLog(),
+    });
   });
 
   it('reads corrupt JSON as the empty record, and as the fallback for other keys', () => {
     const { store, storage, keys } = setup();
     storage.setItem(keys.phone(AT), '{not json');
     storage.setItem(keys.phones, '[');
-    expect(store.read(AT)).toEqual({ told: [], toldLosses: [], lastAccountId: null, lastSyncAt: null, devices: null, log: emptyLog() });
+    expect(store.read(AT)).toEqual({
+      told: [],
+      toldLosses: [],
+      lastAccountId: null,
+      lastSyncAt: null,
+      devices: null,
+      log: emptyLog(),
+    });
     expect(store.readJSON<string[]>(keys.phones, ['x'])).toEqual(['x']);
   });
 
   it('returns the fallback when the storage itself throws on read', () => {
-    const storage = { ...memory(), getItem: () => { throw new Error('denied'); } };
+    const storage = {
+      ...memory(),
+      getItem: () => {
+        throw new Error('denied');
+      },
+    };
     expect(setup(storage).store.readJSON('k', 'fallback')).toBe('fallback');
   });
 
   it('lets a write that throws reach the caller, and leaves the old record in place', () => {
     const base = memory();
     let full = false;
-    const { store } = setup({ ...base, setItem: (k, v) => { if (full) throw new DOMException('quota', 'QuotaExceededError'); base.setItem(k, v); } });
+    const { store } = setup({
+      ...base,
+      setItem: (k, v) => {
+        if (full) throw new DOMException('quota', 'QuotaExceededError');
+        base.setItem(k, v);
+      },
+    });
     const good = { log: emptyLog(), told: [], toldLosses: [], lastAccountId: 'CHK', lastSyncAt: 1, devices: null };
     store.write(AT, good);
     full = true;
@@ -75,8 +109,23 @@ describe('phoneRecordStore', () => {
 
   it('has listed the budget by the time its record write throws, as it always did', () => {
     const base = memory();
-    const { store, keys } = setup({ ...base, setItem: (k, v) => { if (k.includes('phone:')) throw new Error('full'); base.setItem(k, v); } });
-    expect(() => store.write(AT, { log: emptyLog(), told: [], toldLosses: [], lastAccountId: null, lastSyncAt: null, devices: null })).toThrow('full');
+    const { store, keys } = setup({
+      ...base,
+      setItem: (k, v) => {
+        if (k.includes('phone:')) throw new Error('full');
+        base.setItem(k, v);
+      },
+    });
+    expect(() =>
+      store.write(AT, {
+        log: emptyLog(),
+        told: [],
+        toldLosses: [],
+        lastAccountId: null,
+        lastSyncAt: null,
+        devices: null,
+      }),
+    ).toThrow('full');
     expect(store.readJSON<string[]>(keys.phones, [])).toEqual([AT]);
   });
 });

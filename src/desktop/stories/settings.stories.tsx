@@ -8,7 +8,8 @@ const meta = { title: 'Desktop/Settings', render: desktopAt({ hash: '#/settings'
 export default meta;
 type Story = StoryObj;
 
-const opened = async (canvasElement: HTMLElement) => within(await waitFor(() => within(canvasElement.ownerDocument.body).getByRole('dialog', { name: 'Settings' })));
+const opened = async (canvasElement: HTMLElement) =>
+  within(await waitFor(() => within(canvasElement.ownerDocument.body).getByRole('dialog', { name: 'Settings' })));
 
 export const Budget: Story = {};
 export const Dark: Story = { render: desktopAt({ hash: '#/settings/transactions' }), globals: { theme: 'dark' } };

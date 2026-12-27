@@ -35,9 +35,12 @@ async function type(root: HTMLElement, keys: string) {
 
 /** Saves the sheet as it is, past the no-category question, and waits for it to close. */
 async function save(root: HTMLElement) {
-  if (body(root).queryByRole('button', { name: 'Done' })) await userEvent.click(body(root).getByRole('button', { name: 'Done' }));
+  if (body(root).queryByRole('button', { name: 'Done' }))
+    await userEvent.click(body(root).getByRole('button', { name: 'Done' }));
   await userEvent.click(body(root).getByRole('button', { name: 'Save' }));
-  const anyway = await body(root).findByRole('button', { name: 'Save Without Category' }).catch(() => null);
+  const anyway = await body(root)
+    .findByRole('button', { name: 'Save Without Category' })
+    .catch(() => null);
   if (anyway) await userEvent.click(anyway);
   await waitFor(() => expect(sheet(root)).toBeNull());
 }
@@ -70,7 +73,12 @@ export const SignAndSave: Story = {
     const root = context.canvasElement;
     const { budgets } = context.loaded.app as Loaded;
     // In their account, sent already or not: a slow machine syncs before this looks.
-    const cents = () => budgets.opened().view().accounts.flatMap((a) => a.transactions.map((t) => t.amount)).filter((n) => Math.abs(n) === 0.01);
+    const cents = () =>
+      budgets
+        .opened()
+        .view()
+        .accounts.flatMap((a) => a.transactions.map((t) => t.amount))
+        .filter((n) => Math.abs(n) === 0.01);
 
     await type(root, '1');
     await save(root);

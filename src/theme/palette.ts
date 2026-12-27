@@ -100,7 +100,9 @@ export function shade(base: string, toward: number, chroma: number, turn = 0): s
   const c = parseColour(base);
   if (!c) throw new Error(`palette: ${base} is not a colour`);
   const [L, C, H] = rgbaToOklch(c);
-  return css(oklchToRgba(clip([toward > 0 ? L + (1 - L) * toward : L * (1 + toward), C * chroma, (H + turn + 360) % 360, 1])));
+  return css(
+    oklchToRgba(clip([toward > 0 ? L + (1 - L) * toward : L * (1 + toward), C * chroma, (H + turn + 360) % 360, 1])),
+  );
 }
 
 export type Brand = Record<keyof typeof BRAND, string>;
@@ -271,7 +273,12 @@ function shades(brand: Brand, money: Money, more: More) {
     /** Behind the dark icon, top to bottom. */
     iconNight: [shade(accent, -0.411, 0.538, -0.5), shade(accent, -0.614, 0.283, 1.2)], // #20245e, #0f112c
     /** The light on the mascot: along an edge, down a face of the hat or note, on what is polished, and in his eyes. */
-    shine: { edge: shade(amber, 0.882, 0.626, 29.7), glow: shade(amber, 0.802, 0.976, 28.8), gleam: shade(amber, 0.917, 0.376, 27), eye: shade(accent, 0.452, 0.745, -8.5) }, // #fff3b0, #ffe97a, #fff6cf, #7fa2ff
+    shine: {
+      edge: shade(amber, 0.882, 0.626, 29.7),
+      glow: shade(amber, 0.802, 0.976, 28.8),
+      gleam: shade(amber, 0.917, 0.376, 27),
+      eye: shade(accent, 0.452, 0.745, -8.5),
+    }, // #fff3b0, #ffe97a, #fff6cf, #7fa2ff
   };
 }
 export type Shades = ReturnType<typeof shades>;
@@ -282,7 +289,11 @@ export interface Palette {
   money: Money;
   fixed: Shades;
 }
-export const paletteOf = (brand: Brand = BRAND, money: Money = MONEY, more: More = MORE): Palette => ({ brand, money, fixed: shades(brand, money, more) });
+export const paletteOf = (brand: Brand = BRAND, money: Money = MONEY, more: More = MORE): Palette => ({
+  brand,
+  money,
+  fixed: shades(brand, money, more),
+});
 export const PALETTE: Palette = paletteOf();
 export const FIXED: Shades = PALETTE.fixed;
 

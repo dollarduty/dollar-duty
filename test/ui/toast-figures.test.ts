@@ -20,8 +20,13 @@ const CATEGORIES = [
 
 /** A month with `available` by category id and Available to Budget `atb`; the rest of a Month is not read here. */
 const month = (m: string, available: Record<string, number>, atb = 100): Month =>
-  ({ month: m, availableToBudget: atb, categories: Object.fromEntries(Object.entries(available).map(([id, a]) => [id, [0, 0, a]])) }) as unknown as Month;
-const viewOf = (months: Month[]) => ({ months, categories: CATEGORIES, hiddenCategories: [], rules: 'ynab4', currency }) as unknown as BudgetView;
+  ({
+    month: m,
+    availableToBudget: atb,
+    categories: Object.fromEntries(Object.entries(available).map(([id, a]) => [id, [0, 0, a]])),
+  }) as unknown as Month;
+const viewOf = (months: Month[]) =>
+  ({ months, categories: CATEGORIES, hiddenCategories: [], rules: 'ynab4', currency }) as unknown as BudgetView;
 
 function fakeBudget(first: Month[]) {
   let listener: ((changed: Changed) => void) | undefined;
@@ -49,8 +54,18 @@ afterEach(() => vi.useRealTimers());
 
 describe('what a change moved', () => {
   it('is the first month whose figures moved, categories in order and Available to Budget last', () => {
-    const before = figuresOf(viewOf([month('2026-02', { groc: 10, dine: 5 }), month('2026-03', { groc: 120, dine: 26.25 }, 100), month('2026-04', { groc: 120, dine: 26.25 }, 100)]));
-    const after = viewOf([month('2026-02', { groc: 10, dine: 5 }), month('2026-03', { groc: 78.5, dine: 26.25 }, 140), month('2026-04', { groc: 78.5, dine: 26.25 }, 140)]);
+    const before = figuresOf(
+      viewOf([
+        month('2026-02', { groc: 10, dine: 5 }),
+        month('2026-03', { groc: 120, dine: 26.25 }, 100),
+        month('2026-04', { groc: 120, dine: 26.25 }, 100),
+      ]),
+    );
+    const after = viewOf([
+      month('2026-02', { groc: 10, dine: 5 }),
+      month('2026-03', { groc: 78.5, dine: 26.25 }, 140),
+      month('2026-04', { groc: 78.5, dine: 26.25 }, 140),
+    ]);
     expect(whatMoved(before, after)).toEqual([
       { id: 'groc', name: '🛒 Groceries', from: 120, to: 78.5 },
       { id: null, name: 'Available to Budget', from: 100, to: 140 },
@@ -68,7 +83,13 @@ describe('the toast after a save', () => {
     const f = fakeBudget([month('2026-03', { groc: 120, dine: 26.25 })]);
     const host = document.body.appendChild(document.createElement('div'));
     await act(() => render(createElement(Toast, { budgets: f.budgets, open: f.open }), host));
-    await act(() => f.change([month('2026-03', { groc: 120, dine: -13.75 })], { kind: 'recorded', done: 'transaction-saved', entry: 'h1' }));
+    await act(() =>
+      f.change([month('2026-03', { groc: 120, dine: -13.75 })], {
+        kind: 'recorded',
+        done: 'transaction-saved',
+        entry: 'h1',
+      }),
+    );
     expect(host.querySelector('.toast-said')?.textContent).toBe('Transaction saved. 🍽️ Dining out −$13.75');
     expect([...host.querySelectorAll('.toast-name')].map((n) => n.textContent)).toEqual(['🍽️ Dining out']);
     // The test page asks for reduced motion (support/dom.ts): the figure is the new one at once, red.
@@ -85,7 +106,9 @@ describe('the toast after a save', () => {
       const f = fakeBudget([month('2026-03', { dine: 26.25 })]);
       const host = document.body.appendChild(document.createElement('div'));
       await act(() => render(createElement(Toast, { budgets: f.budgets, open: f.open }), host));
-      await act(() => f.change([month('2026-03', { dine: -13.75 })], { kind: 'recorded', done: 'transaction-saved', entry: 'h1' }));
+      await act(() =>
+        f.change([month('2026-03', { dine: -13.75 })], { kind: 'recorded', done: 'transaction-saved', entry: 'h1' }),
+      );
       const pill = () => host.querySelector('.toast-pill');
       expect(pill()?.textContent).toBe('$26.25');
       expect(pill()?.classList.contains('pos')).toBe(true);
@@ -111,7 +134,9 @@ describe('the toast after a save', () => {
     const f = fakeBudget([month('2026-03', { groc: 120 })]);
     const host = document.body.appendChild(document.createElement('div'));
     await act(() => render(createElement(Toast, { budgets: f.budgets, open: f.open }), host));
-    await act(() => f.change([month('2026-03', { groc: 120 })], { kind: 'recorded', done: 'transaction-saved', entry: 'h1' }));
+    await act(() =>
+      f.change([month('2026-03', { groc: 120 })], { kind: 'recorded', done: 'transaction-saved', entry: 'h1' }),
+    );
     expect(host.querySelector('.toast')?.textContent).toBe('Transaction savedUndo');
     await act(() => render(null, host));
   });

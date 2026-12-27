@@ -12,7 +12,34 @@ import { ReportShell } from './ReportShell';
 import { SliceTransactions, useEscapeClears } from './SliceTransactions';
 import { REST, REST_LABEL, type Slice, type SlotMemory, SLOTS, SpendingRing, slotsFor } from './SpendingRing';
 import { addMonths, roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
-import { arrange, byDay, datesLabel, daysCounted, type Excluded, excludedFrom, excludeRow, type Figure, figures, includeAll, includeRow, isLastDay, isRowExcluded, type Lens, type LensRow, lensRows, listKey, type Period, rangeMonths, type ReportChoices, type ReportFilter, type ReportItem, reportPresets, sliceLines, type Sort, stepRange } from '../../engine/budget/reports';
+import {
+  arrange,
+  byDay,
+  datesLabel,
+  daysCounted,
+  type Excluded,
+  excludedFrom,
+  excludeRow,
+  type Figure,
+  figures,
+  includeAll,
+  includeRow,
+  isLastDay,
+  isRowExcluded,
+  type Lens,
+  type LensRow,
+  lensRows,
+  listKey,
+  type Period,
+  rangeMonths,
+  type ReportChoices,
+  type ReportFilter,
+  type ReportItem,
+  reportPresets,
+  sliceLines,
+  type Sort,
+  stepRange,
+} from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
 import { useOpenBudget, useView } from '../data/context';
 import { dateFormat, monthName } from '../model/months';
@@ -49,7 +76,15 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
   const kind = by === 'payee' ? 'spending-by-payee' : 'spending-by-category';
   const entrance = useReportEntrance(
     'spending',
-    [filter.from, filter.to, listKey(filter, 'accounts'), listKey(filter, 'categories'), listKey(filter, 'payees'), by, state.inside ?? ''].join('|'),
+    [
+      filter.from,
+      filter.to,
+      listKey(filter, 'accounts'),
+      listKey(filter, 'categories'),
+      listKey(filter, 'payees'),
+      by,
+      state.inside ?? '',
+    ].join('|'),
   );
   const [moreOpen, setMoreOpen] = useState(false);
   // The row the pointer is on, in the ring or the list: the other lights it too.
@@ -70,19 +105,45 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
   }, [open, view, kind, filter, histFrom]);
 
   // The group opened, when the report still has it: its total leaves out only its own categories.
-  const opened = by === 'group' && state.inside && data?.range.rows.some((r) => r.key === state.inside) ? state.inside : null;
-  const excluded = useMemo(() => data && excludedFrom(filter, choices, data.range, (f) => open.report(kind, f), (n) => roundAmount(n, currency.digits), opened), [data, filter, choices, open, kind, currency.digits, opened]);
+  const opened =
+    by === 'group' && state.inside && data?.range.rows.some((r) => r.key === state.inside) ? state.inside : null;
+  const excluded = useMemo(
+    () =>
+      data &&
+      excludedFrom(
+        filter,
+        choices,
+        data.range,
+        (f) => open.report(kind, f),
+        (n) => roundAmount(n, currency.digits),
+        opened,
+      ),
+    [data, filter, choices, open, kind, currency.digits, opened],
+  );
 
   // The same months with nothing excluded, for the names and places of the rows that are.
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, which the report reads again
-  const whole = useMemo(() => (filter.without?.categories || filter.without?.payees ? open.report(kind, includeAll({ ...filter, from: histFrom })) : null), [open, view, kind, filter, histFrom]);
+  const whole = useMemo(
+    () =>
+      filter.without?.categories || filter.without?.payees
+        ? open.report(kind, includeAll({ ...filter, from: histFrom }))
+        : null,
+    [open, view, kind, filter, histFrom],
+  );
   // Set when the keyboard includes or excludes a row: the list is drawn anew, and takes the focus back.
   const refocus = useRef(false);
 
   if (!data) return null;
-  const period: Period = { months: data.history.months, from: filter.from, to: filter.to, today: view.today, firstData: choices.firstData };
+  const period: Period = {
+    months: data.history.months,
+    from: filter.from,
+    to: filter.to,
+    today: view.today,
+    firstData: choices.firstData,
+  };
   const all = lensRows(data.history, by);
-  const inside = by === 'group' && state.inside ? all.find((r) => r.key === state.inside && r.children.length) : undefined;
+  const inside =
+    by === 'group' && state.inside ? all.find((r) => r.key === state.inside && r.children.length) : undefined;
   const rows = inside ? inside.children : all;
   const upToDay = byDay(data.items, view.today, currency.digits);
   // Only what was spent and its share are shown; the comparison figures() also works out is not.
@@ -93,13 +154,32 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
   const foldable = moreOpen && arrange(figs.rows, sort, false).more.length > 0;
   // Excluded rows stay in the list, greyed where they would rank, so that one click brings each back.
   const wholeRows = whole ? lensRows(whole, by) : [];
-  const wholeFigs = figures(inside ? (wholeRows.find((r) => r.key === inside.key)?.children ?? []) : wholeRows, period, 'typical', upToDay, currency).rows;
-  const out = new Set(wholeFigs.filter((f) => f.spent !== 0 && isRowExcluded(filter, f.row, by, choices)).map((f) => f.row.key));
+  const wholeFigs = figures(
+    inside ? (wholeRows.find((r) => r.key === inside.key)?.children ?? []) : wholeRows,
+    period,
+    'typical',
+    upToDay,
+    currency,
+  ).rows;
+  const out = new Set(
+    wholeFigs.filter((f) => f.spent !== 0 && isRowExcluded(filter, f.row, by, choices)).map((f) => f.row.key),
+  );
   const counted = new Map(figs.rows.map((f) => [f.row.key, f]));
-  const listed = out.size ? arrange(wholeFigs.flatMap((f) => (out.has(f.row.key) ? [f] : (counted.get(f.row.key) ?? []))), sort, true) : null;
+  const listed = out.size
+    ? arrange(
+        wholeFigs.flatMap((f) => (out.has(f.row.key) ? [f] : (counted.get(f.row.key) ?? []))),
+        sort,
+        true,
+      )
+    : null;
   const folded = new Set(more);
   // A group clicked open stays selected while its categories are listed.
-  const selected = state.selected !== undefined ? (figs.rows.find((f) => f.row.key === state.selected) ?? allFigs.rows.find((f) => f.row.key === state.selected) ?? null) : null;
+  const selected =
+    state.selected !== undefined
+      ? (figs.rows.find((f) => f.row.key === state.selected) ??
+        allFigs.rows.find((f) => f.row.key === state.selected) ??
+        null)
+      : null;
   const items = inside ? data.items.filter((i) => i.group === inside.key) : data.items;
   // A group row with children drills into its categories instead of replacing the list with the group's transactions.
   const showingSlice = selected !== null && !(by === 'group' && selected.row.children.length > 0);
@@ -108,9 +188,15 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
     go({ selected: toggleReportSelection(state.selected, f?.row.key ?? null) }, 'replace');
   };
   // Excluding a row leaves it out of every figure, here and on the other reports, until it is included again.
-  const exclude = (row: LensRow) => go({ without: excludeRow(filter, row, by, choices).without, selected: undefined, ...(row.key === state.inside && { inside: undefined }) });
+  const exclude = (row: LensRow) =>
+    go({
+      without: excludeRow(filter, row, by, choices).without,
+      selected: undefined,
+      ...(row.key === state.inside && { inside: undefined }),
+    });
   const include = () => go({ without: includeAll(filter).without, selected: undefined });
-  const includeOne = (row: LensRow) => go({ without: includeRow(filter, row, by, choices).without, selected: undefined });
+  const includeOne = (row: LensRow) =>
+    go({ without: includeRow(filter, row, by, choices).without, selected: undefined });
   const drill = (f: Figure) => {
     if (by === 'group' && !inside && f.row.children.length) go({ inside: f.row.key, selected: f.row.key });
   };
@@ -144,19 +230,21 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
     });
   const listName = by === 'payee' ? 'All payees' : by === 'group' ? 'All groups' : 'All categories';
   const slices: Slice[] = [
-    ...bySpent.slice(0, SLOTS).map((f) => ({ key: f.row.key, label: f.row.label, spent: f.spent, slot: slotOf.get(f.row.key) ?? 0 })),
+    ...bySpent
+      .slice(0, SLOTS)
+      .map((f) => ({ key: f.row.key, label: f.row.label, spent: f.spent, slot: slotOf.get(f.row.key) ?? 0 })),
     ...(restSum > 0 ? [{ key: REST, label: REST_LABEL, spent: restSum, slot: 0 }] : []),
   ];
-  const moneyBack = roundAmount(
-    -back.reduce((s, f) => s + f.spent, 0),
-    currency.digits,
-  );
+  const moneyBack = roundAmount(-back.reduce((s, f) => s + f.spent, 0), currency.digits);
   const inRange = items.filter((i) => i.month >= filter.from && i.month <= filter.to);
   const largest = inRange.reduce<ReportItem | null>((m, i) => (i.amount > (m?.amount ?? 0) ? i : m), null);
   const anySpent = figs.rows.some((f) => f.spent !== 0);
   // YNAB's Most Frequent Category: the row with the most transactions in the range.
   const often = figs.rows
-    .map((f) => ({ f, n: inRange.filter((i) => i.amount !== 0 && (f.row.isGroup ? i.group === f.row.key : i.key === f.row.key)).length }))
+    .map((f) => ({
+      f,
+      n: inRange.filter((i) => i.amount !== 0 && (f.row.isGroup ? i.group === f.row.key : i.key === f.row.key)).length,
+    }))
     .reduce<{ f: Figure; n: number } | null>((best, x) => (x.n > (best?.n ?? 0) ? x : best), null);
   // What the TOTAL counts that is not plain spending (money moved to tracking accounts): the ring's centre says it.
   const notes = reportNotes(data.range).map((note, i) => (
@@ -177,45 +265,70 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
     >
       <div className="dd-spend-grid" data-empty={(!anySpent && !out.size) || undefined}>
         <div className="dd-spend-main">
-        <section className="dd-surface dd-spend-card dd-spend-ring-card" aria-label="Spending at a glance">
-          <div className="dd-spend-card-head">
-            <Hero total={figs.total} moneyBack={moneyBack} period={period} entrance={entrance} excluded={excluded} onInclude={include} />
-            {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
-            <div className="dd-rows-control dd-spend-lens" role="group" aria-label="List by">
-              {LENSES.map((l) => (
-                <button key={l.id} type="button" aria-pressed={by === l.id} onClick={() => l.id !== by && go({ by: l.id, inside: undefined, selected: undefined })}>
-                  {l.label}
-                </button>
-              ))}
+          <section className="dd-surface dd-spend-card dd-spend-ring-card" aria-label="Spending at a glance">
+            <div className="dd-spend-card-head">
+              <Hero
+                total={figs.total}
+                moneyBack={moneyBack}
+                period={period}
+                entrance={entrance}
+                excluded={excluded}
+                onInclude={include}
+              />
+              {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
+              <div className="dd-rows-control dd-spend-lens" role="group" aria-label="List by">
+                {LENSES.map((l) => (
+                  <button
+                    key={l.id}
+                    type="button"
+                    aria-pressed={by === l.id}
+                    onClick={() => l.id !== by && go({ by: l.id, inside: undefined, selected: undefined })}
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
-          {slices.length > 0 && (
-            <SpendingRing
-              slices={slices}
+            {slices.length > 0 && (
+              <SpendingRing
+                slices={slices}
+                total={figs.total}
+                lit={lit}
+                chosen={restChosen ? REST : (selected?.row.key ?? null)}
+                noun={noun}
+                notes={notes.length ? notes : null}
+                entrance={entrance}
+                onHover={setLit}
+                onSelect={(k) => {
+                  const f = figs.rows.find((x) => x.row.key === k);
+                  if (f) {
+                    const same = state.selected === f.row.key;
+                    select(f);
+                    if (!same) drill(f);
+                  } else if (k === REST) go({ selected: toggleReportSelection(state.selected, REST) }, 'replace');
+                }}
+              />
+            )}
+          </section>
+          {anySpent && (
+            <Findings
+              key={entrance.run}
               total={figs.total}
-              lit={lit}
-              chosen={restChosen ? REST : (selected?.row.key ?? null)}
+              period={period}
+              often={often}
+              largest={largest}
               noun={noun}
-              notes={notes.length ? notes : null}
-              entrance={entrance}
-              onHover={setLit}
-              onSelect={(k) => {
-                const f = figs.rows.find((x) => x.row.key === k);
-                if (f) {
-                  const same = state.selected === f.row.key;
-                  select(f);
-                  if (!same) drill(f);
-                } else if (k === REST) go({ selected: toggleReportSelection(state.selected, REST) }, 'replace');
-              }}
+              onPick={(f) => select(f)}
             />
           )}
-        </section>
-        {anySpent && <Findings key={entrance.run} total={figs.total} period={period} often={often} largest={largest} noun={noun} onPick={(f) => select(f)} />}
         </div>
         {!anySpent && !out.size ? (
           <div className="dd-surface dd-spend-card dd-empty dd-empty-small">
             <p>No spending in these months.</p>
-            <p className="why">Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter, may find some.</p>
+            <p className="why">
+              Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter, may
+              find some.
+            </p>
           </div>
         ) : restChosen ? (
           <SliceTransactions
@@ -234,7 +347,10 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
           <SliceTransactions
             key={selected.row.key}
             label={selected.row.label}
-            lines={linesBehind(selected.row.key, by === 'payee' ? 'payee' : selected.row.isGroup ? 'group' : 'category')}
+            lines={linesBehind(
+              selected.row.key,
+              by === 'payee' ? 'payee' : selected.row.isGroup ? 'group' : 'category',
+            )}
             total={selected.spent}
             categories={by !== 'category'}
             back={listName}
@@ -275,7 +391,19 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
 }
 
 /** The months, then the page's filters, with Export at its end. Shared with Spending Trends. */
-export function ReportBar({ choices, filter, go, filters, exporter }: { choices: ReportChoices; filter: ReportFilter; go: SpendingProps['go']; filters: ReactNode; exporter: ReactNode }) {
+export function ReportBar({
+  choices,
+  filter,
+  go,
+  filters,
+  exporter,
+}: {
+  choices: ReportChoices;
+  filter: ReportFilter;
+  go: SpendingProps['go'];
+  filters: ReactNode;
+  exporter: ReactNode;
+}) {
   const view = useView();
   const presets = useMemo(() => reportPresets(choices.months, view.today), [choices.months, view.today]);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -291,7 +419,14 @@ export function ReportBar({ choices, filter, go, filters, exporter }: { choices:
     const onKey = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]') || t.isContentEditable)) return;
+      if (
+        t &&
+        (t.closest(
+          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]',
+        ) ||
+          t.isContentEditable)
+      )
+        return;
       const k = keys.current;
       if (e.key === 'p' && k.prev) k.setMonths(k.prev);
       else if (e.key === 'n' && k.next) k.setMonths(k.next);
@@ -305,19 +440,45 @@ export function ReportBar({ choices, filter, go, filters, exporter }: { choices:
     <div className="dd-spend-bar">
       {/* biome-ignore lint/a11y/useSemanticElements: three buttons named together, not a form's fieldset */}
       <div className="dd-period" role="group" aria-label="Months">
-        <Button variant="normal" className="dd-bar-button dd-period-step" aria-label="Previous months (P)" isDisabled={!prev} onPress={() => prev && setMonths(prev)}>
+        <Button
+          variant="normal"
+          className="dd-bar-button dd-period-step"
+          aria-label="Previous months (P)"
+          isDisabled={!prev}
+          onPress={() => prev && setMonths(prev)}
+        >
           <Icon name="chevron-left" size={14} className="dd-mirror" />
         </Button>
-        <Button ref={trigger} variant="normal" className="dd-filter-menu" aria-haspopup="dialog" aria-expanded={picking} onPress={() => setPicking(true)} aria-label={`Months: ${datesLabel(range, presets, view.currency.dates)}`}>
+        <Button
+          ref={trigger}
+          variant="normal"
+          className="dd-filter-menu"
+          aria-haspopup="dialog"
+          aria-expanded={picking}
+          onPress={() => setPicking(true)}
+          aria-label={`Months: ${datesLabel(range, presets, view.currency.dates)}`}
+        >
           <span className="dd-filter-label">
             <bdi>{datesLabel(range, presets, view.currency.dates)}</bdi>
           </span>
           <Icon name="caret" size={8} />
         </Button>
-        <Button variant="normal" className="dd-bar-button dd-period-step" aria-label="Next months (N)" isDisabled={!next} onPress={() => next && setMonths(next)}>
+        <Button
+          variant="normal"
+          className="dd-bar-button dd-period-step"
+          aria-label="Next months (N)"
+          isDisabled={!next}
+          onPress={() => next && setMonths(next)}
+        >
           <Icon name="chevron-right" size={14} className="dd-mirror" />
         </Button>
-        <Popover triggerRef={trigger} isOpen={picking} onOpenChange={setPicking} placement="bottom start" style={{ padding: 10, width: 240 }}>
+        <Popover
+          triggerRef={trigger}
+          isOpen={picking}
+          onOpenChange={setPicking}
+          placement="bottom start"
+          style={{ padding: 10, width: 240 }}
+        >
           <div className="dd-preset-chips">
             <Chips
               label="Quick choices"
@@ -374,7 +535,21 @@ function soFar(p: Period, dates: string): string {
 }
 
 /** The card's head, as YNAB's: what was spent, counting up to its figure, and the money back the TOTAL is after. */
-function Hero({ total, moneyBack, period, entrance, excluded, onInclude }: { total: number; moneyBack: number; period: Period; entrance: ReportEntrance; excluded: Excluded | null; onInclude: () => void }) {
+function Hero({
+  total,
+  moneyBack,
+  period,
+  entrance,
+  excluded,
+  onInclude,
+}: {
+  total: number;
+  moneyBack: number;
+  period: Period;
+  entrance: ReportEntrance;
+  excluded: Excluded | null;
+  onInclude: () => void;
+}) {
   const { currency } = useView();
   return (
     <div className="dd-spend-hero">
@@ -407,7 +582,21 @@ function Hero({ total, moneyBack, period, entrance, excluded, onInclude }: { tot
 
 /** The findings card under the ring, as YNAB's: a month and a day on average, the row most often spent in, and the
  * largest transaction. */
-function Findings({ total, period, often, largest, noun, onPick }: { total: number; period: Period; often: { f: Figure; n: number } | null; largest: ReportItem | null; noun: string; onPick: (f: Figure) => void }) {
+function Findings({
+  total,
+  period,
+  often,
+  largest,
+  noun,
+  onPick,
+}: {
+  total: number;
+  period: Period;
+  often: { f: Figure; n: number } | null;
+  largest: ReportItem | null;
+  noun: string;
+  onPick: (f: Figure) => void;
+}) {
   const { currency } = useView();
   const days = daysCounted(period);
   const counted = rangeMonths(period).counted.length;
@@ -441,7 +630,12 @@ function Findings({ total, period, often, largest, noun, onPick }: { total: numb
           <div>
             <dt>Most frequent {noun}</dt>
             <dd>
-              <Button variant="bare" className="dd-spend-finding-link" onPress={() => onPick(often.f)} data-keeps-selection>
+              <Button
+                variant="bare"
+                className="dd-spend-finding-link"
+                onPress={() => onPick(often.f)}
+                data-keeps-selection
+              >
                 <span className="dd-ellipsis">{often.f.row.label}</span>
               </Button>
               <span className="dd-spend-finding-sub">
@@ -533,7 +727,10 @@ function BarTable({
   const isIn = (f: Figure) => !out.has(f.row.key);
   const rows = [...shown, ...back].filter(isIn);
   const scale = Math.max(...shown.filter(isIn).map((f) => f.spent), ...more.map((f) => f.spent), 0) || 1;
-  const moreSum = roundAmount(more.reduce((s, f) => s + f.spent, 0), currency.digits);
+  const moreSum = roundAmount(
+    more.reduce((s, f) => s + f.spent, 0),
+    currency.digits,
+  );
   const flip = useFlip<HTMLTableSectionElement>(320 * speed, shown.map((f) => f.row.key).join());
   const grid = useRef<HTMLTableElement>(null);
   useEffect(() => {
@@ -575,7 +772,12 @@ function BarTable({
   // The bar and its share on one line, the bar on one scale for every row and the share just past its end.
   const barLine = (slot: number, spent: number, share: string | null) => (
     <span className="dd-spend-barline">
-      <span className="dd-spend-bar-fill" data-slot={slot} aria-hidden="true" style={{ '--r': Math.max(0, spent) / scale } as React.CSSProperties} />
+      <span
+        className="dd-spend-bar-fill"
+        data-slot={slot}
+        aria-hidden="true"
+        style={{ '--r': Math.max(0, spent) / scale } as React.CSSProperties}
+      />
       {share && <span className="dd-share">{share}</span>}
     </span>
   );
@@ -601,50 +803,70 @@ function BarTable({
       </td>
     </tr>
   );
-  const line = (f: Figure) => out.has(f.row.key) ? outLine(f) : (
-    <tr
-      key={f.row.key}
-      id={rowId(f.row.key)}
-      data-flip={f.row.key}
-      data-keeps-selection
-      aria-selected={f === selected}
-      className={f === selected ? 'selected' : undefined}
-      data-lit={f.row.key === lit || undefined}
-      onMouseEnter={() => onHover(f.share === null ? null : f.row.key)}
-      onClick={() => {
-        if (f === selected) onSelect(null);
-        else {
-          onSelect(f);
-          onDrill(f);
-        }
-      }}
-    >
-      <td className="dd-spend-name">
-        <span className="dd-spend-row-head">
-          <span className="dd-spend-label">
-            {f.row.label}
-            {by === 'group' && !inside && f.row.children.length > 0 && <span className="dd-drill" aria-hidden="true"> ›</span>}
+  const line = (f: Figure) =>
+    out.has(f.row.key) ? (
+      outLine(f)
+    ) : (
+      <tr
+        key={f.row.key}
+        id={rowId(f.row.key)}
+        data-flip={f.row.key}
+        data-keeps-selection
+        aria-selected={f === selected}
+        className={f === selected ? 'selected' : undefined}
+        data-lit={f.row.key === lit || undefined}
+        onMouseEnter={() => onHover(f.share === null ? null : f.row.key)}
+        onClick={() => {
+          if (f === selected) onSelect(null);
+          else {
+            onSelect(f);
+            onDrill(f);
+          }
+        }}
+      >
+        <td className="dd-spend-name">
+          <span className="dd-spend-row-head">
+            <span className="dd-spend-label">
+              {f.row.label}
+              {by === 'group' && !inside && f.row.children.length > 0 && (
+                <span className="dd-drill" aria-hidden="true">
+                  {' '}
+                  ›
+                </span>
+              )}
+            </span>
+            {/* The list is one tab stop: the keyboard excludes a row from its own page or its group's, once chosen. */}
+            <button
+              type="button"
+              tabIndex={-1}
+              className="dd-spend-exclude"
+              aria-label={`Exclude ${f.row.label}`}
+              title="Exclude"
+              onClick={(e) => {
+                e.stopPropagation();
+                onExclude(f.row);
+              }}
+            >
+              <Icon name="eye-off" size={16} />
+            </button>
+            <span className="dd-spend-figure">
+              {f.share === null ? (
+                <span className="dd-back">
+                  +<Money amount={-f.spent} symbol />
+                </span>
+              ) : f.spent === 0 ? (
+                <span className="dd-muted">
+                  <Money amount={0} symbol />
+                </span>
+              ) : (
+                <EntranceFigure value={f.spent} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+              )}
+            </span>
           </span>
-          {/* The list is one tab stop: the keyboard excludes a row from its own page or its group's, once chosen. */}
-          <button
-            type="button"
-            tabIndex={-1}
-            className="dd-spend-exclude"
-            aria-label={`Exclude ${f.row.label}`}
-            title="Exclude"
-            onClick={(e) => {
-              e.stopPropagation();
-              onExclude(f.row);
-            }}
-          >
-            <Icon name="eye-off" size={16} />
-          </button>
-          <span className="dd-spend-figure">{f.share === null ? <span className="dd-back">+<Money amount={-f.spent} symbol /></span> : f.spent === 0 ? <span className="dd-muted"><Money amount={0} symbol /></span> : <EntranceFigure value={f.spent} entrance={entrance} format={(n) => <Money amount={n} symbol />} />}</span>
-        </span>
-        {f.share !== null && f.spent > 0 && barLine(slotOf.get(f.row.key) ?? 0, f.spent, shareWords(f.share))}
-      </td>
-    </tr>
-  );
+          {f.share !== null && f.spent > 0 && barLine(slotOf.get(f.row.key) ?? 0, f.spent, shareWords(f.share))}
+        </td>
+      </tr>
+    );
   return (
     <section className="dd-surface dd-spend-card dd-spend-table" aria-label="Spending, ranked">
       {inside && (
@@ -654,20 +876,43 @@ function BarTable({
           </Button>
           <span aria-hidden="true"> › </span>
           <span aria-current="page">{inside.label}</span>
-          <IconButton icon="eye-off" size={16} label={`Exclude ${inside.label}`} title="Exclude" className="dd-spend-crumb-end" onPress={() => onExclude(inside)} />
+          <IconButton
+            icon="eye-off"
+            size={16}
+            label={`Exclude ${inside.label}`}
+            title="Exclude"
+            className="dd-spend-crumb-end"
+            onPress={() => onExclude(inside)}
+          />
         </nav>
       )}
       {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a grid of rows the arrow keys move through, one tab stop */}
-      <table ref={grid} role="grid" tabIndex={0} aria-label="Spending" aria-activedescendant={activeKey ? rowId(activeKey) : undefined} onKeyDown={onKey}>
+      <table
+        ref={grid}
+        role="grid"
+        tabIndex={0}
+        aria-label="Spending"
+        aria-activedescendant={activeKey ? rowId(activeKey) : undefined}
+        onKeyDown={onKey}
+      >
         <thead>
           <tr>
-            <th aria-sort={sort === 'name' ? 'ascending' : sort === 'order' ? 'other' : sort === 'spent' ? 'descending' : undefined}>
+            <th
+              aria-sort={
+                sort === 'name' ? 'ascending' : sort === 'order' ? 'other' : sort === 'spent' ? 'descending' : undefined
+              }
+            >
               <span className="dd-spend-row-head">
                 <span className="dd-spend-heads">
                   <button type="button" className="dd-sort" onClick={() => onSort(sort === 'name' ? 'spent' : 'name')}>
                     {by === 'payee' ? 'Payees' : inside || by === 'category' ? 'Categories' : 'Groups'}
                   </button>
-                  <button type="button" className="dd-sort dd-spend-order" aria-pressed={sort === 'order'} onClick={() => onSort(sort === 'order' ? 'spent' : 'order')}>
+                  <button
+                    type="button"
+                    className="dd-sort dd-spend-order"
+                    aria-pressed={sort === 'order'}
+                    onClick={() => onSort(sort === 'order' ? 'spent' : 'order')}
+                  >
                     Budget order
                   </button>
                 </span>
@@ -681,7 +926,12 @@ function BarTable({
         <tbody ref={flip} onMouseLeave={() => onHover(null)}>
           {shown.map(line)}
           {more.length > 0 && (
-            <tr className="dd-more" onClick={onMore} onMouseEnter={() => onHover(REST)} data-lit={lit === REST || undefined}>
+            <tr
+              className="dd-more"
+              onClick={onMore}
+              onMouseEnter={() => onHover(REST)}
+              data-lit={lit === REST || undefined}
+            >
               <td className="dd-spend-name">
                 <span className="dd-spend-row-head">
                   <span className="dd-spend-label">

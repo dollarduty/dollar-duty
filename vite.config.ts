@@ -17,7 +17,9 @@ const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const { version } = JSON.parse(readFileSync(here('./package.json'), 'utf8')) as { version: string };
 let commit = process.env.APP_COMMIT ?? 'unknown';
 try {
-  commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+  commit = execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] })
+    .toString()
+    .trim();
 } catch {}
 
 // Relative paths by default, so the phone's build works from any folder on any web server.
@@ -30,7 +32,11 @@ const ROOTED = [DESKTOP_PAGE, 'docs.html'];
 /** Serves the desktop's one page at each of its paths, and its manifest, as a host of the built app must. */
 function desktopPages(): Plugin {
   const manifest = here('./src/desktop/manifest.webmanifest');
-  const route = (req: { url?: string }, res: { setHeader(k: string, v: string): void; end(b: Buffer): void }, next: () => void) => {
+  const route = (
+    req: { url?: string },
+    res: { setHeader(k: string, v: string): void; end(b: Buffer): void },
+    next: () => void,
+  ) => {
     const [path, query] = (req.url ?? '').split('?');
     const ask = query === undefined ? '' : `?${query}`;
     if (isDesktopPath(path)) req.url = `/${DESKTOP_PAGE}${ask}`;
@@ -46,28 +52,46 @@ function desktopPages(): Plugin {
     configureServer: (server) => void server.middlewares.use(route),
     configurePreviewServer: (server) => void server.middlewares.use(route),
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'desktop/manifest.webmanifest', source: readFileSync(manifest, 'utf8') });
+      this.emitFile({
+        type: 'asset',
+        fileName: 'desktop/manifest.webmanifest',
+        source: readFileSync(manifest, 'utf8'),
+      });
     },
   };
 }
 
 export default defineConfig({
   base: BASE,
-  define: { __APP_VERSION__: JSON.stringify(version), __APP_COMMIT__: JSON.stringify(commit), __APP_BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)) },
+  define: {
+    __APP_VERSION__: JSON.stringify(version),
+    __APP_COMMIT__: JSON.stringify(commit),
+    __APP_BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)),
+  },
   plugins: [desktopPages(), demoDropbox(), react(), firstPaintValues(), touchIcons(), serviceWorker()],
   experimental: {
-    renderBuiltUrl: (filename: string, { hostId, hostType }: { hostId: string; hostType: string }) => (hostType === 'html' && ROOTED.some((page) => hostId.replaceAll('\\', '/').endsWith(page)) ? `${ROOT_BASE}${filename}` : undefined),
+    renderBuiltUrl: (filename: string, { hostId, hostType }: { hostId: string; hostType: string }) =>
+      hostType === 'html' && ROOTED.some((page) => hostId.replaceAll('\\', '/').endsWith(page))
+        ? `${ROOT_BASE}${filename}`
+        : undefined,
   },
   build: {
     sourcemap: true,
     rollupOptions: {
-      input: { index: here('./index.html'), desktop: here(`./${DESKTOP_PAGE}`), privacy: here('./privacy.html'), docs: here('./docs.html') },
+      input: {
+        index: here('./index.html'),
+        desktop: here(`./${DESKTOP_PAGE}`),
+        privacy: here('./privacy.html'),
+        docs: here('./docs.html'),
+      },
       output: {
         // React changes less often than the app, so both pages share it, cached apart; react-aria is the desktop's alone.
         manualChunks: (id: string) =>
           /node_modules\/(react|react-dom|scheduler)\//.test(id)
             ? 'react'
-            : /node_modules\/(react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)\//.test(id)
+            : /node_modules\/(react-aria|react-aria-components|react-stately|@react-aria|@react-stately|@react-types|@internationalized)\//.test(
+                  id,
+                )
               ? 'react-aria'
               : undefined,
       },

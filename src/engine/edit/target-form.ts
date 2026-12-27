@@ -39,18 +39,29 @@ export const EVERY: readonly (readonly [TargetEvery, string])[] = [
 export const DEBT_EVERY = ['debt', 'Loan payment'] as const;
 export const PAYOFF_EVERY = ['payoff', 'Pay off the balance'] as const;
 /** The choices for `t`: a loan's payment, and a card's payoff, only for a target that is one's already. */
-export const everyFor = (t: Target | undefined): readonly (readonly [TargetEvery, string])[] => (t?.type === 'DEBT' ? [...EVERY, DEBT_EVERY] : t?.cardPayment ? [PAYOFF_EVERY, ...EVERY] : EVERY);
+export const everyFor = (t: Target | undefined): readonly (readonly [TargetEvery, string])[] =>
+  t?.type === 'DEBT' ? [...EVERY, DEBT_EVERY] : t?.cardPayment ? [PAYOFF_EVERY, ...EVERY] : EVERY;
 
 /** Whether the choice asks when it is due, and whether it must have an answer. */
-export const dueAsked = (every: TargetEvery): 'needed' | 'optional' | null => (every === 'months' || every === 'year' || every === 'once' || every === 'payoff' ? 'needed' : every === 'balance' || every === 'month' ? 'optional' : null);
+export const dueAsked = (every: TargetEvery): 'needed' | 'optional' | null =>
+  every === 'months' || every === 'year' || every === 'once' || every === 'payoff'
+    ? 'needed'
+    : every === 'balance' || every === 'month'
+      ? 'optional'
+      : null;
 /** Whether the choice has an amount: a card's payoff asks for whatever the card owes. */
 export const amountAsked = (every: TargetEvery): boolean => every !== 'payoff';
 /** Whether the choice may be due by a day of the month. */
-export const dayAsked = (every: TargetEvery): boolean => every === 'month' || every === 'months' || every === 'year' || every === 'once';
+export const dayAsked = (every: TargetEvery): boolean =>
+  every === 'month' || every === 'months' || every === 'year' || every === 'once';
 /** The days it may be due by, as both editors list them. */
-export const DAYS: readonly (readonly [number | null, string])[] = [[null, 'End of month'], ...Array.from({ length: 31 }, (_, i) => [i + 1, ordinal(i + 1)] as const)];
+export const DAYS: readonly (readonly [number | null, string])[] = [
+  [null, 'End of month'],
+  ...Array.from({ length: 31 }, (_, i) => [i + 1, ordinal(i + 1)] as const),
+];
 /** Whether the choice offers "Set aside another" or "Refill up to". */
-export const wholeAsked = (every: TargetEvery): boolean => every === 'week' || every === 'month' || every === 'months' || every === 'year';
+export const wholeAsked = (every: TargetEvery): boolean =>
+  every === 'week' || every === 'month' || every === 'months' || every === 'year';
 
 function everyOf(t: Target): Pick<TargetForm, 'every' | 'months'> {
   if (isPayoff(t)) return { every: 'payoff', months: 2 };
@@ -58,7 +69,8 @@ function everyOf(t: Target): Pick<TargetForm, 'every' | 'months'> {
   if (t.type === 'MF') return { every: 'save', months: 2 };
   if (t.type === 'DEBT') return { every: 'debt', months: 2 };
   if (t.cadence === 2) return { every: 'week', months: 2 };
-  if (t.cadence === 1) return t.cadenceFrequency > 1 ? { every: 'months', months: t.cadenceFrequency } : { every: 'month', months: 2 };
+  if (t.cadence === 1)
+    return t.cadenceFrequency > 1 ? { every: 'months', months: t.cadenceFrequency } : { every: 'month', months: 2 };
   if (t.cadence >= 3 && t.cadence <= 12) return { every: 'months', months: t.cadence - 1 };
   if (t.cadence === 13 || t.cadence === 14) return { every: 'year', months: 2 };
   return { every: 'once', months: 2 };
@@ -67,19 +79,43 @@ function everyOf(t: Target): Pick<TargetForm, 'every' | 'months'> {
 /** The editor's fields for `t`, or for a new target. */
 export function formOf(t: Target | undefined, currency: Pick<Currency, 'digits' | 'sign' | 'decimal'>): TargetForm {
   if (!t) return { every: 'month', amount: '', weekday: 0, due: '', day: null, months: 2, whole: true };
-  return { ...everyOf(t), amount: editText(t.amount, currency), weekday: (t.cadence === 2 && t.day) || 0, due: t.targetMonth ?? '', day: t.cadence === 2 ? null : t.day, whole: t.wholeAmount };
+  return {
+    ...everyOf(t),
+    amount: editText(t.amount, currency),
+    weekday: (t.cadence === 2 && t.day) || 0,
+    due: t.targetMonth ?? '',
+    day: t.cadence === 2 ? null : t.day,
+    whole: t.wholeAmount,
+  };
 }
 
 /**
  * The target the fields make, or what is missing. An edited target keeps when it was made, its snooze and its card payment mark; a new one is
  * made `today` ("yyyy-mm-dd"), as new YNAB records it, so a weekly one counts its first month's weeks from then.
  */
-export function targetOf(f: TargetForm, before: Target | undefined, today: string, currency: Currency): Target | { problem: string } {
+export function targetOf(
+  f: TargetForm,
+  before: Target | undefined,
+  today: string,
+  currency: Currency,
+): Target | { problem: string } {
   const amount = f.amount.trim() ? typedAmount(f.amount, currency) : null;
-  if (amountAsked(f.every) && (amount === null || currency.sign(amount) <= 0)) return { problem: 'Type how much the target needs.' };
+  if (amountAsked(f.every) && (amount === null || currency.sign(amount) <= 0))
+    return { problem: 'Type how much the target needs.' };
   const due = /^\d{4}-\d{2}$/.test(f.due) ? f.due : null;
   if (dueAsked(f.every) === 'needed' && !due) return { problem: 'Choose the month it is due.' };
-  const base: Target = { type: 'NEED', amount: amount ?? 0, cadence: 0, cadenceFrequency: 1, day: dayAsked(f.every) ? f.day : null, wholeAmount: true, targetMonth: null, created: before?.created ?? today, snoozed: before?.snoozed ?? null, ...(before?.cardPayment && { cardPayment: true as const }) };
+  const base: Target = {
+    type: 'NEED',
+    amount: amount ?? 0,
+    cadence: 0,
+    cadenceFrequency: 1,
+    day: dayAsked(f.every) ? f.day : null,
+    wholeAmount: true,
+    targetMonth: null,
+    created: before?.created ?? today,
+    snoozed: before?.snoozed ?? null,
+    ...(before?.cardPayment && { cardPayment: true as const }),
+  };
   const whole = wholeAsked(f.every) ? f.whole : true;
   switch (f.every) {
     case 'week':
@@ -87,7 +123,13 @@ export function targetOf(f: TargetForm, before: Target | undefined, today: strin
     case 'month':
       return { ...base, cadence: 1, targetMonth: due, wholeAmount: whole };
     case 'months':
-      return { ...base, cadence: 1, cadenceFrequency: Math.max(2, Math.min(11, f.months)), targetMonth: due, wholeAmount: whole };
+      return {
+        ...base,
+        cadence: 1,
+        cadenceFrequency: Math.max(2, Math.min(11, f.months)),
+        targetMonth: due,
+        wholeAmount: whole,
+      };
     case 'year':
       return { ...base, cadence: 13, targetMonth: due, wholeAmount: whole };
     case 'once':

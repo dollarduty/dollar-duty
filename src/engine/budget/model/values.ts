@@ -37,7 +37,6 @@ export interface ScheduleDraft extends Omit<Draft, 'cleared' | 'reconciled' | 'e
   frequency: Frequency;
 }
 
-
 /** A line of a split, as desktop's split editor enters it. `id` is the line's while it is in the transaction; null for a new one. */
 export interface Line {
   id: string | null;
@@ -144,7 +143,6 @@ export interface BudgetFormats {
   currencyISOSymbol: string | null;
 }
 
-
 export interface LastReconciled {
   /** yyyy-mm-dd, or null when never reconciled. */
   date: string | null;
@@ -178,7 +176,9 @@ export interface CategoryPlace {
  * A `relative` fact (money moved) changes the value by after − before, whatever it holds by the time it is written,
  * so desktop's own budgeting of the same cell meanwhile stays.
  */
-export type Fact = { [F in keyof Values]: { key: string; field: F; before: Values[F]; after: Values[F]; relative?: true } }[keyof Values];
+export type Fact = {
+  [F in keyof Values]: { key: string; field: F; before: Values[F]; after: Values[F]; relative?: true };
+}[keyof Values];
 
 /** A replica as the fields see it. */
 export interface Ctx {

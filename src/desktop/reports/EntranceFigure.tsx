@@ -4,7 +4,15 @@ import type { ReactNode } from 'react';
 import { type ReportEntrance, useEntranceTween } from './motion';
 
 /** `format` draws the tweened amount (a Money, days, or the figure's own markup). */
-export function EntranceFigure({ value, entrance, format }: { value: number; entrance: ReportEntrance; format: (value: number) => ReactNode }) {
+export function EntranceFigure({
+  value,
+  entrance,
+  format,
+}: {
+  value: number;
+  entrance: ReportEntrance;
+  format: (value: number) => ReactNode;
+}) {
   const shown = useEntranceTween(value, entrance);
   return <>{format(shown)}</>;
 }

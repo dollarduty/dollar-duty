@@ -2,10 +2,25 @@
 // it when the page loads, and becomes each view's own page, month and open account.
 import { describe, expect, it } from 'vitest';
 import { type Place, takePlace, withPlace } from '../../src/engine/prefs/place';
-import { arrive as arriveDesktop, arrivedMonth, forgetArrivedMonth, placeHere, placeOf, routeOfPlace, showMonth } from '../../src/desktop/model/place';
+import {
+  arrive as arriveDesktop,
+  arrivedMonth,
+  forgetArrivedMonth,
+  placeHere,
+  placeOf,
+  routeOfPlace,
+  showMonth,
+} from '../../src/desktop/model/place';
 import { arrive as arrivePhone, createUiMemory, here } from '../../src/ui/context';
 
-const PLACES: Place[] = [{ page: 'budget' }, { page: 'budget', month: '2026-03' }, { page: 'activity' }, { page: 'accounts' }, { page: 'accounts', account: 'A 1/é' }, { page: 'reports' }];
+const PLACES: Place[] = [
+  { page: 'budget' },
+  { page: 'budget', month: '2026-03' },
+  { page: 'activity' },
+  { page: 'accounts' },
+  { page: 'accounts', account: 'A 1/é' },
+  { page: 'reports' },
+];
 
 describe('the place in the address', () => {
   it('goes there and comes back as it was, after what the address had', () => {
@@ -23,7 +38,8 @@ describe('the place in the address', () => {
   });
 
   it('leaves an address with no place as it is', () => {
-    for (const search of ['', '?demo', '?demo=local', '?code=abc', '?q=rent&from=2026-01&to=2026-02']) expect(takePlace(search)).toEqual({ place: null, search });
+    for (const search of ['', '?demo', '?demo=local', '?code=abc', '?q=rent&from=2026-01&to=2026-02'])
+      expect(takePlace(search)).toEqual({ place: null, search });
   });
 
   it('takes off a place it cannot read, and a month that is no month', () => {
@@ -48,7 +64,8 @@ describe('the desktop', () => {
     expect(placeOf({ page: 'accounts', accountId: 'all' }, '2026-03')).toEqual({ page: 'activity' });
     expect(placeOf({ page: 'accounts', accountId: 'A1' }, null)).toEqual({ page: 'accounts', account: 'A1' });
     expect(placeOf({ page: 'reports' }, null)).toEqual({ page: 'reports' });
-    for (const page of ['schedules', 'payees', 'settings'] as const) expect(placeOf({ page }, '2026-03')).toEqual({ page: 'budget', month: '2026-03' });
+    for (const page of ['schedules', 'payees', 'settings'] as const)
+      expect(placeOf({ page }, '2026-03')).toEqual({ page: 'budget', month: '2026-03' });
     showMonth('2026-05');
     expect(placeHere('/demo/budget', '?demo')).toEqual({ page: 'budget', month: '2026-05' });
     expect(placeHere('/accounts/A1', '?q=x')).toEqual({ page: 'accounts', account: 'A1' });
@@ -59,7 +76,9 @@ describe('the desktop', () => {
     const went: string[] = [];
     arriveDesktop({ pathname: '/budget', search: '?at=accounts&account=A1', hash: '' }, (h) => went.push(h));
     arriveDesktop({ pathname: '/demo/budget', search: '?demo&at=activity', hash: '#x' }, (h) => went.push(h));
-    arriveDesktop({ pathname: '/budget', search: '?demo=local&at=budget&month=2026-03', hash: '' }, (h) => went.push(h));
+    arriveDesktop({ pathname: '/budget', search: '?demo=local&at=budget&month=2026-03', hash: '' }, (h) =>
+      went.push(h),
+    );
     // The desktop writes its query back as URLSearchParams does (routes.ts hrefOf): ?demo is ?demo= there, as on every page.
     expect(went).toEqual(['/accounts/A1', '/demo/accounts?demo=#x', '/budget?demo=local']);
     expect(arrivedMonth()).toBe('2026-03');

@@ -20,7 +20,19 @@ import { looksLikeActualExport, looksLikeActualZipText, NOT_YNAB_BUT_ACTUAL } fr
 import { checkConversion } from './nynab-check';
 import type { Converted } from './nynab-report';
 import { startConversion } from './nynab-source';
-import { loansOf, targetsOf, writeAccounts, writeBudgeted, writeCardPayments, writeCategories, writeCategoryNotes, writeMonths, writePayeeModes, writePayees, writeSchedules } from './nynab-structure';
+import {
+  loansOf,
+  targetsOf,
+  writeAccounts,
+  writeBudgeted,
+  writeCardPayments,
+  writeCategories,
+  writeCategoryNotes,
+  writeMonths,
+  writePayeeModes,
+  writePayees,
+  writeSchedules,
+} from './nynab-structure';
 import { writeTransactions } from './nynab-transactions';
 import { ImportCancelledError, type ImportProgress, type ImportStage } from './progress';
 
@@ -45,7 +57,11 @@ export class NotNynabError extends Error {
 const YNAB_CSV_HEADS = ['"Month","Category Group/Category"', '"Account","Flag","Date"'];
 const isZip = (text: string) => text.startsWith('PK\u0003\u0004');
 const isYnab4Name = (name: string) => {
-  const parts = name.replaceAll('\\', '/').split('/').filter(Boolean).map((p) => p.toLowerCase());
+  const parts = name
+    .replaceAll('\\', '/')
+    .split('/')
+    .filter(Boolean)
+    .map((p) => p.toLowerCase());
   const base = parts.at(-1) ?? '';
   return base === 'budget.yfull' || base === 'budget.ymeta' || parts.some((p) => p.endsWith('.ynab4'));
 };
@@ -70,7 +86,8 @@ export async function parseNynabFile(bytes: Uint8Array, name = ''): Promise<Nyna
       // Not a readable zip: parseNynab names it as YNAB's spreadsheet export, as before.
     }
     if (looksLikeActualExport(bytes)) throw new NotNynabError(NOT_YNAB_BUT_ACTUAL, { actual: true });
-    if (isYnab4Zip(names)) throw new NotNynabError(`This ZIP holds a YNAB4 budget, not an nYNAB plan. ${YNAB4_GUIDANCE}`, { ynab4: true });
+    if (isYnab4Zip(names))
+      throw new NotNynabError(`This ZIP holds a YNAB4 budget, not an nYNAB plan. ${YNAB4_GUIDANCE}`, { ynab4: true });
   }
   return parseNynab(new TextDecoder().decode(bytes));
 }
@@ -94,12 +111,25 @@ export function parseNynab(text: string): NynabBudget {
   } catch {
     throw new NotNynabError('This file isn’t a YNAB export: it isn’t JSON.');
   }
-  const unwrap = (v: unknown, key: string) => (v && typeof v === 'object' && key in v ? (v as Record<string, unknown>)[key] : v);
+  const unwrap = (v: unknown, key: string) =>
+    v && typeof v === 'object' && key in v ? (v as Record<string, unknown>)[key] : v;
   let b = unwrap(data, 'data');
   b = b && typeof b === 'object' && 'plan' in b ? unwrap(b, 'plan') : unwrap(b, 'budget');
-  const lists = ['accounts', 'payees', 'category_groups', 'categories', 'months', 'transactions', 'subtransactions', 'scheduled_transactions', 'scheduled_subtransactions'];
+  const lists = [
+    'accounts',
+    'payees',
+    'category_groups',
+    'categories',
+    'months',
+    'transactions',
+    'subtransactions',
+    'scheduled_transactions',
+    'scheduled_subtransactions',
+  ];
   if (!b || typeof b !== 'object' || lists.some((k) => !Array.isArray((b as Record<string, unknown>)[k]))) {
-    throw new NotNynabError('This file isn’t a whole YNAB budget. Export the plan itself (all its accounts, categories and transactions), not a list of plans or one account.');
+    throw new NotNynabError(
+      'This file isn’t a whole YNAB budget. Export the plan itself (all its accounts, categories and transactions), not a list of plans or one account.',
+    );
   }
   return b as NynabBudget;
 }
@@ -112,15 +142,25 @@ function nynabLook(f: NynabBudget['currency_format']): NumberLook | null {
   if (!f || f.symbol_first === undefined) return null;
   const number =
     NUMBER_FORMATS.find((n) => n === f.example_format) ??
-    NUMBER_FORMATS.find((n) => separatorsOf(n).group === f.group_separator && separatorsOf(n).decimal === f.decimal_separator && !separatorsOf(n).lakh);
-  return number ? { number, placement: f.display_symbol === false ? 'hidden' : f.symbol_first ? 'before' : 'after' } : null;
+    NUMBER_FORMATS.find(
+      (n) =>
+        separatorsOf(n).group === f.group_separator &&
+        separatorsOf(n).decimal === f.decimal_separator &&
+        !separatorsOf(n).lakh,
+    );
+  return number
+    ? { number, placement: f.display_symbol === false ? 'hidden' : f.symbol_first ? 'before' : 'after' }
+    : null;
 }
 
 /**
  * The formats to start from: the source's currency in the format nearest the device's language, and a date format
  * that writes dates as the source does, nearest that language. Undefined currency when desktop has no format for it.
  */
-export function nynabFormats(b: NynabBudget, language: string): { formats: ImportFormats | null; currency: string; look: NumberLook | null } {
+export function nynabFormats(
+  b: NynabBudget,
+  language: string,
+): { formats: ImportFormats | null; currency: string; look: NumberLook | null } {
   const near = desktopCultureFor(language).name;
   // An app that names no currency (Actual, unless told one) is read in the device's own.
   const iso = b.currency_format?.iso_code ?? (b.from ? desktopCultureFor(language).iso : 'USD');
@@ -130,7 +170,12 @@ export function nynabFormats(b: NynabBudget, language: string): { formats: Impor
   const look = nynabLook(b.currency_format) ?? lookOfCulture(money.name);
   const currencyLocale = cultureForLook(iso, look, [near]) ?? money.name;
   const wanted = b.date_format?.format;
-  const dates = wanted && desktopDateFormat(near) !== wanted ? (DESKTOP_CULTURES.find((c) => c.name.split('_')[0] === near.split('_')[0] && desktopDateFormat(c.name) === wanted) ?? DESKTOP_CULTURES.find((c) => desktopDateFormat(c.name) === wanted)) : undefined;
+  const dates =
+    wanted && desktopDateFormat(near) !== wanted
+      ? (DESKTOP_CULTURES.find(
+          (c) => c.name.split('_')[0] === near.split('_')[0] && desktopDateFormat(c.name) === wanted,
+        ) ?? DESKTOP_CULTURES.find((c) => desktopDateFormat(c.name) === wanted))
+      : undefined;
   return { formats: { currencyLocale, dateLocale: dates?.name ?? near }, currency: iso, look };
 }
 
@@ -141,12 +186,39 @@ type CachedConversion = { currencyLocale: string; dateLocale: string; today: str
 const conversionCache = new WeakMap<NynabBudget, CachedConversion[]>();
 
 function cachedConversion(src: NynabBudget, formats: ImportFormats, today: string, rules: Rules): Converted | null {
-  return conversionCache.get(src)?.find((c) => c.currencyLocale === formats.currencyLocale && c.dateLocale === formats.dateLocale && c.today === today && c.rules === rules)?.made ?? null;
+  return (
+    conversionCache
+      .get(src)
+      ?.find(
+        (c) =>
+          c.currencyLocale === formats.currencyLocale &&
+          c.dateLocale === formats.dateLocale &&
+          c.today === today &&
+          c.rules === rules,
+      )?.made ?? null
+  );
 }
 
-function rememberConversion(src: NynabBudget, formats: ImportFormats, today: string, rules: Rules, made: Converted): void {
-  const kept = (conversionCache.get(src) ?? []).filter((c) => !(c.currencyLocale === formats.currencyLocale && c.dateLocale === formats.dateLocale && c.today === today && c.rules === rules));
-  conversionCache.set(src, [...kept, { currencyLocale: formats.currencyLocale, dateLocale: formats.dateLocale, today, rules, made }].slice(-4));
+function rememberConversion(
+  src: NynabBudget,
+  formats: ImportFormats,
+  today: string,
+  rules: Rules,
+  made: Converted,
+): void {
+  const kept = (conversionCache.get(src) ?? []).filter(
+    (c) =>
+      !(
+        c.currencyLocale === formats.currencyLocale &&
+        c.dateLocale === formats.dateLocale &&
+        c.today === today &&
+        c.rules === rules
+      ),
+  );
+  conversionCache.set(
+    src,
+    [...kept, { currencyLocale: formats.currencyLocale, dateLocale: formats.dateLocale, today, rules, made }].slice(-4),
+  );
 }
 
 /**
@@ -157,7 +229,12 @@ function rememberConversion(src: NynabBudget, formats: ImportFormats, today: str
  * was assigned to it, and the import is refused unless every month's Ready to Assign and every category's balance come
  * out as YNAB has them.
  */
-export function nynabToBudget(src: NynabBudget, formats: ImportFormats, today: string, rules: Rules = 'ynab4'): Converted {
+export function nynabToBudget(
+  src: NynabBudget,
+  formats: ImportFormats,
+  today: string,
+  rules: Rules = 'ynab4',
+): Converted {
   const kept = cachedConversion(src, formats, today, rules);
   if (kept) return kept;
   const made = drain(nynabToBudgetSteps(src, formats, today, rules));
@@ -190,7 +267,13 @@ export interface StagedImportOptions {
  * responsive and can cancel before the write starts. The result is cached, so the engine's own conversion before writing
  * is immediately the same output.
  */
-export async function nynabToBudgetStaged(src: NynabBudget, formats: ImportFormats, today: string, rules: Rules = 'ynab4', options: StagedImportOptions = {}): Promise<Converted> {
+export async function nynabToBudgetStaged(
+  src: NynabBudget,
+  formats: ImportFormats,
+  today: string,
+  rules: Rules = 'ynab4',
+  options: StagedImportOptions = {},
+): Promise<Converted> {
   const steps = nynabToBudgetSteps(src, formats, today, rules);
   const give = options.yieldToMain ?? yieldToMain;
   let lastYield = Date.now();
@@ -210,7 +293,11 @@ export async function nynabToBudgetStaged(src: NynabBudget, formats: ImportForma
     const progress = next.value;
     const now = Date.now();
     const stageChanged = progress.stage !== lastStage;
-    const report = stageChanged || progress.current === 0 || progress.current === progress.total || now - lastReport >= REPORT_EVERY_MS;
+    const report =
+      stageChanged ||
+      progress.current === 0 ||
+      progress.current === progress.total ||
+      now - lastReport >= REPORT_EVERY_MS;
     if (report) {
       lastReport = now;
       options.onProgress?.(progress);
@@ -227,7 +314,12 @@ export async function nynabToBudgetStaged(src: NynabBudget, formats: ImportForma
 }
 
 /** The conversion, step by step. Their order matters: a transaction teaches its payee a category, which the payee's own default then replaces. */
-function* nynabToBudgetSteps(src: NynabBudget, formats: ImportFormats, today: string, rules: Rules): Generator<ImportProgress, Converted, void> {
+function* nynabToBudgetSteps(
+  src: NynabBudget,
+  formats: ImportFormats,
+  today: string,
+  rules: Rules,
+): Generator<ImportProgress, Converted, void> {
   const w = startConversion(src, formats, today, rules);
   writeMonths(w);
   yield* writeAccounts(w);
@@ -244,7 +336,14 @@ function* nynabToBudgetSteps(src: NynabBudget, formats: ImportFormats, today: st
 
   yield w.progress('checking', 0, 0);
   const checks = checkConversion(w);
-  const counts = { accounts: w.accounts.length, categories: w.categoryId.size, payees: w.payeeByName.size, transactions: w.transactions.length, schedules, months: src.from?.tracking ? 0 : w.months.length };
+  const counts = {
+    accounts: w.accounts.length,
+    categories: w.categoryId.size,
+    payees: w.payeeByName.size,
+    transactions: w.transactions.length,
+    schedules,
+    months: src.from?.tracking ? 0 : w.months.length,
+  };
   return {
     name: nynabName(src),
     entities: w.replica.entities,
@@ -254,7 +353,14 @@ function* nynabToBudgetSteps(src: NynabBudget, formats: ImportFormats, today: st
     loans,
     payees,
     reminders,
-    report: { ok: w.problems.length === 0, problems: w.problems, ...checks, counts, dropped: w.dropped, changed: w.changed },
+    report: {
+      ok: w.problems.length === 0,
+      problems: w.problems,
+      ...checks,
+      counts,
+      dropped: w.dropped,
+      changed: w.changed,
+    },
   };
 }
 
@@ -262,7 +368,17 @@ function* nynabToBudgetSteps(src: NynabBudget, formats: ImportFormats, today: st
  * What Budgets.importBudget takes for a budget in new YNAB's shape. It is converted again as the budget is made, on the
  * phone's clock, so what is written is of the day it is written.
  */
-export const importSource = ({ budget, formats, ...rest }: { name: string; budget: NynabBudget; formats: ImportFormats; rules?: Rules; look?: NumberLook }): ImportSource => ({
+export const importSource = ({
+  budget,
+  formats,
+  ...rest
+}: {
+  name: string;
+  budget: NynabBudget;
+  formats: ImportFormats;
+  rules?: Rules;
+  look?: NumberLook;
+}): ImportSource => ({
   ...rest,
   contents: (today, rules) => nynabToBudget(budget, formats, today, rules),
 });

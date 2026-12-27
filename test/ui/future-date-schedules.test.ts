@@ -12,7 +12,24 @@ import { entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form'
 import { act } from '../support/render';
 import { openEntry } from '../support/entry-sheet';
 
-const account = { id: 'CHK', name: 'Checking', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false };
+const account = {
+  id: 'CHK',
+  name: 'Checking',
+  onBudget: true,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+};
 const TODAY = '2026-10-22';
 const AHEAD = '2026-10-29';
 const listsOn = (rules: 'ynab4' | 'nynab') => ({
@@ -30,7 +47,8 @@ const sheets: Awaited<ReturnType<typeof openEntry>>[] = [];
 afterEach(async () => {
   for (const s of sheets.splice(0)) await s.close();
 });
-const open = async (rules: 'ynab4' | 'nynab', editing?: Transaction) => sheets[sheets.push(await openEntry(listsOn(rules), { editing })) - 1];
+const open = async (rules: 'ynab4' | 'nynab', editing?: Transaction) =>
+  sheets[sheets.push(await openEntry(listsOn(rules), { editing })) - 1];
 const repeat = (host: HTMLElement) => host.querySelector<HTMLSelectElement>('select[aria-label="Repeat"]')!;
 const choose = (host: HTMLElement, value: string) =>
   act(() => {
@@ -84,7 +102,8 @@ it('on YNAB4’s rules it is entered as before, with Once offered', async () => 
 });
 
 it('back on today it is a plain transaction again; a repeat the person picked stays', () => {
-  const at = (f: ReturnType<typeof initialForm>, date: string) => entryReducer(f, { type: 'date', date, once: oneTime(date, TODAY, 'nynab') });
+  const at = (f: ReturnType<typeof initialForm>, date: string) =>
+    entryReducer(f, { type: 'date', date, once: oneTime(date, TODAY, 'nynab') });
   const once = at(initialForm(null, 'CHK', TODAY), AHEAD);
   expect(once.repeat).toBe('Once');
   expect(at(once, TODAY).repeat).toBeNull();
@@ -95,7 +114,24 @@ it('back on today it is a plain transaction again; a repeat the person picked st
 });
 
 it('a saved transaction is never turned into a schedule by its date, and moves to scheduled only when dated ahead', async () => {
-  const saved = { id: 'T1', accountId: 'CHK', accountName: 'Checking', state: 'synced', payeeId: null, categoryId: 'FOOD', transferAccountId: null, split: false, date: '2026-10-01', payee: '', category: 'Food', memo: null, amount: -5, cleared: false, reconciled: false, flag: null } as Transaction;
+  const saved = {
+    id: 'T1',
+    accountId: 'CHK',
+    accountName: 'Checking',
+    state: 'synced',
+    payeeId: null,
+    categoryId: 'FOOD',
+    transferAccountId: null,
+    split: false,
+    date: '2026-10-01',
+    payee: '',
+    category: 'Food',
+    memo: null,
+    amount: -5,
+    cleared: false,
+    reconciled: false,
+    flag: null,
+  } as Transaction;
   const s = await open('nynab', saved);
   expect(s.host.textContent).not.toContain('Move to Scheduled Transactions');
   await s.date(AHEAD);

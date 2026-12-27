@@ -7,7 +7,10 @@ import { parseVV } from '../../src/engine/sync/vv';
 
 const BUDGET = '/YNAB/Moves~1A2B3C4D.ynab4';
 const DATA = `${BUDGET}/data1~0F0F0F0F`;
-const GUID: Record<string, string> = { A: 'AAAAAAAA-0000-0000-0000-000000000001', B: 'BBBBBBBB-0000-0000-0000-000000000002' };
+const GUID: Record<string, string> = {
+  A: 'AAAAAAAA-0000-0000-0000-000000000001',
+  B: 'BBBBBBBB-0000-0000-0000-000000000002',
+};
 
 const mcb = (month: string, categoryId: string, budgeted: number, version: string): Entity => ({
   entityId: `MCB/${month}/${categoryId}`,
@@ -39,7 +42,19 @@ function device(letter: string, name: string, knowledge: string, full: string | 
 function diff(io: MemoryIO, letter: string, start: string, end: string, publishTime: string, items: Entity[]) {
   const s = parseVV(start) as Map<string, number>;
   const e = parseVV(end) as Map<string, number>;
-  const text = serializeDiff({ dataVersion: '4.2', shortDeviceId: letter, deviceGUID: GUID[letter], startVersion: s, endVersion: e, publishTime, items, extra: {} }, 0);
+  const text = serializeDiff(
+    {
+      dataVersion: '4.2',
+      shortDeviceId: letter,
+      deviceGUID: GUID[letter],
+      startVersion: s,
+      endVersion: e,
+      publishTime,
+      items,
+      extra: {},
+    },
+    0,
+  );
   io.files.set(`${DATA}/${GUID[letter]}/${diffFileName(s, e, letter)}`, text);
 }
 
@@ -50,20 +65,35 @@ function diff(io: MemoryIO, letter: string, start: string, end: string, publishT
  */
 function fixture(): MemoryIO {
   const io = new MemoryIO();
-  io.files.set(`${BUDGET}/Budget.ymeta`, JSON.stringify({ formatVersion: '2', relativeDataFolderName: 'data1~0F0F0F0F' }));
+  io.files.set(
+    `${BUDGET}/Budget.ymeta`,
+    JSON.stringify({ formatVersion: '2', relativeDataFolderName: 'data1~0F0F0F0F' }),
+  );
   io.files.set(`${DATA}/devices/A.ydevice`, device('A', 'Office desktop', 'A-6,B-4', 'A-3,B-1'));
   io.files.set(`${DATA}/devices/B.ydevice`, device('B', 'Phone', 'A-6,B-5,C-2', null));
   const snapshot = new Map<string, Entity>(
     [
-      { entityId: 'MB/2026-11', entityType: 'monthlyBudget', entityVersion: 'A-1', month: '2026-11-01', isTombstone: false },
+      {
+        entityId: 'MB/2026-11',
+        entityType: 'monthlyBudget',
+        entityVersion: 'A-1',
+        month: '2026-11-01',
+        isTombstone: false,
+      },
       mcb('2026-11', 'groceries', 100, 'A-2'),
       mcb('2026-11', 'fun', 50, 'A-3'),
       mcb('2026-11', 'rent', 1000, 'B-1'),
     ].map((e) => [e.entityId, e]),
   );
   io.files.set(`${DATA}/${GUID.A}/Budget.yfull`, serializeFull(snapshot, 'A-3,B-1'));
-  diff(io, 'A', 'A-3,B-1', 'A-5,B-1', 'Tue Nov 24 10:00:00 GMT+0530 2026', [mcb('2026-11', 'groceries', 130, 'A-4'), mcb('2026-11', 'fun', 20, 'A-5')]);
-  diff(io, 'B', 'A-5,B-1', 'A-5,B-3', 'Tue Nov 24 12:00:00 GMT+0530 2026', [mcb('2026-11', 'groceries', 160, 'B-2'), mcb('2026-12', 'groceries', 25, 'B-3')]);
+  diff(io, 'A', 'A-3,B-1', 'A-5,B-1', 'Tue Nov 24 10:00:00 GMT+0530 2026', [
+    mcb('2026-11', 'groceries', 130, 'A-4'),
+    mcb('2026-11', 'fun', 20, 'A-5'),
+  ]);
+  diff(io, 'B', 'A-5,B-1', 'A-5,B-3', 'Tue Nov 24 12:00:00 GMT+0530 2026', [
+    mcb('2026-11', 'groceries', 160, 'B-2'),
+    mcb('2026-12', 'groceries', 25, 'B-3'),
+  ]);
   diff(io, 'A', 'A-5,B-1', 'A-6,B-1', 'Wed Nov 25 09:00:00 GMT+0530 2026', [mcb('2026-11', 'rent', 900, 'A-6')]);
   diff(io, 'B', 'A-6,B-3', 'A-6,B-4', 'Thu Nov 26 09:00:00 GMT+0530 2026', [mcb('2026-11', 'rent', 950, 'B-4')]);
   diff(io, 'B', 'A-6,B-4,C-2', 'A-6,B-5,C-2', 'Fri Nov 27 09:00:00 GMT+0530 2026', [mcb('2026-11', 'fun', 70, 'B-5')]);
@@ -71,7 +101,11 @@ function fixture(): MemoryIO {
 }
 
 const brief = (m: Move) =>
-  m.kind === 'moved' ? `${m.month} moved ${m.amount} ${m.from}→${m.categoryId}` : m.kind === 'assigned' ? `${m.month} ${m.categoryId} ${m.before}→${m.after} (${m.amount})` : `${m.month} ${m.categoryId} set ${m.after}`;
+  m.kind === 'moved'
+    ? `${m.month} moved ${m.amount} ${m.from}→${m.categoryId}`
+    : m.kind === 'assigned'
+      ? `${m.month} ${m.categoryId} ${m.before}→${m.after} (${m.amount})`
+      : `${m.month} ${m.categoryId} set ${m.after}`;
 
 describe('recentMoves', () => {
   test('lists every device’s moves, newest first, with amounts before only where proven', async () => {
@@ -124,18 +158,32 @@ describe('recentMoves', () => {
     io.files.delete(name);
     const got = await recentMoves(io, BUDGET, 2);
     // B's Groceries change: the version B saw (A-4) is gone, so it is only "set to"; Rent's chain is whole.
-    expect(got.moves.map(brief)).toEqual(['2026-11 fun set 70', '2026-11 rent 900→950 (50)', '2026-11 rent set 900', '2026-12 groceries set 25', '2026-11 groceries set 160']);
+    expect(got.moves.map(brief)).toEqual([
+      '2026-11 fun set 70',
+      '2026-11 rent 900→950 (50)',
+      '2026-11 rent set 900',
+      '2026-12 groceries set 25',
+      '2026-11 groceries set 160',
+    ]);
   });
 
   test('two concurrent versions both known to the writer: which it saw is not proven', async () => {
     const io = fixture();
     // A and B both change Fun without seeing each other; then B, knowing both, changes it again.
     diff(io, 'A', 'A-6,B-1', 'A-7,B-1', 'Fri Nov 27 10:00:00 GMT+0530 2026', [mcb('2026-12', 'fun', 10, 'A-7')]);
-    diff(io, 'B', 'A-6,B-5,C-2', 'A-6,B-6,C-2', 'Fri Nov 27 10:00:00 GMT+0530 2026', [mcb('2026-12', 'fun', 12, 'B-6')]);
-    diff(io, 'B', 'A-7,B-6,C-2', 'A-7,B-7,C-2', 'Fri Nov 27 11:00:00 GMT+0530 2026', [mcb('2026-12', 'fun', 15, 'B-7')]);
+    diff(io, 'B', 'A-6,B-5,C-2', 'A-6,B-6,C-2', 'Fri Nov 27 10:00:00 GMT+0530 2026', [
+      mcb('2026-12', 'fun', 12, 'B-6'),
+    ]);
+    diff(io, 'B', 'A-7,B-6,C-2', 'A-7,B-7,C-2', 'Fri Nov 27 11:00:00 GMT+0530 2026', [
+      mcb('2026-12', 'fun', 15, 'B-7'),
+    ]);
     io.files.set(`${DATA}/devices/A.ydevice`, device('A', 'Office desktop', 'A-7,B-4', 'A-3,B-1'));
     const got = await recentMoves(io, BUDGET, 2);
-    expect(got.moves.slice(0, 3).map(brief)).toEqual(['2026-12 fun set 15', '2026-12 fun set 12', '2026-12 fun 0→10 (10)']);
+    expect(got.moves.slice(0, 3).map(brief)).toEqual([
+      '2026-12 fun set 15',
+      '2026-12 fun set 12',
+      '2026-12 fun 0→10 (10)',
+    ]);
   });
 
   test('a half-written diff is left out, counted, and read again next time', async () => {
@@ -155,7 +203,10 @@ describe('recentMoves', () => {
 
   test('amounts are counted in whole minor units', async () => {
     const io = fixture();
-    diff(io, 'A', 'A-6,B-4', 'A-8,B-4', 'Sat Nov 28 09:00:00 GMT+0530 2026', [mcb('2026-11', 'rent', 949.9, 'A-7'), mcb('2026-11', 'groceries', 160.1, 'A-8')]);
+    diff(io, 'A', 'A-6,B-4', 'A-8,B-4', 'Sat Nov 28 09:00:00 GMT+0530 2026', [
+      mcb('2026-11', 'rent', 949.9, 'A-7'),
+      mcb('2026-11', 'groceries', 160.1, 'A-8'),
+    ]);
     io.files.set(`${DATA}/devices/A.ydevice`, device('A', 'Office desktop', 'A-8,B-4', 'A-3,B-1'));
     const got = await recentMoves(io, BUDGET, 2);
     expect(brief(got.moves[0])).toBe('2026-11 moved 0.1 rent→groceries');

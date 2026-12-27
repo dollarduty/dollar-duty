@@ -2,7 +2,14 @@
 // which app, its file or token, then a review that leads with whether the accounts match and keeps the rest a tap away. Import is offered only
 // when every account comes out as YNAB has it; the engine checks that again before it writes (budgets.importBudget).
 import { type ReactNode, useEffect, useRef, useState } from 'react';
-import { getPlan, type ImportFile, listPlans, NotNynabError, readImportFile, type YnabPlan } from '../../../engine/import';
+import {
+  getPlan,
+  type ImportFile,
+  listPlans,
+  NotNynabError,
+  readImportFile,
+  type YnabPlan,
+} from '../../../engine/import';
 import { NYNAB_IMPORT_WORDS as W } from '../../../engine/words/nynab-import';
 import type { IosNavStack } from '../../kit';
 import { Chevron } from './chevron';
@@ -22,7 +29,15 @@ const Step = ({ name, heading, children }: { name: string; heading: string; chil
  * pushed over the last, so Back always goes one step. `onImported` is given the new budget's path, for the screen to open
  * as it opens any budget. `onOpenYnab4` shows Dropbox's folders: a YNAB 4 budget is opened from there, not imported.
  */
-export function ImportBudgetPages({ onImported, onOpenYnab4, onBusyChange }: { onImported: (path: string) => void; onOpenYnab4: () => void; onBusyChange?: (busy: boolean) => void }) {
+export function ImportBudgetPages({
+  onImported,
+  onOpenYnab4,
+  onBusyChange,
+}: {
+  onImported: (path: string) => void;
+  onOpenYnab4: () => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const first = useRef<HTMLElement>(null);
   const [app, setApp] = useState<'ynab' | 'actual' | null>(null);
   /** YNAB's plan from a file, over the token's page. */
@@ -142,7 +157,12 @@ export function ImportBudgetPages({ onImported, onOpenYnab4, onBusyChange }: { o
             <h3 className="ios-section-header">{W.lead}</h3>
             <div className="ios-group">
               {(['ynab', 'actual', 'ynab4'] as const).map((k) => (
-                <button type="button" key={k} className="ios-row" onClick={() => (k === 'ynab4' ? onOpenYnab4() : open(k))}>
+                <button
+                  type="button"
+                  key={k}
+                  className="ios-row"
+                  onClick={() => (k === 'ynab4' ? onOpenYnab4() : open(k))}
+                >
                   <span className="ios-row-text grow">
                     <span className="ios-row-title">{W.sources[k].title}</span>
                     <span className="ios-row-subtitle">{W.sources[k].note}</span>
@@ -192,7 +212,12 @@ export function ImportBudgetPages({ onImported, onOpenYnab4, onBusyChange }: { o
                   }}
                 />
               </label>
-              <button type="button" className="ios-row tinted" disabled={busy !== '' || !token.trim()} onClick={() => void findPlans(token.trim())}>
+              <button
+                type="button"
+                className="ios-row tinted"
+                disabled={busy !== '' || !token.trim()}
+                onClick={() => void findPlans(token.trim())}
+              >
                 <span className="ios-row-label grow">{busy ? W.reading : W.findPlans}</span>
               </button>
             </div>
@@ -221,10 +246,20 @@ export function ImportBudgetPages({ onImported, onOpenYnab4, onBusyChange }: { o
           <section className="ios-section">
             <div className="ios-group">
               {plans.map((p) => (
-                <button type="button" key={p.id} className="ios-row" disabled={busy !== ''} onClick={() => void readPlan(p, token.trim())}>
+                <button
+                  type="button"
+                  key={p.id}
+                  className="ios-row"
+                  disabled={busy !== ''}
+                  onClick={() => void readPlan(p, token.trim())}
+                >
                   <span className="ios-row-text grow">
                     <span className="ios-row-title">{p.name}</span>
-                    {p.lastModified && <span className="ios-row-subtitle">{W.changed(new Date(p.lastModified).toLocaleDateString())}</span>}
+                    {p.lastModified && (
+                      <span className="ios-row-subtitle">
+                        {W.changed(new Date(p.lastModified).toLocaleDateString())}
+                      </span>
+                    )}
                   </span>
                   {busy === p.id ? <span className="ios-row-label">{W.reading}</span> : <Chevron />}
                 </button>

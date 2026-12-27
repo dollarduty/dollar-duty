@@ -3,7 +3,17 @@
 // session, and there is no cycle between them.
 import type { BudgetData, Done, Outline, PayeeMode, PayeeModes } from '../model';
 import type { Change, ImportPlan, Planned } from '../changes';
-import type { ExportFile, ExportKind, ExportView, ItemisedReport, Report, ReportChoices, ReportFilter, ReportItem, ReportKind } from '../reports';
+import type {
+  ExportFile,
+  ExportKind,
+  ExportView,
+  ItemisedReport,
+  Report,
+  ReportChoices,
+  ReportFilter,
+  ReportItem,
+  ReportKind,
+} from '../reports';
 import type { ActivityParts, Ledger, MonthRange, Page, Results, SearchSuggestion } from '../view';
 import type { RecentMoves } from './recent-moves';
 import type { KeptSettings } from './kept-settings';
@@ -353,7 +363,6 @@ export interface OpenBudget {
    */
   setFormats(formats: ImportFormats & { look: NumberLook }): Promise<Saved>;
 }
-
 
 /** What a budget made from another app's holds: YNAB 4's records, and what is kept beside them (sync/entries-file.ts). */
 export interface ImportContents {

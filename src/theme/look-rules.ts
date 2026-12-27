@@ -20,7 +20,16 @@ export const PRESSABLE = ['--d-accent', '--d-accent-fill', '--d-focus', '--d-con
 /** Plain text, which a pressable colour must never be taken for. */
 export const TEXT = ['--d-text', '--d-text-2', '--d-muted'] as const;
 /** Colours that mean something other than "press here": money, warnings. None may be taken for the accent. */
-export const MEANING = ['--d-neg-text', '--d-neg-fg', '--d-inflow', '--d-pos-fg', '--d-atb-fg', '--d-avail-pos-fg', '--d-credit-fg', '--d-warn-fg'] as const;
+export const MEANING = [
+  '--d-neg-text',
+  '--d-neg-fg',
+  '--d-inflow',
+  '--d-pos-fg',
+  '--d-atb-fg',
+  '--d-avail-pos-fg',
+  '--d-credit-fg',
+  '--d-warn-fg',
+] as const;
 /** Red in dark, which is never drawn bare as a figure: it sits on --d-neg-bg (budget.css, a red figure in dark), so a
  *  fill and not its hue tells it from the coral accent, and it is not held apart from the accent by colour. Words in it
  *  (an error, "overspent") say what they are. */
@@ -31,14 +40,24 @@ export const CHOSEN = ['--d-selected', '--d-pick-bg'] as const;
  *  must stand off. Not the bands: group rows and table heads are never chosen. */
 export const SURFACES = ['--d-page', '--d-card', '--d-hover'] as const;
 /** Fills that carry money's meaning, which a chosen fill must never be taken for. */
-export const MONEY_FILLS = ['--d-neg-bg', '--d-pos-bg', '--d-credit-bg', '--d-avail-pos-bg', '--d-avail-neg-bg', '--d-warn-bg', '--d-atb-bg'] as const;
+export const MONEY_FILLS = [
+  '--d-neg-bg',
+  '--d-pos-bg',
+  '--d-credit-bg',
+  '--d-avail-pos-bg',
+  '--d-avail-neg-bg',
+  '--d-warn-bg',
+  '--d-atb-bg',
+] as const;
 /** The sidebar's chosen page: the theme's own "chosen" colour, which a chosen fill keeps to. */
 export const SIDE_CHOSEN = '--d-side-chosen';
 /** Inks drawn on a chosen fill: text, the accent, money. */
 export const ON_CHOSEN = ['--d-text', '--d-text-2', '--d-accent', '--d-neg-text', '--d-inflow'] as const;
 
 /** Every role the rules read. */
-export const ROLES = [...new Set([...PRESSABLE, ...TEXT, ...MEANING, ...CHOSEN, ...SURFACES, ...MONEY_FILLS, SIDE_CHOSEN, ...ON_CHOSEN])];
+export const ROLES = [
+  ...new Set([...PRESSABLE, ...TEXT, ...MEANING, ...CHOSEN, ...SURFACES, ...MONEY_FILLS, SIDE_CHOSEN, ...ON_CHOSEN]),
+];
 
 /** The thresholds, in OKLCH chroma, OKLab distance (ΔE, 0–1 scale), degrees of hue and WCAG 2 ratio. */
 export const LIMITS = {
@@ -90,38 +109,65 @@ export function checkLook(look: Look, theme: 'light' | 'dark'): Finding[] {
   };
   for (const p of ['--d-accent', '--d-accent-fill'] as const) {
     const c = chroma(get(p));
-    if (c < LIMITS.pressableChroma) found.push({ rule: 'pressable is a colour', detail: `${p} has chroma ${f(c)}, under ${LIMITS.pressableChroma}: it reads as grey or text` });
+    if (c < LIMITS.pressableChroma)
+      found.push({
+        rule: 'pressable is a colour',
+        detail: `${p} has chroma ${f(c)}, under ${LIMITS.pressableChroma}: it reads as grey or text`,
+      });
   }
   for (const p of PRESSABLE)
     for (const t of TEXT) {
       const d = deltaE(get(p), get(t));
       const gap = chroma(get(p)) - chroma(get(t));
       if (d < LIMITS.apart && gap < LIMITS.textChromaGap)
-        found.push({ rule: 'pressable is not text', detail: `${p} is ${f(d)} from ${t}, under ${LIMITS.apart}, and only ${f(gap)} more colourful, under ${LIMITS.textChromaGap}` });
+        found.push({
+          rule: 'pressable is not text',
+          detail: `${p} is ${f(d)} from ${t}, under ${LIMITS.apart}, and only ${f(gap)} more colourful, under ${LIMITS.textChromaGap}`,
+        });
     }
   for (const p of ['--d-accent', '--d-accent-fill'] as const)
     for (const m of MEANING) {
       if (theme === 'dark' && (PILLED_IN_DARK as readonly string[]).includes(m)) continue;
       const d = deltaE(get(p), get(m));
-      if (d < LIMITS.apart) found.push({ rule: 'nothing else looks pressable', detail: `${m} is ${f(d)} from ${p}, under ${LIMITS.apart}` });
+      if (d < LIMITS.apart)
+        found.push({
+          rule: 'nothing else looks pressable',
+          detail: `${m} is ${f(d)} from ${p}, under ${LIMITS.apart}`,
+        });
     }
   for (const c of CHOSEN) {
     for (const s of SURFACES) {
       const r = ratio(get(c), get(s));
-      if (r < LIMITS.chosenShows) found.push({ rule: 'chosen shows', detail: `${c} is ${r.toFixed(2)}:1 on ${s}, under ${LIMITS.chosenShows}:1` });
+      if (r < LIMITS.chosenShows)
+        found.push({
+          rule: 'chosen shows',
+          detail: `${c} is ${r.toFixed(2)}:1 on ${s}, under ${LIMITS.chosenShows}:1`,
+        });
     }
     for (const m of MONEY_FILLS) {
       const [a, b] = [get(c), get(m)];
       const d = deltaE(a, b);
-      const hued = chroma(a) >= LIMITS.hueChroma && chroma(b) >= LIMITS.hueChroma && hueGap(a, b) >= LIMITS.chosenHueApart;
-      if (d < LIMITS.chosenApart && !hued) found.push({ rule: 'chosen is not money', detail: `${c} is ${f(d)} from ${m}, under ${LIMITS.chosenApart}, and near its hue` });
+      const hued =
+        chroma(a) >= LIMITS.hueChroma && chroma(b) >= LIMITS.hueChroma && hueGap(a, b) >= LIMITS.chosenHueApart;
+      if (d < LIMITS.chosenApart && !hued)
+        found.push({
+          rule: 'chosen is not money',
+          detail: `${c} is ${f(d)} from ${m}, under ${LIMITS.chosenApart}, and near its hue`,
+        });
     }
     const [mine, side] = [get(c), get(SIDE_CHOSEN)];
     if (chroma(mine) >= LIMITS.hueChroma && chroma(side) >= LIMITS.hueChroma && hueGap(mine, side) > LIMITS.hueWithin)
-      found.push({ rule: "chosen is the sidebar's chosen colour", detail: `${c} is ${hueGap(mine, side).toFixed(0)}° of hue from ${SIDE_CHOSEN}, over ${LIMITS.hueWithin}°` });
+      found.push({
+        rule: "chosen is the sidebar's chosen colour",
+        detail: `${c} is ${hueGap(mine, side).toFixed(0)}° of hue from ${SIDE_CHOSEN}, over ${LIMITS.hueWithin}°`,
+      });
     for (const t of ON_CHOSEN) {
       const r = ratio(get(t), mine);
-      if (r < LIMITS.text) found.push({ rule: 'text reads on chosen', detail: `${t} is ${r.toFixed(2)}:1 on ${c}, under ${LIMITS.text}:1` });
+      if (r < LIMITS.text)
+        found.push({
+          rule: 'text reads on chosen',
+          detail: `${t} is ${r.toFixed(2)}:1 on ${c}, under ${LIMITS.text}:1`,
+        });
     }
   }
   return found;

@@ -6,25 +6,85 @@
 // AccountType name (Checking, Savings, Cash, ...).
 
 export type Action =
-  | { addAccount: { type: string; name: string; balance: number; date: string; onBudget?: boolean; /** An id a later action can name; a hash of this action by default. */ id?: string } }
-  | { addTransaction: { account: string; date: string; payee: string; category: string | null; amount: number; id?: string } }
+  | {
+      addAccount: {
+        type: string;
+        name: string;
+        balance: number;
+        date: string;
+        onBudget?: boolean /** An id a later action can name; a hash of this action by default. */;
+        id?: string;
+      };
+    }
+  | {
+      addTransaction: {
+        account: string;
+        date: string;
+        payee: string;
+        category: string | null;
+        amount: number;
+        id?: string;
+      };
+    }
   | { addTransfer: { account: string; date: string; to: string; amount: number; id?: string } }
   /** Lines' categories may also be "Income/ThisMonth" or "Income/NextMonth"; the parent's amount is the lines' total. */
   /** A line with `to` is a transfer to that account; one to an off-budget account may also have a category. */
-  | { addSplit: { account: string; date: string; payee: string; lines: { category: string | null; to?: string; amount: number }[]; id?: string } }
+  | {
+      addSplit: {
+        account: string;
+        date: string;
+        payee: string;
+        lines: { category: string | null; to?: string; amount: number }[];
+        id?: string;
+      };
+    }
   /**
    * The split editor saved: the lines as they now are, `keep` naming the old line (by position) each one was, so it keeps its
    * id. Desktop makes, changes or removes the other side of each transfer line (TransactionList.processTransferSubTransactions).
    */
-  | { setSplit: { id: string; lines: { keep: number | null; category: string | null; to?: string; amount: number; memo: string | null }[] } }
+  | {
+      setSplit: {
+        id: string;
+        lines: { keep: number | null; category: string | null; to?: string; amount: number; memo: string | null }[];
+      };
+    }
   /** A scheduled split; a line with `to` is a transfer. */
-  | { addScheduledSplit: { account: string; date: string; payee: string; frequency: string; lines: { category: string | null; to?: string; amount: number }[]; id?: string } }
+  | {
+      addScheduledSplit: {
+        account: string;
+        date: string;
+        payee: string;
+        frequency: string;
+        lines: { category: string | null; to?: string; amount: number }[];
+        id?: string;
+      };
+    }
   | { budget: { date: string; category: string; amount: number } }
-  | { addSchedule: { account: string; date: string; payee: string; category: string | null; amount: number; frequency: string; id?: string } }
+  | {
+      addSchedule: {
+        account: string;
+        date: string;
+        payee: string;
+        category: string | null;
+        amount: number;
+        frequency: string;
+        id?: string;
+      };
+    }
   /** Changes nothing: its step's value is desktop's next `count` dates for the schedule and how often it falls from `start` to `end`, "d,d,...;n". */
   | { occurrences: { frequency: string; date: string; count: number; start: string; end: string } }
   /** A transaction edited on the register (`payee: null` only on a non-transfer; `cleared` sets Cleared or Uncleared). */
-  | { editTransaction: { id: string; date: string; payee: string | null; category: string | null; amount: number; memo: string | null; cleared: boolean } }
+  | {
+      editTransaction: {
+        id: string;
+        date: string;
+        payee: string | null;
+        category: string | null;
+        amount: number;
+        memo: string | null;
+        cleared: boolean;
+      };
+    }
   | { deleteTransaction: { id: string } }
   /** One line of a split, by its position, as the split editor changes it; the parent takes the lines' total. */
   | { editSplitLine: { id: string; line: number; category: string | null; amount: number; memo: string | null } }
@@ -42,8 +102,26 @@ export type Action =
   | { note: { date: string; category: string | null; text: string } }
   | { addPayee: { name: string; category: string | null; amount: number; memo: string | null; id?: string } }
   /** A payee renamed, shown/hidden, and its autofill settings, as Payee Settings saves them. */
-  | { editPayee: { name: string; rename: string; hidden: boolean; category: string | null; amount: number; memo: string | null } }
-  | { editSchedule: { id: string; date: string; payee: string; category: string | null; amount: number; frequency: string } }
+  | {
+      editPayee: {
+        name: string;
+        rename: string;
+        hidden: boolean;
+        category: string | null;
+        amount: number;
+        memo: string | null;
+      };
+    }
+  | {
+      editSchedule: {
+        id: string;
+        date: string;
+        payee: string;
+        category: string | null;
+        amount: number;
+        frequency: string;
+      };
+    }
   /** "Enter in register now": the schedule's current occurrence becomes a transaction and the schedule moves on. */
   | { enterSchedule: { id: string } }
   | { deleteSchedule: { id: string } }

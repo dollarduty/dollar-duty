@@ -1,8 +1,20 @@
 import { describe, expect, it, test } from 'vitest';
 import type { Entity } from '../../src/engine/core/entity';
 import {
-  dueOccurrences, enteredId, FREQUENCIES, FREQUENCY_NAMES, isFrequency, loadedStartDay, nextOccurrence, occurrencesInRange,
-  previousOccurrence, recurrenceOf, startDayOf, upcoming, type Frequency, type Recurrence,
+  dueOccurrences,
+  enteredId,
+  FREQUENCIES,
+  FREQUENCY_NAMES,
+  isFrequency,
+  loadedStartDay,
+  nextOccurrence,
+  occurrencesInRange,
+  previousOccurrence,
+  recurrenceOf,
+  startDayOf,
+  upcoming,
+  type Frequency,
+  type Recurrence,
 } from '../../src/engine/core/schedule';
 
 const schedule = (frequency: Frequency, date: string, startDay = 0): Recurrence => ({ frequency, date, startDay });
@@ -28,7 +40,8 @@ describe('frequencies', () => {
 
   it('knows its own names only', () => {
     expect(FREQUENCIES.every(isFrequency)).toBe(true);
-    for (const other of ['weekly', 'Every other week', 'toString', '', null, undefined, 1]) expect(isFrequency(other)).toBe(false);
+    for (const other of ['weekly', 'Every other week', 'toString', '', null, undefined, 1])
+      expect(isFrequency(other)).toBe(false);
   });
 });
 
@@ -75,7 +88,7 @@ describe('twice a month', () => {
     ['from the start day to the second date', '2026-01-05', 5, '2026-01-20'],
     ['from the second date to the start day of the next month', '2026-01-20', 5, '2026-02-05'],
     ['from any other date to the start day of the next month', '2026-01-09', 5, '2026-02-05'],
-    ['the month\'s last day when 15 days later is in the next month', '2026-02-14', 14, '2026-02-28'],
+    ["the month's last day when 15 days later is in the next month", '2026-02-14', 14, '2026-02-28'],
     ['the same in a leap year', '2024-02-15', 15, '2024-02-29'],
     ['the 31st, from a start day of 16', '2026-01-16', 16, '2026-01-31'],
     ['the 30th, in a month of 30 days', '2026-04-16', 16, '2026-04-30'],
@@ -86,7 +99,7 @@ describe('twice a month', () => {
 
   test.each([
     ['from the start day to the second date of the month before', '2026-04-05', 5, '2026-03-20'],
-    ['the month before\'s last day when it is short', '2026-03-15', 15, '2026-02-28'],
+    ["the month before's last day when it is short", '2026-03-15', 15, '2026-02-28'],
     ['from a January start day always to 31 December', '2026-01-05', 5, '2025-12-31'],
     ['from the second date to the start day', '2026-04-20', 5, '2026-04-05'],
     ['from any other date to the start day, in January too', '2026-01-20', 5, '2026-01-05'],
@@ -110,7 +123,9 @@ describe('twice a month', () => {
 describe('start day', () => {
   it('is worked out from a newly chosen date, for twice a month only', () => {
     expect(startDayOf('Monthly', '2026-01-20')).toBe(0);
-    expect(['01', '15', '16', '30', '31'].map((d) => startDayOf('TwiceAMonth', `2026-01-${d}`))).toEqual([1, 15, 1, 15, 16]);
+    expect(['01', '15', '16', '30', '31'].map((d) => startDayOf('TwiceAMonth', `2026-01-${d}`))).toEqual([
+      1, 15, 1, 15, 16,
+    ]);
   });
 
   it('is the stored number, or 0, when not twice a month', () => {
@@ -143,9 +158,16 @@ describe('reading a stored schedule', () => {
   const entity = (fields: object): Entity => ({ entityId: 'S1', entityType: 'scheduledTransaction', ...fields });
 
   it('reads the date, frequency and start day', () => {
-    expect(recurrenceOf(entity({ frequency: 'TwiceAMonth', date: '2026-02-28', twiceAMonthStartDay: 15 })))
-      .toEqual({ frequency: 'TwiceAMonth', date: '2026-02-28', startDay: 15 });
-    expect(recurrenceOf(entity({ frequency: 'Weekly', date: '2026-02-28' }))).toEqual({ frequency: 'Weekly', date: '2026-02-28', startDay: 0 });
+    expect(recurrenceOf(entity({ frequency: 'TwiceAMonth', date: '2026-02-28', twiceAMonthStartDay: 15 }))).toEqual({
+      frequency: 'TwiceAMonth',
+      date: '2026-02-28',
+      startDay: 15,
+    });
+    expect(recurrenceOf(entity({ frequency: 'Weekly', date: '2026-02-28' }))).toEqual({
+      frequency: 'Weekly',
+      date: '2026-02-28',
+      startDay: 0,
+    });
   });
 
   test.each([
@@ -186,8 +208,10 @@ describe('counting', () => {
 
 describe('due and upcoming', () => {
   it('gives every date up to and including the day, and the first after', () => {
-    expect(dueOccurrences(schedule('Weekly', '2026-01-01'), '2026-01-15'))
-      .toEqual({ dates: ['2026-01-01', '2026-01-08', '2026-01-15'], next: '2026-01-22' });
+    expect(dueOccurrences(schedule('Weekly', '2026-01-01'), '2026-01-15')).toEqual({
+      dates: ['2026-01-01', '2026-01-08', '2026-01-15'],
+      next: '2026-01-22',
+    });
     expect(dueOccurrences(schedule('Weekly', '2026-01-16'), '2026-01-15')).toEqual({ dates: [], next: '2026-01-16' });
   });
 

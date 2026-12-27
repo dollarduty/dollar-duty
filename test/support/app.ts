@@ -12,9 +12,11 @@ installIos();
 const statusBar = installStatusBar();
 
 /** The look as main.tsx paints it: the status bar color goes to the iOS layer. */
-export const startAppearance = (settings: Parameters<typeof paintAppearance>[0]) => paintAppearance(settings, statusBar.set);
+export const startAppearance = (settings: Parameters<typeof paintAppearance>[0]) =>
+  paintAppearance(settings, statusBar.set);
 const { env, device } = createEnv();
 const budget = createBudget(env);
 
 /** `App`, rendered the way the entry renders it: this browser's device and the budget. */
-export const appTree = (App: FunctionComponent<{ budgets: Budget; device: Device }>) => createElement(App, { budgets: budget, device });
+export const appTree = (App: FunctionComponent<{ budgets: Budget; device: Device }>) =>
+  createElement(App, { budgets: budget, device });

@@ -14,7 +14,17 @@ import { failureWords } from '../../../engine/words/problem';
 import type { OverspentRow } from './budget-view';
 
 /** Writes, changes or removes a note. `onSave` takes the note (null to remove it); `onClose` follows every close. */
-export function NoteSheet({ title, note, onSave, onClose }: { title: string; note: string; onSave: (note: string | null) => Saved | undefined; onClose: () => void }) {
+export function NoteSheet({
+  title,
+  note,
+  onSave,
+  onClose,
+}: {
+  title: string;
+  note: string;
+  onSave: (note: string | null) => Saved | undefined;
+  onClose: () => void;
+}) {
   const [text, setText] = useState(note);
   const [problem, setProblem] = useState('');
   const sheet = useRef<IosSheet>(null);
@@ -71,7 +81,17 @@ export function NoteSheet({ title, note, onSave, onClose }: { title: string; not
  * "Overspent Categories": the month's overspent categories, opened from the Cover bar under Available to Budget. A
  * medium sheet; picking one asks the tab for the cover sheet in Move Money for that category.
  */
-export function OverspentSheet({ items, currency, onPick, onClose }: { items: OverspentRow[]; currency: BudgetView['currency']; onPick: (category: Category) => void; onClose: () => void }) {
+export function OverspentSheet({
+  items,
+  currency,
+  onPick,
+  onClose,
+}: {
+  items: OverspentRow[];
+  currency: BudgetView['currency'];
+  onPick: (category: Category) => void;
+  onClose: () => void;
+}) {
   const sheet = useRef<IosSheet>(null);
   useElementEvent(sheet, 'closed', onClose);
   return (
@@ -147,8 +167,9 @@ export function MoveMoneySheet({
   useElementEvent(sheet, 'closed', onClose);
 
   const amountOf = (leg: Leg) => typedAmount(leg.text, onPad(currency)) ?? NaN;
-  const nameOf = (id: string) => id === TO_BUDGET ? toBudget.name : lists.categories.find((c) => c.id === id)?.name ?? 'a category';
-  const balanceOf = (id: string) => id === TO_BUDGET ? toBudget.amount : categories[id]?.[2] ?? 0;
+  const nameOf = (id: string) =>
+    id === TO_BUDGET ? toBudget.name : (lists.categories.find((c) => c.id === id)?.name ?? 'a category');
+  const balanceOf = (id: string) => (id === TO_BUDGET ? toBudget.amount : (categories[id]?.[2] ?? 0));
   const total = round(legs.reduce((sum, leg) => sum + (amountOf(leg) || 0), 0));
   // Moving out can't take more than the category has; covering is from wherever there is money.
   const pool = Math.max(here, 0);
@@ -159,7 +180,15 @@ export function MoveMoneySheet({
   // What the category will hold once these legs are done: the header shows it, in the colour of that balance.
   const projected = round(into ? here + total : here - total);
   const kind = balanceKind(currency, projected);
-  const moves = moveChanges(legs.map((leg) => ({ categoryId: leg.id, amount: amountOf(leg) })), month, category.id, here, into, currency, categories[category.id][0]);
+  const moves = moveChanges(
+    legs.map((leg) => ({ categoryId: leg.id, amount: amountOf(leg) })),
+    month,
+    category.id,
+    here,
+    into,
+    currency,
+    categories[category.id][0],
+  );
   const valid = moves !== null;
   // What Done still waits for, said beside it while it is dimmed.
   const missing = valid
@@ -188,7 +217,8 @@ export function MoveMoneySheet({
     setProblem('');
     setPicking(true);
   };
-  const setText = (index: number, text: string) => setLegs(legs.map((leg, i) => (i === index ? { ...leg, text } : leg)));
+  const setText = (index: number, text: string) =>
+    setLegs(legs.map((leg, i) => (i === index ? { ...leg, text } : leg)));
   const remove = (index: number) => {
     setLegs(legs.filter((_, i) => i !== index));
     setEditing(null);
@@ -225,10 +255,22 @@ export function MoveMoneySheet({
           </div>
           {!active && (
             <>
-              <button type="button" className={`move-hero-arrow ${into ? 'into' : ''}`} aria-label={SWAP} onClick={swap}>
+              <button
+                type="button"
+                className={`move-hero-arrow ${into ? 'into' : ''}`}
+                aria-label={SWAP}
+                onClick={swap}
+              >
                 <span>
                   <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18">
-                    <path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+                    <path
+                      d="M12 5v14M6 13l6 6 6-6"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.6"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
                   </svg>
                 </span>
               </button>
@@ -246,15 +288,27 @@ export function MoveMoneySheet({
               return (
                 <div className="move-leg" key={leg.id}>
                   <div className="move-leg-line">
-                    <button type="button" className="move-leg-remove" aria-label={`Remove ${nameOf(leg.id)}`} onClick={() => remove(i)}>
+                    <button
+                      type="button"
+                      className="move-leg-remove"
+                      aria-label={`Remove ${nameOf(leg.id)}`}
+                      onClick={() => remove(i)}
+                    >
                       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
                         <path d="M6 12h12" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
                       </svg>
                     </button>
                     <span className="move-leg-name">{nameOf(leg.id)}</span>
-                    <button type="button" className={`move-leg-amount ${editing?.index === i ? 'on' : ''}`} onClick={() => setEditing({ index: i, fresh: true })} aria-label={`Amount for ${nameOf(leg.id)}`}>
+                    <button
+                      type="button"
+                      className={`move-leg-amount ${editing?.index === i ? 'on' : ''}`}
+                      onClick={() => setEditing({ index: i, fresh: true })}
+                      aria-label={`Amount for ${nameOf(leg.id)}`}
+                    >
                       <span className="move-leg-figure">
-                        <span className="money">{into ? '−' : '+'} {leg.text === '' ? money(0) : money(amountOf(leg) || 0)}</span>
+                        <span className="money">
+                          {into ? '−' : '+'} {leg.text === '' ? money(0) : money(amountOf(leg) || 0)}
+                        </span>
                       </span>
                     </button>
                     <span className={`avail money ${afterKind}`}>{money(after)}</span>
@@ -282,7 +336,11 @@ export function MoveMoneySheet({
                 {problem}
               </p>
             )}
-            <button type="button" className={`move-select ${legs.length ? 'another' : ''}`} onClick={() => setPicking(true)}>
+            <button
+              type="button"
+              className={`move-select ${legs.length ? 'another' : ''}`}
+              onClick={() => setPicking(true)}
+            >
               <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
                 <circle cx="12" cy="12" r="10" fill="currentColor" opacity="0.25" />
                 <path d="M12 7v10M7 12h10" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
@@ -302,7 +360,11 @@ export function MoveMoneySheet({
                 if (key === '=') {
                   const sum = typedSum(active.text, onPad(currency));
                   if (sum !== null) setText(editing.index, String(sum));
-                } else setText(editing.index, applyFreshTillKey(active.text, editing.fresh, key, digits, (t) => typedSum(t, onPad(currency))));
+                } else
+                  setText(
+                    editing.index,
+                    applyFreshTillKey(active.text, editing.fresh, key, digits, (t) => typedSum(t, onPad(currency))),
+                  );
                 setEditing({ ...editing, fresh: false });
               }}
               onDone={() => {
@@ -328,18 +390,36 @@ export function MoveMoneySheet({
         )}
         {picking && (
           <MovePicker label={into ? 'Take from' : 'Move to'} onClose={() => setPicking(false)}>
-              <div className="move-picker-head">
-                <h2 className="move-picker-title">{into ? 'Take from' : 'Move to'}</h2>
-                {/* The list covers the arrow, so it has its own. */}
-                {legs.length === 0 && (
-                  <button type="button" className="ios-bar-button" aria-label={SWAP} onClick={swap}>
-                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-                      <path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </button>
-                )}
-              </div>
-              <CategoryList categories={lists.categories} currency={currency} balances={categories} incomeFirst={false} budgetOnly exclude={[category.id, ...legs.map((leg) => leg.id)]} toBudget={legs.some((leg) => leg.id === TO_BUDGET) ? undefined : { ...toBudget, onPick: () => add(TO_BUDGET) }} onPick={(c) => add(c.id)} />
+            <div className="move-picker-head">
+              <h2 className="move-picker-title">{into ? 'Take from' : 'Move to'}</h2>
+              {/* The list covers the arrow, so it has its own. */}
+              {legs.length === 0 && (
+                <button type="button" className="ios-bar-button" aria-label={SWAP} onClick={swap}>
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                    <path
+                      d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                </button>
+              )}
+            </div>
+            <CategoryList
+              categories={lists.categories}
+              currency={currency}
+              balances={categories}
+              incomeFirst={false}
+              budgetOnly
+              exclude={[category.id, ...legs.map((leg) => leg.id)]}
+              toBudget={
+                legs.some((leg) => leg.id === TO_BUDGET) ? undefined : { ...toBudget, onPick: () => add(TO_BUDGET) }
+              }
+              onPick={(c) => add(c.id)}
+            />
           </MovePicker>
         )}
       </div>
@@ -362,7 +442,13 @@ function MovePicker({ label, onClose, children }: { label: string; onClose: () =
     if (typeof el.animate !== 'function' || springDuration() <= 1) return onClose();
     const { duration, easing } = exitMotion(from, el.getBoundingClientRect().height, velocity);
     scrim.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration, fill: 'forwards' });
-    void finished(el.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], { duration, easing, fill: 'forwards' })).then(onClose);
+    void finished(
+      el.animate([{ transform: `translateY(${from}px)` }, { transform: 'translateY(100%)' }], {
+        duration,
+        easing,
+        fill: 'forwards',
+      }),
+    ).then(onClose);
   };
   const latest = useRef(close);
   latest.current = close;
@@ -376,7 +462,8 @@ function MovePicker({ label, onClose, children }: { label: string; onClose: () =
       (dismiss, dy, velocity) => {
         if (dismiss) return latest.current(dy, velocity);
         el.style.transform = '';
-        if (dy && typeof el.animate === 'function') animateSpring(el, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { fill: 'none' });
+        if (dy && typeof el.animate === 'function')
+          animateSpring(el, [{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { fill: 'none' });
       },
     );
   }, []);
@@ -396,7 +483,14 @@ function MovePicker({ label, onClose, children }: { label: string; onClose: () =
 export function Chevron() {
   return (
     <svg className="rtl-mirror ios-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path d="M9 4.5l7.5 7.5L9 19.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 4.5l7.5 7.5L9 19.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

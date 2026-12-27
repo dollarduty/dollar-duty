@@ -63,11 +63,16 @@ export function idbKept(factory: IDBFactory | undefined = globalThis.indexedDB):
   type Row = KeptFile & { at: number };
   const id = (account: string, path: string) => `${account}\n${path}`;
   const range = (account: string) => IDBKeyRange.bound(`${account}\n`, `${account}\n\uffff`);
-  const paths = async (account: string) => ((await run('readonly', (s) => s.getAllKeys(range(account)))) ?? []).map((k) => String(k).slice(account.length + 1));
+  const paths = async (account: string) =>
+    ((await run('readonly', (s) => s.getAllKeys(range(account)))) ?? []).map((k) =>
+      String(k).slice(account.length + 1),
+    );
   return {
     async get(account, path) {
       const row = (await run('readonly', (s) => s.get(id(account, path)))) as Row | null | undefined;
-      return row && typeof row.rev === 'string' && typeof row.text === 'string' ? { rev: row.rev, text: row.text } : null;
+      return row && typeof row.rev === 'string' && typeof row.text === 'string'
+        ? { rev: row.rev, text: row.text }
+        : null;
     },
     async put(account, path, file) {
       await run('readwrite', (s) => s.put({ ...file, at: Date.now() }, id(account, path)));

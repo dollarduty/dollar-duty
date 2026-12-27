@@ -21,7 +21,10 @@ export interface UploadDeps {
 class SignedOutError extends Error {}
 
 /** Sends what waits in `at` and says how it went; the watchers of `at` are told, with the receipts of the sync. */
-export async function upload(at: string, { env, key, statuses, generation, emit, sendPorts }: UploadDeps): Promise<void> {
+export async function upload(
+  at: string,
+  { env, key, statuses, generation, emit, sendPorts }: UploadDeps,
+): Promise<void> {
   if (!env.network.online()) return statuses.set(at, { kind: 'error', problem: { kind: 'offline' } });
   // Signing out (here, or in another tab, which removes the record) ends this sync's right to write on the phone:
   // what it would write back is what the person chose to drop. Taken as the sync is asked for, not when it gets
@@ -29,7 +32,8 @@ export async function upload(at: string, { env, key, statuses, generation, emit,
   const started = generation();
   const hadRecord = env.journal.getItem(key.phone(at)) !== null;
   const stillSignedIn = () => {
-    if (generation() !== started || (hadRecord && env.journal.getItem(key.phone(at)) === null)) throw new SignedOutError();
+    if (generation() !== started || (hadRecord && env.journal.getItem(key.phone(at)) === null))
+      throw new SignedOutError();
   };
   statuses.set(at, { kind: 'syncing', problem: null });
   let received: Receipt[] = [];
@@ -42,7 +46,10 @@ export async function upload(at: string, { env, key, statuses, generation, emit,
     // Not awaited: the backup takes its own turn with the lock, so the sync is done (and the next one may queue) at once.
     const { sent } = done;
     if (sent) void env.exclusive(() => backUp(env.folder, at, sent, env.clock())).catch(() => undefined);
-    statuses.set(at, done.drained ? { kind: 'ok', problem: null } : { kind: 'error', problem: { kind: 'still-waiting' } });
+    statuses.set(
+      at,
+      done.drained ? { kind: 'ok', problem: null } : { kind: 'error', problem: { kind: 'still-waiting' } },
+    );
   } catch (e) {
     if (e instanceof SignedOutError) statuses.delete(at);
     else statuses.set(at, { kind: 'error', problem: problemOf(e, env.network.online()) });

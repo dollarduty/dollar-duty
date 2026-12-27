@@ -33,7 +33,8 @@ export async function expectSignsOnTheLeft(root: HTMLElement): Promise<number> {
       if (s.width === 0 || d.width === 0) continue;
       measured++;
       // On one line, the sign's left edge is left of the first digit's.
-      if (Math.abs(s.top - d.top) < s.height / 2 && s.left > d.left) misread.push(`"${text.trim()}" draws its sign after its digits`);
+      if (Math.abs(s.top - d.top) < s.height / 2 && s.left > d.left)
+        misread.push(`"${text.trim()}" draws its sign after its digits`);
     }
   }
   await expect(misread).toEqual([]);
@@ -60,7 +61,9 @@ export async function expectFiguresWhole(root: HTMLElement): Promise<number> {
       const r = el.getBoundingClientRect();
       const clips = el === column || el === box || getComputedStyle(el).overflowX !== 'visible';
       if (clips && (t.left < r.left - 0.5 || t.right > r.right + 0.5)) {
-        cut.push(`"${box.getAttribute('aria-label')}" (${Math.round(t.width)}px) spills out of ${el.className || el.tagName} (${Math.round(r.width)}px)`);
+        cut.push(
+          `"${box.getAttribute('aria-label')}" (${Math.round(t.width)}px) spills out of ${el.className || el.tagName} (${Math.round(r.width)}px)`,
+        );
         break;
       }
       if (el.classList.contains('cat-row') || el.classList.contains('cat-group') || el.classList.contains('atb')) break;
@@ -85,7 +88,9 @@ export async function expectLabelsWhole(root: HTMLElement, selector: string): Pr
       if (getComputedStyle(el).overflowX === 'visible') continue;
       const r = el.getBoundingClientRect();
       if (t.left < r.left - 0.5 || t.right > r.right + 0.5) {
-        cut.push(`"${label.textContent}" (${Math.round(t.width)}px) is cut by ${el.className || el.tagName} (${Math.round(r.width)}px)`);
+        cut.push(
+          `"${label.textContent}" (${Math.round(t.width)}px) is cut by ${el.className || el.tagName} (${Math.round(r.width)}px)`,
+        );
         break;
       }
     }
@@ -138,7 +143,11 @@ export async function expectDesktopFiguresWhole(root: HTMLElement): Promise<numb
     // .money[data-cut]); a pill's keeps its "…". Any other figure cut inside itself is a fault, as is a plain cut figure
     // without its fade or its full amount. Over by a pixel or less is whole, as cut-figure.ts' isCut reads it: scrollWidth
     // is rounded to a whole pixel.
-    if (figure.scrollWidth > figure.clientWidth + 1 && getComputedStyle(figure).overflowX !== 'visible' && !cutOnPurpose(figure))
+    if (
+      figure.scrollWidth > figure.clientWidth + 1 &&
+      getComputedStyle(figure).overflowX !== 'visible' &&
+      !cutOnPurpose(figure)
+    )
       cut.push(`"${figure.textContent}" is cut inside itself`);
     for (let el = figure.parentElement; el && el !== root.ownerDocument.documentElement; el = el.parentElement) {
       const { overflow, scrolls, ellipsis, rtl, r } = box(el);
@@ -152,9 +161,16 @@ export async function expectDesktopFiguresWhole(root: HTMLElement): Promise<numb
       // A figure wholly above or below the box is clipped away whole, never cut: the bar caption wraps a piece it has no
       // room for onto a second line it clips (budget.css .dd-bar-caption).
       if (t.top >= r.bottom - 0.5 || t.bottom <= r.top + 0.5) break;
-      if (ellipsis && atomic && (rtl ?t.left < r.left - 0.5 && t.right <= r.right + 0.5 : t.right > r.right + 0.5 && t.left >= r.left - 0.5)) break;
+      if (
+        ellipsis &&
+        atomic &&
+        (rtl ? t.left < r.left - 0.5 && t.right <= r.right + 0.5 : t.right > r.right + 0.5 && t.left >= r.left - 0.5)
+      )
+        break;
       if (t.left < r.left - 0.5 || t.right > r.right + 0.5) {
-        cut.push(`"${figure.textContent}" (${Math.round(t.left)}–${Math.round(t.right)}px) spills out of ${el.className || el.tagName} (${Math.round(r.left)}–${Math.round(r.right)}px)`);
+        cut.push(
+          `"${figure.textContent}" (${Math.round(t.left)}–${Math.round(t.right)}px) spills out of ${el.className || el.tagName} (${Math.round(r.left)}–${Math.round(r.right)}px)`,
+        );
         break;
       }
     }

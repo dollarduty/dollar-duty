@@ -1,6 +1,15 @@
 // A budget's loan details as the session keeps them: every device's loans files merged (sync/entries-file.ts), read into
 // the terms the maths knows (core/loans.ts), and the payoff panel's figures and words, shared by phone and desktop.
-import { type LoanKind, type LoanTerms, missingCharges, onDay, parseLoan, paymentFor, payoff, type Payoff } from '../../core/loans';
+import {
+  type LoanKind,
+  type LoanTerms,
+  missingCharges,
+  onDay,
+  parseLoan,
+  paymentFor,
+  payoff,
+  type Payoff,
+} from '../../core/loans';
 import { STARTING_BALANCE_PAYEE } from '../../core/schema';
 import type { Entries } from '../../sync';
 import type { Account, BudgetData, Draft } from '../model';
@@ -42,7 +51,14 @@ export interface LoanPlan {
  * `today` (yyyy-mm-dd), paying `extra` more a month. Worked in the currency's units (`digits` decimal places), so each
  * month's interest is rounded as a lender rounds it. `once` is a one-time extra payment made next month.
  */
-export function loanPlan(terms: LoanTerms, balance: number, today: string, extra: number, digits: number, once = 0): LoanPlan {
+export function loanPlan(
+  terms: LoanTerms,
+  balance: number,
+  today: string,
+  extra: number,
+  digits: number,
+  once = 0,
+): LoanPlan {
   const scale = 10 ** digits;
   const units = (m: number) => Math.round(m * scale);
   const rate = onDay(terms.rates, today);
@@ -60,8 +76,19 @@ export function loanPlan(terms: LoanTerms, balance: number, today: string, extra
   const whatIf = extra > 0 || once > 0 ? run(units(Math.max(0, extra)), units(Math.max(0, once))) : null;
   const base = plain.p;
   const withExtra = whatIf?.p ?? base;
-  const saved = base.months !== null && withExtra.months !== null ? { interest: ((base.interest ?? 0) - (withExtra.interest ?? 0)) / scale, months: base.months - withExtra.months } : null;
-  return { rate, payment, escrow, base: inMoney(base), withExtra: inMoney(withExtra), balances: { base: plain.series, withExtra: whatIf?.series ?? null }, saved };
+  const saved =
+    base.months !== null && withExtra.months !== null
+      ? { interest: ((base.interest ?? 0) - (withExtra.interest ?? 0)) / scale, months: base.months - withExtra.months }
+      : null;
+  return {
+    rate,
+    payment,
+    escrow,
+    base: inMoney(base),
+    withExtra: inMoney(withExtra),
+    balances: { base: plain.series, withExtra: whatIf?.series ?? null },
+    saved,
+  };
 }
 
 /**
@@ -69,12 +96,25 @@ export function loanPlan(terms: LoanTerms, balance: number, today: string, extra
  * payment (escrow included) and how much of it is above the minimum, in money. The minimum payment when that already gets
  * there; null when `by` is this month or earlier. `once` is a one-time extra payment made next month.
  */
-export function loanPaymentBy(terms: LoanTerms, balance: number, today: string, by: string, digits: number, once = 0): { payment: number; extra: number } | null {
+export function loanPaymentBy(
+  terms: LoanTerms,
+  balance: number,
+  today: string,
+  by: string,
+  digits: number,
+  once = 0,
+): { payment: number; extra: number } | null {
   const scale = 10 ** digits;
   const units = (m: number) => Math.round(m * scale);
   const [y, m] = today.split('-').map(Number);
   const [byY, byM] = by.split('-').map(Number);
-  const needed = paymentFor(Math.max(0, units(-balance)), onDay(terms.rates, today), units(onDay(terms.escrow, today)), (byY - y) * 12 + byM - m, units(Math.max(0, once)));
+  const needed = paymentFor(
+    Math.max(0, units(-balance)),
+    onDay(terms.rates, today),
+    units(onDay(terms.escrow, today)),
+    (byY - y) * 12 + byM - m,
+    units(Math.max(0, once)),
+  );
   if (needed === null) return null;
   const minimum = units(onDay(terms.payments, today));
   return { payment: Math.max(needed, minimum) / scale, extra: Math.max(0, needed - minimum) / scale };
@@ -123,7 +163,13 @@ export function loanOffers(account: Account, terms: LoanTerms | undefined, today
     id: t.id,
     date: t.date,
     amount: units(t.amount),
-    kind: t.transferAccountId ? (t.amount > 0 && !t.splitLine ? ('payment' as const) : ('other' as const)) : t.amount < 0 && t.payee !== STARTING_BALANCE_PAYEE ? ('charge' as const) : ('other' as const),
+    kind: t.transferAccountId
+      ? t.amount > 0 && !t.splitLine
+        ? ('payment' as const)
+        : ('other' as const)
+      : t.amount < 0 && t.payee !== STARTING_BALANCE_PAYEE
+        ? ('charge' as const)
+        : ('other' as const),
   }));
   const cleared = new Set(account.transactions.filter((t) => t.cleared).map((t) => t.id));
   return missingCharges(terms, rows, units(-account.balance), today, digits, account.more).map((m) => ({
@@ -138,17 +184,28 @@ export function loanOffers(account: Account, terms: LoanTerms | undefined, today
 }
 
 /** What the offers are read from: the budget's view, or as much of it. */
-type LoanView = Pick<BudgetData, 'accounts' | 'currency'> & { loaded: boolean; today: string; loans: Record<string, LoanTerms> };
+type LoanView = Pick<BudgetData, 'accounts' | 'currency'> & {
+  loaded: boolean;
+  today: string;
+  loans: Record<string, LoanTerms>;
+};
 
 /**
  * The offers for payments that came in since the last call (entered here, by a schedule or by another device), for a
  * toast. `seen` holds the loans' transactions seen so far; null before the first look at a loaded budget, which offers
  * none. A payment is offered this way once: undoing or skipping its charge doesn't bring the toast back.
  */
-export function freshLoanOffers(view: LoanView, seen: Set<string> | null): { offers: LoanOffer[]; seen: Set<string> | null } {
+export function freshLoanOffers(
+  view: LoanView,
+  seen: Set<string> | null,
+): { offers: LoanOffer[]; seen: Set<string> | null } {
   if (!view.loaded) return { offers: [], seen };
   const loans = view.accounts.filter((a) => isLoanAccount(a, view.loans));
-  const offers = seen ? loans.flatMap((a) => loanOffers(a, view.loans[a.id], view.today, view.currency.digits)).filter((o) => !seen.has(o.payment)) : [];
+  const offers = seen
+    ? loans
+        .flatMap((a) => loanOffers(a, view.loans[a.id], view.today, view.currency.digits))
+        .filter((o) => !seen.has(o.payment))
+    : [];
   const now = new Set(seen);
   for (const a of loans) for (const t of a.transactions) now.add(t.id);
   return { offers, seen: now };
@@ -157,20 +214,42 @@ export function freshLoanOffers(view: LoanView, seen: Set<string> | null): { off
 /** Whether an offer made a while ago (a toast's) still stands: its payment is there and nothing has been recorded for it since. */
 export function stillOffered(view: LoanView, offer: LoanOffer): boolean {
   const account = view.accounts.find((a) => a.id === offer.accountId);
-  return !!account && loanOffers(account, view.loans[account.id], view.today, view.currency.digits).some((o) => o.payment === offer.payment);
+  return (
+    !!account &&
+    loanOffers(account, view.loans[account.id], view.today, view.currency.digits).some(
+      (o) => o.payment === offer.payment,
+    )
+  );
 }
 
 /** The transaction an offer makes, as an import from new YNAB makes the ones before it (import/nynab.ts loanCharges). `amount` is positive. */
 export function loanCharge(offer: LoanOffer, amount = offer.amount): { add: Draft } {
   return {
-    add: { accountId: offer.accountId, transferAccountId: null, date: offer.date, amount: -amount, payee: { id: null, name: 'Interest' }, categoryId: null, memo: offer.escrow ? 'Interest and escrow' : '', cleared: offer.cleared, flag: null },
+    add: {
+      accountId: offer.accountId,
+      transferAccountId: null,
+      date: offer.date,
+      amount: -amount,
+      payee: { id: null, name: 'Interest' },
+      categoryId: null,
+      memo: offer.escrow ? 'Interest and escrow' : '',
+      cleared: offer.cleared,
+      flag: null,
+    },
   };
 }
 
 /** What both views say about a loan, so the phone and desktop say the same thing. */
 export const LOAN_WORDS = {
   title: 'Loan',
-  kind: { mortgage: 'Mortgage', auto: 'Auto loan', student: 'Student loan', personal: 'Personal loan', medical: 'Medical debt', other: 'Other debt' } satisfies Record<LoanKind, string>,
+  kind: {
+    mortgage: 'Mortgage',
+    auto: 'Auto loan',
+    student: 'Student loan',
+    personal: 'Personal loan',
+    medical: 'Medical debt',
+    other: 'Other debt',
+  } satisfies Record<LoanKind, string>,
   rate: 'Interest rate (%)',
   payment: 'Minimum payment',
   escrow: 'Escrow',
@@ -195,7 +274,8 @@ export const LOAN_WORDS = {
   /** A toast's offer of it, its amount after: "Add interest to Auto Loan?" */
   offerCharge: (escrow: boolean, account: string) => `Add interest${escrow ? ' and escrow' : ''} to ${account}?`,
   /** Why it is offered: "Not recorded for your payment on December 1." */
-  notRecorded: (day: string, dates: string) => `Not recorded for your payment on ${new Intl.DateTimeFormat(dates, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(day))}.`,
+  notRecorded: (day: string, dates: string) =>
+    `Not recorded for your payment on ${new Intl.DateTimeFormat(dates, { month: 'long', day: 'numeric', timeZone: 'UTC' }).format(Date.parse(day))}.`,
   moreCharges: (n: number) => `${n} more payment${n === 1 ? '' : 's'} after it.`,
   /** What an extra payment saves: "Saves $1,234.00 in interest and 2 years 3 months." */
   saves: (interest: string, months: number) => `Saves ${interest} in interest and ${duration(months)}.`,

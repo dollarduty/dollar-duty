@@ -8,8 +8,23 @@ import { describe, expect, test } from 'vitest';
 import type { Change } from '../../src/engine/budget/changes';
 import type { Currency } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
-import { addChange, balanced, blankRow, distribute, type NewRow, rowSplit, type SplitDraft } from '../../src/desktop/model/register';
-import { deriveEntry, draftOf, type EntryAction, entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry/entry-form';
+import {
+  addChange,
+  balanced,
+  blankRow,
+  distribute,
+  type NewRow,
+  rowSplit,
+  type SplitDraft,
+} from '../../src/desktop/model/register';
+import {
+  deriveEntry,
+  draftOf,
+  type EntryAction,
+  entryReducer,
+  initialForm,
+  type Lists,
+} from '../../src/ui/sheets/entry/entry-form';
 import { AddAccountSheet } from '../../src/ui/sheets/entry/add-account-sheet';
 import { AdjustBalanceSheet } from '../../src/ui/tabs/accounts/reconcile-sheet';
 
@@ -47,7 +62,10 @@ function desktop(currency: Currency, row: Partial<NewRow>): Change | null {
 }
 
 const plain = (text: string) => ({
-  phone: [{ type: 'amount', text }, { type: 'pickCategory', categoryId: 'C1', income: false }] as EntryAction[],
+  phone: [
+    { type: 'amount', text },
+    { type: 'pickCategory', categoryId: 'C1', income: false },
+  ] as EntryAction[],
   desktop: { outflow: text, categoryId: 'C1' },
 });
 
@@ -95,7 +113,12 @@ describe('the same typed amount makes the same Change on the phone and the deskt
   });
 
   test('a negative line amount is refused on both', () => {
-    const p = phone(USD, [{ type: 'amount', text: '10' }, { type: 'split' }, { type: 'line', index: 0, set: { amountText: '−5' } }, { type: 'line', index: 1, set: { amountText: '15' } }]);
+    const p = phone(USD, [
+      { type: 'amount', text: '10' },
+      { type: 'split' },
+      { type: 'line', index: 0, set: { amountText: '−5' } },
+      { type: 'line', index: 1, set: { amountText: '15' } },
+    ]);
     expect(p).toBeNull();
   });
 });
@@ -106,12 +129,20 @@ describe('ED-1: one rule for “is this split balanced?”', () => {
   const total = '2549784134177.193';
 
   test('the desktop does not call it balanced', () => {
-    const d: SplitDraft = { total: -(KWD.parse(total) ?? 0), lines: lines.map((t) => ({ id: null, categoryId: 'C1', amount: -(KWD.parse(t) ?? 0), memo: '' })) };
+    const d: SplitDraft = {
+      total: -(KWD.parse(total) ?? 0),
+      lines: lines.map((t) => ({ id: null, categoryId: 'C1', amount: -(KWD.parse(t) ?? 0), memo: '' })),
+    };
     expect(balanced(d, KWD)).toBe(false);
   });
 
   test('nor does the phone', () => {
-    const steps: EntryAction[] = [{ type: 'amount', text: total }, { type: 'split' }, ...lines.slice(2).map(() => ({ type: 'addLine' }) as EntryAction), ...lines.map((t, index) => ({ type: 'line', index, set: { amountText: t } }) as EntryAction)];
+    const steps: EntryAction[] = [
+      { type: 'amount', text: total },
+      { type: 'split' },
+      ...lines.slice(2).map(() => ({ type: 'addLine' }) as EntryAction),
+      ...lines.map((t, index) => ({ type: 'line', index, set: { amountText: t } }) as EntryAction),
+    ];
     expect(phone(KWD, steps)).toBeNull();
   });
 });
@@ -141,7 +172,14 @@ describe('ED-2: a keyboard’s * and / are the calculator’s × and ÷ in every
 
   test('the phone’s Add Account', async () => {
     const changes: Change[] = [];
-    const { type, press } = await mounted(createElement(AddAccountSheet, { currency: USD, taken: [], onAdd: (c: Change) => void changes.push(c), onClose: () => undefined }));
+    const { type, press } = await mounted(
+      createElement(AddAccountSheet, {
+        currency: USD,
+        taken: [],
+        onAdd: (c: Change) => void changes.push(c),
+        onClose: () => undefined,
+      }),
+    );
     await type('Account Name', 'Wallet');
     await type('Balance today', '12*3');
     await press('Add');
@@ -150,8 +188,27 @@ describe('ED-2: a keyboard’s * and / are the calculator’s × and ÷ in every
 
   test('the phone’s Adjust Balance', async () => {
     const changes: Change[] = [];
-    const account = { id: 'CHK', name: 'Checking', type: 'Checking', onBudget: true, balance: 10, cleared: 10, uncleared: 0, reconciled: 0, toReconcile: [], lastReconciled: null };
-    const { type, press } = await mounted(createElement(AdjustBalanceSheet, { account: account as never, today: TODAY, currency: USD, onAdjust: (c: Change) => void changes.push(c), onClose: () => undefined }));
+    const account = {
+      id: 'CHK',
+      name: 'Checking',
+      type: 'Checking',
+      onBudget: true,
+      balance: 10,
+      cleared: 10,
+      uncleared: 0,
+      reconciled: 0,
+      toReconcile: [],
+      lastReconciled: null,
+    };
+    const { type, press } = await mounted(
+      createElement(AdjustBalanceSheet, {
+        account: account as never,
+        today: TODAY,
+        currency: USD,
+        onAdjust: (c: Change) => void changes.push(c),
+        onClose: () => undefined,
+      }),
+    );
     await type('Working balance', '100/4');
     await press('Save');
     expect(changes).toEqual([{ adjustBalance: 'CHK', balance: 25, date: TODAY }]);

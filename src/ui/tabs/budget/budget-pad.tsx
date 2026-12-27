@@ -25,7 +25,15 @@ export function useBudgetPad(view: MonthSource, summary: Month, onChange: (chang
   const commit = () => {
     if (!editing) return;
     // An amount that is not a sum is dropped; one that is no change changes nothing.
-    const change = budgetChange(editing.text, summary.categories[editing.category.id]?.[0] ?? 0, month, editing.category.id, onPad(view.currency), false, view.rules);
+    const change = budgetChange(
+      editing.text,
+      summary.categories[editing.category.id]?.[0] ?? 0,
+      month,
+      editing.category.id,
+      onPad(view.currency),
+      false,
+      view.rules,
+    );
     if (change && change !== 'invalid') onChange(change);
     setEditing(null);
   };
@@ -38,7 +46,15 @@ export function useBudgetPad(view: MonthSource, summary: Month, onChange: (chang
   return { editing, setEditing, shownEditing, commit };
 }
 
-export function BudgetPad({ pad, elementRef, view, summary, money, onChange, onSheet }: {
+export function BudgetPad({
+  pad,
+  elementRef,
+  view,
+  summary,
+  money,
+  onChange,
+  onSheet,
+}: {
   pad: ReturnType<typeof useBudgetPad>;
   elementRef: RefObject<HTMLDivElement | null>;
   view: MonthSource;
@@ -54,7 +70,21 @@ export function BudgetPad({ pad, elementRef, view, summary, money, onChange, onS
   // new YNAB's rules, new YNAB's Auto-Assign for it, as desktop's cell menu offers it.
   const fillsFor = shownEditing?.category.id;
   const fills = useMemo(
-    () => (!fillsFor ? [] : categoryFills({ months, categories: view.categories, accounts: view.accounts ?? [], rules: view.rules, currency: view.currency, today: view.today }, month, fillsFor)),
+    () =>
+      !fillsFor
+        ? []
+        : categoryFills(
+            {
+              months,
+              categories: view.categories,
+              accounts: view.accounts ?? [],
+              rules: view.rules,
+              currency: view.currency,
+              today: view.today,
+            },
+            month,
+            fillsFor,
+          ),
     [fillsFor, months, month, view.today, view.currency, view.categories, view.accounts, view.rules],
   );
   return createPortal(
@@ -71,7 +101,11 @@ export function BudgetPad({ pad, elementRef, view, summary, money, onChange, onS
           onChange={(text) => editing && setEditing({ ...editing, text, fresh: false })}
           onDone={commit}
           onCancel={() => setEditing(null)}
-          onOverspending={view.rules === 'nynab' ? undefined : (overspending) => onChange({ overspending, month, categoryId: shownEditing.category.id })}
+          onOverspending={
+            view.rules === 'nynab'
+              ? undefined
+              : (overspending) => onChange({ overspending, month, categoryId: shownEditing.category.id })
+          }
           actions={[
             {
               label: 'Move Money',

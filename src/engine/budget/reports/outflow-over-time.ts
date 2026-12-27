@@ -127,7 +127,10 @@ export function outflowOverTime(items: readonly OutflowItem[], options: OutflowO
     if (monthItems.length === 0) continue;
     const slot = (lines.length % 12) + 1;
     const daily = dailyTotals(monthItems, month, digits);
-    const total = roundAmount([...daily.values()].reduce((sum, value) => sum + value, 0), digits);
+    const total = roundAmount(
+      [...daily.values()].reduce((sum, value) => sum + value, 0),
+      digits,
+    );
     if (options.cumulative) {
       const last = Math.max(...daily.keys());
       const endDay = month === todayMonth ? Math.min(daysInMonth(month), Math.max(todayDay, last)) : daysInMonth(month);
@@ -139,9 +142,7 @@ export function outflowOverTime(items: readonly OutflowItem[], options: OutflowO
       }
       lines.push({ month, total, slot, days });
     } else {
-      const days = [...daily.entries()]
-        .sort(([a], [b]) => a - b)
-        .map(([day, value]) => ({ day, value }));
+      const days = [...daily.entries()].sort(([a], [b]) => a - b).map(([day, value]) => ({ day, value }));
       lines.push({ month, total, slot, days });
     }
   }

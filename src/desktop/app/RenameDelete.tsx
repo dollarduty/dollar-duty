@@ -71,7 +71,11 @@ export function DeleteBudgetDialog({ onClose }: { onClose: () => void }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   // Kept as the dialog opened: once deleted, the view is of no budget.
-  const [{ path, name, waiting }] = useState(() => ({ path: view.path, name: view.name, waiting: view.waiting ? waitingWords({ ...view, waitingElsewhere: [] }) : undefined }));
+  const [{ path, name, waiting }] = useState(() => ({
+    path: view.path,
+    name: view.name,
+    waiting: view.waiting ? waitingWords({ ...view, waitingElsewhere: [] }) : undefined,
+  }));
 
   const remove = async () => {
     setBusy(true);

@@ -12,14 +12,18 @@ export type Over = { category: string } | { group: string };
 export function dropChange(groups: CategoryGroup[], dragged: Dragged, over: Over, below: boolean): Change | null {
   if ('group' in dragged) {
     // A master category goes among the master categories; dropped on a category, it takes that category's group's place.
-    const target = 'group' in over ? over.group : groups.find((g) => g.categories.some((c) => c.id === over.category))?.id;
+    const target =
+      'group' in over ? over.group : groups.find((g) => g.categories.some((c) => c.id === over.category))?.id;
     if (!target || target === dragged.group) return null;
     const others = groups.filter((g) => g.id !== dragged.group);
     const at = others.findIndex((g) => g.id === target) + (below && 'group' in over ? 1 : 0);
     return { moveGroup: dragged.group, before: others[at]?.id ?? null };
   }
   if ('category' in over && over.category === dragged.category) return null;
-  const group = 'group' in over ? groups.find((g) => g.id === over.group) : groups.find((g) => g.categories.some((c) => c.id === over.category));
+  const group =
+    'group' in over
+      ? groups.find((g) => g.id === over.group)
+      : groups.find((g) => g.categories.some((c) => c.id === over.category));
   if (!group) return null;
   const others = group.categories.filter((c) => c.id !== dragged.category);
   // On a master category's row: to the top of it.

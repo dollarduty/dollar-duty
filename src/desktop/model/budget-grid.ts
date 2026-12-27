@@ -1,7 +1,15 @@
 // What the desktop Budget page lays out: the months side by side, and per master category its categories and their
 // totals. Every number is one the engine worked out (src/engine/budget/view/view.ts); the only sums here are a master
 // category's, as YNAB 4 desktop shows them, added up and rounded to the currency's decimals so they never drift.
-import { addMonths, type CategoryGroup, type CategoryMonth, type Currency, type Month, roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
+import {
+  addMonths,
+  type CategoryGroup,
+  type CategoryMonth,
+  type Currency,
+  type Month,
+  roundAmount,
+  UNCATEGORIZED,
+} from '../../engine/budget/model';
 
 export interface GroupTotals {
   budgeted: number;
@@ -30,7 +38,12 @@ export function clampFirstMonth(months: Pick<Month, 'month'>[], wanted: string, 
  * change of how many months show never drops the selected month (without this, from three to one with February selected,
  * December showed and was selected instead).
  */
-export function keptFirstMonth(months: Pick<Month, 'month'>[], first: string, selected: string | undefined, count: number): string {
+export function keptFirstMonth(
+  months: Pick<Month, 'month'>[],
+  first: string,
+  selected: string | undefined,
+  count: number,
+): string {
   const from = months.findIndex((m) => m.month === first);
   const at = selected === undefined ? -1 : months.findIndex((m) => m.month === selected);
   if (from < 0 || at < 0) return first;
@@ -40,17 +53,23 @@ export function keptFirstMonth(months: Pick<Month, 'month'>[], first: string, se
 
 /** A shown month beside today's: gone by, this month, or ahead. */
 export type Tense = 'past' | 'now' | 'ahead';
-export const monthTense = (month: string, thisMonth: string): Tense => (month < thisMonth ? 'past' : month === thisMonth ? 'now' : 'ahead');
+export const monthTense = (month: string, thisMonth: string): Tense =>
+  month < thisMonth ? 'past' : month === thisMonth ? 'now' : 'ahead';
 
 /** How many of the shown months lead as months gone by, where more than one month shows; with one month on the page
  *  none is, as one month alone in the quieter ink reads as disabled rather than as gone by. */
-export const pastShown = (shown: readonly Pick<Month, 'month'>[], thisMonth: string): number => (shown.length < 2 ? 0 : shown.filter((m) => m.month < thisMonth).length);
+export const pastShown = (shown: readonly Pick<Month, 'month'>[], thisMonth: string): number =>
+  shown.length < 2 ? 0 : shown.filter((m) => m.month < thisMonth).length;
 
 /**
  * The month the inspector reads: the one last clicked or tabbed into while it is shown, else this month while it is
  * shown, else the first shown. With one month on the page it is always that one.
  */
-export function inspectedMonth<M extends Pick<Month, 'month'>>(shown: M[], chosen: string | null, thisMonth: string): M | undefined {
+export function inspectedMonth<M extends Pick<Month, 'month'>>(
+  shown: M[],
+  chosen: string | null,
+  thisMonth: string,
+): M | undefined {
   return shown.find((m) => m.month === chosen) ?? shown.find((m) => m.month === thisMonth) ?? shown[0];
 }
 
@@ -70,7 +89,11 @@ export function monthOfCell(index: number, monthCard: boolean): number | null {
  * another (without this, with October in view, a click opened December's and scrolled there). `cells` are each shown
  * month's figure, `view` the part of the page not under the names; edges in px, either direction.
  */
-export function openedMonth(cells: readonly { month: string; start: number; end: number }[], view: { start: number; end: number }, inspected: string | undefined): string | undefined {
+export function openedMonth(
+  cells: readonly { month: string; start: number; end: number }[],
+  view: { start: number; end: number },
+  inspected: string | undefined,
+): string | undefined {
   const seen = (c: { start: number; end: number }) => c.start >= view.start - 1 && c.end <= view.end + 1;
   const wanted = cells.find((c) => c.month === inspected);
   if (wanted && seen(wanted)) return wanted.month;
@@ -113,7 +136,11 @@ export function showsUncategorized(months: Month[], currency: Pick<Currency, 'si
 }
 
 /** A master category's totals in a month: the sums of its categories' numbers, rounded as the currency rounds. */
-export function groupTotals(month: Month, group: Pick<CategoryGroup, 'categories'>, currency: Pick<Currency, 'digits'>): GroupTotals {
+export function groupTotals(
+  month: Month,
+  group: Pick<CategoryGroup, 'categories'>,
+  currency: Pick<Currency, 'digits'>,
+): GroupTotals {
   let budgeted = 0;
   let activity = 0;
   let available = 0;
@@ -123,7 +150,11 @@ export function groupTotals(month: Month, group: Pick<CategoryGroup, 'categories
     activity += a;
     available += v;
   }
-  return { budgeted: roundAmount(budgeted, currency.digits), activity: roundAmount(activity, currency.digits), available: roundAmount(available, currency.digits) };
+  return {
+    budgeted: roundAmount(budgeted, currency.digits),
+    activity: roundAmount(activity, currency.digits),
+    available: roundAmount(available, currency.digits),
+  };
 }
 
 /** The names column's least width beside the months, before its filter chips ask for more (namesWidth). */

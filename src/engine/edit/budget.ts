@@ -1,7 +1,17 @@
 // What both views send for an act on the budget grid: a budgeted cell typed in, money moved between categories or to
 // and from Available to Budget, overspending covered, a quick budget. The engine works out every number from the
 // Change; the only arithmetic here is a typed sum and an amount taken off or added to a budgeted cell.
-import { type AutoAssign, type AutoAssignOption, autoAssignCell, autoAssignInputs, cellSuggestions, fromMonths, type QuickBudget, type Suggestion, underfundedOf } from '../budget/plan';
+import {
+  type AutoAssign,
+  type AutoAssignOption,
+  autoAssignCell,
+  autoAssignInputs,
+  cellSuggestions,
+  fromMonths,
+  type QuickBudget,
+  type Suggestion,
+  underfundedOf,
+} from '../budget/plan';
 import { type CategoryMonth, type Currency, type Month, roundAmount } from '../budget/model';
 import type { Change } from '../budget/changes';
 import { AMOUNT_LIMIT, type SumRounding } from '../core/currency';
@@ -21,7 +31,15 @@ export function editText(amount: number, currency: Pick<Currency, 'digits' | 'si
  * rest to what is there ("+10" on 40 is 50). A leading minus still sets a negative figure ("-5" is −5), as YNAB's does.
  * `rounding` 'nynab' (a budget on new YNAB's rules) brings a sub-cent sum to cents as new YNAB's field does (SumRounding).
  */
-export function budgetChange(text: string, current: number, month: string, categoryId: string, currency: Money, adding = false, rounding?: SumRounding): Change | null | 'invalid' {
+export function budgetChange(
+  text: string,
+  current: number,
+  month: string,
+  categoryId: string,
+  currency: Money,
+  adding = false,
+  rounding?: SumRounding,
+): Change | null | 'invalid' {
   const typed = text.trim();
   const adds = adding && typed.startsWith('+');
   const amount = typedSum(adds ? typed.slice(1) : typed, currency, rounding);
@@ -32,7 +50,13 @@ export function budgetChange(text: string, current: number, month: string, categ
 }
 
 /** A budgeted cell set to an amount the screen offers (a fill, a suggestion): the change, or null when nothing changes. */
-export function budgetTo(amount: number, current: number, month: string, categoryId: string, currency: Pick<Currency, 'digits'>): Change | null {
+export function budgetTo(
+  amount: number,
+  current: number,
+  month: string,
+  categoryId: string,
+  currency: Pick<Currency, 'digits'>,
+): Change | null {
   const budget = roundAmount(amount, currency.digits);
   return budget === roundAmount(current, currency.digits) ? null : { budget, month, categoryId };
 }
@@ -51,39 +75,82 @@ export interface MoveLeg {
  * With `budgeted` (what the category has budgeted now), a leg may be to or from Available to Budget (TO_BUDGET). That one
  * sets the category's budgeted figure, so it comes first: the others then add to or take from what it left.
  */
-export function moveChanges(legs: readonly MoveLeg[], month: string, categoryId: string, balance: number, cover: boolean, currency: Pick<Currency, 'digits' | 'sign'>, budgeted?: number): Change[] | null {
+export function moveChanges(
+  legs: readonly MoveLeg[],
+  month: string,
+  categoryId: string,
+  balance: number,
+  cover: boolean,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+  budgeted?: number,
+): Change[] | null {
   if (!legs.length) return null;
   const available = legs.filter((l) => l.categoryId === TO_BUDGET);
   if (available.length > (budgeted === undefined ? 0 : 1)) return null;
-  if (!legs.every((l) => Number.isFinite(l.amount) && currency.sign(l.amount) > 0 && l.categoryId !== categoryId)) return null;
+  if (!legs.every((l) => Number.isFinite(l.amount) && currency.sign(l.amount) > 0 && l.categoryId !== categoryId))
+    return null;
   const d = currency.digits;
   const total = legs.reduce((sum, l) => sum + unitsOf(l.amount, d), 0);
   if (!cover && total > Math.max(unitsOf(balance, d), 0)) return null;
   return [...available, ...legs.filter((l) => l.categoryId !== TO_BUDGET)].map((l) => {
     const amount = roundAmount(l.amount, d);
-    if (l.categoryId === TO_BUDGET) return { budget: roundAmount((budgeted ?? 0) + (cover ? amount : -amount), d), month, categoryId };
-    return cover ? { move: amount, month, from: l.categoryId, to: categoryId } : { move: amount, month, from: categoryId, to: l.categoryId };
+    if (l.categoryId === TO_BUDGET)
+      return { budget: roundAmount((budgeted ?? 0) + (cover ? amount : -amount), d), month, categoryId };
+    return cover
+      ? { move: amount, month, from: l.categoryId, to: categoryId }
+      : { move: amount, month, from: categoryId, to: l.categoryId };
   });
 }
 
 /** Money budgeted in `from` moved to `to`: one leg of moveChanges. */
-export function moveChange(amount: number, month: string, from: string, fromBalance: number, to: string, currency: Pick<Currency, 'digits' | 'sign'>): Change | null {
+export function moveChange(
+  amount: number,
+  month: string,
+  from: string,
+  fromBalance: number,
+  to: string,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): Change | null {
   return moveChanges([{ categoryId: to, amount }], month, from, fromBalance, false, currency)?.[0] ?? null;
 }
 
 /** "Transfer to Available to Budget": the amount taken off the category's budgeted. */
-export function toAvailable(amount: number, cell: CategoryMonth, month: string, categoryId: string, currency: Pick<Currency, 'digits' | 'sign'>): Change | null {
-  return currency.sign(amount) > 0 ? { budget: roundAmount(cell[0] - amount, currency.digits), month, categoryId } : null;
+export function toAvailable(
+  amount: number,
+  cell: CategoryMonth,
+  month: string,
+  categoryId: string,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): Change | null {
+  return currency.sign(amount) > 0
+    ? { budget: roundAmount(cell[0] - amount, currency.digits), month, categoryId }
+    : null;
 }
 
 /** "Move to a category" out of Available to Budget: the amount added to the category's budgeted. */
-export function fromAvailable(amount: number, cell: CategoryMonth, month: string, categoryId: string, currency: Pick<Currency, 'digits' | 'sign'>): Change | null {
-  return currency.sign(amount) > 0 ? { budget: roundAmount(cell[0] + amount, currency.digits), month, categoryId } : null;
+export function fromAvailable(
+  amount: number,
+  cell: CategoryMonth,
+  month: string,
+  categoryId: string,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): Change | null {
+  return currency.sign(amount) > 0
+    ? { budget: roundAmount(cell[0] + amount, currency.digits), month, categoryId }
+    : null;
 }
 
 /** "Cover overbudgeting": what was budgeted beyond Available to Budget taken off a category's budgeted. */
-export function coverOverbudget(availableToBudget: number, cell: CategoryMonth, month: string, categoryId: string, currency: Pick<Currency, 'digits' | 'sign'>): Change | null {
-  return currency.sign(availableToBudget) < 0 ? toAvailable(roundAmount(-availableToBudget, currency.digits), cell, month, categoryId, currency) : null;
+export function coverOverbudget(
+  availableToBudget: number,
+  cell: CategoryMonth,
+  month: string,
+  categoryId: string,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): Change | null {
+  return currency.sign(availableToBudget) < 0
+    ? toAvailable(roundAmount(-availableToBudget, currency.digits), cell, month, categoryId, currency)
+    : null;
 }
 
 /** The pickers' choice for the month's Available to Budget (Ready to Assign), beside the categories. */
@@ -94,7 +161,15 @@ export const TO_BUDGET = '__available__';
  * (TO_BUDGET), the amount added to the overspent category's budgeted; from a category, moved out of it. Null when the
  * amount is nothing or the source holds less than it, so covering never just moves the overspending somewhere else.
  */
-export function coverFrom(amount: number, overspent: CategoryMonth, month: string, from: string, holds: number, to: string, currency: Pick<Currency, 'digits' | 'sign'>): Change | null {
+export function coverFrom(
+  amount: number,
+  overspent: CategoryMonth,
+  month: string,
+  from: string,
+  holds: number,
+  to: string,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): Change | null {
   if (!Number.isFinite(amount) || currency.sign(amount) <= 0 || from === to) return null;
   if (unitsOf(amount, currency.digits) > unitsOf(holds, currency.digits)) return null;
   if (from === TO_BUDGET) return fromAvailable(amount, overspent, month, to, currency);
@@ -103,7 +178,9 @@ export function coverFrom(amount: number, overspent: CategoryMonth, month: strin
 
 /** Where Cover starts: Available to Budget when it holds the overspending, as YNAB starts; otherwise nothing chosen. */
 export function coverDefault(toBudget: number, amount: number, currency: Pick<Currency, 'digits'>): string {
-  return unitsOf(amount, currency.digits) > 0 && unitsOf(toBudget, currency.digits) >= unitsOf(amount, currency.digits) ? TO_BUDGET : '';
+  return unitsOf(amount, currency.digits) > 0 && unitsOf(toBudget, currency.digits) >= unitsOf(amount, currency.digits)
+    ? TO_BUDGET
+    : '';
 }
 
 /** Desktop's overspending choice for a category from this month on: kept in the category ('carry') or out of next month's Available to Budget. */
@@ -112,7 +189,12 @@ export function overspendingChange(carry: boolean, month: string, categoryId: st
 }
 
 /** Desktop's Quick Budget for a whole month, or with `categoryIds` for the categories picked alone. */
-export function quickBudgetChange(kind: QuickBudget, month: string, today: string, categoryIds?: readonly string[]): Change {
+export function quickBudgetChange(
+  kind: QuickBudget,
+  month: string,
+  today: string,
+  categoryIds?: readonly string[],
+): Change {
   return { quickBudget: kind, month, today, ...(categoryIds && { categoryIds: [...categoryIds] }) };
 }
 
@@ -121,7 +203,11 @@ export function quickBudgetChange(kind: QuickBudget, month: string, today: strin
  * those with money available, taken in the order picked, as far as their money goes. `covered` is what moves, `short`
  * what stays overspent. Null change when nothing can move (none overspent, or none with money).
  */
-export function coverAmong(month: Pick<Month, 'month' | 'categories'>, picked: readonly string[], digits: number): { change: Change | null; covered: number; short: number } {
+export function coverAmong(
+  month: Pick<Month, 'month' | 'categories'>,
+  picked: readonly string[],
+  digits: number,
+): { change: Change | null; covered: number; short: number } {
   const unit = 10 ** digits;
   const left = new Map(picked.map((id) => [id, Math.round((month.categories[id]?.[2] ?? 0) * unit)]));
   const donors = picked.filter((id) => (left.get(id) ?? 0) > 0);
@@ -145,7 +231,11 @@ export function coverAmong(month: Pick<Month, 'month' | 'categories'>, picked: r
     short += need;
   }
   const legs = Object.fromEntries([...moved].filter(([, n]) => n !== 0).map(([id, n]) => [id, n / unit]));
-  return { change: covered ? { coverAmong: legs, month: month.month } : null, covered: covered / unit, short: short / unit };
+  return {
+    change: covered ? { coverAmong: legs, month: month.month } : null,
+    covered: covered / unit,
+    short: short / unit,
+  };
 }
 
 /** One amount a category's budgeted cell can be filled in with: desktop's quick budget for the one category, or zero; on new YNAB's rules, its Auto-Assign. */
@@ -161,21 +251,45 @@ export interface CellFill {
  * month's Quick Budget words them, the same in both views. Amounts the cell already holds are left out, as picking them
  * would change nothing; the change a fill makes is budgetTo's (desktop) or the number pad's (phone).
  */
-export function cellFills(months: Month[], month: string, categoryId: string, today: string, currency: Pick<Currency, 'digits' | 'sign' | 'plain'>, target?: TargetProgress): CellFill[] {
+export function cellFills(
+  months: Month[],
+  month: string,
+  categoryId: string,
+  today: string,
+  currency: Pick<Currency, 'digits' | 'sign' | 'plain'>,
+  target?: TargetProgress,
+): CellFill[] {
   const cell = months.find((m) => m.month === month)?.categories[categoryId];
   const now = cell?.[0] ?? 0;
   // What meets the target or covers the overspending, first, as new YNAB's inspector lists Underfunded first.
   const short = underfundedOf(categoryId, cell, target);
-  const underfunded: CellFill[] = currency.sign(short) > 0 ? [{ kind: 'underfunded', label: 'Underfunded', amount: roundAmount(now + short, currency.digits) }] : [];
+  const underfunded: CellFill[] =
+    currency.sign(short) > 0
+      ? [{ kind: 'underfunded', label: 'Underfunded', amount: roundAmount(now + short, currency.digits) }]
+      : [];
   const label = (s: Suggestion) =>
-    s.kind === 'budgeted-last-month' ? 'Budgeted last month'
-    : s.kind === 'outflows-last-month' ? 'Outflows last month'
-    : s.kind === 'average' || s.kind === 'average-year' ? `Average outflows, last ${s.months} months`
-    : s.kind === 'scheduled' ? 'Scheduled outflows this month'
-    : `Balance to ${currency.plain(0)}`;
-  const fills = [...cellSuggestions(fromMonths(months, currency.digits), month, categoryId, today).map((s) => ({ kind: s.kind, label: label(s), amount: s.amount })), { kind: 'zero' as const, label: 'Set budget to zero', amount: 0 }];
+    s.kind === 'budgeted-last-month'
+      ? 'Budgeted last month'
+      : s.kind === 'outflows-last-month'
+        ? 'Outflows last month'
+        : s.kind === 'average' || s.kind === 'average-year'
+          ? `Average outflows, last ${s.months} months`
+          : s.kind === 'scheduled'
+            ? 'Scheduled outflows this month'
+            : `Balance to ${currency.plain(0)}`;
+  const fills = [
+    ...cellSuggestions(fromMonths(months, currency.digits), month, categoryId, today).map((s) => ({
+      kind: s.kind,
+      label: label(s),
+      amount: s.amount,
+    })),
+    { kind: 'zero' as const, label: 'Set budget to zero', amount: 0 },
+  ];
   // A suggestion of nothing is the same as zero, listed once at the end.
-  return [...underfunded, ...fills.filter((f) => currency.sign(f.amount - now) !== 0 && (f.kind === 'zero' || currency.sign(f.amount) !== 0))];
+  return [
+    ...underfunded,
+    ...fills.filter((f) => currency.sign(f.amount - now) !== 0 && (f.kind === 'zero' || currency.sign(f.amount) !== 0)),
+  ];
 }
 
 /**
@@ -184,10 +298,19 @@ export function cellFills(months: Month[], month: string, categoryId: string, to
  */
 export function underfundedChange(month: Month, owed: Record<string, number> = {}): Change | null {
   const ids = new Set([...Object.keys(month.targets ?? {}), ...Object.keys(month.categories)]);
-  const add = Object.fromEntries([...ids].flatMap((id) => {
-    const n = underfundedOf(id, month.categories[id], month.targets?.[id], id in owed ? owed[id] : undefined, month.covering?.[id] ?? 0, month.bills?.[id]?.short);
-    return n > 0 ? [[id, n]] : [];
-  }));
+  const add = Object.fromEntries(
+    [...ids].flatMap((id) => {
+      const n = underfundedOf(
+        id,
+        month.categories[id],
+        month.targets?.[id],
+        id in owed ? owed[id] : undefined,
+        month.covering?.[id] ?? 0,
+        month.bills?.[id]?.short,
+      );
+      return n > 0 ? [[id, n]] : [];
+    }),
+  );
   return Object.keys(add).length ? { underfunded: add, month: month.month } : null;
 }
 
@@ -201,7 +324,12 @@ export function autoAssignChange(option: AutoAssignOption, month: string): Chang
  * YNAB's rules its Auto-Assign (autoAssignFills), else desktop's quick budget for the cell (cellFills).
  */
 export function categoryFills(
-  view: Omit<Parameters<typeof autoAssignInputs>[0], 'rules' | 'currency' | 'months'> & { months: Month[]; today: string; rules?: string; currency: Pick<Currency, 'digits' | 'sign' | 'plain'> },
+  view: Omit<Parameters<typeof autoAssignInputs>[0], 'rules' | 'currency' | 'months'> & {
+    months: Month[];
+    today: string;
+    rules?: string;
+    currency: Pick<Currency, 'digits' | 'sign' | 'plain'>;
+  },
   month: string,
   categoryId: string,
 ): CellFill[] {
@@ -214,6 +342,10 @@ export function categoryFills(
  * On new YNAB's rules, what a category's assigned can be set to: new YNAB's Auto-Assign for the one category, worded as
  * its inspector words them, the same in both views, then nothing assigned. Amounts the cell already holds are left out.
  */
-export function autoAssignFills(view: Parameters<typeof autoAssignInputs>[0], month: string, categoryId: string): CellFill[] {
+export function autoAssignFills(
+  view: Parameters<typeof autoAssignInputs>[0],
+  month: string,
+  categoryId: string,
+): CellFill[] {
   return autoAssignCell(autoAssignInputs(view, month), categoryId);
 }

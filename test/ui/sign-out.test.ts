@@ -11,7 +11,10 @@ afterEach(async () => {
   await settings.close();
 });
 
-const view = (waiting: number, waitingElsewhere: { name: string; waiting: number }[] = []) => ({ waiting, waitingElsewhere });
+const view = (waiting: number, waitingElsewhere: { name: string; waiting: number }[] = []) => ({
+  waiting,
+  waitingElsewhere,
+});
 
 async function signOut(v: ReturnType<typeof view>, syncAll: () => Promise<string> = async () => '') {
   const onSignOut = vi.fn();

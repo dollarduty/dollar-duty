@@ -6,13 +6,25 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { derivePhone, deriveDesktop } from '../../src/theme/derive';
 import { PALETTE } from '../../src/theme/palette';
-import { CONTRAST_FILE, contrastCss, LOOK_FILE, lookCss, PAGE_COLOUR_FILES, pageColour, TOKENS_FILE, tokensShared } from './render';
+import {
+  CONTRAST_FILE,
+  contrastCss,
+  LOOK_FILE,
+  lookCss,
+  PAGE_COLOUR_FILES,
+  pageColour,
+  TOKENS_FILE,
+  tokensShared,
+} from './render';
 
 const ROOT = new URL('../../', import.meta.url);
 const path = (file: string) => new URL(file, ROOT);
 
 if (process.argv.includes('--print')) {
-  for (const [name, tokens] of [...Object.entries(derivePhone(PALETTE)), ['desktop', deriveDesktop(PALETTE)] as const]) {
+  for (const [name, tokens] of [
+    ...Object.entries(derivePhone(PALETTE)),
+    ['desktop', deriveDesktop(PALETTE)] as const,
+  ]) {
     console.log(`## ${name}`);
     for (const [k, v] of tokens) console.log(`  ${k.padEnd(28)} ${v}`);
   }

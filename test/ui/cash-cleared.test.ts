@@ -12,7 +12,8 @@ const TODAY = '2026-12-07';
 describe('clearsOnEntry', () => {
   it('is on for Cash accounts only', () => {
     expect(clearsOnEntry({ type: 'Cash' })).toBe(true);
-    for (const type of ['Checking', 'Savings', 'CreditCard', 'Paypal', 'OtherAsset']) expect(clearsOnEntry({ type })).toBe(false);
+    for (const type of ['Checking', 'Savings', 'CreditCard', 'Paypal', 'OtherAsset'])
+      expect(clearsOnEntry({ type })).toBe(false);
     expect(clearsOnEntry(undefined)).toBe(false);
   });
 });
@@ -35,8 +36,19 @@ describe('phone entry form', () => {
     expect(f.cleared).toBe(true);
   });
 
-  it('keeps an existing transaction\'s Cleared when it moves to a Cash account', () => {
-    const original = { id: 'T1', accountId: 'CHK', date: TODAY, amount: -5, payee: 'Shop', payeeId: 'P1', categoryId: 'FOOD', memo: '', cleared: false, flag: null } as unknown as Transaction;
+  it("keeps an existing transaction's Cleared when it moves to a Cash account", () => {
+    const original = {
+      id: 'T1',
+      accountId: 'CHK',
+      date: TODAY,
+      amount: -5,
+      payee: 'Shop',
+      payeeId: 'P1',
+      categoryId: 'FOOD',
+      memo: '',
+      cleared: false,
+      flag: null,
+    } as unknown as Transaction;
     let f = initialForm(original, 'CHK', TODAY, TODAY, false);
     f = entryReducer(f, { type: 'pickAccount', accountId: 'WALLET', target: false, clears: true });
     expect(f.cleared).toBe(false);

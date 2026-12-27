@@ -14,7 +14,8 @@ const read = (file: string) => readFileSync(join(new URL('../..', import.meta.ur
 /** Every colour a palette makes, by name: phone.light --x, desktop --d-x, art launch.light.paper. */
 function made(p: Palette): Map<string, string> {
   const all = new Map<string, string>();
-  for (const [block, tokens] of Object.entries(derivePhone(p))) for (const [name, value] of tokens) all.set(`${block} ${name}`, value);
+  for (const [block, tokens] of Object.entries(derivePhone(p)))
+    for (const [name, value] of tokens) all.set(`${block} ${name}`, value);
   for (const [name, value] of deriveDesktop(p)) all.set(name, value);
   const walk = (path: string, v: unknown): void => {
     if (typeof v === 'string') all.set(`art ${path}`, v);
@@ -40,11 +41,47 @@ const FAMILY: Record<Base, string[]> = {
   cream: ['dark --ios-label', '--d-n-93', 'art launch.light.paper'],
   navy: ['dark --ios-grouped-bg', '--d-n-page', '--d-n-card'],
   orange: ['light --brand-orange', '--d-o-52', '--d-viz-2', 'art launch.light.duty'],
-  accent: ['light --ios-tint', 'light --hero-bg', 'light --ios-magic', '--d-i-48', '--d-b-side', '--d-v-wash', 'art landingSketch'],
+  accent: [
+    'light --ios-tint',
+    'light --hero-bg',
+    'light --ios-magic',
+    '--d-i-48',
+    '--d-b-side',
+    '--d-v-wash',
+    'art landingSketch',
+  ],
   sage: ['light --brand-sage', 'dark --ios-tint-soft', '--d-s-31'],
-  positive: ['light --pr-pos-bg', 'dark --pr-pos-bg', 'light --ios-inflow', 'light --pr-bar-fill', '--d-l-pill', '--d-g-44', 'light --reflect-age'],
-  negative: ['light --ios-red', 'dark --ios-red', 'light --pr-neg-bg', 'dark --pr-neg-bg', 'light --pr-bar-over', 'light --ios-error-bg', 'light --reflect-debts', '--d-r-74', '--d-p-pill', '--d-p-bar', '--d-p-text'],
-  amber: ['light --pr-credit-bg', 'dark --pr-credit-bg', 'light --ios-warn-text', 'light --money-carried', '--d-a-84', '--d-y-pill', 'light --reflect-t3'],
+  positive: [
+    'light --pr-pos-bg',
+    'dark --pr-pos-bg',
+    'light --ios-inflow',
+    'light --pr-bar-fill',
+    '--d-l-pill',
+    '--d-g-44',
+    'light --reflect-age',
+  ],
+  negative: [
+    'light --ios-red',
+    'dark --ios-red',
+    'light --pr-neg-bg',
+    'dark --pr-neg-bg',
+    'light --pr-bar-over',
+    'light --ios-error-bg',
+    'light --reflect-debts',
+    '--d-r-74',
+    '--d-p-pill',
+    '--d-p-bar',
+    '--d-p-text',
+  ],
+  amber: [
+    'light --pr-credit-bg',
+    'dark --pr-credit-bg',
+    'light --ios-warn-text',
+    'light --money-carried',
+    '--d-a-84',
+    '--d-y-pill',
+    'light --reflect-t3',
+  ],
   white: ['light --ios-white', 'light --ios-grouped-cell', '--d-n-white', '--d-f-page'],
   black: ['light --ios-black', 'light --ios-dim'],
   stone: ['light --pr-text', 'light --pr-line', '--d-c-text', '--d-f-card-line', '--d-viz-0'],
@@ -96,12 +133,25 @@ describe('no colour is a pink or a magenta', () => {
     const [L, C, H] = rgbaToOklch(c);
     return C > 0.03 && L > 0.2 && (H > 312 || H < 17);
   };
-  it('knows one', () => expect(['#e0409a', '#f7a8c4', '#c2185b', '#d93a35', '#7c66e8', '#faaea4'].map(pink)).toEqual([true, true, true, false, false, false]));
+  it('knows one', () =>
+    expect(['#e0409a', '#f7a8c4', '#c2185b', '#d93a35', '#7c66e8', '#faaea4'].map(pink)).toEqual([
+      true,
+      true,
+      true,
+      false,
+      false,
+      false,
+    ]));
   for (const file of [TOKENS_FILE, CONTRAST_FILE, LOOK_FILE])
     check(file, () => {
-      const colours = [...read(file).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/#[\da-f]{3,8}\b|(?:rgba?|oklch)\([^()]*\)/gi)].map(([m]) => m);
+      const colours = [
+        ...read(file)
+          .replace(/\/\*[\s\S]*?\*\//g, '')
+          .matchAll(/#[\da-f]{3,8}\b|(?:rgba?|oklch)\([^()]*\)/gi),
+      ].map(([m]) => m);
       expect(colours.length).toBeGreaterThan(20);
       expect(colours.filter(pink)).toEqual([]);
     });
-  it('the artwork', () => expect([...made(PALETTE)].filter(([name, v]) => name.startsWith('art ') && pink(v))).toEqual([]));
+  it('the artwork', () =>
+    expect([...made(PALETTE)].filter(([name, v]) => name.startsWith('art ') && pink(v))).toEqual([]));
 });

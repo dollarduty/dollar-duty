@@ -10,7 +10,9 @@ const notices = readFileSync(new URL('./public/third-party-notices.txt', import.
 
 // The commands it prints name this version of the npm package (RUN in src/cli/setup.ts), so publish to npm before the
 // site that serves the same file.
-const { version } = JSON.parse(readFileSync(new URL('./npm/package.json', import.meta.url), 'utf8')) as { version: string };
+const { version } = JSON.parse(readFileSync(new URL('./npm/package.json', import.meta.url), 'utf8')) as {
+  version: string;
+};
 
 export default defineConfig({
   publicDir: false,
@@ -23,7 +25,12 @@ export default defineConfig({
     minify: false,
     sourcemap: false,
     rollupOptions: {
-      output: { entryFileNames: 'duty.mjs', format: 'es', inlineDynamicImports: true, banner: `#!/usr/bin/env node\n/*!\nDollar Duty, Copyright (C) 2026 Dollar Duty contributors. License: AGPL-3.0-or-later (https://www.gnu.org/licenses/agpl-3.0.html), without any warranty.\nSource: https://github.com/dollarduty/dollar-duty\n\n${notices}\n*/` },
+      output: {
+        entryFileNames: 'duty.mjs',
+        format: 'es',
+        inlineDynamicImports: true,
+        banner: `#!/usr/bin/env node\n/*!\nDollar Duty, Copyright (C) 2026 Dollar Duty contributors. License: AGPL-3.0-or-later (https://www.gnu.org/licenses/agpl-3.0.html), without any warranty.\nSource: https://github.com/dollarduty/dollar-duty\n\n${notices}\n*/`,
+      },
     },
   },
   ssr: { noExternal: true, target: 'node' },

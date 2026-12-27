@@ -13,14 +13,31 @@ export function ViewOfferBar() {
   const memory = useUiMemory();
   const offer = useOfferBar(useViewOffer(device.view, 'phone'));
   if (!offer.drawn) return null;
-  return <Bar offer={offer} onSwitch={() => location.assign(withPlace(viewHref(device.site, 'desktop', location.pathname, location.search), here(memory)))} />;
+  return (
+    <Bar
+      offer={offer}
+      onSwitch={() =>
+        location.assign(withPlace(viewHref(device.site, 'desktop', location.pathname, location.search), here(memory)))
+      }
+    />
+  );
 }
 
 function Bar({ offer, onSwitch }: { offer: OfferBar; onSwitch: () => void }) {
   const editing = useEditOpen();
   return (
-    <div ref={offer.bar} className="view-offer" data-leaving={offer.leaving || undefined} inert={offer.leaving} role="status">
-      <span className="view-offer-words">{editing ? 'Finish what you are editing to switch to the desktop view.' : 'This window has room for the desktop view.'}</span>
+    <div
+      ref={offer.bar}
+      className="view-offer"
+      data-leaving={offer.leaving || undefined}
+      inert={offer.leaving}
+      role="status"
+    >
+      <span className="view-offer-words">
+        {editing
+          ? 'Finish what you are editing to switch to the desktop view.'
+          : 'This window has room for the desktop view.'}
+      </span>
       <button type="button" className="primary view-offer-switch" disabled={editing} onClick={onSwitch}>
         Desktop view
       </button>

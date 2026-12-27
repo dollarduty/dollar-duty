@@ -84,10 +84,16 @@ describe('the back button', () => {
   });
 
   it('leaves an iPhone’s edge swipe alone, in Safari and from the home screen', () => {
-    const iphone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
+    const iphone =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148';
     expect(hasBackButton({ userAgent: iphone, maxTouchPoints: 5 })).toBe(false);
     expect(hasBackButton({ userAgent: `${iphone} Safari/604.1`, maxTouchPoints: 5 })).toBe(false);
-    expect(hasBackButton({ userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile Safari/537.36', maxTouchPoints: 5 })).toBe(true);
+    expect(
+      hasBackButton({
+        userAgent: 'Mozilla/5.0 (Linux; Android 16) Chrome/140 Mobile Safari/537.36',
+        maxTouchPoints: 5,
+      }),
+    ).toBe(true);
   });
 });
 

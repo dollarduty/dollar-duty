@@ -21,9 +21,17 @@ if (missing.length > 0) {
   // A place the phone view sent (?at=…) becomes this view's own page and month (model/place.ts), before anything reads the route.
   arrive(window.location, (href) => history.replaceState(null, '', href));
   startAppearance(device.settings);
-  startOverlay(document.documentElement, (navigator as { windowControlsOverlay?: WindowControlsOverlay }).windowControlsOverlay, () => window.innerWidth);
+  startOverlay(
+    document.documentElement,
+    (navigator as { windowControlsOverlay?: WindowControlsOverlay }).windowControlsOverlay,
+    () => window.innerWidth,
+  );
   const budgets = createBudgets(env);
-  keepWithBudget(device.settings, { settings: () => budgets.opened().settings(), keep: (changed, others) => budgets.opened().keepSettings(changed, others), watch: budgets.watch });
+  keepWithBudget(device.settings, {
+    settings: () => budgets.opened().settings(),
+    keep: (changed, others) => budgets.opened().keepSettings(changed, others),
+    watch: budgets.watch,
+  });
 
   // The offline worker, at the site's root, keeps this view's files too (vite.service-worker.ts), so the desktop view
   // opens with no signal after one visit, whichever page was visited.
@@ -37,13 +45,14 @@ if (missing.length > 0) {
   if (toLanding) location.replace('/');
 
   // biome-ignore lint/style/noNonNullAssertion: desktop/index.html has #root
-  if (!toLanding) createRoot(document.getElementById('root')!).render(
-    <StrictMode>
-      <ErrorBoundary>
-        <DesktopProvider budgets={budgets} device={device}>
-          <App />
-        </DesktopProvider>
-      </ErrorBoundary>
-    </StrictMode>,
-  );
+  if (!toLanding)
+    createRoot(document.getElementById('root')!).render(
+      <StrictMode>
+        <ErrorBoundary>
+          <DesktopProvider budgets={budgets} device={device}>
+            <App />
+          </DesktopProvider>
+        </ErrorBoundary>
+      </StrictMode>,
+    );
 }

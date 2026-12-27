@@ -5,7 +5,15 @@ import { useView } from '../data/context';
 import { Button } from '../kit';
 import { Money } from '../ui/Money';
 
-export function PaymentHint({ payment, amount, onPick }: { payment: CardPayment; amount: number | null; onPick: (amount: number) => void }) {
+export function PaymentHint({
+  payment,
+  amount,
+  onPick,
+}: {
+  payment: CardPayment;
+  amount: number | null;
+  onPick: (amount: number) => void;
+}) {
   const { currency } = useView();
   const note = paymentNote(payment, amount, currency);
   // A figure of nothing is still said (it is why the amount is blank), but isn't one to press.

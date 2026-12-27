@@ -8,7 +8,8 @@ import { Origin } from '../support/origin';
 import { sampleBudget } from '../support/sample-budget';
 
 const OTHER = '/YNAB/Other~11111111.ynab4';
-const stepsWaiting = (origin: Origin, path: string) => JSON.parse(origin.data.get(`dollar-duty.phone:${path}`) ?? '{"log":{"steps":[]}}').log.steps.length;
+const stepsWaiting = (origin: Origin, path: string) =>
+  JSON.parse(origin.data.get(`dollar-duty.phone:${path}`) ?? '{"log":{"steps":[]}}').log.steps.length;
 
 function phone() {
   const io = sampleBudget();
@@ -17,7 +18,7 @@ function phone() {
   return { origin, budgets: createBudgets(origin.tab()) };
 }
 
-describe('this phone\'s budgets', () => {
+describe("this phone's budgets", () => {
   it('has no budget open at first: the open one is empty and shows nothing', () => {
     const { budgets } = phone();
     expect(budgets.opened().path).toBe('');
@@ -55,7 +56,7 @@ describe('this phone\'s budgets', () => {
     expect(budgets.opened().view().waiting).toBe(0);
   });
 
-  it('calls a watcher once per change of the open budget, with that change\'s receipts', async () => {
+  it("calls a watcher once per change of the open budget, with that change's receipts", async () => {
     const { budgets } = phone();
     budgets.open(BUDGET);
     const current = budgets.opened();

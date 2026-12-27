@@ -55,7 +55,10 @@ function folderOf(c: GoldenCase): string {
 function expectOutcome(c: GoldenCase, problems: string[], check: 'numbers' | 'csv' | 'sync') {
   const knownBad = c.knownBad && (c.phoneWrites ? check === 'sync' : check !== 'sync');
   if (knownBad) {
-    expect(problems, `knownBad "${c.knownBad}" no longer fails; if Dollar Duty was fixed, remove knownBad from case.json`).not.toEqual([]);
+    expect(
+      problems,
+      `knownBad "${c.knownBad}" no longer fails; if Dollar Duty was fixed, remove knownBad from case.json`,
+    ).not.toEqual([]);
   } else {
     expect(problems).toEqual([]);
   }
@@ -65,7 +68,8 @@ const HEX64 = /^[0-9a-f]{64}$/;
 function expectProvenance(c: GoldenCase) {
   expect(c.madeBy.commit, 'madeBy.commit').toMatch(/^[0-9a-f]{7,40}$/);
   expect(c.madeBy.date, 'madeBy.date').toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  for (const k of ['oracleSha256', 'ynab4Sha256', 'flexSha256'] as const) expect(c.madeBy[k], `madeBy.${k}`).toMatch(HEX64);
+  for (const k of ['oracleSha256', 'ynab4Sha256', 'flexSha256'] as const)
+    expect(c.madeBy[k], `madeBy.${k}`).toMatch(HEX64);
 }
 
 /** The sync run is the same for its own test and its controls: do it once. */
@@ -139,7 +143,10 @@ type Row = { id?: string | null; name: string | null; budgeted: number; spent: n
 const cents = (n: unknown) => Math.round(Number(n ?? 0) * 100);
 
 /** A desktop row with money in it, by position, for a control to change in a copy. */
-function rowWithMoney(c: GoldenCase, field: 'budgeted' | 'spent' | 'balance' = 'budgeted'): { expected: Expected; mi: number; ri: number } {
+function rowWithMoney(
+  c: GoldenCase,
+  field: 'budgeted' | 'spent' | 'balance' = 'budgeted',
+): { expected: Expected; mi: number; ri: number } {
   const expected = readExpected(c);
   for (let mi = 0; mi < expected.result.months.length; mi++) {
     const rows = expected.result.months[mi].categories as Row[];
@@ -171,8 +178,24 @@ describe('the golden checks can fail', () => {
     const { expected, mi } = rowWithMoney(TWO);
     const changed = copyExpected(expected);
     const rows = rowsOf(changed, mi);
-    const a = rows.find((x, i) => rows.slice(i + 1).some((y) => (y.id ?? y.name) !== (x.id ?? x.name) && (cents(y.budgeted) !== cents(x.budgeted) || cents(y.spent) !== cents(x.spent) || cents(y.balance) !== cents(x.balance))));
-    const b = rows.find((y) => (y.id ?? y.name) !== (a?.id ?? a?.name) && (cents(y.budgeted) !== cents(a?.budgeted) || cents(y.spent) !== cents(a?.spent) || cents(y.balance) !== cents(a?.balance)));
+    const a = rows.find((x, i) =>
+      rows
+        .slice(i + 1)
+        .some(
+          (y) =>
+            (y.id ?? y.name) !== (x.id ?? x.name) &&
+            (cents(y.budgeted) !== cents(x.budgeted) ||
+              cents(y.spent) !== cents(x.spent) ||
+              cents(y.balance) !== cents(x.balance)),
+        ),
+    );
+    const b = rows.find(
+      (y) =>
+        (y.id ?? y.name) !== (a?.id ?? a?.name) &&
+        (cents(y.budgeted) !== cents(a?.budgeted) ||
+          cents(y.spent) !== cents(a?.spent) ||
+          cents(y.balance) !== cents(a?.balance)),
+    );
     expect(a, 'no two rows with different numbers to swap').toBeDefined();
     [a!.id, b!.id] = [b!.id, a!.id];
     const r = await compareResult(folderOf(TWO), changed.result, TWO.month);
@@ -185,7 +208,14 @@ describe('the golden checks can fail', () => {
     const header = rows[0];
     const [cMonth, cBud] = ['Month', 'Budgeted'].map((h) => header.findIndex((x) => x.trim() === h));
     const { first, last } = monthsWindow(TWO);
-    const at = rows.findIndex((r, i) => i > 0 && parseMonth(r[cMonth] ?? '') && parseMonth(r[cMonth])! >= first && parseMonth(r[cMonth])! <= last && parseMoney(r[cBud] ?? '') !== 0);
+    const at = rows.findIndex(
+      (r, i) =>
+        i > 0 &&
+        parseMonth(r[cMonth] ?? '') &&
+        parseMonth(r[cMonth])! >= first &&
+        parseMonth(r[cMonth])! <= last &&
+        parseMoney(r[cBud] ?? '') !== 0,
+    );
     expect(at, 'no Budgeted cell in a shown month to change').toBeGreaterThan(0);
     rows[at][cBud] = ((parseMoney(rows[at][cBud]) + 1) / 100).toFixed(2);
     const text = rows.map((r) => r.map((cell) => `"${cell.replaceAll('"', '""')}"`).join(',')).join('\n');
@@ -206,16 +236,18 @@ describe('the golden checks can fail', () => {
     expect(r.problems.length).toBeGreaterThan(0);
   });
 
-  it('sync: one changed cent in desktop\'s state is caught', async () => {
+  it("sync: one changed cent in desktop's state is caught", async () => {
     const { mine, theirs } = await syncState(SYNC);
     const changed = new Map(theirs);
-    const txn = [...changed.values()].find((e) => e.entityType === 'transaction' && typeof e.amount === 'number' && !e.isTombstone)!;
+    const txn = [...changed.values()].find(
+      (e) => e.entityType === 'transaction' && typeof e.amount === 'number' && !e.isTombstone,
+    )!;
     changed.set(txn.entityId, { ...txn, amount: Math.round((Number(txn.amount) + 0.01) * 100) / 100 });
     const r = compareSyncStates(mine, changed);
     expect(r.problems.length).toBeGreaterThan(0);
   });
 
-  it('sync: one dropped entity in desktop\'s state is caught', async () => {
+  it("sync: one dropped entity in desktop's state is caught", async () => {
     const { mine, theirs } = await syncState(SYNC);
     const changed = new Map(theirs);
     const txn = [...changed.values()].find((e) => e.entityType === 'transaction' && !e.isTombstone)!;
@@ -224,7 +256,7 @@ describe('the golden checks can fail', () => {
     expect(r.problems.length).toBeGreaterThan(0);
   });
 
-  it('sync: two swapped entity ids in desktop\'s state are caught', async () => {
+  it("sync: two swapped entity ids in desktop's state are caught", async () => {
     const { mine, theirs } = await syncState(SYNC);
     const [a, b] = [...theirs.values()].filter((e) => e.entityType === 'transaction' && !e.isTombstone);
     const changed = new Map(theirs);

@@ -59,7 +59,8 @@ export function parseCsv(text: string): string[][] {
 export function parseMoney(s: string): number {
   const neg = /^\s*-|\(/.test(s);
   const digits = s.replace(/[^\d.,]/g, '');
-  const normalized = /,\d{1,2}$/.test(digits) && !digits.includes('.') ? digits.replace(',', '.') : digits.replace(/,/g, '');
+  const normalized =
+    /,\d{1,2}$/.test(digits) && !digits.includes('.') ? digits.replace(',', '.') : digits.replace(/,/g, '');
   const v = Math.round(parseFloat(normalized || '0') * 100);
   return neg ? -v : v;
 }
@@ -87,7 +88,12 @@ function displayName(c: Entity): string {
  * The judge itself, on desktop's CSV text, at the month the phone is in (`month`, "yyyy-mm"). The golden replay passes
  * a month fixed by the case, so a golden does not change as today's date does; `judgeMath` below passes today's.
  */
-export async function judgeMathText(folder: string, budgetText: string, registerText: string | undefined, month: string) {
+export async function judgeMathText(
+  folder: string,
+  budgetText: string,
+  registerText: string | undefined,
+  month: string,
+) {
   const loaded = await openFolder(nodeIO, folder, { as: 'phone' });
   const shown = readBudget(loaded.entities, undefined, undefined, month);
   // Category and account names come from the folder as desktop wrote it; the numbers from what the screens show.
@@ -105,7 +111,15 @@ export async function judgeMathText(folder: string, budgetText: string, register
   const rows = parseCsv(budgetText);
   const header = rows[0];
   const col = (name: string) => header.findIndex((h) => h.trim() === name);
-  const [cMonth, cCat, cMaster, cSub, cBud, cOut, cBal] = ['Month', 'Category', 'Master Category', 'Sub Category', 'Budgeted', 'Outflows', 'Category Balance'].map(col);
+  const [cMonth, cCat, cMaster, cSub, cBud, cOut, cBal] = [
+    'Month',
+    'Category',
+    'Master Category',
+    'Sub Category',
+    'Budgeted',
+    'Outflows',
+    'Category Balance',
+  ].map(col);
   const byMonth = new Map(shown.months.map((m) => [m.month, m]));
   let cells = 0;
   let olderThanShown = 0;
@@ -137,7 +151,8 @@ export async function judgeMathText(folder: string, budgetText: string, register
     ] as const) {
       cells++;
       // Desktop prints outflows either as a positive spend or as a negative amount; accept the sign it uses consistently.
-      if (csv !== ours) problems.push(`${month} ${masterName}/${subName} ${name}: desktop ${csv / 100}, Dollar Duty ${ours / 100}`);
+      if (csv !== ours)
+        problems.push(`${month} ${masterName}/${subName} ${name}: desktop ${csv / 100}, Dollar Duty ${ours / 100}`);
     }
   }
 
@@ -148,15 +163,21 @@ export async function judgeMathText(folder: string, budgetText: string, register
     const ci = (n: string) => h.findIndex((x) => x.trim() === n);
     const [rAcc, rOut, rIn] = [ci('Account'), ci('Outflow'), ci('Inflow')];
     const totals = new Map<string, number>();
-    for (const r of reg.slice(1)) totals.set(r[rAcc], (totals.get(r[rAcc]) ?? 0) + parseMoney(r[rIn]) - parseMoney(r[rOut]));
+    for (const r of reg.slice(1))
+      totals.set(r[rAcc], (totals.get(r[rAcc]) ?? 0) + parseMoney(r[rIn]) - parseMoney(r[rOut]));
     // Accounts tab: each open account's working balance, cleared plus uncleared. Closed accounts aren't shown.
-    const closed = new Set(live.filter((e) => e.entityType === 'account' && e.hidden).map((a) => String(a.accountName)));
+    const closed = new Set(
+      live.filter((e) => e.entityType === 'account' && e.hidden).map((a) => String(a.accountName)),
+    );
     for (const [name, total] of totals) {
       if (closed.has(name)) continue;
       const a = shown.accounts.find((x) => x.name === name);
       const ours = a ? cents(a.cleared + a.uncleared) : undefined;
       accountsChecked++;
-      if (ours !== total) problems.push(`account ${name}: desktop ${total / 100}, Dollar Duty ${ours === undefined ? 'missing' : ours / 100}`);
+      if (ours !== total)
+        problems.push(
+          `account ${name}: desktop ${total / 100}, Dollar Duty ${ours === undefined ? 'missing' : ours / 100}`,
+        );
     }
   }
   return { cells, unmatched, olderThanShown, accountsChecked, problems, irregular: shown.irregular };
@@ -164,13 +185,20 @@ export async function judgeMathText(folder: string, budgetText: string, register
 
 /** The judge as the Mac-side checks run it: at the month this machine's clock is in, the CSVs read from disk. */
 export async function judgeMath(folder: string, budgetCsv: string, registerCsv?: string) {
-  return judgeMathText(folder, readFileSync(budgetCsv, 'utf8'), registerCsv ? readFileSync(registerCsv, 'utf8') : undefined, dayAt(Date.now()).slice(0, 7));
+  return judgeMathText(
+    folder,
+    readFileSync(budgetCsv, 'utf8'),
+    registerCsv ? readFileSync(registerCsv, 'utf8') : undefined,
+    dayAt(Date.now()).slice(0, 7),
+  );
 }
 
 if (process.argv.some((a) => a.endsWith('.csv'))) {
   const [folder, budgetCsv, registerCsv] = process.argv.slice(2).filter((a) => a !== '--');
   const r = await judgeMath(folder, budgetCsv, registerCsv);
-  console.log(`${r.cells} budget cells and ${r.accountsChecked} account balances compared; ${r.unmatched} rows unmatched; ${r.olderThanShown} rows older than the 48 months the phone shows; ${r.problems.length} problems`);
+  console.log(
+    `${r.cells} budget cells and ${r.accountsChecked} account balances compared; ${r.unmatched} rows unmatched; ${r.olderThanShown} rows older than the 48 months the phone shows; ${r.problems.length} problems`,
+  );
   for (const p of r.problems.slice(0, 40)) console.log(`  ${p}`);
   if (r.irregular.length) console.log(`  inputs not in whole paise: ${r.irregular.slice(0, 5).join('; ')}`);
   process.exitCode = r.problems.length ? 1 : 0;

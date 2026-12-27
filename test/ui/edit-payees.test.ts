@@ -19,9 +19,23 @@ async function typeAndLeave(input: HTMLInputElement, value: string) {
   await act(async () => void input.dispatchEvent(new Event('focusout', { bubbles: true })));
 }
 
-const payee = (id: string, name: string, more: Partial<Payee> = {}): Payee => ({ id, name, autoFillCategoryId: null, autoFillMemo: '', autoFillAmount: 0, rules: [], used: true, ...more });
+const payee = (id: string, name: string, more: Partial<Payee> = {}): Payee => ({
+  id,
+  name,
+  autoFillCategoryId: null,
+  autoFillMemo: '',
+  autoFillAmount: 0,
+  rules: [],
+  used: true,
+  ...more,
+});
 const SHOP = payee('SHOP', 'Shop', { rules: [{ id: 'R1', operator: 'Contains', operand: 'shop' }] });
-const PAYEES = [payee('MAIN', 'Main St Shop'), SHOP, payee('IDLE', 'Idle Shop', { used: false }), payee('CAFE', 'Cafe')];
+const PAYEES = [
+  payee('MAIN', 'Main St Shop'),
+  SHOP,
+  payee('IDLE', 'Idle Shop', { used: false }),
+  payee('CAFE', 'Cafe'),
+];
 
 async function shown(payees = PAYEES) {
   const root = document.createElement('div');
@@ -31,10 +45,19 @@ async function shown(payees = PAYEES) {
   const onAutofill = vi.fn();
   await act(async () =>
     render(
-      createElement(EditPayeesSheet, { payees, hidden: [], categories: [{ id: 'FOOD', name: 'Groceries', group: 'Everyday', income: false }], autofill: { category: true, memo: false, amount: false }, onAutofill, onChange: (c) => changes.push(c), onMode: async (id, mode) => {
-        modes.push([id, mode]);
-        return '';
-      }, onClose: () => undefined }),
+      createElement(EditPayeesSheet, {
+        payees,
+        hidden: [],
+        categories: [{ id: 'FOOD', name: 'Groceries', group: 'Everyday', income: false }],
+        autofill: { category: true, memo: false, amount: false },
+        onAutofill,
+        onChange: (c) => changes.push(c),
+        onMode: async (id, mode) => {
+          modes.push([id, mode]);
+          return '';
+        },
+        onClose: () => undefined,
+      }),
       root,
     ),
   );
@@ -46,7 +69,9 @@ async function shown(payees = PAYEES) {
 describe('Edit Payees', () => {
   it('keeps the autofill switches on this phone', async () => {
     const { root, onAutofill } = await shown();
-    const memo = [...root.querySelectorAll('label')].find((l) => l.textContent?.includes('Memo'))?.querySelector('input') as HTMLInputElement;
+    const memo = [...root.querySelectorAll('label')]
+      .find((l) => l.textContent?.includes('Memo'))
+      ?.querySelector('input') as HTMLInputElement;
     await act(async () => {
       // A tap: React hears a checkbox by its click, not a change event.
       memo.click();
@@ -97,7 +122,9 @@ describe('Edit Payees', () => {
     });
     expect(changes.at(-1)).toEqual({ payeeCategory: 'CAFE', categoryId: 'FOOD' });
     // With no rules, there is nothing to rename.
-    expect([...root.querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Rename Existing Transactions')).toBe(false);
+    expect(
+      [...root.querySelectorAll('button')].some((b) => b.textContent?.trim() === 'Rename Existing Transactions'),
+    ).toBe(false);
   });
 
   const pick = (root: HTMLElement, label: string, value: string) =>

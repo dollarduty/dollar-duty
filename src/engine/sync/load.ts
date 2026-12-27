@@ -126,7 +126,9 @@ export interface LoadOptions {
  * the full file's entities as read, before any diff: for a screen to list the budget's names while the diffs come in.
  * Nothing may change it.
  */
-export type LoadProgress = { step: 'read' } | { step: 'changes'; done: number; total: number; from?: ReadonlyMap<string, Entity> };
+export type LoadProgress =
+  | { step: 'read' }
+  | { step: 'changes'; done: number; total: number; from?: ReadonlyMap<string, Entity> };
 
 /** Tells `onProgress`, if there is one; a listener that throws stops nothing. */
 function tell(onProgress: LoadOptions['onProgress'], progress: LoadProgress) {
@@ -145,9 +147,15 @@ interface Source {
   text?: () => string | null;
 }
 
-export async function loadReplica(io: SyncIO, state: FolderState, opts: LoadOptions): Promise<{ replica: Replica; report: LoadReport }> {
+export async function loadReplica(
+  io: SyncIO,
+  state: FolderState,
+  opts: LoadOptions,
+): Promise<{ replica: Replica; report: LoadReport }> {
   if (state.unreadableDevices.length && opts.mode === 'desktop') {
-    throw new Error(`Desktop cannot read device file ${state.unreadableDevices[0].file}: ${state.unreadableDevices[0].error}`);
+    throw new Error(
+      `Desktop cannot read device file ${state.unreadableDevices[0].file}: ${state.unreadableDevices[0].error}`,
+    );
   }
   const attempts: LoadReport['attempts'] = [];
   // Every device's folder is listed before any snapshot is read: the diffs to replay, and a store that keeps what it
@@ -175,12 +183,23 @@ export async function loadReplica(io: SyncIO, state: FolderState, opts: LoadOpti
   try {
     // The diffs the best snapshot's device says it covers are likely the ones to replay: fetch them while the
     // snapshot downloads. The snapshot's own knowledge is what decides, so a wrong guess only costs reads.
-    const guess = opts.snapshot ? opts.snapshot.knowledge : snapshotCandidates(state.devices.map((d) => d.device))[0]?.knowledgeInFullBudgetFile;
+    const guess = opts.snapshot
+      ? opts.snapshot.knowledge
+      : snapshotCandidates(state.devices.map((d) => d.device))[0]?.knowledgeInFullBudgetFile;
     if (opts.snapshot || sources.length) {
       const known = parseVV(guess) ?? new Map<string, number>();
       prefetch.start(planImport(known, diffCandidates(diffs, opts)).canImport.map((c) => c.ref));
     }
-    return await loadFrom(io, diffs, sources, maxAttempts, attempts, opts, prefetch, state.unreadableDevices.length === 0);
+    return await loadFrom(
+      io,
+      diffs,
+      sources,
+      maxAttempts,
+      attempts,
+      opts,
+      prefetch,
+      state.unreadableDevices.length === 0,
+    );
   } finally {
     prefetch.stop();
   }
@@ -214,10 +233,15 @@ async function loadFrom(
     }
     // Before the replay: the file as it was read, nothing of the diffs in it.
     const text = opts.checkRewrite ? source.text?.() : null;
-    const snapshotRewrite = text ? compareFullFiles(serializeFull(snap.entities, snap.knowledge ?? '', snap.extraRoot, snap.childless), text) : null;
+    const snapshotRewrite = text
+      ? compareFullFiles(serializeFull(snap.entities, snap.knowledge ?? '', snap.extraRoot, snap.childless), text)
+      : null;
     try {
       const result = await replay(io, diffs, snap, opts, prefetch);
-      return { replica: result.replica, report: { ...result.report, snapshotDevice: source.device, snapshotRewrite, attempts } };
+      return {
+        replica: result.replica,
+        report: { ...result.report, snapshotDevice: source.device, snapshotRewrite, attempts },
+      };
     } catch (e) {
       // Desktop rethrows a broken chain at once instead of trying the next snapshot. A store failure is not the
       // snapshot's fault either.
@@ -226,20 +250,29 @@ async function loadFrom(
     }
   }
   const why = `Could not load this budget: ${attempts.map((a) => `${a.device}: ${a.error}`).join('; ') || 'no device has a full snapshot'}`;
-  throw everyDeviceRead && tried.length > 0 && broken === tried.length ? new UnreadableBudgetError(why) : new Error(why);
+  throw everyDeviceRead && tried.length > 0 && broken === tried.length
+    ? new UnreadableBudgetError(why)
+    : new Error(why);
 }
 
 function diffCandidates(diffs: PlanInput<DiffRef>[], opts: LoadOptions) {
   return diffs.filter((c) => !opts.upTo || dominatesEnd(opts.upTo, c.name));
 }
 
-async function replay(io: SyncIO, diffs: PlanInput<DiffRef>[], snap: Snapshot, opts: LoadOptions, prefetch: Prefetcher<DiffRef>) {
+async function replay(
+  io: SyncIO,
+  diffs: PlanInput<DiffRef>[],
+  snap: Snapshot,
+  opts: LoadOptions,
+  prefetch: Prefetcher<DiffRef>,
+) {
   const knowledge = parseVV(snap.knowledge) ?? new Map<string, number>();
   const replica = new Replica({ device: opts.device, childless: snap.childless }, snap.entities, knowledge);
   const candidates = diffCandidates(diffs, opts);
   // The diffs are all read before any is taken in (importPlanned), so `from` is the full file as read while they come.
   const from = snap.entities;
-  const onProgress = opts.onProgress && ((p: LoadProgress) => opts.onProgress?.(p.step === 'changes' ? { ...p, from } : p));
+  const onProgress =
+    opts.onProgress && ((p: LoadProgress) => opts.onProgress?.(p.step === 'changes' ? { ...p, from } : p));
   const done = await importAvailable(
     replica,
     candidates,
@@ -280,7 +313,13 @@ export async function importAvailable<T>(
   mode: LoadOptions['mode'],
   prefetch?: Prefetcher<T>,
   onProgress?: LoadOptions['onProgress'],
-): Promise<{ imported: number; cantImport: string[]; alreadyKnown: string[]; unreadableDiffs: LoadReport['unreadableDiffs']; report: ImportReport }> {
+): Promise<{
+  imported: number;
+  cantImport: string[];
+  alreadyKnown: string[];
+  unreadableDiffs: LoadReport['unreadableDiffs'];
+  report: ImportReport;
+}> {
   const unreadableDiffs: LoadReport['unreadableDiffs'] = [];
   const own = !prefetch;
   const pf = prefetch ?? new Prefetcher<T>(read);
@@ -299,7 +338,13 @@ async function importPlanned<T>(
   mode: LoadOptions['mode'],
   unreadableDiffs: LoadReport['unreadableDiffs'],
   onProgress?: LoadOptions['onProgress'],
-): Promise<{ imported: number; cantImport: string[]; alreadyKnown: string[]; unreadableDiffs: LoadReport['unreadableDiffs']; report: ImportReport }> {
+): Promise<{
+  imported: number;
+  cantImport: string[];
+  alreadyKnown: string[];
+  unreadableDiffs: LoadReport['unreadableDiffs'];
+  report: ImportReport;
+}> {
   for (;;) {
     const plan = planImport(replica.knowledge, candidates);
     // All of the plan's diffs are asked for now; they are taken in one at a time, in plan order, so the first bad one
@@ -328,7 +373,8 @@ async function importPlanned<T>(
       candidates = candidates.filter((c) => c !== bad);
       continue;
     }
-    if (plan.cantImport.length && mode === 'desktop') throw new BrokenDiffChainError(plan.cantImport.map((c) => fileOf(c.ref)));
+    if (plan.cantImport.length && mode === 'desktop')
+      throw new BrokenDiffChainError(plan.cantImport.map((c) => fileOf(c.ref)));
     const report = replica.importDiffs(diffs);
     return {
       imported: diffs.length,

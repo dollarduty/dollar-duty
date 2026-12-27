@@ -27,7 +27,14 @@ afterEach(async () => {
 /** The app, as the shell mounts it, over one fake phone. */
 async function mountApp(origin: Origin) {
   const budget = createBudget(origin.tab());
-  const device: Device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE };
+  const device: Device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  };
   const host = document.body.appendChild(document.createElement('div'));
   hosts.push(host);
   await act(() => render(createElement(App, { budgets: budget, device }), host));
@@ -41,12 +48,18 @@ describe('the connect screen', () => {
     origin.settings.prefs.set({ appKey: 'key-1' });
     const { host } = await mountApp(origin);
     expect(host.textContent).toContain('Open or create a budget');
-    expect([...host.querySelectorAll('a')].find((a) => a.textContent?.includes('Try the demo'))?.getAttribute('href')).toBe('/demo');
-    await act(() => [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Open or create a budget'))!.click());
+    expect(
+      [...host.querySelectorAll('a')].find((a) => a.textContent?.includes('Try the demo'))?.getAttribute('href'),
+    ).toBe('/demo');
+    await act(() =>
+      [...host.querySelectorAll('button')].find((b) => b.textContent?.includes('Open or create a budget'))!.click(),
+    );
     // The phone view warns once before leaving for Dropbox; Continue anyway carries on.
     const dialog = document.body.querySelector('.landing-install');
     expect(dialog?.textContent).toContain('Add to Home Screen first');
-    await act(() => [...(dialog?.querySelectorAll('button') ?? [])].find((b) => b.textContent === 'Continue anyway')!.click());
+    await act(() =>
+      [...(dialog?.querySelectorAll('button') ?? [])].find((b) => b.textContent === 'Continue anyway')!.click(),
+    );
     expect(origin.signInWith).toEqual(['key-1']);
   });
 });
@@ -65,7 +78,11 @@ describe('finishing a sign-in', () => {
     origin.signedIn = false;
     origin.returning = new Error('Dropbox sign-in was cancelled. Try again to connect.');
     const { host } = await mountApp(origin);
-    await vi.waitFor(() => expect(host.querySelector('.banner.error[role="alert"]')?.textContent).toBe('Dropbox sign-in was cancelled. Try again to connect.'));
+    await vi.waitFor(() =>
+      expect(host.querySelector('.banner.error[role="alert"]')?.textContent).toBe(
+        'Dropbox sign-in was cancelled. Try again to connect.',
+      ),
+    );
     const banner = host.querySelector<HTMLElement>('.banner.error')!;
     expect(banner.querySelector('.banner-icon')).not.toBeNull();
     await act(() => banner.querySelector<HTMLButtonElement>('.toast-close')!.click());
@@ -78,7 +95,14 @@ describe('the email', () => {
   const Email = () => createElement('span', null, useAccountEmail());
 
   async function emailOf(origin: Origin) {
-    const device: Device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE };
+    const device: Device = {
+      settings: origin.settings,
+      builtInAppKey: false,
+      storageKept: () => origin.kept,
+      account: origin.account,
+      view: origin.view,
+      site: SITE,
+    };
     const host = document.body.appendChild(document.createElement('div'));
     hosts.push(host);
     await act(() => render(createElement(DeviceProvider, { value: device }, createElement(Email, null)), host));

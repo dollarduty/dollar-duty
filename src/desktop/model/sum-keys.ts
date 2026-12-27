@@ -9,7 +9,13 @@ const OPS = new Set(['+', '*', '/']);
  * Whether `key`, typed into a field holding `value` with the whole of it selected (as a field opens), should go on
  * from the figure: the caret goes to the end, and the key is typed after it. Text partly selected or typed into is left alone.
  */
-export function continuesSum(key: string, value: string, start: number | null, end: number | null, minus: boolean): boolean {
+export function continuesSum(
+  key: string,
+  value: string,
+  start: number | null,
+  end: number | null,
+  minus: boolean,
+): boolean {
   const figure = value.trim();
   if (!figure || start !== 0 || end !== value.length) return false;
   if (OPS.has(key)) return true;

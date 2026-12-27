@@ -3,9 +3,22 @@
 // in the bar's menu. It draws a place and asks for another; the address is the shell's (ui/shell/docs-site.tsx).
 import { type KeyboardEvent, type MouseEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import ours from '../../assets/brand/icon.svg';
-import { DOC_GROUPS, DOC_PAGES, type DocPage, type DocPlace, docGroup, docHref, docPage, partId, searchDocs } from './docs-pages';
+import {
+  DOC_GROUPS,
+  DOC_PAGES,
+  type DocPage,
+  type DocPlace,
+  docGroup,
+  docHref,
+  docPage,
+  partId,
+  searchDocs,
+} from './docs-pages';
 
-const FILES = import.meta.glob<string>(['../../assets/landing/{budget,carry}-desktop-*.png', '../../assets/landing/import/*.webp'], { eager: true, import: 'default', query: '?url' });
+const FILES = import.meta.glob<string>(
+  ['../../assets/landing/{budget,carry}-desktop-*.png', '../../assets/landing/import/*.webp'],
+  { eager: true, import: 'default', query: '?url' },
+);
 
 export interface DocsProps {
   /** `moved` when the person went there from a link here (or a link names a part): it is then scrolled to. Going back is the browser's to scroll. */
@@ -23,11 +36,23 @@ const Glyph = ({ d }: { d: string }) => (
 );
 const CHEVRON = 'M9 6l6 6-6 6';
 const LENS = 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l4.5 4.5';
-const SUN = 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';
+const SUN =
+  'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4';
 const MOON = 'M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z';
 
 /** A link to a docs page: drawn in place on a plain click, and the browser's own (a new tab, a copy) otherwise. */
-function To({ to, go, children, ...rest }: { to: DocPlace; go: Go; children: ReactNode; className?: string; 'aria-current'?: 'page' | 'location' }) {
+function To({
+  to,
+  go,
+  children,
+  ...rest
+}: {
+  to: DocPlace;
+  go: Go;
+  children: ReactNode;
+  className?: string;
+  'aria-current'?: 'page' | 'location';
+}) {
   const onClick = (e: MouseEvent) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
@@ -51,7 +76,12 @@ function Tree({ at, go }: { at: string; go: Go }) {
         const shown = open.includes(name);
         return (
           <li key={name}>
-            <button type="button" className="docs-group" aria-expanded={shown} onClick={() => setOpen((o) => (shown ? o.filter((n) => n !== name) : [...o, name]))}>
+            <button
+              type="button"
+              className="docs-group"
+              aria-expanded={shown}
+              onClick={() => setOpen((o) => (shown ? o.filter((n) => n !== name) : [...o, name]))}
+            >
               {name}
               <Glyph d={CHEVRON} />
             </button>
@@ -59,7 +89,12 @@ function Tree({ at, go }: { at: string; go: Go }) {
               <ul>
                 {pages.map((p) => (
                   <li key={p.id}>
-                    <To to={{ page: p.id }} go={go} className="docs-page" aria-current={p.id === at ? 'page' : undefined}>
+                    <To
+                      to={{ page: p.id }}
+                      go={go}
+                      className="docs-page"
+                      aria-current={p.id === at ? 'page' : undefined}
+                    >
                       {p.title}
                     </To>
                   </li>
@@ -117,7 +152,14 @@ function Search({ go, big }: { go: Go; big?: boolean }) {
     // biome-ignore lint/a11y/noStaticElementInteractions: the arrow keys move between the field and its results
     <div className={`docs-search${big ? ' is-big' : ''}`} ref={box} onKeyDown={onKeyDown} onBlur={onBlur}>
       <Glyph d={LENS} />
-      <input ref={field} type="search" aria-label="Search the docs" placeholder={big ? 'Search the docs' : 'Search'} value={q} onInput={(e) => setQ(e.currentTarget.value)} />
+      <input
+        ref={field}
+        type="search"
+        aria-label="Search the docs"
+        placeholder={big ? 'Search the docs' : 'Search'}
+        value={q}
+        onInput={(e) => setQ(e.currentTarget.value)}
+      />
       {!q && <kbd>{isMac ? '⌘K' : 'Ctrl K'}</kbd>}
       {q.trim() && (
         <div className="docs-found">
@@ -141,8 +183,11 @@ function useReading(ids: string[]) {
   useEffect(() => {
     const all = key.split(',');
     const look = () => {
-      const passed = all.filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY) < 130);
-      const end = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && window.scrollY > 0;
+      const passed = all.filter(
+        (id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Number.POSITIVE_INFINITY) < 130,
+      );
+      const end =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2 && window.scrollY > 0;
       setAt((end ? all.at(-1) : passed.at(-1)) ?? all[0]);
     };
     look();
@@ -220,7 +265,13 @@ function Bar({ at, go, dark, onToggleTheme }: { at: string; go: Go; dark: boolea
   return (
     <header className="landing-nav docs-bar">
       <div className="landing-nav-in">
-        <button type="button" className="landing-burger" aria-expanded={open} aria-controls="docs-menu" onClick={() => setOpen((o) => !o)}>
+        <button
+          type="button"
+          className="landing-burger"
+          aria-expanded={open}
+          aria-controls="docs-menu"
+          onClick={() => setOpen((o) => !o)}
+        >
           <span className="landing-sr">Menu</span>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d={open ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} />
@@ -241,7 +292,13 @@ function Bar({ at, go, dark, onToggleTheme }: { at: string; go: Go; dark: boolea
           <a href="/demo">Demo</a>
         </nav>
         <Search go={pick} />
-        <button type="button" className="landing-theme" aria-label={themeLabel} title={themeLabel} onClick={onToggleTheme}>
+        <button
+          type="button"
+          className="landing-theme"
+          aria-label={themeLabel}
+          title={themeLabel}
+          onClick={onToggleTheme}
+        >
           {themeGlyph}
         </button>
         <a href="/" className="landing-btn landing-btn-primary landing-nav-cta">
@@ -320,7 +377,10 @@ export function Docs({ place, onGo, dark, onToggleTheme }: DocsProps) {
               <img className="brand-icon" src={ours} alt="" width={30} height={30} />
               <span>Dollar Duty</span>
             </a>
-            <p>An independent project: not made by, affiliated with or endorsed by YNAB or Dropbox. YNAB is a trademark of its owner.</p>
+            <p>
+              An independent project: not made by, affiliated with or endorsed by YNAB or Dropbox. YNAB is a trademark
+              of its owner.
+            </p>
           </div>
           <nav className="landing-foot-links" aria-label="Footer">
             <h3>Explore</h3>

@@ -27,7 +27,13 @@ export function PayeePicker({
 }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const sections = useMemo(() => (q ? [{ letter: '', items: findAll(payees, q, (p) => p.name) }].filter((s) => s.items.length) : groupByLetter(payees)), [payees, q]);
+  const sections = useMemo(
+    () =>
+      q
+        ? [{ letter: '', items: findAll(payees, q, (p) => p.name) }].filter((s) => s.items.length)
+        : groupByLetter(payees),
+    [payees, q],
+  );
   // The same name but for case, accents and punctuation is that payee, not a new one ("traderjoes", Trader Joe's).
   const exact = q ? payees.find((p) => findScore(p.name, q) === 0) : undefined;
   // While searching, only a query that starts one of its words ("tra", "between") keeps the Transfer row.
@@ -38,7 +44,13 @@ export function PayeePicker({
   };
   return (
     <div className="ios-page-body">
-      <SearchField value={query} placeholder="Find or add a payee" onInput={setQuery} onEnter={pickTyped} focusOnMount />
+      <SearchField
+        value={query}
+        placeholder="Find or add a payee"
+        onInput={setQuery}
+        onEnter={pickTyped}
+        focusOnMount
+      />
       {q && !exact && (
         <Section>
           <button type="button" className="ios-row tinted" onClick={pickTyped}>
@@ -72,7 +84,10 @@ export function PayeePicker({
       {!q && !sections.length && !transferShown && (
         <div className="ios-empty">
           <strong>No Payees Yet</strong>
-          <span>Payees can be a specific person or business, or something more general like “Paycheck”. Start typing to create a payee.</span>
+          <span>
+            Payees can be a specific person or business, or something more general like “Paycheck”. Start typing to
+            create a payee.
+          </span>
         </div>
       )}
     </div>

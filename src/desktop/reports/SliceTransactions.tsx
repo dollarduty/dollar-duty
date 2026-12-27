@@ -16,7 +16,14 @@ export function useEscapeClears(selected: string | undefined, clear: () => void)
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.defaultPrevented) return;
       const t = e.target as HTMLElement | null;
-      if (t && (t.closest('input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]') || t.isContentEditable)) return;
+      if (
+        t &&
+        (t.closest(
+          'input, textarea, select, [contenteditable="true"], [role="dialog"], [role="menu"], [role="listbox"]',
+        ) ||
+          t.isContentEditable)
+      )
+        return;
       e.preventDefault();
       latest.current();
     };
@@ -34,7 +41,11 @@ export function useBroughtIntoView(picked: string | undefined): Ref<HTMLElement>
     if (!picked || !el || !page) return;
     const box = el.getBoundingClientRect();
     const under = box.bottom - page.getBoundingClientRect().bottom;
-    if (under > 0) page.scrollBy({ top: under, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    if (under > 0)
+      page.scrollBy({
+        top: under,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      });
   }, [picked]);
   return panel;
 }
@@ -60,11 +71,34 @@ function useKeepsWheel(): Ref<HTMLUListElement> {
 /** The transactions behind what is selected on a report's chart: newest first, each a compact two-line row that opens its
  * transaction in its account's register, with the selection's figure and total line. `back` names the list it stands in
  * for; without one it is a panel of its own, with a close button. `categories`: each row names its category. */
-export function SliceTransactions({ label, lines, total, categories, back, onClose, onExclude, panel }: { label: string; lines: SliceLine[]; total: number; categories: boolean; back?: string; onClose: () => void; onExclude?: () => void; panel?: Ref<HTMLElement> }) {
+export function SliceTransactions({
+  label,
+  lines,
+  total,
+  categories,
+  back,
+  onClose,
+  onExclude,
+  panel,
+}: {
+  label: string;
+  lines: SliceLine[];
+  total: number;
+  categories: boolean;
+  back?: string;
+  onClose: () => void;
+  onExclude?: () => void;
+  panel?: Ref<HTMLElement>;
+}) {
   const { currency } = useView();
   const list = useKeepsWheel();
   return (
-    <section ref={panel} className="dd-surface dd-spend-card dd-spend-table dd-spend-transactions" aria-label="Transactions" data-keeps-selection>
+    <section
+      ref={panel}
+      className="dd-surface dd-spend-card dd-spend-table dd-spend-transactions"
+      aria-label="Transactions"
+      data-keeps-selection
+    >
       {back && (
         <nav className="dd-crumbs" aria-label="Back to the list">
           <Button variant="bare" className="dd-link" onPress={onClose}>
@@ -72,7 +106,14 @@ export function SliceTransactions({ label, lines, total, categories, back, onClo
             {back}
           </Button>
           {onExclude && (
-            <IconButton icon="eye-off" size={16} label={`Exclude ${label}`} title="Exclude" className="dd-spend-crumb-end" onPress={onExclude} />
+            <IconButton
+              icon="eye-off"
+              size={16}
+              label={`Exclude ${label}`}
+              title="Exclude"
+              className="dd-spend-crumb-end"
+              onPress={onExclude}
+            />
           )}
         </nav>
       )}
@@ -89,7 +130,12 @@ export function SliceTransactions({ label, lines, total, categories, back, onClo
       <ul ref={list} className="dd-spend-tx-list" data-scrollbar-in-padding="">
         {lines.map((line) => {
           const to = { page: 'accounts' as const, accountId: line.accountId, txn: line.parentId ?? line.id };
-          const detail = [numericDate(line.date, currency.dates), line.account, ...(categories ? [line.category] : []), ...(line.memo ? [line.memo] : [])];
+          const detail = [
+            numericDate(line.date, currency.dates),
+            line.account,
+            ...(categories ? [line.category] : []),
+            ...(line.memo ? [line.memo] : []),
+          ];
           return (
             <li key={line.id}>
               <a href={hrefFor(to)} onClick={followLink(to)} className="dd-spend-tx-row k-layer" data-keeps-selection>

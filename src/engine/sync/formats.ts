@@ -61,7 +61,16 @@ export function parseDiff(text: string): SyncDiff {
   const items = raw.items;
   if (!Array.isArray(items)) throw new Error('Diff without items');
   for (const it of items as Entity[]) if (!it?.entityId) throw new Error('Expected an entity ID');
-  const { dataVersion, shortDeviceId, deviceGUID, publishTime, startVersion: _s, endVersion: _e, items: _i, ...extra } = raw;
+  const {
+    dataVersion,
+    shortDeviceId,
+    deviceGUID,
+    publishTime,
+    startVersion: _s,
+    endVersion: _e,
+    items: _i,
+    ...extra
+  } = raw;
   return {
     dataVersion: (dataVersion as string) ?? null,
     shortDeviceId: shortDeviceId as string,
@@ -133,11 +142,13 @@ export const DEVICE_FORMAT_VERSION = '1.2';
 export function parseDevice(text: string): DeviceFile {
   const d = JSON.parse(text) as DeviceFile;
   if (!d.formatVersion) throw new Error('The device file has no format version');
-  if (compareVersionStrings(d.formatVersion, DEVICE_FORMAT_VERSION) > 0) throw new Error(`Device format version too high: ${d.formatVersion}`);
+  if (compareVersionStrings(d.formatVersion, DEVICE_FORMAT_VERSION) > 0)
+    throw new Error(`Device format version too high: ${d.formatVersion}`);
   if (d.deviceGUID == null) throw new Error('The device file has no device GUID');
   if (d.shortDeviceId == null) throw new Error('The device file has no short device id');
   // Format < 1.2 had no knowledgeInFullBudgetFile; it was implied by hasFullKnowledge.
-  if (compareVersionStrings(d.formatVersion, '1.2') < 0 && d.hasFullKnowledge) d.knowledgeInFullBudgetFile = d.knowledge;
+  if (compareVersionStrings(d.formatVersion, '1.2') < 0 && d.hasFullKnowledge)
+    d.knowledgeInFullBudgetFile = d.knowledge;
   return d;
 }
 

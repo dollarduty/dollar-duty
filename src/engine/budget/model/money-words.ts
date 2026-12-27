@@ -6,9 +6,26 @@ import type { Rules } from '../../core/math';
  * from either reads what they know. The phone and the desktop both take them from here.
  */
 export const MONEY_WORDS = {
-  ynab4: { toBudget: 'Available to Budget', allAssigned: 'Available to Budget', overbudgeted: 'Overbudgeted', budgeted: 'Budgeted', income: 'Income for this month', incomeGroup: 'Income' },
-  nynab: { toBudget: 'Ready to Assign', allAssigned: 'All Money Assigned', overbudgeted: 'Ready to Assign', budgeted: 'Assigned', income: 'Ready to Assign', incomeGroup: 'Inflow' },
-} as const satisfies Record<Rules, { toBudget: string; allAssigned: string; overbudgeted: string; budgeted: string; income: string; incomeGroup: string }>;
+  ynab4: {
+    toBudget: 'Available to Budget',
+    allAssigned: 'Available to Budget',
+    overbudgeted: 'Overbudgeted',
+    budgeted: 'Budgeted',
+    income: 'Income for this month',
+    incomeGroup: 'Income',
+  },
+  nynab: {
+    toBudget: 'Ready to Assign',
+    allAssigned: 'All Money Assigned',
+    overbudgeted: 'Ready to Assign',
+    budgeted: 'Assigned',
+    income: 'Ready to Assign',
+    incomeGroup: 'Inflow',
+  },
+} as const satisfies Record<
+  Rules,
+  { toBudget: string; allAssigned: string; overbudgeted: string; budgeted: string; income: string; incomeGroup: string }
+>;
 
 /** What a month's Available to Budget (or Ready to Assign) is called, below zero too. */
 export const toBudgetWord = (rules: Rules | undefined, negative: boolean): string => {

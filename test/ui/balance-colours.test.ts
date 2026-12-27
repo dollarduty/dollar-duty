@@ -19,7 +19,11 @@ describe('no view picks a colour from a raw sign', () => {
       const found = sources(join(root, dir)).flatMap((file) =>
         readFileSync(file, 'utf8')
           .split('\n')
-          .flatMap((line, i) => (raw.test(line) && !line.includes('currency.sign(') ? [`${file.slice(root.length)}:${i + 1}: ${line.trim()}`] : [])),
+          .flatMap((line, i) =>
+            raw.test(line) && !line.includes('currency.sign(')
+              ? [`${file.slice(root.length)}:${i + 1}: ${line.trim()}`]
+              : [],
+          ),
       );
       expect(found).toEqual([]);
     });

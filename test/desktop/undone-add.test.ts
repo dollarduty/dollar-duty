@@ -1,6 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { blankRow } from '../../src/desktop/model/register';
-import { redone, rememberAdd, resetUndoneAdds, stillReopened, takeReopen, undone } from '../../src/desktop/model/undone-add';
+import {
+  redone,
+  rememberAdd,
+  resetUndoneAdds,
+  stillReopened,
+  takeReopen,
+  undone,
+} from '../../src/desktop/model/undone-add';
 
 const row = { ...blankRow('acct-1', '2026-12-01'), memo: 'Groceries', outflow: '12.50' };
 

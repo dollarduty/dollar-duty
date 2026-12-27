@@ -7,7 +7,14 @@ import { usePresence } from './presence';
 
 const Check = () => (
   <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+    <path
+      d="M5 12.5l4.5 4.5L19 7.5"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
@@ -37,7 +44,9 @@ export const installAppItem = (platform: 'ios' | 'android', onInstall: () => voi
 export const hideAmountsItem = ([hidden, hide]: readonly [boolean, (on: boolean) => void]): MenuItem => ({
   label: 'Hide Amounts',
   detail: 'For when someone is looking',
-  icon: menuIcon('M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z'),
+  icon: menuIcon(
+    'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
+  ),
   checked: hidden,
   onSelect: () => hide(!hidden),
 });
@@ -58,7 +67,14 @@ export function BarActions({ groups }: { groups: MenuItem[][] }) {
 
 function MoreButton({ open, onClick }: { open: boolean; onClick: () => void }) {
   return (
-    <button type="button" className="ios-bar-button" aria-label="More" aria-haspopup="dialog" aria-expanded={open} onClick={onClick}>
+    <button
+      type="button"
+      className="ios-bar-button"
+      aria-label="More"
+      aria-haspopup="dialog"
+      aria-expanded={open}
+      onClick={onClick}
+    >
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
         <circle cx="5.5" cy="12" r="1.7" fill="currentColor" />
         <circle cx="12" cy="12" r="1.7" fill="currentColor" />
@@ -100,7 +116,14 @@ function MenuPanel({ closing, groups, onClose }: { closing: boolean; groups: Men
       {/* biome-ignore lint/a11y/noStaticElementInteractions: a tap outside closes the menu; Escape and its items are the keyboard path */}
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: a tap outside closes the menu; Escape and its items are the keyboard path */}
       <div className="bar-menu-backdrop" onClick={onClose} />
-      <div className={`bar-menu ${closing ? 'closing' : ''}`} role="dialog" aria-modal="true" aria-label="More" tabIndex={-1} ref={box}>
+      <div
+        className={`bar-menu ${closing ? 'closing' : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="More"
+        tabIndex={-1}
+        ref={box}
+      >
         {groups.map((items, g) => (
           // biome-ignore lint/a11y/useSemanticElements: a group of the menu's rows, not a form fieldset
           <div key={g} className="bar-menu-group" role="group">

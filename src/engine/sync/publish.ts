@@ -61,6 +61,15 @@ export async function publish(
 }
 
 /** Writes this device's file: `create` fails if the file is already there, `write` replaces it. */
-export function saveDeviceFile(io: SyncIO, state: FolderState, me: Device, replica: Replica, how: 'create' | 'write'): Promise<void> {
-  return io[how](join(state.dataPath, 'devices', `${me.shortDeviceId}.ydevice`), JSON.stringify(partialDeviceFile(me, replica), null, '\t'));
+export function saveDeviceFile(
+  io: SyncIO,
+  state: FolderState,
+  me: Device,
+  replica: Replica,
+  how: 'create' | 'write',
+): Promise<void> {
+  return io[how](
+    join(state.dataPath, 'devices', `${me.shortDeviceId}.ydevice`),
+    JSON.stringify(partialDeviceFile(me, replica), null, '\t'),
+  );
 }

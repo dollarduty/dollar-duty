@@ -33,7 +33,11 @@ function plan() {
 }
 
 function device(store: MemoryIO) {
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true, payees: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, rules: true, targets: true, loans: true, payees: true },
+  });
   const origin = new Origin(store);
   origin.now = new Date(2026, 10, 21, 12).getTime();
   return { origin, budget: createBudget(origin.tab(io)) };
@@ -63,15 +67,29 @@ function fills(b: Budget, name: string) {
   const pick = { id: p.id, name };
   const form = initialForm(null, checking(b), '2026-11-21');
   return {
-    phone: entryReducer(form, { type: 'pickPayee', payee: pick, lists: v, autofill: DESKTOP_AUTOFILL, fresh: true }).categoryId || null,
+    phone:
+      entryReducer(form, { type: 'pickPayee', payee: pick, lists: v, autofill: DESKTOP_AUTOFILL, fresh: true })
+        .categoryId || null,
     prefilled: prefillSuggestedPayee(form, v, DESKTOP_AUTOFILL, pick).categoryId || null,
     desktop: pickPayee(blankRow(checking(b), '2026-11-21'), { payee: pick }, v, DESKTOP_AUTOFILL).categoryId,
     bank: bankCategory(b, name),
   };
 }
 function bankCategory(b: Budget, name: string) {
-  const row = { date: '2026-11-20', payee: name, memo: '', amount: -987.65, category: null, checkNumber: null, ynabId: `YNAB:${name}`, fitId: null, lines: null };
-  const planned = b.opened().importPreview({ accountId: checking(b), rows: [row], ofx: false, includeBeforeStart: false } as never);
+  const row = {
+    date: '2026-11-20',
+    payee: name,
+    memo: '',
+    amount: -987.65,
+    category: null,
+    checkNumber: null,
+    ynabId: `YNAB:${name}`,
+    fitId: null,
+    lines: null,
+  };
+  const planned = b
+    .opened()
+    .importPreview({ accountId: checking(b), rows: [row], ofx: false, includeBeforeStart: false } as never);
   const o = planned?.rows[0]?.outcome;
   if (o?.kind !== 'new') throw new Error(`not new: ${o?.kind}`);
   return o.tx.categoryId;
@@ -81,7 +99,10 @@ const all = (id: string | null | undefined) => ({ phone: id, prefilled: id, desk
 describe('how a payee fills in its category', () => {
   it('comes across from nYNAB: always one, never, and a default no transaction taught', async () => {
     const { budget } = await imported();
-    expect(payee(budget, 'Starbucks')).toMatchObject({ categorization: 'fixed', autoFillCategoryId: category(budget, 'Subscriptions') });
+    expect(payee(budget, 'Starbucks')).toMatchObject({
+      categorization: 'fixed',
+      autoFillCategoryId: category(budget, 'Subscriptions'),
+    });
     expect(payee(budget, 'Chipotle')).toMatchObject({ categorization: 'none', autoFillCategoryId: null });
     expect(payee(budget, 'DD qz18 never used').autoFillCategoryId).toBe(category(budget, 'Coffee'));
     expect(payee(budget, 'DD qz18 never used').categorization ?? 'history').toBe('history');
@@ -97,7 +118,19 @@ describe('how a payee fills in its category', () => {
     const { budget } = await imported();
     const { id } = payee(budget, 'Starbucks');
     const coffee = category(budget, 'Coffee') as string;
-    budget.opened().change({ add: { accountId: checking(budget), transferAccountId: null, date: '2026-11-21', amount: -5, payee: { id, name: 'Starbucks' }, categoryId: coffee, memo: '', cleared: false, flag: null } });
+    budget.opened().change({
+      add: {
+        accountId: checking(budget),
+        transferAccountId: null,
+        date: '2026-11-21',
+        amount: -5,
+        payee: { id, name: 'Starbucks' },
+        categoryId: coffee,
+        memo: '',
+        cleared: false,
+        flag: null,
+      },
+    });
     expect(payee(budget, 'Starbucks').autoFillCategoryId).toBe(category(budget, 'Subscriptions'));
     await budget.opened().setPayeeMode(id, null);
     expect(payee(budget, 'Starbucks').autoFillCategoryId).toBe(coffee);
@@ -117,13 +150,18 @@ describe('how a payee fills in its category', () => {
     await other.budget.open(path);
     await budget.sync();
     const before = store.snapshot();
-    await budget.opened().setPayeeMode(payee(budget, 'Chipotle').id, { mode: 'fixed', categoryId: category(budget, 'Coffee') as string });
+    await budget
+      .opened()
+      .setPayeeMode(payee(budget, 'Chipotle').id, { mode: 'fixed', categoryId: category(budget, 'Coffee') as string });
     const after = store.snapshot();
     const changed = [...after.keys()].filter((k) => after.get(k) !== before.get(k));
     expect(changed).toHaveLength(1);
     expect(changed[0]).toMatch(/\.ynab4\/dollar-duty\.payees\.[0-9A-F-]+\.json$/i);
     await other.budget.sync();
-    expect(payee(other.budget, 'Chipotle')).toMatchObject({ categorization: 'fixed', autoFillCategoryId: category(budget, 'Coffee') });
+    expect(payee(other.budget, 'Chipotle')).toMatchObject({
+      categorization: 'fixed',
+      autoFillCategoryId: category(budget, 'Coffee'),
+    });
   });
 
   it('is refused offline, changing nothing', async () => {
@@ -139,14 +177,27 @@ describe('the import of every payee of the DD Eval plan', () => {
   it('fills in the category YNAB’s API gives as the payee’s default', () => {
     const src = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/dd-eval-plan.json'), 'utf8'));
     const made = nynabToBudget(src, FORMATS, '2026-12-22', 'nynab');
-    const byName = new Map([...made.entities.values()].filter((e) => e.entityType === 'payee').map((e) => [String(e.name), e]));
-    const nameOf = (id: unknown) => (id === 'Category/__ImmediateIncome__' ? 'Inflow: Ready to Assign' : made.entities.get(String(id))?.name);
+    const byName = new Map(
+      [...made.entities.values()].filter((e) => e.entityType === 'payee').map((e) => [String(e.name), e]),
+    );
+    const nameOf = (id: unknown) =>
+      id === 'Category/__ImmediateIncome__' ? 'Inflow: Ready to Assign' : made.entities.get(String(id))?.name;
     const withDefault = src.payees.filter((p) => !p.transfer_account_id && p.default_category_id);
     expect(withDefault.length).toBeGreaterThan(40);
-    for (const p of withDefault) expect([p.name, nameOf(byName.get(p.name)?.autoFillCategoryId)]).toEqual([p.name, src.categories.find((c) => c.id === p.default_category_id)?.name]);
+    for (const p of withDefault)
+      expect([p.name, nameOf(byName.get(p.name)?.autoFillCategoryId)]).toEqual([
+        p.name,
+        src.categories.find((c) => c.id === p.default_category_id)?.name,
+      ]);
     const safeway = byName.get('Safeway');
     // YNAB's own adjustment payees are never filled in, there or here.
-    const never = ['Manual Balance Adjustment', 'Reconciliation Balance Adjustment'].map((n) => [String(byName.get(n)?.entityId), { mode: 'none' }]);
-    expect(made.payees).toEqual({ [String(safeway?.entityId)]: { mode: 'fixed', categoryId: safeway?.autoFillCategoryId }, ...Object.fromEntries(never) });
+    const never = ['Manual Balance Adjustment', 'Reconciliation Balance Adjustment'].map((n) => [
+      String(byName.get(n)?.entityId),
+      { mode: 'none' },
+    ]);
+    expect(made.payees).toEqual({
+      [String(safeway?.entityId)]: { mode: 'fixed', categoryId: safeway?.autoFillCategoryId },
+      ...Object.fromEntries(never),
+    });
   });
 });

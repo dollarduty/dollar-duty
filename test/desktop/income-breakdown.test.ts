@@ -8,34 +8,77 @@ import { emptyLog } from '../../src/engine/budget/changes/log';
 import { buildReport, reportChoices, reportItems } from '../../src/engine/budget/reports/reports';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 import type { Entity } from '../../src/engine/sync';
-import { INCOME_BREAKDOWN_DEFAULTS, incomeBreakdown, itemsBehind, layoutIncomeBreakdown, nodeOfLink } from '../../src/desktop/model/income-breakdown';
+import {
+  INCOME_BREAKDOWN_DEFAULTS,
+  incomeBreakdown,
+  itemsBehind,
+  layoutIncomeBreakdown,
+  nodeOfLink,
+} from '../../src/desktop/model/income-breakdown';
 import { defaultFilter } from '../../src/desktop/model/reports';
 import { hrefOf, parseRoute } from '../../src/desktop/model/routes';
 
 const E = [
   { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
   { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 0 },
   { entityType: 'masterCategory', entityId: 'WANTS', name: 'Wants', type: 'OUTFLOW', sortableIndex: 1 },
-  { entityType: 'category', entityId: 'RENT', name: 'Rent', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 0 },
-  { entityType: 'category', entityId: 'FUEL', name: 'Fuel', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
-  { entityType: 'category', entityId: 'REBATE', name: 'Rebate', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 2 },
-  { entityType: 'category', entityId: 'FUN', name: 'Fun', type: 'OUTFLOW', masterCategoryId: 'WANTS', sortableIndex: 0 },
+  {
+    entityType: 'category',
+    entityId: 'RENT',
+    name: 'Rent',
+    type: 'OUTFLOW',
+    masterCategoryId: 'BILLS',
+    sortableIndex: 0,
+  },
+  {
+    entityType: 'category',
+    entityId: 'FUEL',
+    name: 'Fuel',
+    type: 'OUTFLOW',
+    masterCategoryId: 'BILLS',
+    sortableIndex: 1,
+  },
+  {
+    entityType: 'category',
+    entityId: 'REBATE',
+    name: 'Rebate',
+    type: 'OUTFLOW',
+    masterCategoryId: 'BILLS',
+    sortableIndex: 2,
+  },
+  {
+    entityType: 'category',
+    entityId: 'FUN',
+    name: 'Fun',
+    type: 'OUTFLOW',
+    masterCategoryId: 'WANTS',
+    sortableIndex: 0,
+  },
   { entityType: 'payee', entityId: 'BOSS', name: 'Employer', enabled: true },
   { entityType: 'payee', entityId: 'BONUS', name: 'Bonus', enabled: true },
   { entityType: 'payee', entityId: 'ADJ', name: 'Adjustment', enabled: true },
   { entityType: 'payee', entityId: 'SHOP', name: 'Shop', enabled: true },
-  ...([
-    ['T1', '2026-09-01', 1000, 'BOSS', 'Category/__ImmediateIncome__'],
-    ['T2', '2026-10-02', 200, 'BONUS', 'Category/__ImmediateIncome__'],
-    ['T3', '2026-10-03', -25, 'ADJ', 'Category/__ImmediateIncome__'],
-    ['T4', '2026-09-10', -600, 'SHOP', 'RENT'],
-    ['T5', '2026-10-11', -100, 'SHOP', 'FUEL'],
-    ['T6', '2026-10-12', -50, 'SHOP', 'FUN'],
-    ['T7', '2026-10-13', 20, 'SHOP', 'FUN'],
-    ['T8', '2026-10-14', 40, 'SHOP', 'REBATE'],
-    ['T9', '2026-10-15', -15, 'SHOP', null],
-  ] as const).map(([entityId, date, amount, payeeId, categoryId]) => ({
+  ...(
+    [
+      ['T1', '2026-09-01', 1000, 'BOSS', 'Category/__ImmediateIncome__'],
+      ['T2', '2026-10-02', 200, 'BONUS', 'Category/__ImmediateIncome__'],
+      ['T3', '2026-10-03', -25, 'ADJ', 'Category/__ImmediateIncome__'],
+      ['T4', '2026-09-10', -600, 'SHOP', 'RENT'],
+      ['T5', '2026-10-11', -100, 'SHOP', 'FUEL'],
+      ['T6', '2026-10-12', -50, 'SHOP', 'FUN'],
+      ['T7', '2026-10-13', 20, 'SHOP', 'FUN'],
+      ['T8', '2026-10-14', 40, 'SHOP', 'REBATE'],
+      ['T9', '2026-10-15', -15, 'SHOP', null],
+    ] as const
+  ).map(([entityId, date, amount, payeeId, categoryId]) => ({
     entityType: 'transaction',
     entityId,
     accountId: 'CHK',
@@ -56,34 +99,125 @@ const reportOf = (extra: Entity[] = []) => buildReport(makeMap(extra), emptyLog(
 describe('the transactions behind a flow', () => {
   const extra = [
     // A split across two groups, one line of it income; a hidden category; a payee-less paycheck; money moved on budget.
-    { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: true, sortableIndex: 1 },
-    { entityType: 'category', entityId: 'OLD', name: 'Bills ` Old ` 1', type: 'OUTFLOW', masterCategoryId: 'MasterCategory/__Hidden__', sortableIndex: 0 },
-    { entityType: 'transaction', entityId: 'S1', accountId: 'CHK', date: '2026-10-20', amount: -70.1, payeeId: 'SHOP', categoryId: 'Category/__Split__', cleared: 'Cleared', accepted: true, subTransactions: [
-      { entityType: 'subTransaction', entityId: 'S1A', parentTransactionId: 'S1', amount: -60.05, categoryId: 'FUEL' },
-      { entityType: 'subTransaction', entityId: 'S1B', parentTransactionId: 'S1', amount: -20.05, categoryId: 'FUN' },
-      { entityType: 'subTransaction', entityId: 'S1C', parentTransactionId: 'S1', amount: 10, categoryId: 'Category/__ImmediateIncome__' },
-    ] },
-    { entityType: 'transaction', entityId: 'H1', accountId: 'CHK', date: '2026-10-21', amount: -9.99, payeeId: 'SHOP', categoryId: 'OLD', cleared: 'Cleared', accepted: true },
-    { entityType: 'transaction', entityId: 'N1', accountId: 'CHK', date: '2026-10-22', amount: 5.55, payeeId: null, categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-    { entityType: 'transaction', entityId: 'X1', accountId: 'CHK', date: '2026-10-23', amount: -300, payeeId: 'Payee/Transfer:SAV', targetAccountId: 'SAV', categoryId: null, cleared: 'Cleared', accepted: true },
+    {
+      entityType: 'account',
+      entityId: 'SAV',
+      accountName: 'Savings',
+      accountType: 'Savings',
+      onBudget: true,
+      sortableIndex: 1,
+    },
+    {
+      entityType: 'category',
+      entityId: 'OLD',
+      name: 'Bills ` Old ` 1',
+      type: 'OUTFLOW',
+      masterCategoryId: 'MasterCategory/__Hidden__',
+      sortableIndex: 0,
+    },
+    {
+      entityType: 'transaction',
+      entityId: 'S1',
+      accountId: 'CHK',
+      date: '2026-10-20',
+      amount: -70.1,
+      payeeId: 'SHOP',
+      categoryId: 'Category/__Split__',
+      cleared: 'Cleared',
+      accepted: true,
+      subTransactions: [
+        {
+          entityType: 'subTransaction',
+          entityId: 'S1A',
+          parentTransactionId: 'S1',
+          amount: -60.05,
+          categoryId: 'FUEL',
+        },
+        { entityType: 'subTransaction', entityId: 'S1B', parentTransactionId: 'S1', amount: -20.05, categoryId: 'FUN' },
+        {
+          entityType: 'subTransaction',
+          entityId: 'S1C',
+          parentTransactionId: 'S1',
+          amount: 10,
+          categoryId: 'Category/__ImmediateIncome__',
+        },
+      ],
+    },
+    {
+      entityType: 'transaction',
+      entityId: 'H1',
+      accountId: 'CHK',
+      date: '2026-10-21',
+      amount: -9.99,
+      payeeId: 'SHOP',
+      categoryId: 'OLD',
+      cleared: 'Cleared',
+      accepted: true,
+    },
+    {
+      entityType: 'transaction',
+      entityId: 'N1',
+      accountId: 'CHK',
+      date: '2026-10-22',
+      amount: 5.55,
+      payeeId: null,
+      categoryId: 'Category/__ImmediateIncome__',
+      cleared: 'Cleared',
+      accepted: true,
+    },
+    {
+      entityType: 'transaction',
+      entityId: 'X1',
+      accountId: 'CHK',
+      date: '2026-10-23',
+      amount: -300,
+      payeeId: 'Payee/Transfer:SAV',
+      targetAccountId: 'SAV',
+      categoryId: null,
+      cleared: 'Cleared',
+      accepted: true,
+    },
   ] as unknown as Entity[];
 
   test.each([
     ['ynab4', false],
     ['ynab4', true],
     ['nynab', false],
-  ] as const)('add up to the figure of every node that has any (%s, positive categories together: %s)', (rules, groupPositive) => {
-    const budget = makeMap(extra);
-    const graph = incomeBreakdown(buildReport(budget, emptyLog(), 'income-expense', filter, TODAY, rules), { ...INCOME_BREAKDOWN_DEFAULTS, groupPositive });
-    const items = reportItems(budget, emptyLog(), 'income-expense', filter, TODAY, rules);
-    const cents = (n: number) => Math.round(n * 100);
-    const pressable = graph.nodes.filter((n) => n.pick);
-    expect(pressable.map((n) => n.name)).toEqual(expect.arrayContaining(['Employer', '[No Payee]', 'Shop', 'Fuel', 'Bills', 'Negative income', 'Uncategorized Transactions', groupPositive ? 'Positive categories' : 'Rebate']));
-    for (const node of pressable) expect(cents(itemsBehind(node, items).reduce((s, i) => s + i.amount, 0)), node.name).toBe(cents(node.value));
-    // Budget and the net are sums of the others: nothing to list, and never offered.
-    expect(graph.nodes.filter((n) => !n.pick).map((n) => n.kind).sort()).toEqual(['budget', 'gain']);
-    expect(new Set(pressable.map((n) => n.pick)).size).toBe(pressable.length);
-  });
+  ] as const)(
+    'add up to the figure of every node that has any (%s, positive categories together: %s)',
+    (rules, groupPositive) => {
+      const budget = makeMap(extra);
+      const graph = incomeBreakdown(buildReport(budget, emptyLog(), 'income-expense', filter, TODAY, rules), {
+        ...INCOME_BREAKDOWN_DEFAULTS,
+        groupPositive,
+      });
+      const items = reportItems(budget, emptyLog(), 'income-expense', filter, TODAY, rules);
+      const cents = (n: number) => Math.round(n * 100);
+      const pressable = graph.nodes.filter((n) => n.pick);
+      expect(pressable.map((n) => n.name)).toEqual(
+        expect.arrayContaining([
+          'Employer',
+          '[No Payee]',
+          'Shop',
+          'Fuel',
+          'Bills',
+          'Negative income',
+          'Uncategorized Transactions',
+          groupPositive ? 'Positive categories' : 'Rebate',
+        ]),
+      );
+      for (const node of pressable)
+        expect(cents(itemsBehind(node, items).reduce((s, i) => s + i.amount, 0)), node.name).toBe(cents(node.value));
+      // Budget and the net are sums of the others: nothing to list, and never offered.
+      expect(
+        graph.nodes
+          .filter((n) => !n.pick)
+          .map((n) => n.kind)
+          .sort(),
+      ).toEqual(['budget', 'gain']);
+      expect(new Set(pressable.map((n) => n.pick)).size).toBe(pressable.length);
+    },
+  );
 
   test('a flow is about its end that is not Budget, and a group leaves out what it got back', () => {
     const graph = incomeBreakdown(reportOf());
@@ -96,8 +230,14 @@ describe('the transactions behind a flow', () => {
     expect(behind('Employer', 'Budget')).toEqual([['T1', 1000]]);
     expect(behind('Bills', 'Rent')).toEqual([['T4', 600]]);
     // Rebate is in Bills but came in, so it is not part of what Bills spent.
-    expect(behind('Budget', 'Bills')).toEqual([['T4', 600], ['T5', 100]]);
-    expect(behind('Budget', 'Wants')).toEqual([['T6', 50], ['T7', -20]]);
+    expect(behind('Budget', 'Bills')).toEqual([
+      ['T4', 600],
+      ['T5', 100],
+    ]);
+    expect(behind('Budget', 'Wants')).toEqual([
+      ['T6', 50],
+      ['T7', -20],
+    ]);
   });
 });
 
@@ -130,7 +270,8 @@ describe('income breakdown graph', () => {
     const gain = graph.nodes.find((n) => n.kind === 'gain');
     expect([gain?.name, gain?.value, gain?.column]).toEqual(['Net gain', 470, 'master']);
 
-    const link = (source: string, target: string) => graph.links.find((l) => l.source === source && l.target === target);
+    const link = (source: string, target: string) =>
+      graph.links.find((l) => l.source === source && l.target === target);
     const employer = graph.nodes.find((n) => n.name === 'Employer');
     const rebate = graph.nodes.find((n) => n.name === 'Rebate');
     const bills = graph.nodes.find((n) => n.name === 'Bills');
@@ -148,7 +289,22 @@ describe('income breakdown graph', () => {
   });
 
   test('Net is the Income v. Expense report’s Net Income, a negative payee and a refund included', () => {
-    for (const extra of [[], [{ entityType: 'transaction', entityId: 'T10', accountId: 'CHK', date: '2026-10-20', amount: -1000, payeeId: 'SHOP', categoryId: 'RENT', cleared: 'Cleared', accepted: true }] as unknown as Entity[]]) {
+    for (const extra of [
+      [],
+      [
+        {
+          entityType: 'transaction',
+          entityId: 'T10',
+          accountId: 'CHK',
+          date: '2026-10-20',
+          amount: -1000,
+          payeeId: 'SHOP',
+          categoryId: 'RENT',
+          cleared: 'Cleared',
+          accepted: true,
+        },
+      ] as unknown as Entity[],
+    ]) {
       const report = reportOf(extra);
       const netIncome = report.rows.find((r) => r.label === 'Net Income');
       expect(incomeBreakdown(report).net).toBe(netIncome?.total);
@@ -157,7 +313,9 @@ describe('income breakdown graph', () => {
 
   test('positive categories can be grouped into one source node', () => {
     const graph = incomeBreakdown(reportOf(), { ...INCOME_BREAKDOWN_DEFAULTS, groupPositive: true });
-    expect(graph.nodes.filter((n) => n.kind === 'positive').map((n) => [n.name, n.value])).toEqual([['Positive categories', 40]]);
+    expect(graph.nodes.filter((n) => n.kind === 'positive').map((n) => [n.name, n.value])).toEqual([
+      ['Positive categories', 40],
+    ]);
     expect(graph.nodes.some((n) => n.name === 'Rebate')).toBe(false);
     expect(graph.links.filter((l) => l.kind === 'positive')).toHaveLength(1);
     expect(graph.totalIncome).toBe(1240);
@@ -189,7 +347,19 @@ describe('income breakdown graph', () => {
   });
 
   test('when spending is more than income, Net loss flows into Budget and Budget pays for the spending', () => {
-    const extra = [{ entityType: 'transaction', entityId: 'T10', accountId: 'CHK', date: '2026-10-20', amount: -1000, payeeId: 'SHOP', categoryId: 'RENT', cleared: 'Cleared', accepted: true }] as unknown as Entity[];
+    const extra = [
+      {
+        entityType: 'transaction',
+        entityId: 'T10',
+        accountId: 'CHK',
+        date: '2026-10-20',
+        amount: -1000,
+        payeeId: 'SHOP',
+        categoryId: 'RENT',
+        cleared: 'Cleared',
+        accepted: true,
+      },
+    ] as unknown as Entity[];
     const graph = incomeBreakdown(reportOf(extra));
     expect([graph.totalIncome, graph.totalExpense, graph.net]).toEqual([1240, 1770, -530]);
     const loss = graph.nodes.find((n) => n.kind === 'loss');
@@ -204,8 +374,13 @@ describe('income breakdown graph', () => {
   test('reads the report on both rules: nYNAB leaves out starting balances and card payment categories; YNAB4 counts them', () => {
     const source = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));
     const made = nynabToBudget(source, { currencyLocale: 'en_US', dateLocale: 'en_US' }, '2026-11-21', 'nynab');
-    const november = { ...defaultFilter(reportChoices(made.entities, emptyLog(), '2026-11-21')), from: '2026-11', to: '2026-11' };
-    const graph = (rules: 'ynab4' | 'nynab') => incomeBreakdown(buildReport(made.entities, emptyLog(), 'income-expense', november, '2026-11-21', rules));
+    const november = {
+      ...defaultFilter(reportChoices(made.entities, emptyLog(), '2026-11-21')),
+      from: '2026-11',
+      to: '2026-11',
+    };
+    const graph = (rules: 'ynab4' | 'nynab') =>
+      incomeBreakdown(buildReport(made.entities, emptyLog(), 'income-expense', november, '2026-11-21', rules));
     const nynab = graph('nynab');
     const ynab4 = graph('ynab4');
     expect(nynab.nodes.some((n) => n.name === 'Starting Balance')).toBe(false);
@@ -240,7 +415,9 @@ describe('income breakdown layout', () => {
       expect(mirrored.x).toBeCloseTo(1000 - node.x - node.width, 6);
       expect(mirrored.y).toBeCloseTo(node.y, 6);
       expect(mirrored.height).toBeCloseTo(node.height, 6);
-      expect(mirrored.label.anchor).toBe(node.label.anchor === 'start' ? 'end' : node.label.anchor === 'end' ? 'start' : 'middle');
+      expect(mirrored.label.anchor).toBe(
+        node.label.anchor === 'start' ? 'end' : node.label.anchor === 'end' ? 'start' : 'middle',
+      );
     }
     expect(ltr.nodes.find((n) => n.kind === 'income')?.label.anchor).toBe('end');
     expect(ltr.nodes.find((n) => n.kind === 'sub')?.label.anchor).toBe('start');

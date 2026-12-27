@@ -16,7 +16,13 @@ export function SidebarToggle({ folded, corner = false }: { folded: boolean; cor
   return (
     // Beside it, not under: the sidebar's pages are under it.
     <Tooltip text={`${label}  ${keyLabel('\\', MAC)}`} placement="end">
-      <Button variant="bare" aria-label={label} className={brand ? 'k-icon-btn dd-side-toggle-brand' : 'k-icon-btn'} data-dd-side-toggle={corner ? 'side' : 'in-bar'} onPress={() => foldSidebar(!folded)}>
+      <Button
+        variant="bare"
+        aria-label={label}
+        className={brand ? 'k-icon-btn dd-side-toggle-brand' : 'k-icon-btn'}
+        data-dd-side-toggle={corner ? 'side' : 'in-bar'}
+        onPress={() => foldSidebar(!folded)}
+      >
         {brand && <img src={ours} className="brand-icon" alt="" width={24} height={24} draggable={false} />}
         <Icon name="sidebar" size={16} />
       </Button>

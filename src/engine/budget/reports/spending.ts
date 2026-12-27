@@ -65,7 +65,14 @@ const MAX_SHOWN = 15;
 // The report's group for transactions with no category: its name on the budget is YNAB 4's "Uncategorized Transactions";
 // here it is "Uncategorized", the word its one row has in the Category lens and YNAB's Spending Breakdown uses.
 const UNCATEGORIZED_GROUP = '__Uncategorized__';
-const toRow = (r: ReportRow, group: string | null): LensRow => ({ key: r.key ?? r.label, label: r.key === UNCATEGORIZED_GROUP ? 'Uncategorized' : r.label || '(no payee)', isGroup: r.kind === 'group', group, values: r.values, children: r.kind === 'group' ? r.children.map((c) => toRow(c, r.key ?? null)) : [] });
+const toRow = (r: ReportRow, group: string | null): LensRow => ({
+  key: r.key ?? r.label,
+  label: r.key === UNCATEGORIZED_GROUP ? 'Uncategorized' : r.label || '(no payee)',
+  isGroup: r.kind === 'group',
+  group,
+  values: r.values,
+  children: r.kind === 'group' ? r.children.map((c) => toRow(c, r.key ?? null)) : [],
+});
 
 /**
  * The rows of a spending report as the lens lists them: categories (with the groups written as one row: Uncategorized,
@@ -75,14 +82,21 @@ export function lensRows(report: Report, lens: Lens): LensRow[] {
   const listed = report.rows.filter((r) => r.kind === 'line' || r.kind === 'group');
   if (lens === 'payee') return listed.filter((r) => r.kind === 'line').map((r) => toRow(r, null));
   if (lens === 'group') return listed.filter((r) => r.kind === 'group').map((r) => toRow(r, null));
-  return listed.flatMap((r) => (r.kind === 'group' && r.children.length ? r.children.map((c) => toRow(c, r.key ?? null)) : [toRow(r, null)]));
+  return listed.flatMap((r) =>
+    r.kind === 'group' && r.children.length ? r.children.map((c) => toRow(c, r.key ?? null)) : [toRow(r, null)],
+  );
 }
 
 /** Whether `item` is counted in `row`. */
-export const itemOf = (row: Pick<LensRow, 'key' | 'isGroup'>, item: ReportItem) => (row.isGroup ? item.group === row.key : item.key === row.key);
+export const itemOf = (row: Pick<LensRow, 'key' | 'isGroup'>, item: ReportItem) =>
+  row.isGroup ? item.group === row.key : item.key === row.key;
 
 /** Each row's spending, month by month, up to today's day of the month: what a month still going is compared with. */
-export function byDay(items: readonly ReportItem[], today: string, digits: number): (row: Pick<LensRow, 'key' | 'isGroup'> | null) => Map<string, number> {
+export function byDay(
+  items: readonly ReportItem[],
+  today: string,
+  digits: number,
+): (row: Pick<LensRow, 'key' | 'isGroup'> | null) => Map<string, number> {
   // On a month's last day the month is whole: every other month counts in full too (October's 31st on November 30).
   const day = isLastDay(today) ? '99' : today.slice(8, 10);
   const early = items.filter((i) => i.date.slice(8, 10) <= day);
@@ -92,7 +106,8 @@ export function byDay(items: readonly ReportItem[], today: string, digits: numbe
     let out = cache.get(id);
     if (!out) {
       out = new Map();
-      for (const i of early) if (!row || itemOf(row, i)) out.set(i.month, roundAmount((out.get(i.month) ?? 0) + i.amount, digits));
+      for (const i of early)
+        if (!row || itemOf(row, i)) out.set(i.month, roundAmount((out.get(i.month) ?? 0) + i.amount, digits));
       cache.set(id, out);
     }
     return out;
@@ -130,7 +145,11 @@ export function daysCounted(p: Period): number {
 }
 
 /** A row's typical month: the median of its usable months, or a yearly row's last 12 months over 12; null when new. */
-export function typical(values: number[], p: Period, upToDay?: Map<string, number>): { value: number; yearly: boolean } | null {
+export function typical(
+  values: number[],
+  p: Period,
+  upToDay?: Map<string, number>,
+): { value: number; yearly: boolean } | null {
   const at = new Map(p.months.map((m, i) => [m, values[i]]));
   const now = p.today.slice(0, 7);
   const firstOwn = p.months.find((m, i) => m < p.from && values[i] !== 0);
@@ -150,7 +169,13 @@ export function typical(values: number[], p: Period, upToDay?: Map<string, numbe
  * What the range's months add up to on the other side of the comparison, a month still going counted up to today's
  * day; null when any month it needs is before the budget began or outside the report.
  */
-export function baseOf(values: number[], p: Period, compare: Compare, upToDay: Map<string, number>, digits: number): { value: number; basis: Figure['basis'] } | null {
+export function baseOf(
+  values: number[],
+  p: Period,
+  compare: Compare,
+  upToDay: Map<string, number>,
+  digits: number,
+): { value: number; basis: Figure['basis'] } | null {
   const { all, counted } = rangeMonths(p);
   if (!counted.length) return null;
   const now = p.today.slice(0, 7);
@@ -175,15 +200,22 @@ export function baseOf(values: number[], p: Period, compare: Compare, upToDay: M
 }
 
 /** A difference worth pointing at: a quarter more than the base, and at least 2% of everything spent in the range. */
-export const isFlagged = (delta: number, base: number, total: number) => delta > 0 && delta >= Math.max(0.25 * Math.abs(base), 0.02 * Math.abs(total));
+export const isFlagged = (delta: number, base: number, total: number) =>
+  delta > 0 && delta >= Math.max(0.25 * Math.abs(base), 0.02 * Math.abs(total));
 
 /** Each month's categories as the budget's view has them (BudgetView.months): [budgeted, activity, available, …]. */
 export type BudgetMonths = readonly { month: string; categories: Record<string, readonly [number, ...unknown[]]> }[];
 
 /** What `categories` had budgeted over the range's months, added up. */
-export function budgetedOf(categories: readonly string[], months: BudgetMonths, p: Pick<Period, 'from' | 'to'>, digits: number): number {
+export function budgetedOf(
+  categories: readonly string[],
+  months: BudgetMonths,
+  p: Pick<Period, 'from' | 'to'>,
+  digits: number,
+): number {
   let sum = 0;
-  for (const m of months) if (m.month >= p.from && m.month <= p.to) for (const k of categories) sum += m.categories[k]?.[0] ?? 0;
+  for (const m of months)
+    if (m.month >= p.from && m.month <= p.to) for (const k of categories) sum += m.categories[k]?.[0] ?? 0;
   return roundAmount(sum, digits);
 }
 
@@ -192,20 +224,48 @@ export function budgetedOf(categories: readonly string[], months: BudgetMonths, 
  * counts them), had budgeted over the range's months; null for a payee and for Uncategorized, which has no budget.
  * `members` is the report's own grouping (ReportChoices.members).
  */
-export function budgetedFor(row: LensRow, months: BudgetMonths, p: Pick<Period, 'from' | 'to'>, digits: number, members: Record<string, string[]>, kept: string[] | null): number | null {
-  const keys = (row.isGroup ? (members[row.key] ?? []).filter((k) => !kept || kept.includes(k)) : row.group === null ? [] : [row.key]).filter((k) => k !== UNCATEGORIZED);
+export function budgetedFor(
+  row: LensRow,
+  months: BudgetMonths,
+  p: Pick<Period, 'from' | 'to'>,
+  digits: number,
+  members: Record<string, string[]>,
+  kept: string[] | null,
+): number | null {
+  const keys = (
+    row.isGroup
+      ? (members[row.key] ?? []).filter((k) => !kept || kept.includes(k))
+      : row.group === null
+        ? []
+        : [row.key]
+  ).filter((k) => k !== UNCATEGORIZED);
   return keys.length ? budgetedOf(keys, months, p, digits) : null;
 }
 
 /** Over budget worth pointing at: a tenth over, and at least half a percent of everything spent in the range. */
-export const isOverBudget = (delta: number, budgeted: number, total: number) => delta > 0 && delta >= Math.max(0.1 * Math.abs(budgeted), 0.005 * Math.abs(total));
+export const isOverBudget = (delta: number, budgeted: number, total: number) =>
+  delta > 0 && delta >= Math.max(0.1 * Math.abs(budgeted), 0.005 * Math.abs(total));
 
 /** The range's figure for each row, its share of the TOTAL and its comparison. */
-export function figures(rows: LensRow[], p: Period, compare: Compare, upToDay: (row: LensRow | null) => Map<string, number>, currency: Pick<Currency, 'digits' | 'sign'>, budgeted?: (row: LensRow) => number | null): { rows: Figure[]; total: number } {
+export function figures(
+  rows: LensRow[],
+  p: Period,
+  compare: Compare,
+  upToDay: (row: LensRow | null) => Map<string, number>,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+  budgeted?: (row: LensRow) => number | null,
+): { rows: Figure[]; total: number } {
   const inRange = p.months.map((m) => m >= p.from && m <= p.to);
-  const spentOf = (r: LensRow) => roundAmount(r.values.reduce((s, v, i) => (inRange[i] ? s + v : s), 0), currency.digits);
+  const spentOf = (r: LensRow) =>
+    roundAmount(
+      r.values.reduce((s, v, i) => (inRange[i] ? s + v : s), 0),
+      currency.digits,
+    );
   const all = rows.map((row) => ({ row, spent: spentOf(row) }));
-  const total = roundAmount(all.reduce((s, r) => s + r.spent, 0), currency.digits);
+  const total = roundAmount(
+    all.reduce((s, r) => s + r.spent, 0),
+    currency.digits,
+  );
   return {
     total,
     rows: all
@@ -217,7 +277,12 @@ export function figures(rows: LensRow[], p: Period, compare: Compare, upToDay: (
         if (none && compare === 'budget') return null;
         const back = currency.sign(spent) < 0;
         const plan = compare === 'budget' ? (budgeted?.(row) ?? null) : null;
-        const base = compare === 'budget' ? (plan === null ? null : { value: plan, basis: 'budget' as const }) : baseOf(row.values, p, compare, upToDay(row), currency.digits);
+        const base =
+          compare === 'budget'
+            ? plan === null
+              ? null
+              : { value: plan, basis: 'budget' as const }
+            : baseOf(row.values, p, compare, upToDay(row), currency.digits);
         if (none && (!base || currency.sign(base.value) === 0 || base.basis === 'yearly')) return null;
         const delta = base ? roundAmount(spent - base.value, currency.digits) : null;
         return {
@@ -227,7 +292,12 @@ export function figures(rows: LensRow[], p: Period, compare: Compare, upToDay: (
           base: base?.value ?? null,
           delta,
           basis: base?.basis ?? (compare === 'typical' && rangeMonths(p).counted.length ? 'new' : 'none'),
-          flagged: !back && base !== null && delta !== null && base.basis !== 'yearly' && (base.basis === 'budget' ? isOverBudget(delta, base.value, total) : isFlagged(delta, base.value, total)),
+          flagged:
+            !back &&
+            base !== null &&
+            delta !== null &&
+            base.basis !== 'yearly' &&
+            (base.basis === 'budget' ? isOverBudget(delta, base.value, total) : isFlagged(delta, base.value, total)),
         };
       })
       .filter((f): f is Figure => f !== null),
@@ -237,16 +307,39 @@ export function figures(rows: LensRow[], p: Period, compare: Compare, upToDay: (
 /** The rows' changes added up; null when any has none. */
 export function changeOf(figs: readonly Figure[], digits: number): number | null {
   if (!figs.length || figs.some((f) => f.delta === null)) return null;
-  return roundAmount(figs.reduce((s, f) => s + (f.delta ?? 0), 0), digits);
+  return roundAmount(
+    figs.reduce((s, f) => s + (f.delta ?? 0), 0),
+    digits,
+  );
 }
 
 /** The whole range against its comparison, from the TOTAL's own months. */
-export function totalFigure(rows: LensRow[], p: Period, compare: Compare, upToDay: Map<string, number>, digits: number, budgetedAll?: number | null): { base: number | null; delta: number | null; total: number } {
-  const values = p.months.map((_, i) => roundAmount(rows.reduce((s, r) => s + r.values[i], 0), digits));
+export function totalFigure(
+  rows: LensRow[],
+  p: Period,
+  compare: Compare,
+  upToDay: Map<string, number>,
+  digits: number,
+  budgetedAll?: number | null,
+): { base: number | null; delta: number | null; total: number } {
+  const values = p.months.map((_, i) =>
+    roundAmount(
+      rows.reduce((s, r) => s + r.values[i], 0),
+      digits,
+    ),
+  );
   const inRange = p.months.map((m) => m >= p.from && m <= p.to);
-  const total = roundAmount(values.reduce((s, v, i) => (inRange[i] ? s + v : s), 0), digits);
+  const total = roundAmount(
+    values.reduce((s, v, i) => (inRange[i] ? s + v : s), 0),
+    digits,
+  );
   // Against budget, everything the categories shown had budgeted, spent in or not; a payee lens compares with nothing.
-  const base = compare === 'budget' ? (budgetedAll == null ? null : { value: budgetedAll }) : baseOf(values, p, compare, upToDay, digits);
+  const base =
+    compare === 'budget'
+      ? budgetedAll == null
+        ? null
+        : { value: budgetedAll }
+      : baseOf(values, p, compare, upToDay, digits);
   return { total, base: base?.value ?? null, delta: base ? roundAmount(total - base.value, digits) : null };
 }
 
@@ -254,14 +347,21 @@ export function totalFigure(rows: LensRow[], p: Period, compare: Compare, upToDa
  * The rows in the order asked: the money spent ranked, the rest past the first 15 as one more row, the money back, and
  * the rows with nothing spent that had something before (the largest drop first).
  */
-export function arrange(figs: Figure[], sort: Sort, opened: boolean): { shown: Figure[]; more: Figure[]; back: Figure[]; gone: Figure[] } {
-  const gone = figs.filter((f) => f.spent === 0).sort((a, b) => (a.delta ?? 0) - (b.delta ?? 0) || a.row.label.localeCompare(b.row.label));
+export function arrange(
+  figs: Figure[],
+  sort: Sort,
+  opened: boolean,
+): { shown: Figure[]; more: Figure[]; back: Figure[]; gone: Figure[] } {
+  const gone = figs
+    .filter((f) => f.spent === 0)
+    .sort((a, b) => (a.delta ?? 0) - (b.delta ?? 0) || a.row.label.localeCompare(b.row.label));
   const out = figs.filter((f) => f.spent !== 0 && (f.share !== null || f.spent > 0));
   const back = figs.filter((f) => f.spent < 0 && !out.includes(f)).sort((a, b) => a.spent - b.spent);
   const order = new Map(figs.map((f, i) => [f, i]));
   const by: Record<Sort, (a: Figure, b: Figure) => number> = {
     spent: (a, b) => b.spent - a.spent,
-    change: (a, b) => (b.delta ?? Number.NEGATIVE_INFINITY) - (a.delta ?? Number.NEGATIVE_INFINITY) || b.spent - a.spent,
+    change: (a, b) =>
+      (b.delta ?? Number.NEGATIVE_INFINITY) - (a.delta ?? Number.NEGATIVE_INFINITY) || b.spent - a.spent,
     name: (a, b) => a.row.label.localeCompare(b.row.label),
     order: (a, b) => (order.get(a) ?? 0) - (order.get(b) ?? 0),
   };
@@ -305,7 +405,10 @@ export function sliceLines(
   names?: SliceNames,
 ): SliceLine[] {
   // In the category lens, Uncategorized and Hidden Categories are groups in the report, not categories.
-  const rows = (typeof keys === 'string' ? [keys] : keys).map((key) => ({ key, isGroup: lens === 'group' || (lens === 'category' && (key === UNCATEGORIZED_GROUP || key === HIDDEN_MASTER)) }));
+  const rows = (typeof keys === 'string' ? [keys] : keys).map((key) => ({
+    key,
+    isGroup: lens === 'group' || (lens === 'category' && (key === UNCATEGORIZED_GROUP || key === HIDDEN_MASTER)),
+  }));
   return linesOf(
     items.filter((i) => rows.some((row) => itemOf(row, i)) && i.month >= p.from && i.month <= p.to),
     names,
@@ -327,7 +430,7 @@ export function linesOf(items: readonly ReportItem[], names?: SliceNames, byPaye
         accountId: i.accountId,
         account: names?.account(i.accountId) ?? i.accountId,
         categoryId,
-        category: names?.category(categoryId) ?? (categoryId ?? ''),
+        category: names?.category(categoryId) ?? categoryId ?? '',
         memo: i.memo,
         amount: i.amount,
       };
@@ -339,9 +442,15 @@ export function linesOf(items: readonly ReportItem[], names?: SliceNames, byPaye
  * transaction (the median of the 6 months before, 5 of them at least), a fifth of the row, and more than its payee was
  * ever paid there in those months by a fifth: the rent paid every month is large, never unusual.
  */
-export function transactionsOf(row: LensRow, items: readonly ReportItem[], p: Period): { list: ReportItem[]; outliers: Set<string> } {
+export function transactionsOf(
+  row: LensRow,
+  items: readonly ReportItem[],
+  p: Period,
+): { list: ReportItem[]; outliers: Set<string> } {
   const mine = items.filter((i) => itemOf(row, i));
-  const list = mine.filter((i) => i.month >= p.from && i.month <= p.to).sort((a, b) => b.amount - a.amount || (a.date < b.date ? 1 : -1));
+  const list = mine
+    .filter((i) => i.month >= p.from && i.month <= p.to)
+    .sort((a, b) => b.amount - a.amount || (a.date < b.date ? 1 : -1));
   const window = mine.filter((i) => i.month < p.from && i.month >= addMonths(p.from, -6) && i.amount > 0);
   const outliers = new Set<string>();
   if (window.length >= 5) {
@@ -349,13 +458,18 @@ export function transactionsOf(row: LensRow, items: readonly ReportItem[], p: Pe
     const spent = list.reduce((s, i) => s + i.amount, 0);
     const most = new Map<string, number>();
     for (const i of window) most.set(i.payee ?? '', Math.max(most.get(i.payee ?? '') ?? 0, i.amount));
-    for (const i of list) if (i.amount >= 3 * usual && i.amount >= 0.2 * spent && (most.get(i.payee ?? '') ?? 0) < 0.8 * i.amount) outliers.add(i.id);
+    for (const i of list)
+      if (i.amount >= 3 * usual && i.amount >= 0.2 * spent && (most.get(i.payee ?? '') ?? 0) < 0.8 * i.amount)
+        outliers.add(i.id);
   }
   return { list, outliers };
 }
 
 /** Who a row's money went to in the range, the most first, with how many times. */
-export function payeesOf(list: readonly ReportItem[], digits: number): { payee: string; amount: number; count: number }[] {
+export function payeesOf(
+  list: readonly ReportItem[],
+  digits: number,
+): { payee: string; amount: number; count: number }[] {
   const by = new Map<string, { payee: string; amount: number; count: number }>();
   for (const i of list) {
     const name = i.payee ?? '(no payee)';
@@ -373,7 +487,13 @@ export function payeesOf(list: readonly ReportItem[], digits: number): { payee: 
  * add up to the row's. Only for those two comparisons, whose base is a sum of transactions; typical is a median and
  * budget a plan, which no list of payees adds up to.
  */
-export function movedBy(row: LensRow, items: readonly ReportItem[], p: Period, compare: Compare, digits: number): { payee: string; now: number; before: number; delta: number }[] | null {
+export function movedBy(
+  row: LensRow,
+  items: readonly ReportItem[],
+  p: Period,
+  compare: Compare,
+  digits: number,
+): { payee: string; now: number; before: number; delta: number }[] | null {
   if (compare !== 'prev' && compare !== 'year') return null;
   const { all, counted } = rangeMonths(p);
   if (!counted.length) return null;
@@ -391,7 +511,8 @@ export function movedBy(row: LensRow, items: readonly ReportItem[], p: Period, c
   for (const i of items) {
     if (!itemOf(row, i)) continue;
     if (i.month >= p.from && i.month <= p.to) at(i).now = roundAmount(at(i).now + i.amount, digits);
-    else if (counterpart.has(i.month) && (!counterpart.get(i.month) || i.date.slice(8, 10) <= cut)) at(i).before = roundAmount(at(i).before + i.amount, digits);
+    else if (counterpart.has(i.month) && (!counterpart.get(i.month) || i.date.slice(8, 10) <= cut))
+      at(i).before = roundAmount(at(i).before + i.amount, digits);
   }
   return [...by.values()]
     .map((x) => ({ ...x, delta: roundAmount(x.now - x.before, digits) }))

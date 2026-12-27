@@ -47,7 +47,11 @@ export function createSideFiles(desk: Desk) {
     const g = generation();
     const found = await readRules(env.folder, at).catch(() => null);
     if (!found || g !== generation()) return;
-    if ('unknown' in found) return tell(at, `This budget’s numbers follow rules (“${found.unknown}”) this version of Dollar Duty doesn’t know. Reload the app to update it.`);
+    if ('unknown' in found)
+      return tell(
+        at,
+        `This budget’s numbers follow rules (“${found.unknown}”) this version of Dollar Duty doesn’t know. Reload the app to update it.`,
+      );
     const rec = read(at);
     if ((rec.rules ?? 'ynab4') === found.rules) return;
     if (save(at, { ...rec, rules: found.rules }).saved) emit(at);
@@ -74,7 +78,10 @@ export function createSideFiles(desk: Desk) {
     }
     const rec = read(at);
     // One chosen while this was writing still waits.
-    const settingsWaiting = rec.settingsWaiting && JSON.stringify(rec.settingsWaiting) !== JSON.stringify(waiting) ? rec.settingsWaiting : undefined;
+    const settingsWaiting =
+      rec.settingsWaiting && JSON.stringify(rec.settingsWaiting) !== JSON.stringify(waiting)
+        ? rec.settingsWaiting
+        : undefined;
     if (!waiting && !settingsWaiting && JSON.stringify(rec.settings ?? {}) === JSON.stringify(settings)) return;
     if (save(at, { ...rec, settings, settingsWaiting }).saved) emit(at);
   }
@@ -117,7 +124,12 @@ export function createSideFiles(desk: Desk) {
      * person, when offline, before this device has synced, or when Dropbox refuses, changing nothing; and when only this
      * phone couldn't keep them. `doing` begins the first ("Changing a target"), `unkept` is the last.
      */
-    async set(at: string, kind: EntriesKind, changes: Record<string, unknown>, { doing, unkept }: { doing: string; unkept: string }) {
+    async set(
+      at: string,
+      kind: EntriesKind,
+      changes: Record<string, unknown>,
+      { doing, unkept }: { doing: string; unkept: string },
+    ) {
       if (!at) return;
       const entries = await write(at, deviceFor(at, doing), kind, changes);
       if (!save(at, { ...read(at), [kind]: entries }).saved) throw new Error(unkept);
@@ -137,7 +149,10 @@ export function createSideFiles(desk: Desk) {
       const own = lookOfCulture(currencyLocale);
       if (sameLook(look, chosenLook(read(at).formats, currencyLocale) ?? own)) return;
       const formats = await write(at, device, 'formats', { [currencyLocale]: sameLook(look, own) ? null : look });
-      if (!save(at, { ...read(at), formats }).saved) throw new Error('The number format was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.');
+      if (!save(at, { ...read(at), formats }).saved)
+        throw new Error(
+          'The number format was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.',
+        );
     },
   };
 }

@@ -15,17 +15,33 @@ import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';
 
 const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
-const TERMS: LoanTerms = { kind: 'mortgage', rates: { '2026-01-01': 6 }, payments: { '2026-01-01': 1000 }, escrow: { '2026-01-01': 200 } };
-const row = (id: string, date: string, amount: number, kind: LoanRow['kind'] = 'payment'): LoanRow => ({ id, date, amount, kind });
+const TERMS: LoanTerms = {
+  kind: 'mortgage',
+  rates: { '2026-01-01': 6 },
+  payments: { '2026-01-01': 1000 },
+  escrow: { '2026-01-01': 200 },
+};
+const row = (id: string, date: string, amount: number, kind: LoanRow['kind'] = 'payment'): LoanRow => ({
+  id,
+  date,
+  amount,
+  kind,
+});
 const START = row('start', '2025-12-01', -100_000_00, 'other');
 /** What is missing, with what is owed worked out from the rows. */
-const missing = (rows: LoanRow[], terms = TERMS, today = '2026-12-31', more = false) => missingCharges(terms, rows, -rows.reduce((n, r) => n + r.amount, 0), today, 2, more).map((m) => [m.payment, m.amount]);
+const missing = (rows: LoanRow[], terms = TERMS, today = '2026-12-31', more = false) =>
+  missingCharges(terms, rows, -rows.reduce((n, r) => n + r.amount, 0), today, 2, more).map((m) => [
+    m.payment,
+    m.amount,
+  ]);
 
 describe('missingCharges', () => {
   it('charges a twelfth of the rate on what is owed before the payment, and the escrow', () => {
     expect(missing([START, row('jan', '2026-01-05', 1000_00)])).toEqual([['jan', 700_00]]);
     // Whatever came after the payment doesn't count, in any order.
-    expect(missing([row('later', '2026-01-20', -5_000_00, 'other'), row('jan', '2026-01-05', 1000_00), START])).toEqual([['jan', 700_00]]);
+    expect(missing([row('later', '2026-01-20', -5_000_00, 'other'), row('jan', '2026-01-05', 1000_00), START])).toEqual(
+      [['jan', 700_00]],
+    );
   });
 
   it('never charges more than the payment, as YNAB', () => {
@@ -34,22 +50,44 @@ describe('missingCharges', () => {
 
   it('charges a month once: a second payment takes only what the first was too small for', () => {
     expect(missing([START, row('a', '2026-01-05', 1000_00), row('b', '2026-01-20', 500_00)])).toEqual([['a', 700_00]]);
-    expect(missing([START, row('a', '2026-01-05', 500_00), row('b', '2026-01-20', 500_00)])).toEqual([['a', 500_00], ['b', 200_00]]);
+    expect(missing([START, row('a', '2026-01-05', 500_00), row('b', '2026-01-20', 500_00)])).toEqual([
+      ['a', 500_00],
+      ['b', 200_00],
+    ]);
   });
 
   it('offers what is left of the month after the first payment’s charge is in', () => {
-    expect(missing([START, row('a', '2026-01-05', 500_00), row('c', '2026-01-05', -500_00, 'charge'), row('b', '2026-01-20', 500_00)])).toEqual([['b', 200_00]]);
+    expect(
+      missing([
+        START,
+        row('a', '2026-01-05', 500_00),
+        row('c', '2026-01-05', -500_00, 'charge'),
+        row('b', '2026-01-20', 500_00),
+      ]),
+    ).toEqual([['b', 200_00]]);
   });
 
   it('asks nothing once a charge is recorded, on the day or near it', () => {
     for (const day of ['2026-02-05', '2026-01-31', '2026-02-09']) {
-      const rows = [START, row('jan', '2026-01-05', 1000_00), row('c1', '2026-01-05', -700_00, 'charge'), row('feb', '2026-02-05', 1000_00), row('c2', day, -650_00, 'charge')];
+      const rows = [
+        START,
+        row('jan', '2026-01-05', 1000_00),
+        row('c1', '2026-01-05', -700_00, 'charge'),
+        row('feb', '2026-02-05', 1000_00),
+        row('c2', day, -650_00, 'charge'),
+      ];
       expect(missing(rows), day).toEqual([]);
     }
   });
 
   it('takes every payment up to the last charge as settled, and offers the ones after', () => {
-    const rows = [START, row('jan', '2026-01-05', 1000_00), row('feb', '2026-02-05', 1000_00), row('all', '2026-02-05', -1400_00, 'charge'), row('mar', '2026-03-05', 1000_00)];
+    const rows = [
+      START,
+      row('jan', '2026-01-05', 1000_00),
+      row('feb', '2026-02-05', 1000_00),
+      row('all', '2026-02-05', -1400_00, 'charge'),
+      row('mar', '2026-03-05', 1000_00),
+    ];
     expect(missing(rows).map(([p]) => p)).toEqual(['mar']);
   });
 
@@ -61,14 +99,25 @@ describe('missingCharges', () => {
   });
 
   it('skips the oldest month when older rows are left out', () => {
-    expect(missing([START, row('dec', '2025-12-05', 1000_00), row('jan', '2026-01-05', 1000_00)], TERMS, '2026-12-31', true).map(([p]) => p)).toEqual(['jan']);
+    expect(
+      missing(
+        [START, row('dec', '2025-12-05', 1000_00), row('jan', '2026-01-05', 1000_00)],
+        TERMS,
+        '2026-12-31',
+        true,
+      ).map(([p]) => p),
+    ).toEqual(['jan']);
     expect(missing([row('jan', '2026-01-05', 1000_00), START].slice(0, 1), TERMS, '2026-12-31', true)).toEqual([]);
   });
 });
 
 async function evalPlan() {
   const store = new MemoryIO();
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true, payees: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, rules: true, targets: true, loans: true, payees: true },
+  });
   const origin = new Origin(store);
   origin.now = new Date(2026, 11, 22, 12).getTime();
   const budget = createBudget(origin.tab(io));
@@ -87,7 +136,11 @@ async function evalPlan() {
 describe('on the budgets the screens use', () => {
   it('works out the charge YNAB made: taken out, each loan’s last one is offered at YNAB’s own amount, to the cent it rounds by', async () => {
     const { budget, account, offers } = await evalPlan();
-    for (const [name, amount] of [['Home Mortgage', 1850], ['Auto Loan', 81.57], ['Student Loan', 71.48]] as const) {
+    for (const [name, amount] of [
+      ['Home Mortgage', 1850],
+      ['Auto Loan', 81.57],
+      ['Student Loan', 71.48],
+    ] as const) {
       expect(offers(name), name).toEqual([]);
       const last = account(name).transactions.find((t) => t.payee === 'Interest');
       budget.opened().change({ remove: String(last?.id) });
@@ -107,7 +160,14 @@ describe('on the budgets the screens use', () => {
     const [offer] = offers('Home Mortgage');
     budget.opened().change(loanCharge(offer));
     expect(account('Home Mortgage').balance).toBe(balance);
-    expect(account('Home Mortgage').transactions.find((t) => t.payee === 'Interest')).toMatchObject({ payeeId: last?.payeeId, date: '2026-12-01', amount: -1850, memo: 'Interest and escrow', cleared: true, categoryId: null });
+    expect(account('Home Mortgage').transactions.find((t) => t.payee === 'Interest')).toMatchObject({
+      payeeId: last?.payeeId,
+      date: '2026-12-01',
+      amount: -1850,
+      memo: 'Interest and escrow',
+      cleared: true,
+      categoryId: null,
+    });
     expect(JSON.stringify(view().months)).toBe(months);
     expect(stillOffered(view(), offer)).toBe(false);
     budget.opened().undoOrRedo(view().history[0].id);
@@ -122,8 +182,26 @@ describe('on the budgets the screens use', () => {
     expect(first.offers).toEqual([]);
     const loan = account('Auto Loan').id;
     const from = view().accounts.find((a) => a.onBudget && a.type === 'Checking') as Account;
-    const draft = { accountId: from.id, transferAccountId: null, date: '2026-12-22', amount: -410, payee: null, categoryId: null, memo: '', cleared: false, flag: null };
-    budget.opened().change({ add: { ...draft, lines: [{ id: null, categoryId: null, amount: -330, memo: '', transferAccountId: loan }, { id: null, categoryId: view().categories.find((c) => !c.income)?.id ?? null, amount: -80, memo: 'interest' }] } });
+    const draft = {
+      accountId: from.id,
+      transferAccountId: null,
+      date: '2026-12-22',
+      amount: -410,
+      payee: null,
+      categoryId: null,
+      memo: '',
+      cleared: false,
+      flag: null,
+    };
+    budget.opened().change({
+      add: {
+        ...draft,
+        lines: [
+          { id: null, categoryId: null, amount: -330, memo: '', transferAccountId: loan },
+          { id: null, categoryId: view().categories.find((c) => !c.income)?.id ?? null, amount: -80, memo: 'interest' },
+        ],
+      },
+    });
     expect(offers('Auto Loan')).toEqual([]);
     const mortgage = account('Home Mortgage').id;
     const old = account('Home Mortgage').transactions.find((t) => t.date === '2026-12-01' && t.transferAccountId);

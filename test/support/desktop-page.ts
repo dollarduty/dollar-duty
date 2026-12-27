@@ -14,7 +14,11 @@ import { desktopBudget } from './phone';
 
 let host: HTMLElement | undefined;
 
-export async function openPage(entities: Record<string, unknown>[], page: ReactNode, prefs: Partial<Prefs> = {}): Promise<HTMLElement> {
+export async function openPage(
+  entities: Record<string, unknown>[],
+  page: ReactNode,
+  prefs: Partial<Prefs> = {},
+): Promise<HTMLElement> {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 20, 12) });
   const origin = new Origin(desktopBudget(entities));
   origin.now = Date.now();
@@ -22,7 +26,14 @@ export async function openPage(entities: Record<string, unknown>[], page: ReactN
   budget.open('/YNAB/Test~D293CE43.ynab4');
   await vi.waitFor(() => expect(budget.view().loaded).toBe(true));
   origin.settings.prefs.set({ ...origin.settings.prefs.get(), ...prefs });
-  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => origin.kept, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+  const device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => origin.kept,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  } as unknown as Device;
   const root = document.body.appendChild(document.createElement('div'));
   host = root;
   await act(() => render(createElement(DesktopProvider, { budgets: budget, device, children: page }), root));
@@ -44,7 +55,9 @@ export const settle = () => act(() => new Promise((r) => setTimeout(r, 40)));
 
 export async function click(el: Element | null | undefined, init: MouseEventInit = {}) {
   expect(el, 'there to click').toBeTruthy();
-  await act(() => (el as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init })));
+  await act(() =>
+    (el as HTMLElement).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...init })),
+  );
   await settle();
 }
 

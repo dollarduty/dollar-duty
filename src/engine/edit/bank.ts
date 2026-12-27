@@ -29,7 +29,8 @@ export const BANK_WORDS = {
   connected: 'Connected to SimpleFIN.',
   about:
     'Bank Import brings in your bank’s transactions through SimpleFIN Bridge (US and Canadian banks, a small yearly fee paid to SimpleFIN). They wait for your approval, as an imported file’s do. Paste the setup token from SimpleFIN Bridge: it stays in this browser, never in your budget or Dropbox.',
-  linkHelp: 'Link each bank account to the account in this budget its transactions go into. Links are kept in this browser, for this budget.',
+  linkHelp:
+    'Link each bank account to the account in this budget its transactions go into. Links are kept in this browser, for this budget.',
   noLinks: 'Connect SimpleFIN and link this budget’s accounts in Settings → Bank Import first.',
   noAccounts: 'SimpleFIN has no bank accounts for this connection yet. Add one at SimpleFIN Bridge, then refresh.',
 } as const;
@@ -69,7 +70,8 @@ export type BankAccountInfo = Pick<BankAccount, 'id' | 'name' | 'org' | 'currenc
 /** "Chase · Checking". */
 export const bankLabel = (a: Pick<BankAccount, 'name' | 'org'>) => (a.org ? `${a.org} · ${a.name}` : a.name);
 
-const NOT_A_TOKEN = 'That isn’t a SimpleFIN setup token. Copy the whole token from SimpleFIN Bridge and paste it again.';
+const NOT_A_TOKEN =
+  'That isn’t a SimpleFIN setup token. Copy the whole token from SimpleFIN Bridge and paste it again.';
 
 /** The claim URL a setup token (base64 of it) holds. */
 export function claimUrl(token: string): string {
@@ -98,10 +100,14 @@ export function accessParts(access: string): { base: string; authorization: stri
   } catch {
     throw new BankProblem('SimpleFIN answered with something that isn’t an access URL. Try a new setup token.');
   }
-  if (url.protocol !== 'https:' || !url.username || !url.password) throw new BankProblem('SimpleFIN answered with something that isn’t an access URL. Try a new setup token.');
+  if (url.protocol !== 'https:' || !url.username || !url.password)
+    throw new BankProblem('SimpleFIN answered with something that isn’t an access URL. Try a new setup token.');
   const user = decodeURIComponent(url.username);
   const pass = decodeURIComponent(url.password);
-  return { base: `${url.origin}${url.pathname.replace(/\/+$/, '')}`, authorization: `Basic ${btoa(`${user}:${pass}`)}` };
+  return {
+    base: `${url.origin}${url.pathname.replace(/\/+$/, '')}`,
+    authorization: `Basic ${btoa(`${user}:${pass}`)}`,
+  };
 }
 
 /** Only what a request needs: no cookies, no referrer, nothing cached. */
@@ -120,8 +126,11 @@ export async function claim(token: string, fetchFn: FetchLike): Promise<string> 
     throw new BankProblem('SimpleFIN couldn’t be reached. Check your connection and try again.');
   }
   if (res.status === 403)
-    throw new BankProblem('SimpleFIN says this setup token was already used. If it wasn’t you, someone else may have it: disconnect this app at SimpleFIN Bridge and make a new token.');
-  if (!res.ok) throw new BankProblem(`SimpleFIN couldn’t claim this token (error ${res.status}). Try again, or make a new token.`);
+    throw new BankProblem(
+      'SimpleFIN says this setup token was already used. If it wasn’t you, someone else may have it: disconnect this app at SimpleFIN Bridge and make a new token.',
+    );
+  if (!res.ok)
+    throw new BankProblem(`SimpleFIN couldn’t claim this token (error ${res.status}). Try again, or make a new token.`);
   const access = (await res.text()).trim();
   accessParts(access);
   return access;
@@ -132,11 +141,14 @@ const num = (v: unknown) => (typeof v === 'number' ? v : typeof v === 'string' &
 
 /** SimpleFIN's answer to /accounts, read strictly: what can't be read is left out. */
 export function readAccountSet(json: unknown): { accounts: BankAccount[]; errors: string[] } {
-  if (!json || typeof json !== 'object') throw new BankProblem('SimpleFIN answered with something that couldn’t be read. Try again later.');
+  if (!json || typeof json !== 'object')
+    throw new BankProblem('SimpleFIN answered with something that couldn’t be read. Try again later.');
   const d = json as Record<string, unknown>;
   const errors = new Set<string>();
   for (const e of Array.isArray(d.errors) ? d.errors : []) if (str(e).trim()) errors.add(str(e).trim());
-  for (const e of Array.isArray(d.errlist) ? d.errlist : []) if (e && typeof e === 'object' && str((e as Record<string, unknown>).msg).trim()) errors.add(str((e as Record<string, unknown>).msg).trim());
+  for (const e of Array.isArray(d.errlist) ? d.errlist : [])
+    if (e && typeof e === 'object' && str((e as Record<string, unknown>).msg).trim())
+      errors.add(str((e as Record<string, unknown>).msg).trim());
   const connections = new Map<string, string>();
   for (const c of Array.isArray(d.connections) ? d.connections : []) {
     const r = c as Record<string, unknown>;
@@ -154,7 +166,15 @@ export function readAccountSet(json: unknown): { accounts: BankAccount[]; errors
       if (!t || typeof t !== 'object') continue;
       const x = t as Record<string, unknown>;
       if (!str(x.id) || !Number.isFinite(num(x.posted)) || !Number.isFinite(num(x.amount))) continue;
-      transactions.push({ id: str(x.id), posted: num(x.posted), amount: str(x.amount), description: str(x.description), payee: str(x.payee) || null, memo: str(x.memo) || null, pending: x.pending === true || x.pending === 1 || x.pending === 'true' });
+      transactions.push({
+        id: str(x.id),
+        posted: num(x.posted),
+        amount: str(x.amount),
+        description: str(x.description),
+        payee: str(x.payee) || null,
+        memo: str(x.memo) || null,
+        pending: x.pending === true || x.pending === 1 || x.pending === 'true',
+      });
     }
     accounts.push({
       id,
@@ -171,7 +191,11 @@ export function readAccountSet(json: unknown): { accounts: BankAccount[]; errors
  * GET /accounts: the bank accounts of the connection, with their posted transactions since `startDate` (Unix seconds)
  * unless `balancesOnly`; only `accountIds` when given. One request, as SimpleFIN asks for at most 24 a day.
  */
-export async function fetchAccounts(access: string, opts: { startDate?: number; accountIds?: readonly string[]; balancesOnly?: boolean }, fetchFn: FetchLike): Promise<{ accounts: BankAccount[]; errors: string[] }> {
+export async function fetchAccounts(
+  access: string,
+  opts: { startDate?: number; accountIds?: readonly string[]; balancesOnly?: boolean },
+  fetchFn: FetchLike,
+): Promise<{ accounts: BankAccount[]; errors: string[] }> {
   const { base, authorization } = accessParts(access);
   const q = new URLSearchParams();
   if (opts.startDate !== undefined) q.set('start-date', String(Math.floor(opts.startDate)));
@@ -180,13 +204,22 @@ export async function fetchAccounts(access: string, opts: { startDate?: number; 
   const query = q.toString();
   let res: Awaited<ReturnType<FetchLike>>;
   try {
-    res = await fetchFn(`${base}/accounts${query ? `?${query}` : ''}`, { ...PRIVATE, method: 'GET', headers: { Authorization: authorization, Accept: 'application/json' } });
+    res = await fetchFn(`${base}/accounts${query ? `?${query}` : ''}`, {
+      ...PRIVATE,
+      method: 'GET',
+      headers: { Authorization: authorization, Accept: 'application/json' },
+    });
   } catch {
     throw new BankProblem('SimpleFIN couldn’t be reached. Check your connection and try again.');
   }
-  if (res.status === 403) throw new BankProblem('SimpleFIN refused this connection. Disconnect, then connect again with a new setup token.');
-  if (res.status === 402) throw new BankProblem('SimpleFIN says your subscription needs paying. Renew it at SimpleFIN Bridge, then try again.');
-  if (!res.ok) throw new BankProblem(`SimpleFIN couldn’t send your transactions (error ${res.status}). Try again later.`);
+  if (res.status === 403)
+    throw new BankProblem('SimpleFIN refused this connection. Disconnect, then connect again with a new setup token.');
+  if (res.status === 402)
+    throw new BankProblem(
+      'SimpleFIN says your subscription needs paying. Renew it at SimpleFIN Bridge, then try again.',
+    );
+  if (!res.ok)
+    throw new BankProblem(`SimpleFIN couldn’t send your transactions (error ${res.status}). Try again later.`);
   let json: unknown;
   try {
     json = JSON.parse(await res.text());
@@ -215,9 +248,25 @@ export function bankFileAccount(a: BankAccount): FileAccount {
       const description = blank(t.description);
       const payee = blank(t.payee) ?? description ?? '';
       const memo = blank(t.memo) ?? (description && description !== payee ? description : null);
-      return { date, amount: Number(t.amount), payee, memo, checkNumber: null, category: null, fitId: `${BANK_FITID}${t.id}`, lines: null };
+      return {
+        date,
+        amount: Number(t.amount),
+        payee,
+        memo,
+        checkNumber: null,
+        category: null,
+        fitId: `${BANK_FITID}${t.id}`,
+        lines: null,
+      };
     });
-  const account: RawAccount = { fid: 'SimpleFIN', bankAccountId: a.id, accountType: null, transactions, orders: [], fromBank: true };
+  const account: RawAccount = {
+    fid: 'SimpleFIN',
+    bankAccountId: a.id,
+    accountType: null,
+    transactions,
+    orders: [],
+    fromBank: true,
+  };
   return { fileName: 'SimpleFIN', kind: 'ofx', account, label: bankLabel(a) };
 }
 
@@ -244,7 +293,12 @@ export function readBank(store: Pick<Storage, 'getItem'> | null): BankState {
     const raw = store?.getItem(KEY);
     if (!raw) return EMPTY;
     const s = JSON.parse(raw) as Partial<BankState>;
-    return { access: typeof s.access === 'string' ? s.access : null, accounts: Array.isArray(s.accounts) ? s.accounts : [], links: s.links ?? {}, imported: s.imported ?? {} };
+    return {
+      access: typeof s.access === 'string' ? s.access : null,
+      accounts: Array.isArray(s.accounts) ? s.accounts : [],
+      links: s.links ?? {},
+      imported: s.imported ?? {},
+    };
   } catch {
     return EMPTY;
   }
@@ -263,10 +317,19 @@ export function writeBank(store: Store | null, state: BankState): boolean {
 }
 
 /** Connected to SimpleFIN with `access`, listing `accounts`; links to bank accounts no longer listed are dropped. */
-export function connected(state: BankState, access: string, accounts: readonly BankAccount[] | readonly BankAccountInfo[]): BankState {
+export function connected(
+  state: BankState,
+  access: string,
+  accounts: readonly BankAccount[] | readonly BankAccountInfo[],
+): BankState {
   const listed = accounts.map(({ id, name, org, currency }) => ({ id, name, org, currency }));
   const ids = new Set(listed.map((a) => a.id));
-  const links = Object.fromEntries(Object.entries(state.links).map(([budget, l]) => [budget, Object.fromEntries(Object.entries(l).filter(([, bank]) => ids.has(bank)))]));
+  const links = Object.fromEntries(
+    Object.entries(state.links).map(([budget, l]) => [
+      budget,
+      Object.fromEntries(Object.entries(l).filter(([, bank]) => ids.has(bank))),
+    ]),
+  );
   return { ...state, access, accounts: listed, links };
 }
 
@@ -281,14 +344,19 @@ export const linksOf = (state: BankState, budget: string): Record<string, string
  * linked here is unlinked from any other account of the budget.
  */
 export function linkAccount(state: BankState, budget: string, accountId: string, bankId: string | null): BankState {
-  const mine = Object.fromEntries(Object.entries(linksOf(state, budget)).filter(([id, bank]) => id !== accountId && bank !== bankId));
+  const mine = Object.fromEntries(
+    Object.entries(linksOf(state, budget)).filter(([id, bank]) => id !== accountId && bank !== bankId),
+  );
   if (bankId) mine[accountId] = bankId;
   return { ...state, links: { ...state.links, [budget]: mine } };
 }
 
 /** Notes that the bank account `bankId` was imported from at `at` (Unix seconds), which later pulls start from. */
 export function importedFrom(state: BankState, budget: string, bankId: string, at: number): BankState {
-  return { ...state, imported: { ...state.imported, [budget]: { ...state.imported[budget], [bankId]: Math.floor(at) } } };
+  return {
+    ...state,
+    imported: { ...state.imported, [budget]: { ...state.imported[budget], [bankId]: Math.floor(at) } },
+  };
 }
 
 const DAY = 86400;
@@ -313,7 +381,14 @@ export interface Pulled {
  * Pulls the budget's linked bank accounts, the account `first` first, in one request. A bank account in another
  * currency than the budget's `currency` (ISO 4217) is left out, as are ones with nothing to import.
  */
-export async function pull(state: BankState, budget: string, currency: string | null, now: number, fetchFn: FetchLike, first?: string): Promise<Pulled> {
+export async function pull(
+  state: BankState,
+  budget: string,
+  currency: string | null,
+  now: number,
+  fetchFn: FetchLike,
+  first?: string,
+): Promise<Pulled> {
   if (!state.access) throw new BankProblem(BANK_WORDS.noLinks);
   const links = Object.entries(linksOf(state, budget)).sort(([a], [b]) => (a === first ? -1 : b === first ? 1 : 0));
   if (!links.length) throw new BankProblem(BANK_WORDS.noLinks);
@@ -326,15 +401,20 @@ export async function pull(state: BankState, budget: string, currency: string | 
     const known = state.accounts.find((a) => a.id === bank);
     const a = got.accounts.find((x) => x.id === bank);
     if (!a) {
-      problems.push(`${known ? bankLabel(known) : 'A linked bank account'}: SimpleFIN didn’t send this account. Check it at SimpleFIN Bridge.`);
+      problems.push(
+        `${known ? bankLabel(known) : 'A linked bank account'}: SimpleFIN didn’t send this account. Check it at SimpleFIN Bridge.`,
+      );
       continue;
     }
     if (currency && /^[A-Z]{3}$/.test(a.currency) && a.currency !== currency) {
-      problems.push(`${bankLabel(a)}: this account is in ${a.currency} and the budget is in ${currency}, so it was left out.`);
+      problems.push(
+        `${bankLabel(a)}: this account is in ${a.currency} and the budget is in ${currency}, so it was left out.`,
+      );
       continue;
     }
     const file = bankFileAccount(a);
-    if (!file.account.transactions.length) problems.push(`${bankLabel(a)}: no posted transactions since ${utcDay(start)}.`);
+    if (!file.account.transactions.length)
+      problems.push(`${bankLabel(a)}: no posted transactions since ${utcDay(start)}.`);
     else files.push(file);
   }
   return { files, problems };
@@ -353,7 +433,14 @@ export function deviceStorage(): Store | null {
  * What both views do for Import from Bank: pulls the budget's linked bank accounts and has Import Transactions start
  * each one in the account it is linked to (desktop's remembered account, rememberAccount).
  */
-export async function pullForImport(store: Store | null, budget: string, currency: string | null, fetchFn: FetchLike, first?: string, now = Date.now() / 1000): Promise<Pulled> {
+export async function pullForImport(
+  store: Store | null,
+  budget: string,
+  currency: string | null,
+  fetchFn: FetchLike,
+  first?: string,
+  now = Date.now() / 1000,
+): Promise<Pulled> {
   const state = readBank(store);
   const got = await pull(state, budget, currency, now, fetchFn, first);
   const links = linksOf(state, budget);
@@ -374,12 +461,19 @@ export function noteBankImport(store: Store | null, budget: string, file: FileAc
  * Import from Bank as both views start it, in this browser: the pull, never rejecting; what went wrong comes back as
  * problems for Import Transactions' results to show.
  */
-export async function importFromBank(budget: string, currency: { locale: string; dateLocale: string }, first?: string): Promise<Pulled> {
+export async function importFromBank(
+  budget: string,
+  currency: { locale: string; dateLocale: string },
+  first?: string,
+): Promise<Pulled> {
   try {
     const iso = currencyOfFormats({ currencyLocale: currency.locale }) || null;
     return await pullForImport(deviceStorage(), budget, iso, (url, init) => globalThis.fetch(url, init), first);
   } catch (e) {
-    return { files: [], problems: [e instanceof BankProblem ? e.message : 'Import from Bank didn’t work. Try again later.'] };
+    return {
+      files: [],
+      problems: [e instanceof BankProblem ? e.message : 'Import from Bank didn’t work. Try again later.'],
+    };
   }
 }
 
@@ -390,7 +484,10 @@ export async function connectBank(token: string): Promise<BankState> {
   const store = deviceStorage();
   // The access URL is kept before anything else, so a token claimed is never lost to a later failure.
   let state: BankState = { ...readBank(store), access };
-  if (!writeBank(store, state)) throw new BankProblem('This browser won’t keep the connection (a private window?). Open Dollar Duty in a normal window and try again with a new token.');
+  if (!writeBank(store, state))
+    throw new BankProblem(
+      'This browser won’t keep the connection (a private window?). Open Dollar Duty in a normal window and try again with a new token.',
+    );
   const got = await fetchAccounts(access, { balancesOnly: true }, fetchFn);
   state = connected(state, access, got.accounts);
   writeBank(store, state);

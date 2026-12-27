@@ -51,13 +51,27 @@ const file = (name: string) => {
   if (!url) throw new Error(`landing: src/assets/landing/${name} is missing`);
   return url;
 };
-const shot = (name: keyof typeof sizes, alt: string): Pic => ({ light: file(`${name}-light.png`), dark: file(`${name}-dark.png`), ...sizes[name], alt });
+const shot = (name: keyof typeof sizes, alt: string): Pic => ({
+  light: file(`${name}-light.png`),
+  dark: file(`${name}-dark.png`),
+  ...sizes[name],
+  alt,
+});
 
 /** Both themes' copies; the hidden one is display: none, so a screen reader meets the picture once. */
 const Picture = ({ pic, lazy }: { pic: Pic; lazy?: boolean }) => (
   <>
     {(['light', 'dark'] as const).map((k) => (
-      <img key={k} className={`landing-pic landing-pic-${k}`} src={pic[k]} alt={pic.alt} width={pic.w} height={pic.h} loading={lazy ? 'lazy' : 'eager'} decoding="async" />
+      <img
+        key={k}
+        className={`landing-pic landing-pic-${k}`}
+        src={pic[k]}
+        alt={pic.alt}
+        width={pic.w}
+        height={pic.h}
+        loading={lazy ? 'lazy' : 'eager'}
+        decoding="async"
+      />
     ))}
   </>
 );
@@ -153,7 +167,10 @@ const NUMBERS = [
     title: 'nYNAB',
     icon: nynab,
     line: 'Overspending comes out of next month’s Ready to Assign, and each card’s payment is set aside as you spend.',
-    wide: shot('nynab-desktop', 'October and November with Ready to Assign, and a Credit Card Payments group above the categories'),
+    wide: shot(
+      'nynab-desktop',
+      'October and November with Ready to Assign, and a Credit Card Payments group above the categories',
+    ),
     phone: shot('nynab-phone', 'Ready to Assign, and the money set aside for the Visa under Credit Card Payments'),
   },
   {
@@ -173,7 +190,10 @@ function Numbers() {
       <div className="landing-row-text">
         <Sketch of="numbers" />
         <h2>Keep the numbers you know</h2>
-        <p>Not every app counts overspending and cards the same way. Bring your budget in and keep the way you’re used to.</p>
+        <p>
+          Not every app counts overspending and cards the same way. Bring your budget in and keep the way you’re used
+          to.
+        </p>
         <fieldset className="landing-have" aria-label="Whose numbers">
           <Picks of={NUMBERS} id={id} onPick={setId} />
         </fieldset>
@@ -204,7 +224,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Is it open source?',
     a: (
       <>
-        Not yet. It may be one day, if enough people use it and want the code. The command line is already <a href="https://www.npmjs.com/package/dollar-duty">on npm</a>, under the MIT license.
+        Not yet. It may be one day, if enough people use it and want the code. The command line is already{' '}
+        <a href="https://www.npmjs.com/package/dollar-duty">on npm</a>, under the MIT license.
       </>
     ),
   },
@@ -228,7 +249,10 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Does it connect to my bank?',
     a: (
       <>
-        In the US and Canada, yes, through SimpleFIN Bridge, which charges a small yearly fee of its own. Anywhere, you can import CSV, QIF, OFX and QFX files into any account. The easiest way I’ve found: if you’re comfortable sharing them, give your AI assistant your bank statements and ask it to update the budget. <a href={PROMPT_PAGE}>Start with this prompt</a>.
+        In the US and Canada, yes, through SimpleFIN Bridge, which charges a small yearly fee of its own. Anywhere, you
+        can import CSV, QIF, OFX and QFX files into any account. The easiest way I’ve found: if you’re comfortable
+        sharing them, give your AI assistant your bank statements and ask it to update the budget.{' '}
+        <a href={PROMPT_PAGE}>Start with this prompt</a>.
       </>
     ),
   },
@@ -244,7 +268,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Can an AI assistant keep my budget?',
     a: (
       <>
-        Yes, one that can run commands, such as Claude Code, Codex, or Gemini in Task mode with network access on. Give it <a href={PROMPT_PAGE}>this prompt</a>.
+        Yes, one that can run commands, such as Claude Code, Codex, or Gemini in Task mode with network access on. Give
+        it <a href={PROMPT_PAGE}>this prompt</a>.
       </>
     ),
   },
@@ -259,17 +284,28 @@ const FAQ: { q: string; a: ReactNode }[] = [
 ];
 
 const HERO = [
-  shot('budget-desktop', 'Dollar Duty on a desktop: the month’s budget, its categories in groups, and one category’s target beside them'),
+  shot(
+    'budget-desktop',
+    'Dollar Duty on a desktop: the month’s budget, its categories in groups, and one category’s target beside them',
+  ),
   shot('budget-phone', 'Dollar Duty on a phone: the Budget tab, with the month’s Available to Budget'),
 ];
 
 const FEATURES: { sketch: SketchName; title: string; body: string }[] = [
-  { sketch: 'devices', title: 'Phone and desktop', body: 'One app for both, in light or dark. Add it to your Home Screen and it opens like any other app.' },
+  {
+    sketch: 'devices',
+    title: 'Phone and desktop',
+    body: 'One app for both, in light or dark. Add it to your Home Screen and it opens like any other app.',
+  },
   { sketch: 'target', title: 'Targets', body: 'Say what a category needs and see what’s still short.' },
   { sketch: 'scheduled', title: 'Scheduled transactions', body: 'Enter bills before they’re due.' },
   { sketch: 'months', title: 'Several months at once', body: 'On a computer, see as many side by side as fit.' },
   { sketch: 'reports', title: 'Reports', body: 'See where the money went, by category, group or payee.' },
-  { sketch: 'undo', title: 'Undo and redo', body: 'Change or delete any transaction, and step back if you didn’t mean to.' },
+  {
+    sketch: 'undo',
+    title: 'Undo and redo',
+    body: 'Change or delete any transaction, and step back if you didn’t mean to.',
+  },
 ];
 
 export interface LandingProps {
@@ -298,7 +334,8 @@ export interface LandingProps {
 }
 
 /** What the landing screen says when Dropbox ended this device’s session and signed it out. */
-export const DROPBOX_SIGNED_OUT = 'Dropbox signed you out. Connect again to carry on; changes waiting on this device are kept.';
+export const DROPBOX_SIGNED_OUT =
+  'Dropbox signed you out. Connect again to carry on; changes waiting on this device are kept.';
 
 interface NavLink {
   label: string;
@@ -343,7 +380,23 @@ function useOverNavy(bar: RefObject<HTMLElement | null>, navies: RefObject<HTMLE
 
 type At = (name: string) => string;
 
-function LandingBar({ ref, at, nav, overHero, menuOpen, dark, onToggleTheme }: { ref: RefObject<HTMLElement | null>; at: At; nav: NavLink[]; overHero: boolean; menuOpen: boolean; dark: boolean; onToggleTheme?: () => void }) {
+function LandingBar({
+  ref,
+  at,
+  nav,
+  overHero,
+  menuOpen,
+  dark,
+  onToggleTheme,
+}: {
+  ref: RefObject<HTMLElement | null>;
+  at: At;
+  nav: NavLink[];
+  overHero: boolean;
+  menuOpen: boolean;
+  dark: boolean;
+  onToggleTheme?: () => void;
+}) {
   const [open, setOpen] = useState(menuOpen);
   // The switch names, and draws, the look it switches to. It sits at the right edge of the bar at every width.
   const themeLabel = dark ? 'Light appearance' : 'Dark appearance';
@@ -355,7 +408,13 @@ function LandingBar({ ref, at, nav, overHero, menuOpen, dark, onToggleTheme }: {
   return (
     <header className="landing-nav" ref={ref} data-over-hero={overHero || undefined}>
       <div className="landing-nav-in">
-        <button type="button" className="landing-burger" aria-expanded={open} aria-controls={at('menu')} onClick={() => setOpen((o) => !o)}>
+        <button
+          type="button"
+          className="landing-burger"
+          aria-expanded={open}
+          aria-controls={at('menu')}
+          onClick={() => setOpen((o) => !o)}
+        >
           <span className="landing-sr">Menu</span>
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d={open ? 'M6 6l12 12M18 6 6 18' : 'M4 7h16M4 12h16M4 17h16'} />
@@ -374,7 +433,13 @@ function LandingBar({ ref, at, nav, overHero, menuOpen, dark, onToggleTheme }: {
           ))}
         </nav>
         {onToggleTheme && (
-          <button type="button" className="landing-theme" aria-label={themeLabel} title={themeLabel} onClick={onToggleTheme}>
+          <button
+            type="button"
+            className="landing-theme"
+            aria-label={themeLabel}
+            title={themeLabel}
+            onClick={onToggleTheme}
+          >
             {themeGlyph}
           </button>
         )}
@@ -445,7 +510,19 @@ function Questions({ at }: { at: At }) {
   );
 }
 
-export function Landing({ onOpen, onReconnect, canConnect = true, keyField, homeScreenHint, signedOutByDropbox = false, demoHref, menuOpen = false, dark = false, onToggleTheme, feedback }: LandingProps) {
+export function Landing({
+  onOpen,
+  onReconnect,
+  canConnect = true,
+  keyField,
+  homeScreenHint,
+  signedOutByDropbox = false,
+  demoHref,
+  menuOpen = false,
+  dark = false,
+  onToggleTheme,
+  feedback,
+}: LandingProps) {
   // What the person says they have, in "I have…"; the AI assistants link picks its own.
   const [have, setHave] = useState('ynab4');
   const bar = useRef<HTMLElement>(null);
@@ -473,7 +550,12 @@ export function Landing({ onOpen, onReconnect, canConnect = true, keyField, home
   ];
   // After Dropbox signed the device out, every way in reconnects: opening could make a second, starter budget.
   const start = (cls: string, label: string, reconnect: string) => (
-    <button type="button" className={`landing-btn landing-btn-primary ${cls}`} disabled={!canConnect} onClick={signedOutByDropbox ? onReconnect : onOpen}>
+    <button
+      type="button"
+      className={`landing-btn landing-btn-primary ${cls}`}
+      disabled={!canConnect}
+      onClick={signedOutByDropbox ? onReconnect : onOpen}
+    >
       {signedOutByDropbox ? reconnect : label}
     </button>
   );
@@ -484,7 +566,15 @@ export function Landing({ onOpen, onReconnect, canConnect = true, keyField, home
   );
   return (
     <div className="landing">
-      <LandingBar ref={bar} at={at} nav={nav} overHero={overHero} menuOpen={menuOpen} dark={dark} onToggleTheme={onToggleTheme} />
+      <LandingBar
+        ref={bar}
+        at={at}
+        nav={nav}
+        overHero={overHero}
+        menuOpen={menuOpen}
+        dark={dark}
+        onToggleTheme={onToggleTheme}
+      />
 
       <main>
         <section className="landing-hero" ref={hero} id={at('top')}>
@@ -497,7 +587,8 @@ export function Landing({ onOpen, onReconnect, canConnect = true, keyField, home
               </p>
             ) : (
               <p className="landing-lead">
-                Know what’s left before you spend it. A free budget for your phone and computer, kept in your own Dropbox.
+                Know what’s left before you spend it. A free budget for your phone and computer, kept in your own
+                Dropbox.
               </p>
             )}
             <div className="landing-actions">
@@ -583,7 +674,10 @@ export function Landing({ onOpen, onReconnect, canConnect = true, keyField, home
               <Mark />
               <span>Dollar Duty</span>
             </a>
-            <p>An independent project: not made by, affiliated with or endorsed by YNAB or Dropbox. YNAB is a trademark of its owner.</p>
+            <p>
+              An independent project: not made by, affiliated with or endorsed by YNAB or Dropbox. YNAB is a trademark
+              of its owner.
+            </p>
           </div>
           <nav className="landing-foot-links" aria-label="Footer">
             <h3>Explore</h3>

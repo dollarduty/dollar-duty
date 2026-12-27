@@ -11,10 +11,37 @@ const HIDDEN = 'MasterCategory/__Hidden__';
 const synced = new Map<string, Entity>(
   [
     { entityType: 'masterCategory', entityId: HIDDEN, name: 'Hidden Categories', sortableIndex: -1073741824 },
-    { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', note: 'Paid from checking', sortableIndex: 1879048191 },
-    { entityType: 'category', entityId: 'RENT', name: 'Rent', masterCategoryId: 'BILLS', sortableIndex: 0, note: 'Due on the 1st\nLandlord: made-up name' },
-    { entityType: 'category', entityId: 'PHONE', name: 'Phone', masterCategoryId: 'BILLS', sortableIndex: 1073741823, note: null },
-    { entityType: 'category', entityId: 'OLD', name: 'Bills ` Gym ` BILLS', masterCategoryId: HIDDEN, sortableIndex: 0, note: 'Cancelled' },
+    {
+      entityType: 'masterCategory',
+      entityId: 'BILLS',
+      name: 'Bills',
+      note: 'Paid from checking',
+      sortableIndex: 1879048191,
+    },
+    {
+      entityType: 'category',
+      entityId: 'RENT',
+      name: 'Rent',
+      masterCategoryId: 'BILLS',
+      sortableIndex: 0,
+      note: 'Due on the 1st\nLandlord: made-up name',
+    },
+    {
+      entityType: 'category',
+      entityId: 'PHONE',
+      name: 'Phone',
+      masterCategoryId: 'BILLS',
+      sortableIndex: 1073741823,
+      note: null,
+    },
+    {
+      entityType: 'category',
+      entityId: 'OLD',
+      name: 'Bills ` Gym ` BILLS',
+      masterCategoryId: HIDDEN,
+      sortableIndex: 0,
+      note: 'Cancelled',
+    },
   ].map((e) => [e.entityId, e as Entity]),
 );
 

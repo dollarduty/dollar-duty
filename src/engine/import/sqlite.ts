@@ -30,7 +30,8 @@ export function readSqliteTables(bytes: Uint8Array, wanted?: ReadonlySet<string>
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const rawPageSize = view.getUint16(16, false);
   const pageSize = rawPageSize === 1 ? 65536 : rawPageSize;
-  if (pageSize < 512 || pageSize > 65536 || (pageSize & (pageSize - 1)) !== 0) throw new SqliteError('Unsupported SQLite page size');
+  if (pageSize < 512 || pageSize > 65536 || (pageSize & (pageSize - 1)) !== 0)
+    throw new SqliteError('Unsupported SQLite page size');
   const reserved = bytes[20];
   const usable = pageSize - reserved;
   if (usable < 480) throw new SqliteError('Unsupported SQLite page layout');

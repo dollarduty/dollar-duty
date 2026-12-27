@@ -9,7 +9,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const { createEnv: createDemoEnv } = await import('../../src/adapters/browser');
 const DEMO_BUDGET = '/YNAB/Demo Budget~D293CE43.ynab4';
 
-const real = { 'dollar-duty.settings': JSON.stringify({ haptics: false }), 'dollar-duty.dropbox.token': '{"accessToken":"real"}' };
+const real = {
+  'dollar-duty.settings': JSON.stringify({ haptics: false }),
+  'dollar-duty.dropbox.token': '{"accessToken":"real"}',
+};
 
 describe('the demo environment', () => {
   let fetchSpy: ReturnType<typeof vi.fn>;

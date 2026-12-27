@@ -13,6 +13,9 @@ export function useStateOf<T>(identity: string, initial: T): [T, (next: T) => vo
     setNow(identity);
     setKept({ identity, value: initial });
   }
-  const set = useCallback((next: T) => setKept((was) => (was.identity === identity ? { identity, value: next } : was)), [identity]);
+  const set = useCallback(
+    (next: T) => setKept((was) => (was.identity === identity ? { identity, value: next } : was)),
+    [identity],
+  );
   return [kept.identity === identity ? kept.value : initial, set];
 }

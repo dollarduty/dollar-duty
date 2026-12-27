@@ -15,10 +15,24 @@ export function PageNav() {
   if (!own) return null;
   return (
     <div className="dd-page-navs">
-      <Button variant="bare" isDisabled={!canBack} aria-label="Back" title={`Back  ${keyLabel('[', MAC)}`} onPress={goBack} className="dd-quiet dd-page-nav">
+      <Button
+        variant="bare"
+        isDisabled={!canBack}
+        aria-label="Back"
+        title={`Back  ${keyLabel('[', MAC)}`}
+        onPress={goBack}
+        className="dd-quiet dd-page-nav"
+      >
         <Icon name="chevron-left" size={14} className="dd-mirror" />
       </Button>
-      <Button variant="bare" isDisabled={!canForward} aria-label="Forward" title={`Forward  ${keyLabel(']', MAC)}`} onPress={goForward} className="dd-quiet dd-page-nav">
+      <Button
+        variant="bare"
+        isDisabled={!canForward}
+        aria-label="Forward"
+        title={`Forward  ${keyLabel(']', MAC)}`}
+        onPress={goForward}
+        className="dd-quiet dd-page-nav"
+      >
         <Icon name="chevron-right" size={14} className="dd-mirror" />
       </Button>
     </div>

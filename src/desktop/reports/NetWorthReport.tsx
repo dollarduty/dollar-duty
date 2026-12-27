@@ -4,7 +4,16 @@
 // before. The figures are the report's own (engine/budget/reports/reports.ts); this only draws them. No inspector: the page uses
 // the desktop's whole width.
 import { type ReactNode, useId, useMemo } from 'react';
-import { Bar, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip as ChartTooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
 import type { TooltipContentProps } from 'recharts';
 import { listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
@@ -46,7 +55,13 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
   const uid = sheenUid(useId());
   const entrance = useReportEntrance(
     'net-worth',
-    [filter.from, filter.to, listKey(filter, 'accounts'), listKey(filter, 'categories'), listKey(filter, 'payees')].join('|'),
+    [
+      filter.from,
+      filter.to,
+      listKey(filter, 'accounts'),
+      listKey(filter, 'categories'),
+      listKey(filter, 'payees'),
+    ].join('|'),
   );
   const data = useMemo(() => netWorthData(report, currency.digits), [report, currency.digits]);
   const chartData = useMemo<ChartPoint[]>(
@@ -99,8 +114,25 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
       {empty ? (
         <div className="dd-surface dd-empty dd-empty-small">
           <p>No months in this report.</p>
-          <p className="why">Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is reported; no figure changes.</p>
-          <Button onPress={() => go({ months: undefined, accounts: undefined, categories: undefined, payees: undefined, without: undefined, selected: undefined, inside: undefined })}>Reset the filters</Button>
+          <p className="why">
+            Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is
+            reported; no figure changes.
+          </p>
+          <Button
+            onPress={() =>
+              go({
+                months: undefined,
+                accounts: undefined,
+                categories: undefined,
+                payees: undefined,
+                without: undefined,
+                selected: undefined,
+                inside: undefined,
+              })
+            }
+          >
+            Reset the filters
+          </Button>
         </div>
       ) : (
         <div className="dd-nw">
@@ -119,7 +151,11 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
                     Assets
                   </span>
                   <span className="dd-nw-stat-value">
-                    <EntranceFigure value={data.assets} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                    <EntranceFigure
+                      value={data.assets}
+                      entrance={entrance}
+                      format={(n) => <Money amount={n} symbol />}
+                    />
                   </span>
                 </div>
                 <div className="dd-nw-stat">
@@ -128,7 +164,11 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
                     Debts
                   </span>
                   <span className="dd-nw-stat-value">
-                    <EntranceFigure value={data.debts} entrance={entrance} format={(n) => <Money amount={-n} symbol />} />
+                    <EntranceFigure
+                      value={data.debts}
+                      entrance={entrance}
+                      format={(n) => <Money amount={-n} symbol />}
+                    />
                   </span>
                 </div>
                 <div className="dd-nw-stat">
@@ -136,12 +176,18 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
                   <span className="dd-nw-stat-value dd-nw-change" data-tone={tone}>
                     <span className="dd-nw-change-text" dir="ltr">
                       {changeSign > 0 && '+'}
-                      <EntranceFigure value={data.change} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                      <EntranceFigure
+                        value={data.change}
+                        entrance={entrance}
+                        format={(n) => <Money amount={n} symbol />}
+                      />
                     </span>
                     {(direction || pctShown !== null) && (
                       <span className="dd-nw-change-trend">
                         {direction && <Icon name={direction === 'up' ? 'arrow-up' : 'arrow-down'} size={12} />}
-                        {direction && <span className="dd-sr">{`${direction === 'up' ? 'Up' : 'Down'} in net worth: `}</span>}
+                        {direction && (
+                          <span className="dd-sr">{`${direction === 'up' ? 'Up' : 'Down'} in net worth: `}</span>
+                        )}
                         {pctShown !== null && <span className="dd-pct">{percentWords(pctShown, currency.dates)}</span>}
                       </span>
                     )}
@@ -151,7 +197,13 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
             </div>
             <div className="dd-nw-chart">
               <ResponsiveContainer width="100%" height={320}>
-                <ComposedChart key={chartKey} data={shownData} margin={{ top: 10, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }} barGap={0} barCategoryGap="25%">
+                <ComposedChart
+                  key={chartKey}
+                  data={shownData}
+                  margin={{ top: 10, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}
+                  barGap={0}
+                  barCategoryGap="25%"
+                >
                   <SheenDefs uid={uid} colors={colors} />
                   {axis.domain[0] < 0 && <ReferenceLine y={0} stroke="var(--d-card-line)" />}
                   <XAxis
@@ -173,7 +225,9 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
                     axisLine={false}
                     tickLine={{ stroke: 'var(--d-muted)' }}
                     tickMargin={6}
-                    tickFormatter={(v: number) => `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`}
+                    tickFormatter={(v: number) =>
+                      `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`
+                    }
                   />
                   {series.map((s) => (
                     <Bar
@@ -217,7 +271,11 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
                   <p key={i} className="dd-report-note dd-trends-note">
                     {note.map((part, k) =>
                       // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? <span key={k}>{part}</span> : <Money key={k} amount={part.amount} symbol />,
+                      typeof part === 'string' ? (
+                        <span key={k}>{part}</span>
+                      ) : (
+                        <Money key={k} amount={part.amount} symbol />
+                      ),
                     )}
                   </p>
                 ))}

@@ -75,7 +75,13 @@ export const SPECIMENS: Specimen[] = [
     family: 'quiet',
     has: ['rest', 'hover', 'pressed', 'focus', 'open'],
     render: () => (
-      <button type="button" aria-label="you@example.com, Offline · 2 waiting, account menu" aria-haspopup="menu" aria-expanded={false} className="dd-account k-layer">
+      <button
+        type="button"
+        aria-label="you@example.com, Offline · 2 waiting, account menu"
+        aria-haspopup="menu"
+        aria-expanded={false}
+        className="dd-account k-layer"
+      >
         <span className="dd-account-avatar" data-initial="Y" data-tone="warning" aria-hidden="true" />
         <span className="dd-account-text">
           <span className="dd-account-who">you@example.com</span>{' '}
@@ -93,7 +99,13 @@ export const SPECIMENS: Specimen[] = [
     family: 'quiet',
     has: ['rest', 'hover', 'pressed', 'focus', 'open'],
     render: () => (
-      <Button variant="bare" aria-label="My Budget menu" aria-haspopup="menu" aria-expanded={false} className="dd-budget-name">
+      <Button
+        variant="bare"
+        aria-label="My Budget menu"
+        aria-haspopup="menu"
+        aria-expanded={false}
+        className="dd-budget-name"
+      >
         <span style={{ whiteSpace: 'nowrap' }}>My Budget</span>
         <Icon name="caret" size={7} style={{ marginInlineStart: 5, flexShrink: 0 }} />
       </Button>

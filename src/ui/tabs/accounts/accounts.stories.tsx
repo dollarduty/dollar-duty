@@ -30,7 +30,9 @@ async function openRegister(root: HTMLElement) {
     if (!g) throw new Error('no accounts');
     return g as HTMLElement;
   });
-  const account = within(group).getAllByRole('button').find((b) => !b.classList.contains('acct-group'));
+  const account = within(group)
+    .getAllByRole('button')
+    .find((b) => !b.classList.contains('acct-group'));
   if (!account) throw new Error('no account');
   await userEvent.click(account);
   await waitFor(() => expect(root.querySelectorAll('ios-page').length).toBe(2));
@@ -72,7 +74,8 @@ export const Search: Story = {
     // The total the search writes is the sum of the rows it found, every one of them drawn here.
     const view = viewOfStory(context.loaded);
     if (!view) throw new Error('no budget');
-    const read = (t: string | null | undefined) => view.currency.parse((t ?? '').replace(/[^\d.,\-−]/g, '').replace('−', '-')) ?? Number.NaN;
+    const read = (t: string | null | undefined) =>
+      view.currency.parse((t ?? '').replace(/[^\d.,\-−]/g, '').replace('−', '-')) ?? Number.NaN;
     const rows = [...register.querySelectorAll('.reg-row .amount .money')].map((m) => read(m.textContent));
     const total = read(register.querySelector('[data-derived="search-total"]')?.textContent);
     await expect(view.currency.format(rows.reduce((s, n) => s + n, 0))).toBe(view.currency.format(total));
@@ -100,7 +103,9 @@ export const RegisterKeyboard: Story = {
     const payee = row.querySelector('.tx-payee')?.textContent?.trim() ?? '';
     const dot = within(row).getByRole('button', { name: /cleared/i });
     await expect(dot.parentElement?.closest('button, [role="button"]')).toBeNull();
-    const open = within(row).getByRole('button', { name: new RegExp(`^${payee.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) });
+    const open = within(row).getByRole('button', {
+      name: new RegExp(`^${payee.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+    });
     await expect(open.contains(dot)).toBe(false);
     // A tap on the row's words lands on its button, and a tap on the dot on the dot.
     row.scrollIntoView({ block: 'center' });
@@ -144,7 +149,11 @@ export const LargestText: Story = {
     const register = await openRegister(context.canvasElement);
     await settled();
     // Once the push has finished sliding the register in.
-    await waitFor(() => expect(Math.round(register.getBoundingClientRect().left)).toBe(Math.round(context.canvasElement.getBoundingClientRect().left)));
+    await waitFor(() =>
+      expect(Math.round(register.getBoundingClientRect().left)).toBe(
+        Math.round(context.canvasElement.getBoundingClientRect().left),
+      ),
+    );
     await expect(await expectLabelsWhole(register, '.money')).toBeGreaterThan(0);
   },
 };
@@ -226,7 +235,11 @@ export const GeneratedAmounts: Story = {
   play: async (context) => {
     await meta.play(context);
     const register = await openRegister(context.canvasElement);
-    await waitFor(() => expect(Math.round(register.getBoundingClientRect().left)).toBe(Math.round(context.canvasElement.getBoundingClientRect().left)));
+    await waitFor(() =>
+      expect(Math.round(register.getBoundingClientRect().left)).toBe(
+        Math.round(context.canvasElement.getBoundingClientRect().left),
+      ),
+    );
     await expect(register.querySelectorAll('.reg-row').length).toBeGreaterThan(5);
   },
 };

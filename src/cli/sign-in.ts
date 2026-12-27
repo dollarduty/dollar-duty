@@ -29,7 +29,14 @@ export interface BrowserSignIn {
 }
 
 /** Signs in through the browser; resolves once the token is kept, rejects when Dropbox refused or the wait ran out. */
-export async function browserSignIn({ dropbox, appKey, open = openInBrowser, log = console.log, waitMs = WAIT_MS, command = 'setup' }: BrowserSignIn): Promise<void> {
+export async function browserSignIn({
+  dropbox,
+  appKey,
+  open = openInBrowser,
+  log = console.log,
+  waitMs = WAIT_MS,
+  command = 'setup',
+}: BrowserSignIn): Promise<void> {
   // For a computer browserIsElsewhere can't tell is remote: the page would come back to the wrong one, and never here.
   const elsewhere = `If the person's browser is on another computer, stop this and run, by itself: ${RUN} ${command} --start`;
   const nonce = randomBytes(24).toString('base64url');
@@ -46,7 +53,11 @@ export async function browserSignIn({ dropbox, appKey, open = openInBrowser, log
       return;
     }
     const code = url.searchParams.get('code');
-    settle(code ? { code } : { error: url.searchParams.get('error_description') ?? url.searchParams.get('error') ?? 'no code' });
+    settle(
+      code
+        ? { code }
+        : { error: url.searchParams.get('error_description') ?? url.searchParams.get('error') ?? 'no code' },
+    );
     // The page waits for the token, so it can say whether signing in worked.
     reply = (ok, text) => {
       res.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8' }).end(page(ok, text));
@@ -87,7 +98,10 @@ export async function browserSignIn({ dropbox, appKey, open = openInBrowser, log
  * Whether the person's browser is likely on another computer: over SSH, or on a Linux with no screen, as cloud
  * assistants' sandboxes are. The browser sign-in can't come back here then, so the person carries a code instead.
  */
-export function browserIsElsewhere(env: NodeJS.ProcessEnv = process.env, platform: NodeJS.Platform = process.platform): boolean {
+export function browserIsElsewhere(
+  env: NodeJS.ProcessEnv = process.env,
+  platform: NodeJS.Platform = process.platform,
+): boolean {
   if (env.SSH_CONNECTION || env.SSH_TTY) return true;
   // WSL opens pages in Windows, and its 127.0.0.1 is reached from there.
   return platform === 'linux' && !env.DISPLAY && !env.WAYLAND_DISPLAY && !env.WSL_DISTRO_NAME;
@@ -101,7 +115,15 @@ interface Begun {
 const begunFile = (state: string) => join(dirname(resolve(state)), 'sign-in.json');
 
 /** `sign-in --start`: the page to open. Whoever runs this may stop here and wait for the person's code. */
-export async function startSignIn({ dropbox, appKey, state }: { dropbox: NodeHost['dropbox']; appKey: string; state: string }): Promise<string> {
+export async function startSignIn({
+  dropbox,
+  appKey,
+  state,
+}: {
+  dropbox: NodeHost['dropbox'];
+  appKey: string;
+  state: string;
+}): Promise<string> {
   const { url, verifier } = await dropbox.beginSignIn(appKey);
   const file = begunFile(state);
   mkdirSync(dirname(file), { recursive: true });
@@ -112,22 +134,39 @@ export async function startSignIn({ dropbox, appKey, state }: { dropbox: NodeHos
 }
 
 /** `sign-in --finish <code>`: trades the code for the token. A code Dropbox refuses leaves the sign-in begun, to try again. */
-export async function finishSignIn({ dropbox, code, state }: { dropbox: NodeHost['dropbox']; code: string; state: string }): Promise<void> {
+export async function finishSignIn({
+  dropbox,
+  code,
+  state,
+}: {
+  dropbox: NodeHost['dropbox'];
+  code: string;
+  state: string;
+}): Promise<void> {
   const file = begunFile(state);
-  if (!existsSync(file)) throw new Error('No sign-in has been started here. Run sign-in --start first, and use the code from the page it gives.');
+  if (!existsSync(file))
+    throw new Error(
+      'No sign-in has been started here. Run sign-in --start first, and use the code from the page it gives.',
+    );
   let begun: Partial<Begun>;
   try {
     begun = JSON.parse(readFileSync(file, 'utf8'));
   } catch {
     begun = {};
   }
-  if (!begun.verifier || !begun.appKey) throw new Error('The sign-in that was started can’t be read. Run sign-in --start again.');
+  if (!begun.verifier || !begun.appKey)
+    throw new Error('The sign-in that was started can’t be read. Run sign-in --start again.');
   try {
     await dropbox.finishSignIn({ code: code.trim(), verifier: begun.verifier, appKey: begun.appKey });
   } catch (e) {
     // fetch throws a TypeError when no answer came at all: the code was never looked at.
-    if (e instanceof TypeError) throw new Error('Dropbox can’t be reached from here, so the sign-in could not finish. If this is an assistant’s sandbox, its network may block api.dropboxapi.com and content.dropboxapi.com: allow them, or run Dollar Duty on your own computer.');
-    throw new Error(`${e instanceof Error ? e.message : String(e)}\nCheck the code was copied whole. A code works once, for a few minutes, and only with the last --start: if it is right, run the --start command again for a new one.`);
+    if (e instanceof TypeError)
+      throw new Error(
+        'Dropbox can’t be reached from here, so the sign-in could not finish. If this is an assistant’s sandbox, its network may block api.dropboxapi.com and content.dropboxapi.com: allow them, or run Dollar Duty on your own computer.',
+      );
+    throw new Error(
+      `${e instanceof Error ? e.message : String(e)}\nCheck the code was copied whole. A code works once, for a few minutes, and only with the last --start: if it is right, run the --start command again for a new one.`,
+    );
   }
   rmSync(file, { force: true });
 }
@@ -138,7 +177,12 @@ function page(ok: boolean, text: string): string {
 
 /** The system's own way to open a page: open on a Mac, start on Windows, xdg-open elsewhere. */
 export function openInBrowser(url: string): void {
-  const [cmd, args] = process.platform === 'darwin' ? ['open', [url]] : process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', url.replace(/&/g, '^&')]] : ['xdg-open', [url]];
+  const [cmd, args] =
+    process.platform === 'darwin'
+      ? ['open', [url]]
+      : process.platform === 'win32'
+        ? ['cmd', ['/c', 'start', '""', url.replace(/&/g, '^&')]]
+        : ['xdg-open', [url]];
   try {
     const child = spawn(cmd, args as string[], { stdio: 'ignore', detached: true });
     child.on('error', () => undefined);

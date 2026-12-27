@@ -27,7 +27,14 @@ export function createEdits(desk: Desk, syncTimer: ReturnType<typeof createSyncT
     // Nothing to save is not a refusal: the person is told nothing and the sheet closes as on a save.
     if (!at || !loaded) return { saved: true };
     const rec = read(at);
-    const out = record(rec.log, cashCleared(c, rec.rules, loaded), loaded, ids, livePayeeModes(rec.payees), rec.formats);
+    const out = record(
+      rec.log,
+      cashCleared(c, rec.rules, loaded),
+      loaded,
+      ids,
+      livePayeeModes(rec.payees),
+      rec.formats,
+    );
     if (!out.done) return { saved: true };
     if (out.log !== rec.log) {
       const result = save(at, { ...rec, log: out.log, lastAccountId: out.accountId ?? rec.lastAccountId });

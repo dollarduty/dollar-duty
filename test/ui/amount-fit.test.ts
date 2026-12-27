@@ -46,18 +46,29 @@ describe('fitText', () => {
 
   it('never draws text wider than the column', () => {
     fc.assert(
-      fc.property(fc.string({ minLength: 1, maxLength: 24 }), fc.boolean(), fc.integer({ min: 20, max: 200 }), fc.boolean(), (t, whole, room, nonlinear) => {
-        // The tracked font has 0.9 px a letter at any size: a column narrower than that cannot be fitted at all.
-        fc.pre(!nonlinear || room > t.length * 0.9 + 4);
-        const w = nonlinear ? tracked : width;
-        const f = fitText(t, whole ? t.slice(0, -3) || t : null, room, 15, w);
-        expect(w(f.text, f.size)).toBeLessThanOrEqual(room + 1e-9);
-      }),
+      fc.property(
+        fc.string({ minLength: 1, maxLength: 24 }),
+        fc.boolean(),
+        fc.integer({ min: 20, max: 200 }),
+        fc.boolean(),
+        (t, whole, room, nonlinear) => {
+          // The tracked font has 0.9 px a letter at any size: a column narrower than that cannot be fitted at all.
+          fc.pre(!nonlinear || room > t.length * 0.9 + 4);
+          const w = nonlinear ? tracked : width;
+          const f = fitText(t, whole ? t.slice(0, -3) || t : null, room, 15, w);
+          expect(w(f.text, f.size)).toBeLessThanOrEqual(room + 1e-9);
+        },
+      ),
     );
   });
 
   it('offers the shorter form only for amounts with nothing after the decimal point', () => {
-    const offered = (n: number) => amountFormatter(() => 'full', () => 'whole', currencyOf('hi_IN', null, 'en_IN'))(n).whole !== null;
+    const offered = (n: number) =>
+      amountFormatter(
+        () => 'full',
+        () => 'whole',
+        currencyOf('hi_IN', null, 'en_IN'),
+      )(n).whole !== null;
     expect(offered(1016000)).toBe(true);
     expect(offered(-994482)).toBe(true);
     expect(offered(1016000.5)).toBe(false);

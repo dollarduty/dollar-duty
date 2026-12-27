@@ -73,7 +73,10 @@ export function liveViews(entries: Entries | undefined): CustomViews {
 }
 
 /** The categories a view lists, by id: those it takes, and every category of the groups it takes whole. */
-export function viewCategories(view: Pick<CustomView, 'groups' | 'categories'>, groups: { id: string; categories: { id: string }[] }[]): Set<string> {
+export function viewCategories(
+  view: Pick<CustomView, 'groups' | 'categories'>,
+  groups: { id: string; categories: { id: string }[] }[],
+): Set<string> {
   const ids = new Set(view.categories);
   for (const g of groups) if (view.groups.includes(g.id)) for (const c of g.categories) ids.add(c.id);
   return ids;
@@ -86,20 +89,28 @@ export const chosenView = (choice: string, views: CustomView[]): CustomView | un
 };
 
 /** Whether a kept choice reads as one: a built-in filter's id, or a view's. */
-export const isViewChoice = (saved: unknown): saved is ViewChoice => typeof saved === 'string' && (FILTERS.some((f) => f.id === saved) || (saved.startsWith('view:') && saved.length > 5));
+export const isViewChoice = (saved: unknown): saved is ViewChoice =>
+  typeof saved === 'string' && (FILTERS.some((f) => f.id === saved) || (saved.startsWith('view:') && saved.length > 5));
 
 /** Why a view can't be saved as it is, or null: it needs a name no other view has, and something to list. */
 export function viewProblem(name: string, picked: number, others: Pick<CustomView, 'name'>[]): string | null {
   const n = name.trim();
   if (!n) return VIEW_WORDS.needsName;
   if (n.length > VIEW_NAME_MAX) return VIEW_WORDS.tooLong;
-  if (others.some((v) => v.name.trim().toLocaleLowerCase() === n.toLocaleLowerCase()) || FILTERS.some((f) => f.label.toLocaleLowerCase() === n.toLocaleLowerCase())) return VIEW_WORDS.taken(n);
+  if (
+    others.some((v) => v.name.trim().toLocaleLowerCase() === n.toLocaleLowerCase()) ||
+    FILTERS.some((f) => f.label.toLocaleLowerCase() === n.toLocaleLowerCase())
+  )
+    return VIEW_WORDS.taken(n);
   if (picked === 0) return VIEW_WORDS.needsCategories;
   return null;
 }
 
 /** A new view's id: random, never '#…'. */
-export const newViewId = (random: () => number): string => `v${Math.floor(random() * 36 ** 8).toString(36).padStart(8, '0')}`;
+export const newViewId = (random: () => number): string =>
+  `v${Math.floor(random() * 36 ** 8)
+    .toString(36)
+    .padStart(8, '0')}`;
 
 /** What both views say about custom views, as new YNAB's words, so the phone and desktop say the same thing. */
 export const VIEW_WORDS = {

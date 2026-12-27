@@ -43,7 +43,12 @@ export function dayHeading(iso: string, today: string, locale: string): string {
   const at = new Date(dayNumber(iso) * 86_400_000);
   if (ago > 1 && ago < 7) return format(locale, { weekday: 'long' }).format(at);
   const year = iso.slice(0, 4) === today.slice(0, 4);
-  return format(locale, year ? { weekday: 'short', month: 'short', day: 'numeric' } : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }).format(at);
+  return format(
+    locale,
+    year
+      ? { weekday: 'short', month: 'short', day: 'numeric' }
+      : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' },
+  ).format(at);
 }
 
 /** `rows`, newest first, by month: each month a band over its rows, as Google Pay and Wallet list them, the current one too. */
@@ -68,5 +73,7 @@ export function rowDay(iso: string, today: string, locale: string): string {
 
 /** A month's name over its days, with the year. */
 export function monthHeading(month: string, locale: string): string {
-  return format(locale, { month: 'long', year: 'numeric' }).format(new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1, 1)));
+  return format(locale, { month: 'long', year: 'numeric' }).format(
+    new Date(Date.UTC(+month.slice(0, 4), +month.slice(5, 7) - 1, 1)),
+  );
 }

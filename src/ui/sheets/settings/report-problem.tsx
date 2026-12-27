@@ -2,7 +2,19 @@
 // it goes. It waits quietly in Settings, and is offered only where something has just failed: the crash screen, an import.
 import { useState } from 'react';
 import { MAX_FEEDBACK_LENGTH } from '../../../feedback/message';
-import { buildFeedback, FEEDBACK_SENDING, FEEDBACK_SENT, FEEDBACK_WORDS, REPORT, REPORT_ABOUT, REPORT_PLACEHOLDER, REPORT_SEND, reportDetails, type Sent, sendFeedback } from '../../../feedback/send';
+import {
+  buildFeedback,
+  FEEDBACK_SENDING,
+  FEEDBACK_SENT,
+  FEEDBACK_WORDS,
+  REPORT,
+  REPORT_ABOUT,
+  REPORT_PLACEHOLDER,
+  REPORT_SEND,
+  reportDetails,
+  type Sent,
+  sendFeedback,
+} from '../../../feedback/send';
 import { contextNow, noteProblem } from '../../../feedback/trail';
 
 export { REPORT };
@@ -36,7 +48,12 @@ export function ReportForm({ crash }: { crash?: unknown }) {
               if (state !== 'sending') setState(null);
             }}
           />
-          <button type="button" className="ios-row tinted" disabled={text.trim() === '' || state === 'sending'} onClick={() => void send()}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            disabled={text.trim() === '' || state === 'sending'}
+            onClick={() => void send()}
+          >
             {state === 'sending' ? FEEDBACK_SENDING : REPORT_SEND}
           </button>
         </div>
@@ -59,7 +76,12 @@ export function ReportForm({ crash }: { crash?: unknown }) {
 /** A quiet link where something failed, which opens the form in its place. */
 export function ReportLink({ what, crash }: { what: string; crash?: unknown }) {
   const [open, setOpen] = useState(false);
-  if (open) return <div className="report-inline"><ReportForm crash={crash} /></div>;
+  if (open)
+    return (
+      <div className="report-inline">
+        <ReportForm crash={crash} />
+      </div>
+    );
   return (
     <button
       type="button"

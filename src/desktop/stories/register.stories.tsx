@@ -24,7 +24,10 @@ export const Dark: Story = { ...STATES.large, globals: { theme: 'dark' } };
 export const RightToLeft: Story = { ...STATES.large, globals: { dir: 'rtl' } };
 export const RightToLeftDark: Story = { ...STATES.large, globals: { dir: 'rtl', theme: 'dark' } };
 export const Zoom200: Story = { ...STATES.large, globals: { viewport: { value: 'zoom200', isRotated: false } } };
-export const Laptop: Story = { render: desktopAt({ hash: '#/accounts' }), globals: { viewport: { value: 'laptop', isRotated: false } } };
+export const Laptop: Story = {
+  render: desktopAt({ hash: '#/accounts' }),
+  globals: { viewport: { value: 'laptop', isRotated: false } },
+};
 
 /** Cleared and Uncleared are filters. One started here ends with a click on the page; Working Balance is only a figure. */
 export const BalanceFilters: Story = {
@@ -32,7 +35,12 @@ export const BalanceFilters: Story = {
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
     // The rows have Cleared buttons of their own.
-    const balances = within(await waitFor(() => canvasElement.querySelector<HTMLElement>('.dd-balances') ?? Promise.reject(new Error('no header yet')), { timeout: 10_000 }));
+    const balances = within(
+      await waitFor(
+        () => canvasElement.querySelector<HTMLElement>('.dd-balances') ?? Promise.reject(new Error('no header yet')),
+        { timeout: 10_000 },
+      ),
+    );
     const cleared = await balances.findByRole('button', { name: /^Cleared/ });
     await expect(balances.queryByRole('button', { name: /^Working Balance/ })).toBeNull();
     await userEvent.click(cleared);
@@ -57,7 +65,18 @@ export const ReconciledShown: Story = {
     async () => {
       localStorage.removeItem('dd.desktop.registerColumns');
       const app = await adversarialPhone(({ month }) => [
-        { entityType: 'transaction', entityId: 'DSK-LOCKED', accountId: 'DEMO-A1', categoryId: 'A16', amount: -12.5, payeeId: 'DEMO-P0', date: `${month}-01`, cleared: 'Reconciled', accepted: true, memo: null },
+        {
+          entityType: 'transaction',
+          entityId: 'DSK-LOCKED',
+          accountId: 'DEMO-A1',
+          categoryId: 'A16',
+          amount: -12.5,
+          payeeId: 'DEMO-P0',
+          date: `${month}-01`,
+          cleared: 'Reconciled',
+          accepted: true,
+          memo: null,
+        },
       ]);
       return { app: { ...app, budgets: withView(app.budgets, (v) => ({ ...v, rules: 'nynab' as const })) } };
     },

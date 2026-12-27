@@ -4,7 +4,6 @@
 import { describe, expect, test } from 'vitest';
 import { nearestDelta } from '../../src/desktop/ui/reveal-sideways';
 
-
 describe('the least sideways scroll', () => {
   test('is none for a month already in view', () => {
     expect(nearestDelta(300, 500, 200, 900)).toBe(0);

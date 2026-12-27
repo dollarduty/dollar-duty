@@ -19,7 +19,12 @@ describe('negativeFutureMonth', () => {
   });
 
   it('picks the first future month below zero from budgeting ahead, not a later one', () => {
-    const months = [month('2026-12', 500), month('2027-01', 100, 400), month('2027-02', -380.5, 480.5), month('2027-03', -900, 520)];
+    const months = [
+      month('2026-12', 500),
+      month('2027-01', 100, 400),
+      month('2027-02', -380.5, 480.5),
+      month('2027-03', -900, 520),
+    ];
     expect(negativeFutureMonth(months, '2026-12', inr)).toEqual(month('2027-02', -380.5, 480.5));
   });
 

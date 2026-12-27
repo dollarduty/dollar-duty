@@ -32,7 +32,8 @@ test('the desktop manifest opens /budget in its own window, title bar overlaid w
   expect(m.display).toBe('standalone');
   expect(m.display_override).toEqual(['window-controls-overlay']);
   expect(m.description).not.toMatch(/phone/i);
-  for (const icon of m.icons) expect(existsSync(join(ROOT, 'public', new URL(icon.src, AT).pathname.slice(1)))).toBe(true);
+  for (const icon of m.icons)
+    expect(existsSync(join(ROOT, 'public', new URL(icon.src, AT).pathname.slice(1)))).toBe(true);
 });
 
 test('the phone keeps its own manifest and words', () => {

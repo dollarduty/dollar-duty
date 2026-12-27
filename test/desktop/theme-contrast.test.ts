@@ -32,34 +32,38 @@ const desktop = themes('src/desktop/theme.css');
 const phone = themes('src/styles.css');
 
 /** Where a budget or register figure is drawn: the page, a row, a group row, a selected or hovered row, a card. */
-const SURFACES = [...new Set([
-  '--d-page',
-  '--d-card',
-  '--d-card',
-  '--d-card',
-  '--d-band',
-  '--d-accent-soft',
-  '--d-selected',
-  '--d-pick-bg',
-  '--d-hover',
-  '--d-card',
-])];
+const SURFACES = [
+  ...new Set([
+    '--d-page',
+    '--d-card',
+    '--d-card',
+    '--d-card',
+    '--d-band',
+    '--d-accent-soft',
+    '--d-selected',
+    '--d-pick-bg',
+    '--d-hover',
+    '--d-card',
+  ]),
+];
 /** Text and money drawn on them. A zero is a figure too. */
-const TEXT = [...new Set([
-  '--d-text',
-  '--d-text',
-  '--d-text',
-  '--d-accent',
-  '--d-inflow',
-  '--d-neg-text',
-  '--d-text',
-  '--d-neg-text',
-  '--d-text-2',
-  '--d-zero-text',
-  '--d-text',
-  '--d-inflow',
-  '--d-neg-text',
-])];
+const TEXT = [
+  ...new Set([
+    '--d-text',
+    '--d-text',
+    '--d-text',
+    '--d-accent',
+    '--d-inflow',
+    '--d-neg-text',
+    '--d-text',
+    '--d-neg-text',
+    '--d-text-2',
+    '--d-zero-text',
+    '--d-text',
+    '--d-inflow',
+    '--d-neg-text',
+  ]),
+];
 
 for (const theme of ['light', 'dark'] as const) {
   describe(`desktop colour contrast, ${theme}`, () => {
@@ -95,7 +99,11 @@ function drawn(sheet: string, selector: string, prop: string): string {
   // A fill may be written as the shorthand or as background-color (which keeps the kit's state layer): either counts.
   const props = prop === 'background' ? ['background', 'background-color'] : [prop];
   const value = parse(readStyles(ROOT, sheet).css)
-    .flatMap((r) => (r.kind === 'style' && !r.contexts.length && r.selector === selector ? r.declarations.filter((d) => props.includes(d.prop)) : []))
+    .flatMap((r) =>
+      r.kind === 'style' && !r.contexts.length && r.selector === selector
+        ? r.declarations.filter((d) => props.includes(d.prop))
+        : [],
+    )
     .at(-1)?.value;
   if (!value) throw new Error(`${sheet}: ${selector} sets no ${prop}`);
   return value;
@@ -114,7 +122,9 @@ describe("the Budget page's pills read", () => {
     for (const [selector, name] of pairs)
       check(`${name} is at least 4.5:1, ${theme}`, () => {
         const t = desktop[theme];
-        expect(ratio(rgba(drawn(DESKTOP, selector, 'color'), t), rgba(drawn(DESKTOP, selector, '--dd-pill'), t))).toBeGreaterThanOrEqual(4.5);
+        expect(
+          ratio(rgba(drawn(DESKTOP, selector, 'color'), t), rgba(drawn(DESKTOP, selector, '--dd-pill'), t)),
+        ).toBeGreaterThanOrEqual(4.5);
       });
     check(`a primary button's label is at least 4.5:1, ${theme}`, () => {
       const t = desktop[theme];
@@ -126,7 +136,12 @@ describe("the Budget page's pills read", () => {
     });
     check(`the budget's "No categories match" is at least 4.5:1 on the page, ${theme}`, () => {
       const t = desktop[theme];
-      expect(ratio(rgba(drawn(DESKTOP, '.dd-empty', 'color'), t), rgba(drawn(DESKTOP, 'table.dd-budget tr.dd-empty-row > :is(td, th)', 'background'), t))).toBeGreaterThanOrEqual(4.5);
+      expect(
+        ratio(
+          rgba(drawn(DESKTOP, '.dd-empty', 'color'), t),
+          rgba(drawn(DESKTOP, 'table.dd-budget tr.dd-empty-row > :is(td, th)', 'background'), t),
+        ),
+      ).toBeGreaterThanOrEqual(4.5);
     });
     check(`a tab not chosen is at least 4.5:1 on the page, ${theme}`, () => {
       const t = desktop[theme];
@@ -136,7 +151,15 @@ describe("the Budget page's pills read", () => {
       const t = desktop[theme];
       expect(ratio(rgba('--d-text-2', t), rgba('--d-band', t))).toBeGreaterThanOrEqual(4.5);
     });
-    for (const bg of ['--d-page', '--d-card', '--d-band', '--d-hover', '--d-accent-soft', '--d-selected', '--d-pick-bg'])
+    for (const bg of [
+      '--d-page',
+      '--d-card',
+      '--d-band',
+      '--d-hover',
+      '--d-accent-soft',
+      '--d-selected',
+      '--d-pick-bg',
+    ])
       check(`the accent as text on ${bg} is at least 4.5:1, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba('--d-accent', t), rgba(bg, t))).toBeGreaterThanOrEqual(4.5);
@@ -148,9 +171,21 @@ describe("the Budget page's pills read", () => {
 describe("the Budget page's own text reads", () => {
   const check = listed('every one holds');
   const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
-    { name: 'Available to Budget, positive', fg: drawn(DESKTOP, '.dd-atb.pos', 'color'), on: [drawn(DESKTOP, '.dd-atb.pos', 'background')] },
-    { name: 'Overbudgeted', fg: drawn(DESKTOP, '.dd-atb.neg', 'color'), on: [drawn(DESKTOP, '.dd-atb.neg', 'background')] },
-    { name: 'Available to Budget, zero', fg: drawn(DESKTOP, '.dd-atb.zero', 'color'), on: [drawn(DESKTOP, '.dd-atb.zero', 'background')] },
+    {
+      name: 'Available to Budget, positive',
+      fg: drawn(DESKTOP, '.dd-atb.pos', 'color'),
+      on: [drawn(DESKTOP, '.dd-atb.pos', 'background')],
+    },
+    {
+      name: 'Overbudgeted',
+      fg: drawn(DESKTOP, '.dd-atb.neg', 'color'),
+      on: [drawn(DESKTOP, '.dd-atb.neg', 'background')],
+    },
+    {
+      name: 'Available to Budget, zero',
+      fg: drawn(DESKTOP, '.dd-atb.zero', 'color'),
+      on: [drawn(DESKTOP, '.dd-atb.zero', 'background')],
+    },
     ...['--d-card', '--d-hover'].flatMap((row) => [
       { name: `a zero Available on ${row}`, fg: drawn(DESKTOP, '.dd-avail.zero', 'color'), on: [row] },
       { name: `a bar's caption on ${row}`, fg: drawn(DESKTOP, '.dd-bar-caption', 'color'), on: [row] },
@@ -161,21 +196,67 @@ describe("the Budget page's own text reads", () => {
       on: ['--d-card', drawn(DESKTOP, `.dd-avail.${kind}`, '--dd-pill')],
     })),
     // The month card's big Available to Budget on the card's band, its label, and the strip's Today on the band.
-    { name: "a month card's Available to Budget", fg: drawn(DESKTOP, '.dd-atb-figure.pos .amount', 'color'), on: [drawn(DESKTOP, '.dd-month-card', 'background'), drawn(DESKTOP, '.dd-atb.dd-atb-figure.pos', 'background')] },
-    { name: "a month card's Overbudgeted", fg: drawn(DESKTOP, '.dd-atb-figure.neg .amount', 'color'), on: [drawn(DESKTOP, '.dd-month-card', 'background')] },
-    { name: "a month card's label", fg: drawn(DESKTOP, '.dd-atb-figure .label', 'color'), on: [drawn(DESKTOP, '.dd-month-card', 'background')] },
+    {
+      name: "a month card's Available to Budget",
+      fg: drawn(DESKTOP, '.dd-atb-figure.pos .amount', 'color'),
+      on: [drawn(DESKTOP, '.dd-month-card', 'background'), drawn(DESKTOP, '.dd-atb.dd-atb-figure.pos', 'background')],
+    },
+    {
+      name: "a month card's Overbudgeted",
+      fg: drawn(DESKTOP, '.dd-atb-figure.neg .amount', 'color'),
+      on: [drawn(DESKTOP, '.dd-month-card', 'background')],
+    },
+    {
+      name: "a month card's label",
+      fg: drawn(DESKTOP, '.dd-atb-figure .label', 'color'),
+      on: [drawn(DESKTOP, '.dd-month-card', 'background')],
+    },
     { name: 'a month not on show in the strip', fg: drawn(DESKTOP, '.dd-strip-month', 'color'), on: ['--d-page'] },
     { name: "a switch's button not chosen", fg: drawn(DESKTOP, '.dd-rows-control button', 'color'), on: ['--d-card'] },
-    { name: "a switch's chosen button", fg: drawn(DESKTOP, '.dd-rows-control button', 'color'), on: ['--d-card', drawn(DESKTOP, ".dd-rows-control button[aria-pressed='true']", 'background')] },
+    {
+      name: "a switch's chosen button",
+      fg: drawn(DESKTOP, '.dd-rows-control button', 'color'),
+      on: ['--d-card', drawn(DESKTOP, ".dd-rows-control button[aria-pressed='true']", 'background')],
+    },
     // The rows' switch has icons only: 3:1 (WCAG 1.4.11).
-    { name: "a rows' switch icon on its tray", fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'), on: [drawn(DESKTOP, '.dd-names-head .dd-rows-control', 'background')], min: 3 },
-    { name: "the rows' switch's chosen icon", fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'), on: [drawn(DESKTOP, ".dd-names-head .dd-rows-control button[aria-pressed='true']", 'background')], min: 3 },
-    { name: 'a shown month in the strip', fg: drawn(DESKTOP, '.dd-strip-month[data-shown]', 'color'), on: ['--d-page', drawn(DESKTOP, '.dd-strip-month[data-shown]', 'background')] },
+    {
+      name: "a rows' switch icon on its tray",
+      fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'),
+      on: [drawn(DESKTOP, '.dd-names-head .dd-rows-control', 'background')],
+      min: 3,
+    },
+    {
+      name: "the rows' switch's chosen icon",
+      fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'),
+      on: [drawn(DESKTOP, ".dd-names-head .dd-rows-control button[aria-pressed='true']", 'background')],
+      min: 3,
+    },
+    {
+      name: 'a shown month in the strip',
+      fg: drawn(DESKTOP, '.dd-strip-month[data-shown]', 'color'),
+      on: ['--d-page', drawn(DESKTOP, '.dd-strip-month[data-shown]', 'background')],
+    },
     // 2026-12-05: this month is the accent ink, shown or not.
-    { name: "this month in the strip, not shown", fg: drawn(DESKTOP, ".dd-strip-month[aria-current='date']", 'color'), on: ['--d-page'] },
-    { name: 'this month in the strip, shown', fg: drawn(DESKTOP, ".dd-strip-month[aria-current='date']", 'color'), on: ['--d-page', drawn(DESKTOP, '.dd-strip-month[data-shown]', 'background')] },
-    { name: "this month in the month picker, shown", fg: drawn(DESKTOP, ".dd-month-cell[aria-current='date']", 'color'), on: ['--d-card', drawn(DESKTOP, '.dd-month-cell[data-shown]', 'background')] },
-    { name: "a column's name", fg: drawn(DESKTOP, '.dd-col-label', 'color'), on: [drawn(DESKTOP, 'table.dd-budget thead.dd-head :is(th, td).dd-col-head', 'background')] },
+    {
+      name: 'this month in the strip, not shown',
+      fg: drawn(DESKTOP, ".dd-strip-month[aria-current='date']", 'color'),
+      on: ['--d-page'],
+    },
+    {
+      name: 'this month in the strip, shown',
+      fg: drawn(DESKTOP, ".dd-strip-month[aria-current='date']", 'color'),
+      on: ['--d-page', drawn(DESKTOP, '.dd-strip-month[data-shown]', 'background')],
+    },
+    {
+      name: 'this month in the month picker, shown',
+      fg: drawn(DESKTOP, ".dd-month-cell[aria-current='date']", 'color'),
+      on: ['--d-card', drawn(DESKTOP, '.dd-month-cell[data-shown]', 'background')],
+    },
+    {
+      name: "a column's name",
+      fg: drawn(DESKTOP, '.dd-col-label', 'color'),
+      on: [drawn(DESKTOP, 'table.dd-budget thead.dd-head :is(th, td).dd-col-head', 'background')],
+    },
   ];
   for (const theme of ['light', 'dark'] as const)
     for (const { name, fg, on, min = 4.5 } of pairs)
@@ -184,7 +265,9 @@ describe("the Budget page's own text reads", () => {
         const [base, ...layers] = on.map((c) => rgba(c, t));
         expect(base[3], `${on[0]} must be opaque`).toBe(1);
         const bg = layers.reduce((under, top) => over(top, under), base);
-        expect(ratio(over(rgba(fg.replace(/^light-dark\((.+), (.+)\)$/, theme === 'light' ? '$1' : '$2'), t), bg), bg)).toBeGreaterThanOrEqual(min);
+        expect(
+          ratio(over(rgba(fg.replace(/^light-dark\((.+), (.+)\)$/, theme === 'light' ? '$1' : '$2'), t), bg), bg),
+        ).toBeGreaterThanOrEqual(min);
       });
 });
 
@@ -195,13 +278,29 @@ describe("the register's own text reads", () => {
   const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
     { name: 'the account name', fg: drawn(DESKTOP, '.dd-reg-head h1', 'color'), on: ['--d-page'] },
     { name: 'a header balance', fg: drawn(DESKTOP, '.dd-balances .fig strong', 'color'), on: ['--d-page'] },
-    { name: 'a negative header balance', fg: drawn(DESKTOP, '.dd-balances .fig strong.neg', 'color'), on: ['--d-page'] },
-    { name: 'a positive header balance', fg: drawn(DESKTOP, '.dd-balances .fig strong.pos', 'color'), on: ['--d-page'] },
+    {
+      name: 'a negative header balance',
+      fg: drawn(DESKTOP, '.dd-balances .fig strong.neg', 'color'),
+      on: ['--d-page'],
+    },
+    {
+      name: 'a positive header balance',
+      fg: drawn(DESKTOP, '.dd-balances .fig strong.pos', 'color'),
+      on: ['--d-page'],
+    },
     { name: "a balance's caption", fg: drawn(DESKTOP, '.dd-balances .cap', 'color'), on: ['--d-page'] },
-    { name: 'a column heading', fg: drawn(DESKTOP, "table.dd-register th:where(:not([scope='row'])), table.dd-register thead td", 'color'), on: [drawn(DESKTOP, "table.dd-register th:where(:not([scope='row'])), table.dd-register thead td", 'background')] },
+    {
+      name: 'a column heading',
+      fg: drawn(DESKTOP, "table.dd-register th:where(:not([scope='row'])), table.dd-register thead td", 'color'),
+      on: [drawn(DESKTOP, "table.dd-register th:where(:not([scope='row'])), table.dd-register thead td", 'background')],
+    },
     ...ROWS.flatMap((row) => [
       { name: `an uncleared C on ${row}`, fg: drawn(DESKTOP, '.dd-cleared', 'color'), on: [row] },
-      { name: `a cleared C on ${row}`, fg: drawn(DESKTOP, '.dd-cleared.on', 'color'), on: [row, drawn(DESKTOP, '.dd-cleared.on', 'background')] },
+      {
+        name: `a cleared C on ${row}`,
+        fg: drawn(DESKTOP, '.dd-cleared.on', 'color'),
+        on: [row, drawn(DESKTOP, '.dd-cleared.on', 'background')],
+      },
       // The marker itself, as a control's edge: 3:1 against the row (WCAG 1.4.11).
       { name: `an uncleared C's ring on ${row}`, fg: '--d-text-2', on: [row], min: 3 },
       { name: `an inflow on ${row}`, fg: drawn(DESKTOP, 'table.dd-register td.inflow', 'color'), on: [row] },
@@ -239,10 +338,18 @@ describe('the sidebar and title bar read', () => {
   const pairs = [
     ...TEXT.flatMap(([name, fg]) => ON.map((bg) => ({ name: `${name} on ${bg}`, fg, on: ['--d-page', bg] }))),
     // 2026-12-04: the bars' controls are the accent, on the page, the corner's card and a selected control's soft fill.
-    { name: "the title bar's controls", fg: drawn(DESKTOP, '.dd-titlebar :is(.dd-quiet, .k-icon-btn):not([data-disabled], :disabled)', 'color'), on: ['--d-page'] },
+    {
+      name: "the title bar's controls",
+      fg: drawn(DESKTOP, '.dd-titlebar :is(.dd-quiet, .k-icon-btn):not([data-disabled], :disabled)', 'color'),
+      on: ['--d-page'],
+    },
     { name: 'the budget name', fg: drawn(DESKTOP, '.dd-titlebar .dd-budget-name', 'color'), on: ['--d-page'] },
     { name: 'Add group', fg: drawn(DESKTOP, '.dd-corner-add', 'color'), on: ['--d-card'] },
-    { name: 'a filter chip', fg: drawn(DESKTOP, 'button.dd-filter-chip-body', 'color'), on: ['--d-page', '--d-selected'] },
+    {
+      name: 'a filter chip',
+      fg: drawn(DESKTOP, 'button.dd-filter-chip-body', 'color'),
+      on: ['--d-page', '--d-selected'],
+    },
     { name: "a quiet chip's ×", fg: drawn(DESKTOP, '.dd-filter-chip-x', 'color'), on: ['--d-page', '--d-zero-bg'] },
     { name: 'a selected control', fg: '--d-accent', on: ['--d-page', '--d-accent-soft'] },
   ];
@@ -255,7 +362,11 @@ describe('the sidebar and title bar read', () => {
         expect(ratio(over(rgba(fg, t), bg), bg)).toBeGreaterThanOrEqual(4.5);
       });
     // A page's icon: the quiet one on the sidebar and a hovered row, the chosen one on its fill (WCAG 1.4.11, 3:1).
-    for (const [fg, bg] of [['--d-side-text-2', '--d-side'], ['--d-side-text-2', '--d-side-row'], ['--d-side-text', '--d-side-chosen']])
+    for (const [fg, bg] of [
+      ['--d-side-text-2', '--d-side'],
+      ['--d-side-text-2', '--d-side-row'],
+      ['--d-side-text', '--d-side-chosen'],
+    ])
       check(`a page's icon, ${fg} on ${bg}, is at least 3:1, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba(fg, t), rgba(bg, t))).toBeGreaterThanOrEqual(3);
@@ -294,7 +405,10 @@ describe('a focus ring is the accent, and shows', () => {
  */
 const LOOK = parse(readStyles(ROOT, 'src/desktop/look.css').css).filter((r) => r.kind === 'style');
 const rootOf = (contexts: (c: string[]) => boolean): Record<string, string> =>
-  Object.assign({}, ...LOOK.filter((r) => contexts(r.contexts) && parseSelectors(r.selector).includes(':root')).map(definitions));
+  Object.assign(
+    {},
+    ...LOOK.filter((r) => contexts(r.contexts) && parseSelectors(r.selector).includes(':root')).map(definitions),
+  );
 const RAW = rootOf((c) => c.length === 0);
 const FORCED = rootOf((c) => c.length === 1 && c[0] === '@media (forced-colors: active)');
 /** A ramp's step: at a lightness on its ladder (--d-n-97), or a shade the palette names (--d-l-pill). */
@@ -307,7 +421,23 @@ describe('the ramps are OKLCH steps named by their lightness, inside sRGB', () =
   const check = listed('every one holds');
   const steps = Object.entries(RAW).filter(([k]) => RAMP.test(k));
   it("fifteen ramps: neutral, light's warm neutrals, its flush page surfaces and lines (f), its navy sidebar, its lime and red money, nYNAB's yellow pill and bar (y), light's navy accent (i), dark's coral accent (u), Duty Orange (warnings), green, red, sage, amber (credit overspending), and lavender (a picked row in light)", () => {
-    expect([...new Set(steps.map(([k]) => RAMP.exec(k)?.[1]))].sort()).toEqual(['a', 'b', 'c', 'f', 'g', 'i', 'l', 'n', 'o', 'p', 'r', 's', 'u', 'v', 'y']);
+    expect([...new Set(steps.map(([k]) => RAMP.exec(k)?.[1]))].sort()).toEqual([
+      'a',
+      'b',
+      'c',
+      'f',
+      'g',
+      'i',
+      'l',
+      'n',
+      'o',
+      'p',
+      'r',
+      's',
+      'u',
+      'v',
+      'y',
+    ]);
   });
   for (const [name, value] of steps)
     check(`${name} is oklch()${RAMP.exec(name)?.[2] ? ' at its own lightness' : ''}, in gamut`, () => {
@@ -321,7 +451,8 @@ describe('the ramps are OKLCH steps named by their lightness, inside sRGB', () =
       }
     });
   it('the green, red, orange and both accent ramps share one lightness ladder', () => {
-    const ladder = (h: string) => steps.filter(([k]) => RAMP.exec(k)?.[1] === h).map(([k]) => Number(RAMP.exec(k)?.[2]));
+    const ladder = (h: string) =>
+      steps.filter(([k]) => RAMP.exec(k)?.[1] === h).map(([k]) => Number(RAMP.exec(k)?.[2]));
     expect(ladder('g')).toEqual(ladder('o'));
     expect(ladder('r')).toEqual(ladder('o'));
     expect(ladder('i')).toEqual(ladder('o'));
@@ -345,7 +476,8 @@ describe('every colour role is light-dark() of two ramp steps, another role, or 
 
 describe('forced colours: every colour role is a system colour', () => {
   const check = listed('every one holds');
-  const SYSTEM = /^(Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText|transparent)$/;
+  const SYSTEM =
+    /^(Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText|transparent)$/;
   // A role that is only another role's name follows it; every role that holds a colour is mapped.
   const own = Object.entries(RAW).filter(([k, v]) => k.startsWith('--d-') && !RAMP.test(k) && isColour(v));
   for (const [name] of own)
@@ -357,10 +489,20 @@ describe('forced colours: every colour role is a system colour', () => {
   // The system draws a Canvas backplate behind text that does not opt out, so a label in a background colour
   // (ButtonFace on a ButtonText fill) vanishes into it: the primary button is the system's own button, edged.
   it('a primary button keeps its label: ButtonText on ButtonFace, a ButtonText edge', () => {
-    expect([FORCED['--d-on-accent'], FORCED['--d-accent-fill'], FORCED['--d-accent-edge']]).toEqual(['ButtonText', 'ButtonFace', 'ButtonText']);
+    expect([FORCED['--d-on-accent'], FORCED['--d-accent-fill'], FORCED['--d-accent-edge']]).toEqual([
+      'ButtonText',
+      'ButtonFace',
+      'ButtonText',
+    ]);
   });
   it("the rows' switch's tray is the page there, not the colour of the icons on it", () => {
-    const tray = parse(readStyles(ROOT, DESKTOP).css).flatMap((r) => (r.kind === 'style' && r.contexts.some((c) => c.includes('forced-colors')) && r.selector === '.dd-names-head .dd-rows-control' ? r.declarations : []));
+    const tray = parse(readStyles(ROOT, DESKTOP).css).flatMap((r) =>
+      r.kind === 'style' &&
+      r.contexts.some((c) => c.includes('forced-colors')) &&
+      r.selector === '.dd-names-head .dd-rows-control'
+        ? r.declarations
+        : [],
+    );
     expect(tray.find((d) => d.prop === 'background')?.value).toBe('Canvas');
     expect(tray.some((d) => d.prop === 'outline')).toBe(true);
   });
@@ -389,10 +531,21 @@ describe('the flags are the phone’s colours', async () => {
  */
 describe('APCA lightness contrast', () => {
   const check = listed('every one holds');
-  const SURFACES_D = ['--d-page', '--d-card', '--d-band', '--d-hover', '--d-side-hover', '--d-nav-active', '--d-accent-soft', '--d-pick-bg'];
+  const SURFACES_D = [
+    '--d-page',
+    '--d-card',
+    '--d-band',
+    '--d-hover',
+    '--d-side-hover',
+    '--d-nav-active',
+    '--d-accent-soft',
+    '--d-pick-bg',
+  ];
   const pairs: { fg: string; bg: string; min: number }[] = [
     ...SURFACES_D.map((bg) => ({ fg: '--d-text', bg, min: 75 })),
-    ...['--d-text-2', '--d-muted', '--d-zero-text', '--d-inflow', '--d-neg-text'].flatMap((fg) => SURFACES_D.map((bg) => ({ fg, bg, min: 60 }))),
+    ...['--d-text-2', '--d-muted', '--d-zero-text', '--d-inflow', '--d-neg-text'].flatMap((fg) =>
+      SURFACES_D.map((bg) => ({ fg, bg, min: 60 })),
+    ),
     // The accent: dark's coral at its full colour is Lc 58 on a picked row, 59.8 on a band (2026-12-07). Its links and
     // buttons are medium weight and WCAG 2 holds at 5.4:1 or more; Lc 58 still stops a pale lavender or a dim navy.
     ...SURFACES_D.map((bg) => ({ fg: '--d-accent', bg, min: 58 })),
@@ -437,14 +590,19 @@ describe('the desktop reads only colours it defines', () => {
   const check = listed('every one holds');
   const SRC = `${ROOT}src/desktop`;
   const files = (dir: string): string[] =>
-    readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.(tsx?|css)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
+    readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+      e.isDirectory() ? files(`${dir}/${e.name}`) : /\.(tsx?|css)$/.test(e.name) ? [`${dir}/${e.name}`] : [],
+    );
   // Set by react-aria on the elements it draws, not by a stylesheet: a Popover's --trigger-width is its trigger's width.
   const defined = new Set<string>(['--trigger-width']);
   const read = new Set<string>();
   for (const f of files(SRC)) {
     const text = readFileSync(f, 'utf8');
     // A stylesheet's declaration or @property, or a name a script sets ({ '--dd-row': … }, setProperty('--dd-row', …)).
-    for (const m of text.matchAll(/(--[a-z][a-z0-9-]*)\s*:|@property\s+(--[a-z][a-z0-9-]*)|['"](--[a-z][a-z0-9-]*)['"]/g)) defined.add(m[1] ?? m[2] ?? m[3]);
+    for (const m of text.matchAll(
+      /(--[a-z][a-z0-9-]*)\s*:|@property\s+(--[a-z][a-z0-9-]*)|['"](--[a-z][a-z0-9-]*)['"]/g,
+    ))
+      defined.add(m[1] ?? m[2] ?? m[3]);
     for (const m of text.matchAll(/var\((--[a-z][a-z0-9-]*[a-z0-9])/g)) read.add(m[1]);
   }
   it('they read some', () => expect(read.size).toBeGreaterThan(40));

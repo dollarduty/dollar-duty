@@ -3,7 +3,21 @@
 // as symbols in one file; the lines take the colour of the words, and the orange stays orange.
 import sheet from '../../assets/landing/sketches.svg?no-inline';
 
-export type SketchName = 'ahead' | 'cover' | 'devices' | 'fill' | 'groceries' | 'months' | 'moving' | 'numbers' | 'private' | 'reports' | 'scheduled' | 'target' | 'trail' | 'undo';
+export type SketchName =
+  | 'ahead'
+  | 'cover'
+  | 'devices'
+  | 'fill'
+  | 'groceries'
+  | 'months'
+  | 'moving'
+  | 'numbers'
+  | 'private'
+  | 'reports'
+  | 'scheduled'
+  | 'target'
+  | 'trail'
+  | 'undo';
 
 export const Sketch = ({ of }: { of: SketchName }) => (
   <svg className="landing-sketch" viewBox="0 0 108 108" aria-hidden="true">

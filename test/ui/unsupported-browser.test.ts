@@ -6,7 +6,12 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createBrowserEnv, createPhoneStorage, missingBrowserFeatures, renderUnsupportedBrowser } from '../../src/adapters/browser';
+import {
+  createBrowserEnv,
+  createPhoneStorage,
+  missingBrowserFeatures,
+  renderUnsupportedBrowser,
+} from '../../src/adapters/browser';
 import { createBudgets } from '../../src/engine/budget/session';
 import { problemOf } from '../../src/engine/budget/session/problem';
 import { SyncUnsupportedError, UPGRADE_TEXT } from '../../src/engine/sync';
@@ -114,13 +119,17 @@ describe('a sync without Web Locks', () => {
 
   it('is its own problem kind with the upgrade message', () => {
     expect(problem).toEqual({ kind: 'unsupported-browser', reason: expect.stringContaining(UPGRADE_TEXT) });
-    expect(problemWords(problem)).toBe('This browser can\'t sync safely: it has no Web Locks. Update to iOS 15.4 or later. Your entries are saved on this device.');
+    expect(problemWords(problem)).toBe(
+      "This browser can't sync safely: it has no Web Locks. Update to iOS 15.4 or later. Your entries are saved on this device.",
+    );
   });
 
   it('shows that message in the phone LoadError, with no restore offer', async () => {
     const Restore = vi.fn(async () => null);
     const host = document.createElement('div');
-    await act(() => render(createElement(LoadError, { budget: { backups: async () => [], restoreLatest: Restore }, problem }), host));
+    await act(() =>
+      render(createElement(LoadError, { budget: { backups: async () => [], restoreLatest: Restore }, problem }), host),
+    );
     expect(host.textContent).toBe(problemWords(problem));
     expect(host.querySelector('button')).toBeNull();
   });

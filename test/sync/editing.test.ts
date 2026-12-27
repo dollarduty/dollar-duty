@@ -27,6 +27,15 @@ describe('Replica.uploadArrived', () => {
 describe('Replica.ownCounter', () => {
   it('is this device’s counter in what the budget knows, zero before any', () => {
     expect(new Replica({ device: 'A' }).ownCounter()).toBe(0);
-    expect(new Replica({ device: 'A' }, new Map(), new Map([['A', 7], ['B', 9]])).ownCounter()).toBe(7);
+    expect(
+      new Replica(
+        { device: 'A' },
+        new Map(),
+        new Map([
+          ['A', 7],
+          ['B', 9],
+        ]),
+      ).ownCounter(),
+    ).toBe(7);
   });
 });

@@ -105,7 +105,12 @@ export function localFolder(root: string): BrowseIO {
     /** Refused when `to` is taken; a change of case alone is the same folder on a disk that ignores case. */
     async moveFolder(from, to) {
       try {
-        const taken = from.toLowerCase() !== to.toLowerCase() && (await stat(at(to)).then(() => true, (e) => (codeOf(e) === 'ENOENT' ? false : Promise.reject(e))));
+        const taken =
+          from.toLowerCase() !== to.toLowerCase() &&
+          (await stat(at(to)).then(
+            () => true,
+            (e) => (codeOf(e) === 'ENOENT' ? false : Promise.reject(e)),
+          ));
         if (taken) throw new StoreFailure('conflict', `${to} already exists`);
         await rename(at(from), at(to));
       } catch (e) {
@@ -148,7 +153,11 @@ async function readEntries(full: string): Promise<FolderEntry[]> {
     } catch {
       continue;
     }
-    entries.push(info.isDirectory() ? { name: dirent.name, folder: true } : { name: dirent.name, folder: false, modified: info.mtime.toISOString() });
+    entries.push(
+      info.isDirectory()
+        ? { name: dirent.name, folder: true }
+        : { name: dirent.name, folder: false, modified: info.mtime.toISOString() },
+    );
   }
   return entries;
 }
@@ -219,7 +228,11 @@ async function createOnly(target: string, content: string | Uint8Array): Promise
       const code = codeOf(e);
       if (code === 'EEXIST') throw new StoreFailure('conflict', `${target} is already there`);
       // A file system without hard links gets a clear refusal, never a check-then-write that two writers could both pass.
-      if (NO_LINKS.has(code)) throw new StoreFailure('transport', `${code}: this folder cannot make the hard link a create needs (${target})`);
+      if (NO_LINKS.has(code))
+        throw new StoreFailure(
+          'transport',
+          `${code}: this folder cannot make the hard link a create needs (${target})`,
+        );
       throw e;
     }
     // The temp name is unlinked below; the folder is synced after that, so the disk keeps the new name and not the temp one.

@@ -12,7 +12,20 @@ interface ParsedArgs {
 
 /** The options of the command line itself and its own commands (own.ts). */
 const OWN_FLAGS = ['json', 'dry-run', 'help', 'ynab', 'token-clipboard', 'paste', 'start'];
-const OWN_VALUES = ['state', 'folder', 'budget', 'expect', 'app-key', 'finish', 'currency', 'token-file', 'plan', 'name', 'rules', 'types'];
+const OWN_VALUES = [
+  'state',
+  'folder',
+  'budget',
+  'expect',
+  'app-key',
+  'finish',
+  'currency',
+  'token-file',
+  'plan',
+  'name',
+  'rules',
+  'types',
+];
 
 function optionsOf(commands: readonly Command[]): { flags: Set<string>; values: Set<string> } {
   const flags = new Set(OWN_FLAGS);
@@ -28,7 +41,10 @@ function optionsOf(commands: readonly Command[]): { flags: Set<string>; values: 
 export function clashingOption(command: Command, others: readonly Command[]): string | undefined {
   const mine = optionsOf([command]);
   const theirs = optionsOf(others);
-  return [...mine.flags].find((f) => theirs.values.has(f) || mine.values.has(f)) ?? [...mine.values].find((v) => theirs.flags.has(v));
+  return (
+    [...mine.flags].find((f) => theirs.values.has(f) || mine.values.has(f)) ??
+    [...mine.values].find((v) => theirs.flags.has(v))
+  );
 }
 
 export function parseArgs(args: string[], commands: readonly Command[]): ParsedArgs {
@@ -75,7 +91,12 @@ const readJson = (text: string, what: string): unknown => {
 };
 
 /** What `command` is given: its inputs, each found where it says. Throws, naming it, when one it needs is missing. */
-export async function inputsOf(command: Command, rest: readonly string[], options: Options, readStdin: () => Promise<string>): Promise<Record<string, unknown>> {
+export async function inputsOf(
+  command: Command,
+  rest: readonly string[],
+  options: Options,
+  readStdin: () => Promise<string>,
+): Promise<Record<string, unknown>> {
   const left = [...rest];
   const text = (name: string) => (options[name] === undefined ? undefined : String(options[name]));
   const find = async (input: Input): Promise<unknown> => {
@@ -93,12 +114,16 @@ export async function inputsOf(command: Command, rest: readonly string[], option
         return given === undefined ? undefined : readJson(given, `--${input.option} needs a JSON list`);
       }
       case 'flag':
-        if (options[input.on] && input.off && options[input.off]) throw new Error(`Give --${input.on} or --${input.off}, not both.`);
+        if (options[input.on] && input.off && options[input.off])
+          throw new Error(`Give --${input.on} or --${input.off}, not both.`);
         return options[input.on] ? true : input.off && options[input.off] ? false : undefined;
       case 'json': {
         const path = left.shift();
         if (!path) return undefined;
-        const held = readJson(path === '-' ? await readStdin() : readFileSync(resolve(path), 'utf8'), `${command.name} needs JSON`);
+        const held = readJson(
+          path === '-' ? await readStdin() : readFileSync(resolve(path), 'utf8'),
+          `${command.name} needs JSON`,
+        );
         return Array.isArray(held) ? held : ((held as Record<string, unknown> | null)?.[input.key] ?? null);
       }
       case 'file': {

@@ -19,8 +19,29 @@ afterEach(() => {
   clearPhone();
 });
 
-const target: Target = { type: 'NEED', amount: 45, cadence: 1, cadenceFrequency: 1, day: null, wholeAmount: true, targetMonth: null, created: '2026-10-01', snoozed: null };
-const progress: TargetProgress = { need: 50, asks: 50, over: 0, underfunded: 30, funded: 20, left: 30, percent: 40, state: 'underfunded', due: 'month', day: 30 };
+const target: Target = {
+  type: 'NEED',
+  amount: 45,
+  cadence: 1,
+  cadenceFrequency: 1,
+  day: null,
+  wholeAmount: true,
+  targetMonth: null,
+  created: '2026-10-01',
+  snoozed: null,
+};
+const progress: TargetProgress = {
+  need: 50,
+  asks: 50,
+  over: 0,
+  underfunded: 30,
+  funded: 20,
+  left: 30,
+  percent: 40,
+  state: 'underfunded',
+  due: 'month',
+  day: 30,
+};
 
 const Shell = () => {
   usePaintHideAmounts();
@@ -35,7 +56,16 @@ function mount() {
   root = document.createElement('div');
   document.body.append(root);
   render(
-    withBudget(createElement('div', null, createElement(Shell), createElement(Tab, { name: 'one' }), createElement(Tab, { name: 'two' }), createElement(TargetCard, { target, progress, currency, onOpen: () => {} }))),
+    withBudget(
+      createElement(
+        'div',
+        null,
+        createElement(Shell),
+        createElement(Tab, { name: 'one' }),
+        createElement(Tab, { name: 'two' }),
+        createElement(TargetCard, { target, progress, currency, onOpen: () => {} }),
+      ),
+    ),
     root,
   );
   return root;

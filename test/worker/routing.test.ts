@@ -17,7 +17,17 @@ async function answer(url: string, navigate = true): Promise<string> {
 
 describe('the site, both views on one origin', () => {
   it("serves the desktop's page at each of its pages, query and all", async () => {
-    for (const path of ['/budget', '/accounts', '/accounts/A1', '/reports', '/schedules', '/payees', '/settings', '/accounts?q=Rent&from=2026-10&to=2026-10', '/budget?code=abc']) {
+    for (const path of [
+      '/budget',
+      '/accounts',
+      '/accounts/A1',
+      '/reports',
+      '/schedules',
+      '/payees',
+      '/settings',
+      '/accounts?q=Rent&from=2026-10&to=2026-10',
+      '/budget?code=abc',
+    ]) {
       expect(await answer(`https://dollarduty.org${path}`)).toBe('asset /desktop/');
     }
   });
@@ -28,7 +38,9 @@ describe('the site, both views on one origin', () => {
     expect(await answer('https://dollarduty.org/?code=abc')).toBe('asset /');
     // index.html's inline script picks which one the page links (test/shell/view-choice.test.ts).
     expect(await answer('https://dollarduty.org/manifest.webmanifest', false)).toBe('asset /manifest.webmanifest');
-    expect(await answer('https://dollarduty.org/desktop/manifest.webmanifest', false)).toBe('asset /desktop/manifest.webmanifest');
+    expect(await answer('https://dollarduty.org/desktop/manifest.webmanifest', false)).toBe(
+      'asset /desktop/manifest.webmanifest',
+    );
   });
 
   it('moves a page opened at the old /desktop/ to /budget, but gives the offline worker the page itself', async () => {
@@ -78,15 +90,22 @@ describe('the old demo host', () => {
   it('sends every link on the old demo host to the same page under /demo', async () => {
     expect(await answer('https://demo.dollarduty.org/')).toBe('→ 301 https://dollarduty.org/demo/budget');
     expect(await answer('https://demo.dollarduty.org/budget')).toBe('→ 301 https://dollarduty.org/demo/budget');
-    expect(await answer('https://demo.dollarduty.org/accounts/x?q=a')).toBe('→ 301 https://dollarduty.org/demo/accounts/x?q=a');
-    expect(await answer('https://demo.dollarduty.org/manifest.webmanifest', false)).toBe('→ 301 https://dollarduty.org/demo/budget');
+    expect(await answer('https://demo.dollarduty.org/accounts/x?q=a')).toBe(
+      '→ 301 https://dollarduty.org/demo/accounts/x?q=a',
+    );
+    expect(await answer('https://demo.dollarduty.org/manifest.webmanifest', false)).toBe(
+      '→ 301 https://dollarduty.org/demo/budget',
+    );
   });
-
 });
 
 describe('wrangler.jsonc', () => {
   // JSONC: drop the comments (none of its strings hold "//").
-  const config = JSON.parse(readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8').replace(/^\s*\/\/.*$/gm, '').replace(/\/\/[^"\n]*$/gm, '')) as {
+  const config = JSON.parse(
+    readFileSync(new URL('../../wrangler.jsonc', import.meta.url), 'utf8')
+      .replace(/^\s*\/\/.*$/gm, '')
+      .replace(/\/\/[^"\n]*$/gm, ''),
+  ) as {
     workers_dev: boolean;
     routes: { pattern: string; custom_domain: boolean }[];
     assets: { run_worker_first: string[] };
@@ -94,7 +113,8 @@ describe('wrangler.jsonc', () => {
 
   it('runs the Worker first on every path it answers', () => {
     const first = config.assets.run_worker_first;
-    for (const path of ['/feedback', '/', '/privacy', '/privacy/', '/desktop', '/desktop/', '/demo', '/demo/*']) expect(first).toContain(path);
+    for (const path of ['/feedback', '/', '/privacy', '/privacy/', '/desktop', '/desktop/', '/demo', '/demo/*'])
+      expect(first).toContain(path);
     // Each manifest is a plain file now: the page picks which it links.
     expect(first).not.toContain('/manifest.webmanifest');
     for (const page of DESKTOP_PAGES) {

@@ -22,7 +22,9 @@ it('a page that is leaving keeps leaving when an earlier page’s clean-up was d
   });
   const push = () => {
     const top = page();
-    top.getAnimations = () => [{ animationName: stack.hasAttribute('popping') ? 'pop' : 'push' } as unknown as Animation];
+    top.getAnimations = () => [
+      { animationName: stack.hasAttribute('popping') ? 'pop' : 'push' } as unknown as Animation,
+    ];
     stack.append(top);
     changed();
     return top;

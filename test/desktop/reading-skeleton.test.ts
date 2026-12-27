@@ -1,7 +1,15 @@
 // The placeholder over a budget being read: it stays a moment once shown, and it is drawn as the budget page is (rows
 // to fill a tall window, the layout the reader last chose), with only the budget's own words and figures as bars.
 import { describe, expect, it } from 'vitest';
-import { holdFor, LEAST_SHOWN_MS, parseBudgetSizes, parseSidebarShape, rememberedBudgetedWord, SHOW_AFTER_MS, skeletonRows } from '../../src/desktop/model/reading-skeleton';
+import {
+  holdFor,
+  LEAST_SHOWN_MS,
+  parseBudgetSizes,
+  parseSidebarShape,
+  rememberedBudgetedWord,
+  SHOW_AFTER_MS,
+  skeletonRows,
+} from '../../src/desktop/model/reading-skeleton';
 
 describe('how long the placeholder stays', () => {
   it('is not held when the read ended before it showed', () => {
@@ -46,8 +54,14 @@ describe('the word the first column wears', () => {
 
 describe('the sidebar placeholder', () => {
   it('draws only known group titles and small counts from what was stored', () => {
-    const ok = JSON.stringify([{ title: 'Cash', rows: 3 }, { title: 'Closed', rows: 0 }]);
-    expect(parseSidebarShape(ok)).toEqual([{ title: 'Cash', rows: 3 }, { title: 'Closed', rows: 0 }]);
+    const ok = JSON.stringify([
+      { title: 'Cash', rows: 3 },
+      { title: 'Closed', rows: 0 },
+    ]);
+    expect(parseSidebarShape(ok)).toEqual([
+      { title: 'Cash', rows: 3 },
+      { title: 'Closed', rows: 0 },
+    ]);
     expect(parseSidebarShape(JSON.stringify([{ title: '<b>x</b>', rows: 2 }]))).toBeNull();
     expect(parseSidebarShape(JSON.stringify([{ title: 'Cash', rows: -1 }]))).toBeNull();
     expect(parseSidebarShape(JSON.stringify([{ title: 'Cash', rows: 1.5 }]))).toBeNull();
@@ -59,8 +73,18 @@ describe('the sidebar placeholder', () => {
 
 describe('the sizes the page measured last', () => {
   it('are read back as stored', () => {
-    expect(parseBudgetSizes('{"chips":248,"actions":208.2,"dates":"en-US-u-nu-latn","more":true}')).toEqual({ chips: 248, actions: 208.2, dates: 'en-US-u-nu-latn', more: true });
-    expect(parseBudgetSizes('{"chips":200,"actions":0,"least":90,"dates":"de"}')).toEqual({ chips: 200, actions: 0, dates: 'de', more: false });
+    expect(parseBudgetSizes('{"chips":248,"actions":208.2,"dates":"en-US-u-nu-latn","more":true}')).toEqual({
+      chips: 248,
+      actions: 208.2,
+      dates: 'en-US-u-nu-latn',
+      more: true,
+    });
+    expect(parseBudgetSizes('{"chips":200,"actions":0,"least":90,"dates":"de"}')).toEqual({
+      chips: 200,
+      actions: 0,
+      dates: 'de',
+      more: false,
+    });
   });
   it('are nothing when missing, damaged or out of range', () => {
     expect(parseBudgetSizes(null)).toBeNull();

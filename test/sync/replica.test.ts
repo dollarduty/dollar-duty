@@ -10,31 +10,55 @@ const vv = (text: string) => parseVV(text) ?? new Map<string, number>();
 
 /** An entity with only what its test is about. */
 const entity = (entityId: string, entityVersion: string, rest: Partial<Entity> = {}): Entity => ({
-  entityId, entityType: 'transaction', entityVersion, ...rest,
+  entityId,
+  entityType: 'transaction',
+  entityVersion,
+  ...rest,
 });
 
 const diff = (start: string, end: string, items: Entity[], rest: Partial<SyncDiff> = {}): SyncDiff => ({
-  dataVersion: '4.2', shortDeviceId: 'B', deviceGUID: 'guid', startVersion: vv(start), endVersion: vv(end), items, extra: {}, ...rest,
+  dataVersion: '4.2',
+  shortDeviceId: 'B',
+  deviceGUID: 'guid',
+  startVersion: vv(start),
+  endVersion: vv(end),
+  items,
+  extra: {},
+  ...rest,
 });
 
 /** A device that has done its first import, holding these entities. */
-function replica(device: string, knowledge: string, entities: Entity[] = [], childless?: Map<string, boolean>): Replica {
+function replica(
+  device: string,
+  knowledge: string,
+  entities: Entity[] = [],
+  childless?: Map<string, boolean>,
+): Replica {
   const r = new Replica({ device, childless }, new Map(entities.map((e) => [e.entityId, e])), vv(knowledge));
   r.importDiffs([]);
   return r;
 }
 
 /** All that a replica holds, as plain data. */
-const stateOf = (r: Replica) => structuredClone({
-  entities: [...r.entities], knowledge: [...r.knowledge], lastPublished: r.lastPublished && [...r.lastPublished],
-  changed: [...r.changed], childless: [...r.childless], highest: r.highestDataVersionImported, stamped: r.stampedByImport,
-});
+const stateOf = (r: Replica) =>
+  structuredClone({
+    entities: [...r.entities],
+    knowledge: [...r.knowledge],
+    lastPublished: r.lastPublished && [...r.lastPublished],
+    changed: [...r.changed],
+    childless: [...r.childless],
+    highest: r.highestDataVersionImported,
+    stamped: r.stampedByImport,
+  });
 
 const memos = (r: Replica) => Object.fromEntries([...r.entities].map(([id, e]) => [id, e.memo]));
 
 describe('which diffs can be taken in', () => {
   const plan = (knowledge: string, ...names: [string, string][]) => {
-    const result = planImport(vv(knowledge), names.map(([start, end], ref) => ({ name: { start: vv(start), end: vv(end), device: 'B' }, ref })));
+    const result = planImport(
+      vv(knowledge),
+      names.map(([start, end], ref) => ({ name: { start: vv(start), end: vv(end), device: 'B' }, ref })),
+    );
     return [result.canImport, result.cantImport, result.alreadyKnown].map((list) => list.map((c) => c.ref));
   };
 
@@ -47,8 +71,9 @@ describe('which diffs can be taken in', () => {
   });
 
   it('goes over them again until a pass adds none, and keeps the order they were chosen in', () => {
-    expect(plan('A-1', ['A-1,B-4', 'A-1,B-6'], ['A-1,B-2', 'A-1,B-4'], ['A-1', 'A-1,B-2'], ['A-1', 'A-1,C-1']))
-      .toEqual([[2, 3, 1, 0], [], []]);
+    expect(plan('A-1', ['A-1,B-4', 'A-1,B-6'], ['A-1,B-2', 'A-1,B-4'], ['A-1', 'A-1,B-2'], ['A-1', 'A-1,C-1'])).toEqual(
+      [[2, 3, 1, 0], [], []],
+    );
   });
 
   it('lets one chosen serve the next in the same pass', () => {
@@ -70,7 +95,10 @@ describe('taking diffs in: refusing', () => {
   };
 
   it('refuses all when the highest data version is above what this device reads', () => {
-    refuses([diff('A-1', 'A-1,B-1', [entity('y', 'B-1')]), diff('A-1', 'A-1,B-2', [], { dataVersion: '4.10' })], FormatVersionTooHighError);
+    refuses(
+      [diff('A-1', 'A-1,B-1', [entity('y', 'B-1')]), diff('A-1', 'A-1,B-2', [], { dataVersion: '4.10' })],
+      FormatVersionTooHighError,
+    );
     const r = new Replica({ device: 'A', maxDataVersion: '4.10' });
     r.importDiffs([diff('', 'B-1', [], { dataVersion: '4.10' })]);
     expect(r.highestDataVersionImported).toBe('4.10');
@@ -78,7 +106,9 @@ describe('taking diffs in: refusing', () => {
 
   it('refuses an item with no entityId, in a child list too', () => {
     refuses([diff('A-1', 'A-1,B-1', [entity('y', 'B-1'), { entityType: 'payee' } as Entity])]);
-    refuses([diff('A-1', 'A-1,B-1', [entity('p', 'B-1', { entityType: 'payee', locations: [{ entityType: 'location' }] })])]);
+    refuses([
+      diff('A-1', 'A-1,B-1', [entity('p', 'B-1', { entityType: 'payee', locations: [{ entityType: 'location' }] })]),
+    ]);
   });
 
   it('leaves nothing behind when an unreadable stamp turns up halfway', () => {
@@ -98,7 +128,13 @@ describe('taking diffs in: one version against the budget', () => {
     const item = entity('x', 'B-1', { memo: 'new', isTombstone: true });
     const report = r.importDiffs([diff('A-1', 'A-1,B-1', [item])]);
     expect(r.entities.get('x')).toEqual({ ...item, madeWithKnowledge: null });
-    expect(report).toEqual({ imported: 1, created: ['x'], overwritten: [], conflicts: [], aggregateArrays: [] } satisfies ImportReport);
+    expect(report).toEqual({
+      imported: 1,
+      created: ['x'],
+      overwritten: [],
+      conflicts: [],
+      aggregateArrays: [],
+    } satisfies ImportReport);
     r.write('x', { memo: 'changed' });
     expect(item.memo).toBe('new');
     expect(item).not.toHaveProperty('madeWithKnowledge');
@@ -107,7 +143,9 @@ describe('taking diffs in: one version against the budget', () => {
   it('writes a newer one over the local one, leaving properties it lacks', () => {
     const r = replica('A', 'A-1', [entity('x', 'A-1', { memo: 'old', flag: 'Red' })]);
     const object = r.entities.get('x');
-    const report = r.importDiffs([diff('A-1', 'A-1,B-1', [entity('x', 'B-1', { memo: 'new', madeWithKnowledge: null })])]);
+    const report = r.importDiffs([
+      diff('A-1', 'A-1,B-1', [entity('x', 'B-1', { memo: 'new', madeWithKnowledge: null })]),
+    ]);
     expect(r.entities.get('x')).toBe(object);
     expect(object).toEqual(entity('x', 'B-1', { memo: 'new', flag: 'Red', madeWithKnowledge: null }));
     expect(report.overwritten).toEqual(['x']);
@@ -124,7 +162,9 @@ describe('taking diffs in: one version against the budget', () => {
   it("goes by the writer's own knowledge before the diff's", () => {
     const r = replica('A', 'A-2', [entity('x', 'A-2', { memo: 'mine' })]);
     // The diff ends knowing A-2, but this version was written before that was known.
-    const report = r.importDiffs([diff('A-1', 'A-2,B-2', [entity('x', 'B-1', { memo: 'theirs', madeWithKnowledge: 'A-1,B-1' })])]);
+    const report = r.importDiffs([
+      diff('A-1', 'A-2,B-2', [entity('x', 'B-1', { memo: 'theirs', madeWithKnowledge: 'A-1,B-1' })]),
+    ]);
     expect(report.conflicts).toHaveLength(1);
     expect(r.entities.get('x')!.memo).toBe('mine');
   });
@@ -134,7 +174,9 @@ describe('taking diffs in: concurrent versions', () => {
   const meet = (local: Partial<Entity>, incoming: Partial<Entity>, devices = ['A', 'B']) => {
     const [here, there] = devices;
     const r = replica(here, `${here}-5`, [entity('x', `${here}-5`, { memo: 'local', ...local })]);
-    const report = r.importDiffs([diff(`${here}-4`, `${here}-4,${there}-3`, [entity('x', `${there}-3`, { memo: 'incoming', ...incoming })])]);
+    const report = r.importDiffs([
+      diff(`${here}-4`, `${here}-4,${there}-3`, [entity('x', `${there}-3`, { memo: 'incoming', ...incoming })]),
+    ]);
     return { r, x: r.entities.get('x')!, conflict: report.conflicts[0], report };
   };
 
@@ -142,10 +184,14 @@ describe('taking diffs in: concurrent versions', () => {
     const a = meet({ mine: 1 }, { theirs: 2 });
     expect(a.conflict).toEqual({ entityId: 'x', local: 'A-5', incoming: 'B-3', kept: true, rule: 'device-order' });
     // The winner is kept as it is; written over the loser, it leaves what only the loser has.
-    expect(a.x).toEqual(entity('x', 'A-6', { memo: 'local', mine: 1, isResolvedConflict: true, madeWithKnowledge: null }));
+    expect(a.x).toEqual(
+      entity('x', 'A-6', { memo: 'local', mine: 1, isResolvedConflict: true, madeWithKnowledge: null }),
+    );
     const b = meet({ mine: 1 }, { theirs: 2 }, ['B', 'A']);
     expect(b.conflict).toMatchObject({ kept: false, rule: 'device-order' });
-    expect(b.x).toEqual(entity('x', 'B-6', { memo: 'incoming', mine: 1, theirs: 2, isResolvedConflict: true, madeWithKnowledge: null }));
+    expect(b.x).toEqual(
+      entity('x', 'B-6', { memo: 'incoming', mine: 1, theirs: 2, isResolvedConflict: true, madeWithKnowledge: null }),
+    );
     expect(b.report.overwritten).toEqual([]);
   });
 
@@ -162,7 +208,12 @@ describe('taking diffs in: concurrent versions', () => {
 
   it('the only deleted one wins, whatever its device', () => {
     const incoming = meet({ isResolvedConflict: true }, { isTombstone: true });
-    expect(incoming.x).toMatchObject({ isTombstone: true, memo: 'incoming', entityVersion: 'A-6', isResolvedConflict: true });
+    expect(incoming.x).toMatchObject({
+      isTombstone: true,
+      memo: 'incoming',
+      entityVersion: 'A-6',
+      isResolvedConflict: true,
+    });
     expect(incoming.conflict).toMatchObject({ kept: false, rule: 'tombstone' });
     const local = meet({ isTombstone: true }, {}, ['B', 'A']);
     expect(local.x).toMatchObject({ isTombstone: true, memo: 'local' });
@@ -193,7 +244,10 @@ describe('taking diffs in: several versions of one entity', () => {
   it('keeps only the newest of versions that follow each other, whatever order they come in', () => {
     const older = diff('A-1', 'A-1,B-1', [entity('x', 'B-1', { memo: 'older' })]);
     const newer = diff('A-1,B-1', 'A-1,B-1,C-1', [entity('x', 'C-1', { memo: 'newer' })]);
-    for (const diffs of [[older, newer], [newer, older]]) {
+    for (const diffs of [
+      [older, newer],
+      [newer, older],
+    ]) {
       const r = replica('A', 'A-1');
       const report = r.importDiffs(diffs);
       expect(report).toMatchObject({ imported: 2, created: ['x'], overwritten: [], conflicts: [] });
@@ -208,7 +262,9 @@ describe('taking diffs in: several versions of one entity', () => {
       diff('A-1', 'A-1,B-1', [entity('x', 'B-1', { memo: 'b' })]),
     ]);
     expect(report.created).toEqual(['x']);
-    expect(report.conflicts).toEqual([{ entityId: 'x', local: 'C-1', incoming: 'B-1', kept: false, rule: 'device-order' }]);
+    expect(report.conflicts).toEqual([
+      { entityId: 'x', local: 'C-1', incoming: 'B-1', kept: false, rule: 'device-order' },
+    ]);
     expect(r.entities.get('x')).toMatchObject({ memo: 'b', entityVersion: 'A-2' });
   });
 
@@ -271,7 +327,10 @@ describe('taking diffs in: afterwards', () => {
   it('joins the knowledge, and stamps settled conflicts only after that, in the order settled', () => {
     const r = replica('A', 'A-5', [entity('x', 'A-4'), entity('y', 'A-5')]);
     // A diff can know of a later change of ours, as after a restored backup: new numbers must come after it.
-    const report = r.importDiffs([diff('A-3', 'A-3,B-2', [entity('y', 'B-1'), entity('x', 'B-2')]), diff('A-5', 'A-9,C-0', [])]);
+    const report = r.importDiffs([
+      diff('A-3', 'A-3,B-2', [entity('y', 'B-1'), entity('x', 'B-2')]),
+      diff('A-5', 'A-9,C-0', []),
+    ]);
     expect(report.conflicts.map((c) => c.entityId)).toEqual(['y', 'x']);
     expect(formatVV(r.knowledge)).toBe('A-11,B-2,C-0');
     expect([r.entities.get('y')!.entityVersion, r.entities.get('x')!.entityVersion]).toEqual(['A-10', 'A-11']);
@@ -319,12 +378,16 @@ describe('taking diffs in: afterwards', () => {
 describe('child lists', () => {
   const category = (id: string, parent: string | null, version: string, rest: Partial<Entity> = {}) =>
     entity(id, version, { entityType: 'category', masterCategoryId: parent, ...rest });
-  const group = (id: string, version: string, rest: Partial<Entity> = {}) => entity(id, version, { entityType: 'masterCategory', ...rest });
+  const group = (id: string, version: string, rest: Partial<Entity> = {}) =>
+    entity(id, version, { entityType: 'masterCategory', ...rest });
 
   it("found inside a parent, replaces that parent's children of that kind and leaves the property off", () => {
     const r = replica('A', 'A-3', [
-      group('g', 'A-1'), category('stays', 'g', 'A-2', { memo: 'old', flag: 1 }), category('goes', 'g', 'A-3'),
-      category('other', 'h', 'A-3'), entity('otherKind', 'A-3', { masterCategoryId: 'g' }),
+      group('g', 'A-1'),
+      category('stays', 'g', 'A-2', { memo: 'old', flag: 1 }),
+      category('goes', 'g', 'A-3'),
+      category('other', 'h', 'A-3'),
+      entity('otherKind', 'A-3', { masterCategoryId: 'g' }),
     ]);
     const given = [category('stays', 'g', 'B-1', { memo: 'given' }), category('new', 'g', 'B-2')];
     const report = r.importDiffs([diff('A-3', 'A-3,B-3', [group('g', 'B-3', { subCategories: given })])]);
@@ -344,7 +407,9 @@ describe('child lists', () => {
   it('also when the parent is new, and an empty one is remembered', () => {
     const r = replica('A', '');
     const payee = entity('p', 'B-1', {
-      entityType: 'payee', renameConditions: [], locations: [{ entityId: 'l', entityVersion: 'B-1' }],
+      entityType: 'payee',
+      renameConditions: [],
+      locations: [{ entityId: 'l', entityVersion: 'B-1' }],
     });
     const report = r.importDiffs([diff('', 'B-1', [payee])]);
     expect(report.aggregateArrays).toEqual(['p', 'p']);
@@ -373,7 +438,11 @@ describe('child lists', () => {
     expect([...r.childless]).toEqual([...start]);
     r.write('c', { masterCategoryId: 'h' });
     r.importDiffs([diff('A-3', 'A-3,B-1', [category('c', 'i', 'B-1')])]);
-    expect([...r.childless]).toEqual([...start, [childlessKey('g', 'subCategories'), true], [childlessKey('h', 'subCategories'), true]]);
+    expect([...r.childless]).toEqual([
+      ...start,
+      [childlessKey('g', 'subCategories'), true],
+      [childlessKey('h', 'subCategories'), true],
+    ]);
     expect(start.size).toBe(1);
   });
 });
@@ -393,8 +462,14 @@ describe("this device's own changes", () => {
     expect(() => r.write('x', { memo: 'no type' })).toThrow();
     expect(() => r.delete('x')).toThrow();
     expect(r.ownCounter()).toBe(0);
-    expect(r.write('x', { entityType: 'payee', name: 'Shop' })).toEqual(
-      { entityId: 'x', entityType: 'payee', name: 'Shop', entityVersion: 'A-1', isResolvedConflict: false, madeWithKnowledge: null });
+    expect(r.write('x', { entityType: 'payee', name: 'Shop' })).toEqual({
+      entityId: 'x',
+      entityType: 'payee',
+      name: 'Shop',
+      entityVersion: 'A-1',
+      isResolvedConflict: false,
+      madeWithKnowledge: null,
+    });
   });
 
   it('deletes by marking', () => {
@@ -432,7 +507,9 @@ describe("this device's own changes", () => {
 describe('a run of changes', () => {
   const setUp = () => {
     const r = replica('A', 'A-3', [
-      entity('c', 'A-1', { entityType: 'category', masterCategoryId: 'g', memo: 'old' }), entity('x', 'A-2'), entity('y', 'A-3'),
+      entity('c', 'A-1', { entityType: 'category', masterCategoryId: 'g', memo: 'old' }),
+      entity('x', 'A-2'),
+      entity('y', 'A-3'),
     ]);
     r.write('y', { memo: 'before the run' });
     return r;
@@ -461,9 +538,12 @@ describe('a run of changes', () => {
     const r = setUp();
     const before = stateOf(r);
     r.checkpoint();
-    r.importDiffs([diff('A-1', 'A-1,B-2', [
-      entity('y', 'B-1', { memo: 'theirs' }), entity('g', 'B-2', { entityType: 'masterCategory', subCategories: [] }),
-    ])]);
+    r.importDiffs([
+      diff('A-1', 'A-1,B-2', [
+        entity('y', 'B-1', { memo: 'theirs' }),
+        entity('g', 'B-2', { entityType: 'masterCategory', subCategories: [] }),
+      ]),
+    ]);
     expect(r.entities.has('c')).toBe(false);
     r.takeDiffToPublish('guid');
     r.rollback();
@@ -509,8 +589,15 @@ describe('publishing', () => {
     r.importDiffs([diff('B-2', 'B-3', [])]);
     const published = r.takeDiffToPublish('guid')!;
     expect(published).toEqual({
-      dataVersion: CURRENT_DATA_VERSION, shortDeviceId: 'A', deviceGUID: 'guid', startVersion: vv('A-0,B-3'), endVersion: vv('A-1,B-3'),
-      extra: {}, items: [entity('x', 'A-1', { memo: 'one', madeWithKnowledge: null, isResolvedConflict: false, isTombstone: false })],
+      dataVersion: CURRENT_DATA_VERSION,
+      shortDeviceId: 'A',
+      deviceGUID: 'guid',
+      startVersion: vv('A-0,B-3'),
+      endVersion: vv('A-1,B-3'),
+      extra: {},
+      items: [
+        entity('x', 'A-1', { memo: 'one', madeWithKnowledge: null, isResolvedConflict: false, isTombstone: false }),
+      ],
     });
     expect(published).not.toHaveProperty('publishTime');
     expect(r.changed.size).toBe(0);
@@ -553,7 +640,12 @@ describe('copies', () => {
   });
 
   it('a clone is the same and independent, without the run under way', () => {
-    const r = replica('A', 'A-1', [entity('x', 'A-1', { subTransactions: [{ entityId: 's' }] })], new Map([['k', true]]));
+    const r = replica(
+      'A',
+      'A-1',
+      [entity('x', 'A-1', { subTransactions: [{ entityId: 's' }] })],
+      new Map([['k', true]]),
+    );
     r.importDiffs([diff('', 'B-1', [entity('x', 'B-1')])]);
     r.checkpoint();
     r.write('y', { entityType: 'payee' });
@@ -573,9 +665,19 @@ describe('copies', () => {
 
 describe('any three devices', () => {
   const DEVICES = ['A', 'B', '0'];
-  type Step = { device: number; id: string; action: 'write' | 'delete' | 'publish' | 'import'; memo: number; parent: string; order: number[] };
+  type Step = {
+    device: number;
+    id: string;
+    action: 'write' | 'delete' | 'publish' | 'import';
+    memo: number;
+    parent: string;
+    order: number[];
+  };
   const step: fc.Arbitrary<Step> = fc.record({
-    device: fc.nat(2), id: fc.constantFrom('x', 'y', 'z'), memo: fc.nat(99), parent: fc.constantFrom('g', 'h'),
+    device: fc.nat(2),
+    id: fc.constantFrom('x', 'y', 'z'),
+    memo: fc.nat(99),
+    parent: fc.constantFrom('g', 'h'),
     action: fc.constantFrom('write', 'write', 'delete', 'publish', 'publish', 'import', 'import'),
     order: fc.array(fc.nat(1000), { minLength: 5, maxLength: 5 }),
   });
@@ -592,15 +694,23 @@ describe('any three devices', () => {
       return made !== null;
     };
     const take = (r: Replica, order: number[]) => {
-      const shuffled = files.map((d, i) => ({ d, key: (order[i % order.length] * (i + 7)) % 101 })).sort((a, b) => a.key - b.key);
-      const plan = planImport(r.knowledge, shuffled.map(({ d }) => (
-        { name: { start: d.startVersion, end: d.endVersion, device: d.shortDeviceId }, ref: d })));
+      const shuffled = files
+        .map((d, i) => ({ d, key: (order[i % order.length] * (i + 7)) % 101 }))
+        .sort((a, b) => a.key - b.key);
+      const plan = planImport(
+        r.knowledge,
+        shuffled.map(({ d }) => ({
+          name: { start: d.startVersion, end: d.endVersion, device: d.shortDeviceId },
+          ref: d,
+        })),
+      );
       expect(plan.cantImport).toEqual([]);
       conflicts += r.importDiffs(plan.canImport.map((c) => c.ref)).conflicts.length;
     };
     for (const { device, id, action, memo, parent, order } of steps) {
       const r = devices[device];
-      if (action === 'write') r.write(id, { entityType: 'category', memo, masterCategoryId: parent, isTombstone: false });
+      if (action === 'write')
+        r.write(id, { entityType: 'category', memo, masterCategoryId: parent, isTombstone: false });
       if (action === 'delete' && r.entities.has(id)) r.delete(id);
       if (action === 'publish') publish(r);
       if (action === 'import') take(r, order);
@@ -636,12 +746,21 @@ describe('any three devices', () => {
 
 describe('a big budget', () => {
   it('edits and imports by looking up what they touch, not by going through all entities', () => {
-    const r = replica('A', 'A-1', Array.from({ length: 1000 }, (_, i) => entity(`e${i}`, 'A-1')));
+    const r = replica(
+      'A',
+      'A-1',
+      Array.from({ length: 1000 }, (_, i) => entity(`e${i}`, 'A-1')),
+    );
     const all = r.entities;
     let walked = 0;
     for (const method of ['values', 'keys', 'entries', 'forEach', Symbol.iterator] as const) {
       const original = all[method] as (...args: unknown[]) => unknown;
-      Object.defineProperty(all, method, { value: (...args: unknown[]) => { walked++; return original.apply(all, args); } });
+      Object.defineProperty(all, method, {
+        value: (...args: unknown[]) => {
+          walked++;
+          return original.apply(all, args);
+        },
+      });
     }
     r.checkpoint();
     r.write('e5', { memo: 'mine' });

@@ -17,19 +17,31 @@ describe('the filter chips that fit', () => {
 
   it('are as many as fit whole beside More, the rest in More', () => {
     // 30 + 4 + 80 + 4 + 90 = 208, + 4 + 30 for More = 242.
-    expect(chipsShown(order, widths, GAP, 250, MORE, 'all')).toEqual({ shown: ['all', 'overspent', 'underfunded'], more: ['overfunded', 'available', 'snoozed'] });
+    expect(chipsShown(order, widths, GAP, 250, MORE, 'all')).toEqual({
+      shown: ['all', 'overspent', 'underfunded'],
+      more: ['overfunded', 'available', 'snoozed'],
+    });
   });
 
   it('are never fewer than the first two', () => {
-    expect(chipsShown(order, widths, GAP, 50, MORE, 'all')).toEqual({ shown: ['all', 'overspent'], more: ['underfunded', 'overfunded', 'available', 'snoozed'] });
+    expect(chipsShown(order, widths, GAP, 50, MORE, 'all')).toEqual({
+      shown: ['all', 'overspent'],
+      more: ['underfunded', 'overfunded', 'available', 'snoozed'],
+    });
   });
 
   it('show the chosen one in the last place, when it would be in More', () => {
-    expect(chipsShown(order, widths, GAP, 250, MORE, 'snoozed')).toEqual({ shown: ['all', 'overspent', 'snoozed'], more: ['underfunded', 'overfunded', 'available'] });
+    expect(chipsShown(order, widths, GAP, 250, MORE, 'snoozed')).toEqual({
+      shown: ['all', 'overspent', 'snoozed'],
+      more: ['underfunded', 'overfunded', 'available'],
+    });
   });
 
   it('are All and the chosen one when only two fit', () => {
-    expect(chipsShown(order, widths, GAP, 50, MORE, 'underfunded')).toEqual({ shown: ['all', 'underfunded'], more: ['overspent', 'overfunded', 'available', 'snoozed'] });
+    expect(chipsShown(order, widths, GAP, 50, MORE, 'underfunded')).toEqual({
+      shown: ['all', 'underfunded'],
+      more: ['overspent', 'overfunded', 'available', 'snoozed'],
+    });
   });
 
   it('are the three a budget without targets has, untouched', () => {

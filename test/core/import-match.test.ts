@@ -1,20 +1,42 @@
 import { describe, expect, it, test } from 'vitest';
-import { matchInAccount, matchOtherSide, type ImportedRow, type MatchCandidate } from '../../src/engine/core/import-match';
+import {
+  matchInAccount,
+  matchOtherSide,
+  type ImportedRow,
+  type MatchCandidate,
+} from '../../src/engine/core/import-match';
 
-const row = (fields: Partial<ImportedRow> = {}): ImportedRow =>
-  ({ date: '2026-03-15', amount: -20, payee: 'Shop', checkNumber: null, ...fields });
+const row = (fields: Partial<ImportedRow> = {}): ImportedRow => ({
+  date: '2026-03-15',
+  amount: -20,
+  payee: 'Shop',
+  checkNumber: null,
+  ...fields,
+});
 
 const candidate = (fields: Partial<MatchCandidate> = {}): MatchCandidate => ({
-  id: 'a', date: '2026-03-15', amount: -20, payee: 'Shop', checkNumber: null, origin: 'hand',
-  hasImportId: false, hasBankId: false, isMatchedPair: false, isSplit: false, isSplitTransferSide: false,
-  isTransfer: false, holdsTransfer: false, ...fields,
+  id: 'a',
+  date: '2026-03-15',
+  amount: -20,
+  payee: 'Shop',
+  checkNumber: null,
+  origin: 'hand',
+  hasImportId: false,
+  hasBankId: false,
+  isMatchedPair: false,
+  isSplit: false,
+  isSplitTransferSide: false,
+  isTransfer: false,
+  holdsTransfer: false,
+  ...fields,
 });
 
 const match = (r: ImportedRow, candidates: MatchCandidate[], { ofx = false, used = [] as string[] } = {}) =>
   matchInAccount(r, candidates, { ofx, used: new Set(used) });
 
 describe('what can match in the same account', () => {
-  const matches = (fields: Partial<MatchCandidate>, r = row(), options = {}) => match(r, [candidate(fields)], options) === 'a';
+  const matches = (fields: Partial<MatchCandidate>, r = row(), options = {}) =>
+    match(r, [candidate(fields)], options) === 'a';
 
   it('needs the same amount, to a thousandth', () => {
     expect(matches({ amount: 0.3 }, row({ amount: 0.1 + 0.2 }))).toBe(true);
@@ -36,7 +58,7 @@ describe('what can match in the same account', () => {
     expect(matches({ date, checkNumber }, row({ checkNumber: '007' }))).toBe(expected);
   });
 
-  it('leaves out what is used, matched, split, or the far side of a split\'s transfer', () => {
+  it("leaves out what is used, matched, split, or the far side of a split's transfer", () => {
     expect(matches({}, row(), { used: ['b'] })).toBe(true);
     expect(matches({}, row(), { used: ['a'] })).toBe(false);
     expect(matches({ isMatchedPair: true })).toBe(false);
@@ -126,13 +148,16 @@ describe('choosing between several', () => {
 
   it('takes the last when all is equal, with payees or without', () => {
     expect(match(row(), [candidate({ id: 'first' }), candidate({ id: 'last' })])).toBe('last');
-    expect(match(row(), [candidate({ id: 'first', payee: null }), candidate({ id: 'last', payee: null })])).toBe('last');
+    expect(match(row(), [candidate({ id: 'first', payee: null }), candidate({ id: 'last', payee: null })])).toBe(
+      'last',
+    );
   });
 });
 
 describe('the other side of a transfer', () => {
   const side = (fields: Partial<MatchCandidate> = {}) => candidate({ amount: 20, origin: 'bank', ...fields });
-  const other = (candidates: MatchCandidate[], r = row(), used: string[] = []) => matchOtherSide(r, candidates, new Set(used));
+  const other = (candidates: MatchCandidate[], r = row(), used: string[] = []) =>
+    matchOtherSide(r, candidates, new Set(used));
 
   it('is an import of the opposite amount, whatever its ids', () => {
     expect(other([side()])).toBe('a');

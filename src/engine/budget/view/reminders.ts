@@ -27,10 +27,13 @@ export function liveReminders(entries: Entries | undefined): Reminders {
 }
 
 /** What the file holds for a schedule: `remind`, or with false, entered on its day, which has no entry. */
-export const reminderEntry = (id: string, remind: boolean): Record<string, unknown> => ({ [id]: remind ? { enter: 'remind' } : null });
+export const reminderEntry = (id: string, remind: boolean): Record<string, unknown> => ({
+  [id]: remind ? { enter: 'remind' } : null,
+});
 
 /** What the file starts with, for a budget imported with `ids` as its reminders. */
-export const importedReminders = (ids: readonly string[]): Record<string, unknown> => Object.assign({ [OFFERED_KEY]: true }, ...ids.map((id) => reminderEntry(id, true)));
+export const importedReminders = (ids: readonly string[]): Record<string, unknown> =>
+  Object.assign({ [OFFERED_KEY]: true }, ...ids.map((id) => reminderEntry(id, true)));
 
 /** The setting's name, on phone and desktop, and what it means. */
 export const REMINDER_WORDS = {

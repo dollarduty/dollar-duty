@@ -46,7 +46,10 @@ export function installScrollIndicator() {
       const top = el.scrollTop;
       const moved = (lastTop.get(el) ?? 0) !== top;
       lastTop.set(el, top);
-      const view = el === document.scrollingElement ? { top: 0, right: window.innerWidth, height: window.innerHeight } : el.getBoundingClientRect();
+      const view =
+        el === document.scrollingElement
+          ? { top: 0, right: window.innerWidth, height: window.innerHeight }
+          : el.getBoundingClientRect();
       const range = el.scrollHeight - el.clientHeight;
       if (!moved || range <= 1) return;
       // Content starts below a bar the page pads for, so the track does too.

@@ -1,6 +1,11 @@
 // Which transaction already in the account an imported one is the same as. The rules: docs/engine-spec/import-matching.md.
 
-export interface ImportedRow { date: string; amount: number; payee: string; checkNumber: string | null }
+export interface ImportedRow {
+  date: string;
+  amount: number;
+  payee: string;
+  checkNumber: string | null;
+}
 
 export interface MatchCandidate {
   id: string;
@@ -77,11 +82,14 @@ export function matchInAccount(
     // The amount first: it is the cheapest check and rules out nearly all of a large account.
     if (
       sameAmount(c.amount, row.amount) &&
-      !c.isMatchedPair && !c.isSplit && !c.isSplitTransferSide &&
+      !c.isMatchedPair &&
+      !c.isSplit &&
+      !c.isSplitTransferSide &&
       cameFromRightPlace(c, options.ofx) &&
       !options.used.has(c.id) &&
       isNearInDate(row, c, sameCheck)
-    ) possible.push(c);
+    )
+      possible.push(c);
   }
 
   const withCheck = possible.filter(sameCheck);
@@ -114,10 +122,13 @@ export function matchOtherSide(
     if (
       sameAmount(c.amount, -row.amount) &&
       c.origin !== 'hand' &&
-      !c.isMatchedPair && !c.isTransfer && !c.holdsTransfer &&
+      !c.isMatchedPair &&
+      !c.isTransfer &&
+      !c.holdsTransfer &&
       !used.has(c.id) &&
       isNearInDate(row, c, sameCheck)
-    ) possible.push(c);
+    )
+      possible.push(c);
   }
   return lowest(possible, (c) => daysApart(row.date, c.date))[0]?.id ?? null;
 }

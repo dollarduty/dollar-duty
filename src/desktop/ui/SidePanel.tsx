@@ -81,7 +81,8 @@ export function SidePanel({
       aria-labelledby={titleId}
       onKeyDown={(e) => {
         // A menu or dialog opened from it takes its own Escape.
-        if (e.key !== 'Escape' || (e.target as HTMLElement).closest('[role="dialog"],[role="listbox"],[role="menu"]')) return;
+        if (e.key !== 'Escape' || (e.target as HTMLElement).closest('[role="dialog"],[role="listbox"],[role="menu"]'))
+          return;
         e.stopPropagation();
         onClose();
       }}

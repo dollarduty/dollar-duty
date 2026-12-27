@@ -16,7 +16,13 @@ export function useOpening(view: BudgetView, month: string | undefined, pickedMo
   const seen = useMemo(() => (view.loaded ? null : seenStore.budget(view.path)), [seenStore, view.loaded, view.path]);
   const pending = !view.loaded && seen !== null && status.kind !== 'error' && !status.problem ? seen : null;
   // The first open of a budget on this phone: nothing kept yet, so generic rows and how far the read is (first-open.tsx).
-  const firstOpen = !view.loaded && !pending && status.problem?.kind !== 'failed' && status.problem?.kind !== 'unreadable' && status.problem?.kind !== 'unsupported-browser' && status.problem?.kind !== 'choose-device';
+  const firstOpen =
+    !view.loaded &&
+    !pending &&
+    status.problem?.kind !== 'failed' &&
+    status.problem?.kind !== 'unreadable' &&
+    status.problem?.kind !== 'unsupported-browser' &&
+    status.problem?.kind !== 'choose-device';
   const shownMonth = month ?? (pending ? pending.month : firstOpen ? currentMonth(view.today) : null);
   // Partway through a first open, the budget's groups and categories from its full file (session.ts progressOf).
   const outline = firstOpen && status.progress?.step === 'changes' ? status.progress.outline : undefined;

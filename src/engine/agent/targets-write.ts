@@ -77,7 +77,9 @@ function targetText(t: Target | null, category: string, format: (n: number) => s
 export async function setTarget(ctx: AgentContext, input: SetTargetInput): Promise<SetTargetResult> {
   const view = requireView(ctx);
   const category = resolveCategory(view, input.category);
-  const before = ctx.group?.targets.has(category.id) ? (ctx.group.targets.get(category.id) ?? null) : (view.targets[category.id] ?? null);
+  const before = ctx.group?.targets.has(category.id)
+    ? (ctx.group.targets.get(category.id) ?? null)
+    : (view.targets[category.id] ?? null);
   const f = view.currency.format;
   const currency = onPad(view.currency);
   let after: Target | null = null;
@@ -85,7 +87,8 @@ export async function setTarget(ctx: AgentContext, input: SetTargetInput): Promi
     const base = formOf(before ?? undefined, currency);
     // An amount given for a card's payoff, which has none, asks for that balance.
     const every = parseEvery(input.every, base.every === 'payoff' ? 'balance' : base.every);
-    if (input.amount === undefined || String(input.amount).trim() === '') throw new Error('A target needs --amount (or pass --remove to clear it).');
+    if (input.amount === undefined || String(input.amount).trim() === '')
+      throw new Error('A target needs --amount (or pass --remove to clear it).');
     const form = {
       every,
       amount: String(input.amount),

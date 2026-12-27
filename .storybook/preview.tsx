@@ -31,7 +31,16 @@ let motionOverride: 'reduce' | 'full' | null = null;
 window.matchMedia = (query: string): MediaQueryList => {
   if (!motionOverride || !/prefers-reduced-motion/.test(query)) return systemMatchMedia(query);
   const matches = /reduce/.test(query) === (motionOverride === 'reduce');
-  return { matches, media: query, onchange: null, addListener() {}, removeListener() {}, addEventListener() {}, removeEventListener() {}, dispatchEvent: () => false };
+  return {
+    matches,
+    media: query,
+    onchange: null,
+    addListener() {},
+    removeListener() {},
+    addEventListener() {},
+    removeEventListener() {},
+    dispatchEvent: () => false,
+  };
 };
 
 /** The parts of each phone's screen a story's content must stay out of: the status bar and the home indicator. */
@@ -58,15 +67,36 @@ const withLook: Decorator = (Story, context) => {
   motionOverride = motion === 'reduce' || motion === 'full' ? motion : null;
   if (motionOverride === 'reduce') root.style.setProperty('--ios-spring-duration', '1ms');
   else root.style.removeProperty('--ios-spring-duration');
-  const key = typeof viewport === 'object' && viewport && 'value' in viewport ? String(viewport.value) : String(viewport ?? '');
+  const key =
+    typeof viewport === 'object' && viewport && 'value' in viewport ? String(viewport.value) : String(viewport ?? '');
   const safe = overlays ? SAFE_AREAS[key] : undefined;
   return (
     <>
       <Story />
       {safe && (
         <div className="sb-safe-areas" aria-hidden="true">
-          <div style={{ position: 'fixed', insetInline: 0, top: 0, height: `${safe.top}px`, background: 'rgba(255, 0, 128, 0.25)', pointerEvents: 'none', zIndex: 2147483647 }} />
-          <div style={{ position: 'fixed', insetInline: 0, bottom: 0, height: `${safe.bottom}px`, background: 'rgba(255, 0, 128, 0.25)', pointerEvents: 'none', zIndex: 2147483647 }} />
+          <div
+            style={{
+              position: 'fixed',
+              insetInline: 0,
+              top: 0,
+              height: `${safe.top}px`,
+              background: 'rgba(255, 0, 128, 0.25)',
+              pointerEvents: 'none',
+              zIndex: 2147483647,
+            }}
+          />
+          <div
+            style={{
+              position: 'fixed',
+              insetInline: 0,
+              bottom: 0,
+              height: `${safe.bottom}px`,
+              background: 'rgba(255, 0, 128, 0.25)',
+              pointerEvents: 'none',
+              zIndex: 2147483647,
+            }}
+          />
         </div>
       )}
     </>
@@ -94,7 +124,11 @@ const preview: Preview = {
       options: {
         iphoneSE: { name: 'iPhone SE (375×667)', styles: { width: '375px', height: '667px' }, type: 'mobile' },
         iphone15: { name: 'iPhone 15 (390×844)', styles: { width: '390px', height: '844px' }, type: 'mobile' },
-        iphone16ProMax: { name: 'iPhone 16 Pro Max (440×956)', styles: { width: '440px', height: '956px' }, type: 'mobile' },
+        iphone16ProMax: {
+          name: 'iPhone 16 Pro Max (440×956)',
+          styles: { width: '440px', height: '956px' },
+          type: 'mobile',
+        },
         // Desktop-sized windows: the e2e checks' window, and a small laptop's.
         desktop: { name: 'Desktop (1440×900)', styles: { width: '1440px', height: '900px' }, type: 'desktop' },
         laptop: { name: 'Small laptop (1100×760)', styles: { width: '1100px', height: '760px' }, type: 'desktop' },
@@ -102,11 +136,27 @@ const preview: Preview = {
     },
     options: { storySort: { order: ['Foundations', 'Primitives', 'Patterns', 'Sheets', 'Screens', 'Design'] } },
   },
-  initialGlobals: { theme: 'light', contrast: 'standard', typeSize: '1', motion: 'system', dir: 'ltr', overlays: false, viewport: { value: 'iphone15', isRotated: false } },
+  initialGlobals: {
+    theme: 'light',
+    contrast: 'standard',
+    typeSize: '1',
+    motion: 'system',
+    dir: 'ltr',
+    overlays: false,
+    viewport: { value: 'iphone15', isRotated: false },
+  },
   globalTypes: {
     theme: {
       description: 'Appearance',
-      toolbar: { title: 'Appearance', icon: 'mirror', items: [{ value: 'light', title: 'Light' }, { value: 'dark', title: 'Dark' }], dynamicTitle: true },
+      toolbar: {
+        title: 'Appearance',
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+        dynamicTitle: true,
+      },
     },
     contrast: {
       description: 'Increase Contrast',
@@ -120,7 +170,10 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
-    typeSize: { description: 'Dynamic Type', toolbar: { title: 'Text Size', icon: 'paragraph', items: TYPE_SIZES, dynamicTitle: true } },
+    typeSize: {
+      description: 'Dynamic Type',
+      toolbar: { title: 'Text Size', icon: 'paragraph', items: TYPE_SIZES, dynamicTitle: true },
+    },
     motion: {
       description: 'Reduce Motion',
       toolbar: {
@@ -136,11 +189,27 @@ const preview: Preview = {
     },
     dir: {
       description: 'Text direction',
-      toolbar: { title: 'Direction', icon: 'arrowrightalt', items: [{ value: 'ltr', title: 'Left to right' }, { value: 'rtl', title: 'Right to left' }], dynamicTitle: true },
+      toolbar: {
+        title: 'Direction',
+        icon: 'arrowrightalt',
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+        dynamicTitle: true,
+      },
     },
     overlays: {
       description: 'Status bar and home indicator',
-      toolbar: { title: 'Safe areas', icon: 'outline', items: [{ value: false, title: 'Hide safe areas' }, { value: true, title: 'Show safe areas' }], dynamicTitle: true },
+      toolbar: {
+        title: 'Safe areas',
+        icon: 'outline',
+        items: [
+          { value: false, title: 'Hide safe areas' },
+          { value: true, title: 'Show safe areas' },
+        ],
+        dynamicTitle: true,
+      },
     },
   },
 };

@@ -46,11 +46,24 @@ describe('the DD Eval plan', () => {
     const interest = all.find((e) => e.entityType === 'payee' && e.name === 'Interest')?.entityId;
     const of = (name: string) => {
       const id = all.find((e) => e.accountName === name)?.entityId;
-      return all.filter((e) => e.entityType === 'transaction' && e.accountId === id && e.payeeId === interest).map((e) => [e.date, e.amount]).sort();
+      return all
+        .filter((e) => e.entityType === 'transaction' && e.accountId === id && e.payeeId === interest)
+        .map((e) => [e.date, e.amount])
+        .sort();
     };
     expect(of('Home Mortgage')).toEqual(['09', '10', '11', '12'].map((m) => [`2026-${m}-01`, -1850]));
-    expect(of('Auto Loan')).toEqual([['2026-09-15', -87.57], ['2026-10-15', -85.58], ['2026-11-15', -83.58], ['2026-12-15', -81.57]]);
-    expect(of('Student Loan')).toEqual([['2026-09-20', -73.6], ['2026-10-20', -72.89], ['2026-11-20', -72.19], ['2026-12-20', -71.48]]);
+    expect(of('Auto Loan')).toEqual([
+      ['2026-09-15', -87.57],
+      ['2026-10-15', -85.58],
+      ['2026-11-15', -83.58],
+      ['2026-12-15', -81.57],
+    ]);
+    expect(of('Student Loan')).toEqual([
+      ['2026-09-20', -73.6],
+      ['2026-10-20', -72.89],
+      ['2026-11-20', -72.19],
+      ['2026-12-20', -71.48],
+    ]);
   });
 
   it('is still refused when a loan is out some way interest can’t explain', () => {
@@ -62,14 +75,47 @@ describe('the DD Eval plan', () => {
 });
 
 describe('loanCharges', () => {
-  const account = (cleared: number, uncleared = 0, more: Partial<NynabAccount> = {}): NynabAccount => ({ id: 'L', name: 'Loan', type: 'personalLoan', on_budget: false, closed: false, balance: cleared + uncleared, cleared_balance: cleared, uncleared_balance: uncleared, debt_interest_rates: { '2026-01-01': 12000 }, deleted: false, ...more });
-  const tx = (id: string, date: string, amount: number, cleared: NynabTransaction['cleared'] = 'cleared'): NynabTransaction => ({ id, date, amount, cleared, approved: true, account_id: 'L', transfer_account_id: amount > 0 ? 'CHK' : null, deleted: false });
-  const own = [tx('a', '2026-01-01', -1_000_000), tx('b', '2026-02-01', 100_000), tx('c', '2026-03-01', 100_000, 'uncleared')];
+  const account = (cleared: number, uncleared = 0, more: Partial<NynabAccount> = {}): NynabAccount => ({
+    id: 'L',
+    name: 'Loan',
+    type: 'personalLoan',
+    on_budget: false,
+    closed: false,
+    balance: cleared + uncleared,
+    cleared_balance: cleared,
+    uncleared_balance: uncleared,
+    debt_interest_rates: { '2026-01-01': 12000 },
+    deleted: false,
+    ...more,
+  });
+  const tx = (
+    id: string,
+    date: string,
+    amount: number,
+    cleared: NynabTransaction['cleared'] = 'cleared',
+  ): NynabTransaction => ({
+    id,
+    date,
+    amount,
+    cleared,
+    approved: true,
+    account_id: 'L',
+    transfer_account_id: amount > 0 ? 'CHK' : null,
+    deleted: false,
+  });
+  const own = [
+    tx('a', '2026-01-01', -1_000_000),
+    tx('b', '2026-02-01', 100_000),
+    tx('c', '2026-03-01', 100_000, 'uncleared'),
+  ];
   const shown = (ts: NynabTransaction[]) => ts.map((t) => [t.date, t.amount, t.cleared]);
 
   it('clears a charge as its payment is', () => {
     // 1% of $1,000.00, then of $910.00.
-    expect(shown(loanCharges(account(-910_000, 90_900), own, 100))).toEqual([['2026-02-01', -10_000, 'cleared'], ['2026-03-01', -9_100, 'uncleared']]);
+    expect(shown(loanCharges(account(-910_000, 90_900), own, 100))).toEqual([
+      ['2026-02-01', -10_000, 'cleared'],
+      ['2026-03-01', -9_100, 'uncleared'],
+    ]);
   });
 
   it('makes one charge for the whole when the terms don’t explain it', () => {

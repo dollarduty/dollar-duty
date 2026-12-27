@@ -56,14 +56,40 @@ const preview: Preview = {
       options: {
         desktop: { name: 'Desktop (1440×900)', styles: { width: '1440px', height: '900px' }, type: 'desktop' },
         laptop: { name: 'Small laptop (1100×760)', styles: { width: '1100px', height: '760px' }, type: 'desktop' },
-        zoom200: { name: '1440×900 at 200% zoom (720×450)', styles: { width: '720px', height: '450px' }, type: 'desktop' },
+        zoom200: {
+          name: '1440×900 at 200% zoom (720×450)',
+          styles: { width: '720px', height: '450px' },
+          type: 'desktop',
+        },
       },
     },
   },
   initialGlobals: { theme: 'light', dir: 'ltr', checks: 'on', viewport: { value: 'desktop', isRotated: false } },
   globalTypes: {
-    theme: { description: 'Appearance', toolbar: { title: 'Appearance', icon: 'mirror', items: [{ value: 'light', title: 'Light' }, { value: 'dark', title: 'Dark' }], dynamicTitle: true } },
-    dir: { description: 'Text direction', toolbar: { title: 'Direction', icon: 'arrowrightalt', items: [{ value: 'ltr', title: 'Left to right' }, { value: 'rtl', title: 'Right to left' }], dynamicTitle: true } },
+    theme: {
+      description: 'Appearance',
+      toolbar: {
+        title: 'Appearance',
+        icon: 'mirror',
+        items: [
+          { value: 'light', title: 'Light' },
+          { value: 'dark', title: 'Dark' },
+        ],
+        dynamicTitle: true,
+      },
+    },
+    dir: {
+      description: 'Text direction',
+      toolbar: {
+        title: 'Direction',
+        icon: 'arrowrightalt',
+        items: [
+          { value: 'ltr', title: 'Left to right' },
+          { value: 'rtl', title: 'Right to left' },
+        ],
+        dynamicTitle: true,
+      },
+    },
   },
 };
 

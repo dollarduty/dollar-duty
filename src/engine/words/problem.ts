@@ -2,8 +2,14 @@ import type { Problem } from '../budget/session';
 
 /** A store's refusal (engine/sync StoreFailure), told by its shape: words may not import the sync layer. */
 const STORE_KINDS = new Set(['signed-out', 'conflict', 'no-space', 'transport']);
-function isStoreFailure(e: unknown): e is { kind: 'signed-out' | 'conflict' | 'no-space' | 'transport'; detail: string } {
-  return e instanceof Error && STORE_KINDS.has((e as { kind?: unknown }).kind as string) && typeof (e as { detail?: unknown }).detail === 'string';
+function isStoreFailure(
+  e: unknown,
+): e is { kind: 'signed-out' | 'conflict' | 'no-space' | 'transport'; detail: string } {
+  return (
+    e instanceof Error &&
+    STORE_KINDS.has((e as { kind?: unknown }).kind as string) &&
+    typeof (e as { detail?: unknown }).detail === 'string'
+  );
 }
 
 const NOT_SAVED_WORDS = 'Not saved: this device could not keep the change. Free some space and try again.';
@@ -107,9 +113,14 @@ const PROBLEM_KINDS = new Set<Problem['kind']>([
   'failed',
 ]);
 
-const isProblem = (e: unknown): e is Problem => typeof e === 'object' && e !== null && 'kind' in e && PROBLEM_KINDS.has((e as Problem).kind);
+const isProblem = (e: unknown): e is Problem =>
+  typeof e === 'object' && e !== null && 'kind' in e && PROBLEM_KINDS.has((e as Problem).kind);
 
-const storageFull = (name: string, message: string) => name === 'QuotaExceededError' || name === 'NS_ERROR_DOM_QUOTA_REACHED' || /quota/i.test(message) || /storage.*full|out of space/i.test(message);
+const storageFull = (name: string, message: string) =>
+  name === 'QuotaExceededError' ||
+  name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+  /quota/i.test(message) ||
+  /storage.*full|out of space/i.test(message);
 
 /** A caught message as plain words: technical or store text is turned into a sentence, never shown raw. */
 function plainMessage(message: string): string {
@@ -123,7 +134,12 @@ function plainMessage(message: string): string {
   if (/^Dropbox refused the request\b/i.test(m)) return CONFLICT_WORDS;
   if (/^Dropbox didn[’']t respond\b/i.test(m)) return 'Dropbox didn’t respond. Try again in a moment.';
   if (/^Couldn[’']t sync\b/i.test(m)) return 'Couldn’t sync. Try again.';
-  if (/\[object Object\]|\b(?:SyntaxError|TypeError|ReferenceError|RangeError|DOMException|SecurityError|QuotaExceededError)\b/.test(m)) return SOMETHING_WRONG;
+  if (
+    /\[object Object\]|\b(?:SyntaxError|TypeError|ReferenceError|RangeError|DOMException|SecurityError|QuotaExceededError)\b/.test(
+      m,
+    )
+  )
+    return SOMETHING_WRONG;
   return m;
 }
 
@@ -148,8 +164,10 @@ function problemSentence(p: Problem): string {
 export function failureWords(e: unknown): string {
   if (e === null || e === undefined) return '';
   if (isProblem(e)) return problemSentence(e);
-  if (typeof e === 'object' && 'saved' in e && (e as { saved?: unknown }).saved === false && 'problem' in e) return failureWords((e as { problem: unknown }).problem);
-  if (isStoreFailure(e)) return e.kind === 'conflict' ? CONFLICT_WORDS : problemWords({ kind: e.kind, detail: e.detail });
+  if (typeof e === 'object' && 'saved' in e && (e as { saved?: unknown }).saved === false && 'problem' in e)
+    return failureWords((e as { problem: unknown }).problem);
+  if (isStoreFailure(e))
+    return e.kind === 'conflict' ? CONFLICT_WORDS : problemWords({ kind: e.kind, detail: e.detail });
   if (typeof e === 'string') return plainMessage(e);
   if (typeof e === 'object') {
     const name = typeof (e as { name?: unknown }).name === 'string' ? (e as { name: string }).name : '';

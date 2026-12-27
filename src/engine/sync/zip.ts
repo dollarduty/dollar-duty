@@ -31,7 +31,8 @@ async function through(data: Uint8Array, stream: CompressionStream | Decompressi
 
 const dosTime = (d: Date) => (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
 const dosDate = (d: Date) => ((Math.max(d.getFullYear(), 1980) - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
-const fromDos = (date: number, time: number) => new Date((date >> 9) + 1980, ((date >> 5) & 15) - 1, date & 31, time >> 11, (time >> 5) & 63, (time & 31) * 2);
+const fromDos = (date: number, time: number) =>
+  new Date((date >> 9) + 1980, ((date >> 5) & 15) - 1, date & 31, time >> 11, (time >> 5) & 63, (time & 31) * 2);
 
 /** A zip of `entries`, each deflated, as ZipOutput writes one. */
 export async function writeZip(entries: ZipEntry[]): Promise<Uint8Array> {
@@ -59,7 +60,13 @@ export async function writeZip(entries: ZipEntry[]): Promise<Uint8Array> {
     head.setUint32(0, 0x02014b50, true);
     head.setUint16(4, 20, true);
     head.setUint16(6, 20, true);
-    for (const [at, v] of [[8, 0x0800], [10, 8], [12, dosTime(e.modified)], [14, dosDate(e.modified)]] as const) head.setUint16(at, v, true);
+    for (const [at, v] of [
+      [8, 0x0800],
+      [10, 8],
+      [12, dosTime(e.modified)],
+      [14, dosDate(e.modified)],
+    ] as const)
+      head.setUint16(at, v, true);
     head.setUint32(16, crc, true);
     head.setUint32(20, packed.length, true);
     head.setUint32(24, e.data.length, true);
@@ -136,7 +143,12 @@ export async function readZip(bytes: Uint8Array): Promise<ZipEntry[]> {
     const name = dec.decode(bytes.subarray(at + 46, at + 46 + nameLength));
     const localAt = local + 30 + view.getUint16(local + 26, true) + view.getUint16(local + 28, true);
     const packed = bytes.subarray(localAt, localAt + packedSize);
-    const data = method === 0 ? packed.slice() : method === 8 ? await through(packed, new DecompressionStream('deflate-raw')) : null;
+    const data =
+      method === 0
+        ? packed.slice()
+        : method === 8
+          ? await through(packed, new DecompressionStream('deflate-raw'))
+          : null;
     if (!data) throw new Error(`Unsupported zip method ${method} for ${name}`);
     if (crc32(data) !== crc) throw new Error(`Damaged zip entry ${name}`);
     entries.push({ name, data, modified });

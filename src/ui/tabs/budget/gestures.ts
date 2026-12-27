@@ -8,7 +8,12 @@ import { addMonths } from '../../../engine/budget/model';
  * Swipe sideways on the Budget list to page through months, anywhere but on a category row. Not while the number pad is up, so an amount being
  * typed can't land in another month.
  */
-export function useMonthSwipe(scrollerRef: RefObject<HTMLElement | null>, ready: boolean, shown: { month: string | undefined; months: { month: string }[] }, setMonth: (month: string) => void) {
+export function useMonthSwipe(
+  scrollerRef: RefObject<HTMLElement | null>,
+  ready: boolean,
+  shown: { month: string | undefined; months: { month: string }[] },
+  setMonth: (month: string) => void,
+) {
   const latest = useRef({ shown, setMonth });
   latest.current = { shown, setMonth };
   useEffect(() => {
@@ -52,20 +57,31 @@ const SETTLE = 4;
  * hold still while the list under them is pulled, so the space opens below Available to Budget, and the spinner sits in
  * that space; it stays open (`.refreshing`) until the refresh is done.
  */
-export function usePullToRefresh(scrollerRef: RefObject<HTMLElement | null>, ready: boolean, refresh: () => Promise<unknown>) {
+export function usePullToRefresh(
+  scrollerRef: RefObject<HTMLElement | null>,
+  ready: boolean,
+  refresh: () => Promise<unknown>,
+) {
   const latest = useRef(refresh);
   latest.current = refresh;
   useEffect(() => {
     const scroller = scrollerRef.current;
     if (!scroller) return;
     // The month on show's: the pager keeps the months either side of it off the screen.
-    const atb = () => Array.from(scroller.querySelectorAll<HTMLElement>('.budget .atb')).find((el) => Math.abs(el.getBoundingClientRect().left - scroller.getBoundingClientRect().left) < el.offsetWidth / 2);
+    const atb = () =>
+      Array.from(scroller.querySelectorAll<HTMLElement>('.budget .atb')).find(
+        (el) => Math.abs(el.getBoundingClientRect().left - scroller.getBoundingClientRect().left) < el.offsetWidth / 2,
+      );
     let pulled = 0;
     // What a pull must not move: everything above the list's rows, the search and any note as well as Available to Budget.
     const heads = () => {
       const list = pager();
       const above = Array.from(scroller.children).filter(
-        (el): el is HTMLElement => el instanceof HTMLElement && !el.classList.contains('budget-search-exit') && !!list && !!(el.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING),
+        (el): el is HTMLElement =>
+          el instanceof HTMLElement &&
+          !el.classList.contains('budget-search-exit') &&
+          !!list &&
+          !!(el.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING),
       );
       const pill = atb();
       return pill ? [...above, pill] : [];
@@ -116,7 +132,12 @@ export function usePullToRefresh(scrollerRef: RefObject<HTMLElement | null>, rea
       copy.classList.add('pull-stand-in');
       copy.classList.toggle('pressed', pressed && el.classList.contains('atb'));
       copy.setAttribute('aria-hidden', 'true');
-      Object.assign(copy.style, { top: `${at.top}px`, left: `${at.left}px`, width: `${at.width}px`, height: `${at.height}px` });
+      Object.assign(copy.style, {
+        top: `${at.top}px`,
+        left: `${at.left}px`,
+        width: `${at.width}px`,
+        height: `${at.height}px`,
+      });
       return copy;
     };
     const hold = () => {
@@ -138,7 +159,13 @@ export function usePullToRefresh(scrollerRef: RefObject<HTMLElement | null>, rea
         scroller.after(copy);
         // Important, so it also wins over the search's scroll-away animation (budget-tab.css).
         el.style.setProperty('opacity', '0', 'important');
-        watch.observe(el, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] });
+        watch.observe(el, {
+          subtree: true,
+          childList: true,
+          characterData: true,
+          attributes: true,
+          attributeFilter: ['class'],
+        });
       }
     };
     const release = () => {
@@ -154,7 +181,8 @@ export function usePullToRefresh(scrollerRef: RefObject<HTMLElement | null>, rea
       pressed = on;
       heldPill()?.copy.classList.toggle('pressed', on);
     };
-    const wanted = () => !turning() && (scroller.scrollTop < 0 || (scroller.scrollTop === 0 && !leaving && (touching || still < SETTLE)));
+    const wanted = () =>
+      !turning() && (scroller.scrollTop < 0 || (scroller.scrollTop === 0 && !leaving && (touching || still < SETTLE)));
     const follow = () => {
       const top = scroller.scrollTop;
       pulled = Math.max(0, -top);
@@ -222,14 +250,19 @@ export function usePullToRefresh(scrollerRef: RefObject<HTMLElement | null>, rea
       const gap = Math.max(pulled, scroller.classList.contains('refreshing') ? REFRESH_GAP : 0);
       return under + Math.max(0, (gap - SPINNER) / 2 - SPINNER_TOP);
     };
-    const stop = pullToRefresh(scroller, top, async () => {
-      scroller.classList.add('refreshing');
-      try {
-        await latest.current();
-      } finally {
-        scroller.classList.remove('refreshing');
-      }
-    }, '.tab-scroller');
+    const stop = pullToRefresh(
+      scroller,
+      top,
+      async () => {
+        scroller.classList.add('refreshing');
+        try {
+          await latest.current();
+        } finally {
+          scroller.classList.remove('refreshing');
+        }
+      },
+      '.tab-scroller',
+    );
     return () => {
       stop();
       cancelAnimationFrame(frame);

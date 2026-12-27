@@ -29,7 +29,12 @@ afterEach(() => {
 
 function mount() {
   const plan = mountPlan({
-    categories: [category('A1', 'Bills', 'Rent'), category('A2', 'Bills', 'Phone'), category('B1', 'Fun', 'Movies'), category('D1', 'Pre-YNAB Debt', 'Card')],
+    categories: [
+      category('A1', 'Bills', 'Rent'),
+      category('A2', 'Bills', 'Phone'),
+      category('B1', 'Fun', 'Movies'),
+      category('D1', 'Pre-YNAB Debt', 'Card'),
+    ],
     months: [monthOf('2026-10', { A1: [0, 0, 0], A2: [0, 0, 0], B1: [0, 0, 0], D1: [0, 0, 0] })],
   });
   open.push(plan);
@@ -38,11 +43,24 @@ function mount() {
     await act(() => (el as HTMLElement).click());
   };
   const edit = () => press(plan.root.querySelector('.appbar-leading [aria-label="Edit"]'));
-  return { plan, q, press, edit, all: <T extends Element = HTMLElement>(sel: string) => [...plan.root.querySelectorAll<T>(sel)] };
+  return {
+    plan,
+    q,
+    press,
+    edit,
+    all: <T extends Element = HTMLElement>(sel: string) => [...plan.root.querySelectorAll<T>(sel)],
+  };
 }
 
 const names = (all: ReturnType<typeof mount>['all']) =>
-  all('.el-group').map((g) => [g.querySelector<HTMLInputElement>('.el-head .el-name')?.value ?? g.querySelector('.el-head .el-name')?.textContent, [...g.querySelectorAll<HTMLInputElement>('.el-row .el-name')].map((n) => n.value ?? n.textContent)] as const);
+  all('.el-group').map(
+    (g) =>
+      [
+        g.querySelector<HTMLInputElement>('.el-head .el-name')?.value ??
+          g.querySelector('.el-head .el-name')?.textContent,
+        [...g.querySelectorAll<HTMLInputElement>('.el-row .el-name')].map((n) => n.value ?? n.textContent),
+      ] as const,
+  );
 
 describe('Edit button', () => {
   it('opens the Edit Categories sheet and leaves the budget as it was', async () => {
@@ -77,7 +95,11 @@ describe('Edit button', () => {
     const { q, edit, press } = mount();
     await edit();
     await press(q('[aria-label="Details for Bills"]'));
-    await press([...document.querySelectorAll('ios-page[heading="Bills"] button')].find((b) => b.textContent?.trim() === 'Add Category') ?? null);
+    await press(
+      [...document.querySelectorAll('ios-page[heading="Bills"] button')].find(
+        (b) => b.textContent?.trim() === 'Add Category',
+      ) ?? null,
+    );
     expect(q('ios-page[heading="New Category"]')).not.toBeNull();
   });
 
@@ -97,7 +119,12 @@ describe('Edit button', () => {
 });
 
 describe('renaming in place', () => {
-  const rename = async (m: ReturnType<typeof mount>, from: string, to: string, leave: 'blur' | 'Enter' | 'Escape' = 'blur') => {
+  const rename = async (
+    m: ReturnType<typeof mount>,
+    from: string,
+    to: string,
+    leave: 'blur' | 'Enter' | 'Escape' = 'blur',
+  ) => {
     const input = m.all<HTMLInputElement>('.el-name').find((n) => n.value === from)!;
     await act(() => input.focus());
     await act(() => {
@@ -150,7 +177,8 @@ describe('renaming in place', () => {
 
 describe('deleting', () => {
   // The confirmation is drawn on the page itself, not inside the list.
-  const sheetButton = (_m: ReturnType<typeof mount>, label: string) => [...document.querySelectorAll('.ios-action-sheet button')].find((b) => b.textContent === label) ?? null;
+  const sheetButton = (_m: ReturnType<typeof mount>, label: string) =>
+    [...document.querySelectorAll('.ios-action-sheet button')].find((b) => b.textContent === label) ?? null;
   const title = () => document.querySelector('.ios-action-title')?.textContent;
 
   it('asks first, and deletes a category only when confirmed', async () => {
@@ -176,7 +204,8 @@ describe('deleting', () => {
 });
 
 describe('hiding instead of deleting', () => {
-  const sheetButton = (label: string) => [...document.querySelectorAll('.ios-action-sheet button')].find((b) => b.textContent === label) ?? null;
+  const sheetButton = (label: string) =>
+    [...document.querySelectorAll('.ios-action-sheet button')].find((b) => b.textContent === label) ?? null;
 
   it('is offered for a category and for a group, and deletes nothing', async () => {
     const m = mount();
@@ -207,13 +236,26 @@ describe('the “…” menu', () => {
     const m = mount();
     await m.press(m.q('.appbar-actions button[aria-haspopup]'));
     const labels = [...document.querySelectorAll('.bar-menu-text')].map((t) => t.firstChild?.textContent);
-    expect(labels).toEqual(['Collapse All', expect.stringMatching(/^(Show|Hide) Progress Bars$/), 'Undo', 'Recent Moves', 'Open Budgets', 'Hide Amounts', 'Settings']);
+    expect(labels).toEqual([
+      'Collapse All',
+      expect.stringMatching(/^(Show|Hide) Progress Bars$/),
+      'Undo',
+      'Recent Moves',
+      'Open Budgets',
+      'Hide Amounts',
+      'Settings',
+    ]);
   });
 });
 
 describe('reordering without a drag', () => {
   const key = async (el: Element | null, k: string) => {
-    await act(() => void (el as HTMLElement).dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })));
+    await act(
+      () =>
+        void (el as HTMLElement).dispatchEvent(
+          new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }),
+        ),
+    );
   };
 
   it('moves a category a place with the arrow keys on its handle, within its master category', async () => {

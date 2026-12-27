@@ -5,7 +5,16 @@
 // state spec (kit.css, State layer) every row should read "one way": a row that doesn't is a control that drifted.
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type ForcedState, FORCED_STATES, forceStates } from './force-states';
-import { COLUMNS, type Column, FAMILIES, type Family, SPECIMENS, SURFACES, type Specimen, type Surface } from './specimens';
+import {
+  COLUMNS,
+  type Column,
+  FAMILIES,
+  type Family,
+  SPECIMENS,
+  SURFACES,
+  type Specimen,
+  type Surface,
+} from './specimens';
 import './state-matrix.css';
 
 type Scheme = 'light' | 'dark';
@@ -39,7 +48,8 @@ const PRIMITIVE = /^--d-[a-z]{1,2}-\d+$/;
 
 function lookOf(el: Element): Look {
   const cs = getComputedStyle(el);
-  const outline = cs.outlineStyle === 'none' || cs.outlineWidth === '0px' ? 'none' : `${cs.outlineWidth} offset ${cs.outlineOffset}`;
+  const outline =
+    cs.outlineStyle === 'none' || cs.outlineWidth === '0px' ? 'none' : `${cs.outlineWidth} offset ${cs.outlineOffset}`;
   return {
     bg: cs.backgroundColor,
     image: cs.backgroundImage,
@@ -64,7 +74,11 @@ function motionOf(cs: CSSStyleDeclaration): string {
   const times = cs.transitionDuration.split(',').map((t) => parseFloat(t) * 1000);
   const at = (test: (p: string) => boolean) => props.findIndex(test);
   // The highlight's own property first: the layer, else a fill, else (a tab) the text.
-  const found = [at((p) => p === '--d-layer'), at((p) => p === 'all' || p.startsWith('background')), at((p) => p === 'color')].find((n) => n >= 0);
+  const found = [
+    at((p) => p === '--d-layer'),
+    at((p) => p === 'all' || p.startsWith('background')),
+    at((p) => p === 'color'),
+  ].find((n) => n >= 0);
   const i = found ?? -1;
   const ms = i < 0 ? 0 : (times[i] ?? times[0]);
   if (!ms) return 'snaps';
@@ -100,7 +114,11 @@ function rolesIn(frame: HTMLElement): Map<string, string[]> {
     map.set(c, [...(map.get(c) ?? []), n]);
   }
   probe.remove();
-  for (const [c, list] of map) map.set(c, list.sort((a, b) => Number(PRIMITIVE.test(a)) - Number(PRIMITIVE.test(b))));
+  for (const [c, list] of map)
+    map.set(
+      c,
+      list.sort((a, b) => Number(PRIMITIVE.test(a)) - Number(PRIMITIVE.test(b))),
+    );
   return map;
 }
 
@@ -117,14 +135,41 @@ function changes(rest: Look, now: Look, roles: Map<string, string[]>): Change[] 
   if (now.bg !== rest.bg) out.push({ what: 'fill', value: colourName(now.bg, roles), swatch: now.bg });
   const layered = now.layer !== rest.layer;
   if (layered) out.push({ what: 'layer', value: now.layer });
-  if (!layered && !now.layer && now.image !== rest.image) out.push({ what: 'overlay', value: now.image === 'none' ? 'none' : /color-mix\([^)]*?(\d+%)/.exec(now.image)?.[1] ? `currentColor ${/(\d+%)/.exec(now.image)?.[1]}` : 'gradient' });
+  if (!layered && !now.layer && now.image !== rest.image)
+    out.push({
+      what: 'overlay',
+      value:
+        now.image === 'none'
+          ? 'none'
+          : /color-mix\([^)]*?(\d+%)/.exec(now.image)?.[1]
+            ? `currentColor ${/(\d+%)/.exec(now.image)?.[1]}`
+            : 'gradient',
+    });
   if (now.color !== rest.color) out.push({ what: 'text', value: colourName(now.color, roles), swatch: now.color });
   if (now.outline !== rest.outline || now.outlineColor !== rest.outlineColor)
-    out.push({ what: 'outline', value: now.outline === 'none' ? 'none' : `${now.outline} ${colourName(now.outlineColor, roles)}`, swatch: now.outlineColor || undefined });
-  if (now.shadow !== rest.shadow) out.push({ what: 'shadow', value: now.shadow === 'none' ? 'none' : /inset/.test(now.shadow) ? `inset ${/(\d+px) 0px 0px 0px/.exec(now.shadow)?.[1] ?? ''} edge` : 'ring' });
+    out.push({
+      what: 'outline',
+      value: now.outline === 'none' ? 'none' : `${now.outline} ${colourName(now.outlineColor, roles)}`,
+      swatch: now.outlineColor || undefined,
+    });
+  if (now.shadow !== rest.shadow)
+    out.push({
+      what: 'shadow',
+      value:
+        now.shadow === 'none'
+          ? 'none'
+          : /inset/.test(now.shadow)
+            ? `inset ${/(\d+px) 0px 0px 0px/.exec(now.shadow)?.[1] ?? ''} edge`
+            : 'ring',
+    });
   if (now.weight !== rest.weight) out.push({ what: 'weight', value: now.weight });
-  if (now.underline !== rest.underline) out.push({ what: 'underline', value: colourName(now.underline, roles), swatch: now.underline });
-  if (now.transform !== rest.transform) out.push({ what: 'moves', value: now.transform === 'none' ? 'back' : /matrix\(0\.9/.test(now.transform) ? 'shrinks' : 'nudges' });
+  if (now.underline !== rest.underline)
+    out.push({ what: 'underline', value: colourName(now.underline, roles), swatch: now.underline });
+  if (now.transform !== rest.transform)
+    out.push({
+      what: 'moves',
+      value: now.transform === 'none' ? 'back' : /matrix\(0\.9/.test(now.transform) ? 'shrinks' : 'nudges',
+    });
   return out;
 }
 
@@ -139,12 +184,22 @@ interface Measured {
   roles: Map<string, string[]>;
 }
 
-function Cell({ spec, col, setRef }: { spec: Specimen; col: Column; setRef: (k: string, el: HTMLDivElement | null) => void }) {
+function Cell({
+  spec,
+  col,
+  setRef,
+}: {
+  spec: Specimen;
+  col: Column;
+  setRef: (k: string, el: HTMLDivElement | null) => void;
+}) {
   if (!spec.has.includes(col)) return <div className="sm-cell sm-none">—</div>;
   const forced = col !== 'rest';
   return (
     <div className="sm-cell" data-forced={forced || undefined} inert={forced} ref={(el) => setRef(key(spec, col), el)}>
-      <div className={`sm-on sm-on-${spec.surface} ${spec.surface === 'titlebar' ? 'dd-titlebar' : spec.surface === 'menu' ? 'k-popover' : spec.surface === 'sidebar' ? 'dd-side' : ''}`}>
+      <div
+        className={`sm-on sm-on-${spec.surface} ${spec.surface === 'titlebar' ? 'dd-titlebar' : spec.surface === 'menu' ? 'k-popover' : spec.surface === 'sidebar' ? 'dd-side' : ''}`}
+      >
         {spec.render({ disabled: col === 'disabled' })}
       </div>
     </div>
@@ -236,7 +291,9 @@ function Drift({ surface, m }: { surface: Surface; m: Measured }) {
           <tr key={r.dim} data-drift={r.drift || undefined}>
             <th scope="row">
               {DIM_NAMES[r.dim]}
-              <span className="sm-count">{r.drift ? `${Math.max(...r.ways.map((w) => w.byWay.size))} ways` : 'one way'}</span>
+              <span className="sm-count">
+                {r.drift ? `${Math.max(...r.ways.map((w) => w.byWay.size))} ways` : 'one way'}
+              </span>
             </th>
             <td>
               {r.ways.map(({ family, byWay }) =>
@@ -339,8 +396,9 @@ export function StateMatrix(): ReactNode {
         <div>
           <h1>State matrix</h1>
           <p>
-            Every control in the frame, in every state, drawn by the app's own CSS. A forced cell is the real rule with its state written as a class; the notes are what the browser computes against
-            Rest. A highlighted row in a surface's summary is a place one family of its controls disagrees.
+            Every control in the frame, in every state, drawn by the app's own CSS. A forced cell is the real rule with
+            its state written as a class; the notes are what the browser computes against Rest. A highlighted row in a
+            surface's summary is a place one family of its controls disagrees.
           </p>
         </div>
         <div className="sm-tools">

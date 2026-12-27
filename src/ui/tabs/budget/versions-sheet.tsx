@@ -15,7 +15,13 @@ export function versionLabel(at: Date, now = new Date()): string {
   return `${at.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${time}`;
 }
 
-export function VersionsSheet({ budget, onClose }: { budget: Pick<OpenBudget, 'backups' | 'restore'>; onClose: () => void }) {
+export function VersionsSheet({
+  budget,
+  onClose,
+}: {
+  budget: Pick<OpenBudget, 'backups' | 'restore'>;
+  onClose: () => void;
+}) {
   const sheet = useRef<IosSheet>(null);
   useElementEvent(sheet, 'closed', onClose);
   const [backups, setBackups] = useState<Backup[] | null>(null);
@@ -54,21 +60,34 @@ export function VersionsSheet({ budget, onClose }: { budget: Pick<OpenBudget, 'b
               {backups === null && <div className="ios-row ios-row-label">Looking for backups…</div>}
               {backups?.length === 0 && <div className="ios-row ios-row-label">There are no backups available yet</div>}
               {backups?.map((b) => (
-                <button type="button" key={b.file} className="ios-row tinted" disabled={restoring} onClick={() => setAsking(b)}>
+                <button
+                  type="button"
+                  key={b.file}
+                  className="ios-row tinted"
+                  disabled={restoring}
+                  onClick={() => setAsking(b)}
+                >
                   <span className="ios-row-label grow">{versionLabel(b.time)}</span>
                   <span className="ios-row-value">Device {b.letter}</span>
                 </button>
               ))}
             </Section>
             <p className={`ios-section-footer${problem ? ' warning' : ''}`} role={problem ? 'alert' : 'status'}>
-              {restoring ? 'Loading this version…' : problem || 'YNAB4 and Dollar Duty back up the budget as they save. Loading a version makes it the budget on every device.'}
+              {restoring
+                ? 'Loading this version…'
+                : problem ||
+                  'YNAB4 and Dollar Duty back up the budget as they save. Loading a version makes it the budget on every device.'}
             </p>
           </div>
         </ios-page>
       </ios-nav-stack>
       <ActionSheet
         open={asking !== null}
-        title={asking ? `Load the version from ${versionLabel(asking.time)}? Every device will load it, and changes not yet synced on another device will be lost.` : undefined}
+        title={
+          asking
+            ? `Load the version from ${versionLabel(asking.time)}? Every device will load it, and changes not yet synced on another device will be lost.`
+            : undefined
+        }
         action="Load This Version"
         onAction={() => asking && restore(asking)}
         onCancel={() => setAsking(null)}

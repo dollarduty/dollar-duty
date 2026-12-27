@@ -17,7 +17,9 @@ export const UPGRADE_TEXT = 'Update to iOS 15.4 or later.';
 
 export class SyncUnsupportedError extends Error {
   constructor() {
-    super(`This browser can't sync safely: it has no Web Locks. ${UPGRADE_TEXT} Your entries are saved on this device.`);
+    super(
+      `This browser can't sync safely: it has no Web Locks. ${UPGRADE_TEXT} Your entries are saved on this device.`,
+    );
   }
 }
 
@@ -35,7 +37,7 @@ export interface SyncLockOptions {
  */
 export function grantingLocks(): LockManagerLike {
   const request = (_name: string, options: unknown, callback?: unknown) =>
-    (typeof options === 'function' ? options : callback as (lock: unknown) => Promise<unknown>)({});
+    (typeof options === 'function' ? options : (callback as (lock: unknown) => Promise<unknown>))({});
   return { request } as LockManagerLike;
 }
 
@@ -46,7 +48,9 @@ export async function withSyncLock<T>(name: string, sync: () => Promise<T>, opti
   const { locks } = options;
   if (!locks) throw new SyncUnsupportedError();
   // Ask without queueing first, so the screen can say why nothing seems to happen.
-  const now = await locks.request(name, { ifAvailable: true }, async (lock) => (lock ? { value: await sync() } : NOT_HELD));
+  const now = await locks.request(name, { ifAvailable: true }, async (lock) =>
+    lock ? { value: await sync() } : NOT_HELD,
+  );
   if (now !== NOT_HELD) return now.value;
   options.onWaiting?.();
   return locks.request(name, () => sync());

@@ -52,10 +52,16 @@ export function BudgetKeypad({
       {actions.length > 0 && (
         <div className="keypad-actions">
           {actions.map((a) => (
-            <button type="button" key={a.label} className="keypad-action" onMouseDown={(e) => e.preventDefault()} onClick={() => {
+            <button
+              type="button"
+              key={a.label}
+              className="keypad-action"
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
                 if (haptics) tap();
                 a.onSelect();
-              }}>
+              }}
+            >
               {a.icon}
               <span>{a.label}</span>
             </button>
@@ -66,10 +72,20 @@ export function BudgetKeypad({
         <div className="keypad-overspending">
           <div className="muted small">Take the overspending from next month’s</div>
           <div className="segmented" ref={segmented}>
-            <button type="button" className={confined ? '' : 'on'} aria-pressed={!confined} onClick={() => confined && onOverspending('AffectsBuffer')}>
+            <button
+              type="button"
+              className={confined ? '' : 'on'}
+              aria-pressed={!confined}
+              onClick={() => confined && onOverspending('AffectsBuffer')}
+            >
               Available to Budget
             </button>
-            <button type="button" className={confined ? 'on' : ''} aria-pressed={confined} onClick={() => !confined && onOverspending('Confined')}>
+            <button
+              type="button"
+              className={confined ? 'on' : ''}
+              aria-pressed={confined}
+              onClick={() => !confined && onOverspending('Confined')}
+            >
               Category Balance
             </button>
           </div>
@@ -78,10 +94,17 @@ export function BudgetKeypad({
       {fills.length > 0 && (
         <fieldset className="keypad-fills" aria-label="Fill in">
           {fills.map((f) => (
-            <button type="button" key={f.kind} className="keypad-fill" aria-pressed={value !== null && currency.sign(value - f.amount) === 0} onMouseDown={(e) => e.preventDefault()} onClick={() => {
+            <button
+              type="button"
+              key={f.kind}
+              className="keypad-fill"
+              aria-pressed={value !== null && currency.sign(value - f.amount) === 0}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => {
                 if (haptics) tap();
                 set(f.amount);
-              }}>
+              }}
+            >
               <span className="keypad-fill-label">{f.label}</span>
               <bdi className="keypad-fill-amount money">{money(f.amount)}</bdi>
             </button>
@@ -90,7 +113,8 @@ export function BudgetKeypad({
       )}
       <NumberKeys
         onKey={(key) => {
-          if (key !== '=') return onChange(applyFreshTillKey(text, fresh, key, digits, (t) => typedSum(t, onPad(currency))));
+          if (key !== '=')
+            return onChange(applyFreshTillKey(text, fresh, key, digits, (t) => typedSum(t, onPad(currency))));
           if (value !== null) set(value);
         }}
         onDone={onDone}
@@ -110,7 +134,13 @@ export function BudgetKeypad({
           >
             <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
               <circle cx="12" cy="12" r="11" fill="currentColor" />
-              <path className="cancel-cut" d="M8.5 8.5l7 7M15.5 8.5l-7 7" fill="none" strokeWidth="2" strokeLinecap="round" />
+              <path
+                className="cancel-cut"
+                d="M8.5 8.5l7 7M15.5 8.5l-7 7"
+                fill="none"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
             </svg>
           </button>
         }

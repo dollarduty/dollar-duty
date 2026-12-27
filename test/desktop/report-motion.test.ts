@@ -32,7 +32,8 @@ let host: HTMLElement;
 beforeEach(() => {
   resetReportMotion();
   // support/dom asks for reduced motion; these tests check the full entrance as a browser plays it.
-  globalThis.matchMedia = ((query: string) => Object.create(realMatchMedia(query), { matches: { value: false } })) as typeof matchMedia;
+  globalThis.matchMedia = ((query: string) =>
+    Object.create(realMatchMedia(query), { matches: { value: false } })) as typeof matchMedia;
   host = document.body.appendChild(document.createElement('div'));
 });
 
@@ -72,7 +73,8 @@ describe('report entrance once per session', () => {
     vi.useFakeTimers();
     const viewA = '2026-09|2026-10|*|*|*|category|';
     const viewB = '2026-10|2026-11|*|*|*|category|';
-    const strict = (view: string, data = 0) => createElement(StrictMode, null, createElement(Probe, { id: 'net-worth', view, data }));
+    const strict = (view: string, data = 0) =>
+      createElement(StrictMode, null, createElement(Probe, { id: 'net-worth', view, data }));
 
     await act(() => render(strict(viewA), host));
     expect(state()).toMatchObject({ active: true, ms: REPORT_ENTER_MS, run: 0 });

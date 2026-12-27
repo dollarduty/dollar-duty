@@ -26,7 +26,13 @@ const month = (m: string, categories: Month['categories'], remaining = 0): Month
   upcoming: {},
 });
 
-const groups: CategoryGroup[] = [{ id: 'g', name: 'Needs', categories: [{ id: 'groceries', name: 'Groceries', group: 'Needs', income: false }] } as CategoryGroup];
+const groups: CategoryGroup[] = [
+  {
+    id: 'g',
+    name: 'Needs',
+    categories: [{ id: 'groceries', name: 'Groceries', group: 'Needs', income: false }],
+  } as CategoryGroup,
+];
 
 describe('the Uncategorized row on the desktop Budget page', () => {
   // November after the import: Groceries holds ₹13,691, Uncategorized ₹2,250 with no activity, the header ₹15,941.
@@ -37,7 +43,9 @@ describe('the Uncategorized row on the desktop Budget page', () => {
   });
 
   test('so the rows listed add up to the header’s Available', () => {
-    const listed = groups.reduce((n, g) => n + groupTotals(nov, g, inr).available, 0) + (showsUncategorized([nov], inr) ? cellOf(nov, UNCATEGORIZED)[2] : 0);
+    const listed =
+      groups.reduce((n, g) => n + groupTotals(nov, g, inr).available, 0) +
+      (showsUncategorized([nov], inr) ? cellOf(nov, UNCATEGORIZED)[2] : 0);
     expect(listed).toBe(nov.remaining);
   });
 

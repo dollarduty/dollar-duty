@@ -109,7 +109,8 @@ export interface TargetContext {
 const ZERO: MonthFigures = { budgeted: 0, activity: 0, available: 0 };
 
 /** "Pay off balance by date" on a card's payment category, which YNAB keeps as a balance of nothing by a month. */
-export const isPayoff = (t: Target): boolean => t.type === 'TBD' && !!t.cardPayment && t.amount === 0 && t.targetMonth !== null;
+export const isPayoff = (t: Target): boolean =>
+  t.type === 'TBD' && !!t.cardPayment && t.amount === 0 && t.targetMonth !== null;
 
 /** Months from `a` to `b`, "yyyy-mm" each: 0 when the same. */
 function monthsBetween(a: string, b: string): number {
@@ -137,7 +138,8 @@ function weekdaysIn(month: string, weekday: number, from: number): number {
   return count;
 }
 
-const percentOf = (part: number, whole: number): number => (whole > 0 ? Math.floor(Math.min(1, Math.max(0, part) / whole) * 100) : 0);
+const percentOf = (part: number, whole: number): number =>
+  whole > 0 ? Math.floor(Math.min(1, Math.max(0, part) / whole) * 100) : 0;
 const ceilDiv = (a: number, n: number): number => (n > 0 ? Math.ceil(a / n) : 0);
 
 /**
@@ -145,7 +147,13 @@ const ceilDiv = (a: number, n: number): number => (n > 0 ? Math.ceil(a / n) : 0)
  * `scale` the currency's units in one of its money (100 for cents). Null before the target was made, for a target with
  * no amount (but a card's payoff, whose amount is `context.owed`), and for a kind this version doesn't know.
  */
-export function targetProgress(t: Target, month: string, figures: (month: string) => MonthFigures | undefined, scale: number, context: TargetContext = {}): TargetProgress | null {
+export function targetProgress(
+  t: Target,
+  month: string,
+  figures: (month: string) => MonthFigures | undefined,
+  scale: number,
+  context: TargetContext = {},
+): TargetProgress | null {
   const payoff = isPayoff(t) && context.owed !== undefined;
   const amount = payoff ? (context.owed ?? 0) : Math.round(t.amount * scale);
   const createdMonth = t.created?.slice(0, 7);
@@ -230,7 +238,8 @@ export function targetProgress(t: Target, month: string, figures: (month: string
       const cycle = cycleMonths(t);
       // When it is due: the month itself for a plain monthly target, else the next due month on or after this one.
       const first = t.targetMonth ?? (cycle ? addMonths(createdMonth, cycle - 1) : createdMonth);
-      const dueMonth = !cycle || month <= first ? first : addMonths(first, Math.ceil(monthsBetween(first, month) / cycle) * cycle);
+      const dueMonth =
+        !cycle || month <= first ? first : addMonths(first, Math.ceil(monthsBetween(first, month) / cycle) * cycle);
       // A cycle runs from the month after the last due month; the first, from the month the target was made.
       const opened = cycle && dueMonth !== first ? addMonths(dueMonth, 1 - cycle) : createdMonth;
       const cycleStart = opened > createdMonth ? opened : createdMonth;
@@ -264,7 +273,24 @@ export function targetProgress(t: Target, month: string, figures: (month: string
   over = Math.max(0, Math.min(over, f.available));
   const state: TargetState = snoozed ? 'snoozed' : underfunded > 0 ? 'underfunded' : over > 0 ? 'overfunded' : 'funded';
   const measured = t.type === 'TB' || t.type === 'TBD';
-  return { need, asks: asks ?? need, over, ...(measured && { balance: amount }), underfunded, funded, left, percent, state, due, day: due === 'month' ? day : null, week, ...(weeks !== undefined && { weeks }), ...(afresh && { afresh: true as const }), ...(anew && { anew: true as const }), ...(payoff && { payoff: true as const }) };
+  return {
+    need,
+    asks: asks ?? need,
+    over,
+    ...(measured && { balance: amount }),
+    underfunded,
+    funded,
+    left,
+    percent,
+    state,
+    due,
+    day: due === 'month' ? day : null,
+    week,
+    ...(weeks !== undefined && { weeks }),
+    ...(afresh && { afresh: true as const }),
+    ...(anew && { anew: true as const }),
+    ...(payoff && { payoff: true as const }),
+  };
 }
 
 const MONTH = /^\d{4}-\d{2}$/;

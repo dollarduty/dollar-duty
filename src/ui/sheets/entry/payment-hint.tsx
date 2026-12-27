@@ -3,7 +3,17 @@
 import { CARD_PAYMENT_WORDS as WORDS, type CardPayment, paymentNote } from '../../../engine/budget/plan';
 import type { Currency } from '../../../engine/budget/model';
 
-export function PaymentHint({ payment, amount, currency, onPick }: { payment: CardPayment; amount: number | null; currency: Currency; onPick: (amount: number) => void }) {
+export function PaymentHint({
+  payment,
+  amount,
+  currency,
+  onPick,
+}: {
+  payment: CardPayment;
+  amount: number | null;
+  currency: Currency;
+  onPick: (amount: number) => void;
+}) {
   const note = paymentNote(payment, amount, currency);
   // A figure of nothing is still said (it is why the amount is blank), but isn't one to tap.
   const figure = (label: string, n: number) => {

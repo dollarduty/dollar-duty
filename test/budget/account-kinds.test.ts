@@ -21,6 +21,16 @@ describe('the accounts by nYNAB’s groups', () => {
       ['Tracking', 46450],
     ]);
     expect(groups[0].accounts.map((a) => a.name)).toEqual(['Checking', 'Savings', 'Cash']);
-    expect(groups[1].accounts.map((a) => a.name)).toEqual(['DD E8 card', 'DD E7 card', 'DD E6 card', 'DD E5 card', 'DD E4 card', 'DD E3 card', 'DD E1 card', 'Test Card', 'Visa Credit Card']);
+    expect(groups[1].accounts.map((a) => a.name)).toEqual([
+      'DD E8 card',
+      'DD E7 card',
+      'DD E6 card',
+      'DD E5 card',
+      'DD E4 card',
+      'DD E3 card',
+      'DD E1 card',
+      'Test Card',
+      'Visa Credit Card',
+    ]);
   });
 });

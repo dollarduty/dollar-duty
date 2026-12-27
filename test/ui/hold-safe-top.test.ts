@@ -21,7 +21,9 @@ function fakeWindow() {
     setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms) as unknown as number,
     clearTimeout: (t: number) => clearTimeout(t),
     document: {
-      documentElement: { style: { setProperty: (k: string, v: string) => vars.set(k, v), removeProperty: (k: string) => vars.delete(k) } },
+      documentElement: {
+        style: { setProperty: (k: string, v: string) => vars.set(k, v), removeProperty: (k: string) => vars.delete(k) },
+      },
       createElement: () => ({ setAttribute() {}, style: {}, remove() {} }),
       body: { appendChild() {} },
     },

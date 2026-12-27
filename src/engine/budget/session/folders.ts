@@ -1,6 +1,15 @@
 // What is done to a budget's folder as a whole, each under the sync lock: another version loaded, a device adopted, a backup
 // or an export written, the folder renamed or deleted. What this phone keeps of the budget goes along in the same turn.
-import { adoptDevice, type Backup, budgetNameProblem, join, listBackups, makeBackup, renameBudget, restoreBackup } from '../../sync';
+import {
+  adoptDevice,
+  type Backup,
+  budgetNameProblem,
+  join,
+  listBackups,
+  makeBackup,
+  renameBudget,
+  restoreBackup,
+} from '../../sync';
 import { readFolder } from '../../sync/folder-state';
 import type { Desk } from './desk';
 import type { ExportFile } from '../reports';
@@ -21,14 +30,21 @@ export function createFolders(desk: Desk, syncTimer: ReturnType<typeof createSyn
    */
   async function restore(at: string, backups: Backup[]): Promise<Backup | null> {
     if (!at || !backups.length) return null;
-    if (waitingIn(read(at).log) > 0) throw new Error('Changes on this phone have not reached Dropbox yet. Sync them before loading another version.');
+    if (waitingIn(read(at).log) > 0)
+      throw new Error('Changes on this phone have not reached Dropbox yet. Sync them before loading another version.');
     desk.needsConnection('Loading another version');
     const restored = await env.exclusive(async () => {
       const deviceGUID = storage.devices.deviceGUID(at) ?? storage.devices.joining(at);
       let failure: unknown;
       for (const backup of backups) {
         try {
-          await restoreBackup(env.folder, at, backup, { deviceGUID, friendlyName: storage.choices.get().deviceName }, desk.hex);
+          await restoreBackup(
+            env.folder,
+            at,
+            backup,
+            { deviceGUID, friendlyName: storage.choices.get().deviceName },
+            desk.hex,
+          );
         } catch (e) {
           failure = e;
           continue;
@@ -49,7 +65,10 @@ export function createFolders(desk: Desk, syncTimer: ReturnType<typeof createSyn
     if (!at) return;
     desk.needsConnection('Choosing a device');
     await env.exclusive(async () => {
-      storage.devices.adopt(at, await adoptDevice(env.folder, at, guid, { friendlyName: storage.choices.get().deviceName }, env.clock));
+      storage.devices.adopt(
+        at,
+        await adoptDevice(env.folder, at, guid, { friendlyName: storage.choices.get().deviceName }, env.clock),
+      );
     });
     await syncTimer.now(at);
   }
@@ -74,14 +93,23 @@ export function createFolders(desk: Desk, syncTimer: ReturnType<typeof createSyn
       const now = new Date(env.clock());
       // Several writes in a row need one backup, not one each: a backup of ours from the last minute already holds
       // this budget as last synced. This also keeps two backups from wanting the same one-second name.
-      const recent = (await listBackups(env.folder, folder)).find((b) => b.deviceGUID === deviceGUID && now.getTime() - b.time.getTime() < 60_000);
+      const recent = (await listBackups(env.folder, folder)).find(
+        (b) => b.deviceGUID === deviceGUID && now.getTime() - b.time.getTime() < 60_000,
+      );
       if (recent) return { file: recent.file, folder };
       const state = await readFolder(env.folder, folder);
       const mine = state.devices.find((d) => d.device.deviceGUID === deviceGUID)?.device;
       if (!mine?.knowledge) throw new Error('This device’s file could not be read, so no backup was made.');
       // Desktop's own schedule decides which older backups go (makeBackup), so every device's backups thin out
       // the way YNAB 4's do and none is lost to a run of writes.
-      const file = await makeBackup(env.folder, folder, { shortDeviceId: mine.shortDeviceId, deviceGUID: mine.deviceGUID }, loaded, mine.knowledge, now);
+      const file = await makeBackup(
+        env.folder,
+        folder,
+        { shortDeviceId: mine.shortDeviceId, deviceGUID: mine.deviceGUID },
+        loaded,
+        mine.knowledge,
+        now,
+      );
       return { file, folder };
     });
   }

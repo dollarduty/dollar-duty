@@ -32,7 +32,20 @@ export interface OutflowOverTimeProps {
 type ChartPoint = { day: number } & Record<string, number | null>;
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => [i + 1, String(i + 1)] as const);
 // Spelt out, not built from the slot, so each name can be checked against reports.css (test/desktop/theme-contrast.test.ts).
-const LINE_COLOURS = ['var(--dd-oot-1)', 'var(--dd-oot-2)', 'var(--dd-oot-3)', 'var(--dd-oot-4)', 'var(--dd-oot-5)', 'var(--dd-oot-6)', 'var(--dd-oot-7)', 'var(--dd-oot-8)', 'var(--dd-oot-9)', 'var(--dd-oot-10)', 'var(--dd-oot-11)', 'var(--dd-oot-12)'];
+const LINE_COLOURS = [
+  'var(--dd-oot-1)',
+  'var(--dd-oot-2)',
+  'var(--dd-oot-3)',
+  'var(--dd-oot-4)',
+  'var(--dd-oot-5)',
+  'var(--dd-oot-6)',
+  'var(--dd-oot-7)',
+  'var(--dd-oot-8)',
+  'var(--dd-oot-9)',
+  'var(--dd-oot-10)',
+  'var(--dd-oot-11)',
+  'var(--dd-oot-12)',
+];
 const colorOf = (slot: number) => LINE_COLOURS[(slot - 1) % LINE_COLOURS.length];
 
 export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowOverTimeProps) {
@@ -45,7 +58,15 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
   const [averageMonths, setAverageMonths] = useState(3);
   const entrance = useReportEntrance(
     'outflow-over-time',
-    [filter.from, filter.to, listKey(filter, 'accounts'), listKey(filter, 'categories'), listKey(filter, 'payees'), cumulative ? 'cumulative' : 'daily', averageOn ? averageMonths : 0].join('|'),
+    [
+      filter.from,
+      filter.to,
+      listKey(filter, 'accounts'),
+      listKey(filter, 'categories'),
+      listKey(filter, 'payees'),
+      cumulative ? 'cumulative' : 'daily',
+      averageOn ? averageMonths : 0,
+    ].join('|'),
   );
   const todayMonth = view.today.slice(0, 7);
   // The average needs the months before today's month even when the chosen range is elsewhere, so read both in one pass.
@@ -69,7 +90,17 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
         averageMonths: averageOn ? averageMonths : 0,
         digits: currency.digits,
       }),
-    [items, filter.from, filter.to, view.today, choices.firstData, cumulative, averageOn, averageMonths, currency.digits],
+    [
+      items,
+      filter.from,
+      filter.to,
+      view.today,
+      choices.firstData,
+      cumulative,
+      averageOn,
+      averageMonths,
+      currency.digits,
+    ],
   );
   const chartData = useMemo<ChartPoint[]>(() => {
     const rows: ChartPoint[] = [];
@@ -87,10 +118,11 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
         if (row) row[`v${i}`] = point.value;
       }
     });
-    if (data.average) for (const point of data.average.days) {
-      const row = rows[point.day - 1];
-      if (row) row.avg = point.value;
-    }
+    if (data.average)
+      for (const point of data.average.days) {
+        const row = rows[point.day - 1];
+        if (row) row.avg = point.value;
+      }
     return rows;
   }, [data]);
   const shownData = useMemo(() => (rtl ? [...chartData].reverse() : chartData), [chartData, rtl]);
@@ -99,7 +131,17 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
     if (data.average) values.push(...data.average.days.map((p) => p.value));
     return niceAxis(values, 8);
   }, [data]);
-  const chartKey = [entrance.run, filter.from, filter.to, listKey(filter, 'accounts'), listKey(filter, 'categories'), listKey(filter, 'payees'), cumulative ? 'cumulative' : 'daily', averageOn ? averageMonths : 0, rtl ? 'rtl' : 'ltr'].join(':');
+  const chartKey = [
+    entrance.run,
+    filter.from,
+    filter.to,
+    listKey(filter, 'accounts'),
+    listKey(filter, 'categories'),
+    listKey(filter, 'payees'),
+    cumulative ? 'cumulative' : 'daily',
+    averageOn ? averageMonths : 0,
+    rtl ? 'rtl' : 'ltr',
+  ].join(':');
   const empty = data.lines.length === 0;
   const averageCount = data.average?.months.length ?? 0;
   const averageLabel = `${averageCount}-month average`;
@@ -112,8 +154,25 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
       {empty ? (
         <div className="dd-surface dd-empty dd-empty-small">
           <p>No outflow in these months.</p>
-          <p className="why">Nothing went out from the accounts, categories and payees chosen. More months, or All in a filter, may find some.</p>
-          <Button onPress={() => go({ months: undefined, accounts: undefined, categories: undefined, payees: undefined, without: undefined, selected: undefined, inside: undefined })}>Reset the filters</Button>
+          <p className="why">
+            Nothing went out from the accounts, categories and payees chosen. More months, or All in a filter, may find
+            some.
+          </p>
+          <Button
+            onPress={() =>
+              go({
+                months: undefined,
+                accounts: undefined,
+                categories: undefined,
+                payees: undefined,
+                without: undefined,
+                selected: undefined,
+                inside: undefined,
+              })
+            }
+          >
+            Reset the filters
+          </Button>
         </div>
       ) : (
         <div className="dd-oot">
@@ -123,13 +182,21 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
                 <div className="dd-trends-stat">
                   <span className="dd-trends-stat-label">Average monthly outflow</span>
                   <span className="dd-spend-hero-figure dd-trends-stat-big">
-                    <EntranceFigure value={data.averageMonth} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                    <EntranceFigure
+                      value={data.averageMonth}
+                      entrance={entrance}
+                      format={(n) => <Money amount={n} symbol />}
+                    />
                   </span>
                 </div>
                 <div className="dd-trends-stat">
                   <span className="dd-trends-stat-label">Total outflow</span>
                   <span className="dd-trends-stat-total">
-                    <EntranceFigure value={data.total} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
+                    <EntranceFigure
+                      value={data.total}
+                      entrance={entrance}
+                      format={(n) => <Money amount={n} symbol />}
+                    />
                   </span>
                 </div>
               </div>
@@ -144,7 +211,8 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
                   </button>
                 </div>
                 <label className="dd-oot-average">
-                  <input type="checkbox" checked={averageOn} onChange={(e) => setAverageOn(e.currentTarget.checked)} /> Average
+                  <input type="checkbox" checked={averageOn} onChange={(e) => setAverageOn(e.currentTarget.checked)} />{' '}
+                  Average
                 </label>
                 {averageOn && (
                   <>
@@ -162,7 +230,11 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
             </div>
             <div className="dd-oot-chart">
               <ResponsiveContainer width="100%" height={320}>
-                <LineChart key={chartKey} data={shownData} margin={{ top: 16, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}>
+                <LineChart
+                  key={chartKey}
+                  data={shownData}
+                  margin={{ top: 16, right: rtl ? 0 : 8, left: rtl ? 8 : 0, bottom: 0 }}
+                >
                   <CartesianGrid vertical={false} stroke="var(--d-card-line)" strokeDasharray="2 2" />
                   <XAxis
                     dataKey="day"
@@ -183,7 +255,9 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
                     axisLine={false}
                     tickLine={false}
                     tickMargin={6}
-                    tickFormatter={(v: number) => `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`}
+                    tickFormatter={(v: number) =>
+                      `\u2066${currency.format(v, axis.ticks.every(Number.isInteger) ? 0 : undefined)}\u2069`
+                    }
                   />
                   {data.lines.map((line, i) => (
                     <Line
@@ -231,7 +305,11 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
             <ul key={entrance.run} className="dd-oot-legend" aria-label="Months">
               {data.lines.map((line) => (
                 <li key={line.month}>
-                  <span className="dd-oot-swatch" style={{ '--dd-c': colorOf(line.slot) } as CSSProperties} aria-hidden="true" />
+                  <span
+                    className="dd-oot-swatch"
+                    style={{ '--dd-c': colorOf(line.slot) } as CSSProperties}
+                    aria-hidden="true"
+                  />
                   {shortMonthName(line.month, currency.dates)} {line.month.slice(0, 4)}
                 </li>
               ))}
@@ -261,7 +339,13 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
 /** The tooltip over a day: each month's figure on that day, and the average when it is drawn. */
 function OutflowTip({ active, payload, label }: TooltipContentProps<number, string>) {
   if (!active || !payload?.length) return null;
-  const rows = payload.filter((item) => typeof item.dataKey === 'string' && (item.dataKey === 'avg' || /^v\d+$/.test(item.dataKey)) && item.value != null && Number.isFinite(Number(item.value)));
+  const rows = payload.filter(
+    (item) =>
+      typeof item.dataKey === 'string' &&
+      (item.dataKey === 'avg' || /^v\d+$/.test(item.dataKey)) &&
+      item.value != null &&
+      Number.isFinite(Number(item.value)),
+  );
   if (!rows.length) return null;
   const day = Number(label);
   return (

@@ -10,7 +10,19 @@ import type { Account } from '../../engine/budget/model';
 import type { Change } from '../../engine/budget/changes';
 import { UNCLEARED } from '../../engine/budget/view';
 import { useOpenBudget, useView } from '../data/context';
-import { adjustBalanceChange, clearedThrough, editText, isDay, isLiability, MATCH_WORDS, numericDate, reconcileDifference, reconcileMatches, type Statement, typedBalance } from '../../engine/edit';
+import {
+  adjustBalanceChange,
+  clearedThrough,
+  editText,
+  isDay,
+  isLiability,
+  MATCH_WORDS,
+  numericDate,
+  reconcileDifference,
+  reconcileMatches,
+  type Statement,
+  typedBalance,
+} from '../../engine/edit';
 import { Money } from '../ui/Money';
 import { Button, DayField, Icon, IconButton, MoneyField, Popover, Stack, Text } from '../kit';
 
@@ -35,13 +47,36 @@ function useBalanceField(account: Account, initial: number) {
 }
 
 /** New YNAB's first question: is today's cleared balance the bank's? Yes finishes with it; No asks for the statement. */
-export function ReconcileMenu({ account, triggerRef, onReconcile, onFinish, onClose }: { account: Account; triggerRef: RefObject<HTMLElement | null>; onReconcile: (s: Statement) => void; onFinish: (s: Statement) => void; onClose: () => void }) {
+export function ReconcileMenu({
+  account,
+  triggerRef,
+  onReconcile,
+  onFinish,
+  onClose,
+}: {
+  account: Account;
+  triggerRef: RefObject<HTMLElement | null>;
+  onReconcile: (s: Statement) => void;
+  onFinish: (s: Statement) => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const cleared = clearedThrough(account, view.today, view.currency);
   const [asking, setAsking] = useState(true);
-  const since = <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>{account.lastReconciled ? `Reconciled ${view.currency.longDate(account.lastReconciled)}` : 'Not yet reconciled'}</Text>;
+  const since = (
+    <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>
+      {account.lastReconciled ? `Reconciled ${view.currency.longDate(account.lastReconciled)}` : 'Not yet reconciled'}
+    </Text>
+  );
   return (
-    <Popover modal triggerRef={triggerRef} isOpen onOpenChange={(o) => !o && onClose()} placement="bottom" style={{ width: 275, padding: '5px 8px' }}>
+    <Popover
+      modal
+      triggerRef={triggerRef}
+      isOpen
+      onOpenChange={(o) => !o && onClose()}
+      placement="bottom"
+      style={{ width: 275, padding: '5px 8px' }}
+    >
       {asking ? (
         <Stack data-reconcile-ask="" style={{ gap: 7, margin: '5px 0' }}>
           <Text style={{ textAlign: 'center' }}>
@@ -55,7 +90,12 @@ export function ReconcileMenu({ account, triggerRef, onReconcile, onFinish, onCl
             <Button style={{ flex: 1 }} onPress={() => setAsking(false)}>
               No
             </Button>
-            <Button autoFocus variant="primary" style={{ flex: 1 }} onPress={() => onFinish({ date: view.today, balance: cleared })}>
+            <Button
+              autoFocus
+              variant="primary"
+              style={{ flex: 1 }}
+              onPress={() => onFinish({ date: view.today, balance: cleared })}
+            >
               Yes
             </Button>
           </Stack>
@@ -69,7 +109,15 @@ export function ReconcileMenu({ account, triggerRef, onReconcile, onFinish, onCl
 }
 
 /** No: the statement's date and balance, for the bar over the register. */
-function StatementForm({ account, onReconcile, since }: { account: Account; onReconcile: (s: Statement) => void; since: ReactNode }) {
+function StatementForm({
+  account,
+  onReconcile,
+  since,
+}: {
+  account: Account;
+  onReconcile: (s: Statement) => void;
+  since: ReactNode;
+}) {
   const view = useView();
   const [date, setDate] = useState(view.today);
   const { balance, input, liability } = useBalanceField(account, clearedThrough(account, view.today, view.currency));
@@ -84,7 +132,13 @@ function StatementForm({ account, onReconcile, since }: { account: Account; onRe
     >
       <Stack style={{ gap: 7, margin: '5px 0' }}>
         <Text>Enter the statement’s date and the balance {liability ? 'owed' : 'of your account'} on it:</Text>
-        <DayField aria-label="Statement date" dates={view.currency.dates} today={view.today} value={date} onChange={setDate} />
+        <DayField
+          aria-label="Statement date"
+          dates={view.currency.dates}
+          today={view.today}
+          value={date}
+          onChange={setDate}
+        />
         {input(liability ? 'Owed on the statement' : 'Statement balance')}
         <Button type="submit" variant="primary" isDisabled={!valid}>
           Reconcile
@@ -96,7 +150,21 @@ function StatementForm({ account, onReconcile, since }: { account: Account; onRe
 }
 
 /** Actual's ReconcilingMessage with new YNAB's buttons: Finish once it balances, else an adjustment and Finish; Cancel either way. */
-export function ReconcilingMessage({ account, statement, onClear, onFinish, onAdjust, onExit }: { account: Account; statement: Statement; onClear: (ids: string[]) => void; onFinish: () => void; onAdjust: () => void; onExit: () => void }) {
+export function ReconcilingMessage({
+  account,
+  statement,
+  onClear,
+  onFinish,
+  onAdjust,
+  onExit,
+}: {
+  account: Account;
+  statement: Statement;
+  onClear: (ids: string[]) => void;
+  onFinish: () => void;
+  onAdjust: () => void;
+  onExit: () => void;
+}) {
   const { currency } = useView();
   const cleared = clearedThrough(account, statement.date, currency);
   const difference = reconcileDifference(account, statement, currency);
@@ -104,7 +172,21 @@ export function ReconcilingMessage({ account, statement, onClear, onFinish, onAd
   const [finding, setFinding] = useState(false);
   const find = useRef<HTMLButtonElement>(null);
   return (
-    <Stack data-reconciling="" style={{ flexDirection: 'row', alignItems: 'center', alignSelf: 'center', backgroundColor: 'var(--d-card)', boxShadow: 'var(--d-elevation-1)', borderRadius: 10, marginTop: 5, marginBottom: 15, padding: 10, gap: 15 }}>
+    <Stack
+      data-reconciling=""
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        alignSelf: 'center',
+        backgroundColor: 'var(--d-card)',
+        boxShadow: 'var(--d-elevation-1)',
+        borderRadius: 10,
+        marginTop: 5,
+        marginBottom: 15,
+        padding: 10,
+        gap: 15,
+      }}
+    >
       {done ? (
         <Stack style={{ flexDirection: 'row', alignItems: 'center', color: 'var(--d-pos-fg)', gap: 3 }}>
           <Icon name="check-circle" size={14} style={{ color: 'inherit' }} />
@@ -112,12 +194,19 @@ export function ReconcilingMessage({ account, statement, onClear, onFinish, onAd
         </Stack>
       ) : (
         <Text style={{ fontStyle: 'italic', textAlign: 'center', color: 'var(--d-text)' }}>
-          Your cleared balance through {currency.longDate(statement.date)} <strong><Money amount={cleared} symbol /></strong> needs{' '}
+          Your cleared balance through {currency.longDate(statement.date)}{' '}
+          <strong>
+            <Money amount={cleared} symbol />
+          </strong>{' '}
+          needs{' '}
           <strong className="money">
             {difference > 0 ? '+' : ''}
             <Money amount={difference} symbol />
           </strong>{' '}
-          to match your statement’s balance of <Text style={{ fontWeight: 'var(--fw-bold)' }}><Money amount={statement.balance} symbol /></Text>
+          to match your statement’s balance of{' '}
+          <Text style={{ fontWeight: 'var(--fw-bold)' }}>
+            <Money amount={statement.balance} symbol />
+          </Text>
         </Text>
       )}
       {!done && (
@@ -153,18 +242,42 @@ export function ReconcilingMessage({ account, statement, onClear, onFinish, onAd
 }
 
 /** The uncleared transactions that add up to the difference, one match at a time, the likeliest first. Nothing clears until Clear. */
-function MatchesCard({ account, statement, difference, triggerRef, onClear, onClose }: { account: Account; statement: Statement; difference: number; triggerRef: RefObject<HTMLElement | null>; onClear: (ids: string[]) => void; onClose: () => void }) {
+function MatchesCard({
+  account,
+  statement,
+  difference,
+  triggerRef,
+  onClear,
+  onClose,
+}: {
+  account: Account;
+  statement: Statement;
+  difference: number;
+  triggerRef: RefObject<HTMLElement | null>;
+  onClear: (ids: string[]) => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const open = useOpenBudget();
   const { currency } = view;
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
-  const found = useMemo(() => reconcileMatches(open.search(account.id, UNCLEARED).rows, statement.date, difference, currency.digits), [open, view, account.id, statement.date, difference]);
+  const found = useMemo(
+    () => reconcileMatches(open.search(account.id, UNCLEARED).rows, statement.date, difference, currency.digits),
+    [open, view, account.id, statement.date, difference],
+  );
   const [at, setAt] = useState(0);
   const place = Math.min(at, found.matches.length - 1);
   const match = found.matches[place];
   const [before, after] = MATCH_WORDS.gap(difference);
   return (
-    <Popover triggerRef={triggerRef} isOpen onOpenChange={(o) => !o && onClose()} placement="bottom" aria-label="Find matches" className="dd-matches">
+    <Popover
+      triggerRef={triggerRef}
+      isOpen
+      onOpenChange={(o) => !o && onClose()}
+      placement="bottom"
+      aria-label="Find matches"
+      className="dd-matches"
+    >
       {match ? (
         <>
           <Text>{MATCH_WORDS.heading(match.length)}</Text>
@@ -188,14 +301,30 @@ function MatchesCard({ account, statement, difference, triggerRef, onClear, onCl
           <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
             {found.matches.length > 1 && (
               <>
-                <IconButton icon="chevron-left" label="Previous match" className="dd-mirror" isDisabled={place === 0} onPress={() => setAt(place - 1)} />
+                <IconButton
+                  icon="chevron-left"
+                  label="Previous match"
+                  className="dd-mirror"
+                  isDisabled={place === 0}
+                  onPress={() => setAt(place - 1)}
+                />
                 <Text aria-live="polite" style={{ fontVariantNumeric: 'tabular-nums' }}>
                   {MATCH_WORDS.place(place, found)}
                 </Text>
-                <IconButton icon="chevron-right" label="Next match" className="dd-mirror" isDisabled={place === found.matches.length - 1} onPress={() => setAt(place + 1)} />
+                <IconButton
+                  icon="chevron-right"
+                  label="Next match"
+                  className="dd-mirror"
+                  isDisabled={place === found.matches.length - 1}
+                  onPress={() => setAt(place + 1)}
+                />
               </>
             )}
-            <Button variant="primary" style={{ marginInlineStart: 'auto' }} onPress={() => onClear(match.map((t) => t.id))}>
+            <Button
+              variant="primary"
+              style={{ marginInlineStart: 'auto' }}
+              onPress={() => onClear(match.map((t) => t.id))}
+            >
               Clear
             </Button>
           </Stack>
@@ -207,18 +336,37 @@ function MatchesCard({ account, statement, difference, triggerRef, onClear, onCl
           {after}
         </Text>
       )}
-      {found.partial && <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>{MATCH_WORDS.partial}</Text>}
+      {found.partial && (
+        <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>{MATCH_WORDS.partial}</Text>
+      )}
     </Popover>
   );
 }
 
-export function AdjustBalance({ account, triggerRef, onAdjust, onClose }: { account: Account; triggerRef: RefObject<HTMLElement | null>; onAdjust: (change: Change) => void; onClose: () => void }) {
+export function AdjustBalance({
+  account,
+  triggerRef,
+  onAdjust,
+  onClose,
+}: {
+  account: Account;
+  triggerRef: RefObject<HTMLElement | null>;
+  onAdjust: (change: Change) => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const { balance, input, liability } = useBalanceField(account, account.balance);
   const change = adjustBalanceChange(account, balance, view.today, view.currency);
   const valid = change !== null;
   return (
-    <Popover modal triggerRef={triggerRef} isOpen onOpenChange={(o) => !o && onClose()} placement="bottom end" style={{ width: 275, padding: '5px 8px' }}>
+    <Popover
+      modal
+      triggerRef={triggerRef}
+      isOpen
+      onOpenChange={(o) => !o && onClose()}
+      placement="bottom end"
+      style={{ width: 275, padding: '5px 8px' }}
+    >
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -229,7 +377,8 @@ export function AdjustBalance({ account, triggerRef, onAdjust, onClose }: { acco
           <Text>{liability ? 'What is owed now:' : 'The working balance now:'}</Text>
           {input(liability ? 'Owed now' : 'Working balance')}
           <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>
-            YNAB currently has <Money amount={account.balance} symbol />. Saving adds a cleared adjustment for the difference, dated today.
+            YNAB currently has <Money amount={account.balance} symbol />. Saving adds a cleared adjustment for the
+            difference, dated today.
           </Text>
           <Button type="submit" variant="primary" isDisabled={!valid}>
             Adjust balance

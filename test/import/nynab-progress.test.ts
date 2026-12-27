@@ -4,14 +4,35 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { IMPORT_STAGE_LABEL, ImportCancelledError, type ImportProgress, nynabToBudget, nynabToBudgetStaged, parseNynab } from '../../src/engine/import';
+import {
+  IMPORT_STAGE_LABEL,
+  ImportCancelledError,
+  type ImportProgress,
+  nynabToBudget,
+  nynabToBudgetStaged,
+  parseNynab,
+} from '../../src/engine/import';
 import { serializeFull } from '../../src/engine/sync/model';
 
 const DIR = join(__dirname, '../fixtures/nynab');
 const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
 const TODAY = '2026-11-21';
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
-const expected = JSON.parse(readFileSync(join(DIR, 'expected-conversion.json'), 'utf8')) as Record<string, Record<'ynab4' | 'nynab', { name: string; formats: unknown; knowledge: string; fullSha256: string; fullLength: number; targetsSha256: string; report: unknown }>>;
+const expected = JSON.parse(readFileSync(join(DIR, 'expected-conversion.json'), 'utf8')) as Record<
+  string,
+  Record<
+    'ynab4' | 'nynab',
+    {
+      name: string;
+      formats: unknown;
+      knowledge: string;
+      fullSha256: string;
+      fullLength: number;
+      targetsSha256: string;
+      report: unknown;
+    }
+  >
+>;
 /** The plans with an output on record. dd-eval-plan.json has none: its loans' balances don't come out as YNAB's yet, so it is refused. */
 const fixtures = Object.keys(expected).sort();
 const sourceOf = (file: string) => parseNynab(readFileSync(join(DIR, file), 'utf8'));
@@ -24,7 +45,13 @@ describe('nYNAB import progress', () => {
         const made = nynabToBudget(sourceOf(file), FORMATS, TODAY, rules);
         const full = serializeFull(made.entities, made.knowledge);
         const g = expected[file][rules];
-        expect({ name: made.name, formats: made.formats, knowledge: made.knowledge, fullSha256: sha(full), fullLength: full.length }).toEqual({
+        expect({
+          name: made.name,
+          formats: made.formats,
+          knowledge: made.knowledge,
+          fullSha256: sha(full),
+          fullLength: full.length,
+        }).toEqual({
           name: g.name,
           formats: g.formats,
           knowledge: g.knowledge,
@@ -62,7 +89,8 @@ describe('nYNAB import progress', () => {
     expect(events[0].overallTotal).toBeGreaterThan(0);
     for (let i = 0; i < events.length; i++) {
       expect(events[i].overallCurrent, `overall at ${i}`).toBeLessThanOrEqual(events[i].overallTotal);
-      if (i > 0) expect(events[i].overallCurrent, `monotonic at ${i}`).toBeGreaterThanOrEqual(events[i - 1].overallCurrent);
+      if (i > 0)
+        expect(events[i].overallCurrent, `monotonic at ${i}`).toBeGreaterThanOrEqual(events[i - 1].overallCurrent);
     }
     expect(events.at(-1)?.overallCurrent).toBe(events.at(-1)?.overallTotal);
     const tx = [...events].reverse().find((e) => e.stage === 'transactions') as ImportProgress;

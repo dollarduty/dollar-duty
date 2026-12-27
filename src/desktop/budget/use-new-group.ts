@@ -29,7 +29,10 @@ export function useNewGroup(view: BudgetView, reveal: () => void) {
   };
   useEffect(() => {
     if (!addedFrom.current) return;
-    const id = addedOne(addedFrom.current, view.groups.map((g) => g.id));
+    const id = addedOne(
+      addedFrom.current,
+      view.groups.map((g) => g.id),
+    );
     if (!id) return;
     addedFrom.current = null;
     setFresh(id);

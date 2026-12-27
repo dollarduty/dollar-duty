@@ -8,7 +8,19 @@ import { SPLIT, type Transaction } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { numericDate } from '../model/months';
 import { amountText, type CellEdit, canSplit, cellChange, editable, isDay, needsCategory } from '../../engine/edit';
-import { addLine, balanced, categoryLabel, distribute, NO_CATEGORY, lineEdit, removeLine, type SplitDraft, signedAmount, splitChange, startSplit } from '../model/register';
+import {
+  addLine,
+  balanced,
+  categoryLabel,
+  distribute,
+  NO_CATEGORY,
+  lineEdit,
+  removeLine,
+  type SplitDraft,
+  signedAmount,
+  splitChange,
+  startSplit,
+} from '../model/register';
 import { Money } from '../ui/Money';
 import { useChanged } from '../ui/changed';
 import { ClearedMark } from './ClearedMark';
@@ -25,7 +37,25 @@ import { openRowMenu } from './SelectionMenu';
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
 /** Drawn again only when its own transaction, tick or columns change: its handlers take the row's id, so a register gives every row the same ones. */
-export const TransactionRow = memoized(function TransactionRow({ t, all, keep, selected, onSelect, onOnly, left = false }: { t: Transaction; all: boolean; keep: (c: Change) => boolean; selected: boolean; onSelect: (id: string, on: boolean, range: boolean) => void; /** Makes this row the only selected one. */ onOnly: (id: string) => void; /** Changed so it no longer matches the register's filters: kept in place, dimmed, until they change (AccountPage). */ left?: boolean }) {
+export const TransactionRow = memoized(function TransactionRow({
+  t,
+  all,
+  keep,
+  selected,
+  onSelect,
+  onOnly,
+  left = false,
+}: {
+  t: Transaction;
+  all: boolean;
+  keep: (c: Change) => boolean;
+  selected: boolean;
+  onSelect: (id: string, on: boolean, range: boolean) => void /** Makes this row the only selected one. */;
+  onOnly: (
+    id: string,
+  ) => void /** Changed so it no longer matches the register's filters: kept in place, dimmed, until they change (AccountPage). */;
+  left?: boolean;
+}) {
   const view = useView();
   const { currency } = view;
   const [editing, setEditing] = useState<Field | null>(null);
@@ -41,7 +71,14 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
   const { check, memo } = columns;
   const balances = useContext(BalancesContext);
   // In the order the columns are drawn, YNAB's: Date, Check, Payee, Category, Memo, Outflow, Inflow.
-  const order: Field[] = [...(can.date ? ['date' as const] : []), ...(check ? ['checkNumber' as const] : []), ...(can.payee ? ['payee' as const] : []), ...(can.category ? ['category' as const] : []), ...(memo ? ['memo' as const] : []), ...(can.amount ? ['outflow' as const, 'inflow' as const] : [])];
+  const order: Field[] = [
+    ...(can.date ? ['date' as const] : []),
+    ...(check ? ['checkNumber' as const] : []),
+    ...(can.payee ? ['payee' as const] : []),
+    ...(can.category ? ['category' as const] : []),
+    ...(memo ? ['memo' as const] : []),
+    ...(can.amount ? ['outflow' as const, 'inflow' as const] : []),
+  ];
   /** The lines shown: those being typed, else the split's own. */
   const split = draft ?? (t.lines ? startSplit(t) : null);
   /** The amount shown: what the lines must come to while they're typed. */
@@ -93,7 +130,12 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
       if (!t.split) setDraft(startSplit(t));
       setEditing(null);
       // The first line's amount is next, as Actual moves there.
-      if (cell) requestAnimationFrame(() => (cell.closest('tr')?.nextElementSibling?.querySelector('[data-field="outflow"]') as HTMLElement | null)?.click());
+      if (cell)
+        requestAnimationFrame(() =>
+          (
+            cell.closest('tr')?.nextElementSibling?.querySelector('[data-field="outflow"]') as HTMLElement | null
+          )?.click(),
+        );
       return true;
     }
     if ('categoryId' in edit) setDraft(null);
@@ -108,7 +150,12 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
     return true;
   };
 
-  const cell = (field: Field, content: React.ReactNode, editor: (here: () => HTMLElement | null) => React.ReactNode, className?: string) => {
+  const cell = (
+    field: Field,
+    content: React.ReactNode,
+    editor: (here: () => HTMLElement | null) => React.ReactNode,
+    className?: string,
+  ) => {
     let el: HTMLTableCellElement | null = null;
     const here = () => el;
     const open = order.includes(field);
@@ -142,7 +189,9 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
       align="right"
       sums
       invalid={invalid}
-      initial={(column === 'outflow') === out && currency.sign(total) !== 0 ? amountText(Math.abs(total), currency) : ''}
+      initial={
+        (column === 'outflow') === out && currency.sign(total) !== 0 ? amountText(Math.abs(total), currency) : ''
+      }
       onCommit={(text, move) => {
         // An empty cell in the column the amount isn't in leaves the amount alone.
         if (!text.trim() && ((column === 'outflow') !== out || currency.sign(total) === 0)) {
@@ -162,12 +211,15 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
   const rowMenu = (tr: HTMLElement, e: Event) => {
     const target = e.target as HTMLElement;
     // Not from a popover or confirmation drawn elsewhere, whose events React passes up through the row.
-    if (!tr.contains(target) || target.closest('input:not([type="checkbox"]), textarea, [contenteditable="true"]')) return;
+    if (!tr.contains(target) || target.closest('input:not([type="checkbox"]), textarea, [contenteditable="true"]'))
+      return;
     const key = e.type === 'keydown' ? (e as KeyboardEvent) : null;
     if (key && !(key.key === 'ContextMenu' || (key.shiftKey && key.key === 'F10'))) return;
     e.preventDefault();
     // Focus is on the row while the menu is open, so closing it comes back here.
-    const back = tr.contains(document.activeElement) ? (document.activeElement as HTMLElement) : tr.querySelector<HTMLElement>('td[data-field]');
+    const back = tr.contains(document.activeElement)
+      ? (document.activeElement as HTMLElement)
+      : tr.querySelector<HTMLElement>('td[data-field]');
     back?.focus({ preventScroll: true });
     if (!selected) onOnly(t.id);
     const box = (back ?? tr).getBoundingClientRect();
@@ -198,7 +250,22 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
   // A row whose content just changed (an edit here, an undo, another device's edit come with a sync) is lit for a moment
   // where it now is (register.css), as the budget rings a figure that changed: the eye finds what it did without
   // looking for the note in the corner. Not its sync state, which changes after every edit with nothing new to see.
-  const changed = useChanged(JSON.stringify([t.date, t.amount, t.payee, t.category, t.memo, t.checkNumber, t.cleared, t.flag, t.review, t.accountName, t.lines]), t.id);
+  const changed = useChanged(
+    JSON.stringify([
+      t.date,
+      t.amount,
+      t.payee,
+      t.category,
+      t.memo,
+      t.checkNumber,
+      t.cleared,
+      t.flag,
+      t.review,
+      t.accountName,
+      t.lines,
+    ]),
+    t.id,
+  );
   return (
     <>
       {/* Shift-click on a row ticks the rows from the last one ticked to it; ⌘ or Ctrl-click ticks or unticks it alone (a data grid's way, YNAB 4's too). A plain click still edits the cell. */}
@@ -210,16 +277,38 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
         data-changed={changed}
         onMouseDown={(e) => e.shiftKey && e.preventDefault()}
         onClickCapture={(e) => {
-          if (!(e.shiftKey || e.metaKey || e.ctrlKey) || (e.target as HTMLElement).closest('input, button, a, select, textarea')) return;
+          if (
+            !(e.shiftKey || e.metaKey || e.ctrlKey) ||
+            (e.target as HTMLElement).closest('input, button, a, select, textarea')
+          )
+            return;
           e.preventDefault();
           e.stopPropagation();
           // On a Mac, Ctrl-click is the right-click: it opens the menu and leaves the ticks alone.
           if (MAC && e.ctrlKey) return;
           onSelect(t.id, e.shiftKey ? true : !selected, e.shiftKey);
         }}
-        className={[selected && 'selected', t.review && 'review', t.state !== 'synced' && 'waiting', left && 'left'].filter(Boolean).join(' ') || undefined} title={t.state !== 'synced' ? 'Waiting to sync' : left ? 'No longer matches the filters. It goes when they change.' : undefined}>
+        className={
+          [selected && 'selected', t.review && 'review', t.state !== 'synced' && 'waiting', left && 'left']
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
+        title={
+          t.state !== 'synced'
+            ? 'Waiting to sync'
+            : left
+              ? 'No longer matches the filters. It goes when they change.'
+              : undefined
+        }
+      >
         <td style={{ padding: 0, paddingInlineStart: 'calc(8px + var(--dd-edge, 0px))' }}>
-          <input type="checkbox" aria-label="Select" checked={selected} onChange={(e) => onSelect(t.id, e.target.checked, (e.nativeEvent as MouseEvent).shiftKey === true)} style={{ verticalAlign: -2 }} />
+          <input
+            type="checkbox"
+            aria-label="Select"
+            checked={selected}
+            onChange={(e) => onSelect(t.id, e.target.checked, (e.nativeEvent as MouseEvent).shiftKey === true)}
+            style={{ verticalAlign: -2 }}
+          />
         </td>
         <td className="dd-info-col">
           <ReviewMark t={t} keep={keep} />
@@ -257,7 +346,15 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
               onCancel={cancel}
             />
           ))}
-        {cell('payee', <PayeeText payee={t.payee} memo={memo ? '' : t.memo ?? ''} />, (here) => <PayeeCell initial={t.payee} accountId={t.accountId} transfers={false} onPick={(p, move) => save('payee', { payee: p && 'payee' in p ? p.payee : null }, move, here())} onCancel={cancel} />)}
+        {cell('payee', <PayeeText payee={t.payee} memo={memo ? '' : (t.memo ?? '')} />, (here) => (
+          <PayeeCell
+            initial={t.payee}
+            accountId={t.accountId}
+            transfers={false}
+            onPick={(p, move) => save('payee', { payee: p && 'payee' in p ? p.payee : null }, move, here())}
+            onCancel={cancel}
+          />
+        ))}
         {cell(
           'category',
           split ? (
@@ -265,28 +362,54 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
               <Icon name="chevron-down" size={8} style={{ marginRight: 4, verticalAlign: 0 }} />
               Split
             </>
+          ) : // New YNAB's register names the category alone; the group shows on hover.
+          !t.categoryId && !t.transferAccountId && !needsCategory(t.accountId, null, view) ? (
+            NO_CATEGORY
           ) : (
-            // New YNAB's register names the category alone; the group shows on hover.
-            !t.categoryId && !t.transferAccountId && !needsCategory(t.accountId, null, view) ? NO_CATEGORY : <span title={categoryLabel(t, view.categories)}>{categoryLabel(t, view.categories, view.rules === 'nynab')}</span>
+            <span title={categoryLabel(t, view.categories)}>
+              {categoryLabel(t, view.categories, view.rules === 'nynab')}
+            </span>
           ),
-          (here) => <CategoryCell initial={split ? '' : t.categoryId ? t.category : ''} split={!split && canSplit(t)} onPick={(id, move) => save('category', { categoryId: id }, move, here())} onCancel={cancel} />,
+          (here) => (
+            <CategoryCell
+              initial={split ? '' : t.categoryId ? t.category : ''}
+              split={!split && canSplit(t)}
+              onPick={(id, move) => save('category', { categoryId: id }, move, here())}
+              onCancel={cancel}
+            />
+          ),
           split ? 'split' : t.categoryId ? undefined : 'none',
         )}
-        {memo && cell('memo', <MemoText memo={t.memo} />, (here) => <TextCell label="Memo" initial={t.memo ?? ''} onCommit={(text, move) => save('memo', { memo: text }, move, here())} onCancel={cancel} />)}
+        {memo &&
+          cell('memo', <MemoText memo={t.memo} />, (here) => (
+            <TextCell
+              label="Memo"
+              initial={t.memo ?? ''}
+              onCommit={(text, move) => save('memo', { memo: text }, move, here())}
+              onCancel={cancel}
+            />
+          ))}
         {cell('outflow', out ? <Money amount={-total} symbol /> : null, amountEditor('outflow'), 'num')}
-        {cell('inflow', !out && currency.sign(total) !== 0 ? <Money amount={total} symbol /> : null, amountEditor('inflow'), 'num inflow')}
-        {columns.balance && <td className="num">{balances[t.id] !== undefined && <Money amount={balances[t.id]} symbol />}</td>}
+        {cell(
+          'inflow',
+          !out && currency.sign(total) !== 0 ? <Money amount={total} symbol /> : null,
+          amountEditor('inflow'),
+          'num inflow',
+        )}
+        {columns.balance && (
+          <td className="num">{balances[t.id] !== undefined && <Money amount={balances[t.id]} symbol />}</td>
+        )}
         {columns.cleared && (
-        <td style={{ textAlign: 'center' }}>
-          <ClearedMark
-            cleared={t.cleared}
-            reconciled={t.reconciled}
-            onToggle={() => {
-              const c = cellChange(t, { cleared: !t.cleared }, view);
-              if (c && c !== 'confirm') keep(c);
-            }}
-          />
-        </td>
+          <td style={{ textAlign: 'center' }}>
+            <ClearedMark
+              cleared={t.cleared}
+              reconciled={t.reconciled}
+              onToggle={() => {
+                const c = cellChange(t, { cleared: !t.cleared }, view);
+                if (c && c !== 'confirm') keep(c);
+              }}
+            />
+          </td>
         )}
       </tr>
       {split && (
@@ -303,7 +426,15 @@ export const TransactionRow = memoized(function TransactionRow({ t, all, keep, s
           onRemove={(i) => lines(removeLine(split, i))}
         />
       )}
-      {draft && !balanced(draft, currency) && <AmountLeft draft={draft} all={all} onDistribute={() => lines(distribute(draft, currency))} onAddLine={() => setDraft(addLine(draft))} onDiscard={() => setDraft(null)} />}
+      {draft && !balanced(draft, currency) && (
+        <AmountLeft
+          draft={draft}
+          all={all}
+          onDistribute={() => lines(distribute(draft, currency))}
+          onAddLine={() => setDraft(addLine(draft))}
+          onDiscard={() => setDraft(null)}
+        />
+      )}
       {asking && (
         <Confirm
           triggerRef={{ current: asking.at }}

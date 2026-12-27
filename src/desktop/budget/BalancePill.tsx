@@ -8,12 +8,38 @@ import { CARRY_TIP, pillState, pillTip } from '../model/pill';
  * overspending is kept in the category; yellow on new YNAB's rules when the overspending is owed on a credit card.
  * `titled`: a pill on its own says what its colour means in a native title; inside the Available button, its tooltip says it.
  */
-export function BalancePill({ available, carry, credit = false, target, cardShort, bills, titled = true, changed, uncategorized = false }: { available: number; carry: boolean; credit?: boolean; target?: TargetProgress; cardShort?: number; bills?: Bills; titled?: boolean; changed?: 'a' | 'b'; uncategorized?: boolean }) {
+export function BalancePill({
+  available,
+  carry,
+  credit = false,
+  target,
+  cardShort,
+  bills,
+  titled = true,
+  changed,
+  uncategorized = false,
+}: {
+  available: number;
+  carry: boolean;
+  credit?: boolean;
+  target?: TargetProgress;
+  cardShort?: number;
+  bills?: Bills;
+  titled?: boolean;
+  changed?: 'a' | 'b';
+  uncategorized?: boolean;
+}) {
   const { currency } = useView();
   const { kind, owed, under } = pillState(currency, available, credit, target, cardShort, bills);
-  const title = titled ? pillTip(currency, available, false, credit, target, uncategorized, cardShort, bills)[0] : undefined;
+  const title = titled
+    ? pillTip(currency, available, false, credit, target, uncategorized, cardShort, bills)[0]
+    : undefined;
   return (
-    <span className={`dd-avail ${kind}${owed ? ' credit' : ''}${under ? ' under' : ''}`} title={title} data-changed={changed}>
+    <span
+      className={`dd-avail ${kind}${owed ? ' credit' : ''}${under ? ' under' : ''}`}
+      title={title}
+      data-changed={changed}
+    >
       {owed && <PillGlyph name="card" />}
       {kind !== 'neg' && (bills ? <PillGlyph name="calendar" /> : target && <TargetMark target={target} />)}
       <span className="money">{currency.format(kind === 'zero' ? 0 : available)}</span>
@@ -25,8 +51,24 @@ export function BalancePill({ available, carry, credit = false, target, cardShor
 /** The pill's other marks, as new YNAB's: a calendar for scheduled bills it can't cover yet, a card for overspending owed on one. */
 function PillGlyph({ name }: { name: 'calendar' | 'card' }) {
   return (
-    <svg className="dd-target-mark" width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-      {name === 'calendar' ? <path d="M2 2.5h8v8H2zM2 5.2h8M4 1v2.2M8 1v2.2" /> : <path d="M1 2.5h10v7H1zM1 5h10M3 7.5h2" />}
+    <svg
+      className="dd-target-mark"
+      width="12"
+      height="12"
+      viewBox="0 0 12 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      {name === 'calendar' ? (
+        <path d="M2 2.5h8v8H2zM2 5.2h8M4 1v2.2M8 1v2.2" />
+      ) : (
+        <path d="M1 2.5h10v7H1zM1 5h10M3 7.5h2" />
+      )}
     </svg>
   );
 }
@@ -40,7 +82,14 @@ function TargetMark({ target }: { target: TargetProgress }) {
   if (target.state === 'snoozed')
     return (
       <svg className="dd-target-mark" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
-        <path d="M1 5.5h4.5L1 11h4.5M6.5 1H11L6.5 6.5H11" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M1 5.5h4.5L1 11h4.5M6.5 1H11L6.5 6.5H11"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     );
   // On track for a later month, or a balance not yet reached, is not met: its ring says how far it has got.
@@ -54,12 +103,21 @@ function TargetMark({ target }: { target: TargetProgress }) {
       {met ? (
         <>
           <circle cx="6" cy="6" r="5.5" fill="currentColor" />
-          <path d="M3.4 6.2l1.8 1.8 3.4-3.6" fill="none" stroke="var(--d-card)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+          <path
+            d="M3.4 6.2l1.8 1.8 3.4-3.6"
+            fill="none"
+            stroke="var(--d-card)"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </>
       ) : (
         <>
           <circle cx="6" cy="6" r="5" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          {f > 0 && <path d={`M6 6V2A4 4 0 ${f > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`} fill="currentColor" />}
+          {f > 0 && (
+            <path d={`M6 6V2A4 4 0 ${f > 0.5 ? 1 : 0} 1 ${x.toFixed(2)} ${y.toFixed(2)}Z`} fill="currentColor" />
+          )}
         </>
       )}
     </svg>

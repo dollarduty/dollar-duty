@@ -10,7 +10,11 @@ export { apca, linearSrgb, oklch, over, ratio, type Rgba } from '../../src/theme
 
 /** A colour as #rgb, #rrggbb, rgb(), rgba() or oklch(); a token's name, or a var() of one, is looked up first. */
 export function rgba(paint: string, tokens: Record<string, string | null>): Rgba {
-  const named = paint.startsWith('--') ? tokens[paint] : paint.includes('var(') ? resolveValue(paint, tokens as Record<string, string>) : paint;
+  const named = paint.startsWith('--')
+    ? tokens[paint]
+    : paint.includes('var(')
+      ? resolveValue(paint, tokens as Record<string, string>)
+      : paint;
   const value = named?.trim().toLowerCase();
   if (!value) throw new Error(`${paint} is not defined`);
   const colour = parseColour(value);

@@ -6,8 +6,10 @@ import type { AgentContext } from './types';
  * One input: where the command line finds it, how help shows it, and what it is called when it is missing (`need`; one
  * without it may be left out).
  */
-export type Input = { shown: string; need?: string } & (
-  /** `word`: the next word; `words`: all that are left, as one text; `list`: all that are left, each its own. */
+export type Input = {
+  shown: string;
+  need?: string;
+} /** `word`: the next word; `words`: all that are left, as one text; `list`: all that are left, each its own. */ & (
   | { from: 'word' | 'words' | 'list' }
   /** `--option value`. With `orWord`, the next word does when the option isn't given. */
   | { from: 'option'; option: string; orWord?: true }
@@ -25,10 +27,24 @@ export const word = (shown: string, need: string): Input => ({ from: 'word', sho
 export const words = (shown: string, need: string): Input => ({ from: 'words', shown: `<${shown}>`, need });
 export const list = (shown: string, need: string): Input => ({ from: 'list', shown: `<${shown}...>`, need });
 export const file = (shown: string, need: string): Input => ({ from: 'file', shown: `<${shown}>`, need });
-export const json = (key: string, shown: string, need: string): Input => ({ from: 'json', key, shown: `<${shown}>`, need });
-export const option = (name: string, value: string): Input => ({ from: 'option', option: name, shown: `--${name} ${value}` });
+export const json = (key: string, shown: string, need: string): Input => ({
+  from: 'json',
+  key,
+  shown: `<${shown}>`,
+  need,
+});
+export const option = (name: string, value: string): Input => ({
+  from: 'option',
+  option: name,
+  shown: `--${name} ${value}`,
+});
 export const needed = (name: string, value: string): Input => ({ ...option(name, value), need: `--${name}` });
-export const flag = (on: string, off?: string): Input => ({ from: 'flag', on, off, shown: off ? `--${on}|--${off}` : `--${on}` });
+export const flag = (on: string, off?: string): Input => ({
+  from: 'flag',
+  on,
+  off,
+  shown: off ? `--${on}|--${off}` : `--${on}`,
+});
 
 export type Section = 'read' | 'write' | 'reconcile' | 'reports' | 'plugins';
 
@@ -55,7 +71,15 @@ type InputsOf<T> = { readonly [K in Exclude<keyof T, 'dryRun'>]?: Input };
 
 const made =
   (section: Section, writes: boolean, inPlans: boolean) =>
-  <T extends object>(name: string, about: string, inputs: InputsOf<T>, run: Run<T>): Command => ({ name, about, section, writes, inPlans, inputs: inputs as Record<string, Input>, run: run as Run<Record<string, unknown>> as Command['run'] });
+  <T extends object>(name: string, about: string, inputs: InputsOf<T>, run: Run<T>): Command => ({
+    name,
+    about,
+    section,
+    writes,
+    inPlans,
+    inputs: inputs as Record<string, Input>,
+    run: run as Run<Record<string, unknown>> as Command['run'],
+  });
 
 export const reads = made('read', false, false);
 export const reports = made('reports', false, false);

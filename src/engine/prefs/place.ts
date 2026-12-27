@@ -4,7 +4,11 @@
 // Reports. It travels in the address as ?at=…&month=…&account=…, and the page it lands on takes it off at once
 // (takePlace), so it never stays in the address, a bookmark or a reload.
 
-export type Place = { page: 'budget'; month?: string } | { page: 'activity' } | { page: 'accounts'; account?: string } | { page: 'reports' };
+export type Place =
+  | { page: 'budget'; month?: string }
+  | { page: 'activity' }
+  | { page: 'accounts'; account?: string }
+  | { page: 'reports' };
 
 const AT = 'at';
 const MONTH = 'month';
@@ -33,9 +37,13 @@ export function takePlace(search: string): { place: Place | null; search: string
   const month = q.get(MONTH) ?? '';
   const account = q.get(ACCOUNT) ?? '';
   // The rest as it was written (?demo stays ?demo, not ?demo=).
-  const kept = search.replace(/^\?/, '').split('&').filter((pair) => pair && ![AT, MONTH, ACCOUNT].includes(decodeURIComponent(pair.split('=')[0])));
+  const kept = search
+    .replace(/^\?/, '')
+    .split('&')
+    .filter((pair) => pair && ![AT, MONTH, ACCOUNT].includes(decodeURIComponent(pair.split('=')[0])));
   const rest = kept.length ? `?${kept.join('&')}` : '';
-  if (at === 'budget') return { place: IS_MONTH.test(month) ? { page: 'budget', month } : { page: 'budget' }, search: rest };
+  if (at === 'budget')
+    return { place: IS_MONTH.test(month) ? { page: 'budget', month } : { page: 'budget' }, search: rest };
   if (at === 'accounts') return { place: account ? { page: 'accounts', account } : { page: 'accounts' }, search: rest };
   if (at === 'activity' || at === 'reports') return { place: { page: at }, search: rest };
   return { place: null, search: rest };

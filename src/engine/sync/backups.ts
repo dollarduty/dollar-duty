@@ -71,7 +71,11 @@ export function backupsToDelete(backups: Backup[], now: Date, keep = 10): Backup
       while (next < inRange.length - 1) {
         const older = inRange[next];
         const oldest = inRange[next + 1];
-        if (Math.abs(older.time.getTime() - inRange[current].time.getTime()) >= range.apart || Math.abs(oldest.time.getTime() - older.time.getTime()) >= range.apart) break;
+        if (
+          Math.abs(older.time.getTime() - inRange[current].time.getTime()) >= range.apart ||
+          Math.abs(oldest.time.getTime() - older.time.getTime()) >= range.apart
+        )
+          break;
         inRange.splice(next, 1);
         out.push(older);
       }
@@ -85,7 +89,14 @@ export function backupsToDelete(backups: Backup[], now: Date, keep = 10): Backup
  * "<knowledge>.ynab4" into a new backup. A backup another device holds open is no reason to fail: deleting is best effort,
  * as desktop's is. Returns the new backup's name.
  */
-export async function makeBackup(io: BrowseIO, budgetPath: string, me: { shortDeviceId: string; deviceGUID: string }, entities: ReadonlyMap<string, Entity>, knowledge: string, now: Date): Promise<string> {
+export async function makeBackup(
+  io: BrowseIO,
+  budgetPath: string,
+  me: { shortDeviceId: string; deviceGUID: string },
+  entities: ReadonlyMap<string, Entity>,
+  knowledge: string,
+  now: Date,
+): Promise<string> {
   for (const old of backupsToDelete(await listBackups(io, budgetPath), now)) {
     try {
       await io.remove(join(budgetPath, old.file));
@@ -94,7 +105,9 @@ export async function makeBackup(io: BrowseIO, budgetPath: string, me: { shortDe
     }
   }
   const name = backupName(now, me.shortDeviceId, me.deviceGUID);
-  const zip = await writeZip([{ name: `${knowledge}.ynab4`, data: new TextEncoder().encode(serializeFull(entities, knowledge)), modified: now }]);
+  const zip = await writeZip([
+    { name: `${knowledge}.ynab4`, data: new TextEncoder().encode(serializeFull(entities, knowledge)), modified: now },
+  ]);
   await io.createBytes(join(budgetPath, name), zip);
   return name;
 }
@@ -115,5 +128,10 @@ export async function readBackup(io: BrowseIO, budgetPath: string, backup: Backu
   const text = new TextDecoder().decode(budget.data);
   // Read now, so a damaged backup is found before anything is written.
   parseFull(text);
-  return { ...readSnapshot(text), text, knowledgeText: budget.name.slice(0, -'.ynab4'.length), settings: entries.find((e) => e.name === 'budgetSettings.ybsettings')?.data ?? null };
+  return {
+    ...readSnapshot(text),
+    text,
+    knowledgeText: budget.name.slice(0, -'.ynab4'.length),
+    settings: entries.find((e) => e.name === 'budgetSettings.ybsettings')?.data ?? null,
+  };
 }

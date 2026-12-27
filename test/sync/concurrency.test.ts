@@ -8,12 +8,32 @@ const DIFF_READ_CONCURRENCY = 8;
 const B = '/b.ynab4';
 const D = `${B}/data1~X`;
 const device = (id: string, guid: string, full: string | null, knowledge: string) =>
-  JSON.stringify({ formatVersion: '1.2', deviceGUID: guid, shortDeviceId: id, hasFullKnowledge: !!full, knowledge, knowledgeInFullBudgetFile: full, lastDataVersionFullyKnown: '4.2', highestDataVersionImported: '4.2' });
-const full = (k: string) => JSON.stringify({ fileMetaData: { currentKnowledge: k, budgetDataVersion: '4.2', entityType: 'fileMetaData' }, transactions: [] });
+  JSON.stringify({
+    formatVersion: '1.2',
+    deviceGUID: guid,
+    shortDeviceId: id,
+    hasFullKnowledge: !!full,
+    knowledge,
+    knowledgeInFullBudgetFile: full,
+    lastDataVersionFullyKnown: '4.2',
+    highestDataVersionImported: '4.2',
+  });
+const full = (k: string) =>
+  JSON.stringify({
+    fileMetaData: { currentKnowledge: k, budgetDataVersion: '4.2', entityType: 'fileMetaData' },
+    transactions: [],
+  });
 const diff = (n: number) => ({
   name: `A-${n}_A-${n + 1}.ydiff`,
   text: JSON.stringify({
-    formatVersion: null, dataVersion: '4.2', shortDeviceId: 'A', deviceGUID: 'GA', budgetDataGUID: null, startVersion: `A-${n}`, endVersion: `A-${n + 1}`, publishTime: 'Fri Oct 16 09:00:00 GMT+0530 2026',
+    formatVersion: null,
+    dataVersion: '4.2',
+    shortDeviceId: 'A',
+    deviceGUID: 'GA',
+    budgetDataGUID: null,
+    startVersion: `A-${n}`,
+    endVersion: `A-${n + 1}`,
+    publishTime: 'Fri Oct 16 09:00:00 GMT+0530 2026',
     items: [{ entityId: `t${n}`, entityType: 'transaction', entityVersion: `A-${n + 1}`, amount: -n }],
   }),
 });
@@ -52,7 +72,13 @@ function slowBudget(count: number, extra: Record<string, string> = {}) {
     list: (p) =>
       track(`list ${p}`, () => {
         const prefix = `${p}/`;
-        return [...new Set(Object.keys(files).filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length).split('/')[0]))];
+        return [
+          ...new Set(
+            Object.keys(files)
+              .filter((f) => f.startsWith(prefix))
+              .map((f) => f.slice(prefix.length).split('/')[0]),
+          ),
+        ];
       }),
     read: (p) =>
       track(`read ${p}`, () => {
@@ -130,7 +156,10 @@ describe('concurrent reads', () => {
 
   it('a diff that is listed but cannot be downloaded is unreadable, not skipped silently, and the load goes on', async () => {
     const { io, names, files } = slowBudget(6);
-    const failing: SyncIO = { ...io, read: (p) => (p.endsWith(names[2]) ? Promise.reject(new Error('503')) : io.read(p)) };
+    const failing: SyncIO = {
+      ...io,
+      read: (p) => (p.endsWith(names[2]) ? Promise.reject(new Error('503')) : io.read(p)),
+    };
     expect(files[`${D}/GA/${names[2]}`]).toBeDefined();
     const opened = await openFolder(failing, B, { as: 'phone' });
     expect(opened.unreadableDiffs).toEqual([names[2]]);
@@ -139,7 +168,10 @@ describe('concurrent reads', () => {
 
   it('a snapshot that is listed but fails to download still fails the load', async () => {
     const { io } = slowBudget(3);
-    const failing: SyncIO = { ...io, read: (p) => (p.endsWith('Budget.yfull') ? Promise.reject(new Error('503')) : io.read(p)) };
+    const failing: SyncIO = {
+      ...io,
+      read: (p) => (p.endsWith('Budget.yfull') ? Promise.reject(new Error('503')) : io.read(p)),
+    };
     await expect(openFolder(failing, B, { as: 'phone' })).rejects.toThrow('503');
   });
 });

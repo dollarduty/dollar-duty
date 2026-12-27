@@ -6,6 +6,14 @@
 // new transaction.
 
 /** Each shared setting by the name it has in the budget's files; the names are kept there, so they never change. */
-export const SHARED_SETTINGS = ['autofill.category', 'autofill.memo', 'autofill.amount', 'saveOnEnter', 'deselectOnSave', 'mathKeys', 'bars'] as const;
+export const SHARED_SETTINGS = [
+  'autofill.category',
+  'autofill.memo',
+  'autofill.amount',
+  'saveOnEnter',
+  'deselectOnSave',
+  'mathKeys',
+  'bars',
+] as const;
 export type SharedName = (typeof SHARED_SETTINGS)[number];
 export type Shared = Record<SharedName, boolean>;

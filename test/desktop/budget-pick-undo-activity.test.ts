@@ -36,10 +36,20 @@ describe('what the picked categories add up to', () => {
     categories: { pet: [40, -40, 0], kids: [0, 0, 0.1], care: [800.2, -800, 0.3] },
   } as unknown as Month;
   test('each figure added as a group’s is, to the currency’s cents, and what was left over from last month', () => {
-    expect(pickedTotals(month, ['pet', 'kids', 'care'], { digits: 2 })).toEqual({ budgeted: 840.2, activity: -840, available: 0.4, start: 0.2 });
+    expect(pickedTotals(month, ['pet', 'kids', 'care'], { digits: 2 })).toEqual({
+      budgeted: 840.2,
+      activity: -840,
+      available: 0.4,
+      start: 0.2,
+    });
   });
   test('a category the month has no figures for adds nothing', () => {
-    expect(pickedTotals(month, ['pet', 'gone'], { digits: 2 })).toEqual({ budgeted: 40, activity: -40, available: 0, start: 0 });
+    expect(pickedTotals(month, ['pet', 'gone'], { digits: 2 })).toEqual({
+      budgeted: 40,
+      activity: -40,
+      available: 0,
+      start: 0,
+    });
   });
 });
 
@@ -57,6 +67,10 @@ describe('Undo and Redo on the budget', () => {
 describe('a category’s activity, opened in place', () => {
   const t = (id: string, date: string) => ({ id, date }) as Transaction;
   test('newest first; on one day, in the register’s order', () => {
-    expect(newestFirst([t('a', '2026-11-02'), t('b', '2026-11-13'), t('c', '2026-11-13'), t('d', '2026-11-01')]).map((x) => x.id)).toEqual(['b', 'c', 'a', 'd']);
+    expect(
+      newestFirst([t('a', '2026-11-02'), t('b', '2026-11-13'), t('c', '2026-11-13'), t('d', '2026-11-01')]).map(
+        (x) => x.id,
+      ),
+    ).toEqual(['b', 'c', 'a', 'd']);
   });
 });

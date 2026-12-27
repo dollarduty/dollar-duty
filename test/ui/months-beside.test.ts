@@ -12,7 +12,11 @@ let slideEnds: (() => void) | undefined;
 
 const slide = () => screenMoves(new Promise<void>((r) => (slideEnds = r)));
 const frames = () => act(() => new Promise((r) => setTimeout(r, 80)));
-const openTab = () => mountPlan({ categories: [category('A1', 'Group A')], months: ['2026-09', '2026-10', '2026-11'].map((m) => monthOf(m, { A1: [0, 0, 0] })) });
+const openTab = () =>
+  mountPlan({
+    categories: [category('A1', 'Group A')],
+    months: ['2026-09', '2026-10', '2026-11'].map((m) => monthOf(m, { A1: [0, 0, 0] })),
+  });
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 18) });
@@ -39,7 +43,13 @@ it('a finger that lands during the slide finds them there', async () => {
   slide();
   plan = openTab();
   await frames();
-  await act(() => plan.root.querySelector('.cat-group')!.dispatchEvent(Object.assign(new Event('touchstart', { bubbles: true }), { touches: [{ clientX: 200, clientY: 300 }] })));
+  await act(() =>
+    plan.root
+      .querySelector('.cat-group')!
+      .dispatchEvent(
+        Object.assign(new Event('touchstart', { bubbles: true }), { touches: [{ clientX: 200, clientY: 300 }] }),
+      ),
+  );
   expect(plan.pages()).toEqual(['before', 'shown', 'after']);
 });
 

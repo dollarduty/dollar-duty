@@ -14,9 +14,12 @@ const mount = () => {
     months: [monthOf('2026-10', { A: [0, 0, 0], D: [0, 0, 0], H: [0, 0, 0] })],
   });
 };
-const button = (label: string, within: string) => [...document.querySelectorAll<HTMLElement>(`${within} button`)].find((b) => b.textContent?.trim() === label);
+const button = (label: string, within: string) =>
+  [...document.querySelectorAll<HTMLElement>(`${within} button`)].find((b) => b.textContent?.trim() === label);
 const hold = async (name: string) => {
-  const row = [...plan.root.querySelectorAll('.budget-page:not([inert]) .cat-row')].find((r) => r.querySelector('.cat-name')?.textContent === name)!;
+  const row = [...plan.root.querySelectorAll('.budget-page:not([inert]) .cat-row')].find(
+    (r) => r.querySelector('.cat-name')?.textContent === name,
+  )!;
   await act(() => void row.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })));
 };
 const press = (label: string, within: string) => act(() => button(label, within)!.click());
@@ -34,7 +37,9 @@ describe('hide and delete on touch and hold', () => {
     await hold('Rent');
     await press('Delete Category', '.hold-menu');
     expect(plan.changes).toEqual([]);
-    expect(document.querySelector('.page-confirm .ios-action-title')?.textContent).toContain('Permanently delete “Rent”');
+    expect(document.querySelector('.page-confirm .ios-action-title')?.textContent).toContain(
+      'Permanently delete “Rent”',
+    );
     expect(button('Hide Category', '.page-confirm')).toBeDefined();
     await press('Delete Category', '.page-confirm');
     expect(plan.changes).toEqual([{ deleteCategory: 'A' }]);
@@ -56,14 +61,19 @@ describe('hide and delete on touch and hold', () => {
 
   it('asks about the money first when the category holds some, however hiding was reached, and asks once', async () => {
     const holds = () => {
-      plan = mountPlan({ categories: [category('A', 'Bills', 'Rent')], months: [monthOf('2026-10', { A: [0, 0, 1500] })] });
+      plan = mountPlan({
+        categories: [category('A', 'Bills', 'Rent')],
+        months: [monthOf('2026-10', { A: [0, 0, 1500] })],
+      });
     };
     holds();
     await hold('Rent');
     await press('Hide Category', '.hold-menu');
     expect(plan.changes).toEqual([]);
     await press('Move Money and Hide', '.page-confirm');
-    expect(plan.changes).toEqual([{ editCategory: 'A', set: { hidden: true }, release: { month: '2026-10', amounts: { A: 15 } } }]);
+    expect(plan.changes).toEqual([
+      { editCategory: 'A', set: { hidden: true }, release: { month: '2026-10', amounts: { A: 15 } } },
+    ]);
     plan.unmount();
     holds();
     await hold('Rent');

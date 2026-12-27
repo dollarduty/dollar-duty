@@ -28,12 +28,47 @@ const base = (): Map<string, Entity> =>
   new Map(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
-      { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: true, sortableIndex: 2 },
-      { entityType: 'account', entityId: 'WAL', accountName: 'Wallet', accountType: 'Cash', onBudget: true, sortableIndex: 3 },
-      { entityType: 'account', entityId: 'BRK', accountName: 'Brokerage', accountType: 'Investment', onBudget: false, sortableIndex: 4 },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Bank',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
+      {
+        entityType: 'account',
+        entityId: 'SAV',
+        accountName: 'Savings',
+        accountType: 'Savings',
+        onBudget: true,
+        sortableIndex: 2,
+      },
+      {
+        entityType: 'account',
+        entityId: 'WAL',
+        accountName: 'Wallet',
+        accountType: 'Cash',
+        onBudget: true,
+        sortableIndex: 3,
+      },
+      {
+        entityType: 'account',
+        entityId: 'BRK',
+        accountName: 'Brokerage',
+        accountType: 'Investment',
+        onBudget: false,
+        sortableIndex: 4,
+      },
       { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1 },
-      { entityType: 'category', entityId: 'FOOD', name: 'Food', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
+      {
+        entityType: 'category',
+        entityId: 'FOOD',
+        name: 'Food',
+        type: 'OUTFLOW',
+        masterCategoryId: 'BILLS',
+        sortableIndex: 1,
+      },
       { entityType: 'payee', entityId: 'Payee/Transfer:ACC', name: 'Transfer : Bank', enabled: true },
       { entityType: 'payee', entityId: 'CAFE', name: 'Cafe', enabled: true },
     ].map((e) => [e.entityId, e as Entity]),
@@ -44,13 +79,60 @@ const withSplit = (): Map<string, Entity> => {
   const m = base();
   for (const e of [
     {
-      entityType: 'transaction', entityId: 'P', accountId: 'ACC', date: '2026-10-20', amount: -100, payeeId: 'CAFE', categoryId: SPLIT, cleared: 'Uncleared', accepted: true, memo: null, flag: null, targetAccountId: null, transferTransactionId: null,
+      entityType: 'transaction',
+      entityId: 'P',
+      accountId: 'ACC',
+      date: '2026-10-20',
+      amount: -100,
+      payeeId: 'CAFE',
+      categoryId: SPLIT,
+      cleared: 'Uncleared',
+      accepted: true,
+      memo: null,
+      flag: null,
+      targetAccountId: null,
+      transferTransactionId: null,
       subTransactions: [
-        { entityType: 'subTransaction', entityId: 'L1', parentTransactionId: 'P', amount: -40, categoryId: 'FOOD', memo: null, targetAccountId: null, transferTransactionId: null, isTombstone: false },
-        { entityType: 'subTransaction', entityId: 'L2', parentTransactionId: 'P', amount: -60, categoryId: null, memo: null, targetAccountId: 'SAV', transferTransactionId: 'L2_T_0', isTombstone: false },
+        {
+          entityType: 'subTransaction',
+          entityId: 'L1',
+          parentTransactionId: 'P',
+          amount: -40,
+          categoryId: 'FOOD',
+          memo: null,
+          targetAccountId: null,
+          transferTransactionId: null,
+          isTombstone: false,
+        },
+        {
+          entityType: 'subTransaction',
+          entityId: 'L2',
+          parentTransactionId: 'P',
+          amount: -60,
+          categoryId: null,
+          memo: null,
+          targetAccountId: 'SAV',
+          transferTransactionId: 'L2_T_0',
+          isTombstone: false,
+        },
       ],
     },
-    { entityType: 'transaction', entityId: 'L2_T_0', accountId: 'SAV', date: '2026-10-20', amount: 60, payeeId: 'Payee/Transfer:ACC', categoryId: null, memo: null, cleared: 'Uncleared', accepted: true, flag: null, targetAccountId: 'ACC', transferTransactionId: 'L2', isTombstone: false },
+    {
+      entityType: 'transaction',
+      entityId: 'L2_T_0',
+      accountId: 'SAV',
+      date: '2026-10-20',
+      amount: 60,
+      payeeId: 'Payee/Transfer:ACC',
+      categoryId: null,
+      memo: null,
+      cleared: 'Uncleared',
+      accepted: true,
+      flag: null,
+      targetAccountId: 'ACC',
+      transferTransactionId: 'L2',
+      isTombstone: false,
+    },
   ])
     m.set(e.entityId, e as Entity);
   return m;
@@ -58,8 +140,10 @@ const withSplit = (): Map<string, Entity> => {
 
 const folded = (synced: Map<string, Entity>, log: Log) => fold(synced, log).entities;
 const live = (e: Map<string, Entity>, id: string) => (e.get(id)?.isTombstone ? undefined : e.get(id));
-const subs = (e: Map<string, Entity>, id: string) => ((e.get(id)?.subTransactions as Entity[] | null | undefined) ?? []).filter((s) => !s.isTombstone);
-const lines = (synced: Map<string, Entity>, id: string): Line[] => draftOf(context(new Replica({ device: 'phone' }, synced)), synced.get(id) as Entity).lines ?? [];
+const subs = (e: Map<string, Entity>, id: string) =>
+  ((e.get(id)?.subTransactions as Entity[] | null | undefined) ?? []).filter((s) => !s.isTombstone);
+const lines = (synced: Map<string, Entity>, id: string): Line[] =>
+  draftOf(context(new Replica({ device: 'phone' }, synced)), synced.get(id) as Entity).lines ?? [];
 
 /** What desktop's register would find: every transfer line's other side live and its mirror, and no other side orphaned. */
 function consistent(e: Map<string, Entity>) {
@@ -74,53 +158,156 @@ function consistent(e: Map<string, Entity>) {
       }
       const other = live(e, String(s.transferTransactionId));
       expect(other, `other side of ${s.entityId}`).toBeDefined();
-      expect(other).toMatchObject({ accountId: s.targetAccountId, date: t.date, amount: -Number(s.amount), memo: s.memo ?? null, targetAccountId: t.accountId, transferTransactionId: s.entityId, payeeId: `Payee/Transfer:${t.accountId}` });
+      expect(other).toMatchObject({
+        accountId: s.targetAccountId,
+        date: t.date,
+        amount: -Number(s.amount),
+        memo: s.memo ?? null,
+        targetAccountId: t.accountId,
+        transferTransactionId: s.entityId,
+        payeeId: `Payee/Transfer:${t.accountId}`,
+      });
       pointedAt.add(String(s.transferTransactionId));
     }
   }
-  const lineIds = new Set([...e.values()].flatMap((t) => (t.entityType === 'transaction' && !t.isTombstone ? subs(e, t.entityId).map((s) => s.entityId) : [])));
+  const lineIds = new Set(
+    [...e.values()].flatMap((t) =>
+      t.entityType === 'transaction' && !t.isTombstone ? subs(e, t.entityId).map((s) => s.entityId) : [],
+    ),
+  );
   for (const t of e.values()) {
     if (t.entityType !== 'transaction' || t.isTombstone || !t.transferTransactionId) continue;
-    if (lineIds.has(String(t.transferTransactionId)) || e.get(String(t.transferTransactionId))?.entityType !== 'transaction') expect(pointedAt.has(t.entityId), `${t.entityId} is pointed at`).toBe(true);
+    if (
+      lineIds.has(String(t.transferTransactionId)) ||
+      e.get(String(t.transferTransactionId))?.entityType !== 'transaction'
+    )
+      expect(pointedAt.has(t.entityId), `${t.entityId} is pointed at`).toBe(true);
   }
 }
 
 describe('a split with a transfer line, added', () => {
   it('writes the line and its other side as desktop does', () => {
     const synced = base();
-    const out = record(emptyLog(), { add: { accountId: 'ACC', transferAccountId: null, date: '2026-10-20', amount: 0, payee: { id: 'CAFE', name: 'Cafe' }, categoryId: null, memo: '', cleared: false, flag: null, lines: [{ id: null, categoryId: 'FOOD', amount: -40, memo: '' }, { id: null, categoryId: 'FOOD', amount: -60, memo: 'to savings', transferAccountId: 'SAV' }] } }, synced, ids());
+    const out = record(
+      emptyLog(),
+      {
+        add: {
+          accountId: 'ACC',
+          transferAccountId: null,
+          date: '2026-10-20',
+          amount: 0,
+          payee: { id: 'CAFE', name: 'Cafe' },
+          categoryId: null,
+          memo: '',
+          cleared: false,
+          flag: null,
+          lines: [
+            { id: null, categoryId: 'FOOD', amount: -40, memo: '' },
+            { id: null, categoryId: 'FOOD', amount: -60, memo: 'to savings', transferAccountId: 'SAV' },
+          ],
+        },
+      },
+      synced,
+      ids(),
+    );
     expect(out.done).toBe('transaction-saved');
     const e = folded(synced, out.log);
     const parent = [...e.values()].find((t) => t.entityType === 'transaction' && t.categoryId === SPLIT) as Entity;
     const [food, transfer] = subs(e, parent.entityId);
     expect(food).toMatchObject({ categoryId: 'FOOD', targetAccountId: null, transferTransactionId: null });
     // A line to an on-budget account has no category, as a transfer between them has none.
-    expect(transfer).toMatchObject({ categoryId: null, targetAccountId: 'SAV', transferTransactionId: `${transfer.entityId}_T_0`, memo: 'to savings', amount: -60 });
-    expect(e.get(`${transfer.entityId}_T_0`)).toMatchObject({ entityType: 'transaction', accountId: 'SAV', date: '2026-10-20', amount: 60, memo: 'to savings', payeeId: 'Payee/Transfer:ACC', categoryId: null, cleared: 'Uncleared', accepted: true, flag: null, targetAccountId: 'ACC', transferTransactionId: transfer.entityId, isTombstone: false });
+    expect(transfer).toMatchObject({
+      categoryId: null,
+      targetAccountId: 'SAV',
+      transferTransactionId: `${transfer.entityId}_T_0`,
+      memo: 'to savings',
+      amount: -60,
+    });
+    expect(e.get(`${transfer.entityId}_T_0`)).toMatchObject({
+      entityType: 'transaction',
+      accountId: 'SAV',
+      date: '2026-10-20',
+      amount: 60,
+      memo: 'to savings',
+      payeeId: 'Payee/Transfer:ACC',
+      categoryId: null,
+      cleared: 'Uncleared',
+      accepted: true,
+      flag: null,
+      targetAccountId: 'ACC',
+      transferTransactionId: transfer.entityId,
+      isTombstone: false,
+    });
     expect(parent.amount).toBe(-100);
     consistent(e);
   });
 
   it('keeps a line’s category when the money leaves the budget, as desktop’s line to an off-budget account does', () => {
     const synced = base();
-    const out = record(emptyLog(), { add: { accountId: 'ACC', transferAccountId: null, date: '2026-10-22', amount: 0, payee: null, categoryId: null, memo: '', cleared: false, flag: null, lines: [{ id: null, categoryId: 'FOOD', amount: -8, memo: '', transferAccountId: 'BRK' }, { id: null, categoryId: null, amount: -9, memo: '', transferAccountId: 'BRK' }] } }, synced, ids());
+    const out = record(
+      emptyLog(),
+      {
+        add: {
+          accountId: 'ACC',
+          transferAccountId: null,
+          date: '2026-10-22',
+          amount: 0,
+          payee: null,
+          categoryId: null,
+          memo: '',
+          cleared: false,
+          flag: null,
+          lines: [
+            { id: null, categoryId: 'FOOD', amount: -8, memo: '', transferAccountId: 'BRK' },
+            { id: null, categoryId: null, amount: -9, memo: '', transferAccountId: 'BRK' },
+          ],
+        },
+      },
+      synced,
+      ids(),
+    );
     const e = folded(synced, out.log);
     const parent = [...e.values()].find((t) => t.categoryId === SPLIT) as Entity;
-    expect(subs(e, parent.entityId).map((s) => [s.categoryId, s.targetAccountId])).toEqual([['FOOD', 'BRK'], [null, 'BRK']]);
+    expect(subs(e, parent.entityId).map((s) => [s.categoryId, s.targetAccountId])).toEqual([
+      ['FOOD', 'BRK'],
+      [null, 'BRK'],
+    ]);
     consistent(e);
   });
 
   it('is refused when a line goes to the split’s own account, or to no account', () => {
     const synced = base();
     for (const to of ['ACC', 'FOOD', 'NOPE']) {
-      const out = record(emptyLog(), { add: { accountId: 'ACC', transferAccountId: null, date: '2026-10-22', amount: 0, payee: null, categoryId: null, memo: '', cleared: false, flag: null, lines: [{ id: null, categoryId: 'FOOD', amount: -8, memo: '' }, { id: null, categoryId: null, amount: -9, memo: '', transferAccountId: to }] } }, synced, ids());
+      const out = record(
+        emptyLog(),
+        {
+          add: {
+            accountId: 'ACC',
+            transferAccountId: null,
+            date: '2026-10-22',
+            amount: 0,
+            payee: null,
+            categoryId: null,
+            memo: '',
+            cleared: false,
+            flag: null,
+            lines: [
+              { id: null, categoryId: 'FOOD', amount: -8, memo: '' },
+              { id: null, categoryId: null, amount: -9, memo: '', transferAccountId: to },
+            ],
+          },
+        },
+        synced,
+        ids(),
+      );
       expect(out.log.acts).toEqual([]);
     }
   });
 });
 
 describe('a split with a transfer line, edited', () => {
-  const edit = (synced: Map<string, Entity>, set: Line[]) => record(emptyLog(), { edit: 'P', set: { lines: set } }, synced, ids());
+  const edit = (synced: Map<string, Entity>, set: Line[]) =>
+    record(emptyLog(), { edit: 'P', set: { lines: set } }, synced, ids());
 
   it('moves the other side’s amount and memo with the line', () => {
     const synced = withSplit();
@@ -145,9 +332,21 @@ describe('a split with a transfer line, edited', () => {
   it('makes the other side of a new transfer line, and of a category line made a transfer', () => {
     const synced = withSplit();
     const [l1, l2] = lines(synced, 'P');
-    const e = folded(synced, edit(synced, [{ ...l1, transferAccountId: 'WAL' }, l2, { id: null, categoryId: null, amount: -10, memo: '', transferAccountId: 'WAL' }]).log);
+    const e = folded(
+      synced,
+      edit(synced, [
+        { ...l1, transferAccountId: 'WAL' },
+        l2,
+        { id: null, categoryId: null, amount: -10, memo: '', transferAccountId: 'WAL' },
+      ]).log,
+    );
     const [a, , c] = subs(e, 'P');
-    expect(a).toMatchObject({ entityId: 'L1', categoryId: null, targetAccountId: 'WAL', transferTransactionId: 'L1_T_0' });
+    expect(a).toMatchObject({
+      entityId: 'L1',
+      categoryId: null,
+      targetAccountId: 'WAL',
+      transferTransactionId: 'L1_T_0',
+    });
     expect(e.get('L1_T_0')).toMatchObject({ accountId: 'WAL', amount: 40 });
     expect(e.get(`${c.entityId}_T_0`)).toMatchObject({ accountId: 'WAL', amount: 10 });
     consistent(e);
@@ -156,7 +355,10 @@ describe('a split with a transfer line, edited', () => {
   it('deletes the other side of a line made a category line again, or removed', () => {
     const synced = withSplit();
     const [l1, l2] = lines(synced, 'P');
-    for (const now of [[l1, { ...l2, categoryId: 'FOOD', transferAccountId: undefined }], [l1, { id: null, categoryId: 'FOOD', amount: -60, memo: '' }]]) {
+    for (const now of [
+      [l1, { ...l2, categoryId: 'FOOD', transferAccountId: undefined }],
+      [l1, { id: null, categoryId: 'FOOD', amount: -60, memo: '' }],
+    ]) {
       const e = folded(synced, edit(synced, now).log);
       expect(e.get('L2_T_0')?.isTombstone).toBe(true);
       expect(subs(e, 'P').every((s) => !s.targetAccountId)).toBe(true);
@@ -173,7 +375,10 @@ describe('a split with a transfer line, edited', () => {
 
   it('is made a plain transaction again, and its other side goes', () => {
     const synced = withSplit();
-    const e = folded(synced, record(emptyLog(), { edit: 'P', set: { lines: [], categoryId: 'FOOD', amount: -100 } }, synced, ids()).log);
+    const e = folded(
+      synced,
+      record(emptyLog(), { edit: 'P', set: { lines: [], categoryId: 'FOOD', amount: -100 } }, synced, ids()).log,
+    );
     expect(e.get('P')?.categoryId).toBe('FOOD');
     expect(e.get('L2_T_0')?.isTombstone).toBe(true);
     consistent(e);
@@ -183,7 +388,12 @@ describe('a split with a transfer line, edited', () => {
     const synced = withSplit();
     const [l1, l2] = lines(synced, 'P');
     const i = ids();
-    const out = record(emptyLog(), { edit: 'P', set: { lines: [l1, { ...l2, transferAccountId: undefined, categoryId: 'FOOD' }] } }, synced, i);
+    const out = record(
+      emptyLog(),
+      { edit: 'P', set: { lines: [l1, { ...l2, transferAccountId: undefined, categoryId: 'FOOD' }] } },
+      synced,
+      i,
+    );
     const undone = toggle(out.log, out.log.acts[0].id, synced, i);
     expect(undone?.refused).toBeUndefined();
     // Undone straight after, the two cancel out: the budget is as it was, the first other side included.
@@ -200,7 +410,10 @@ describe('a split with a transfer line, edited', () => {
     const synced = withSplit();
     const [l1, l2] = lines(synced, 'P');
     const once = folded(synced, edit(synced, [l1, { ...l2, categoryId: 'FOOD', transferAccountId: undefined }]).log);
-    const again = folded(once, edit(once, [l1, { ...lines(once, 'P')[1], categoryId: null, transferAccountId: 'SAV' }]).log);
+    const again = folded(
+      once,
+      edit(once, [l1, { ...lines(once, 'P')[1], categoryId: null, transferAccountId: 'SAV' }]).log,
+    );
     expect(subs(again, 'P')[1].transferTransactionId).toBe('L2_T_1');
     expect(again.get('L2_T_1')).toMatchObject({ accountId: 'SAV', amount: 60, isTombstone: false });
     consistent(again);
@@ -267,7 +480,28 @@ describe('the other side of a split’s transfer line', () => {
 
 describe('a scheduled split with a transfer line', () => {
   const schedule = (synced: Map<string, Entity>, i: Ids) => {
-    const out = record(emptyLog(), { addSchedule: { accountId: 'ACC', transferAccountId: null, date: '2026-10-25', amount: 0, payee: { id: null, name: 'Rent' }, categoryId: null, memo: '', flag: null, frequency: 'Monthly', lines: [{ id: null, categoryId: 'FOOD', amount: -20, memo: '' }, { id: null, categoryId: null, amount: -30, memo: '', transferAccountId: 'SAV' }] } }, synced, i);
+    const out = record(
+      emptyLog(),
+      {
+        addSchedule: {
+          accountId: 'ACC',
+          transferAccountId: null,
+          date: '2026-10-25',
+          amount: 0,
+          payee: { id: null, name: 'Rent' },
+          categoryId: null,
+          memo: '',
+          flag: null,
+          frequency: 'Monthly',
+          lines: [
+            { id: null, categoryId: 'FOOD', amount: -20, memo: '' },
+            { id: null, categoryId: null, amount: -30, memo: '', transferAccountId: 'SAV' },
+          ],
+        },
+      },
+      synced,
+      i,
+    );
     const e = folded(synced, out.log);
     const s = [...e.values()].find((x) => x.entityType === 'scheduledTransaction') as Entity;
     return { out, e, s };
@@ -275,7 +509,10 @@ describe('a scheduled split with a transfer line', () => {
 
   it('names the target and no other side, as desktop’s does', () => {
     const { e, s } = schedule(base(), ids());
-    expect(subs(e, s.entityId).map((l) => [l.targetAccountId, l.transferTransactionId])).toEqual([[null, null], ['SAV', null]]);
+    expect(subs(e, s.entityId).map((l) => [l.targetAccountId, l.transferTransactionId])).toEqual([
+      [null, null],
+      ['SAV', null],
+    ]);
   });
 
   it('is entered with desktop’s ids for the lines and their other sides', () => {

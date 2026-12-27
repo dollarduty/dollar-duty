@@ -11,7 +11,11 @@ const inr = currencyOf('hi_IN', null, 'en_IN');
 
 describe('a three-decimal currency', () => {
   it('never falls back to a rounded figure for an amount with a third decimal', () => {
-    const amount = amountFormatter((n) => kwd.format(n), (n) => kwd.format(n, 0), kwd);
+    const amount = amountFormatter(
+      (n) => kwd.format(n),
+      (n) => kwd.format(n, 0),
+      kwd,
+    );
     expect(amount(1.004).whole).toBeNull();
     expect(amount(1).whole).not.toBeNull();
   });
@@ -25,7 +29,11 @@ describe('a three-decimal currency', () => {
   });
 
   it('leaves two-decimal budgets as they were', () => {
-    const amount = amountFormatter((n) => inr.format(n), (n) => inr.format(n, 0), inr);
+    const amount = amountFormatter(
+      (n) => inr.format(n),
+      (n) => inr.format(n, 0),
+      inr,
+    );
     expect(amount(1.5).whole).toBeNull();
     expect(amount(12).whole).not.toBeNull();
     expect(passesFilter('overspent', [0, 0, -0.01], inr)).toBe(true);

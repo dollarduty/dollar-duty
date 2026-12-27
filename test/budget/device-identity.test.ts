@@ -8,7 +8,7 @@ const KEY = 'devices';
 let n = 0;
 const newGUID = () => `GUID-${++n}`;
 
-describe('this browser\'s device in each budget', () => {
+describe("this browser's device in each budget", () => {
   it('is unknown before any sync: no letter, and no GUID to send', () => {
     const id = deviceIdentity(new MemoryJournal(), KEY, newGUID);
     expect(id.shortDeviceId('/YNAB/Two.ynab4')).toBe('');
@@ -34,7 +34,7 @@ describe('this browser\'s device in each budget', () => {
     expect(id.deviceGUID('/YNAB/Two.ynab4')).toBe('GUID-DEVICE');
   });
 
-  it('keeps each budget\'s device apart', () => {
+  it("keeps each budget's device apart", () => {
     const id = deviceIdentity(new MemoryJournal(), KEY, newGUID);
     id.remember('/YNAB/One.ynab4', { deviceGUID: 'G1', shortDeviceId: 'A' });
     id.remember('/YNAB/Two.ynab4', { deviceGUID: 'G2', shortDeviceId: 'C' });

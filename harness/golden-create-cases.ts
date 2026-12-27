@@ -28,8 +28,14 @@ export interface CreateCase {
 
 /** What the maker asks desktop to create. */
 export const CREATE_CASES: Omit<CreateCase, 'dir' | 'month' | 'madeBy'>[] = [
-  { name: 'create-personal', create: { name: 'My Budget', type: 'Personal', currencyLocale: 'hi_IN', dateLocale: 'en_GB' } },
-  { name: 'create-business', create: { name: 'Shop & Co (2)', type: 'Business', currencyLocale: 'en_US', dateLocale: 'de_DE' } },
+  {
+    name: 'create-personal',
+    create: { name: 'My Budget', type: 'Personal', currencyLocale: 'hi_IN', dateLocale: 'en_GB' },
+  },
+  {
+    name: 'create-business',
+    create: { name: 'Shop & Co (2)', type: 'Business', currencyLocale: 'en_US', dateLocale: 'de_DE' },
+  },
 ];
 
 export function createCases(): CreateCase[] {
@@ -42,7 +48,8 @@ export function createCases(): CreateCase[] {
 }
 
 /** Files desktop writes for itself alone: its first backup and its per-machine settings. */
-export const isDesktopOnly = (path: string) => /(^|\/)Backup_[^/]*\.y4backup$/.test(path) || path.endsWith('.ybsettings');
+export const isDesktopOnly = (path: string) =>
+  /(^|\/)Backup_[^/]*\.y4backup$/.test(path) || path.endsWith('.ybsettings');
 
 /** The files under a budget folder on disk, by path inside it, less desktop's own. */
 export function filesOnDisk(budget: string): Map<string, string> {
@@ -71,35 +78,71 @@ export function categoriesOf(b: { files: Map<string, string> }): CategoryGroups 
   const full = [...b.files].find(([p]) => p.endsWith('/Budget.yfull'))?.[1];
   if (!full) throw new Error('no Budget.yfull');
   const all = [...parseFull(full).entities.values()];
-  const byPlace = (x: (typeof all)[number], y: (typeof all)[number]) => Number(x.sortableIndex) - Number(y.sortableIndex);
+  const byPlace = (x: (typeof all)[number], y: (typeof all)[number]) =>
+    Number(x.sortableIndex) - Number(y.sortableIndex);
   return all
     .filter((e) => e.entityType === 'masterCategory' && e.entityId !== 'MasterCategory/__Hidden__')
     .sort(byPlace)
-    .map((m) => [String(m.name), all.filter((e) => e.entityType === 'category' && e.masterCategoryId === m.entityId).sort(byPlace).map((e) => String(e.name))]);
+    .map((m) => [
+      String(m.name),
+      all
+        .filter((e) => e.entityType === 'category' && e.masterCategoryId === m.entityId)
+        .sort(byPlace)
+        .map((e) => String(e.name)),
+    ]);
 }
 
 /**
  * Dollar Duty's create of the same budget in the same month, into an empty YNAB folder. With `like`, it starts with that
  * budget's categories, so the two can be compared entity for entity; without, with Dollar Duty's own.
  */
-export async function phoneCreate(c: Pick<CreateCase, 'create' | 'month'>, like?: { files: Map<string, string> }): Promise<{ folderName: string; files: Map<string, string> }> {
+export async function phoneCreate(
+  c: Pick<CreateCase, 'create' | 'month'>,
+  like?: { files: Map<string, string> },
+): Promise<{ folderName: string; files: Map<string, string> }> {
   const io = new MemoryIO();
   let n = 0;
   const hex = () => (0x1a2b3c4d + n++).toString(16).toUpperCase();
   const { name, ...rest } = c.create;
   const b = like ? { ...rest, categories: categoriesOf(like) } : rest;
-  const made = await createBudget(io, '/YNAB', name, b, { deviceGUID: '00000000-0000-4000-8000-000000000001', friendlyName: 'Golden phone' }, c.month, hex);
+  const made = await createBudget(
+    io,
+    '/YNAB',
+    name,
+    b,
+    { deviceGUID: '00000000-0000-4000-8000-000000000001', friendlyName: 'Golden phone' },
+    c.month,
+    hex,
+  );
   const prefix = `${made.path}/`;
   return {
     folderName: made.path.slice('/YNAB/'.length),
-    files: new Map([...io.files].filter(([p]) => p.startsWith(prefix)).map(([p, text]) => [p.slice(prefix.length), text])),
+    files: new Map(
+      [...io.files].filter(([p]) => p.startsWith(prefix)).map(([p, text]) => [p.slice(prefix.length), text]),
+    ),
   };
 }
 
 const sortKeys = (v: unknown): unknown =>
-  Array.isArray(v) ? v.map(sortKeys) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, sortKeys((v as Record<string, unknown>)[k])])) : v;
+  Array.isArray(v)
+    ? v.map(sortKeys)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(
+          Object.keys(v)
+            .sort()
+            .map((k) => [k, sortKeys((v as Record<string, unknown>)[k])]),
+        )
+      : v;
 
-const DEVICE_FIELDS = ['formatVersion', 'shortDeviceId', 'hasFullKnowledge', 'knowledge', 'knowledgeInFullBudgetFile', 'lastDataVersionFullyKnown', 'highestDataVersionImported'];
+const DEVICE_FIELDS = [
+  'formatVersion',
+  'shortDeviceId',
+  'hasFullKnowledge',
+  'knowledge',
+  'knowledgeInFullBudgetFile',
+  'lastDataVersionFullyKnown',
+  'highestDataVersionImported',
+];
 
 /**
  * What a device reads of a created budget, with the random parts replaced by their form: the folder's layout, Budget.ymeta,
@@ -116,7 +159,8 @@ export function readable(b: { folderName: string; files: Map<string, string> }):
   const device = JSON.parse(b.files.get(`${data}/devices/A.ydevice`) ?? 'null') as Record<string, unknown> | null;
   if (!device) throw new Error('no devices/A.ydevice');
   const guid = String(device.deviceGUID);
-  if (!/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(guid)) throw new Error(`deviceGUID ${guid} is not a GUID`);
+  if (!/^[0-9A-F]{8}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{4}-[0-9A-F]{12}$/.test(guid))
+    throw new Error(`deviceGUID ${guid} is not a GUID`);
   const full = b.files.get(`${data}/${guid}/Budget.yfull`);
   if (!full) throw new Error(`no ${data}/${guid}/Budget.yfull`);
   return {
@@ -129,7 +173,10 @@ export function readable(b: { folderName: string; files: Map<string, string> }):
 }
 
 /** Where `phone` differs from `desktop`, as lines; none when a device reads the two the same. */
-export function compareCreated(desktop: { folderName: string; files: Map<string, string> }, phone: { folderName: string; files: Map<string, string> }): string[] {
+export function compareCreated(
+  desktop: { folderName: string; files: Map<string, string> },
+  phone: { folderName: string; files: Map<string, string> },
+): string[] {
   let d: Record<string, unknown>;
   let p: Record<string, unknown>;
   try {
@@ -144,5 +191,7 @@ export function compareCreated(desktop: { folderName: string; files: Map<string,
   }
   return Object.keys(d)
     .filter((k) => JSON.stringify(d[k]) !== JSON.stringify(p[k]))
-    .map((k) => `${k}: desktop ${JSON.stringify(d[k]).slice(0, 300)} / Dollar Duty ${JSON.stringify(p[k]).slice(0, 300)}`);
+    .map(
+      (k) => `${k}: desktop ${JSON.stringify(d[k]).slice(0, 300)} / Dollar Duty ${JSON.stringify(p[k]).slice(0, 300)}`,
+    );
 }

@@ -48,12 +48,18 @@ export function FreshStartDialog({ onClose }: { onClose: () => void }) {
       >
         <Stack style={{ gap: 12 }}>
           <Paragraph style={{ margin: 0 }}>
-            Makes a new budget from “{view.name}”, with the same accounts, categories, payees and targets. “{view.name}” stays exactly as it is.
+            Makes a new budget from “{view.name}”, with the same accounts, categories, payees and targets. “{view.name}”
+            stays exactly as it is.
           </Paragraph>
           <Paragraph style={{ margin: 0 }}>
-            Each account starts today with one starting balance: what it holds now, cleared and uncleared transactions together. There are no other transactions, and nothing is assigned. Closed accounts holding nothing are left out.
+            Each account starts today with one starting balance: what it holds now, cleared and uncleared transactions
+            together. There are no other transactions, and nothing is assigned. Closed accounts holding nothing are left
+            out.
           </Paragraph>
-          <Paragraph style={{ margin: 0 }}>Clear or reconcile your accounts first. An uncleared transaction becomes part of the starting balance, so don’t enter it again when it clears.</Paragraph>
+          <Paragraph style={{ margin: 0 }}>
+            Clear or reconcile your accounts first. An uncleared transaction becomes part of the starting balance, so
+            don’t enter it again when it clears.
+          </Paragraph>
           {plan && plan.left.length > 0 && (
             <div>
               <Paragraph style={{ margin: 0 }}>Not carried over:</Paragraph>
@@ -66,12 +72,22 @@ export function FreshStartDialog({ onClose }: { onClose: () => void }) {
           )}
           <Stack style={{ gap: 4 }}>
             <label htmlFor={nameId}>New budget’s name</label>
-            <TextField id={nameId} autoFocus value={name} onChange={(v) => {
+            <TextField
+              id={nameId}
+              autoFocus
+              value={name}
+              onChange={(v) => {
                 setProblem('');
                 setName(v);
-              }} disabled={busy || !plan} />
+              }}
+              disabled={busy || !plan}
+            />
           </Stack>
-          {!plan && <Paragraph role="alert" style={{ margin: 0, color: 'var(--d-neg-fg)' }}>The budget hasn’t been read yet. Try again in a moment.</Paragraph>}
+          {!plan && (
+            <Paragraph role="alert" style={{ margin: 0, color: 'var(--d-neg-fg)' }}>
+              The budget hasn’t been read yet. Try again in a moment.
+            </Paragraph>
+          )}
           {problem && (
             <Paragraph role="alert" style={{ margin: 0, color: 'var(--d-neg-fg)' }}>
               {problem}

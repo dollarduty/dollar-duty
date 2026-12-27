@@ -25,8 +25,29 @@ afterEach(() => {
 });
 
 const text = (el: Element | null) => el?.textContent?.replace(/[\s⁨⁩]+/g, ' ').trim();
-const progress = (underfunded: number): TargetProgress => ({ need: 50, asks: 50, over: 0, underfunded, funded: 50 - underfunded, left: underfunded, percent: 40, state: underfunded > 0 ? 'underfunded' : 'funded', due: 'month', day: 30 });
-const monthly: Target = { type: 'NEED', amount: 45, cadence: 1, cadenceFrequency: 1, day: null, wholeAmount: true, targetMonth: null, created: '2026-10-01', snoozed: null };
+const progress = (underfunded: number): TargetProgress => ({
+  need: 50,
+  asks: 50,
+  over: 0,
+  underfunded,
+  funded: 50 - underfunded,
+  left: underfunded,
+  percent: 40,
+  state: underfunded > 0 ? 'underfunded' : 'funded',
+  due: 'month',
+  day: 30,
+});
+const monthly: Target = {
+  type: 'NEED',
+  amount: 45,
+  cadence: 1,
+  cadenceFrequency: 1,
+  day: null,
+  wholeAmount: true,
+  targetMonth: null,
+  created: '2026-10-01',
+  snoozed: null,
+};
 const budget = { activity: () => ({ rows: [], amounts: {}, moved: [], total: 0 }), setTarget: vi.fn(async () => {}) };
 const c1 = category('C1', 'Fun', 'Fun');
 
@@ -38,7 +59,9 @@ function mount(node: ReturnType<typeof createElement>) {
 }
 
 function details(target?: Target, startOnTarget = false) {
-  const months: Month[] = [{ ...monthOf('2026-10', { C1: [1500, 0, 1500] }), targets: target ? { C1: progress(30) } : {} }];
+  const months: Month[] = [
+    { ...monthOf('2026-10', { C1: [1500, 0, 1500] }), targets: target ? { C1: progress(30) } : {} },
+  ];
   return mount(
     createElement(CategoryTransactionsSheet, {
       budget,
@@ -77,7 +100,14 @@ describe('a category’s Details sheet', () => {
 });
 
 describe('the category long-press menu', () => {
-  const view = { months: [monthOf('2026-10', { C1: [1500, 0, 1500] })], categories: [c1], hiddenCategories: [], currency, today: '2026-10-15', targets: {} };
+  const view = {
+    months: [monthOf('2026-10', { C1: [1500, 0, 1500] })],
+    categories: [c1],
+    hiddenCategories: [],
+    currency,
+    today: '2026-10-15',
+    targets: {},
+  };
   function Host() {
     const [sheet, setSheet] = useState<PlanSheet | null>(null);
     return createElement(
@@ -104,7 +134,17 @@ describe('the category long-press menu', () => {
         }),
     );
   }
-  const point = (type: string, x = 10, y = 10) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true, button: 0, clientX: x, clientY: y });
+  const point = (type: string, x = 10, y = 10) =>
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 3,
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: x,
+      clientY: y,
+    });
 
   it('keeps Create Target and reaches the target page', async () => {
     vi.useFakeTimers();
@@ -114,7 +154,9 @@ describe('the category long-press menu', () => {
     if (!row) throw new Error('no category row');
     await act(() => row.dispatchEvent(point('pointerdown')));
     await act(() => vi.advanceTimersByTime(HOLD_MENU_MS + 20));
-    const item = [...document.querySelectorAll<HTMLElement>('.hold-menu .bar-menu-item')].find((b) => text(b) === 'Create Target');
+    const item = [...document.querySelectorAll<HTMLElement>('.hold-menu .bar-menu-item')].find(
+      (b) => text(b) === 'Create Target',
+    );
     if (!item) throw new Error('no Create Target menu item');
     await act(() => item.click());
     await act(() => vi.advanceTimersByTime(1));

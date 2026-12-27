@@ -28,7 +28,9 @@ it('sign-in --start, then --finish in another run, trades the code with the veri
   vi.stubGlobal('fetch', async (to: string, init: { body: URLSearchParams }) => {
     if (!String(to).endsWith('/oauth2/token')) return new Response(JSON.stringify({ email: 'someone@example.com' }));
     asked.push(init.body);
-    return ok ? new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 14400 })) : new Response('invalid_grant', { status: 400 });
+    return ok
+      ? new Response(JSON.stringify({ access_token: 'a', refresh_token: 'r', expires_in: 14400 }))
+      : new Response('invalid_grant', { status: 400 });
   });
   await expect(run('sign-in', '--finish', 'WRONG')).rejects.toThrow(/copied whole/);
   expect(existsSync(begun)).toBe(true);
@@ -36,7 +38,9 @@ it('sign-in --start, then --finish in another run, trades the code with the veri
   expect(await run('sign-in', '--finish', 'CODE')).toContain('someone@example.com');
   expect(asked[1].get('code')).toBe('CODE');
   expect(asked[1].get('code_verifier')).toBe(verifier);
-  const digest = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))).toString('base64url');
+  const digest = Buffer.from(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))).toString(
+    'base64url',
+  );
   expect(digest).toBe(challenge);
   expect(existsSync(begun)).toBe(false);
 });

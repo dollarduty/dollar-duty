@@ -9,7 +9,16 @@ import { browserScreen, deviceView } from '../../engine/prefs/view';
 import { type KeyValue, memoryKeyValue, scopedKeyValue } from '../../engine/kv';
 import type { Phone } from './phone';
 import { type BrowseIO, type Entity, grantingLocks, MemoryIO, withSyncLock, writeEntries } from '../../engine/sync';
-import { builtInAppKey, DEMO_CONNECT, DEMO_LOCAL, DEMO_NYNAB, DEMO_ROWS, DEMO_SHOWCASE, SITE, STORAGE_PREFIX } from './config';
+import {
+  builtInAppKey,
+  DEMO_CONNECT,
+  DEMO_LOCAL,
+  DEMO_NYNAB,
+  DEMO_ROWS,
+  DEMO_SHOWCASE,
+  SITE,
+  STORAGE_PREFIX,
+} from './config';
 import { createConnectEnv } from './demo-connect';
 import { demoHistory } from './demo-history';
 
@@ -31,7 +40,9 @@ export const SHOWCASE_BUDGET = '/YNAB/Home Budget~5A0CA5E1.ynab4';
 export function createDemoEnv(): Phone {
   if (DEMO_CONNECT) return createConnectEnv({ existingFolder: () => load(DEMO_ROWS) });
   // The sample budget is the one open from the start, as it was before the demo had its own storage.
-  const memory = memoryKeyValue({ [`${STORAGE_PREFIX}open`]: DEMO_LOCAL ? LOCAL_BUDGET : DEMO_SHOWCASE ? SHOWCASE_BUDGET : DEMO_BUDGET });
+  const memory = memoryKeyValue({
+    [`${STORAGE_PREFIX}open`]: DEMO_LOCAL ? LOCAL_BUDGET : DEMO_SHOWCASE ? SHOWCASE_BUDGET : DEMO_BUDGET,
+  });
   // The look is the device's, like its view (below): kept in the browser, where index.html's first paint reads it, so a
   // reload keeps light or dark. Everything else stays in memory.
   const deviceKey = (k: string) => (k === APPEARANCE_KEY ? browserStorage : memory);
@@ -49,7 +60,10 @@ export function createDemoEnv(): Phone {
   const journal: Journal = { ...scoped, onOtherTab: () => undefined };
   const env: Env = {
     journal,
-    snapshot: { load: async (path) => cached.get(path) ?? null, save: async (path, entities) => void cached.set(path, entities) },
+    snapshot: {
+      load: async (path) => cached.get(path) ?? null,
+      save: async (path, entities) => void cached.set(path, entities),
+    },
     folder: DEMO_LOCAL ? lazyIO(loadLocal) : DEMO_SHOWCASE ? lazyIO(loadShowcase) : demoIO(DEMO_ROWS),
     exclusive: (fn, onWaiting) => withSyncLock('dollar-duty-sync-demo', fn, { locks, onWaiting }),
     clock: Date.now,
@@ -75,7 +89,11 @@ export function createDemoEnv(): Phone {
   // Which view this device gets is the device's, not the sample budget's: kept in the browser like the real app's, so
   // the demo's "Phone view" link, which leaves the demo for the main page, isn't sent straight back to the desktop.
   const view = deviceView(browserStorage, browserScreen);
-  return { env, device: { settings, builtInAppKey, storageKept: () => null, account, view, site: SITE }, storageBlocked: false };
+  return {
+    env,
+    device: { settings, builtInAppKey, storageKept: () => null, account, view, site: SITE },
+    storageBlocked: false,
+  };
 }
 
 /** The demo budget's folder, with `rows` transactions of made-up history. Its files load the first time it is read, so only the demo downloads them. */
@@ -108,9 +126,9 @@ export function lazyIO(fill: () => Promise<MemoryIO>): BrowseIO {
 /** The copy of a real budget the dev server hands over, in memory, so nothing reaches the copy. */
 async function loadLocal(): Promise<MemoryIO> {
   const response = await fetch('/__local-budget.json', { cache: 'no-store' });
-  const body = (await response.json().catch(() => ({ error: `The dev server answered ${response.status}; ?demo=local needs a server that gives it a budget at /__local-budget.json.` }))) as
-    | { name: string; files: Record<string, string> }
-    | { error: string };
+  const body = (await response.json().catch(() => ({
+    error: `The dev server answered ${response.status}; ?demo=local needs a server that gives it a budget at /__local-budget.json.`,
+  }))) as { name: string; files: Record<string, string> } | { error: string };
   if ('error' in body) throw new Error(body.error);
   const io = new MemoryIO();
   for (const [path, content] of Object.entries(body.files)) io.files.set(LOCAL_BUDGET + path, content);
@@ -118,7 +136,8 @@ async function loadLocal(): Promise<MemoryIO> {
 }
 
 /** The sample budget's files, as text by path. */
-const sampleFiles = () => import.meta.glob<string>('./demo-budget/**/*.{ymeta,ydevice,yfull,ydiff}', { query: '?raw', import: 'default' });
+const sampleFiles = () =>
+  import.meta.glob<string>('./demo-budget/**/*.{ymeta,ydevice,yfull,ydiff}', { query: '?raw', import: 'default' });
 const DATA = 'data1~D830554C/ACD9E8B4-8F14-601D-3F15-9A4E22298986';
 const DEVICE = 'ACD9E8B4-8F14-601D-3F15-9A4E22298986';
 
@@ -129,11 +148,21 @@ export async function loadShowcase(): Promise<MemoryIO> {
   for (const [path, content] of Object.entries(sampleFiles())) {
     if (path.endsWith('.ydiff')) continue; // the full file already holds it
     const text = await content();
-    io.files.set(SHOWCASE_BUDGET + path.slice('./demo-budget'.length), path.endsWith('.yfull') ? withGroups(text, showcaseGroups()) : text);
+    io.files.set(
+      SHOWCASE_BUDGET + path.slice('./demo-budget'.length),
+      path.endsWith('.yfull') ? withGroups(text, showcaseGroups()) : text,
+    );
   }
   const today = dayAt(Date.now());
   addItems(io, `${SHOWCASE_BUDGET}/${DATA}`, showcaseItems(today));
-  await writeEntries(io, SHOWCASE_BUDGET, 'targets', DEVICE, showcaseTargets(today), new Date(Date.now()).toISOString());
+  await writeEntries(
+    io,
+    SHOWCASE_BUDGET,
+    'targets',
+    DEVICE,
+    showcaseTargets(today),
+    new Date(Date.now()).toISOString(),
+  );
   return io;
 }
 
@@ -141,15 +170,31 @@ export async function loadShowcase(): Promise<MemoryIO> {
 function withGroups(yfull: string, groups: Record<string, unknown>[]): string {
   const full = JSON.parse(yfull);
   const hidden = full.masterCategories.filter((g: { entityId: string }) => g.entityId.startsWith('MasterCategory/'));
-  const stamped = groups.map((g) => ({ ...g, entityVersion: 'A-5', subCategories: (g.subCategories as object[]).map((c) => ({ ...c, entityVersion: 'A-6' })) }));
-  return JSON.stringify({ ...full, masterCategories: [...hidden, ...stamped], accounts: [], payees: [], transactions: [], scheduledTransactions: [], accountMappings: [], monthlyBudgets: [] });
+  const stamped = groups.map((g) => ({
+    ...g,
+    entityVersion: 'A-5',
+    subCategories: (g.subCategories as object[]).map((c) => ({ ...c, entityVersion: 'A-6' })),
+  }));
+  return JSON.stringify({
+    ...full,
+    masterCategories: [...hidden, ...stamped],
+    accounts: [],
+    payees: [],
+    transactions: [],
+    scheduledTransactions: [],
+    accountMappings: [],
+    monthlyBudgets: [],
+  });
 }
 
 /** Writes `items` as the change after the sample's last, each with its own version, A-68 onwards, as desktop would have stamped them. */
 function addItems(io: MemoryIO, data: string, unstamped: object[]): void {
   const items = unstamped.map((item, i) => ({ ...item, entityVersion: `A-${68 + i}`, isTombstone: false }));
   const end = 67 + items.length;
-  io.files.set(`${data}/A-67_A-${end}.ydiff`, JSON.stringify({ shortDeviceId: 'A', dataVersion: '4.2', startVersion: 'A-67', endVersion: `A-${end}`, items }));
+  io.files.set(
+    `${data}/A-67_A-${end}.ydiff`,
+    JSON.stringify({ shortDeviceId: 'A', dataVersion: '4.2', startVersion: 'A-67', endVersion: `A-${end}`, items }),
+  );
 }
 
 async function load(rows: number): Promise<MemoryIO> {
@@ -169,8 +214,22 @@ async function load(rows: number): Promise<MemoryIO> {
     autoFillCategoryId: ['A16', 'A17', 'A19', 'A9', 'A8', 'Category/__ImmediateIncome__'][i],
   }));
   addItems(io, `${DEMO_BUDGET}/${DATA}`, [
-    { entityType: 'account', entityId: 'DEMO-A1', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: -1 },
-    { entityType: 'account', entityId: 'DEMO-A2', accountName: 'Visa', accountType: 'CreditCard', onBudget: true, sortableIndex: 1 },
+    {
+      entityType: 'account',
+      entityId: 'DEMO-A1',
+      accountName: 'Checking',
+      accountType: 'Checking',
+      onBudget: true,
+      sortableIndex: -1,
+    },
+    {
+      entityType: 'account',
+      entityId: 'DEMO-A2',
+      accountName: 'Visa',
+      accountType: 'CreditCard',
+      onBudget: true,
+      sortableIndex: 1,
+    },
     ...payees,
     ...demoMonths(),
     ...(rows ? demoHistory(rows, dayAt(Date.now()), SPENDING, IMMEDIATE_INCOME) : []),
@@ -194,7 +253,14 @@ function demoMonths() {
     const m = month(offset);
     items.push({ entityType: 'monthlyBudget', entityId: `MB/${m}`, month: `${m}-01` });
     for (const [categoryId, budgeted] of Object.entries(plan)) {
-      items.push({ entityType: 'monthlyCategoryBudget', entityId: `MCB/${m}/${categoryId}`, parentMonthlyBudgetId: `MB/${m}`, categoryId, budgeted, overspendingHandling: null });
+      items.push({
+        entityType: 'monthlyCategoryBudget',
+        entityId: `MCB/${m}/${categoryId}`,
+        parentMonthlyBudgetId: `MB/${m}`,
+        categoryId,
+        budgeted,
+        overspendingHandling: null,
+      });
     }
     const spend: [string, string, number, string][] = [
       ['DEMO-A1', 'Category/__ImmediateIncome__', 2400, 'DEMO-P5'],
@@ -205,9 +271,18 @@ function demoMonths() {
       ['DEMO-A1', 'A19', offset ? -88.6 : -23.75, 'DEMO-P2'],
     ];
     for (const [accountId, categoryId, amount, payeeId] of spend) {
-      items.push({ entityType: 'transaction', entityId: `DEMO-T${n++}`, accountId, categoryId, amount, payeeId, date: `${m}-0${1 + (n % 9)}`, cleared: 'Cleared', accepted: true });
+      items.push({
+        entityType: 'transaction',
+        entityId: `DEMO-T${n++}`,
+        accountId,
+        categoryId,
+        amount,
+        payeeId,
+        date: `${m}-0${1 + (n % 9)}`,
+        cleared: 'Cleared',
+        accepted: true,
+      });
     }
   }
   return items;
 }
-

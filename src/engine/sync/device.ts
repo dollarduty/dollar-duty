@@ -23,7 +23,10 @@ export interface OpenDevice {
   readonly knowledge: Knowledge;
 }
 
-export function openDevice(letter: string, start: { entities: ReadonlyMap<string, Entity> | Entity[]; knowledge?: Knowledge | null }): OpenDevice {
+export function openDevice(
+  letter: string,
+  start: { entities: ReadonlyMap<string, Entity> | Entity[]; knowledge?: Knowledge | null },
+): OpenDevice {
   const entities = Array.isArray(start.entities) ? new Map(start.entities.map((e) => [e.entityId, e])) : start.entities;
   const replica = new Replica({ device: letter }, new Map(entities), start.knowledge?.counters ?? new Map());
   replica.importDiffs([]);
@@ -32,7 +35,9 @@ export function openDevice(letter: string, start: { entities: ReadonlyMap<string
     delete: (entityId) => void replica.delete(entityId),
     publish(deviceGUID, at) {
       const diff = replica.takeDiffToPublish(deviceGUID);
-      return diff && { name: diffFileName(diff.startVersion, diff.endVersion, letter), content: serializeDiff(diff, at) };
+      return (
+        diff && { name: diffFileName(diff.startVersion, diff.endVersion, letter), content: serializeDiff(diff, at) }
+      );
     },
     async receive(files) {
       // Desktop reads one device's folder at a time, each sorted by version.
@@ -41,8 +46,19 @@ export function openDevice(letter: string, start: { entities: ReadonlyMap<string
           const name = parseDiffFileName(f.name);
           return name ? [{ name, ref: f }] : [];
         })
-        .sort((a, b) => (a.name.device < b.name.device ? -1 : a.name.device > b.name.device ? 1 : 0) || compareForSort(a.name.start, b.name.start) || compareForSort(a.name.end, b.name.end));
-      const done = await importAvailable(replica, candidates as PlanInput<(typeof files)[number]>[], (f) => f.content, (f) => f.name, 'resilient');
+        .sort(
+          (a, b) =>
+            (a.name.device < b.name.device ? -1 : a.name.device > b.name.device ? 1 : 0) ||
+            compareForSort(a.name.start, b.name.start) ||
+            compareForSort(a.name.end, b.name.end),
+        );
+      const done = await importAvailable(
+        replica,
+        candidates as PlanInput<(typeof files)[number]>[],
+        (f) => f.content,
+        (f) => f.name,
+        'resilient',
+      );
       return { alreadyKnown: done.alreadyKnown };
     },
     get entities() {

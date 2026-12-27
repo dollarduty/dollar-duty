@@ -14,7 +14,16 @@ export function MemoText({ memo }: { memo: string | null | undefined }) {
         const key = at;
         at += p.text.length;
         return p.kind === 'link' ? (
-          <a key={key} href={p.href} target="_blank" rel="noopener noreferrer" className="dd-memo-link" title={p.href} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <a
+            key={key}
+            href={p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="dd-memo-link"
+            title={p.href}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
             {p.text}
           </a>
         ) : (

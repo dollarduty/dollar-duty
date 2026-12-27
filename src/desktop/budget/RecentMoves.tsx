@@ -40,7 +40,10 @@ export function useRecentMoves(): MovesState {
 }
 
 /** The categories with moves, by month (yyyy-mm), and how a row opens them. */
-export const MovesContext = createContext<{ movedIn: ReadonlyMap<string, ReadonlySet<string>>; show: (categoryId: string, month: string, from: HTMLElement) => void }>({ movedIn: new Map(), show: () => {} });
+export const MovesContext = createContext<{
+  movedIn: ReadonlyMap<string, ReadonlySet<string>>;
+  show: (categoryId: string, month: string, from: HTMLElement) => void;
+}>({ movedIn: new Map(), show: () => {} });
 
 export function movedInOf(state: MovesState): Map<string, Set<string>> {
   const out = new Map<string, Set<string>>();
@@ -61,7 +64,14 @@ export function MovesMark({ categoryId, month, name }: { categoryId: string; mon
   if (!movedIn.get(month)?.has(categoryId)) return null;
   const label = `Recent moves in ${name}, ${monthName(month, currency.dates)}`;
   return (
-    <button type="button" aria-label={label} title={label} aria-haspopup="dialog" onClick={(e) => show(categoryId, month, e.currentTarget)} className={`dd-moves-mark ${markStyle}`}>
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-haspopup="dialog"
+      onClick={(e) => show(categoryId, month, e.currentTarget)}
+      className={`dd-moves-mark ${markStyle}`}
+    >
       <Icon name="history" size={MOVES_GLYPH} />
     </button>
   );
@@ -90,7 +100,17 @@ const markStyle = css({
 function Figure({ amount }: { amount: number }) {
   const { currency } = useView();
   return (
-    <bdi dir="ltr" className="money" style={{ unicodeBidi: 'isolate', direction: 'ltr', fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', fontWeight: 'var(--fw-semibold)' }}>
+    <bdi
+      dir="ltr"
+      className="money"
+      style={{
+        unicodeBidi: 'isolate',
+        direction: 'ltr',
+        fontVariantNumeric: 'tabular-nums',
+        whiteSpace: 'nowrap',
+        fontWeight: 'var(--fw-semibold)',
+      }}
+    >
       {currency.format(currency.sign(amount) === 0 ? 0 : amount)}
     </bdi>
   );
@@ -103,7 +123,11 @@ function dayOf(at: number | null, dates: string): { key: string; date: string; a
   if (at === null) return { key: 'unknown', date: 'Date not known', ago: '' };
   const d = new Date(at);
   const days = Math.round((startOfDay(new Date()) - startOfDay(d)) / 86_400_000);
-  const date = new Intl.DateTimeFormat(dates.replace('_', '-'), { day: 'numeric', month: 'short', year: 'numeric' }).format(d);
+  const date = new Intl.DateTimeFormat(dates.replace('_', '-'), {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(d);
   // Only the two days the date alone doesn't say at a glance; older days are the date.
   const ago = days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : '';
   return { key: String(startOfDay(d)), date, ago };
@@ -170,16 +194,39 @@ function MoveRow({ move, nameOf }: { move: Move; nameOf: (id: string) => string 
 type Show = 'all' | 'moved' | 'assigned';
 
 /** Floats from `anchor`: the button over the categories, or the row's clock it was opened from. */
-export function RecentMovesPopover({ state, only, anchor, onShowAll, onClose }: { state: MovesState; only: { categoryId: string; month: string } | null; anchor: RefObject<Element | null>; onShowAll: () => void; onClose: () => void }) {
+export function RecentMovesPopover({
+  state,
+  only,
+  anchor,
+  onShowAll,
+  onClose,
+}: {
+  state: MovesState;
+  only: { categoryId: string; month: string } | null;
+  anchor: RefObject<Element | null>;
+  onShowAll: () => void;
+  onClose: () => void;
+}) {
   const view = useView();
   const { currency } = view;
   const [shown, setShown] = useState(PAGE);
   const [show, setShow] = useState<Show>('all');
-  const names = new Map([...view.groups.flatMap((g) => g.categories), ...view.hiddenCategories].map((c) => [c.id, c.name]));
+  const names = new Map(
+    [...view.groups.flatMap((g) => g.categories), ...view.hiddenCategories].map((c) => [c.id, c.name]),
+  );
   const nameOf = (id: string) => names.get(id) ?? 'A deleted category';
   const all = state.kind === 'read' ? state.moves.moves : [];
-  const forCategory = only ? all.filter((m) => m.month === only.month && (m.categoryId === only.categoryId || (m.kind === 'moved' && m.from === only.categoryId))) : all;
-  const listed = show === 'all' ? forCategory : forCategory.filter((m) => (show === 'moved' ? m.kind === 'moved' : m.kind !== 'moved'));
+  const forCategory = only
+    ? all.filter(
+        (m) =>
+          m.month === only.month &&
+          (m.categoryId === only.categoryId || (m.kind === 'moved' && m.from === only.categoryId)),
+      )
+    : all;
+  const listed =
+    show === 'all'
+      ? forCategory
+      : forCategory.filter((m) => (show === 'moved' ? m.kind === 'moved' : m.kind !== 'moved'));
   const days: { key: string; date: string; ago: string; moves: Move[] }[] = [];
   for (const m of listed.slice(0, shown)) {
     const day = dayOf(m.at, currency.dates);
@@ -189,7 +236,13 @@ export function RecentMovesPopover({ state, only, anchor, onShowAll, onClose }: 
   }
   const showWords = show === 'moved' ? 'moved money' : show === 'assigned' ? 'money assigned' : 'moves';
   return (
-    <Popover triggerRef={anchor} isOpen onOpenChange={(o) => !o && onClose()} placement="bottom start" className="dd-moves">
+    <Popover
+      triggerRef={anchor}
+      isOpen
+      onOpenChange={(o) => !o && onClose()}
+      placement="bottom start"
+      className="dd-moves"
+    >
       <PopoverDialog aria-labelledby="dd-moves-title" className="dd-activity-body">
         <header className="dd-activity-head">
           <DialogHeading id="dd-moves-title" slot="title">
@@ -223,7 +276,10 @@ export function RecentMovesPopover({ state, only, anchor, onShowAll, onClose }: 
                 No {showWords}
                 {only ? ` in ${nameOf(only.categoryId)} in ${monthName(only.month, currency.dates)}` : ''}.
               </p>
-              <p className="why">Money assigned to a category or moved between categories on any device is listed here once it has synced.</p>
+              <p className="why">
+                Money assigned to a category or moved between categories on any device is listed here once it has
+                synced.
+              </p>
             </div>
           )}
           {days.map((day) => (
@@ -248,7 +304,8 @@ export function RecentMovesPopover({ state, only, anchor, onShowAll, onClose }: 
           )}
           {state.kind === 'read' && state.moves.unreadable > 0 && (
             <p className="dd-moves-note">
-              {state.moves.unreadable > 0 && `${state.moves.unreadable === 1 ? 'One change file' : `${state.moves.unreadable} change files`} couldn’t be read yet; ${state.moves.unreadable === 1 ? 'its' : 'their'} moves are missing.`}
+              {state.moves.unreadable > 0 &&
+                `${state.moves.unreadable === 1 ? 'One change file' : `${state.moves.unreadable} change files`} couldn’t be read yet; ${state.moves.unreadable === 1 ? 'its' : 'their'} moves are missing.`}
             </p>
           )}
         </div>
@@ -268,9 +325,16 @@ export function RecentMovesPopover({ state, only, anchor, onShowAll, onClose }: 
 export function useMovesPopover() {
   const state = useRecentMoves();
   const button = useRef<HTMLButtonElement>(null);
-  const [moves, setMoves] = useState<{ only: { categoryId: string; month: string } | null; anchor: RefObject<Element | null> } | null>(null);
+  const [moves, setMoves] = useState<{
+    only: { categoryId: string; month: string } | null;
+    anchor: RefObject<Element | null>;
+  } | null>(null);
   const context = useMemo(
-    () => ({ movedIn: movedInOf(state), show: (categoryId: string, month: string, from: HTMLElement) => setMoves({ only: { categoryId, month }, anchor: { current: from } }) }),
+    () => ({
+      movedIn: movedInOf(state),
+      show: (categoryId: string, month: string, from: HTMLElement) =>
+        setMoves({ only: { categoryId, month }, anchor: { current: from } }),
+    }),
     [state],
   );
   const showAll = (anchor: RefObject<Element | null>) => setMoves({ only: null, anchor });
@@ -281,7 +345,16 @@ export function useMovesPopover() {
     /** Every move is on show, not one category's. */
     all,
     toggleAll: () => (all ? setMoves(null) : showAll(button)),
-    popover: moves && <RecentMovesPopover key={moves.only ? `${moves.only.categoryId} ${moves.only.month}` : 'all'} state={state} only={moves.only} anchor={moves.anchor} onShowAll={() => showAll(moves.anchor)} onClose={() => setMoves(null)} />,
+    popover: moves && (
+      <RecentMovesPopover
+        key={moves.only ? `${moves.only.categoryId} ${moves.only.month}` : 'all'}
+        state={state}
+        only={moves.only}
+        anchor={moves.anchor}
+        onShowAll={() => showAll(moves.anchor)}
+        onClose={() => setMoves(null)}
+      />
+    ),
   };
 }
 

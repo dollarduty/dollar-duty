@@ -38,14 +38,32 @@ export function ScheduleActions({ entry, schedule }: { entry: Entry; schedule: S
           <div className="ios-group">
             <label className="ios-row">
               <span className="ios-row-label grow">{REMINDER_WORDS.title}</span>
-              <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={!remind} checked={!remind} disabled={settingRemind} onChange={(e) => void chooseRemind(schedule.id, !e.currentTarget.checked)} />
+              <input
+                type="checkbox"
+                {...{ switch: '' }}
+                role="switch"
+                aria-checked={!remind}
+                checked={!remind}
+                disabled={settingRemind}
+                onChange={(e) => void chooseRemind(schedule.id, !e.currentTarget.checked)}
+              />
             </label>
           </div>
           {remind && <p className="ios-section-footer">{REMINDER_WORDS.off}</p>}
         </>
       )}
       <div className="ios-group">
-        <button type="button" className="ios-row tinted" onClick={() => keep({ enterSchedule: schedule.id, today: lists.today, ...(remind && !lines && derived.draft && { amount: ownAmount(derived.draft, schedule) }) })}>
+        <button
+          type="button"
+          className="ios-row tinted"
+          onClick={() =>
+            keep({
+              enterSchedule: schedule.id,
+              today: lists.today,
+              ...(remind && !lines && derived.draft && { amount: ownAmount(derived.draft, schedule) }),
+            })
+          }
+        >
           Enter in Register Now
         </button>
         {schedule.frequency !== 'Once' && (
@@ -90,11 +108,19 @@ export function TransactionActions({ entry }: { entry: Entry }) {
       {/* Desktop's Make recurring (a Monthly schedule like it, from next month) and Move to scheduler (once, on its date, so only for a day ahead). */}
       {!schedule && !original.splitLine && (
         <div className="ios-group">
-          <button type="button" className="ios-row tinted" onClick={() => keep({ toSchedule: original.id, move: false, today: lists.today })}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            onClick={() => keep({ toSchedule: original.id, move: false, today: lists.today })}
+          >
             Make Recurring
           </button>
           {original.date > lists.today && (
-            <button type="button" className="ios-row tinted" onClick={() => keep({ toSchedule: original.id, move: true, today: lists.today })}>
+            <button
+              type="button"
+              className="ios-row tinted"
+              onClick={() => keep({ toSchedule: original.id, move: true, today: lists.today })}
+            >
               Move to Scheduled Transactions
             </button>
           )}
@@ -102,17 +128,24 @@ export function TransactionActions({ entry }: { entry: Entry }) {
       )}
 
       {/* Desktop's Move to account; a split with a transfer, or one line of one, stays where it is. */}
-      {!picksAccount && !original.splitLine && !original.lines?.some((l) => l.transfer) && lists.accounts.some((a) => a.id !== original.accountId && a.id !== original.transferAccountId) && (
-        <div className="ios-group">
-          <button type="button" className="ios-row tinted" onClick={() => push('move')}>
-            Move to Account
-          </button>
-        </div>
-      )}
+      {!picksAccount &&
+        !original.splitLine &&
+        !original.lines?.some((l) => l.transfer) &&
+        lists.accounts.some((a) => a.id !== original.accountId && a.id !== original.transferAccountId) && (
+          <div className="ios-group">
+            <button type="button" className="ios-row tinted" onClick={() => push('move')}>
+              Move to Account
+            </button>
+          </div>
+        )}
 
       {!original.splitLine && (
         <div className="ios-group">
-          <button type="button" className="ios-row destructive" onClick={() => dispatch({ type: 'confirmDelete', open: true })}>
+          <button
+            type="button"
+            className="ios-row destructive"
+            onClick={() => dispatch({ type: 'confirmDelete', open: true })}
+          >
             {schedule ? 'Delete Scheduled Transaction' : 'Delete Transaction'}
           </button>
         </div>

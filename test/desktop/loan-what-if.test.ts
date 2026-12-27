@@ -5,7 +5,12 @@ import { loanPaymentBy, loanPlan } from '../../src/engine/budget/plan';
 import type { LoanTerms } from '../../src/engine/budget/model';
 import { paymentFor, payoff } from '../../src/engine/core/loans';
 
-const terms = (rate: number, payment: number, escrow = 0): LoanTerms => ({ kind: 'other', rates: { '2026-01-01': rate }, payments: { '2026-01-01': payment }, escrow: { '2026-01-01': escrow } });
+const terms = (rate: number, payment: number, escrow = 0): LoanTerms => ({
+  kind: 'other',
+  rates: { '2026-01-01': rate },
+  payments: { '2026-01-01': payment },
+  escrow: { '2026-01-01': escrow },
+});
 const TODAY = '2026-12-15';
 
 describe('loan what-ifs', () => {
@@ -35,7 +40,12 @@ describe('loan what-ifs', () => {
   });
 
   it('the target-date payment round-trips: it gets there, a cent less does not', () => {
-    for (const [owed, rate, escrow, months, once] of [[200_000_00, 6, 0, 120, 0], [15_000_00, 7.5, 50_00, 24, 1_000_00], [1_000_00, 0, 0, 3, 0], [500_000, 9, 0, 18, 0]]) {
+    for (const [owed, rate, escrow, months, once] of [
+      [200_000_00, 6, 0, 120, 0],
+      [15_000_00, 7.5, 50_00, 24, 1_000_00],
+      [1_000_00, 0, 0, 3, 0],
+      [500_000, 9, 0, 18, 0],
+    ]) {
       const pay = paymentFor(owed, rate, escrow, months, once)!;
       expect(payoff(owed, rate, pay, escrow, 0, '2026-12', once).months!).toBeLessThanOrEqual(months);
       const less = payoff(owed, rate, pay - 1, escrow, 0, '2026-12', once).months;

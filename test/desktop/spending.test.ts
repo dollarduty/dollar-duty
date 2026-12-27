@@ -3,13 +3,39 @@
 import { describe, expect, test } from 'vitest';
 import type { Report, ReportItem } from '../../src/engine/budget/reports';
 import { currencyOf } from '../../src/engine/core/currency';
-import { arrange, baseOf, budgetedFor, changeOf, lensRows, isOverBudget, movedBy, byDay, daysCounted, figures, type LensRow, type Period, payeesOf, rangeMonths, totalFigure, transactionsOf, typical } from '../../src/engine/budget/reports/spending';
+import {
+  arrange,
+  baseOf,
+  budgetedFor,
+  changeOf,
+  lensRows,
+  isOverBudget,
+  movedBy,
+  byDay,
+  daysCounted,
+  figures,
+  type LensRow,
+  type Period,
+  payeesOf,
+  rangeMonths,
+  totalFigure,
+  transactionsOf,
+  typical,
+} from '../../src/engine/budget/reports/spending';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 // Dec 2025 … Nov 2026: 12 months, the range is Nov 2026.
 const MONTHS = Array.from({ length: 12 }, (_, i) => (i === 0 ? '2025-12' : `2026-${String(i).padStart(2, '0')}`));
 const P: Period = { months: MONTHS, from: '2026-11', to: '2026-11', today: '2026-12-10', firstData: '2025-12' };
-const row = (key: string, values: number[], extra: Partial<LensRow> = {}): LensRow => ({ key, label: key, isGroup: false, group: null, values, children: [], ...extra });
+const row = (key: string, values: number[], extra: Partial<LensRow> = {}): LensRow => ({
+  key,
+  label: key,
+  isGroup: false,
+  group: null,
+  values,
+  children: [],
+  ...extra,
+});
 const none = new Map<string, number>();
 
 describe('typical', () => {
@@ -47,7 +73,14 @@ describe('comparisons', () => {
 
   test('a month still going is compared up to today’s day on both sides', () => {
     const now = { ...P, today: '2026-11-10' };
-    const day = new Map([['2026-05', 30], ['2026-06', 40], ['2026-07', 50], ['2026-08', 60], ['2026-09', 70], ['2026-10', 80]]);
+    const day = new Map([
+      ['2026-05', 30],
+      ['2026-06', 40],
+      ['2026-07', 50],
+      ['2026-08', 60],
+      ['2026-09', 70],
+      ['2026-10', 80],
+    ]);
     // Median of May–Oct up to the 10th: 55, not the whole months' 100.
     expect(baseOf(v, now, 'typical', day, 2)).toEqual({ value: 55, basis: 'typical' });
     expect(baseOf(v, now, 'prev', day, 2)).toEqual({ value: 80, basis: 'prev' });
@@ -58,8 +91,24 @@ describe('comparisons', () => {
   });
 
   test('byDay adds up each month’s items up to today’s day', () => {
-    const item = (id: string, date: string, amount: number, key = 'A'): ReportItem => ({ id, parentId: null, date, month: date.slice(0, 7), key, group: 'G', payee: null, accountId: 'X', memo: null, amount });
-    const items = [item('1', '2026-10-03', 10), item('2', '2026-10-10', 5), item('3', '2026-10-11', 99), item('4', '2026-10-01', 7, 'B')];
+    const item = (id: string, date: string, amount: number, key = 'A'): ReportItem => ({
+      id,
+      parentId: null,
+      date,
+      month: date.slice(0, 7),
+      key,
+      group: 'G',
+      payee: null,
+      accountId: 'X',
+      memo: null,
+      amount,
+    });
+    const items = [
+      item('1', '2026-10-03', 10),
+      item('2', '2026-10-10', 5),
+      item('3', '2026-10-11', 99),
+      item('4', '2026-10-01', 7, 'B'),
+    ];
     const at = byDay(items, '2026-11-10', 2);
     expect(at(row('A', [])).get('2026-10')).toBe(15);
     expect(at(row('G', [], { isGroup: true })).get('2026-10')).toBe(22);
@@ -116,8 +165,24 @@ describe('figures and the ranking', () => {
 describe('a month’s last day', () => {
   test('counts the month whole, and every other month whole too', async () => {
     const { isLastDay } = await import('../../src/engine/budget/reports/spending');
-    expect([isLastDay('2026-11-30'), isLastDay('2026-11-29'), isLastDay('2026-02-28'), isLastDay('2024-02-28')]).toEqual([true, false, true, false]);
-    const item = (date: string, amount: number): ReportItem => ({ id: date, parentId: null, date, month: date.slice(0, 7), key: 'A', group: null, payee: null, accountId: 'X', memo: null, amount });
+    expect([
+      isLastDay('2026-11-30'),
+      isLastDay('2026-11-29'),
+      isLastDay('2026-02-28'),
+      isLastDay('2024-02-28'),
+    ]).toEqual([true, false, true, false]);
+    const item = (date: string, amount: number): ReportItem => ({
+      id: date,
+      parentId: null,
+      date,
+      month: date.slice(0, 7),
+      key: 'A',
+      group: null,
+      payee: null,
+      accountId: 'X',
+      memo: null,
+      amount,
+    });
     expect(byDay([item('2026-10-31', 9)], '2026-11-30', 2)(null).get('2026-10')).toBe(9);
     expect(byDay([item('2026-10-31', 9)], '2026-11-29', 2)(null).get('2026-10')).toBeUndefined();
   });
@@ -135,7 +200,18 @@ describe('days and months', () => {
 });
 
 describe('the drill-down', () => {
-  const item = (id: string, month: string, amount: number, payee = 'Shop'): ReportItem => ({ id, parentId: null, date: `${month}-05`, month, key: 'food', group: 'G', payee, accountId: 'X', memo: null, amount });
+  const item = (id: string, month: string, amount: number, payee = 'Shop'): ReportItem => ({
+    id,
+    parentId: null,
+    date: `${month}-05`,
+    month,
+    key: 'food',
+    group: 'G',
+    payee,
+    accountId: 'X',
+    memo: null,
+    amount,
+  });
   const items = [
     ...['2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10'].map((m, i) => item(`b${i}`, m, 40)),
     item('n1', '2026-11', 45),
@@ -147,7 +223,9 @@ describe('the drill-down', () => {
     expect(list.map((i) => i.id)).toEqual(['n2', 'n1', 'n3']);
     expect([...outliers]).toEqual(['n2']);
     // The same 300 paid to the same payee before is not unusual.
-    expect([...transactionsOf(row('food', []), [...items, item('b6', '2026-10', 290, 'Garage')], P).outliers]).toEqual([]);
+    expect([...transactionsOf(row('food', []), [...items, item('b6', '2026-10', 290, 'Garage')], P).outliers]).toEqual(
+      [],
+    );
     expect(payeesOf(list, 2)).toEqual([
       { payee: 'Garage', amount: 300, count: 1 },
       { payee: 'Shop', amount: 40, count: 2 },
@@ -163,24 +241,82 @@ describe('against budget', () => {
   test('a category’s budget over the range, a group’s by all its categories the filter keeps, none by payee or for Uncategorized', () => {
     const members = { G: ['food', 'fuel', 'gym'] };
     const m = [...months, { month: '2026-11', categories: { gym: [30, 0, 0] as const } }];
-    expect(budgetedFor(row('food', [], { group: 'G' }), months, { from: '2026-11', to: '2026-11' }, 2, members, null)).toBe(450);
-    expect(budgetedFor(row('food', [], { group: 'G' }), months, { from: '2026-10', to: '2026-11' }, 2, members, null)).toBe(850);
+    expect(
+      budgetedFor(row('food', [], { group: 'G' }), months, { from: '2026-11', to: '2026-11' }, 2, members, null),
+    ).toBe(450);
+    expect(
+      budgetedFor(row('food', [], { group: 'G' }), months, { from: '2026-10', to: '2026-11' }, 2, members, null),
+    ).toBe(850);
     // The group counts gym, which nothing was spent in (it is not among the row's children), as YNAB's Assigned does.
-    expect(budgetedFor(row('G', [], { isGroup: true, children: [row('food', [])] }), m, { from: '2026-11', to: '2026-11' }, 2, members, null)).toBe(580);
-    expect(budgetedFor(row('G', [], { isGroup: true, children: [row('food', [])] }), m, { from: '2026-11', to: '2026-11' }, 2, members, ['food'])).toBe(450);
+    expect(
+      budgetedFor(
+        row('G', [], { isGroup: true, children: [row('food', [])] }),
+        m,
+        { from: '2026-11', to: '2026-11' },
+        2,
+        members,
+        null,
+      ),
+    ).toBe(580);
+    expect(
+      budgetedFor(
+        row('G', [], { isGroup: true, children: [row('food', [])] }),
+        m,
+        { from: '2026-11', to: '2026-11' },
+        2,
+        members,
+        ['food'],
+      ),
+    ).toBe(450);
     expect(budgetedFor(row('Shop', []), months, { from: '2026-11', to: '2026-11' }, 2, members, null)).toBeNull();
-    expect(budgetedFor(row('__Uncategorized__', [], { isGroup: true }), months, { from: '2026-11', to: '2026-11' }, 2, { __Uncategorized__: ['Category/__Uncategorized__'] }, null)).toBeNull();
+    expect(
+      budgetedFor(
+        row('__Uncategorized__', [], { isGroup: true }),
+        months,
+        { from: '2026-11', to: '2026-11' },
+        2,
+        { __Uncategorized__: ['Category/__Uncategorized__'] },
+        null,
+      ),
+    ).toBeNull();
   });
   test('over budget is flagged past a tenth of it and half a percent of everything', () => {
-    expect([isOverBudget(50, 450, 4000), isOverBudget(40, 450, 4000), isOverBudget(-10, 450, 4000)]).toEqual([true, false, false]);
-    const f = figures([row('food', [...Array(11).fill(0), 612.4], { group: 'G' })], P, 'budget', () => none, usd, () => 450).rows[0];
+    expect([isOverBudget(50, 450, 4000), isOverBudget(40, 450, 4000), isOverBudget(-10, 450, 4000)]).toEqual([
+      true,
+      false,
+      false,
+    ]);
+    const f = figures(
+      [row('food', [...Array(11).fill(0), 612.4], { group: 'G' })],
+      P,
+      'budget',
+      () => none,
+      usd,
+      () => 450,
+    ).rows[0];
     expect([f.base, f.delta, f.basis, f.flagged]).toEqual([450, 162.4, 'budget', true]);
   });
 });
 
 describe('what moved it', () => {
-  const it = (id: string, date: string, amount: number, payee: string): ReportItem => ({ id, parentId: null, date, month: date.slice(0, 7), key: 'food', group: 'G', payee, accountId: 'X', memo: null, amount });
-  const items = [it('1', '2026-10-03', 100, 'Shop'), it('2', '2026-10-20', 50, 'Market'), it('3', '2026-11-04', 130, 'Shop'), it('4', '2026-11-08', 90, 'Garage')];
+  const it = (id: string, date: string, amount: number, payee: string): ReportItem => ({
+    id,
+    parentId: null,
+    date,
+    month: date.slice(0, 7),
+    key: 'food',
+    group: 'G',
+    payee,
+    accountId: 'X',
+    memo: null,
+    amount,
+  });
+  const items = [
+    it('1', '2026-10-03', 100, 'Shop'),
+    it('2', '2026-10-20', 50, 'Market'),
+    it('3', '2026-11-04', 130, 'Shop'),
+    it('4', '2026-11-08', 90, 'Garage'),
+  ];
   test('each payee against the months before; together they make the row’s change', () => {
     const moved = movedBy(row('food', []), items, P, 'prev', 2);
     expect(moved).toEqual([
@@ -191,7 +327,9 @@ describe('what moved it', () => {
     expect(moved?.reduce((s, m) => s + m.delta, 0)).toBe(220 - 150);
   });
   test('a month still going counts the month before up to the same day; typical and budget have no payee list', () => {
-    expect(movedBy(row('food', []), items, { ...P, today: '2026-11-10' }, 'prev', 2)?.find((m) => m.payee === 'Market')).toBeUndefined();
+    expect(
+      movedBy(row('food', []), items, { ...P, today: '2026-11-10' }, 'prev', 2)?.find((m) => m.payee === 'Market'),
+    ).toBeUndefined();
     expect(movedBy(row('food', []), items, P, 'typical', 2)).toBeNull();
     expect(movedBy(row('food', []), items, P, 'budget', 2)).toBeNull();
   });
@@ -217,7 +355,15 @@ describe('the change column adds up', () => {
   });
 
   test('nothing on either side, or nothing against a budget, is not listed', () => {
-    const keys = (vs: 'prev' | 'typical' | 'budget') => figures(rows, P, vs, () => none, usd, () => 50).rows.map((f) => f.row.key);
+    const keys = (vs: 'prev' | 'typical' | 'budget') =>
+      figures(
+        rows,
+        P,
+        vs,
+        () => none,
+        usd,
+        () => 50,
+      ).rows.map((f) => f.row.key);
     expect(keys('prev')).not.toContain('never');
     expect(keys('prev')).not.toContain('insurance');
     expect(keys('budget')).not.toContain('car');
@@ -239,13 +385,35 @@ describe('the change column adds up', () => {
 
 describe('the lens rows', () => {
   test('the uncategorized group is called Uncategorized, as its one row is', () => {
-    const report = { months: MONTHS, rows: [{ kind: 'group', key: '__Uncategorized__', label: 'Uncategorized Transactions', values: Array(12).fill(0), children: [] }] } as unknown as Report;
+    const report = {
+      months: MONTHS,
+      rows: [
+        {
+          kind: 'group',
+          key: '__Uncategorized__',
+          label: 'Uncategorized Transactions',
+          values: Array(12).fill(0),
+          children: [],
+        },
+      ],
+    } as unknown as Report;
     expect(lensRows(report, 'group')[0].label).toBe('Uncategorized');
   });
 });
 
 describe('the change column adds up in a month still going', () => {
-  const item = (id: string, key: string, date: string, amount: number): ReportItem => ({ id, parentId: null, date, month: date.slice(0, 7), key, group: 'G', payee: null, accountId: 'X', memo: null, amount });
+  const item = (id: string, key: string, date: string, amount: number): ReportItem => ({
+    id,
+    parentId: null,
+    date,
+    month: date.slice(0, 7),
+    key,
+    group: 'G',
+    payee: null,
+    accountId: 'X',
+    memo: null,
+    amount,
+  });
   // November up to the 12th against October up to the 12th.
   const now: Period = { ...P, today: '2026-11-12' };
   const items = [
@@ -256,7 +424,8 @@ describe('the change column adds up in a month still going', () => {
     item('5', 'refund', '2026-10-02', -25),
     item('6', 'misc', '2026-11-09', 30),
   ];
-  const valuesOf = (key: string) => MONTHS.map((m) => items.filter((i) => i.key === key && i.month === m).reduce((s, i) => s + i.amount, 0));
+  const valuesOf = (key: string) =>
+    MONTHS.map((m) => items.filter((i) => i.key === key && i.month === m).reduce((s, i) => s + i.amount, 0));
   const rows = ['food', 'car', 'gift', 'refund', 'misc'].map((k) => row(k, valuesOf(k)));
   const upToDay = byDay(items, now.today, 2);
 

@@ -34,7 +34,9 @@ const COLORS: [token: string, role: string][] = [
 
 function Palette() {
   return (
-    <main style={{ background: 'var(--ios-grouped-bg)', color: 'var(--ios-label)', padding: '16px', minHeight: '100vh' }}>
+    <main
+      style={{ background: 'var(--ios-grouped-bg)', color: 'var(--ios-label)', padding: '16px', minHeight: '100vh' }}
+    >
       <h1 style={{ font: '700 28px/34px system-ui', margin: '0 0 12px' }}>Colours</h1>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'grid', gap: '8px' }}>
         {COLORS.map(([token, role]) => (
@@ -42,7 +44,13 @@ function Palette() {
             <span
               data-token={token}
               aria-hidden="true"
-              style={{ inlineSize: '44px', blockSize: '44px', borderRadius: '10px', background: `var(${token})`, boxShadow: 'inset 0 0 0 1px var(--ios-separator)' }}
+              style={{
+                inlineSize: '44px',
+                blockSize: '44px',
+                borderRadius: '10px',
+                background: `var(${token})`,
+                boxShadow: 'inset 0 0 0 1px var(--ios-separator)',
+              }}
             />
             <span style={{ display: 'grid' }}>
               <code style={{ font: '600 15px/20px ui-monospace, monospace' }}>{token}</code>
@@ -69,7 +77,9 @@ export const Light: Story = {
     // Every token resolves to a colour: a renamed or deleted token would leave its swatch transparent.
     for (const swatch of canvasElement.querySelectorAll<HTMLElement>('[data-token]')) {
       const { backgroundColor, backgroundImage } = getComputedStyle(swatch);
-      await expect(backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none', swatch.dataset.token).toBe(true);
+      await expect(backgroundColor !== 'rgba(0, 0, 0, 0)' || backgroundImage !== 'none', swatch.dataset.token).toBe(
+        true,
+      );
     }
   },
 };

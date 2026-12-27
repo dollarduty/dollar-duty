@@ -5,7 +5,18 @@
 // page that cannot scroll is put back at the top as soon as a turn scrolls it. A focused text field is left alone: iOS
 // scrolls a locked page on purpose to show it above the keyboard.
 
-type Win = Pick<Window, 'innerWidth' | 'scrollX' | 'scrollY' | 'scrollTo' | 'addEventListener' | 'removeEventListener' | 'getComputedStyle' | 'setTimeout' | 'clearTimeout'> & {
+type Win = Pick<
+  Window,
+  | 'innerWidth'
+  | 'scrollX'
+  | 'scrollY'
+  | 'scrollTo'
+  | 'addEventListener'
+  | 'removeEventListener'
+  | 'getComputedStyle'
+  | 'setTimeout'
+  | 'clearTimeout'
+> & {
   document: Pick<Document, 'documentElement' | 'activeElement'>;
 };
 
@@ -15,7 +26,10 @@ const SETTLE_MS = 2000;
 function typing(el: Element | null): boolean {
   if (!el) return false;
   if (el.tagName === 'TEXTAREA' || (el as HTMLElement).isContentEditable) return true;
-  return el.tagName === 'INPUT' && !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/.test((el as HTMLInputElement).type);
+  return (
+    el.tagName === 'INPUT' &&
+    !/^(button|checkbox|radio|range|submit|reset|color|file|image)$/.test((el as HTMLInputElement).type)
+  );
 }
 
 /** Puts a page that cannot scroll back at the top, if a turn left it scrolled. True when it moved it. */

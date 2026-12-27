@@ -51,7 +51,8 @@ export function SearchBox({
   const [at, setAt] = useState(0);
   const listId = useId();
   const offers = suggest !== false;
-  const all = offers && focused && !closed ? open.searchSuggestions(register, query).filter((s) => !suggest || suggest(s)) : [];
+  const all =
+    offers && focused && !closed ? open.searchSuggestions(register, query).filter((s) => !suggest || suggest(s)) : [];
   const pickable = all.map((s, i) => (s.text === null ? -1 : i)).filter((i) => i >= 0);
   const highlighted = pickable.includes(at) ? at : (pickable[0] ?? -1);
   const pick = (text: string) => {
@@ -61,7 +62,17 @@ export function SearchBox({
   return (
     <Stack style={{ position: 'relative', width }}>
       {/* Centred on the field's height, at its start in either direction. */}
-      <Icon name="search" size={14} style={{ position: 'absolute', insetInlineStart: pill ? 10 : 8, top: '50%', transform: 'translateY(-50%)', color: 'var(--d-muted)' }} />
+      <Icon
+        name="search"
+        size={14}
+        style={{
+          position: 'absolute',
+          insetInlineStart: pill ? 10 : 8,
+          top: '50%',
+          transform: 'translateY(-50%)',
+          color: 'var(--d-muted)',
+        }}
+      />
       <input
         type="search"
         data-dd-find=""
@@ -110,8 +121,33 @@ export function SearchBox({
         }}
         className={css(
           pill
-            ? { font: 'inherit', boxSizing: 'border-box', width: '100%', height: 28, paddingBlock: 0, paddingInline: '30px 12px', borderRadius: 'var(--d-radius-pill)', border: '1px solid var(--d-card-line)', background: 'var(--d-chip)', color: 'var(--d-text)', outline: 0, ':hover': { borderColor: 'var(--d-chip-line)' }, ':focus': { borderColor: 'var(--d-focus)', background: 'var(--d-card)' } }
-            : { font: 'inherit', width: '100%', paddingBlock: 6, paddingInline: '28px 8px', borderRadius: 8, border: `1px solid var(--d-input-line)`, background: 'var(--d-card)', color: 'var(--d-text)', outline: 0, ':focus': { borderColor: 'var(--d-focus)', background: 'var(--d-card)' } },
+            ? {
+                font: 'inherit',
+                boxSizing: 'border-box',
+                width: '100%',
+                height: 28,
+                paddingBlock: 0,
+                paddingInline: '30px 12px',
+                borderRadius: 'var(--d-radius-pill)',
+                border: '1px solid var(--d-card-line)',
+                background: 'var(--d-chip)',
+                color: 'var(--d-text)',
+                outline: 0,
+                ':hover': { borderColor: 'var(--d-chip-line)' },
+                ':focus': { borderColor: 'var(--d-focus)', background: 'var(--d-card)' },
+              }
+            : {
+                font: 'inherit',
+                width: '100%',
+                paddingBlock: 6,
+                paddingInline: '28px 8px',
+                borderRadius: 8,
+                border: `1px solid var(--d-input-line)`,
+                background: 'var(--d-card)',
+                color: 'var(--d-text)',
+                outline: 0,
+                ':focus': { borderColor: 'var(--d-focus)', background: 'var(--d-card)' },
+              },
         )}
       />
       {all.length > 0 && (
@@ -122,7 +158,22 @@ export function SearchBox({
           // Keeps the field focused while a row is clicked. It hangs from the field's end in the register's toolbar, at the
           // window's end, and from its start in the budget's corner (the pill), at the window's start.
           onMouseDown={(e) => e.preventDefault()}
-          className={css({ position: 'absolute', top: '100%', ...(pill ? { insetInlineStart: 0 } : { insetInlineEnd: 0 }), marginTop: 2, minWidth: '100%', maxWidth: 380, maxHeight: 320, overflowY: 'auto', zIndex: 20, padding: '5px 0', borderRadius: 10, backgroundColor: 'var(--d-card)', color: 'var(--d-text)', boxShadow: 'var(--d-elevation-2)' })}
+          className={css({
+            position: 'absolute',
+            top: '100%',
+            ...(pill ? { insetInlineStart: 0 } : { insetInlineEnd: 0 }),
+            marginTop: 2,
+            minWidth: '100%',
+            maxWidth: 380,
+            maxHeight: 320,
+            overflowY: 'auto',
+            zIndex: 20,
+            padding: '5px 0',
+            borderRadius: 10,
+            backgroundColor: 'var(--d-card)',
+            color: 'var(--d-text)',
+            boxShadow: 'var(--d-elevation-2)',
+          })}
         >
           {all.map((s, i) => (
             <div
@@ -136,7 +187,16 @@ export function SearchBox({
               onMouseEnter={() => s.text !== null && setAt(i)}
               onClick={() => s.text !== null && pick(s.text)}
               onKeyDown={() => {}}
-              className={css({ padding: '4px 10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', fontStyle: s.text === null ? 'italic' : undefined, color: s.text === null ? 'var(--d-text-2)' : undefined, backgroundColor: i === highlighted ? 'var(--d-band)' : undefined })}
+              className={css({
+                padding: '4px 10px',
+                whiteSpace: 'nowrap',
+                overflow: 'hidden',
+                textOverflow: 'ellipsis',
+                cursor: 'pointer',
+                fontStyle: s.text === null ? 'italic' : undefined,
+                color: s.text === null ? 'var(--d-text-2)' : undefined,
+                backgroundColor: i === highlighted ? 'var(--d-band)' : undefined,
+              })}
             >
               {s.prefix && <span style={{ color: 'var(--d-text-2)' }}>{s.prefix}</span>}
               <span style={{ fontWeight: s.heading ? 'var(--fw-semibold)' : undefined }}>{s.description}</span>

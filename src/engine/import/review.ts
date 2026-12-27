@@ -80,7 +80,10 @@ export function createImportReview(file: ImportFile, today: string, language: st
     const { signal } = ac;
     set({ made: null, progress: null, error: null, instead: false });
     try {
-      const made = await nynabToBudgetStaged(source, formats, today, rules, { signal, onProgress: (progress) => signal.aborted || set({ progress }) });
+      const made = await nynabToBudgetStaged(source, formats, today, rules, {
+        signal,
+        onProgress: (progress) => signal.aborted || set({ progress }),
+      });
       if (signal.aborted) return;
       set({ made, shown: made, progress: null });
       if (rules !== 'nynab' || made.report.ok) return;
@@ -112,7 +115,8 @@ export function createImportReview(file: ImportFile, today: string, language: st
     },
 
     /** The budget's currency: a chosen format's own when the export names none (Actual's). */
-    iso: () => (file.actual && state.formats && desktopCulture(state.formats.currencyLocale)?.iso) || suggested.currency,
+    iso: () =>
+      (file.actual && state.formats && desktopCulture(state.formats.currencyLocale)?.iso) || suggested.currency,
     /** The currency its money is shown in. Only when there are formats. */
     currency(formats: ImportFormats) {
       return currencyOf(formats.currencyLocale, this.iso(), formats.dateLocale, state.look ?? undefined);
@@ -140,16 +144,24 @@ export function createImportReview(file: ImportFile, today: string, language: st
      * Imports it. It converts once more, so a slow plan says what it is doing and can be stopped before anything is
      * written. `onWriting`: from here it can't be left until it is done. `open` shows the new budget.
      */
-    async run(host: { write: (source: ImportSource) => Promise<string>; onWriting: (writing: boolean) => void; open: (path: string, made: Converted) => void | Promise<void> }) {
+    async run(host: {
+      write: (source: ImportSource) => Promise<string>;
+      onWriting: (writing: boolean) => void;
+      open: (path: string, made: Converted) => void | Promise<void>;
+    }) {
       const { formats, look, name, rules, types } = state;
       if (!formats || !this.ready()) return;
       const ac = new AbortController();
       importing = ac;
       set({ failure: null, importing: { phase: 'converting', progress: null } });
-      const at = (phase: 'writing' | 'opening') => set({ importing: { phase, progress: state.importing?.progress ?? null } });
+      const at = (phase: 'writing' | 'opening') =>
+        set({ importing: { phase, progress: state.importing?.progress ?? null } });
       try {
         const budget = file.actual ? actualToNynab(file.actual, today, types) : source;
-        const fresh = await nynabToBudgetStaged(budget, formats, today, rules, { signal: ac.signal, onProgress: (progress) => set({ importing: { phase: 'converting', progress } }) });
+        const fresh = await nynabToBudgetStaged(budget, formats, today, rules, {
+          signal: ac.signal,
+          onProgress: (progress) => set({ importing: { phase: 'converting', progress } }),
+        });
         if (!fresh.report.ok) throw new Error(fresh.report.problems.join(' '));
         host.onWriting(true);
         at('writing');

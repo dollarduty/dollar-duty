@@ -10,7 +10,13 @@ import { signOut } from '../../src/adapters/browser';
 import { dropboxFolder, idbKept, type KeptStore } from '../../src/adapters/browser/dropbox';
 import { rawGet } from '../support/idb';
 
-const TOKEN = { accessToken: 'token', refreshToken: 'refresh', expiresAt: Date.now() + 3_600_000, appKey: 'key', accountId: 'dbid:test' };
+const TOKEN = {
+  accessToken: 'token',
+  refreshToken: 'refresh',
+  expiresAt: Date.now() + 3_600_000,
+  appKey: 'key',
+  accountId: 'dbid:test',
+};
 
 /** A fetch that never answers, and says when a request was cancelled. */
 function silent() {
@@ -42,7 +48,13 @@ describe('downloads', () => {
     const downloads: string[] = [];
     const fetch = (async (url: string, init?: RequestInit) => {
       if (url.endsWith('/files/list_folder')) {
-        const entries = Object.entries(revs).map(([name, rev]) => ({ '.tag': 'file', name, path_display: `/YNAB/b.ynab4/data/X/${name}`, rev, server_modified: '2026-10-18T00:00:00Z' }));
+        const entries = Object.entries(revs).map(([name, rev]) => ({
+          '.tag': 'file',
+          name,
+          path_display: `/YNAB/b.ynab4/data/X/${name}`,
+          rev,
+          server_modified: '2026-10-18T00:00:00Z',
+        }));
         return new Response(JSON.stringify({ entries, cursor: 'c', has_more: false }), { status: 200 });
       }
       const path = JSON.parse(new Headers(init?.headers).get('Dropbox-API-Arg')!).path as string;
@@ -102,7 +114,12 @@ describe('downloads kept between launches', () => {
     const downloads: string[] = [];
     const fetch = (async (url: string, init?: RequestInit) => {
       if (url.endsWith('/files/list_folder')) {
-        const entries = Object.entries(revs).map(([name, rev]) => ({ '.tag': 'file', name, path_display: `${DIR}/${name}`, rev }));
+        const entries = Object.entries(revs).map(([name, rev]) => ({
+          '.tag': 'file',
+          name,
+          path_display: `${DIR}/${name}`,
+          rev,
+        }));
         return new Response(JSON.stringify({ entries, cursor: 'c', has_more: false }), { status: 200 });
       }
       const path = JSON.parse(new Headers(init?.headers).get('Dropbox-API-Arg')!).path as string;
@@ -240,7 +257,11 @@ describe('the IndexedDB store', () => {
   it('stores each row in the files store of the dollar-duty-dropbox database, keyed by account and path', async () => {
     const factory = new IDBFactory();
     await idbKept(factory).put(A, '/x/a', { rev: 'r1', text: 'one' });
-    expect(await rawGet(factory, 'dollar-duty-dropbox', 'files', `${A}\n/x/a`)).toEqual({ rev: 'r1', text: 'one', at: expect.any(Number) });
+    expect(await rawGet(factory, 'dollar-duty-dropbox', 'files', `${A}\n/x/a`)).toEqual({
+      rev: 'r1',
+      text: 'one',
+      at: expect.any(Number),
+    });
   });
 
   it('keeps nothing, and does not throw, when the database cannot be opened', async () => {
@@ -304,7 +325,9 @@ describe('a request Dropbox never answers', () => {
         const body = new ReadableStream<Uint8Array>({
           async pull(controller) {
             if (sent === stallAfter) {
-              await new Promise((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))));
+              await new Promise((_, reject) =>
+                init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))),
+              );
             }
             await new Promise((r) => setTimeout(r, 10_000));
             if (sent++ === chunks) return controller.close();
@@ -313,7 +336,9 @@ describe('a request Dropbox never answers', () => {
         });
         return new Response(body, { status: 200 });
       }) as unknown as typeof globalThis.fetch;
-    const slow = dropboxFolder({ fetch: trickle(9, null), timeoutMs: 30_000 }).read('/YNAB/b.ynab4/data/X/Budget.yfull');
+    const slow = dropboxFolder({ fetch: trickle(9, null), timeoutMs: 30_000 }).read(
+      '/YNAB/b.ynab4/data/X/Budget.yfull',
+    );
     await vi.advanceTimersByTimeAsync(100_000);
     expect(await slow).toBe('xxxxxxxxx');
     const stalled = dropboxFolder({ fetch: trickle(9, 3), timeoutMs: 30_000 })
@@ -332,7 +357,8 @@ describe('Dropbox asking to slow down', () => {
       urls.push(url);
       const status = statuses[urls.length - 1] ?? 200;
       const headers = retryAfter && status !== 200 ? { 'Retry-After': retryAfter } : undefined;
-      if (url.endsWith('/files/list_folder')) return new Response(JSON.stringify({ entries: [], cursor: 'c', has_more: false }), { status, headers });
+      if (url.endsWith('/files/list_folder'))
+        return new Response(JSON.stringify({ entries: [], cursor: 'c', has_more: false }), { status, headers });
       return new Response(status === 200 ? 'ok' : 'busy', { status, headers });
     }) as unknown as typeof globalThis.fetch;
     return { io: dropboxFolder({ fetch }), urls };
@@ -374,7 +400,10 @@ describe('Dropbox asking to slow down', () => {
 
   it('gives up after a few tries and says Dropbox is busy', async () => {
     const d = throttled([429, 429, 429, 429, 429], '1');
-    const result = d.io.read(FILE).then(() => 'read', (e: Error) => e.message);
+    const result = d.io.read(FILE).then(
+      () => 'read',
+      (e: Error) => e.message,
+    );
     await vi.advanceTimersByTimeAsync(10_000);
     expect(await result).toMatch(/Dropbox didn’t respond \(429\)/);
     expect(d.urls).toHaveLength(4);
@@ -389,7 +418,10 @@ describe('Dropbox asking to slow down', () => {
 
   it('does not send a create again: a refused one fails at once', async () => {
     const d = throttled([429], '1');
-    const result = d.io.create('/YNAB/b.ynab4/data/X/A-1_B-1.ydiff', '{}').then(() => 'created', (e: Error) => e.message);
+    const result = d.io.create('/YNAB/b.ynab4/data/X/A-1_B-1.ydiff', '{}').then(
+      () => 'created',
+      (e: Error) => e.message,
+    );
     await vi.advanceTimersByTimeAsync(10_000);
     expect(await result).toMatch(/\(429\)/);
     expect(d.urls).toHaveLength(1);
@@ -397,7 +429,10 @@ describe('Dropbox asking to slow down', () => {
 
   it('lets a create conflict through', async () => {
     const d = throttled([409]);
-    const result = d.io.create('/YNAB/b.ynab4/data/X/A-1_B-1.ydiff', '{}').then(() => 'created', (e: Error) => e.message);
+    const result = d.io.create('/YNAB/b.ynab4/data/X/A-1_B-1.ydiff', '{}').then(
+      () => 'created',
+      (e: Error) => e.message,
+    );
     await vi.advanceTimersByTimeAsync(10_000);
     expect(await result).toMatch(/\(409\)/);
     expect(d.urls).toHaveLength(1);
@@ -411,7 +446,10 @@ describe('an expired token with downloads in flight', () => {
 
   /** The refresh endpoint is reached through globalThis.fetch; downloads go through the fetch given to the folder. */
   function expired(refresh: (n: number) => Response | Promise<Response>) {
-    localStorage.setItem('dollar-duty.dropbox.token', JSON.stringify({ ...TOKEN, accessToken: 'old', expiresAt: Date.now() - 1_000 }));
+    localStorage.setItem(
+      'dollar-duty.dropbox.token',
+      JSON.stringify({ ...TOKEN, accessToken: 'old', expiresAt: Date.now() - 1_000 }),
+    );
     const refreshes: number[] = [];
     const bearers: string[] = [];
     vi.stubGlobal(
@@ -422,7 +460,9 @@ describe('an expired token with downloads in flight', () => {
         const answer = refresh(refreshes.length);
         return Promise.race([
           answer,
-          new Promise<Response>((_, reject) => init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')))),
+          new Promise<Response>((_, reject) =>
+            init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError'))),
+          ),
         ]);
       }),
     );
@@ -434,7 +474,8 @@ describe('an expired token with downloads in flight', () => {
     const readAll = () => Promise.allSettled(Array.from({ length: CALLERS }, () => io.read(FILE)));
     return { refreshes, bearers, readAll, io };
   }
-  const fresh = (n: number) => new Response(JSON.stringify({ access_token: `new${n}`, expires_in: 14_400 }), { status: 200 });
+  const fresh = (n: number) =>
+    new Response(JSON.stringify({ access_token: `new${n}`, expires_in: 14_400 }), { status: 200 });
 
   afterEach(() => vi.unstubAllGlobals());
 
@@ -499,7 +540,11 @@ describe('why a request failed', () => {
     return dropboxFolder({ fetch });
   }
   const summary = (s: string) => JSON.stringify({ error_summary: s, error: { '.tag': s.split('/')[0] } });
-  const kindOf = (p: Promise<unknown>) => p.then(() => 'ok', (e: { kind?: string }) => e.kind ?? 'none');
+  const kindOf = (p: Promise<unknown>) =>
+    p.then(
+      () => 'ok',
+      (e: { kind?: string }) => e.kind ?? 'none',
+    );
 
   it('says the token was refused, the file is there, Dropbox is full, or the connection dropped', async () => {
     expect(await kindOf(failing(409, summary('path/conflict/file/..')).create('/YNAB/f', 'x'))).toBe('conflict');
@@ -509,8 +554,10 @@ describe('why a request failed', () => {
     expect(await kindOf(failing(401, summary('expired_access_token/..')).read('/YNAB/f'))).toBe('signed-out');
   });
 
-  it('keeps Dropbox\'s error_summary for any other refusal, and a missing folder still lists as empty', async () => {
-    const other = await failing(409, summary('path/malformed_path/..')).read('/YNAB/f').catch((e: Error) => e.message);
+  it("keeps Dropbox's error_summary for any other refusal, and a missing folder still lists as empty", async () => {
+    const other = await failing(409, summary('path/malformed_path/..'))
+      .read('/YNAB/f')
+      .catch((e: Error) => e.message);
     expect(other).toMatch(/path\/malformed_path/);
     expect(await failing(409, summary('path/not_found/..')).list('/YNAB/gone')).toEqual([]);
   });
@@ -523,7 +570,8 @@ describe('a dropped connection', () => {
     const fetch = (async (url: string) => {
       calls.push(url.split('/2/')[1]);
       if (calls.length <= drops) throw new TypeError('Load failed');
-      if (url.endsWith('/files/list_folder')) return new Response(JSON.stringify({ entries: [], cursor: 'c', has_more: false }), { status: 200 });
+      if (url.endsWith('/files/list_folder'))
+        return new Response(JSON.stringify({ entries: [], cursor: 'c', has_more: false }), { status: 200 });
       return new Response('text', { status: 200 });
     }) as unknown as typeof globalThis.fetch;
     return { io: dropboxFolder({ fetch }), calls };

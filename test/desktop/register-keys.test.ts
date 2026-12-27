@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest';
 import { clearedToggle, registerKey } from '../../src/desktop/model/register-keys';
 
 // YNAB 4's Register.keyDownHandler and toggleClearSelectedTransactions.
-const k = (key: string, mods: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }> = {}, code = '') => ({ key, code, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods });
+const k = (
+  key: string,
+  mods: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }> = {},
+  code = '',
+) => ({ key, code, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods });
 
 describe('register keys', () => {
   it('reads ⌘ on a Mac and Ctrl elsewhere', () => {
@@ -48,8 +52,18 @@ describe('register keys', () => {
     expect(registerKey(k('c', { metaKey: true }), true, false)).toBeNull();
   });
   it('clears unless every unreconciled row is cleared; reconciled rows never count', () => {
-    expect(clearedToggle([{ cleared: false, reconciled: false }, { cleared: true, reconciled: false }])).toBe(true);
-    expect(clearedToggle([{ cleared: true, reconciled: false }, { cleared: true, reconciled: true }])).toBe(false);
+    expect(
+      clearedToggle([
+        { cleared: false, reconciled: false },
+        { cleared: true, reconciled: false },
+      ]),
+    ).toBe(true);
+    expect(
+      clearedToggle([
+        { cleared: true, reconciled: false },
+        { cleared: true, reconciled: true },
+      ]),
+    ).toBe(false);
     expect(clearedToggle([{ cleared: true, reconciled: true }])).toBeNull();
   });
 });

@@ -8,7 +8,9 @@
 export function findScore(name: string, query: string): number | null {
   const q = squash(query);
   if (!q) return 0;
-  const words = fold(name).split(/[^\p{L}\p{N}]+/u).filter(Boolean);
+  const words = fold(name)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
   const text = words.join('');
   if (!text) return null;
   if (text === q) return 0;
@@ -22,7 +24,11 @@ export function findScore(name: string, query: string): number | null {
   if (starts.some((s) => text.startsWith(q, s))) return 2;
   if (text.includes(q)) return 3;
   if (byWordStarts(words, q)) return 4;
-  if (q.length >= 4 && starts.some((s) => [q.length - 1, q.length, q.length + 1].some((n) => withinOneSlip(text.slice(s, s + n), q)))) return 5;
+  if (
+    q.length >= 4 &&
+    starts.some((s) => [q.length - 1, q.length, q.length + 1].some((n) => withinOneSlip(text.slice(s, s + n), q)))
+  )
+    return 5;
   return null;
 }
 
@@ -40,7 +46,10 @@ export function findAll<T>(items: readonly T[], query: string, name: (item: T) =
  * Categories matching by their own name or their group's, kept together by group: the group with the best match comes
  * first, and inside a group the best match first. Equal matches keep the budget's order.
  */
-export function findCategories<T extends { name: string; group: string }>(categories: readonly T[], query: string): T[] {
+export function findCategories<T extends { name: string; group: string }>(
+  categories: readonly T[],
+  query: string,
+): T[] {
   if (!squash(query)) return [...categories];
   const scored = categories.flatMap((c, i) => {
     const own = findScore(c.name, query);
@@ -73,7 +82,8 @@ function byWordStarts(words: string[], q: string): boolean {
     if (qi === q.length) return used >= 2;
     for (let w = wi; w < words.length; w++) {
       const word = words[w];
-      for (let k = 1; k <= word.length && qi + k <= q.length && word[k - 1] === q[qi + k - 1]; k++) if (go(qi + k, w + 1, used + 1)) return true;
+      for (let k = 1; k <= word.length && qi + k <= q.length && word[k - 1] === q[qi + k - 1]; k++)
+        if (go(qi + k, w + 1, used + 1)) return true;
     }
     return false;
   };
@@ -87,5 +97,10 @@ function withinOneSlip(a: string, b: string): boolean {
   while (i < a.length && i < b.length && a[i] === b[i]) i++;
   if (i === a.length && i === b.length) return true;
   const rest = (x: number, y: number) => a.slice(x) === b.slice(y);
-  return rest(i + 1, i + 1) || rest(i + 1, i) || rest(i, i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && rest(i + 2, i + 2));
+  return (
+    rest(i + 1, i + 1) ||
+    rest(i + 1, i) ||
+    rest(i, i + 1) ||
+    (a[i] === b[i + 1] && a[i + 1] === b[i] && rest(i + 2, i + 2))
+  );
 }

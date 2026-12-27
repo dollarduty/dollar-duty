@@ -34,7 +34,17 @@ const lips = (curve: keyof typeof CURVES, open = 0, teeth = 0): Lips => ({ curve
 
 const NO_HOPS = [0, 0, 0, 0, 0];
 /** As the launch image has him. */
-export const REST: Face = { cross: 0, glanceX: 0.25, glanceY: -0.75, hops: NO_HOPS, lids: [0, 0], lift: 0, lips: lips('smirk'), pupil: 0.48, squint: 0 };
+export const REST: Face = {
+  cross: 0,
+  glanceX: 0.25,
+  glanceY: -0.75,
+  hops: NO_HOPS,
+  lids: [0, 0],
+  lift: 0,
+  lips: lips('smirk'),
+  pupil: 0.48,
+  squint: 0,
+};
 
 const mix = (a: number, b: number, k: number) => a + (b - a) * k;
 const smooth = (k: number) => {
@@ -53,7 +63,11 @@ export function blend(a: Face, b: Face, k: number): Face {
     hops: a.hops.map((h, i) => m(h, b.hops[i] ?? 0)),
     lids: [m(a.lids[0], b.lids[0]), m(a.lids[1], b.lids[1])],
     lift: m(a.lift, b.lift),
-    lips: { curve: a.lips.curve.map((v, i) => m(v, b.lips.curve[i] ?? 0)) as unknown as Lips['curve'], open: m(a.lips.open, b.lips.open), teeth: m(a.lips.teeth, b.lips.teeth) },
+    lips: {
+      curve: a.lips.curve.map((v, i) => m(v, b.lips.curve[i] ?? 0)) as unknown as Lips['curve'],
+      open: m(a.lips.open, b.lips.open),
+      teeth: m(a.lips.teeth, b.lips.teeth),
+    },
     pupil: m(a.pupil, b.pupil),
     squint: m(a.squint, b.squint),
   };
@@ -111,12 +125,18 @@ const PUFF: readonly Beat[] = [
 const COUNT: readonly Beat[] = [
   [0, at, 0.35],
   // He counts the crew, loses his place at the fourth, and has to start again.
-  ...[-0.95, -0.48, 0, 0.48].map((x, i): Beat => [1.4 + i * 0.7, face({ glanceX: x, glanceY: -1, lips: lips('o', i % 2 ? 0.08 : 0.3) }), 0.15]),
+  ...[-0.95, -0.48, 0, 0.48].map(
+    (x, i): Beat => [1.4 + i * 0.7, face({ glanceX: x, glanceY: -1, lips: lips('o', i % 2 ? 0.08 : 0.3) }), 0.15],
+  ),
   [4.3, face({ cross: 0.35, glanceX: 0, glanceY: -0.6, lips: lips('flat') }), 0.2],
   [5.4, face({ glanceX: 0, glanceY: 0.1, lids: [1, 1], lips: lips('flat') }), 0.25],
   [6.1, at, 0.3],
 ];
-const WAITS: Record<Wait, { beats: readonly Beat[]; lasts: number }> = { doze: { beats: DOZE, lasts: 10 }, puff: { beats: PUFF, lasts: 9 }, count: { beats: COUNT, lasts: 7.5 } };
+const WAITS: Record<Wait, { beats: readonly Beat[]; lasts: number }> = {
+  doze: { beats: DOZE, lasts: 10 },
+  puff: { beats: PUFF, lasts: 9 },
+  count: { beats: COUNT, lasts: 7.5 },
+};
 
 /** How far across the hat each worker is. */
 const SPOTS = [-0.95, -0.48, 0, 0.48, 0.95];
@@ -137,7 +157,11 @@ export function faceAt(mood: Mood, t: number, open = 0): Face {
       const [from, to] = [nth === 0 ? REST.glanceX : (SPOTS[(turn - 2) % 5] ?? 0), SPOTS[turn % 5] ?? 0];
       const fond = smooth(since / 1.6);
       const watching = blend(REST, face({ glanceY: -1 }), fond);
-      return { ...watching, glanceX: mix(from, to, smooth(into / 0.16)), hops: SPOTS.map((_, i) => (i === turn % 5 ? hop(into - 0.08, 0.4) * 34 : 0)) };
+      return {
+        ...watching,
+        glanceX: mix(from, to, smooth(into / 0.16)),
+        hops: SPOTS.map((_, i) => (i === turn % 5 ? hop(into - 0.08, 0.4) * 34 : 0)),
+      };
     }
     case 'doze':
     case 'puff':
@@ -155,7 +179,10 @@ export function faceAt(mood: Mood, t: number, open = 0): Face {
       const reading = face({ glanceX: x, glanceY: -1, lips: lips('smile'), pupil: 0.52 });
       const pleased = face({ glanceX: 0, glanceY: -0.8, lift: 16, lips: lips('grin', 0.5, 0.9), pupil: 0.6 });
       const who = (Math.floor(t / 6) * 2 + 1) % 5;
-      return { ...blend(reading, pleased, smooth((loop - 4.4) / 0.18) - smooth((loop - 5.7) / 0.25)), hops: NO_HOPS.map((_, i) => (i === who ? hop(loop - 4.55, 0.45) * 60 : 0)) };
+      return {
+        ...blend(reading, pleased, smooth((loop - 4.4) / 0.18) - smooth((loop - 5.7) / 0.25)),
+        hops: NO_HOPS.map((_, i) => (i === who ? hop(loop - 4.55, 0.45) * 60 : 0)),
+      };
     }
     case 'hopeful': {
       // Oh. Then: shall we give it another go?
@@ -163,7 +190,13 @@ export function faceAt(mood: Mood, t: number, open = 0): Face {
       const hoping = face({ glanceX: 0, glanceY: 0, pupil: 0.54, squint: 0.12 });
       const asking = face({ glanceX: 0.1, glanceY: -1, pupil: 0.54 });
       const loop = Math.max(0, t - 0.7) % 4;
-      return t < 0.7 ? oh : blend(blend(oh, hoping, smooth((t - 0.7) / 0.25)), asking, smooth((loop - 1.2) / 0.2) - smooth((loop - 2.4) / 0.2));
+      return t < 0.7
+        ? oh
+        : blend(
+            blend(oh, hoping, smooth((t - 0.7) / 0.25)),
+            asking,
+            smooth((loop - 1.2) / 0.2) - smooth((loop - 2.4) / 0.2),
+          );
     }
     case 'gasp':
       return { ...startled, hops: everyone(t, 60) };
@@ -181,13 +214,32 @@ export function faceAt(mood: Mood, t: number, open = 0): Face {
     case 'cheer':
       return { ...you, hops: everyone(t, 80), lips: lips('grin', 0.95, 0.8), squint: 0.5 };
     case 'phew':
-      return blend(face({ glanceX: 0, glanceY: 0, lids: [0.9, 0.9], lips: lips('o', 0.3) }), { ...you, lips: lips('grin', 0.6, 0.9), squint: 0.4 }, smooth((t - 0.22) / 0.14));
+      return blend(
+        face({ glanceX: 0, glanceY: 0, lids: [0.9, 0.9], lips: lips('o', 0.3) }),
+        { ...you, lips: lips('grin', 0.6, 0.9), squint: 0.4 },
+        smooth((t - 0.22) / 0.14),
+      );
     case 'shrug':
       return face({ glanceX: 0.8, glanceY: 0.1, lids: [0.2, 0.2], lips: lips('smirk') });
     case 'tickle':
-      return face({ glanceX: Math.sin(t * 26) * 0.35, glanceY: 0, hops: everyone(t, 70), lift: Math.abs(Math.sin(t * 13)) * 26, lips: lips('grin', 0.7 + 0.25 * Math.sin(t * 26), 0.8), squint: 1.75 });
+      return face({
+        glanceX: Math.sin(t * 26) * 0.35,
+        glanceY: 0,
+        hops: everyone(t, 70),
+        lift: Math.abs(Math.sin(t * 13)) * 26,
+        lips: lips('grin', 0.7 + 0.25 * Math.sin(t * 26), 0.8),
+        squint: 1.75,
+      });
     case 'dizzy':
-      return face({ cross: 0.8, glanceX: Math.cos(t * 9) * 0.3, glanceY: Math.sin(t * 9) * 0.6, lids: [0.12, 0.3], lips: lips('wobble'), pupil: 0.3, hops: everyone(t % 0.9, 30) });
+      return face({
+        cross: 0.8,
+        glanceX: Math.cos(t * 9) * 0.3,
+        glanceY: Math.sin(t * 9) * 0.6,
+        lids: [0.12, 0.3],
+        lips: lips('wobble'),
+        pupil: 0.3,
+        hops: everyone(t % 0.9, 30),
+      });
   }
 }
 
@@ -229,4 +281,8 @@ export const PAINT = {
 } as const;
 export type Theme = keyof typeof PAINT;
 
-export const settingsOf = (theme: Theme, { cross, glanceX, glanceY, lids, lift, lips: mouth, pupil, squint }: Face, blink: number): CloseupSettings => ({ ...PAINT[theme].guy, blink, cross, glanceX, glanceY, lids, lift, lips: mouth, pupil, squint });
+export const settingsOf = (
+  theme: Theme,
+  { cross, glanceX, glanceY, lids, lift, lips: mouth, pupil, squint }: Face,
+  blink: number,
+): CloseupSettings => ({ ...PAINT[theme].guy, blink, cross, glanceX, glanceY, lids, lift, lips: mouth, pupil, squint });

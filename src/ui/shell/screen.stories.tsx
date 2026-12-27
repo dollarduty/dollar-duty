@@ -55,6 +55,8 @@ export const ToastAndUndo: Story = {
     await expect(toast).toHaveTextContent('Note saved');
     await userEvent.click(within(toast).getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(canvasElement.querySelector('.toast')).toHaveTextContent('Undone'));
-    await expect(within(canvasElement.querySelector('.toast') as HTMLElement).getByRole('button', { name: 'Redo' })).toBeVisible();
+    await expect(
+      within(canvasElement.querySelector('.toast') as HTMLElement).getByRole('button', { name: 'Redo' }),
+    ).toBeVisible();
   },
 };

@@ -64,10 +64,16 @@ export function goodbyeOf(over: Over, last: Up, open: number): Goodbye {
 
 /** How long he stays to say it, and then takes to go, in ms. The app can be used from the start of it. */
 export const lengthOf = (goodbye: Goodbye): { stays: number; goes: number } =>
-  goodbye === 'slip' ? { stays: 0, goes: 320 } : goodbye === 'nod' || goodbye === 'shrug' ? { stays: 260, goes: 380 } : { stays: 460, goes: 460 };
+  goodbye === 'slip'
+    ? { stays: 0, goes: 320 }
+    : goodbye === 'nod' || goodbye === 'shrug'
+      ? { stays: 260, goes: 380 }
+      : { stays: 460, goes: 460 };
 
-export const moodOf = (up: Up, open: number): Mood => (up === 'slow' ? waitFor(open) : up === 'reading' ? 'eager' : up === 'fails' ? 'hopeful' : 'watch');
+export const moodOf = (up: Up, open: number): Mood =>
+  up === 'slow' ? waitFor(open) : up === 'reading' ? 'eager' : up === 'fails' ? 'hopeful' : 'watch';
 
 /** The page he fits: a phone held upright, tall enough for the name, the words and him. index.html has the same rule, with these numbers. */
 export const FITS = { widest: 500, tallPerWide: 1.27, plus: 140 };
-export const fitsLaunch = (width: number, height: number) => width <= FITS.widest && height >= width * FITS.tallPerWide + FITS.plus;
+export const fitsLaunch = (width: number, height: number) =>
+  width <= FITS.widest && height >= width * FITS.tallPerWide + FITS.plus;

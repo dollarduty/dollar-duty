@@ -17,6 +17,8 @@ export function useAttention(): Attention {
   return useMemo(() => {
     // Before the budget is read there is nothing to count, and no count is shown that is not the budget's.
     if (!view.loaded) return NONE;
-    return { accounts: attentionByAccount(open.search('all', TO_APPROVE).rows, open.search('all', NEEDS_CATEGORY).rows) };
+    return {
+      accounts: attentionByAccount(open.search('all', TO_APPROVE).rows, open.search('all', NEEDS_CATEGORY).rows),
+    };
   }, [view, open]);
 }

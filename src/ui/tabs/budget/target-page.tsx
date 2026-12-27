@@ -4,9 +4,26 @@
 // (engine/edit/target-form.ts). Targets are kept beside the budget, never in YNAB 4's files.
 import { useMoneyWords } from '../../context/hide-amounts';
 import { useState } from 'react';
-import { addMonths, type Category, type Currency, type Target, type TargetProgress } from '../../../engine/budget/model';
+import {
+  addMonths,
+  type Category,
+  type Currency,
+  type Target,
+  type TargetProgress,
+} from '../../../engine/budget/model';
 import { describeTarget, TARGET_WORDS } from '../../../engine/budget/plan';
-import { amountAsked, dayAsked, DAYS, dueAsked, everyFor, formOf, type TargetEvery, type TargetForm, targetOf, wholeAsked } from '../../../engine/edit';
+import {
+  amountAsked,
+  dayAsked,
+  DAYS,
+  dueAsked,
+  everyFor,
+  formOf,
+  type TargetEvery,
+  type TargetForm,
+  targetOf,
+  wholeAsked,
+} from '../../../engine/edit';
 import { Section } from '../../kit';
 import { Chevron } from './budget-sheets';
 import { formatMonth } from './months';
@@ -19,11 +36,21 @@ function TargetRing({ progress }: { progress: TargetProgress }) {
   const r = 17.5;
   const done = Math.min(100, Math.max(0, progress.percent));
   return (
-    <span className={`target-ring ${progress.state === 'underfunded' ? 'short' : progress.state === 'snoozed' ? 'snoozed' : 'met'}`} aria-hidden="true">
+    <span
+      className={`target-ring ${progress.state === 'underfunded' ? 'short' : progress.state === 'snoozed' ? 'snoozed' : 'met'}`}
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
         <circle cx="20" cy="20" r={r} className="target-ring-track" />
         {/* One unit around: the ring draws in as the card first shows (ios-draw), and turns on to a new figure. */}
-        <circle cx="20" cy="20" r={r} className="target-ring-done" pathLength={1} style={{ strokeDashoffset: 1 - done / 100 }} />
+        <circle
+          cx="20"
+          cy="20"
+          r={r}
+          className="target-ring-done"
+          pathLength={1}
+          style={{ strokeDashoffset: 1 - done / 100 }}
+        />
       </svg>
       <span className="target-ring-pct">{done}%</span>
     </span>
@@ -34,7 +61,13 @@ function TargetRing({ progress }: { progress: TargetProgress }) {
  * The card on the category's screen when it has a target: what the target asks and where the month stands. With
  * `assign`, a target still short this month has one button that budgets what it needs, as YNAB's iPhone app has.
  */
-export function TargetCard({ target, progress, currency, onOpen, assign }: {
+export function TargetCard({
+  target,
+  progress,
+  currency,
+  onOpen,
+  assign,
+}: {
   target: Target;
   progress: TargetProgress | undefined;
   currency: Currency;
@@ -73,14 +106,29 @@ export function TargetCard({ target, progress, currency, onOpen, assign }: {
 }
 
 /** A choice of one, as an iOS row with its value at the end. */
-function Choice<V extends string | number | boolean | null>({ label, value, options, onChange }: { label: string; value: V; options: readonly (readonly [V, string])[]; onChange: (v: V) => void }) {
+function Choice<V extends string | number | boolean | null>({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: V;
+  options: readonly (readonly [V, string])[];
+  onChange: (v: V) => void;
+}) {
   const at = options.findIndex(([v]) => v === value);
   return (
     <label className="ios-row">
       <span className="ios-row-label grow">{label}</span>
       <span className="ios-row-value">{options[at]?.[1] ?? ''}</span>
       {/* Laid over the row, so a tap anywhere opens iOS's own menu (components.css). */}
-      <select className="ios-overlay" aria-label={label} value={String(at)} onChange={(e) => onChange(options[Number(e.currentTarget.value)][0])}>
+      <select
+        className="ios-overlay"
+        aria-label={label}
+        value={String(at)}
+        onChange={(e) => onChange(options[Number(e.currentTarget.value)][0])}
+      >
         {options.map(([, text], i) => (
           <option key={text} value={String(i)}>
             {text}
@@ -139,18 +187,39 @@ export function TargetPage({
   const due = dueAsked(form.every);
   const from = today.slice(0, 7) > month ? today.slice(0, 7) : month;
   const months = Array.from({ length: 37 }, (_, i) => addMonths(from, i));
-  const dueOptions: (readonly [string, string])[] = [...(due === 'optional' || !form.due ? [['', due === 'optional' ? 'No date' : 'Choose'] as const] : []), ...months.map((m) => [m, formatMonth(m, currency.dates)] as const)];
+  const dueOptions: (readonly [string, string])[] = [
+    ...(due === 'optional' || !form.due ? [['', due === 'optional' ? 'No date' : 'Choose'] as const] : []),
+    ...months.map((m) => [m, formatMonth(m, currency.dates)] as const),
+  ];
   if (form.due && !months.includes(form.due)) dueOptions.push([form.due, formatMonth(form.due, currency.dates)]);
   const snoozed = target?.snoozed === month;
   return (
     <ios-page heading={target ? 'Edit Target' : 'Create Target'}>
       <div className="ios-page-body">
         <Section title={category.name}>
-          <Choice label="How Often" value={form.every} options={everyFor(target)} onChange={(every: TargetEvery) => set({ every })} />
-          {amountAsked(form.every) && <label className="ios-row">
-            <span className="ios-row-label grow">{form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'Amount'}</span>
-            <input className="ios-row-value ios-field money" inputMode="decimal" dir="ltr" autoComplete="off" aria-label="Amount" placeholder={currency.plain(0)} value={form.amount} onInput={(e) => set({ amount: e.currentTarget.value })} />
-          </label>}
+          <Choice
+            label="How Often"
+            value={form.every}
+            options={everyFor(target)}
+            onChange={(every: TargetEvery) => set({ every })}
+          />
+          {amountAsked(form.every) && (
+            <label className="ios-row">
+              <span className="ios-row-label grow">
+                {form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'Amount'}
+              </span>
+              <input
+                className="ios-row-value ios-field money"
+                inputMode="decimal"
+                dir="ltr"
+                autoComplete="off"
+                aria-label="Amount"
+                placeholder={currency.plain(0)}
+                value={form.amount}
+                onInput={(e) => set({ amount: e.currentTarget.value })}
+              />
+            </label>
+          )}
           {wholeAsked(form.every) && (
             <Choice
               label="Each Time"
@@ -162,10 +231,33 @@ export function TargetPage({
               onChange={(whole: boolean) => set({ whole })}
             />
           )}
-          {form.every === 'week' && <Choice label="By" value={form.weekday} options={WEEKDAYS.map((d, i) => [i, d] as const)} onChange={(weekday: number) => set({ weekday })} />}
-          {form.every === 'months' && <Choice label="Every" value={form.months} options={Array.from({ length: 10 }, (_, i) => [i + 2, `${i + 2} months`] as const)} onChange={(n: number) => set({ months: n })} />}
-          {due && <Choice label={form.every === 'months' || form.every === 'year' ? 'Next Due' : 'Due'} value={form.due} options={dueOptions} onChange={(d: string) => set({ due: d })} />}
-          {dayAsked(form.every) && <Choice label="By the" value={form.day} options={DAYS} onChange={(day: number | null) => set({ day })} />}
+          {form.every === 'week' && (
+            <Choice
+              label="By"
+              value={form.weekday}
+              options={WEEKDAYS.map((d, i) => [i, d] as const)}
+              onChange={(weekday: number) => set({ weekday })}
+            />
+          )}
+          {form.every === 'months' && (
+            <Choice
+              label="Every"
+              value={form.months}
+              options={Array.from({ length: 10 }, (_, i) => [i + 2, `${i + 2} months`] as const)}
+              onChange={(n: number) => set({ months: n })}
+            />
+          )}
+          {due && (
+            <Choice
+              label={form.every === 'months' || form.every === 'year' ? 'Next Due' : 'Due'}
+              value={form.due}
+              options={dueOptions}
+              onChange={(d: string) => set({ due: d })}
+            />
+          )}
+          {dayAsked(form.every) && (
+            <Choice label="By the" value={form.day} options={DAYS} onChange={(day: number | null) => set({ day })} />
+          )}
         </Section>
         {(problem ?? removeProblem) && (
           <p className="ios-section-footer" role="alert">
@@ -179,7 +271,12 @@ export function TargetPage({
         </Section>
         {target && (
           <Section>
-            <button type="button" className="ios-row tinted" disabled={busy} onClick={() => void save({ ...target, snoozed: snoozed ? null : month })}>
+            <button
+              type="button"
+              className="ios-row tinted"
+              disabled={busy}
+              onClick={() => void save({ ...target, snoozed: snoozed ? null : month })}
+            >
               {snoozed ? 'Unsnooze' : `Snooze for ${formatMonth(month, currency.dates)}`}
             </button>
             <button type="button" className="ios-row destructive" disabled={busy} onClick={onRemove}>

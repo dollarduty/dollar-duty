@@ -42,7 +42,9 @@ export function EntrySheet(props: EntryProps) {
             {/* The other side of a split's transfer line: its amount is the line's, changed in the split. */}
             {original?.splitLine && (
               <p className="ios-section-footer">
-                One line of a split in {lists.accounts.find((a) => a.id === original.transferAccountId)?.name ?? 'another account'}. Change its amount, or delete it, in that split.
+                One line of a split in{' '}
+                {lists.accounts.find((a) => a.id === original.transferAccountId)?.name ?? 'another account'}. Change its
+                amount, or delete it, in that split.
               </p>
             )}
 
@@ -67,13 +69,32 @@ export function EntrySheet(props: EntryProps) {
 
       {/* Save floats at the bottom right, under the thumb; it appears once Done has closed the number pad. */}
       {pages.length === 0 && (
-        <button type="button" className={padOpen ? 'entry-save away' : 'entry-save'} aria-label="Save" aria-hidden={padOpen} tabIndex={padOpen ? -1 : 0} disabled={!entry.derived.valid} onClick={() => entry.save()}>
+        <button
+          type="button"
+          className={padOpen ? 'entry-save away' : 'entry-save'}
+          aria-label="Save"
+          aria-hidden={padOpen}
+          tabIndex={padOpen ? -1 : 0}
+          disabled={!entry.derived.valid}
+          onClick={() => entry.save()}
+        >
           Save
         </button>
       )}
 
       <SlideUp open={padOpen} className="entry-pad">
-        <NumberKeys onKey={(key) => dispatch({ type: 'amount', text: applyTillKey(amountText, key, money.digits, (t) => typedSum(t, onPad(money))) })} onDone={() => dispatch({ type: 'pad', open: false })} doneDisabled={typedSum(amountText, onPad(money)) === null} haptics={settings.prefs.get().haptics} maths={settings.prefs.get().mathKeys} />
+        <NumberKeys
+          onKey={(key) =>
+            dispatch({
+              type: 'amount',
+              text: applyTillKey(amountText, key, money.digits, (t) => typedSum(t, onPad(money))),
+            })
+          }
+          onDone={() => dispatch({ type: 'pad', open: false })}
+          doneDisabled={typedSum(amountText, onPad(money)) === null}
+          haptics={settings.prefs.get().haptics}
+          maths={settings.prefs.get().mathKeys}
+        />
       </SlideUp>
 
       <EntryQuestions entry={entry} />

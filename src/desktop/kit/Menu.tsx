@@ -35,7 +35,9 @@ export function Menu<const Name = string>({
   focusFirst?: boolean;
 }) {
   const sections = sectionsOf(items);
-  const disabled = items.flatMap((item, i) => (item !== LINE && item.type !== LABEL && item.disabled ? [String(i)] : []));
+  const disabled = items.flatMap((item, i) =>
+    item !== LINE && item.type !== LABEL && item.disabled ? [String(i)] : [],
+  );
   return (
     <AriaMenu
       aria-label={label}
@@ -52,7 +54,12 @@ export function Menu<const Name = string>({
         <MenuSection key={s.id} className="k-menu-section">
           {s.heading && <Header className="k-menu-heading">{s.heading}</Header>}
           {s.items.map(([i, item]) => (
-            <MenuItem key={i} id={String(i)} textValue={item.textValue ?? (typeof item.text === 'string' ? item.text : '')} className="k-menu-item">
+            <MenuItem
+              key={i}
+              id={String(i)}
+              textValue={item.textValue ?? (typeof item.text === 'string' ? item.text : '')}
+              className="k-menu-item"
+            >
               {/* The icon is drawn, not read: a ✓ would make the item's name "check mark Progress bars". */}
               {item.icon && (
                 <span className="k-menu-icon" aria-hidden="true">

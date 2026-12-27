@@ -40,7 +40,18 @@ export function useFeedback(feedback: LandingFeedback | undefined) {
     setFeedbackState(result);
     if (result.sent) setFeedbackText('');
   };
-  return { feedbackOpen, setFeedbackOpen, feedbackText, setFeedbackText, feedbackState, setFeedbackState, feedbackLink, feedbackField, closeFeedback, submitFeedback };
+  return {
+    feedbackOpen,
+    setFeedbackOpen,
+    feedbackText,
+    setFeedbackText,
+    feedbackState,
+    setFeedbackState,
+    feedbackLink,
+    feedbackField,
+    closeFeedback,
+    submitFeedback,
+  };
 }
 
 type State = ReturnType<typeof useFeedback>;
@@ -62,7 +73,15 @@ export function FeedbackButton({ state, formId }: { state: State; formId: string
 }
 
 export function FeedbackForm({ id, feedback, state }: { id: string; feedback: LandingFeedback; state: State }) {
-  const { feedbackText, setFeedbackText, feedbackState, setFeedbackState, feedbackField, closeFeedback, submitFeedback } = state;
+  const {
+    feedbackText,
+    setFeedbackText,
+    feedbackState,
+    setFeedbackState,
+    feedbackField,
+    closeFeedback,
+    submitFeedback,
+  } = state;
   return (
     <form
       id={id}
@@ -92,14 +111,22 @@ export function FeedbackForm({ id, feedback, state }: { id: string; feedback: La
         <span className="landing-feedback-count" aria-hidden="true">
           {`${feedbackText.length}/${feedback.maxLength}`}
         </span>
-        <button type="button" className="landing-btn landing-btn-primary landing-feedback-send" disabled={feedbackText.trim() === '' || feedbackState === 'sending'} onClick={() => void submitFeedback()}>
+        <button
+          type="button"
+          className="landing-btn landing-btn-primary landing-feedback-send"
+          disabled={feedbackText.trim() === '' || feedbackState === 'sending'}
+          onClick={() => void submitFeedback()}
+        >
           {feedbackState === 'sending' ? feedback.words.sending : feedback.words.send}
         </button>
         <button type="button" className="landing-btn landing-btn-soft landing-feedback-close" onClick={closeFeedback}>
           Close
         </button>
       </div>
-      <p className={`landing-feedback-note${!feedbackState || feedbackState === 'sending' || feedbackState.sent ? '' : ' is-error'}`} role={!feedbackState || feedbackState === 'sending' || feedbackState.sent ? 'status' : 'alert'}>
+      <p
+        className={`landing-feedback-note${!feedbackState || feedbackState === 'sending' || feedbackState.sent ? '' : ' is-error'}`}
+        role={!feedbackState || feedbackState === 'sending' || feedbackState.sent ? 'status' : 'alert'}
+      >
         {feedbackState && feedbackState !== 'sending' ? feedbackState.message : feedback.words.about}
       </p>
     </form>

@@ -7,14 +7,22 @@ import { Screen, still } from './film';
 import { Sketch } from './sketch';
 import { PlayPause } from './workflows';
 
-const FILMS = import.meta.glob<string>('../../assets/landing/reports/*.mp4', { eager: true, import: 'default', query: '?url' });
+const FILMS = import.meta.glob<string>('../../assets/landing/reports/*.mp4', {
+  eager: true,
+  import: 'default',
+  query: '?url',
+});
 
 type Id = keyof typeof places.tabs;
 export const REPORTS: { id: Id; name: string; line: string }[] = [
   { id: 'spending', name: 'Spending Breakdown', line: 'Where this month went, by category, group or payee.' },
   { id: 'trends', name: 'Spending Trends', line: 'Whether a month was more than usual, and what made it so.' },
   { id: 'net-worth', name: 'Net Worth', line: 'What you own less what you owe, month by month.' },
-  { id: 'income-breakdown', name: 'Income Breakdown', line: 'Follow each dollar from the paycheck to what it paid for.' },
+  {
+    id: 'income-breakdown',
+    name: 'Income Breakdown',
+    line: 'Follow each dollar from the paycheck to what it paid for.',
+  },
   { id: 'age-of-money', name: 'Age of Money', line: 'How long a dollar sits before you spend it.' },
 ];
 /** How long each report is shown, and when the pointer sets off for the next one's tab, in ms. */
@@ -155,7 +163,14 @@ export function Reports() {
       <div className="landing-stage">
         <div ref={stage} className="landing-reports-window" dir="ltr">
           {REPORTS.map((r, i) => (
-            <div key={r.id} className="landing-report" data-report={r.id} data-on={i === shown.n || undefined} data-film={(i === shown.n && shown.film) || undefined} aria-hidden={i !== shown.n}>
+            <div
+              key={r.id}
+              className="landing-report"
+              data-report={r.id}
+              data-on={i === shown.n || undefined}
+              data-film={(i === shown.n && shown.film) || undefined}
+              aria-hidden={i !== shown.n}
+            >
               <Screen path={`reports/${r.id}`} alt={`The ${r.name} report on a desktop`} w={places.w} h={places.h} />
               <video
                 ref={(el) => {
@@ -170,7 +185,12 @@ export function Reports() {
               />
             </div>
           ))}
-          <svg className="landing-reports-pointer" viewBox="0 0 24 24" aria-hidden="true" style={{ left: `${(x / places.w) * 100}%`, top: `${(y / places.h) * 100}%` }}>
+          <svg
+            className="landing-reports-pointer"
+            viewBox="0 0 24 24"
+            aria-hidden="true"
+            style={{ left: `${(x / places.w) * 100}%`, top: `${(y / places.h) * 100}%` }}
+          >
             <path d="M4 2l15 11-7 1-4 7z" />
           </svg>
         </div>

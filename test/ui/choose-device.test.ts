@@ -11,7 +11,9 @@ const devices: Adoptable[] = [{ deviceGUID: 'G-B', letter: 'B', name: 'iPhone', 
 
 async function shown(adoptDevice = vi.fn(async () => {}), registerNewDevice = vi.fn(async () => {})) {
   const root = document.createElement('div');
-  await act(async () => render(createElement(ChooseDevice, { devices, budget: { adoptDevice, registerNewDevice } }), root));
+  await act(async () =>
+    render(createElement(ChooseDevice, { devices, budget: { adoptDevice, registerNewDevice } }), root),
+  );
   return { root, adoptDevice, registerNewDevice, buttons: [...root.querySelectorAll('button')] };
 }
 

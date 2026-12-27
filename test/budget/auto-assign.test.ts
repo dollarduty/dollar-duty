@@ -20,12 +20,18 @@ const MONTH = '2026-11';
 let budget: ReturnType<typeof createBudget>;
 beforeAll(async () => {
   const store = new MemoryIO();
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, rules: true, targets: true, loans: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, rules: true, targets: true, loans: true },
+  });
   const origin = new Origin(store);
   origin.now = new Date(2026, 10, 21, 12).getTime();
   budget = createBudget(origin.tab(io));
   const plan = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));
-  const path = await budget.importBudget(importSource({ name: 'Example', budget: plan, formats: FORMATS, rules: 'nynab' }));
+  const path = await budget.importBudget(
+    importSource({ name: 'Example', budget: plan, formats: FORMATS, rules: 'nynab' }),
+  );
   await budget.open(path);
 });
 
@@ -40,11 +46,15 @@ const cell = (name: string, month = MONTH) => view().months.find((m) => m.month 
 
 describe('Auto-Assign’s month totals, as YNAB shows them for November', () => {
   it('is on nYNAB’s rules', () => expect(view().rules).toBe('nynab'));
-  it('Assigned Last Month: $2,524.21, what October assigned', () => expect(option('assigned-last-month').figure).toBe(2524.21));
-  it('Spent Last Month: $3,719.56, October’s spending, card payments aside', () => expect(option('spent-last-month').figure).toBe(3719.56));
-  it('Average Assigned: $2,790.55, each category over the months since it first had any', () => expect(option('average-assigned').figure).toBe(2790.55));
+  it('Assigned Last Month: $2,524.21, what October assigned', () =>
+    expect(option('assigned-last-month').figure).toBe(2524.21));
+  it('Spent Last Month: $3,719.56, October’s spending, card payments aside', () =>
+    expect(option('spent-last-month').figure).toBe(3719.56));
+  it('Average Assigned: $2,790.55, each category over the months since it first had any', () =>
+    expect(option('average-assigned').figure).toBe(2790.55));
   it('Average Spent: $3,117.05', () => expect(option('average-spent').figure).toBe(3117.05));
-  it('Underfunded: $1,264.51, a card’s payment counting only what covering the month’s card overspending leaves', () => expect(option('underfunded').figure).toBe(1264.51));
+  it('Underfunded: $1,264.51, a card’s payment counting only what covering the month’s card overspending leaves', () =>
+    expect(option('underfunded').figure).toBe(1264.51));
   it('Reduce Overfunding: $214.25', () => expect(option('reduce-overfunding').figure).toBe(214.25));
   it('Reset Available Amount and Reset Assigned Amount show $0.00, as YNAB’s do', () => {
     expect(option('reset-available').figure).toBe(0);
@@ -65,15 +75,31 @@ describe('Auto-Assign’s month totals, as YNAB shows them for November', () => 
 });
 
 describe('Auto-Assign for one category, as YNAB’s inspector shows it', () => {
-  const fills = (name: string) => Object.fromEntries(autoAssignFills(view(), MONTH, idOf(name)).map((f) => [f.kind, f.amount]));
+  const fills = (name: string) =>
+    Object.fromEntries(autoAssignFills(view(), MONTH, idOf(name)).map((f) => [f.kind, f.amount]));
   it('Groceries: last month $102.33 assigned and spent, averages $51.17 and $177.06', () => {
-    expect(fills('Groceries')).toMatchObject({ 'assigned-last-month': 102.33, 'spent-last-month': 102.33, 'average-assigned': 51.17, 'average-spent': 177.06 });
+    expect(fills('Groceries')).toMatchObject({
+      'assigned-last-month': 102.33,
+      'spent-last-month': 102.33,
+      'average-assigned': 51.17,
+      'average-spent': 177.06,
+    });
   });
   it('Car Maintenance: $340.00 last month, averages $170.00 and $177.50', () => {
-    expect(fills('Car Maintenance')).toMatchObject({ 'assigned-last-month': 340, 'spent-last-month': 340, 'average-assigned': 170, 'average-spent': 177.5 });
+    expect(fills('Car Maintenance')).toMatchObject({
+      'assigned-last-month': 340,
+      'spent-last-month': 340,
+      'average-assigned': 170,
+      'average-spent': 177.5,
+    });
   });
   it('Reduce Overfunding takes what a target’s month was given beyond what it asks: G4 $50, G9 $25, G1 $60, Coffee $4.75', () => {
-    for (const [name, off] of [['G4 Monthly refill', 50], ['G9 Yearly refill', 25], ['G1 Yearly insurance', 60], ['Coffee', 4.75]] as const) {
+    for (const [name, off] of [
+      ['G4 Monthly refill', 50],
+      ['G9 Yearly refill', 25],
+      ['G1 Yearly insurance', 60],
+      ['Coffee', 4.75],
+    ] as const) {
       expect(fills(name)['reduce-overfunding'], name).toBeCloseTo((cell(name)?.[0] ?? 0) - off, 2);
     }
   });
@@ -91,7 +117,8 @@ describe('a card’s payment category', () => {
   const card = (name: string) => view().categories.find((c) => c.name === name)?.id ?? '';
   const owes = (name: string) => Math.max(0, -(view().accounts.find((a) => a.name === name)?.balance ?? 0));
   const available = (name: string) => view().months.find((m) => m.month === MONTH)?.categories[card(name)]?.[2] ?? 0;
-  const cellFill = (name: string) => autoAssignFills(view(), MONTH, card(name)).find((f) => f.kind === 'underfunded')?.amount;
+  const cellFill = (name: string) =>
+    autoAssignFills(view(), MONTH, card(name)).find((f) => f.kind === 'underfunded')?.amount;
   it('Underfunded alone is what the card owes beyond what the category holds, as YNAB’s inspector shows it', () => {
     // DD E6 $50: $30 owed, −$20 held. DD E1 $100: $70 owed, −$30 held. Test Card $630: $60 owed, −$570 held.
     expect([owes('DD E6 card'), available('DD E6 card'), cellFill('DD E6 card')]).toEqual([30, -20, 50]);
@@ -110,8 +137,10 @@ describe('a card’s payment category', () => {
     expect(o.assign[card('DD E3 card')]).toBe(100 - 50);
   });
   it('gets no amounts from the month’s spending, which YNAB’s totals leave card payments out of; what it was assigned counts (dd-eval-audit.test.ts)', () => {
-    for (const kind of ['spent-last-month', 'average-spent'] as const) expect(card('Visa Credit Card') in option(kind).assign).toBe(false);
-    for (const kind of ['assigned-last-month', 'average-assigned'] as const) expect(option(kind).assign[card('Visa Credit Card')]).toBe(0);
+    for (const kind of ['spent-last-month', 'average-spent'] as const)
+      expect(card('Visa Credit Card') in option(kind).assign).toBe(false);
+    for (const kind of ['assigned-last-month', 'average-assigned'] as const)
+      expect(option(kind).assign[card('Visa Credit Card')]).toBe(0);
   });
 });
 

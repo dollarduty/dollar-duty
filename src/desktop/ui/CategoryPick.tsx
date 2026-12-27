@@ -5,7 +5,16 @@
 // it was opened from: flipped above, it covered the card's own amount (and the Ready to Assign sums), and at 300px it
 // ran over the inspector.
 import { useRef, useState } from 'react';
-import { Button, Header, Label, ListBox, ListBoxItem, ListBoxSection, Select, SelectValue } from 'react-aria-components';
+import {
+  Button,
+  Header,
+  Label,
+  ListBox,
+  ListBoxItem,
+  ListBoxSection,
+  Select,
+  SelectValue,
+} from 'react-aria-components';
 import { balanceKind } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { Icon } from '../kit/icons';
@@ -59,7 +68,13 @@ export function CategoryPick({
   const button = useRef<HTMLButtonElement>(null);
   const [flips, setFlips] = useState(false);
   const item = (c: PickChoice) => (
-    <ListBoxItem key={c.id} id={c.id} textValue={c.name} isDisabled={c.disabled} className="k-menu-item dd-catpick-item">
+    <ListBoxItem
+      key={c.id}
+      id={c.id}
+      textValue={c.name}
+      isDisabled={c.disabled}
+      className="k-menu-item dd-catpick-item"
+    >
       <Row name={c.name} amount={c.amount} />
     </ListBoxItem>
   );
@@ -79,7 +94,15 @@ export function CategoryPick({
     >
       <Label>{label}</Label>
       <Button ref={button} className="k-field dd-catpick-button">
-        <SelectValue className="dd-catpick-value">{() => (chosen ? <Row name={chosen.name} amount={chosen.amount} /> : <span className="dd-catpick-name dd-catpick-placeholder">{placeholder}</span>)}</SelectValue>
+        <SelectValue className="dd-catpick-value">
+          {() =>
+            chosen ? (
+              <Row name={chosen.name} amount={chosen.amount} />
+            ) : (
+              <span className="dd-catpick-name dd-catpick-placeholder">{placeholder}</span>
+            )
+          }
+        </SelectValue>
         <Icon name="caret" size={10} />
       </Button>
       <Popover className="dd-catpick-popover" placement="bottom start" shouldFlip={flips} maxHeight={LIST_MOST}>

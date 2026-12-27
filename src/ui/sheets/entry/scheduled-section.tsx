@@ -20,7 +20,23 @@ const readFolded = () => {
   }
 };
 
-export function ScheduledSection({ items, currency, money, today, showAccount, accountId, onOpen }: { items: Scheduled[]; currency: Currency; money: (n: number) => string; today: string; showAccount?: boolean; accountId?: string; onOpen: (s: Scheduled) => void }) {
+export function ScheduledSection({
+  items,
+  currency,
+  money,
+  today,
+  showAccount,
+  accountId,
+  onOpen,
+}: {
+  items: Scheduled[];
+  currency: Currency;
+  money: (n: number) => string;
+  today: string;
+  showAccount?: boolean;
+  accountId?: string;
+  onOpen: (s: Scheduled) => void;
+}) {
   const [folded, setFolded] = useState(readFolded);
   if (!items.length) return null;
   const fold = () => {
@@ -36,39 +52,56 @@ export function ScheduledSection({ items, currency, money, today, showAccount, a
   return (
     <section className="ios-section scheduled-section">
       <button type="button" className="acct-group" data-press aria-expanded={!folded} onClick={fold}>
-        <svg className={`rtl-mirror chevron ${folded ? 'closed' : ''}`} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-          <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <svg
+          className={`rtl-mirror chevron ${folded ? 'closed' : ''}`}
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 9l6 6 6-6"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
         </svg>
         <span className="acct-group-name">Scheduled Transactions</span>
-        <span className={`acct-group-sum scheduled-when ${due ? 'due' : ''}`}>{due ? `${due} due` : `Next ${currency.date(next)}`}</span>
+        <span className={`acct-group-sum scheduled-when ${due ? 'due' : ''}`}>
+          {due ? `${due} due` : `Next ${currency.date(next)}`}
+        </span>
       </button>
       <Collapse open={!folded}>
-      <div className="ios-group">
-        {items.map((s) => {
-          // A transfer into this account names the account it comes from, its amount this side's.
-          const { payee, amount } = accountId ? scheduledSide(s, accountId) : s;
-          return (
-          <button type="button" key={s.id} className="ios-row reg-row scheduled-row" onClick={() => onOpen(s)}>
-            <div className="tx-main">
-              <div className="tx-payee">
-                {s.flag && <span className="flag-dot" style={{ background: FLAG_COLORS[s.flag] }} />}
-                {payee || 'No payee'}
-              </div>
-              <div className="tx-detail">
-                {/* Due: desktop enters it as it next opens the budget, and the phone as it next syncs; a reminder waits for the person. */}
-                {s.date <= today ? 'Due' : currency.date(s.date)} · {FREQUENCY_NAMES[s.frequency]}
-                {s.remind ? ` · ${REMINDER_WORDS.mark}` : ''}
-                {s.category ? ` · ${s.category}` : ''}
-              </div>
-            </div>
-            <div className="spend-end">
-              <div className={`amount ${currency.sign(amount) > 0 ? 'inflow' : ''}`}><span className="money">{money(amount)}</span></div>
-              {showAccount && <div className="tx-detail">{s.accountName}</div>}
-            </div>
-          </button>
-          );
-        })}
-      </div>
+        <div className="ios-group">
+          {items.map((s) => {
+            // A transfer into this account names the account it comes from, its amount this side's.
+            const { payee, amount } = accountId ? scheduledSide(s, accountId) : s;
+            return (
+              <button type="button" key={s.id} className="ios-row reg-row scheduled-row" onClick={() => onOpen(s)}>
+                <div className="tx-main">
+                  <div className="tx-payee">
+                    {s.flag && <span className="flag-dot" style={{ background: FLAG_COLORS[s.flag] }} />}
+                    {payee || 'No payee'}
+                  </div>
+                  <div className="tx-detail">
+                    {/* Due: desktop enters it as it next opens the budget, and the phone as it next syncs; a reminder waits for the person. */}
+                    {s.date <= today ? 'Due' : currency.date(s.date)} · {FREQUENCY_NAMES[s.frequency]}
+                    {s.remind ? ` · ${REMINDER_WORDS.mark}` : ''}
+                    {s.category ? ` · ${s.category}` : ''}
+                  </div>
+                </div>
+                <div className="spend-end">
+                  <div className={`amount ${currency.sign(amount) > 0 ? 'inflow' : ''}`}>
+                    <span className="money">{money(amount)}</span>
+                  </div>
+                  {showAccount && <div className="tx-detail">{s.accountName}</div>}
+                </div>
+              </button>
+            );
+          })}
+        </div>
       </Collapse>
     </section>
   );

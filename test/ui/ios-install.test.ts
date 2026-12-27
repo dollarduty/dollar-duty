@@ -11,7 +11,13 @@ import { createSettings } from '../../src/engine/prefs';
 import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { DeviceProvider } from '../../src/ui/context';
-import { HomeScreenHint, installPlatform, isAndroidChrome, isIosSafari, needsHomeScreenHint } from '../../src/ui/sheets/settings/ios-install';
+import {
+  HomeScreenHint,
+  installPlatform,
+  isAndroidChrome,
+  isIosSafari,
+  needsHomeScreenHint,
+} from '../../src/ui/sheets/settings/ios-install';
 import { Connect } from '../../src/ui/shell/connect';
 import { act, render } from '../support/render';
 import { openSettings } from '../support/settings';
@@ -29,21 +35,34 @@ function iPhoneSafari({ standalone = false, displayStandalone = false } = {}) {
   Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
   vi.stubGlobal('matchMedia', (query: string) => {
     if (/display-mode:\s*standalone/.test(query)) {
-      return { matches: displayStandalone, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
+      return {
+        matches: displayStandalone,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      } as unknown as MediaQueryList;
     }
     return realMatchMedia(query);
   });
 }
 
-const DESKTOP_CHROME = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+const DESKTOP_CHROME =
+  'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 
 function androidChrome({ standalone = false, displayStandalone = false } = {}) {
-  Object.defineProperty(navigator, 'userAgent', { configurable: true, value: 'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' });
+  Object.defineProperty(navigator, 'userAgent', {
+    configurable: true,
+    value:
+      'Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36',
+  });
   Object.defineProperty(navigator, 'maxTouchPoints', { configurable: true, value: 5 });
   Object.defineProperty(navigator, 'standalone', { configurable: true, value: standalone });
   vi.stubGlobal('matchMedia', (query: string) => {
     if (/display-mode:\s*standalone/.test(query)) {
-      return { matches: displayStandalone, addEventListener: () => {}, removeEventListener: () => {} } as unknown as MediaQueryList;
+      return {
+        matches: displayStandalone,
+        addEventListener: () => {},
+        removeEventListener: () => {},
+      } as unknown as MediaQueryList;
     }
     return realMatchMedia(query);
   });
@@ -67,21 +86,46 @@ describe('detecting iPhone/iPad Safari outside the installed app', () => {
     // iPadOS Safari reports a Mac user agent with touch points.
     expect(needsHomeScreenHint({ ...base, userAgent: IPAD_SAFARI, maxTouchPoints: 5 })).toBe(true);
     expect(needsHomeScreenHint({ ...base, userAgent: IPAD_SAFARI, maxTouchPoints: 0 })).toBe(false);
-    expect(needsHomeScreenHint({ ...base, userAgent: IPHONE_SAFARI.replace('Safari/604.1', 'CriOS/131.0'), maxTouchPoints: 5 })).toBe(false);
-    expect(needsHomeScreenHint({ ...base, userAgent: IPHONE_SAFARI.replace('Safari/604.1', 'FxiOS/131.0'), maxTouchPoints: 5 })).toBe(false);
-    expect(needsHomeScreenHint({ ...base, userAgent: 'Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36', maxTouchPoints: 5 })).toBe(false);
+    expect(
+      needsHomeScreenHint({
+        ...base,
+        userAgent: IPHONE_SAFARI.replace('Safari/604.1', 'CriOS/131.0'),
+        maxTouchPoints: 5,
+      }),
+    ).toBe(false);
+    expect(
+      needsHomeScreenHint({
+        ...base,
+        userAgent: IPHONE_SAFARI.replace('Safari/604.1', 'FxiOS/131.0'),
+        maxTouchPoints: 5,
+      }),
+    ).toBe(false);
+    expect(
+      needsHomeScreenHint({
+        ...base,
+        userAgent: 'Mozilla/5.0 (Linux; Android 15) Chrome/131.0 Mobile Safari/537.36',
+        maxTouchPoints: 5,
+      }),
+    ).toBe(false);
     expect(isIosSafari(IPHONE_SAFARI, 5)).toBe(true);
     expect(isIosSafari(IPAD_SAFARI, 5)).toBe(true);
   });
 
   it('is off inside the Home Screen app, by either standalone signal', () => {
-    expect(needsHomeScreenHint({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: true, displayStandalone: false })).toBe(false);
-    expect(needsHomeScreenHint({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: false, displayStandalone: true })).toBe(false);
+    expect(
+      needsHomeScreenHint({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: true, displayStandalone: false }),
+    ).toBe(false);
+    expect(
+      needsHomeScreenHint({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: false, displayStandalone: true }),
+    ).toBe(false);
   });
 });
 
 describe('detecting Android Chrome outside the installed app', () => {
-  const android = { userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36', maxTouchPoints: 5 };
+  const android = {
+    userAgent: 'Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36',
+    maxTouchPoints: 5,
+  };
 
   it('recognizes Chrome on Android, but not other Android browsers or a desktop', () => {
     expect(isAndroidChrome(android.userAgent)).toBe(true);
@@ -89,17 +133,23 @@ describe('detecting Android Chrome outside the installed app', () => {
     expect(isAndroidChrome(android.userAgent.replace('Chrome/131.0', 'OPR/131.0'))).toBe(false);
     expect(isAndroidChrome(android.userAgent.replace('Chrome/131.0', 'SamsungBrowser/131.0'))).toBe(false);
     expect(isAndroidChrome(android.userAgent.replace('Chrome/131.0', 'Firefox/131.0'))).toBe(false);
-    expect(isAndroidChrome('Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36')).toBe(false);
+    expect(
+      isAndroidChrome('Mozilla/5.0 (Linux; Android 15; wv) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36'),
+    ).toBe(false);
     expect(isAndroidChrome(IPHONE_SAFARI)).toBe(false);
     expect(isAndroidChrome(DESKTOP_CHROME)).toBe(false);
   });
 
   it('picks the phone’s install guide and hides it inside an installed app or on a desktop', () => {
     expect(installPlatform({ ...android, standalone: false, displayStandalone: false })).toBe('android');
-    expect(installPlatform({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: false, displayStandalone: false })).toBe('ios');
+    expect(
+      installPlatform({ userAgent: IPHONE_SAFARI, maxTouchPoints: 5, standalone: false, displayStandalone: false }),
+    ).toBe('ios');
     expect(installPlatform({ ...android, standalone: true, displayStandalone: false })).toBeNull();
     expect(installPlatform({ ...android, standalone: false, displayStandalone: true })).toBeNull();
-    expect(installPlatform({ userAgent: DESKTOP_CHROME, maxTouchPoints: 0, standalone: false, displayStandalone: false })).toBeNull();
+    expect(
+      installPlatform({ userAgent: DESKTOP_CHROME, maxTouchPoints: 0, standalone: false, displayStandalone: false }),
+    ).toBeNull();
   });
 });
 
@@ -120,12 +170,22 @@ describe('the landing page hint', () => {
     const onContinue = vi.fn();
     const el = document.body.appendChild(document.createElement('div'));
     host = el;
-    await act(() => render(createElement(DeviceProvider, { value: device }, createElement(HomeScreenHint, { onClose, onContinue })), el));
+    await act(() =>
+      render(
+        createElement(DeviceProvider, { value: device }, createElement(HomeScreenHint, { onClose, onContinue })),
+        el,
+      ),
+    );
     return { settings: withSettings, host: el, onClose, onContinue };
   }
 
   async function mountConnect(withSettings = settings()) {
-    const device = { settings: withSettings, builtInAppKey: true, view: { get: () => 'phone' }, site: SITE } as unknown as Device;
+    const device = {
+      settings: withSettings,
+      builtInAppKey: true,
+      view: { get: () => 'phone' },
+      site: SITE,
+    } as unknown as Device;
     const onSignIn = vi.fn();
     const el = document.body.appendChild(document.createElement('div'));
     host = el;
@@ -133,7 +193,8 @@ describe('the landing page hint', () => {
     return { settings: withSettings, host: el, onSignIn };
   }
 
-  const button = (name: string) => [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent === name)!;
+  const button = (name: string) =>
+    [...(dialog()?.querySelectorAll<HTMLButtonElement>('button') ?? [])].find((b) => b.textContent === name)!;
 
   it('shows the share-sheet steps once and stays away after Got it', async () => {
     iPhoneSafari();
@@ -171,7 +232,9 @@ describe('the landing page hint', () => {
     iPhoneSafari();
     const { settings: kept, host: el, onSignIn } = await mountConnect();
     expect(dialog()).toBeNull();
-    const open = [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Open or create a budget')!;
+    const open = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === 'Open or create a budget',
+    )!;
     await act(() => open.click());
     expect(dialog()).not.toBeNull();
     expect(onSignIn).not.toHaveBeenCalled();
@@ -184,7 +247,9 @@ describe('the landing page hint', () => {
     el.remove();
     host = null;
     const again = await mountConnect(kept);
-    const openAgain = [...again.host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Open or create a budget')!;
+    const openAgain = [...again.host.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === 'Open or create a budget',
+    )!;
     await act(() => openAgain.click());
     expect(dialog()).toBeNull();
     expect(again.onSignIn).toHaveBeenCalledWith('key');
@@ -193,7 +258,9 @@ describe('the landing page hint', () => {
   it('opens directly inside an installed Home Screen app, with no warning', async () => {
     iPhoneSafari({ displayStandalone: true });
     const { host: el, onSignIn } = await mountConnect();
-    const open = [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Open or create a budget')!;
+    const open = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === 'Open or create a budget',
+    )!;
     await act(() => open.click());
     expect(dialog()).toBeNull();
     expect(onSignIn).toHaveBeenCalledWith('key');
@@ -231,12 +298,19 @@ describe('the landing page hint', () => {
   it('opens directly in the desktop view, with no warning', async () => {
     iPhoneSafari();
     const saved = settings();
-    const device = { settings: saved, builtInAppKey: true, view: { get: () => 'desktop' }, site: SITE } as unknown as Device;
+    const device = {
+      settings: saved,
+      builtInAppKey: true,
+      view: { get: () => 'desktop' },
+      site: SITE,
+    } as unknown as Device;
     const el = document.body.appendChild(document.createElement('div'));
     host = el;
     const onSignIn = vi.fn();
     await act(() => render(createElement(DeviceProvider, { value: device }, createElement(Connect, { onSignIn })), el));
-    const open = [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Open or create a budget')!;
+    const open = [...el.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent === 'Open or create a budget',
+    )!;
     await act(() => open.click());
     expect(dialog()).toBeNull();
     expect(onSignIn).toHaveBeenCalledWith('key');
@@ -253,7 +327,9 @@ describe('Settings → Install App', () => {
   it('keeps the guide findable on iPhone Safari', async () => {
     iPhoneSafari();
     settings = await openSettings();
-    const row = [...settings.host.querySelectorAll('button.ios-row')].find((r) => r.textContent?.includes('Install App'));
+    const row = [...settings.host.querySelectorAll('button.ios-row')].find((r) =>
+      r.textContent?.includes('Install App'),
+    );
     expect(row).not.toBeNull();
     await settings.tap('Install App');
     const page = settings.page();
@@ -271,7 +347,9 @@ describe('Settings → Install App', () => {
   it('shows the Android steps on Android Chrome', async () => {
     androidChrome();
     settings = await openSettings();
-    const row = [...settings.host.querySelectorAll('button.ios-row')].find((r) => r.textContent?.includes('Install App'));
+    const row = [...settings.host.querySelectorAll('button.ios-row')].find((r) =>
+      r.textContent?.includes('Install App'),
+    );
     expect(row).not.toBeNull();
     await settings.tap('Install App');
     const page = settings.page();

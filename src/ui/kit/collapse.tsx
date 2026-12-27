@@ -4,7 +4,15 @@
 // The CSS is .ios-collapse in ios/components.css.
 import type { ReactNode } from 'react';
 
-export function Collapse({ open, className = '', children }: { open: boolean; className?: string; children: ReactNode }) {
+export function Collapse({
+  open,
+  className = '',
+  children,
+}: {
+  open: boolean;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
     <div className={`ios-collapse ${className} ${open ? '' : 'closed'}`}>
       <div className="ios-collapse-inner">{children}</div>

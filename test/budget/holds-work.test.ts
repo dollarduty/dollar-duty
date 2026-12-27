@@ -25,7 +25,10 @@ describe('holdsWork', () => {
   });
 
   it('holds work while a budget record is listed as waiting', () => {
-    const storage = memory({ [keys.phones]: JSON.stringify(['/YNAB/Two.ynab4']), [keys.phone('/YNAB/Two.ynab4')]: '{}' });
+    const storage = memory({
+      [keys.phones]: JSON.stringify(['/YNAB/Two.ynab4']),
+      [keys.phone('/YNAB/Two.ynab4')]: '{}',
+    });
     expect(holdsWork(storage)).toBe(true);
   });
 

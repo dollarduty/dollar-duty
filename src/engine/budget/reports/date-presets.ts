@@ -20,13 +20,17 @@ export function shortMonthWord(name: string): string {
 /** A month as "Oct 2026", in `dates`, the budget's Intl locale for dates (Currency.dates). */
 export function formatShortMonth(month: string, dates: string) {
   const [y, m] = month.split('-').map(Number);
-  return shortMonthWord(new Intl.DateTimeFormat(dates, { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1)));
+  return shortMonthWord(
+    new Intl.DateTimeFormat(dates, { month: 'short', year: 'numeric' }).format(new Date(y, m - 1, 1)),
+  );
 }
 
 /** A month as "October 2026" (or just "October"), in `dates`. */
 export function formatMonth(month: string, dates: string, withYear = true) {
   const [y, m] = month.split('-').map(Number);
-  return new Intl.DateTimeFormat(dates, withYear ? { month: 'long', year: 'numeric' } : { month: 'long' }).format(new Date(y, m - 1, 1));
+  return new Intl.DateTimeFormat(dates, withYear ? { month: 'long', year: 'numeric' } : { month: 'long' }).format(
+    new Date(y, m - 1, 1),
+  );
 }
 
 /** Every month from `range.from` to `range.to`. */
@@ -61,7 +65,10 @@ export function reportPresets(months: string[], today: string): DatePreset[] {
   const [thisMonth, latest3, thisYear, lastYear, all] = datePresets(months, today);
   const month = today.slice(0, 7);
   // Never after `to`, which is the last month there is when the data stops before the span begins.
-  const within = (p: DatePreset): DatePreset => ({ ...p, from: p.from < months[0] ? months[0] : p.from > p.to ? p.to : p.from });
+  const within = (p: DatePreset): DatePreset => ({
+    ...p,
+    from: p.from < months[0] ? months[0] : p.from > p.to ? p.to : p.from,
+  });
   return [
     thisMonth,
     latest3,
@@ -98,4 +105,3 @@ export function datesLabel(range: MonthRange & { label?: string }, presets: Date
   if (range.from === range.to) return formatShortMonth(range.from, dates);
   return `${formatShortMonth(range.from, dates)} to ${formatShortMonth(range.to, dates)}`;
 }
-

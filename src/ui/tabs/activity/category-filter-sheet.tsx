@@ -6,7 +6,8 @@ import { Check, type IosSheet, Section, useElementEvent } from '../../kit';
 import { TRANSFERS } from './category-filter';
 
 /** "Categories", or how many are chosen: what the button that opens the sheet says. */
-export const filterLabel = (chosen: ReadonlySet<string>) => (chosen.size ? `${chosen.size} ${chosen.size === 1 ? 'category' : 'categories'}` : 'All Categories');
+export const filterLabel = (chosen: ReadonlySet<string>) =>
+  chosen.size ? `${chosen.size} ${chosen.size === 1 ? 'category' : 'categories'}` : 'All Categories';
 
 export function CategoryFilterSheet({
   categories,
@@ -31,7 +32,14 @@ export function CategoryFilterSheet({
   for (const c of categories) groups.set(c.group, [...(groups.get(c.group) ?? []), c]);
   const row = (id: string, label: string) => (
     // biome-ignore lint/a11y/useSemanticElements: an iOS checkmark row, not a checkbox input
-    <button type="button" key={id} className="ios-row" role="checkbox" aria-checked={chosen.has(id)} onClick={() => toggle(id)}>
+    <button
+      type="button"
+      key={id}
+      className="ios-row"
+      role="checkbox"
+      aria-checked={chosen.has(id)}
+      onClick={() => toggle(id)}
+    >
       <span className="ios-row-label grow">{label}</span>
       {chosen.has(id) && <Check />}
     </button>
@@ -39,9 +47,22 @@ export function CategoryFilterSheet({
   return (
     <ios-sheet ref={sheet} label="Categories">
       <ios-nav-stack>
-        <button type="button" slot="trailing" className="ios-bar-button prominent" aria-label="Done" onClick={() => sheet.current?.close()}>
+        <button
+          type="button"
+          slot="trailing"
+          className="ios-bar-button prominent"
+          aria-label="Done"
+          onClick={() => sheet.current?.close()}
+        >
           <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M5 12.5l4.5 4.5L19 7.5"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <ios-page heading="Categories">

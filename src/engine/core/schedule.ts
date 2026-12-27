@@ -3,8 +3,19 @@ import type { Entity } from './entity';
 import { addMonths } from './months';
 
 export const FREQUENCIES = [
-  'Once', 'Daily', 'Weekly', 'EveryOtherWeek', 'TwiceAMonth', 'Every4Weeks', 'Monthly',
-  'EveryOtherMonth', 'Every3Months', 'Every4Months', 'TwiceAYear', 'Yearly', 'EveryOtherYear',
+  'Once',
+  'Daily',
+  'Weekly',
+  'EveryOtherWeek',
+  'TwiceAMonth',
+  'Every4Weeks',
+  'Monthly',
+  'EveryOtherMonth',
+  'Every3Months',
+  'Every4Months',
+  'TwiceAYear',
+  'Yearly',
+  'EveryOtherYear',
 ] as const;
 
 export type Frequency = (typeof FREQUENCIES)[number];
@@ -165,7 +176,10 @@ export function occurrencesInRange({ date, frequency, startDay }: Recurrence, st
 }
 
 /** The dates up to and including `today`, oldest first, and the first one after them. */
-export function dueOccurrences({ date, frequency, startDay }: Recurrence, today: string): { dates: string[]; next: string | null } {
+export function dueOccurrences(
+  { date, frequency, startDay }: Recurrence,
+  today: string,
+): { dates: string[]; next: string | null } {
   if (frequency === 'Once') return date <= today ? { dates: [date], next: null } : { dates: [], next: date };
   const dates: string[] = [];
   let next = date;

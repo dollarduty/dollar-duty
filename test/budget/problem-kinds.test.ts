@@ -7,7 +7,17 @@ import { BUDGET } from '../support/fixture';
 import { Origin } from '../support/origin';
 import { GROCERIES, sampleBudget } from '../support/sample-budget';
 
-const draft = () => ({ accountId: 'CHK', transferAccountId: null, date: '2026-10-20', amount: -25, payee: { id: null, name: 'Corner Shop' }, categoryId: GROCERIES, memo: 'milk', cleared: false, flag: null });
+const draft = () => ({
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-20',
+  amount: -25,
+  payee: { id: null, name: 'Corner Shop' },
+  categoryId: GROCERIES,
+  memo: 'milk',
+  cleared: false,
+  flag: null,
+});
 
 /** Fails the next device-file write with `failure`. */
 class FailingIO extends MemoryIO {

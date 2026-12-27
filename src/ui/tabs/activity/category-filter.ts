@@ -6,7 +6,8 @@ import type { Transaction } from '../../../engine/budget/model';
 export const TRANSFERS = 'transfers';
 
 /** Whether a line with category `categoryId` (null: none, as on a transfer) of a transfer or not is among `chosen`. */
-const chosenLine = (chosen: ReadonlySet<string>, categoryId: string | null, transfer: boolean) => (categoryId ? chosen.has(categoryId) : transfer && chosen.has(TRANSFERS));
+const chosenLine = (chosen: ReadonlySet<string>, categoryId: string | null, transfer: boolean) =>
+  categoryId ? chosen.has(categoryId) : transfer && chosen.has(TRANSFERS);
 
 /**
  * The rows in the categories `chosen` (every row when none is chosen). A split shows when any of its lines is in a

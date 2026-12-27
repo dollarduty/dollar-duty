@@ -25,6 +25,8 @@ describe('a receipt', () => {
     expect(quiet({ kind: 'recorded', done: 'marked-cleared', entry: 'e' })).toBe(true);
     expect(quiet({ kind: 'recorded', done: 'flag-changed', entry: 'e' })).toBe(true);
     expect(quiet({ kind: 'recorded', done: 'transaction-deleted', entry: 'e' })).toBe(false);
-    expect(receiptWords({ kind: 'recorded', done: 'category-name-taken', entry: '' })).toBe('Another category there already has that name');
+    expect(receiptWords({ kind: 'recorded', done: 'category-name-taken', entry: '' })).toBe(
+      'Another category there already has that name',
+    );
   });
 });

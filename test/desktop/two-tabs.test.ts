@@ -29,7 +29,13 @@ it('a change from each view, synced at once, reaches desktop once each', async (
 
   // The desktop view: a transaction typed into the new-transaction row, and a budgeted cell.
   const v = desktopTab.view();
-  const row = { ...blankRow(ACCOUNT, '2026-10-15'), payee: { payee: { id: null, name: 'Corner Cafe' } }, categoryId: DINING, outflow: '4.50', memo: 'from desktop view' };
+  const row = {
+    ...blankRow(ACCOUNT, '2026-10-15'),
+    payee: { payee: { id: null, name: 'Corner Cafe' } },
+    categoryId: DINING,
+    outflow: '4.50',
+    memo: 'from desktop view',
+  };
   const made = addChange(row, v);
   expect(made).not.toBeNull();
   expect(desktopTab.change(made?.change as never).saved).toBe(true);
@@ -39,7 +45,10 @@ it('a change from each view, synced at once, reaches desktop once each', async (
 
   // The phone view: a transaction from its entry form.
   const pv = phoneTab.view();
-  const form = [{ type: 'amount', text: '7' } as const, { type: 'memo', memo: 'from phone view' } as const].reduce(entryReducer, initialForm(null, ACCOUNT, pv.today, '2026-10-16'));
+  const form = [{ type: 'amount', text: '7' } as const, { type: 'memo', memo: 'from phone view' } as const].reduce(
+    entryReducer,
+    initialForm(null, ACCOUNT, pv.today, '2026-10-16'),
+  );
   expect(phoneTab.change({ add: draftOf(form, deriveEntry(form, pv)) }).saved).toBe(true);
 
   await Promise.all([desktopTab.sync(), phoneTab.sync()]);
@@ -47,10 +56,22 @@ it('a change from each view, synced at once, reaches desktop once each', async (
   expect(phoneTab.view().waiting).toBe(0);
 
   const desktop = await openFolder(io, BUDGET, { as: 'desktop' });
-  const items = [...desktop.entities.values()] as (Entity & { memo?: string; budgeted?: number; categoryId?: string; month?: string })[];
-  const memos = items.filter((e) => e.entityType === 'transaction' && !e.isTombstone && /from (desktop|phone) view/.test(String(e.memo))).map((e) => e.memo);
+  const items = [...desktop.entities.values()] as (Entity & {
+    memo?: string;
+    budgeted?: number;
+    categoryId?: string;
+    month?: string;
+  })[];
+  const memos = items
+    .filter((e) => e.entityType === 'transaction' && !e.isTombstone && /from (desktop|phone) view/.test(String(e.memo)))
+    .map((e) => e.memo);
   expect(memos.sort()).toEqual(['from desktop view', 'from phone view']);
   // YNAB 4 keeps a month's budgeted amounts as monthlyCategoryBudget items of its monthlyBudget (MB/yyyy-mm).
-  const budgeted = items.filter((e) => e.entityType === 'monthlyCategoryBudget' && e.categoryId === DINING && String((e as { parentMonthlyBudgetId?: string }).parentMonthlyBudgetId) === `MB/${month.month}`);
+  const budgeted = items.filter(
+    (e) =>
+      e.entityType === 'monthlyCategoryBudget' &&
+      e.categoryId === DINING &&
+      String((e as { parentMonthlyBudgetId?: string }).parentMonthlyBudgetId) === `MB/${month.month}`,
+  );
   expect(budgeted.map((e) => e.budgeted)).toEqual([123.45]);
 });

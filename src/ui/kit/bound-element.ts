@@ -7,7 +7,11 @@ import { type RefObject, useLayoutEffect, useRef } from 'react';
  * Runs `bind` on the element `ref` holds, and again on whichever element takes its place; what `bind` returns undoes
  * it. A changed `key` binds again too. `bind` keeps what it closed over, so read changing values through a ref.
  */
-export function useBoundElement<T extends HTMLElement>(ref: RefObject<T | null>, bind: (el: T) => () => void, key: unknown = null) {
+export function useBoundElement<T extends HTMLElement>(
+  ref: RefObject<T | null>,
+  bind: (el: T) => () => void,
+  key: unknown = null,
+) {
   const bound = useRef<{ el: T; key: unknown; undo: () => void } | null>(null);
   // After every render: two comparisons when nothing changed.
   useLayoutEffect(() => {

@@ -1,5 +1,11 @@
 import { describe, expect, it, test } from 'vitest';
-import { cellSuggestions, historyMonths, monthFill, type QuickCell, type QuickSource } from '../../src/engine/budget/plan/quick-budget';
+import {
+  cellSuggestions,
+  historyMonths,
+  monthFill,
+  type QuickCell,
+  type QuickSource,
+} from '../../src/engine/budget/plan/quick-budget';
 
 type Cells = Record<string, Record<string, Partial<QuickCell>>>;
 
@@ -17,7 +23,8 @@ const source = (cells: Cells, scheduled: Record<string, number> = {}, digits = 2
 const TODAY = '2026-06-17';
 const spent = (byMonth: Record<string, number>): Cells =>
   Object.fromEntries(Object.entries(byMonth).map(([month, amount]) => [month, { food: { spent: amount } }]));
-const offered = (s: QuickSource, kind: string, month = '2026-06') => cellSuggestions(s, month, 'food', TODAY).find((x) => x.kind === kind);
+const offered = (s: QuickSource, kind: string, month = '2026-06') =>
+  cellSuggestions(s, month, 'food', TODAY).find((x) => x.kind === kind);
 
 describe('history', () => {
   it('reaches back to the furthest month with data, over gaps', () => {
@@ -60,14 +67,15 @@ describe('averages', () => {
     expect(offered(source(spent({ '2026-04': total, '2026-05': 0 })), 'average')?.amount).toBe(average);
   });
 
-  it('rounds to the currency\'s decimal places', () => {
+  it("rounds to the currency's decimal places", () => {
     const cells = spent({ '2026-04': 5, '2026-05': 0 });
     expect(offered(source(cells, {}, 0), 'average')?.amount).toBe(3);
     expect(offered(source(spent({ '2026-04': 0.001, '2026-05': 0.002 }), {}, 3), 'average')?.amount).toBe(0.002);
   });
 
   it('is offered from 2 months, and the yearly one from 4', () => {
-    const kinds = (first: string) => cellSuggestions(source(spent({ [first]: 12 })), '2026-06', 'food', TODAY).map((x) => x.kind);
+    const kinds = (first: string) =>
+      cellSuggestions(source(spent({ [first]: 12 })), '2026-06', 'food', TODAY).map((x) => x.kind);
     const always = ['scheduled', 'balance-to-zero'];
     const last = ['budgeted-last-month', 'outflows-last-month'];
     expect(kinds('2026-05')).toEqual([...last, ...always]);
@@ -79,12 +87,15 @@ describe('averages', () => {
 
 describe('for one category', () => {
   it('offers everything in order, with months on the averages only', () => {
-    const s = source({
-      '2026-02': { food: { spent: 80 } },
-      '2026-03': { food: { spent: 30 } },
-      '2026-05': { food: { budgeted: 100, spent: 90 } },
-      '2026-06': { food: { budgeted: 50, balance: -20.5 } },
-    }, { '2026-06 food': 12.345 });
+    const s = source(
+      {
+        '2026-02': { food: { spent: 80 } },
+        '2026-03': { food: { spent: 30 } },
+        '2026-05': { food: { budgeted: 100, spent: 90 } },
+        '2026-06': { food: { budgeted: 50, balance: -20.5 } },
+      },
+      { '2026-06 food': 12.345 },
+    );
     expect(cellSuggestions(s, '2026-06', 'food', TODAY)).toEqual([
       { kind: 'budgeted-last-month', amount: 100 },
       { kind: 'outflows-last-month', amount: 90 },
@@ -106,15 +117,25 @@ describe('for one category', () => {
   });
 
   it('lowers the budgeted amount to use up a balance', () => {
-    expect(offered(source({ '2026-06': { food: { budgeted: 50, balance: 80 } } }), 'balance-to-zero')?.amount).toBe(-30);
+    expect(offered(source({ '2026-06': { food: { budgeted: 50, balance: 80 } } }), 'balance-to-zero')?.amount).toBe(
+      -30,
+    );
   });
 });
 
 describe('for a whole month', () => {
-  const s = source({
-    '2026-05': { food: { budgeted: 10, spent: 5 }, rent: { budgeted: 20, spent: 6 }, tiny: { budgeted: 0.001, spent: 0.001 }, fun: { budgeted: 30, spent: 9 } },
-    '2026-06': { rent: { budgeted: 1 }, fun: { balance: -4 } },
-  }, { '2026-06 food': 3, '2026-06 rent': 4 });
+  const s = source(
+    {
+      '2026-05': {
+        food: { budgeted: 10, spent: 5 },
+        rent: { budgeted: 20, spent: 6 },
+        tiny: { budgeted: 0.001, spent: 0.001 },
+        fun: { budgeted: 30, spent: 9 },
+      },
+      '2026-06': { rent: { budgeted: 1 }, fun: { balance: -4 } },
+    },
+    { '2026-06 food': 3, '2026-06 rent': 4 },
+  );
   const ids = ['fun', 'rent', 'tiny', 'none', 'food'];
 
   it('sets to 0 only what has an amount', () => {
@@ -122,11 +143,35 @@ describe('for a whole month', () => {
   });
 
   test.each([
-    ['budgeted-last-month', [['fun', 30], ['food', 10]]],
-    ['outflows-last-month', [['fun', 9], ['food', 5]]],
+    [
+      'budgeted-last-month',
+      [
+        ['fun', 30],
+        ['food', 10],
+      ],
+    ],
+    [
+      'outflows-last-month',
+      [
+        ['fun', 9],
+        ['food', 5],
+      ],
+    ],
     // One month of history is enough here, though not to be offered on one category.
-    ['average', [['fun', 9], ['food', 5]]],
-    ['average-year', [['fun', 9], ['food', 5]]],
+    [
+      'average',
+      [
+        ['fun', 9],
+        ['food', 5],
+      ],
+    ],
+    [
+      'average-year',
+      [
+        ['fun', 9],
+        ['food', 5],
+      ],
+    ],
     ['scheduled', [['food', 3]]],
     ['balance-to-zero', [['fun', 4]]],
   ] as const)('%s fills the empty ones, in the order given, leaving out zeros', (kind, filled) => {

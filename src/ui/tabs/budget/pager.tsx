@@ -26,7 +26,11 @@ export function BudgetPager({ month, ...rest }: { month: string } & Omit<Compone
   return (
     <div className="budget-pager" data-month={month}>
       {slots.map((m) => (
-        <div key={m} className={`budget-page ${m < month ? 'before' : m > month ? 'after' : ''}`} {...(m === month ? {} : ({ inert: true, 'aria-hidden': 'true' } as object))}>
+        <div
+          key={m}
+          className={`budget-page ${m < month ? 'before' : m > month ? 'after' : ''}`}
+          {...(m === month ? {} : ({ inert: true, 'aria-hidden': 'true' } as object))}
+        >
           <MonthView {...rest} month={m} passive={m !== month} />
         </div>
       ))}

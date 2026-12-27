@@ -23,8 +23,23 @@ describe('custom views', () => {
       '#order': e(['view:v2', 'snoozed', 'view:v1', 'view:v3', 'nonsense']),
     });
     expect(live.views.map((v) => v.id)).toEqual(['v2', 'v1', 'v4']);
-    expect(live.order).toEqual(['all', 'view:v2', 'snoozed', 'view:v1', 'overspent', 'available', 'budgeted', 'activity', 'underfunded', 'overfunded', 'view:v4']);
-    expect(liveViews(undefined)).toEqual({ views: [], order: ['all', 'overspent', 'available', 'budgeted', 'activity', 'underfunded', 'overfunded', 'snoozed'] });
+    expect(live.order).toEqual([
+      'all',
+      'view:v2',
+      'snoozed',
+      'view:v1',
+      'overspent',
+      'available',
+      'budgeted',
+      'activity',
+      'underfunded',
+      'overfunded',
+      'view:v4',
+    ]);
+    expect(liveViews(undefined)).toEqual({
+      views: [],
+      order: ['all', 'overspent', 'available', 'budgeted', 'activity', 'underfunded', 'overfunded', 'snoozed'],
+    });
   });
 
   it('list a whole group’s categories, those added to it later too, and the categories taken besides', () => {
@@ -46,10 +61,21 @@ describe('custom views', () => {
   });
 
   it('take their chips’ places among the filters desktop offers', () => {
-    const custom = liveViews({ v1: e({ name: 'Bills', groups: [], categories: ['rent'] }), '#order': e(['view:v1', 'snoozed', 'overspent']) });
+    const custom = liveViews({
+      v1: e({ name: 'Bills', groups: [], categories: ['rent'] }),
+      '#order': e(['view:v1', 'snoozed', 'overspent']),
+    });
     // Without targets, Snoozed (and the phone's Budgeted and Has Activity) aren't drawn; the view is.
     expect(offeredChoices(false, custom)).toEqual(['all', 'view:v1', 'overspent', 'available']);
-    expect(offeredChoices(true, custom)).toEqual(['all', 'view:v1', 'snoozed', 'overspent', 'available', 'underfunded', 'overfunded']);
+    expect(offeredChoices(true, custom)).toEqual([
+      'all',
+      'view:v1',
+      'snoozed',
+      'overspent',
+      'available',
+      'underfunded',
+      'overfunded',
+    ]);
   });
 
   it('need a name of their own, not a filter’s, and something to list', () => {

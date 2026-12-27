@@ -29,9 +29,14 @@ export function livePayeeModes(entries: Entries | undefined): PayeeModes {
  * What a payee fills in: `learned` is the category last used, `usable` whether a category can be filled in now. One
  * always used that is hidden or deleted since gives way to the category last used until it can be again.
  */
-export function payeeFill(mode: PayeeMode | undefined, learned: string | null, usable: (categoryId: string) => boolean): { categorization: Categorization; categoryId: string | null } {
+export function payeeFill(
+  mode: PayeeMode | undefined,
+  learned: string | null,
+  usable: (categoryId: string) => boolean,
+): { categorization: Categorization; categoryId: string | null } {
   if (mode?.mode === 'none') return { categorization: 'none', categoryId: null };
-  if (mode?.mode === 'fixed' && usable(mode.categoryId)) return { categorization: 'fixed', categoryId: mode.categoryId };
+  if (mode?.mode === 'fixed' && usable(mode.categoryId))
+    return { categorization: 'fixed', categoryId: mode.categoryId };
   return { categorization: 'history', categoryId: learned };
 }
 

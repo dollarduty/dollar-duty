@@ -2,12 +2,41 @@
 // Help menu, and offered where something has just failed (the crash screen, an import). Everything sent is shown first.
 import { useState } from 'react';
 import { type Context, MAX_FEEDBACK_LENGTH } from '../../feedback/message';
-import { buildFeedback, FEEDBACK_ABOUT, FEEDBACK_DESKTOP, FEEDBACK_PLACEHOLDER, FEEDBACK_SENDING, FEEDBACK_SENT, FEEDBACK_WORDS, REPORT_ABOUT, REPORT_DESKTOP, REPORT_PLACEHOLDER, REPORT_SEND_DESKTOP, reportDetails, type Sent, sendFeedback } from '../../feedback/send';
+import {
+  buildFeedback,
+  FEEDBACK_ABOUT,
+  FEEDBACK_DESKTOP,
+  FEEDBACK_PLACEHOLDER,
+  FEEDBACK_SENDING,
+  FEEDBACK_SENT,
+  FEEDBACK_WORDS,
+  REPORT_ABOUT,
+  REPORT_DESKTOP,
+  REPORT_PLACEHOLDER,
+  REPORT_SEND_DESKTOP,
+  reportDetails,
+  type Sent,
+  sendFeedback,
+} from '../../feedback/send';
 import { contextNow, noteProblem } from '../../feedback/trail';
 import { Button, Dialog, Paragraph, Stack } from '../kit';
 
 /** The form both dialogs are: the person's words, what goes with them said below (`about`), and Send. */
-function MessageDialog({ title, placeholder, about, sendLabel, context, onClose }: { title: string; placeholder: string; about: string; sendLabel: string; context?: Context; onClose: () => void }) {
+function MessageDialog({
+  title,
+  placeholder,
+  about,
+  sendLabel,
+  context,
+  onClose,
+}: {
+  title: string;
+  placeholder: string;
+  about: string;
+  sendLabel: string;
+  context?: Context;
+  onClose: () => void;
+}) {
   const [text, setText] = useState('');
   const [state, setState] = useState<Sent | 'sending' | null>(null);
   const send = async () => {
@@ -19,9 +48,13 @@ function MessageDialog({ title, placeholder, about, sendLabel, context, onClose 
     return (
       <Dialog title={title} width={520} onClose={onClose}>
         <Stack style={{ gap: 12 }}>
-          <Paragraph role="status" style={{ margin: 0 }}>{FEEDBACK_SENT}</Paragraph>
+          <Paragraph role="status" style={{ margin: 0 }}>
+            {FEEDBACK_SENT}
+          </Paragraph>
           <Stack row justify="flex-end">
-            <Button variant="primary" autoFocus onPress={onClose}>Done</Button>
+            <Button variant="primary" autoFocus onPress={onClose}>
+              Done
+            </Button>
           </Stack>
         </Stack>
       </Dialog>
@@ -42,7 +75,10 @@ function MessageDialog({ title, placeholder, about, sendLabel, context, onClose 
             if (state !== 'sending') setState(null);
           }}
         />
-        <Paragraph role={failed ? 'alert' : undefined} style={{ margin: 0, color: failed ? 'var(--d-neg-fg)' : 'var(--d-muted)' }}>
+        <Paragraph
+          role={failed ? 'alert' : undefined}
+          style={{ margin: 0, color: failed ? 'var(--d-neg-fg)' : 'var(--d-muted)' }}
+        >
           {failed ? FEEDBACK_WORDS[state] : about}
         </Paragraph>
         {context && (
@@ -69,12 +105,29 @@ function MessageDialog({ title, placeholder, about, sendLabel, context, onClose 
 export function ReportDialog({ crash, onClose }: { crash?: unknown; onClose: () => void }) {
   // Taken once, as the dialog opens: what is shown is exactly what is sent.
   const [context] = useState(() => contextNow(crash));
-  return <MessageDialog title={REPORT_DESKTOP} placeholder={REPORT_PLACEHOLDER} about={REPORT_ABOUT} sendLabel={REPORT_SEND_DESKTOP} context={context} onClose={onClose} />;
+  return (
+    <MessageDialog
+      title={REPORT_DESKTOP}
+      placeholder={REPORT_PLACEHOLDER}
+      about={REPORT_ABOUT}
+      sendLabel={REPORT_SEND_DESKTOP}
+      context={context}
+      onClose={onClose}
+    />
+  );
 }
 
 /** Send feedback, as the phone's Settings → Help: the words alone, with no context. */
 export function FeedbackDialog({ onClose }: { onClose: () => void }) {
-  return <MessageDialog title={FEEDBACK_DESKTOP} placeholder={FEEDBACK_PLACEHOLDER} about={FEEDBACK_ABOUT} sendLabel={FEEDBACK_DESKTOP} onClose={onClose} />;
+  return (
+    <MessageDialog
+      title={FEEDBACK_DESKTOP}
+      placeholder={FEEDBACK_PLACEHOLDER}
+      about={FEEDBACK_ABOUT}
+      sendLabel={FEEDBACK_DESKTOP}
+      onClose={onClose}
+    />
+  );
 }
 
 /** A quiet button where something failed, which opens the dialog. */

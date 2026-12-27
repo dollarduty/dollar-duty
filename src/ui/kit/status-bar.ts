@@ -9,8 +9,13 @@
 function darkened(color: string, doc: Document): string {
   const hex = /^#([0-9a-f]{6})$/i.exec(color.trim())?.[1];
   if (!hex) return color;
-  const alpha = Number(/rgba?\([^)]*,\s*([\d.]+)\)/.exec(getComputedStyle(doc.documentElement).getPropertyValue('--ios-dim'))?.[1] ?? 0.25);
-  const channel = (i: number) => Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha)).toString(16).padStart(2, '0');
+  const alpha = Number(
+    /rgba?\([^)]*,\s*([\d.]+)\)/.exec(getComputedStyle(doc.documentElement).getPropertyValue('--ios-dim'))?.[1] ?? 0.25,
+  );
+  const channel = (i: number) =>
+    Math.round(parseInt(hex.slice(i, i + 2), 16) * (1 - alpha))
+      .toString(16)
+      .padStart(2, '0');
   return `#${channel(0)}${channel(2)}${channel(4)}`;
 }
 

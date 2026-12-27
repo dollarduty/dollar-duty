@@ -4,10 +4,21 @@
 import { apply, reapplyLost, settle } from '../changes';
 import type { DeviceIdentity, PhoneRecord } from './journal';
 import type { Receipt } from './types';
-import { type BrowseIO, type Entity, exchange, join, listBackups, makeBackup, ReplacedError, SNAPSHOT_EVERY_MS } from '../../sync';
+import {
+  type BrowseIO,
+  type Entity,
+  exchange,
+  join,
+  listBackups,
+  makeBackup,
+  ReplacedError,
+  SNAPSHOT_EVERY_MS,
+} from '../../sync';
 
 /** How far a sync is in reading the budget, as the load tells it (sync/load.ts LoadProgress): `from` is the full file's entities. */
-export type ReadProgress = { step: 'read' } | { step: 'changes'; done: number; total: number; from?: ReadonlyMap<string, Entity> };
+export type ReadProgress =
+  | { step: 'read' }
+  | { step: 'changes'; done: number; total: number; from?: ReadonlyMap<string, Entity> };
 
 /** How old the newest backup may be before a sync that sent something makes another, as desktop backs up as it saves. */
 const BACKUP_EVERY = 3_600_000;
@@ -60,7 +71,11 @@ function fullFileStep(rec: PhoneRecord, now: number): 'backup' | 'write' | null 
  * Sends what waits, again while changes made meanwhile wait too (at most five rounds). Returns what to tell the person,
  * and whether everything that waited was sent. `stillSignedIn` throws when the person signed out meanwhile.
  */
-export async function send(at: string, stillSignedIn: () => void, ports: SendPorts): Promise<{ receipts: Receipt[]; drained: boolean; sent: Sent | null }> {
+export async function send(
+  at: string,
+  stillSignedIn: () => void,
+  ports: SendPorts,
+): Promise<{ receipts: Receipt[]; drained: boolean; sent: Sent | null }> {
   const { read, write, devices } = ports;
   const refused = { undo: 0, redo: 0, save: 0 };
   const told: Receipt[] = [];
@@ -70,25 +85,53 @@ export async function send(at: string, stillSignedIn: () => void, ports: SendPor
   let drained = false;
   let sent: Sent | null = null;
   for (let round = 0; round < 5; round++) {
-    const me = { deviceGUID: devices.deviceGUID(at), newDeviceGUID: devices.joining(at), friendlyName: ports.deviceName(), ask: devices.asks(at), claim: devices.claim(at) };
+    const me = {
+      deviceGUID: devices.deviceGUID(at),
+      newDeviceGUID: devices.joining(at),
+      friendlyName: ports.deviceName(),
+      ask: devices.asks(at),
+      claim: devices.claim(at),
+    };
     // Once per sync, in its first round: a later round only sends what was entered meanwhile.
     const full = round === 0 && ports.fullFiles() ? fullFileStep(read(at), ports.clock()) : null;
     const clean = full === 'write' && ports.cleanUpDiffs() && cleanupDue(read(at), ports.clock());
     let result: Awaited<ReturnType<typeof exchange<void>>>;
     try {
-      result = await exchange(ports.folder, at, me, (edit, device) => {
-        stillSignedIn();
-        const rec = read(at);
-        const flight = rec.log.flight;
-        // Only this device's own counter says whether its upload arrived. After desktop moved the budget to a new data
-        // folder this browser is another device, and its old letter may be someone else's: send it again.
-        const sameDevice = flight && (flight.deviceGUID === undefined ? flight.device === device.shortDeviceId : flight.deviceGUID === device.deviceGUID);
-        // Counters the load itself spent settling conflicts are not the upload's: leave them out.
-        const arrived = flight && sameDevice && edit.uploadArrived(flight);
-        const log = arrived ? settle(rec.log, ports.clock()) : { ...rec.log, flight: null };
-        const outcomes = apply(edit, log);
-        write(at, { ...rec, log: { ...log, flight: { device: edit.device, deviceGUID: device.deviceGUID, counter: edit.ownCounter(), outcomes } } });
-      }, ports.clock, { snapshot: full === 'write', digitIds: ports.digitIds(), onProgress: (p) => ports.progress?.(at, p), ...(clean && { cleanup: { now: ports.clock() } }) });
+      result = await exchange(
+        ports.folder,
+        at,
+        me,
+        (edit, device) => {
+          stillSignedIn();
+          const rec = read(at);
+          const flight = rec.log.flight;
+          // Only this device's own counter says whether its upload arrived. After desktop moved the budget to a new data
+          // folder this browser is another device, and its old letter may be someone else's: send it again.
+          const sameDevice =
+            flight &&
+            (flight.deviceGUID === undefined
+              ? flight.device === device.shortDeviceId
+              : flight.deviceGUID === device.deviceGUID);
+          // Counters the load itself spent settling conflicts are not the upload's: leave them out.
+          const arrived = flight && sameDevice && edit.uploadArrived(flight);
+          const log = arrived ? settle(rec.log, ports.clock()) : { ...rec.log, flight: null };
+          const outcomes = apply(edit, log);
+          write(at, {
+            ...rec,
+            log: {
+              ...log,
+              flight: { device: edit.device, deviceGUID: device.deviceGUID, counter: edit.ownCounter(), outcomes },
+            },
+          });
+        },
+        ports.clock,
+        {
+          snapshot: full === 'write',
+          digitIds: ports.digitIds(),
+          onProgress: (p) => ports.progress?.(at, p),
+          ...(clean && { cleanup: { now: ports.clock() } }),
+        },
+      );
     } catch (e) {
       // Another browser took this device back (sync/adopt.ts) before this one wrote anything: become a new device, and
       // what waits goes up from it (its flight names the old device, so it is sent again).
@@ -102,7 +145,19 @@ export async function send(at: string, stillSignedIn: () => void, ports: SendPor
     devices.remember(at, result.device, result.claim);
     await ports.snapshot(at, [...result.entities.values()]).catch(() => undefined);
     // The backup that comes before the first full file. One that fails is tried again by the next sync; no full file until then.
-    const backedUp = full === 'backup' && (await makeBackup(ports.folder, at, result.device, result.entities, result.knowledge, new Date(ports.clock())).then(() => true, () => false));
+    const backedUp =
+      full === 'backup' &&
+      (await makeBackup(
+        ports.folder,
+        at,
+        result.device,
+        result.entities,
+        result.knowledge,
+        new Date(ports.clock()),
+      ).then(
+        () => true,
+        () => false,
+      ));
 
     stillSignedIn();
     const rec = read(at);
@@ -125,7 +180,11 @@ export async function send(at: string, stillSignedIn: () => void, ports: SendPor
     // A full file that failed is tried again by the next sync; one written, already there or not to be written, in ten minutes.
     // A clean-up that ran is not run again for a day; one skipped is tried again with the next full file.
     const cleanedAt = result.cleanup && 'deleted' in result.cleanup ? now : (rec.fullFile?.cleanedAt ?? null);
-    const fullFile = backedUp ? { backedUpAt: now, writtenAt: null, cleanedAt } : full === 'write' && result.snapshot && !(typeof result.snapshot === 'object' && 'failed' in result.snapshot) ? { backedUpAt: rec.fullFile?.backedUpAt ?? now, writtenAt: now, cleanedAt } : rec.fullFile;
+    const fullFile = backedUp
+      ? { backedUpAt: now, writtenAt: null, cleanedAt }
+      : full === 'write' && result.snapshot && !(typeof result.snapshot === 'object' && 'failed' in result.snapshot)
+        ? { backedUpAt: rec.fullFile?.backedUpAt ?? now, writtenAt: now, cleanedAt }
+        : rec.fullFile;
     write(at, { ...rec, log, told: aside, lastSyncAt: now, devices: result.devices, ...(fullFile && { fullFile }) });
     ports.keepIfWork();
     ports.keep(at, now, result.entities);
@@ -136,9 +195,14 @@ export async function send(at: string, stillSignedIn: () => void, ports: SendPor
   }
   const fresh = [...lost].filter((s) => !knownLosses.has(s));
   if (fresh.length) write(at, { ...read(at), toldLosses: [...knownLosses, ...fresh] });
-  const conflicts = (['undo', 'redo', 'save'] as const).filter((verb) => refused[verb] > 0).map((verb): Receipt => ({ kind: 'desktop-changed', verb, count: refused[verb] }));
+  const conflicts = (['undo', 'redo', 'save'] as const)
+    .filter((verb) => refused[verb] > 0)
+    .map((verb): Receipt => ({ kind: 'desktop-changed', verb, count: refused[verb] }));
   const kept = fresh.filter((s) => !reapplied.has(s));
-  const losses = [...(kept.length ? [{ kind: 'change-lost' as const, count: kept.length }] : []), ...(reapplied.size ? [{ kind: 'change-reapplied' as const, count: reapplied.size }] : [])];
+  const losses = [
+    ...(kept.length ? [{ kind: 'change-lost' as const, count: kept.length }] : []),
+    ...(reapplied.size ? [{ kind: 'change-reapplied' as const, count: reapplied.size }] : []),
+  ];
   return { receipts: [...losses, ...conflicts, ...told], drained, sent };
 }
 

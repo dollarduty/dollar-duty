@@ -4,7 +4,14 @@
 // the other fills ask in a question hung from the bolt.
 import { useRef, useState } from 'react';
 import { addMonths, type Month } from '../../engine/budget/model';
-import { type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOptions, autoAssignQuestion, TARGET_WORDS } from '../../engine/budget/plan';
+import {
+  type AutoAssignOption,
+  autoAssignInputs,
+  autoAssignMonthLabel,
+  autoAssignOptions,
+  autoAssignQuestion,
+  TARGET_WORDS,
+} from '../../engine/budget/plan';
 import { autoAssignChange, quickBudgetChange, underfundedChange } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
 import { monthName } from '../model/months';
@@ -33,7 +40,14 @@ function AutoAssign({ month, compact = false }: { month: Month; compact?: boolea
     <>
       {compact ? (
         <Tooltip text="Auto-Assign">
-          <Button ref={trigger} variant="bare" aria-haspopup="menu" aria-label={`Auto-Assign, ${named}`} onPress={() => setMenu(true)} style={{ padding: 4 }}>
+          <Button
+            ref={trigger}
+            variant="bare"
+            aria-haspopup="menu"
+            aria-label={`Auto-Assign, ${named}`}
+            onPress={() => setMenu(true)}
+            style={{ padding: 4 }}
+          >
             <Icon name="bolt" size={14} />
           </Button>
         </Tooltip>
@@ -47,7 +61,12 @@ function AutoAssign({ month, compact = false }: { month: Month; compact?: boolea
           label="Auto-Assign"
           items={options.flatMap((o) => [
             ...(o.kind === 'reset-available' ? ([Menu.line] as const) : []),
-            { name: o.kind, text: autoAssignMonthLabel(o.kind), figure: currency.plain(o.figure), disabled: !Object.keys(o.assign).length },
+            {
+              name: o.kind,
+              text: autoAssignMonthLabel(o.kind),
+              figure: currency.plain(o.figure),
+              disabled: !Object.keys(o.assign).length,
+            },
           ])}
           onMenuSelect={(n) => {
             setMenu(false);
@@ -58,7 +77,12 @@ function AutoAssign({ month, compact = false }: { month: Month; compact?: boolea
       {asking && (
         <Confirm
           triggerRef={trigger}
-          message={autoAssignQuestion(asking, named, monthName(addMonths(month.month, -1), currency.dates), currency.format)}
+          message={autoAssignQuestion(
+            asking,
+            named,
+            monthName(addMonths(month.month, -1), currency.dates),
+            currency.format,
+          )}
           onConfirm={() => {
             const c = autoAssignChange(asking, month.month);
             if (c) change(c);
@@ -89,7 +113,14 @@ function YnabQuickBudget({ month, compact = false }: { month: Month; compact?: b
     <>
       {compact ? (
         <Tooltip text="Quick budget">
-          <Button ref={trigger} variant="bare" aria-haspopup="menu" aria-label={`Quick budget, ${named}`} onPress={() => setMenu(true)} style={{ padding: 4 }}>
+          <Button
+            ref={trigger}
+            variant="bare"
+            aria-haspopup="menu"
+            aria-label={`Quick budget, ${named}`}
+            onPress={() => setMenu(true)}
+            style={{ padding: 4 }}
+          >
             <Icon name="bolt" size={14} />
           </Button>
         </Tooltip>
@@ -101,7 +132,16 @@ function YnabQuickBudget({ month, compact = false }: { month: Month; compact?: b
       <Popover triggerRef={trigger} isOpen={menu} onOpenChange={setMenu} placement="bottom start">
         <Menu
           items={[
-            ...(shortBy.length ? [{ name: 'underfunded', text: TARGET_WORDS.fill, figure: currency.plain(shortBy.reduce((a, b) => a + b, 0)) }, Menu.line] as const : []),
+            ...(shortBy.length
+              ? ([
+                  {
+                    name: 'underfunded',
+                    text: TARGET_WORDS.fill,
+                    figure: currency.plain(shortBy.reduce((a, b) => a + b, 0)),
+                  },
+                  Menu.line,
+                ] as const)
+              : []),
             ...fills.filter((f) => !everyZero(f)).map((f) => ({ name: f.kind, text: f.label })),
             ...fills.filter(everyZero).flatMap((f) => [Menu.line, { name: f.kind, text: f.label }] as const),
           ]}
@@ -133,7 +173,11 @@ function YnabQuickBudget({ month, compact = false }: { month: Month; compact?: b
       {askingUnderfunded && (
         <Confirm
           triggerRef={trigger}
-          message={TARGET_WORDS.fillQuestion(shortBy.length, named, currency.format(shortBy.reduce((a, b) => a + b, 0)))}
+          message={TARGET_WORDS.fillQuestion(
+            shortBy.length,
+            named,
+            currency.format(shortBy.reduce((a, b) => a + b, 0)),
+          )}
           onConfirm={() => {
             if (underfunded) change(underfunded);
             setAskingUnderfunded(false);

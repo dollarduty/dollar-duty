@@ -20,9 +20,17 @@ describe('the date a new transaction opens on', () => {
   });
 
   it('is today when the save time is unknown (kept before it was) or not a time', () => {
-    expect(rememberedDate({ lastDate: '2026-10-03' } as unknown as { lastDate: string; savedAt: number }, today, now)).toBe(today);
+    expect(
+      rememberedDate({ lastDate: '2026-10-03' } as unknown as { lastDate: string; savedAt: number }, today, now),
+    ).toBe(today);
     for (const savedAt of [0, -1, NaN, Infinity, '1800000000000', null, now + 60_000])
-      expect(rememberedDate({ lastDate: '2026-10-03', savedAt } as unknown as { lastDate: string; savedAt: number }, today, now)).toBe(today);
+      expect(
+        rememberedDate(
+          { lastDate: '2026-10-03', savedAt } as unknown as { lastDate: string; savedAt: number },
+          today,
+          now,
+        ),
+      ).toBe(today);
   });
 
   it('is today when nothing is remembered yet', () => {
@@ -36,6 +44,8 @@ describe('the date a new transaction opens on', () => {
 
   it('is today when what is stored is not text', () => {
     for (const lastDate of [null, 20261003, undefined, { day: 3 }])
-      expect(rememberedDate({ lastDate, savedAt: justNow } as unknown as { lastDate: string; savedAt: number }, today, now)).toBe(today);
+      expect(
+        rememberedDate({ lastDate, savedAt: justNow } as unknown as { lastDate: string; savedAt: number }, today, now),
+      ).toBe(today);
   });
 });

@@ -5,7 +5,19 @@ import { context } from '../budget/changes';
 import { decimalDigits } from '../core/currency';
 import { desktopCulture } from '../core/desktop-cultures';
 import type { Rules } from '../core/math';
-import type { ImportFormats, NynabAccount, NynabAccountType, NynabBudget, NynabCategory, NynabCategoryGroup, NynabFlag, NynabMonth, NynabScheduled, NynabSubtransaction, NynabTransaction } from '../core/nynab-types';
+import type {
+  ImportFormats,
+  NynabAccount,
+  NynabAccountType,
+  NynabBudget,
+  NynabCategory,
+  NynabCategoryGroup,
+  NynabFlag,
+  NynabMonth,
+  NynabScheduled,
+  NynabSubtransaction,
+  NynabTransaction,
+} from '../core/nynab-types';
 import { type AccountType, DEFERRED_INCOME, IMMEDIATE_INCOME, isCardType } from '../core/schema';
 import { Replica } from '../sync';
 import type { Ctx, Draft } from '../budget/model';
@@ -13,7 +25,6 @@ import { INTEREST_PAYEE, loanCharges } from './nynab-loans';
 import type { ImportProgress, ImportStage } from './progress';
 
 export const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
-
 
 export const ACCOUNT_TYPE: Record<NynabAccountType, AccountType> = {
   checking: 'Checking',
@@ -40,7 +51,6 @@ export const isCredit = (a: NynabAccount) => a.on_budget && isCardType(typeOf(a)
 export const INTERNAL_GROUP = 'Internal Master Category';
 export const CREDIT_CARD_GROUP = 'Credit Card Payments';
 const READY_TO_ASSIGN = ['Inflow: Ready to Assign', 'Inflow: To be Budgeted', 'To be Budgeted', 'Ready to Assign'];
-
 
 export const flagOf = (f: NynabFlag | undefined) => (f ? f[0].toUpperCase() + f.slice(1) : null);
 export const monthOf = (date: string) => date.slice(0, 7);
@@ -113,11 +123,15 @@ export const live = <T extends { deleted?: boolean }>(xs: T[] | undefined) => (x
 /** What the formats chosen can't hold. */
 function formatProblems(src: NynabBudget, formats: ImportFormats, digits: number, scale: number): string[] {
   const problems: string[] = [];
-  if (!desktopCulture(formats.currencyLocale) || !desktopCulture(formats.dateLocale)) problems.push('YNAB4 has no such currency or date format.');
+  if (!desktopCulture(formats.currencyLocale) || !desktopCulture(formats.dateLocale))
+    problems.push('YNAB4 has no such currency or date format.');
   // Another app keeps every currency in hundredths, so its amounts are looked at instead: one this format can't hold would
   // be rounded as it is written, and the figures it is checked against with it.
   const srcDigits = src.from ? null : src.currency_format?.decimal_digits;
-  if (srcDigits != null && srcDigits !== digits) problems.push(`The budget's money has ${plural(srcDigits, 'decimal place')}, and the format chosen has ${digits}. Choose a format of the budget's own currency.`);
+  if (srcDigits != null && srcDigits !== digits)
+    problems.push(
+      `The budget's money has ${plural(srcDigits, 'decimal place')}, and the format chosen has ${digits}. Choose a format of the budget's own currency.`,
+    );
   if (src.from) {
     const amounts = [
       ...[...src.transactions, ...src.subtransactions, ...src.scheduled_transactions].map((t) => t.amount),
@@ -125,20 +139,33 @@ function formatProblems(src: NynabBudget, formats: ImportFormats, digits: number
       ...Object.values(src.from.held),
     ];
     const finer = amounts.filter((m) => (m * scale) % 1000 !== 0).length;
-    if (finer) problems.push(`${plural(finer, 'amount')} can’t be written in this number format, which has ${digits ? plural(digits, 'decimal place') : 'no decimal places'}. Choose a number format with more.`);
+    if (finer)
+      problems.push(
+        `${plural(finer, 'amount')} can’t be written in this number format, which has ${digits ? plural(digits, 'decimal place') : 'no decimal places'}. Choose a number format with more.`,
+      );
   }
   return problems;
 }
 
 /** The budget's transactions, with a loan's interest and escrow, oldest first. */
 function transactionsOf(src: NynabBudget, accounts: NynabAccount[], scale: number, changed: string[]) {
-  const inOrder = (a: NynabTransaction, b: NynabTransaction) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1);
+  const inOrder = (a: NynabTransaction, b: NynabTransaction) =>
+    a.date < b.date ? -1 : a.date > b.date ? 1 : a.id < b.id ? -1 : 1;
   const exported = live(src.transactions);
-  const charges = accounts.flatMap((a) => loanCharges(a, exported.filter((t) => t.account_id === a.id), scale));
+  const charges = accounts.flatMap((a) =>
+    loanCharges(
+      a,
+      exported.filter((t) => t.account_id === a.id),
+      scale,
+    ),
+  );
   const transactions = [...exported, ...charges].sort(inOrder);
   for (const a of accounts) {
     const n = charges.filter((t) => t.account_id === a.id).length;
-    if (n) changed.push(`${plural(n, 'transaction')} for the interest and escrow YNAB charged on ${a.name}, which its export leaves out of the account’s transactions.`);
+    if (n)
+      changed.push(
+        `${plural(n, 'transaction')} for the interest and escrow YNAB charged on ${a.name}, which its export leaves out of the account’s transactions.`,
+      );
   }
   return { transactions, charges };
 }
@@ -150,10 +177,15 @@ function groupsOf(src: NynabBudget, categories: NynabCategory[]) {
   // categories have no place in YNAB 4, whose credit card payments are plain transfers.
   const internal = groups.find((g) => g.name === INTERNAL_GROUP);
   const creditCards = src.from ? undefined : groups.find((g) => g.name === CREDIT_CARD_GROUP);
-  const readyToAssign = new Set(src.categories.filter((c) => c.category_group_id === internal?.id && READY_TO_ASSIGN.includes(c.name)).map((c) => c.id));
+  const readyToAssign = new Set(
+    src.categories
+      .filter((c) => c.category_group_id === internal?.id && READY_TO_ASSIGN.includes(c.name))
+      .map((c) => c.id),
+  );
   // YNAB's own Hidden Categories group is empty (a hidden category keeps its group and says hidden); YNAB 4 has its own
   // Hidden Categories, so an empty copy would only be a stray group named “Hidden Categories (2)”.
-  const emptyOwnGroup = (g: NynabCategoryGroup) => g.internal === true && !categories.some((c) => c.category_group_id === g.id);
+  const emptyOwnGroup = (g: NynabCategoryGroup) =>
+    g.internal === true && !categories.some((c) => c.category_group_id === g.id);
   const own = groups.filter((g) => g !== internal && g !== creditCards && !emptyOwnGroup(g));
   // Each group's place in YNAB's order, Credit Card Payments' too: on new YNAB's rules its categories go to Pre-YNAB Debt,
   // which then takes that place rather than desktop's default, first.
@@ -173,11 +205,19 @@ export function startConversion(src: NynabBudget, formats: ImportFormats, today:
   const groups = groupsOf(src, categories);
   const ownGroupIds = new Set(groups.own.map((g) => g.id));
   const categoryTotal = categories.filter((c) => ownGroupIds.has(c.category_group_id)).length;
-  const overallTotal = accounts.length + categoryTotal + src.payees.length + transactions.length + scheduled.length + months.length;
+  const overallTotal =
+    accounts.length + categoryTotal + src.payees.length + transactions.length + scheduled.length + months.length;
 
   const replica = new Replica({ device: 'A' });
   // The budget's settings, as Create New Budget writes them; the writers read its currency from here.
-  replica.write('A2', { entityType: 'budgetMetaData', currencyISOSymbol: null, currencyLocale: formats.currencyLocale, dateLocale: formats.dateLocale, budgetType: 'Personal', strictBudget: 'TRUE' });
+  replica.write('A2', {
+    entityType: 'budgetMetaData',
+    currencyISOSymbol: null,
+    currencyLocale: formats.currencyLocale,
+    dateLocale: formats.dateLocale,
+    budgetType: 'Personal',
+    strictBudget: 'TRUE',
+  });
   return {
     src,
     formats,

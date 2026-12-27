@@ -6,14 +6,35 @@ import { userEvent, waitFor, within } from 'storybook/test';
 
 // The mouse's pointer (id 1) is the one Chromium holds active, so setPointerCapture accepts it.
 const pointer = (type: string, x: number, y: number, at: number) =>
-  new PointerEvent(type, { bubbles: true, composed: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: x, clientY: y, timeStamp: at } as PointerEventInit);
+  new PointerEvent(type, {
+    bubbles: true,
+    composed: true,
+    cancelable: true,
+    pointerId: 1,
+    pointerType: 'mouse',
+    isPrimary: true,
+    button: 0,
+    clientX: x,
+    clientY: y,
+    timeStamp: at,
+  } as PointerEventInit);
 
 /**
  * Drags a finger on `el` from (x, y) by (dx, dy) in `steps` moves over `ms`, then lifts it. Slow by default, so the
  * release is judged by distance and not as a flick (sheet-drag.ts reads the speed over the last 80 ms, and these moves
  * are further apart than that, so the release reads as still).
  */
-export async function drag(el: Element, { x, y, dx = 0, dy = 0, steps = 10, ms = 1000 }: { x: number; y: number; dx?: number; dy?: number; steps?: number; ms?: number }) {
+export async function drag(
+  el: Element,
+  {
+    x,
+    y,
+    dx = 0,
+    dy = 0,
+    steps = 10,
+    ms = 1000,
+  }: { x: number; y: number; dx?: number; dy?: number; steps?: number; ms?: number },
+) {
   el.dispatchEvent(pointer('pointerdown', x, y, 0));
   for (let i = 1; i <= steps; i++) {
     await new Promise((r) => setTimeout(r, ms / steps));
@@ -51,7 +72,14 @@ export const settled = () => new Promise<void>((r) => requestAnimationFrame(() =
 
 const touch = (type: string, target: Element, x: number, y: number) => {
   const t = new Touch({ identifier: 1, target, clientX: x, clientY: y });
-  return new TouchEvent(type, { bubbles: true, cancelable: true, composed: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t], targetTouches: type === 'touchend' ? [] : [t] });
+  return new TouchEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    composed: true,
+    touches: type === 'touchend' ? [] : [t],
+    changedTouches: [t],
+    targetTouches: type === 'touchend' ? [] : [t],
+  });
 };
 
 /** A finger's swipe across `el` by `dx`, from its middle, as touch events (kit/swipe-pages.ts listens for these). */

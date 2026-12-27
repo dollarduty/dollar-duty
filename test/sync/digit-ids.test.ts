@@ -10,25 +10,75 @@ import { firstFreeDigit, isYnabLetter, pickNewDeviceId } from '../../src/engine/
 import { compareForSort, formatVV, parseVV } from '../../src/engine/sync/vv';
 import { BUDGET, DATA, loadFixture } from '../support/fixture';
 
-type Described = { shortDeviceId: string; deviceGUID: string; friendlyName: string; YNABVersion: string; deviceType: string; clientId?: string };
-const ynabIos = { shortDeviceId: 'D', deviceGUID: 'G-D', friendlyName: 'iPhone', YNABVersion: 'iOS 3.4.3 (263)', deviceType: 'iPhone' };
-const ourDevice = (id: string, guid = `G-${id}`) => ({ shortDeviceId: id, deviceGUID: guid, friendlyName: 'iPhone (web)', YNABVersion: 'Dollar Duty', deviceType: 'Web', clientId: CLIENT_ID });
+type Described = {
+  shortDeviceId: string;
+  deviceGUID: string;
+  friendlyName: string;
+  YNABVersion: string;
+  deviceType: string;
+  clientId?: string;
+};
+const ynabIos = {
+  shortDeviceId: 'D',
+  deviceGUID: 'G-D',
+  friendlyName: 'iPhone',
+  YNABVersion: 'iOS 3.4.3 (263)',
+  deviceType: 'iPhone',
+};
+const ourDevice = (id: string, guid = `G-${id}`) => ({
+  shortDeviceId: id,
+  deviceGUID: guid,
+  friendlyName: 'iPhone (web)',
+  YNABVersion: 'Dollar Duty',
+  deviceType: 'Web',
+  clientId: CLIENT_ID,
+});
 
 /** The sample budget (desktop is A) with these devices registered too. */
 function withDevices(devices: Described[]): MemoryIO {
   const io = loadFixture();
   for (const d of devices) {
-    io.files.set(`${DATA}/devices/${d.shortDeviceId}.ydevice`, JSON.stringify({ formatVersion: '1.2', hasFullKnowledge: false, knowledge: 'A-67', knowledgeInFullBudgetFile: null, lastDataVersionFullyKnown: '4.2', highestDataVersionImported: '4.2', ...d }));
+    io.files.set(
+      `${DATA}/devices/${d.shortDeviceId}.ydevice`,
+      JSON.stringify({
+        formatVersion: '1.2',
+        hasFullKnowledge: false,
+        knowledge: 'A-67',
+        knowledgeInFullBudgetFile: null,
+        lastDataVersionFullyKnown: '4.2',
+        highestDataVersionImported: '4.2',
+        ...d,
+      }),
+    );
   }
   return io;
 }
 const NOW = Date.parse('2026-11-19T10:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
-const join = (io: MemoryIO, deviceGUID: string | null = null, digitIds = true, more: { ask?: boolean; claim?: number; edit?: (r: { write(id: string, e: object): void }) => void } = {}) =>
-  exchange(io, BUDGET, { deviceGUID, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'iPhone (web)', ask: more.ask, claim: more.claim }, more.edit ?? (() => undefined), () => NOW, { digitIds });
+const join = (
+  io: MemoryIO,
+  deviceGUID: string | null = null,
+  digitIds = true,
+  more: { ask?: boolean; claim?: number; edit?: (r: { write(id: string, e: object): void }) => void } = {},
+) =>
+  exchange(
+    io,
+    BUDGET,
+    {
+      deviceGUID,
+      newDeviceGUID: crypto.randomUUID().toUpperCase(),
+      friendlyName: 'iPhone (web)',
+      ask: more.ask,
+      claim: more.claim,
+    },
+    more.edit ?? (() => undefined),
+    () => NOW,
+    { digitIds },
+  );
 /** Sets when each digit device's file last changed in the storage, as days before NOW; null leaves it without a time. */
 function lastSynced(io: MemoryIO, daysAgo: Record<string, number | null>) {
-  for (const [id, days] of Object.entries(daysAgo)) if (days !== null) io.modified.set(`${DATA}/devices/${id}.ydevice`, new Date(NOW - days * DAY).toISOString());
+  for (const [id, days] of Object.entries(daysAgo))
+    if (days !== null) io.modified.set(`${DATA}/devices/${id}.ydevice`, new Date(NOW - days * DAY).toISOString());
 }
 const allTen = () => [...'0123456789'].map((id) => ourDevice(id));
 const fresh = Object.fromEntries([...'0123456789'].map((id) => [id, 5]));
@@ -113,7 +163,10 @@ describe('with all ten digits held', () => {
     const io = withDevices(allTen());
     lastSynced(io, { ...fresh, '3': 40 });
     await join(io);
-    const next = await join(io, 'G-3', true, { claim: 1, edit: (r) => r.write('P-NEW', { entityType: 'payee', name: 'New' }) });
+    const next = await join(io, 'G-3', true, {
+      claim: 1,
+      edit: (r) => r.write('P-NEW', { entityType: 'payee', name: 'New' }),
+    });
     expect(next.published).toMatch(/_3-1\.ydiff$/);
   });
 
@@ -122,7 +175,9 @@ describe('with all ten digits held', () => {
     lastSynced(io, { ...fresh, '3': 40 });
     await join(io);
     const before = new Map(io.files);
-    await expect(join(io, 'G-3', true, { edit: (r) => r.write('P-OLD', { entityType: 'payee', name: 'Old' }) })).rejects.toBeInstanceOf(ReplacedError);
+    await expect(
+      join(io, 'G-3', true, { edit: (r) => r.write('P-OLD', { entityType: 'payee', name: 'Old' }) }),
+    ).rejects.toBeInstanceOf(ReplacedError);
     expect(io.files).toEqual(before);
   });
 
@@ -134,7 +189,7 @@ describe('with all ten digits held', () => {
     expect(io.files).toEqual(before);
   });
 
-  it('counts anything in the device\'s folder as use, and a file the storage gives no time as fresh', async () => {
+  it("counts anything in the device's folder as use, and a file the storage gives no time as fresh", async () => {
     const io = withDevices(allTen());
     lastSynced(io, { ...fresh, '3': 40, '4': 40, '5': null });
     io.files.set(`${DATA}/G-3/0-1_3-1.ydiff`, '{}');
@@ -160,7 +215,13 @@ describe('with all ten digits held', () => {
 
 describe('files desktop reads', () => {
   it('knowledge sorts digits before letters and round-trips', () => {
-    const vv = new Map([['Z', 1], ['B', 2], ['9', 3], ['A', 4], ['0', 5]]);
+    const vv = new Map([
+      ['Z', 1],
+      ['B', 2],
+      ['9', 3],
+      ['A', 4],
+      ['0', 5],
+    ]);
     expect(formatVV(vv)).toBe('0-5,9-3,A-4,B-2,Z-1');
     expect(parseVV(formatVV(vv))).toEqual(vv);
   });
@@ -170,9 +231,29 @@ describe('files desktop reads', () => {
   });
 
   it('diff names carry the digit', () => {
-    const name = diffFileName(new Map([['0', 3], ['A', 67]]), new Map([['0', 5], ['A', 67]]), '0');
+    const name = diffFileName(
+      new Map([
+        ['0', 3],
+        ['A', 67],
+      ]),
+      new Map([
+        ['0', 5],
+        ['A', 67],
+      ]),
+      '0',
+    );
     expect(name).toBe('0-3,A-67_0-5.ydiff');
-    expect(parseDiffFileName(name)).toEqual({ start: new Map([['0', 3], ['A', 67]]), end: new Map([['0', 5], ['A', 67]]), device: '0' });
+    expect(parseDiffFileName(name)).toEqual({
+      start: new Map([
+        ['0', 3],
+        ['A', 67],
+      ]),
+      end: new Map([
+        ['0', 5],
+        ['A', 67],
+      ]),
+      device: '0',
+    });
   });
 
   it('backup names carry the digit', () => {

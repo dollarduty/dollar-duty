@@ -8,9 +8,20 @@ import { BUDGET, DESKTOP } from '../support/fixture';
 import { Origin } from '../support/origin';
 import { GROCERIES, sampleBudget } from '../support/sample-budget';
 
-const draft = (memo: string) => ({ accountId: 'CHK', transferAccountId: null, date: '2026-10-20', amount: -25, payee: { id: null, name: 'Corner Shop' }, categoryId: GROCERIES, memo, cleared: false, flag: null });
+const draft = (memo: string) => ({
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-20',
+  amount: -25,
+  payee: { id: null, name: 'Corner Shop' },
+  categoryId: GROCERIES,
+  memo,
+  cleared: false,
+  flag: null,
+});
 /** Full files in the folder that are not desktop's, and the backups. */
-const ours = (io: MemoryIO) => [...io.files.keys()].filter((k) => k.endsWith('/Budget.yfull') && !k.startsWith(DESKTOP));
+const ours = (io: MemoryIO) =>
+  [...io.files.keys()].filter((k) => k.endsWith('/Budget.yfull') && !k.startsWith(DESKTOP));
 const backups = (io: MemoryIO) => [...io.files.keys()].filter((k) => k.endsWith('.y4backup'));
 
 async function opened(fullFiles: boolean | undefined) {
@@ -33,18 +44,21 @@ describe('this browser’s own full file', () => {
     expect(ours(io)).toEqual([]);
   });
 
-  it.each([undefined, true])('comes after a backup of the budget, in the sync after it, and desktop then loads from it (%s)', async (fullFiles) => {
-    const { io, budget } = await opened(fullFiles);
-    // The first sync backed up and wrote no full file.
-    expect(backups(io)).toHaveLength(1);
-    expect(ours(io)).toEqual([]);
-    budget.change({ add: draft('milk') });
-    await budget.sync();
-    expect(ours(io)).toHaveLength(1);
-    const desktop = await openFolder(io, BUDGET, { as: 'desktop' });
-    expect(desktop).toMatchObject({ opens: true, snapshotDevice: '0', diffsImported: 0 });
-    expect([...desktop.entities.values()].some((e) => e.memo === 'milk')).toBe(true);
-  });
+  it.each([undefined, true])(
+    'comes after a backup of the budget, in the sync after it, and desktop then loads from it (%s)',
+    async (fullFiles) => {
+      const { io, budget } = await opened(fullFiles);
+      // The first sync backed up and wrote no full file.
+      expect(backups(io)).toHaveLength(1);
+      expect(ours(io)).toEqual([]);
+      budget.change({ add: draft('milk') });
+      await budget.sync();
+      expect(ours(io)).toHaveLength(1);
+      const desktop = await openFolder(io, BUDGET, { as: 'desktop' });
+      expect(desktop).toMatchObject({ opens: true, snapshotDevice: '0', diffsImported: 0 });
+      expect([...desktop.entities.values()].some((e) => e.memo === 'milk')).toBe(true);
+    },
+  );
 
   it('is written again only once ten minutes have passed', async () => {
     const { io, budget, origin } = await opened(true);
@@ -58,7 +72,9 @@ describe('this browser’s own full file', () => {
     origin.now += 1;
     await budget.sync();
     expect(io.files.get(path)).not.toBe(first);
-    expect(JSON.parse(io.files.get(path) ?? '{}').transactions.some((t: { memo?: string }) => t.memo === 'bread')).toBe(true);
+    expect(JSON.parse(io.files.get(path) ?? '{}').transactions.some((t: { memo?: string }) => t.memo === 'bread')).toBe(
+      true,
+    );
     expect(ours(io)).toHaveLength(1);
   });
 
@@ -93,13 +109,20 @@ describe('this browser’s own full file', () => {
     async function opened(cleanUpDiffs: boolean | undefined) {
       const io = sampleBudget();
       const origin = new Origin(io);
-      const budget = createBudget({ ...origin.tab(), fullFiles: () => true, ...(cleanUpDiffs !== undefined && { cleanUpDiffs: () => cleanUpDiffs }) });
+      const budget = createBudget({
+        ...origin.tab(),
+        fullFiles: () => true,
+        ...(cleanUpDiffs !== undefined && { cleanUpDiffs: () => cleanUpDiffs }),
+      });
       budget.open(BUDGET);
       await budget.sync();
       // Nothing holds a diff back: every one is old, and desktop's device not seen for longer than the clean-up waits.
       const age = () => {
-        for (const p of diffs(io)) io.modified.set(p, new Date(origin.now - (CLEANUP.oldDiffDays + 1) * 86_400_000).toISOString());
-        for (const p of io.files.keys()) if (p.endsWith('/devices/A.ydevice')) io.modified.set(p, new Date(origin.now - (CLEANUP.recentDeviceDays + 1) * 86_400_000).toISOString());
+        for (const p of diffs(io))
+          io.modified.set(p, new Date(origin.now - (CLEANUP.oldDiffDays + 1) * 86_400_000).toISOString());
+        for (const p of io.files.keys())
+          if (p.endsWith('/devices/A.ydevice'))
+            io.modified.set(p, new Date(origin.now - (CLEANUP.recentDeviceDays + 1) * 86_400_000).toISOString());
       };
       age();
       const before = diffs(io);
@@ -176,4 +199,3 @@ describe('this browser’s own full file', () => {
     });
   });
 });
-

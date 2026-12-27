@@ -35,7 +35,14 @@ export type PayeeDone =
 
 export type ReconcileDone = 'account-reconciled' | 'reconcile-unbalanced' | 'balance-adjusted' | 'reconcile-undone';
 
-export type ScheduleDone = 'schedule-added' | 'schedule-saved' | 'schedule-deleted' | 'schedule-entered' | 'schedule-skipped' | 'scheduled-entered-due' | 'schedule-on-desktop';
+export type ScheduleDone =
+  | 'schedule-added'
+  | 'schedule-saved'
+  | 'schedule-deleted'
+  | 'schedule-entered'
+  | 'schedule-skipped'
+  | 'scheduled-entered-due'
+  | 'schedule-on-desktop';
 
 export type Done =
   | 'transaction-saved'

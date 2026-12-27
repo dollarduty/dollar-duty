@@ -25,7 +25,6 @@ export interface Shape {
   stroke?: { colour: string; round?: boolean; width: number };
 }
 
-
 /** A mouth that can move: a curve's two handles and its end, from its left corner, and how far the lower lip drops. */
 export interface Lips {
   curve: readonly [number, number, number, number, number, number];
@@ -86,7 +85,9 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 export function mix(from: string, to: string, amount: number): string {
   const channel = (i: number) => {
     const [a, b] = [from, to].map((hex) => Number.parseInt(hex.slice(i, i + 2), 16));
-    return Math.round(a + (b - a) * clamp(amount, 0, 1)).toString(16).padStart(2, '0');
+    return Math.round(a + (b - a) * clamp(amount, 0, 1))
+      .toString(16)
+      .padStart(2, '0');
   };
   return `#${channel(1)}${channel(3)}${channel(5)}`.toUpperCase();
 }
@@ -95,7 +96,13 @@ export function mix(from: string, to: string, amount: number): string {
 function deep(colour: string): string {
   const [r, g, b] = [1, 3, 5].map((i) => Number.parseInt(colour.slice(i, i + 2), 16));
   const strongest = Math.max(r, g, b);
-  return `#${[r, g, b].map((v) => Math.round(v * (v === strongest ? 0.58 : 0.36)).toString(16).padStart(2, '0')).join('')}`;
+  return `#${[r, g, b]
+    .map((v) =>
+      Math.round(v * (v === strongest ? 0.58 : 0.36))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`;
 }
 
 function box(x: number, y: number, width: number, height: number, radius: number): string {
@@ -140,12 +147,25 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
   const { hat, ink, money, note, white } = s.colours;
   const light = (colour: string, amount: number) => mix(colour, shine.edge, amount * s.shading);
   const dark = (colour: string, amount: number) => mix(colour, deep(colour), amount * 1.5 * s.shading);
-  const lit = (colour: string, amount: number) => (amount > 0 ? light(colour, 0.42 * amount) : dark(colour, -0.3 * amount));
+  const lit = (colour: string, amount: number) =>
+    amount > 0 ? light(colour, 0.42 * amount) : dark(colour, -0.3 * amount);
   const add = (d: string, fill: string) => shapes.push({ d, fill });
   /** A big area, lighter at its top than its foot. */
   const area = (d: string, fill: string, y0: number, y1: number) =>
-    shapes.push({ d, fill, ...(s.gradient > 0 && { gradient: { from: mix(fill, shine.glow, 0.32 * s.gradient), to: mix(fill, deep(fill), 0.5 * s.gradient), y0: n(y0), y1: n(y1) } }) });
-  const line = (d: string, colour: string, width: number, round = false) => shapes.push({ d, fill: 'none', stroke: { colour, width: n(width), ...(round && { round }) } });
+    shapes.push({
+      d,
+      fill,
+      ...(s.gradient > 0 && {
+        gradient: {
+          from: mix(fill, shine.glow, 0.32 * s.gradient),
+          to: mix(fill, deep(fill), 0.5 * s.gradient),
+          y0: n(y0),
+          y1: n(y1),
+        },
+      }),
+    });
+  const line = (d: string, colour: string, width: number, round = false) =>
+    shapes.push({ d, fill: 'none', stroke: { colour, width: n(width), ...(round && { round }) } });
 
   const w = s.noteWidth / 2;
   const [eyeW, eyeH] = [s.eyeSize, s.eyeSize * 1.06];
@@ -168,8 +188,21 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
   add(`M${n(-w)} ${n(noteTop)}H${n(-w + 22 + 4 * moved)}V${end}H${n(-w)}Z`, lit(note, side));
   add(`M${n(w - 30)} ${n(noteTop)}H${n(w)}V${end}H${n(w - 30)}Z`, lit(note, -side));
   const panel = w - 58;
-  area(`M${n(-panel)} ${n(noteTop)}H${n(panel)}V${n(end - 104)}A48 48 0 0 0 ${n(panel - 48)} ${end - 56}H${n(48 - panel)}A48 48 0 0 0 ${n(-panel)} ${n(end - 104)}Z`, light(note, 0.3), brimY, end);
-  add(between(-w, w, (x) => brimAt(x) - lift - 4, (x) => brimAt(x) - lift + SHADOW), dark(note, 0.34));
+  area(
+    `M${n(-panel)} ${n(noteTop)}H${n(panel)}V${n(end - 104)}A48 48 0 0 0 ${n(panel - 48)} ${end - 56}H${n(48 - panel)}A48 48 0 0 0 ${n(-panel)} ${n(end - 104)}Z`,
+    light(note, 0.3),
+    brimY,
+    end,
+  );
+  add(
+    between(
+      -w,
+      w,
+      (x) => brimAt(x) - lift - 4,
+      (x) => brimAt(x) - lift + SHADOW,
+    ),
+    dark(note, 0.34),
+  );
 
   for (const hand of [-1, 1]) {
     const x = (hand * (s.eyeGap + eyeW)) / 2;
@@ -181,7 +214,12 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
       const into = Math.max(0, radius - Math.min(px - left, left + eyeW - px));
       return radius - Math.sqrt(Math.max(0, radius ** 2 - into ** 2));
     };
-    const shade = between(left, left + eyeW, (px) => Math.max(eyeTop + cut(px), brimAt(px) - lift - 4), (px) => Math.min(eyeTop + eyeH - cut(px), brimAt(px) - lift + SHADOW));
+    const shade = between(
+      left,
+      left + eyeW,
+      (px) => Math.max(eyeTop + cut(px), brimAt(px) - lift - 4),
+      (px) => Math.min(eyeTop + eyeH - cut(px), brimAt(px) - lift + SHADOW),
+    );
 
     // The pupil moves in what the brim leaves of the white.
     const [pw, ph] = [eyeW * s.pupil, Math.min(eyeW * s.pupil * 1.3, eyeH * 0.8)];
@@ -191,7 +229,12 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
     const px = x + clamp(s.glanceX - hand * (s.cross ?? 0), -1, 1) * Math.max(0, (eyeW - pw) / 2 - margin);
     const [highest, middle] = [eyeTop + ph / 2 + margin, (seen + foot) / 2];
     // Looking up, the pupil goes on under the brim, as far as the eye itself does.
-    const py = clamp(middle + s.glanceY * (s.glanceY < 0 ? Math.max(0, middle - highest) : Math.max(0, (foot - seen - ph) / 2 - margin)), highest, foot - ph / 2 - margin);
+    const py = clamp(
+      middle +
+        s.glanceY * (s.glanceY < 0 ? Math.max(0, middle - highest) : Math.max(0, (foot - seen - ph) / 2 - margin)),
+      highest,
+      foot - ph / 2 - margin,
+    );
     add(shade, mix(white, ink, 0.2 * s.shading));
     add(box(px - pw / 2, py - ph / 2, pw, ph, pw * 0.36), ink);
     add(box(px - pw * 0.34, py + ph * 0.12, pw * 0.68, ph * 0.28, pw * 0.2), mix(ink, shine.eye, 0.42 * s.shading));
@@ -202,7 +245,10 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
       const lower = (at: number) => foot - cut(at);
       const edge = (at: number) => Math.min(lower(at), foot - rise * (1 - 0.45 * ((at - x) / (eyeW / 2)) ** 2));
       add(between(left, left + eyeW, edge, lower), light(note, 0.12));
-      add(between(left, left + eyeW, edge, (at) => Math.min(lower(at), edge(at) + 12)), dark(note, 0.5));
+      add(
+        between(left, left + eyeW, edge, (at) => Math.min(lower(at), edge(at) + 12)),
+        dark(note, 0.5),
+      );
     }
     const shutBy = Math.max(s.blink ?? 0, s.lids?.[hand < 0 ? 0 : 1] ?? 0);
     if (shutBy > 0) {
@@ -212,7 +258,10 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
       const edge = (at: number) => Math.min(foot - cut(at), lid + eyeW * 0.1 * (1 - ((at - x) / (eyeW / 2)) ** 2));
       const upper = (at: number) => eyeTop + cut(at);
       add(between(left, left + eyeW, upper, edge), light(note, 0.12));
-      add(between(left, left + eyeW, (at) => Math.max(upper(at), edge(at) - 14), edge), dark(note, 0.5));
+      add(
+        between(left, left + eyeW, (at) => Math.max(upper(at), edge(at) - 14), edge),
+        dark(note, 0.5),
+      );
     }
   }
 
@@ -222,7 +271,8 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
   const start = `M${n(-x / 2 + 3 + s.glanceX * 26)} ${n(mouthY)}c${s.lips.curve.map(n).join(' ')}`;
   if (s.lips.open > 0.02) {
     /** The opening down to a share of its depth. */
-    const gap = (depth: number) => `${start}c${n(bx - x)} ${n(by - y + depth)} ${n(ax - x)} ${n(ay - y + depth)} ${n(-x)} ${n(-y)}Z`;
+    const gap = (depth: number) =>
+      `${start}c${n(bx - x)} ${n(by - y + depth)} ${n(ax - x)} ${n(ay - y + depth)} ${n(-x)} ${n(-y)}Z`;
     const depth = s.lips.open * 92;
     add(gap(depth), lipColour);
     if (s.lips.teeth > 0) add(gap(depth * 0.5 * s.lips.teeth), white);
@@ -231,8 +281,14 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
   const hatFrom = shapes.length;
 
   // The hat: dome, its shaded sides, a ridge, the sun's reflection, then the brim over all of it.
-  const dome = (dx: number, h: number) => `C${n(-dx)} ${n(base - h * 0.72)} ${n(-dx * 0.58)} ${n(base - h)} 0 ${n(base - h)}`;
-  area(`M${n(-d)} ${n(base)}${dome(d, crown)}C${n(d * 0.58)} ${n(base - crown)} ${n(d)} ${n(base - crown * 0.72)} ${n(d)} ${n(base)}Z`, hat, base - crown, base);
+  const dome = (dx: number, h: number) =>
+    `C${n(-dx)} ${n(base - h * 0.72)} ${n(-dx * 0.58)} ${n(base - h)} 0 ${n(base - h)}`;
+  area(
+    `M${n(-d)} ${n(base)}${dome(d, crown)}C${n(d * 0.58)} ${n(base - crown)} ${n(d)} ${n(base - crown * 0.72)} ${n(d)} ${n(base)}Z`,
+    hat,
+    base - crown,
+    base,
+  );
   /** A point on the dome's surface: `across` from -1 at its left edge to 1 at its right, `up` from 0 at the brim to 1 on top. */
   const onDome = (across: number, up: number) => {
     const [a, t] = [clamp(across, -1, 1), clamp(up, 0, 1)];
@@ -249,7 +305,12 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
     const shade = `M0 ${n(base - crown)}C${n(d * 0.58)} ${n(base - crown)} ${n(d)} ${n(base - crown * 0.72)} ${n(d)} ${n(base)}H${n(d * 0.76)}C${n(d * 0.78)} ${n(base - crown * 0.45)} ${n(d * 0.5)} ${n(base - crown * 0.88)} 0 ${n(base - crown)}Z`;
     const shine = `M${n(-d * 0.8)} ${n(base - crown * 0.36)}C${n(-d * 0.74)} ${n(base - crown * 0.58)} ${n(-d * 0.64)} ${n(base - crown * 0.7)} ${n(-d * 0.5)} ${n(base - crown * 0.8)}`;
     shapes.push({ d: shade, fill: dark(hat, 0.24), opacity: n2(1 - moved) });
-    shapes.push({ d: shine, fill: 'none', opacity: n2(1 - moved), stroke: { colour: light(hat, 0.55), round: true, width: 34 } });
+    shapes.push({
+      d: shine,
+      fill: 'none',
+      opacity: n2(1 - moved),
+      stroke: { colour: light(hat, 0.55), round: true, width: 34 },
+    });
   }
   if (moved > 0 && side > -0.98) shapes.push({ d: slice(shaded(side), 1), fill: dark(hat, 0.24), opacity: n2(moved) });
   if (side < 0.98) add(slice(-1, -shaded(-side)), dark(hat, 0.24));
@@ -257,24 +318,41 @@ export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
   area(box(-ridge, base - crown - 26, ridge * 2, crown + 60, 52), light(hat, 0.16), base - crown, base);
   add(box(-ridge + 26, base - crown - 10, ridge * 2 - 52, 20, 10), light(hat, 0.6));
   // The light lies on the dome's surface, so it narrows by itself as it nears either edge.
-  if (moved > 0) shapes.push({
-    d: `M${steps.map((t) => onDome(sun, 0.17 + 0.36 * t)).join('L')}`,
-    fill: 'none',
-    opacity: n2(s.sun * moved),
-    stroke: { colour: shine.gleam, round: true, width: n(34 * Math.sqrt(Math.max(0.12, 1 - sun ** 2 * 0.8))) },
-  });
+  if (moved > 0)
+    shapes.push({
+      d: `M${steps.map((t) => onDome(sun, 0.17 + 0.36 * t)).join('L')}`,
+      fill: 'none',
+      opacity: n2(s.sun * moved),
+      stroke: { colour: shine.gleam, round: true, width: n(34 * Math.sqrt(Math.max(0.12, 1 - sun ** 2 * 0.8))) },
+    });
   const size = crown * 0.66;
   const signY = base - crown * 0.44;
   line(dollarSign(7 * side, signY + 9, size), dark(hat, 0.42), size * 0.17);
   line(dollarSign(0, signY, size), money, size * 0.17);
-  const strip = (from: number, to: number, inset = 0) => between(-brimW + inset, brimW - inset, (x) => brimAt(x) - from, (x) => brimAt(x) - to);
+  const strip = (from: number, to: number, inset = 0) =>
+    between(
+      -brimW + inset,
+      brimW - inset,
+      (x) => brimAt(x) - from,
+      (x) => brimAt(x) - to,
+    );
   area(strip(BRIM, 0), light(hat, 0.1), brimY - BRIM, brimY);
   add(strip(BRIM, BRIM - 16), light(hat, 0.5));
   add(strip(20, 0), dark(hat, 0.34));
   // The same light on the brim, below the one on the dome. The launch image has none, so it comes as the light moves off.
   const glint = s.sun * 0.9 * moved;
   const [from, to] = [sun - 0.16, sun + 0.16].map((x) => clamp(x, -1, 1) * brimW) as [number, number];
-  if (glint > 0) shapes.push({ d: between(from, to, (x) => brimAt(x) - BRIM, (x) => brimAt(x) - BRIM + 16), fill: shine.gleam, opacity: n2(glint) });
+  if (glint > 0)
+    shapes.push({
+      d: between(
+        from,
+        to,
+        (x) => brimAt(x) - BRIM,
+        (x) => brimAt(x) - BRIM + 16,
+      ),
+      fill: shine.gleam,
+      opacity: n2(glint),
+    });
   if (lift) for (const shape of shapes.slice(hatFrom)) shape.at = { scale: 1, x: 0, y: n(-lift) };
   return shapes;
 }

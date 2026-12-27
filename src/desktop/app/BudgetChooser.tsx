@@ -9,7 +9,16 @@ import { budgetEntries, budgetEntry, type BudgetEntryKind } from '../../views/bu
 import { useBudgets, useDevice } from '../data/context';
 import { folderWords, noteBudgetListing } from '../data/recents';
 import { Button, Icon, IconButton, LaunchOverlay, nextSort, type Sort, SortHead, TextField } from '../kit';
-import { editedDay, matchingChoices, naturalSort, orderedChoices, pathSteps, PLACES, placeOf, type Where } from '../model/budget-files';
+import {
+  editedDay,
+  matchingChoices,
+  naturalSort,
+  orderedChoices,
+  pathSteps,
+  PLACES,
+  placeOf,
+  type Where,
+} from '../model/budget-files';
 import { ImportBudget } from './ImportBudget';
 import { NewBudget } from './NewBudget';
 
@@ -17,7 +26,15 @@ import { NewBudget } from './NewBudget';
  *  open it stays until one is chosen. The open budget is in the list but cannot be picked again. `fromImport`: Import's
  *  YNAB 4 opened it, so it starts at Dropbox, offers no Import or New budget of its own, and says what to do when the
  *  budget isn't there; closing it goes back to Import. */
-export function BudgetChooser({ current, fromImport = false, onCancel }: { current: string; fromImport?: boolean; onCancel?: () => void }) {
+export function BudgetChooser({
+  current,
+  fromImport = false,
+  onCancel,
+}: {
+  current: string;
+  fromImport?: boolean;
+  onCancel?: () => void;
+}) {
   const budgets = useBudgets();
   const { site } = useDevice();
   const [at, setAt] = useState<Where>(fromImport ? '/' : undefined);
@@ -60,7 +77,8 @@ export function BudgetChooser({ current, fromImport = false, onCancel }: { curre
   // Once a budget is opening there is no going back to the old one (an import that has begun writing blocks it too:
   // BudgetEntryOverlay below).
   const close = busy ? undefined : onCancel;
-  if (entry) return <BudgetEntryOverlay kind={entry} current={current} onClose={close} onCancel={() => setEntry(null)} />;
+  if (entry)
+    return <BudgetEntryOverlay kind={entry} current={current} onClose={close} onCancel={() => setEntry(null)} />;
 
   const go = (to: Where) => {
     if (busy) return;
@@ -98,7 +116,13 @@ export function BudgetChooser({ current, fromImport = false, onCancel }: { curre
         <div className="dd-files-body">
           <nav className="dd-files-places" aria-label="Places">
             {PLACES.map((p) => (
-              <button key={p.name} type="button" aria-current={p === placeOf(at) ? 'true' : undefined} disabled={busy} onClick={() => go(p.at)}>
+              <button
+                key={p.name}
+                type="button"
+                aria-current={p === placeOf(at) ? 'true' : undefined}
+                disabled={busy}
+                onClick={() => go(p.at)}
+              >
                 {p.name}
               </button>
             ))}
@@ -153,7 +177,10 @@ export function BudgetChooser({ current, fromImport = false, onCancel }: { curre
                 </div>
               ) : none ? (
                 <div className="dd-files-message">
-                  <p>There are no YNAB4 budgets in the YNAB folder of this Dropbox. Coming from nYNAB or Actual Budget? Import your budget.</p>
+                  <p>
+                    There are no YNAB4 budgets in the YNAB folder of this Dropbox. Coming from nYNAB or Actual Budget?
+                    Import your budget.
+                  </p>
                   {/* Someone arriving from new YNAB has no budget here yet: bringing theirs comes first, as on the phone. */}
                   <div className="dd-files-actions">
                     {entries.map((e) => (
@@ -167,7 +194,9 @@ export function BudgetChooser({ current, fromImport = false, onCancel }: { curre
                   </div>
                 </div>
               ) : !choices.length ? (
-                <p className="dd-files-message">There are no YNAB4 budgets in {browsing ? 'this folder' : 'the YNAB folder of this Dropbox'}.</p>
+                <p className="dd-files-message">
+                  There are no YNAB4 budgets in {browsing ? 'this folder' : 'the YNAB folder of this Dropbox'}.
+                </p>
               ) : !rows.length ? (
                 <p className="dd-files-message">Nothing in this list matches “{query.trim()}”.</p>
               ) : (
@@ -189,7 +218,15 @@ export function BudgetChooser({ current, fromImport = false, onCancel }: { curre
                   </thead>
                   <tbody>
                     {rows.map((c) => (
-                      <ChooserRow key={c.path} choice={c} folder={c.kind === 'budget' ? folderOf(c) : ''} here={c.path === current} opening={c.path === opening} disabled={busy} onPick={() => pick(c)} />
+                      <ChooserRow
+                        key={c.path}
+                        choice={c}
+                        folder={c.kind === 'budget' ? folderOf(c) : ''}
+                        here={c.path === current}
+                        opening={c.path === opening}
+                        disabled={busy}
+                        onPick={() => pick(c)}
+                      />
                     ))}
                   </tbody>
                 </table>
@@ -218,25 +255,61 @@ export function BudgetChooser({ current, fromImport = false, onCancel }: { curre
 /** Import budget and New budget as overlays, from the budget menu and from the chooser above. `onClose` dismisses the whole
  *  overlay (Escape, a press outside); `onCancel` is the form's Cancel, which may go back one step to a chooser instead.
  *  Once an import has begun writing the budget, the overlay can't be dismissed. Import's YNAB 4 is the chooser over it. */
-export function BudgetEntryOverlay({ kind, current, onClose, onCancel = onClose }: { kind: BudgetEntryKind; current: string; onClose?: () => void; onCancel?: () => void }) {
+export function BudgetEntryOverlay({
+  kind,
+  current,
+  onClose,
+  onCancel = onClose,
+}: {
+  kind: BudgetEntryKind;
+  current: string;
+  onClose?: () => void;
+  onCancel?: () => void;
+}) {
   const cancel = onCancel ?? (() => {});
   const [writing, setWriting] = useState(false);
   const [ynab4, setYnab4] = useState(false);
   if (ynab4) return <BudgetChooser fromImport current={current} onCancel={() => setYnab4(false)} />;
   return (
     <LaunchOverlay label={budgetEntry(kind).heading} onClose={writing ? undefined : onClose} width={480}>
-      {kind === 'import' ? <ImportBudget onCancel={cancel} onOpenYnab4={() => setYnab4(true)} onBusyChange={setWriting} /> : <NewBudget onCancel={cancel} />}
+      {kind === 'import' ? (
+        <ImportBudget onCancel={cancel} onOpenYnab4={() => setYnab4(true)} onBusyChange={setWriting} />
+      ) : (
+        <NewBudget onCancel={cancel} />
+      )}
     </LaunchOverlay>
   );
 }
 
 /** One budget or folder. Its name is the button, whose hit area is the whole row. The open budget's stays reachable with
  *  the arrow keys, so it is said, not skipped. `pin` holds a state on for the stories. */
-export function ChooserRow({ choice, folder, here, opening, disabled = false, pin, onPick }: { choice: Choice; folder: string; here: boolean; opening: boolean; disabled?: boolean; pin?: 'hover' | 'press' | 'focus'; onPick?: () => void }) {
+export function ChooserRow({
+  choice,
+  folder,
+  here,
+  opening,
+  disabled = false,
+  pin,
+  onPick,
+}: {
+  choice: Choice;
+  folder: string;
+  here: boolean;
+  opening: boolean;
+  disabled?: boolean;
+  pin?: 'hover' | 'press' | 'focus';
+  onPick?: () => void;
+}) {
   return (
     <tr className="dd-file" data-here={here || undefined} data-opening={opening || undefined} data-pin={pin}>
       <td>
-        <button type="button" data-row="" aria-disabled={here || disabled || undefined} aria-current={here || undefined} onClick={onPick}>
+        <button
+          type="button"
+          data-row=""
+          aria-disabled={here || disabled || undefined}
+          aria-current={here || undefined}
+          onClick={onPick}
+        >
           <Icon name={choice.kind} size={16} className="dd-file-glyph" />
           {/* Names come in any script, so each is isolated from the words around it. */}
           <span className="dd-file-names">
@@ -304,5 +377,14 @@ function rowKeys(e: KeyboardEvent<HTMLElement>) {
   e.preventDefault();
   const now = rows.indexOf(document.activeElement as HTMLElement);
   if (e.key === 'ArrowUp' && now <= 0) e.currentTarget.querySelector('input')?.focus();
-  else rows[e.key === 'Home' ? 0 : e.key === 'End' ? rows.length - 1 : e.key === 'ArrowDown' ? Math.min(now + 1, rows.length - 1) : now - 1].focus();
+  else
+    rows[
+      e.key === 'Home'
+        ? 0
+        : e.key === 'End'
+          ? rows.length - 1
+          : e.key === 'ArrowDown'
+            ? Math.min(now + 1, rows.length - 1)
+            : now - 1
+    ].focus();
 }

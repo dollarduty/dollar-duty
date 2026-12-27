@@ -5,7 +5,15 @@ import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (id: string, accountId: string, amount: number, cleared = 'Cleared') =>
-  ({ entityId: id, entityType: 'transaction', accountId, date: '2026-10-02', amount, cleared, categoryId: null }) as Entity;
+  ({
+    entityId: id,
+    entityType: 'transaction',
+    accountId,
+    date: '2026-10-02',
+    amount,
+    cleared,
+    categoryId: null,
+  }) as Entity;
 
 it('sums account balances in minor units, one amount at a time, and totals them the same way', () => {
   const entities = [
@@ -13,8 +21,11 @@ it('sums account balances in minor units, one amount at a time, and totals them 
     { entityId: 'CHK', entityType: 'account', accountName: 'Checking', onBudget: true, sortableIndex: 0 },
     { entityId: 'SAV', entityType: 'account', accountName: 'Savings', onBudget: false, sortableIndex: 1 },
     // Each half paisa rounds up on its own, as desktop rounds it on entry: three make 0.03, not round(0.015).
-    tx('T1', 'CHK', 0.005), tx('T2', 'CHK', 0.005), tx('T3', 'CHK', 0.005),
-    tx('T4', 'CHK', 0.1, 'Uncleared'), tx('T5', 'SAV', 0.2),
+    tx('T1', 'CHK', 0.005),
+    tx('T2', 'CHK', 0.005),
+    tx('T3', 'CHK', 0.005),
+    tx('T4', 'CHK', 0.1, 'Uncleared'),
+    tx('T5', 'SAV', 0.2),
   ] as Entity[];
   const view = readBudget(new Map(entities.map((e) => [e.entityId, e])), undefined, {}, '2026-10');
   const chk = view.accounts.find((a) => a.id === 'CHK');

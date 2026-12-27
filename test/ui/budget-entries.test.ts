@@ -16,7 +16,11 @@ import { openSettings } from '../support/settings';
 
 const store = () => {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+  };
 };
 
 let host: HTMLElement | undefined;
@@ -36,7 +40,11 @@ async function showPicker(choices: Choice[]) {
       createElement(
         DeviceProvider,
         { value: { account, settings } as unknown as Device },
-        createElement(BudgetProvider, { value: budget }, createElement(BudgetPickerSheet, { current: null, onPick: () => {}, onClose: () => {} })),
+        createElement(
+          BudgetProvider,
+          { value: budget },
+          createElement(BudgetPickerSheet, { current: null, onPick: () => {}, onClose: () => {} }),
+        ),
       ),
       host!,
     ),
@@ -48,7 +56,11 @@ describe('the ways into a budget where budgets are chosen', () => {
     await showPicker([{ path: '/YNAB/Home~11111111.ynab4', name: 'Home', kind: 'budget', edited: null }]);
     await vi.waitFor(() => expect(host!.textContent).toContain('Home'));
     const actions = [...host!.querySelectorAll<HTMLButtonElement>('.ios-row.tinted')];
-    expect(actions.map((b) => b.textContent?.trim())).toEqual(['Import budget…', 'New budget…', 'Choose Another Folder…']);
+    expect(actions.map((b) => b.textContent?.trim())).toEqual([
+      'Import budget…',
+      'New budget…',
+      'Choose Another Folder…',
+    ]);
     // It is done here: nothing sends them to Settings for it.
     expect(host!.textContent).not.toContain('Settings');
     await act(() => actions[2]!.click());
@@ -60,7 +72,9 @@ describe('the ways into a budget where budgets are chosen', () => {
   it('phone Open Budgets offers the same two entries when Dropbox has no budgets', async () => {
     await showPicker([]);
     await vi.waitFor(() => expect(host!.textContent).toContain('No Budgets Found'));
-    const actions = [...host!.querySelectorAll<HTMLButtonElement>('.ios-empty-button')].map((b) => b.textContent?.trim());
+    const actions = [...host!.querySelectorAll<HTMLButtonElement>('.ios-empty-button')].map((b) =>
+      b.textContent?.trim(),
+    );
     expect(actions).toEqual(['Import budget…', 'New budget…', 'Choose a Folder']);
   });
 
@@ -79,7 +93,18 @@ describe('the ways into a budget where budgets are chosen', () => {
     const onImport = vi.fn();
     const onNew = vi.fn();
     host = document.body.appendChild(document.createElement('div'));
-    await act(() => render(createElement(BudgetName, { name: 'Home', path: '/YNAB/Home~11111111.ynab4', onSwitch: () => {}, onImport, onNew }), host!));
+    await act(() =>
+      render(
+        createElement(BudgetName, {
+          name: 'Home',
+          path: '/YNAB/Home~11111111.ynab4',
+          onSwitch: () => {},
+          onImport,
+          onNew,
+        }),
+        host!,
+      ),
+    );
     const trigger = host.querySelector<HTMLButtonElement>('.dd-budget-name')!;
     await act(() => trigger.click());
     await vi.waitFor(() => expect(document.querySelector('[role="menu"]')).not.toBeNull());
@@ -87,7 +112,9 @@ describe('the ways into a budget where budgets are chosen', () => {
     expect(menu.map((m) => m.textContent?.trim())).toEqual(
       expect.arrayContaining(['Switch budget…', 'Import budget…', 'New budget…']),
     );
-    expect(menu.map((m) => m.textContent?.trim()).indexOf('Import budget…')).toBeLessThan(menu.map((m) => m.textContent?.trim()).indexOf('New budget…'));
+    expect(menu.map((m) => m.textContent?.trim()).indexOf('Import budget…')).toBeLessThan(
+      menu.map((m) => m.textContent?.trim()).indexOf('New budget…'),
+    );
     await act(() => menu.find((m) => m.textContent?.trim() === 'Import budget…')!.click());
     expect(onImport).toHaveBeenCalledTimes(1);
     expect(onNew).not.toHaveBeenCalled();

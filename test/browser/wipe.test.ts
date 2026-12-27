@@ -42,15 +42,27 @@ describe('forgetting this browser on sign-out', () => {
   // there the sync registers a new device (sync/exchange.ts finds this browser's device by GUID in the folder).
   it('keeps which device this browser is in each budget', async () => {
     const devices = JSON.stringify({ '/YNAB/Home~1.ynab4': { deviceGUID: 'G', shortDeviceId: '1' } });
-    const local = memoryStorage({ 'dollar-duty.devices': devices, 'dollar-duty.dropbox.token': 't', 'dollar-duty.phones': '[]' });
+    const local = memoryStorage({
+      'dollar-duty.devices': devices,
+      'dollar-duty.dropbox.token': 't',
+      'dollar-duty.phones': '[]',
+    });
     await wipeBrowser({ local, session: memoryStorage({}), idb: new IDBFactory() });
     expect(local.keys()).toEqual(['dollar-duty.devices']);
   });
 
-  it("deletes both databases, though this tab still has them open", async () => {
+  it('deletes both databases, though this tab still has them open', async () => {
     const idb = new IDBFactory();
-    await idbStore(() => idb, DATABASES.budgets, 'budgets')('readwrite', (s) => s.put([{ entityId: 'A' }], '/YNAB/Home'));
-    await idbStore(() => idb, DATABASES.dropbox, 'files')('readwrite', (s) => s.put({ rev: '1', text: 'x' }, 'acct\n/YNAB/Home'));
+    await idbStore(
+      () => idb,
+      DATABASES.budgets,
+      'budgets',
+    )('readwrite', (s) => s.put([{ entityId: 'A' }], '/YNAB/Home'));
+    await idbStore(
+      () => idb,
+      DATABASES.dropbox,
+      'files',
+    )('readwrite', (s) => s.put({ rev: '1', text: 'x' }, 'acct\n/YNAB/Home'));
     const other = await new Promise<IDBDatabase>((resolve) => {
       const r = idb.open('other-app', 1);
       r.onsuccess = () => resolve(r.result);

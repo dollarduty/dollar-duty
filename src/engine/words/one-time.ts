@@ -3,7 +3,8 @@
 import type { Currency } from '../budget/model';
 
 /** Under a one-time schedule: when it reaches the register. */
-export const waitsUntil = (date: string, currency: Pick<Currency, 'longDate'>) => `Enters the register on ${currency.longDate(date)}. Until then your balances don’t change.`;
+export const waitsUntil = (date: string, currency: Pick<Currency, 'longDate'>) =>
+  `Enters the register on ${currency.longDate(date)}. Until then your balances don’t change.`;
 
 const COUNTS_NOW = 'Changes your balances now.';
 /** Under one entered now, though its day is ahead: `how` says how to make it wait. */

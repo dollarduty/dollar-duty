@@ -18,7 +18,10 @@ const idOf = (made: ReturnType<typeof nynabToBudget>, name: string) => {
   return e.entityId;
 };
 
-type Goal = Record<'goal_under_funded' | 'goal_overall_funded' | 'goal_overall_left' | 'goal_percentage_complete', number | null>;
+type Goal = Record<
+  'goal_under_funded' | 'goal_overall_funded' | 'goal_overall_left' | 'goal_percentage_complete',
+  number | null
+>;
 
 describe('nYNAB’s targets on import', () => {
   for (const rules of ['nynab', 'ynab4'] as const) {
@@ -48,7 +51,16 @@ describe('nYNAB’s targets on import', () => {
         const ynab = k as unknown as Goal;
         if (!k.goal_type || ynab.goal_under_funded === null || k.deleted) continue;
         const shown = shownMonth?.targets?.[idOf(made, k.name)];
-        expect({ name: k.name, month: m.month, ...shown && { underfunded: shown.underfunded, funded: shown.funded, left: shown.left, percent: shown.percent } }).toEqual({
+        expect({
+          name: k.name,
+          month: m.month,
+          ...(shown && {
+            underfunded: shown.underfunded,
+            funded: shown.funded,
+            left: shown.left,
+            percent: shown.percent,
+          }),
+        }).toEqual({
           name: k.name,
           month: m.month,
           underfunded: (ynab.goal_under_funded ?? 0) / 1000,
@@ -64,6 +76,8 @@ describe('nYNAB’s targets on import', () => {
 
   it('are kept beside the budget: its entities are the same with or without them', () => {
     const made = nynabToBudget(source, FORMATS, TODAY, 'nynab');
-    expect([...made.entities.values()].some((e) => Object.keys(e).some((k) => /goal|cadence|wholeAmount|snooze/i.test(k)))).toBe(false);
+    expect(
+      [...made.entities.values()].some((e) => Object.keys(e).some((k) => /goal|cadence|wholeAmount|snooze/i.test(k))),
+    ).toBe(false);
   });
 });

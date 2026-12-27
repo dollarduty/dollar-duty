@@ -15,13 +15,33 @@ import { Button, DialogHeading, Popover, PopoverDialog } from '../kit';
 /** "13 Nov", in the budget's date order, read as the calendar day it names. */
 function dayName(date: string, dates: string): string {
   const [y, m, d] = date.split('-').map(Number);
-  return dateFormat(dates.replace('_', '-'), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d));
+  return dateFormat(dates.replace('_', '-'), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+    Date.UTC(y, m - 1, d),
+  );
 }
 
 // Made once, not for every cell on every redraw.
-const figureLink = css({ color: 'inherit', textDecoration: 'none', cursor: 'pointer', ':hover': { textDecoration: 'underline' }, ':focus-visible': { outline: 'none', boxShadow: 'inset 0 0 0 2px var(--d-focus)' } });
+const figureLink = css({
+  color: 'inherit',
+  textDecoration: 'none',
+  cursor: 'pointer',
+  ':hover': { textDecoration: 'underline' },
+  ':focus-visible': { outline: 'none', boxShadow: 'inset 0 0 0 2px var(--d-focus)' },
+});
 
-export function ActivityPopover({ month, categoryId, name, amount, children }: { month: string; categoryId: string; name: string; amount: number; children: ReactNode }) {
+export function ActivityPopover({
+  month,
+  categoryId,
+  name,
+  amount,
+  children,
+}: {
+  month: string;
+  categoryId: string;
+  name: string;
+  amount: number;
+  children: ReactNode;
+}) {
   const open = useOpenBudget();
   const { currency } = useView();
   const trigger = useRef<HTMLAnchorElement>(null);
@@ -29,7 +49,12 @@ export function ActivityPopover({ month, categoryId, name, amount, children }: {
   const named = monthName(month, currency.dates);
   const showInAccounts = () => {
     setShown(false);
-    navigate({ page: 'accounts', accountId: 'all', search: open.categorySearch(categoryId), months: { from: month, to: month } });
+    navigate({
+      page: 'accounts',
+      accountId: 'all',
+      search: open.categorySearch(categoryId),
+      months: { from: month, to: month },
+    });
   };
   return (
     <>
@@ -37,7 +62,12 @@ export function ActivityPopover({ month, categoryId, name, amount, children }: {
         ref={trigger}
         // The category's own transactions, as Show in All accounts opens them, so ⌘-click or a new tab finds the same list
         // (without this, the address had the month alone, and a new tab listed every category's).
-        href={hrefFor({ page: 'accounts', accountId: 'all', search: open.categorySearch(categoryId), months: { from: month, to: month } })}
+        href={hrefFor({
+          page: 'accounts',
+          accountId: 'all',
+          search: open.categorySearch(categoryId),
+          months: { from: month, to: month },
+        })}
         onClick={(e) => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
           e.preventDefault();
@@ -52,7 +82,13 @@ export function ActivityPopover({ month, categoryId, name, amount, children }: {
         {children}
       </a>
       {shown && (
-        <Popover triggerRef={trigger} isOpen onOpenChange={(o) => !o && setShown(false)} placement="bottom" className="dd-activity">
+        <Popover
+          triggerRef={trigger}
+          isOpen
+          onOpenChange={(o) => !o && setShown(false)}
+          placement="bottom"
+          className="dd-activity"
+        >
           <PopoverDialog aria-labelledby="dd-activity-title" className="dd-activity-body">
             <ActivityList month={month} categoryId={categoryId} name={name} named={named} onShowAll={showInAccounts} />
           </PopoverDialog>
@@ -63,7 +99,19 @@ export function ActivityPopover({ month, categoryId, name, amount, children }: {
 }
 
 /** Drawn only while open: the search reads the whole budget, so it is made on the click, not for every cell. */
-function ActivityList({ month, categoryId, name, named, onShowAll }: { month: string; categoryId: string; name: string; named: string; onShowAll: () => void }) {
+function ActivityList({
+  month,
+  categoryId,
+  name,
+  named,
+  onShowAll,
+}: {
+  month: string;
+  categoryId: string;
+  name: string;
+  named: string;
+  onShowAll: () => void;
+}) {
   const open = useOpenBudget();
   const view = useView();
   const { currency } = view;
@@ -80,7 +128,9 @@ function ActivityList({ month, categoryId, name, named, onShowAll }: { month: st
         <span>{named}</span>
       </header>
       {count === 0 ? (
-        <p className="dd-activity-empty">No activity in {name} in {named}.</p>
+        <p className="dd-activity-empty">
+          No activity in {name} in {named}.
+        </p>
       ) : (
         <ul className="dd-activity-rows">
           {rows.map((t) => (

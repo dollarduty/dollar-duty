@@ -25,7 +25,14 @@ export interface BudgetActions {
 }
 
 /** Until the budget is read (`name` ''), the icon with no menu. */
-export function BudgetName({ name, path = '', onSwitch, onImport, onNew, onOpen }: { name: string; path?: string } & BudgetActions) {
+export function BudgetName({
+  name,
+  path = '',
+  onSwitch,
+  onImport,
+  onNew,
+  onOpen,
+}: { name: string; path?: string } & BudgetActions) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<'rename' | 'delete' | 'fresh-start' | null>(null);
@@ -59,7 +66,15 @@ export function BudgetName({ name, path = '', onSwitch, onImport, onNew, onOpen 
   // The button shows only the name; the whole path is in the tooltip and the folder and name in the accessible name.
   return (
     <>
-      <Button ref={trigger} variant="bare" onPress={() => setOpen(true)} aria-label={`${[...folders, name].join(' / ')} menu`} aria-haspopup="menu" aria-expanded={open} className="dd-budget-name">
+      <Button
+        ref={trigger}
+        variant="bare"
+        onPress={() => setOpen(true)}
+        aria-label={`${[...folders, name].join(' / ')} menu`}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        className="dd-budget-name"
+      >
         <span className="dd-budget-path" title={path || name}>
           <bdi className="dd-budget-file">{name}</bdi>
         </span>

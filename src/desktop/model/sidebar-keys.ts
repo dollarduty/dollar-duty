@@ -10,7 +10,8 @@ export type SideRow = { kind: 'head'; open: boolean } | { kind: 'link'; inGroup:
 export type SideKey = { focus: number } | { toggle: true } | { parent: true } | { menu: true } | null;
 
 export function sideKey(key: string, shift: boolean, rtl: boolean, at: number, count: number, row: SideRow): SideKey {
-  if (key === 'ContextMenu' || (shift && key === 'F10')) return row.kind === 'link' && row.inGroup ? { menu: true } : null;
+  if (key === 'ContextMenu' || (shift && key === 'F10'))
+    return row.kind === 'link' && row.inGroup ? { menu: true } : null;
   if (shift) return null;
   const open = rtl ? 'ArrowLeft' : 'ArrowRight';
   const shut = rtl ? 'ArrowRight' : 'ArrowLeft';

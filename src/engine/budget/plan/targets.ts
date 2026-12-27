@@ -29,7 +29,8 @@ export const TARGET_WORDS = {
   /** A row's caption while its target falls short: "$50.00 more needed by the 30th", "$75.00 needed this month". */
   needed: (amount: string, more = true, when = '') => `${amount} ${more ? 'more ' : ''}needed${when ? ` ${when}` : ''}`,
   /** When it is needed by, as new YNAB's row says it. */
-  when: (due: TargetProgress['due'], day: number | null) => (due === 'eventually' ? 'eventually' : due === 'month' && day ? `by the ${ordinal(day)}` : 'this month'),
+  when: (due: TargetProgress['due'], day: number | null) =>
+    due === 'eventually' ? 'eventually' : due === 'month' && day ? `by the ${ordinal(day)}` : 'this month',
   funded: 'Funded',
   onTrack: 'On Track',
   fullySpent: 'Fully Spent',
@@ -47,7 +48,8 @@ export const TARGET_WORDS = {
   /** Quick Budget's fill of every target still short this month. */
   fill: 'Underfunded',
   /** What Quick Budget asks before that fill: every target short this month, and every overspent category. */
-  fillQuestion: (categories: number, month: string, amount: string) => `Budget what ${categories === 1 ? 'a category still needs' : `${categories} categories still need`} in ${month}? This adds ${amount}.`,
+  fillQuestion: (categories: number, month: string, amount: string) =>
+    `Budget what ${categories === 1 ? 'a category still needs' : `${categories} categories still need`} in ${month}? This adds ${amount}.`,
 } as const;
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -69,7 +71,8 @@ export function describeTarget(t: Target, money: (amount: number) => string, mon
   const how = t.wholeAmount ? 'Set aside another' : 'Refill up to';
   const next = when ? `, next by ${when}` : day && `, by ${day}`;
   const n = Math.max(1, t.cadenceFrequency || 1);
-  if (t.cadence === 2) return `${how} ${amount} ${n > 1 ? `every ${n} weeks` : 'each week'}${t.day !== null && WEEKDAYS[t.day] ? `, by ${WEEKDAYS[t.day]}` : ''}`;
+  if (t.cadence === 2)
+    return `${how} ${amount} ${n > 1 ? `every ${n} weeks` : 'each week'}${t.day !== null && WEEKDAYS[t.day] ? `, by ${WEEKDAYS[t.day]}` : ''}`;
   if (t.cadence === 1) return `${how} ${amount} ${n > 1 ? `every ${n} months` : 'each month'}${next}`;
   if (t.cadence === 13) return `${how} ${amount} ${n > 1 ? `every ${n} years` : 'each year'}${next}`;
   if (t.cadence >= 3 && t.cadence <= 12) return `${how} ${amount} every ${t.cadence - 1} months${next}`;
@@ -77,7 +80,8 @@ export function describeTarget(t: Target, money: (amount: number) => string, mon
   return `Set aside ${amount}${by}`;
 }
 
-export const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
+export const ordinal = (n: number) =>
+  `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`;
 
 /**
  * What a category's row says under its name, as new YNAB's does, the same on the phone and the desktop:
@@ -97,24 +101,48 @@ export type RowCaption =
   | { kind: 'status'; text: string; spent: number; of: number }
   | { kind: 'spent'; spent: number; of: number };
 
-export function rowCaption(cell: CategoryMonth, target: TargetProgress | undefined, currency: Currency, debt = false, bills?: Bills): RowCaption | null {
+export function rowCaption(
+  cell: CategoryMonth,
+  target: TargetProgress | undefined,
+  currency: Currency,
+  debt = false,
+  bills?: Bills,
+): RowCaption | null {
   if (debt) return null;
   const p = progress(cell, currency);
   const [, , available] = cell;
   const spent = currency.sign(p.spent) > 0;
   // Below zero: what this month spent of what it had, or, with nothing spent (a balance that came in below zero), the word alone.
-  if (currency.sign(available) < 0) return spent ? { kind: 'overspent', spent: p.spent, of: p.of } : { kind: 'status', text: TARGET_WORDS.overspent, spent: 0, of: 0 };
-  if (bills && currency.sign(bills.short - (target?.state === 'underfunded' ? target.underfunded : 0)) > 0) return { kind: 'needed', amount: bills.short, more: true, when: TARGET_WORDS.billsWhen };
-  if (target?.state === 'snoozed') return { kind: 'status', text: TARGET_WORDS.snoozed, spent: spent ? p.spent : 0, of: p.of };
+  if (currency.sign(available) < 0)
+    return spent
+      ? { kind: 'overspent', spent: p.spent, of: p.of }
+      : { kind: 'status', text: TARGET_WORDS.overspent, spent: 0, of: 0 };
+  if (bills && currency.sign(bills.short - (target?.state === 'underfunded' ? target.underfunded : 0)) > 0)
+    return { kind: 'needed', amount: bills.short, more: true, when: TARGET_WORDS.billsWhen };
+  if (target?.state === 'snoozed')
+    return { kind: 'status', text: TARGET_WORDS.snoozed, spent: spent ? p.spent : 0, of: p.of };
   if (target?.state === 'underfunded') {
     // "more" once anything counts towards it, or while it is due this month (YNAB's "$50.00 more needed this month").
     // A refill in a month not begun counts nothing yet ("$50.00 needed").
     const more = !(currency.sign(target.funded) <= 0 && (target.due === 'later' || target.anew));
     return { kind: 'needed', amount: target.underfunded, more, when: TARGET_WORDS.when(target.due, target.day) };
   }
-  if (target?.due === 'eventually' && currency.sign(target.left) > 0) return { kind: 'needed', amount: target.left, more: currency.sign(target.funded) > 0, when: TARGET_WORDS.when('eventually', null) };
-  if (spent && currency.sign(available) === 0) return { kind: 'status', text: TARGET_WORDS.fullySpent, spent: 0, of: 0 };
-  if (target) return { kind: 'status', text: target.due === 'later' ? TARGET_WORDS.onTrack : TARGET_WORDS.funded, spent: spent ? p.spent : 0, of: p.of };
+  if (target?.due === 'eventually' && currency.sign(target.left) > 0)
+    return {
+      kind: 'needed',
+      amount: target.left,
+      more: currency.sign(target.funded) > 0,
+      when: TARGET_WORDS.when('eventually', null),
+    };
+  if (spent && currency.sign(available) === 0)
+    return { kind: 'status', text: TARGET_WORDS.fullySpent, spent: 0, of: 0 };
+  if (target)
+    return {
+      kind: 'status',
+      text: target.due === 'later' ? TARGET_WORDS.onTrack : TARGET_WORDS.funded,
+      spent: spent ? p.spent : 0,
+      of: p.of,
+    };
   return spent ? { kind: 'spent', spent: p.spent, of: p.of } : null;
 }
 
@@ -141,7 +169,12 @@ export function captionParts(c: RowCaption): (string | number)[] {
  * What a row's bar (barParts) shows, in words, the same on the phone and the desktop: its tooltip and what a screen
  * reader hears ("Spent $10.00 · $20.00 left · $70.00 needed this month").
  */
-export function barWords(b: BarParts, target: TargetProgress | undefined, currency: Currency, format: (n: number) => string = (n) => currency.format(n)): string {
+export function barWords(
+  b: BarParts,
+  target: TargetProgress | undefined,
+  currency: Currency,
+  format: (n: number) => string = (n) => currency.format(n),
+): string {
   // `format` is the view's own, so Hide Amounts' bullets reach the bar's spoken words and tooltip too.
   const f = format;
   const words: string[] = [];
@@ -149,7 +182,8 @@ export function barWords(b: BarParts, target: TargetProgress | undefined, curren
   if (currency.sign(b.over) > 0) words.push(`${f(b.over)} overspent`);
   const left = b.available + (b.aside ?? 0);
   if (currency.sign(left) > 0) words.push(`${f(left)} left`);
-  if (currency.sign(b.needed) > 0) words.push(`${f(b.needed)} needed ${TARGET_WORDS.when(target?.due ?? 'month', target?.day ?? null)}`);
+  if (currency.sign(b.needed) > 0)
+    words.push(`${f(b.needed)} needed ${TARGET_WORDS.when(target?.due ?? 'month', target?.day ?? null)}`);
   if (currency.sign(b.later) > 0) words.push(`${f(b.later)} still to go`);
   return words.length ? words.join(' · ') : 'Nothing assigned or spent';
 }
@@ -161,6 +195,8 @@ export function barWords(b: BarParts, target: TargetProgress | undefined, curren
 export function barWeeks(b: BarParts): number[] {
   if (b.carried) return b.whole > b.carried ? [b.carried / b.whole] : [];
   const ticks: number[] = [];
-  if (b.week && b.week > 0 && b.whole > 0) for (let at = b.week; at < b.whole - b.week / 100 && ticks.length < (b.weeks ?? 6); at += b.week) ticks.push(at / b.whole);
+  if (b.week && b.week > 0 && b.whole > 0)
+    for (let at = b.week; at < b.whole - b.week / 100 && ticks.length < (b.weeks ?? 6); at += b.week)
+      ticks.push(at / b.whole);
   return ticks;
 }

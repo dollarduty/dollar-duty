@@ -25,8 +25,18 @@ describe('the choices a new budget starts from', () => {
   });
 
   it('are the last ones kept, unless YNAB4 has no such culture', () => {
-    expect(startingChoices({ type: 'Business', currencyLocale: 'de_DE', dateLocale: 'en_GB' }, 'en-US')).toEqual({ type: 'Business', currencyLocale: 'de_DE', dateLocale: 'en_GB', look: { number: '123.456,78', placement: 'after' } });
-    expect(startingChoices({ type: '', currencyLocale: 'en_IN', dateLocale: '' }, 'en-IN')).toEqual({ type: 'Personal', currencyLocale: 'hi_IN', dateLocale: 'hi_IN', look: { number: '1,23,456.78', placement: 'before' } });
+    expect(startingChoices({ type: 'Business', currencyLocale: 'de_DE', dateLocale: 'en_GB' }, 'en-US')).toEqual({
+      type: 'Business',
+      currencyLocale: 'de_DE',
+      dateLocale: 'en_GB',
+      look: { number: '123.456,78', placement: 'after' },
+    });
+    expect(startingChoices({ type: '', currencyLocale: 'en_IN', dateLocale: '' }, 'en-IN')).toEqual({
+      type: 'Personal',
+      currencyLocale: 'hi_IN',
+      dateLocale: 'hi_IN',
+      look: { number: '1,23,456.78', placement: 'before' },
+    });
   });
 
   it('take a currency’s main format, or the phone’s or the date format’s own', () => {
@@ -39,7 +49,11 @@ describe('the choices a new budget starts from', () => {
 
 const store = () => {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+  };
 };
 
 let host: HTMLElement | undefined;
@@ -51,13 +65,31 @@ afterEach(async () => {
 async function show(create: (b: unknown) => Promise<string>, choices: Choice[] = [], listing = true) {
   const settings = createSettings(store() as never, { prefix: 't.', defaultAppKey: '' });
   const account = { signedIn: () => true, email: async () => 'new@example.com' } as unknown as Account;
-  const budget = { find: () => (listing ? Promise.resolve({ choices, problem: '' }) : new Promise(() => {})), create: vi.fn(create), newBudgetRules: async () => 'ynab4' } as unknown as Budget;
+  const budget = {
+    find: () => (listing ? Promise.resolve({ choices, problem: '' }) : new Promise(() => {})),
+    create: vi.fn(create),
+    newBudgetRules: async () => 'ynab4',
+  } as unknown as Budget;
   const onPick = vi.fn();
   host = document.body.appendChild(document.createElement('div'));
-  await act(() => render(createElement(DeviceProvider, { value: { account, settings } as unknown as Device }, createElement(BudgetProvider, { value: budget }, createElement(BudgetPickerSheet, { current: null, onPick, onClose: () => {} }))), host!));
+  await act(() =>
+    render(
+      createElement(
+        DeviceProvider,
+        { value: { account, settings } as unknown as Device },
+        createElement(
+          BudgetProvider,
+          { value: budget },
+          createElement(BudgetPickerSheet, { current: null, onPick, onClose: () => {} }),
+        ),
+      ),
+      host!,
+    ),
+  );
   return { settings, budget, onPick };
 }
-const button = (text: string) => [...host!.querySelectorAll('button')].find((b) => b.textContent?.includes(text)) as HTMLButtonElement | undefined;
+const button = (text: string) =>
+  [...host!.querySelectorAll('button')].find((b) => b.textContent?.includes(text)) as HTMLButtonElement | undefined;
 const field = () => host!.querySelector('input[aria-label="Budget name"]') as HTMLInputElement;
 const select = (label: string) => host!.querySelector(`select[aria-label="${label}"]`) as HTMLSelectElement;
 
@@ -126,7 +158,15 @@ describe('the New Budget page', () => {
     });
     await act(() => button('Create Budget')!.click());
     await vi.waitFor(() => expect(onPick).toHaveBeenCalledWith('/YNAB/My Budget~ABCDEF12.ynab4'));
-    expect(budget.create).toHaveBeenCalledWith(expect.objectContaining({ name: 'Shop & Co', type: 'Personal', dateLocale: 'de_DE', rules: 'ynab4', categories: STARTER_CATEGORIES }));
+    expect(budget.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        name: 'Shop & Co',
+        type: 'Personal',
+        dateLocale: 'de_DE',
+        rules: 'ynab4',
+        categories: STARTER_CATEGORIES,
+      }),
+    );
     expect(host!.textContent).not.toMatch(/Starting Categories|YNAB4 on a computer/);
     expect(settings.section(NEW_BUDGET_CHOICES.name, NEW_BUDGET_CHOICES.defaults).get().dateLocale).toBe('de_DE');
   });

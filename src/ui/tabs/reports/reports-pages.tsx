@@ -47,7 +47,14 @@ export function DesktopReportPage({ view, reports, push }: PageProps) {
         head={
           kind === 'net-worth' || kind === 'income-expense' ? (
             <>
-              <RangeBar filter={filter} presets={presets} months={choices.months} title={rangeWords(filter.from, filter.to, view.currency.dates)} onRange={(r) => setFilter({ ...filter, ...r })} onDates={() => push('dates')} />
+              <RangeBar
+                filter={filter}
+                presets={presets}
+                months={choices.months}
+                title={rangeWords(filter.from, filter.to, view.currency.dates)}
+                onRange={(r) => setFilter({ ...filter, ...r })}
+                onDates={() => push('dates')}
+              />
               <ReportOverview report={report} currency={view.currency} current={view.today.slice(0, 7)} />
             </>
           ) : undefined
@@ -66,7 +73,21 @@ interface SpendingProps extends PageProps {
 
 export function SpendingPages({ view, reports, push, leave, row }: SpendingProps) {
   const budget = useOpenBudget();
-  const { choices, presets, by, setBy, setVs, inside, setInside, setRowKey, spendFilter, setSpendFilter, spendingKind, spending, pickedRow } = reports;
+  const {
+    choices,
+    presets,
+    by,
+    setBy,
+    setVs,
+    inside,
+    setInside,
+    setRowKey,
+    spendFilter,
+    setSpendFilter,
+    spendingKind,
+    spending,
+    pickedRow,
+  } = reports;
   if (!choices || !spendFilter || !spending) return null;
   return (
     <>
@@ -121,7 +142,12 @@ export function SpendingPages({ view, reports, push, leave, row }: SpendingProps
   );
 }
 
-const FILTER_HEADINGS: Record<FilterPage, string> = { dates: 'Dates', accounts: 'Accounts', categories: 'Categories', payees: 'Payees' };
+const FILTER_HEADINGS: Record<FilterPage, string> = {
+  dates: 'Dates',
+  accounts: 'Accounts',
+  categories: 'Categories',
+  payees: 'Payees',
+};
 
 export function FilterPages({ view, reports, page }: { view: BudgetView; reports: Reports; page: FilterPage }) {
   const { kind, choices, presets, filter, setFilter } = reports;
@@ -130,9 +156,17 @@ export function FilterPages({ view, reports, page }: { view: BudgetView; reports
   return (
     <ios-page heading={FILTER_HEADINGS[page]}>
       {page === 'dates' ? (
-        <DatesPage range={filter} months={choices.months} presets={presets} dates={view.currency.dates} onRange={(r) => setFilter({ ...filter, ...r })} />
+        <DatesPage
+          range={filter}
+          months={choices.months}
+          presets={presets}
+          dates={view.currency.dates}
+          onRange={(r) => setFilter({ ...filter, ...r })}
+        />
       ) : (
-        lists && <ListFilterPage list={page} all={lists.all} groups={lists.groups} filter={filter} onFilter={setFilter} />
+        lists && (
+          <ListFilterPage list={page} all={lists.all} groups={lists.groups} filter={filter} onFilter={setFilter} />
+        )
       )}
     </ios-page>
   );

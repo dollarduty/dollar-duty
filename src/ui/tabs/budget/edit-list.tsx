@@ -4,7 +4,14 @@
 // is the budget's own (rename, delete, move); the list only decides where a drag lands.
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Category, CategoryGroup } from '../../../engine/budget/model';
-import { categoryNameProblem, type Change, deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP } from '../../../engine/budget/changes';
+import {
+  categoryNameProblem,
+  type Change,
+  deleteCategoryWords,
+  deleteGroupWords,
+  HIDE_CATEGORY,
+  HIDE_GROUP,
+} from '../../../engine/budget/changes';
 import { hideOffer } from '../../../engine/edit';
 import { useDevice } from '../../context';
 import { tap } from '../../kit';
@@ -12,7 +19,13 @@ import { springDuration } from '../../kit/motion';
 import { changeFor, type DragGroup, type DragItem, dropFor, slides, stepChange, unitModel } from './edit-drag';
 
 /** A delete to confirm first, as desktop asks; the sheet that holds the list asks it. */
-export type Confirm = { title: string; action: string; change: Change; /** The action takes nothing away for good, so it isn't red. */ safe?: true; /** Hiding it, offered beside the action. */ hide?: { label: string; change: Change } };
+export type Confirm = {
+  title: string;
+  action: string;
+  change: Change /** The action takes nothing away for good, so it isn't red. */;
+  safe?: true /** Hiding it, offered beside the action. */;
+  hide?: { label: string; change: Change };
+};
 export const askCategory = ({ id, name }: Pick<Category, 'id' | 'name'>, hideable = true): Confirm => ({
   title: deleteCategoryWords(name, hideable),
   action: 'Delete Category',
@@ -26,11 +39,36 @@ export const askGroup = ({ id, name }: Pick<CategoryGroup, 'id' | 'name'>): Conf
   hide: { label: HIDE_GROUP, change: { editGroup: id, set: { hidden: true } } },
 });
 /** Hiding what still holds money: move the money first, or keep it there. Null when there is none to move. */
-export function askHide(view: Parameters<typeof hideOffer>[0], month: string, change: Change, money: (n: number) => string): Confirm | null {
-  const category = 'editCategory' in change && change.set.hidden === true && !change.release && view.groups?.flatMap((g) => g.categories).find((c) => c.id === change.editCategory);
-  const group = 'editGroup' in change && change.set.hidden === true && !change.release && view.groups?.find((g) => g.id === change.editGroup);
-  const offer = category ? hideOffer(view, month, { category }, money) : group ? hideOffer(view, month, { group }, money) : null;
-  return offer && { title: offer.message, action: offer.move.text, change: offer.move.change, safe: true, hide: { label: offer.keep.text, change: offer.keep.change } };
+export function askHide(
+  view: Parameters<typeof hideOffer>[0],
+  month: string,
+  change: Change,
+  money: (n: number) => string,
+): Confirm | null {
+  const category =
+    'editCategory' in change &&
+    change.set.hidden === true &&
+    !change.release &&
+    view.groups?.flatMap((g) => g.categories).find((c) => c.id === change.editCategory);
+  const group =
+    'editGroup' in change &&
+    change.set.hidden === true &&
+    !change.release &&
+    view.groups?.find((g) => g.id === change.editGroup);
+  const offer = category
+    ? hideOffer(view, month, { category }, money)
+    : group
+      ? hideOffer(view, month, { group }, money)
+      : null;
+  return (
+    offer && {
+      title: offer.message,
+      action: offer.move.text,
+      change: offer.move.change,
+      safe: true,
+      hide: { label: offer.keep.text, change: offer.keep.change },
+    }
+  );
 }
 type Kind = 'group' | 'category';
 
@@ -38,7 +76,19 @@ type Kind = 'group' | 'category';
 const EDGE = 72;
 const MAX_STEP = 16;
 
-export function EditList({ groups, entered, onChange, onAsk, onInfo }: { groups: CategoryGroup[]; entered: boolean; onChange: (change: Change) => void; onAsk: (confirm: Confirm) => void; onInfo: (kind: Kind, id: string) => void }) {
+export function EditList({
+  groups,
+  entered,
+  onChange,
+  onAsk,
+  onInfo,
+}: {
+  groups: CategoryGroup[];
+  entered: boolean;
+  onChange: (change: Change) => void;
+  onAsk: (confirm: Confirm) => void;
+  onInfo: (kind: Kind, id: string) => void;
+}) {
   const list = useRef<HTMLDivElement>(null);
   const [ready, setReady] = useState(false);
   /** The name being typed, and whose it is. */
@@ -146,7 +196,10 @@ export function EditList({ groups, entered, onChange, onAsk, onInfo }: { groups:
           ))}
         </section>
       ))}
-      <p className="el-footnote">Tap a name to rename it. Drag the handle to reorder; a category can be dragged into another group. The pencil opens its details.</p>
+      <p className="el-footnote">
+        Tap a name to rename it. Drag the handle to reorder; a category can be dragged into another group. The pencil
+        opens its details.
+      </p>
     </div>
   );
 }
@@ -165,7 +218,14 @@ function Info({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button type="button" className="el-info" aria-label={`Details for ${label}`} onClick={onClick}>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path
+          d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
       </svg>
     </button>
   );
@@ -194,7 +254,12 @@ function Handle({ label, onKey }: { label: string; onKey: (key: string) => boole
  * drop records the move. Held near the top or bottom edge, the list scrolls. What the list measured when the drag
  * began decides everything, so the rows' own positions never feed back into it.
  */
-function useHandleDrag(listRef: RefObject<HTMLElement | null>, groups: CategoryGroup[], onChange: (change: Change) => void, haptic: () => void) {
+function useHandleDrag(
+  listRef: RefObject<HTMLElement | null>,
+  groups: CategoryGroup[],
+  onChange: (change: Change) => void,
+  haptic: () => void,
+) {
   const latest = useRef({ onChange, haptic });
   latest.current = { onChange, haptic };
   const reset = useRef<(animate: boolean) => void>(() => {});
@@ -253,7 +318,13 @@ function useHandleDrag(listRef: RefObject<HTMLElement | null>, groups: CategoryG
         els.set(`g:${section.dataset.gid}`, head);
         const rows = [...section.querySelectorAll<HTMLElement>('.el-row')];
         for (const r of rows) els.set(`c:${r.dataset.cid}`, r);
-        return { id: section.dataset.gid ?? '', debt: section.dataset.debt === '1', top: head.offsetTop, headH: head.offsetHeight, rows: rows.map((r) => ({ id: r.dataset.cid ?? '', h: r.offsetHeight })) };
+        return {
+          id: section.dataset.gid ?? '',
+          debt: section.dataset.debt === '1',
+          top: head.offsetTop,
+          headH: head.offsetHeight,
+          rows: rows.map((r) => ({ id: r.dataset.cid ?? '', h: r.offsetHeight })),
+        };
       });
     };
 
@@ -262,7 +333,11 @@ function useHandleDrag(listRef: RefObject<HTMLElement | null>, groups: CategoryG
       const finger = clientY - list.getBoundingClientRect().top;
       const dy = Math.min(Math.max(finger - grabY, span.min), span.max);
       // A row is placed by its middle. A master category can be far taller than the screen, so it is placed by where the finger holds it.
-      const next = dropFor(snap, item, item.kind === 'group' ? Math.min(Math.max(finger, 0), list.offsetHeight) : center0 + dy);
+      const next = dropFor(
+        snap,
+        item,
+        item.kind === 'group' ? Math.min(Math.max(finger, 0), list.offsetHeight) : center0 + dy,
+      );
       const where = `${next.groupId}:${next.index}`;
       if (where !== last) {
         if (last) latest.current.haptic();
@@ -271,7 +346,8 @@ function useHandleDrag(listRef: RefObject<HTMLElement | null>, groups: CategoryG
       drop = next;
       const slide = slides(snap, item, next);
       for (const [key, el] of els) {
-        if (lifted.includes(key)) el.style.transform = `translateY(${dy}px)${item.kind === 'category' ? ' scale(1.02)' : ''}`;
+        if (lifted.includes(key))
+          el.style.transform = `translateY(${dy}px)${item.kind === 'category' ? ' scale(1.02)' : ''}`;
         else el.style.transform = slide.get(key) ? `translateY(${slide.get(key)}px)` : '';
       }
     };
@@ -281,7 +357,12 @@ function useHandleDrag(listRef: RefObject<HTMLElement | null>, groups: CategoryG
       const scroller = list.closest<HTMLElement>('ios-page');
       if (!scroller || !item) return;
       const box = scroller.getBoundingClientRect();
-      const dir = clientY < box.top + EDGE ? -(box.top + EDGE - clientY) / EDGE : clientY > box.bottom - EDGE ? (clientY - (box.bottom - EDGE)) / EDGE : 0;
+      const dir =
+        clientY < box.top + EDGE
+          ? -(box.top + EDGE - clientY) / EDGE
+          : clientY > box.bottom - EDGE
+            ? (clientY - (box.bottom - EDGE)) / EDGE
+            : 0;
       if (dir) {
         scroller.scrollTop += Math.round(Math.min(1, Math.abs(dir)) * MAX_STEP * Math.sign(dir));
         update();
@@ -305,7 +386,10 @@ function useHandleDrag(listRef: RefObject<HTMLElement | null>, groups: CategoryG
       }
       lifted = kind === 'group' ? [`g:${id}`, ...group.rows.map((r) => `c:${r.id}`)] : [key];
       const listH = list.offsetHeight;
-      const [top, height] = kind === 'group' ? [group.top, group.headH + group.rows.reduce((s, r) => s + r.h, 0)] : [row.offsetTop, row.offsetHeight];
+      const [top, height] =
+        kind === 'group'
+          ? [group.top, group.headH + group.rows.reduce((s, r) => s + r.h, 0)]
+          : [row.offsetTop, row.offsetHeight];
       center0 = top + height / 2;
       span = { min: -top, max: listH - top - height };
       pointer = e.pointerId;

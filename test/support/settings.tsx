@@ -20,17 +20,40 @@ const view = (patch: Partial<BudgetView>) =>
     ...patch,
   }) as unknown as BudgetView;
 
-export async function openSettings(patch: Partial<BudgetView> = {}, on: { onSyncAll?: () => Promise<string>; onSignOut?: () => void; onBudget?: (act: 'export' | 'rename' | 'versions' | 'delete') => void } = {}) {
+export async function openSettings(
+  patch: Partial<BudgetView> = {},
+  on: {
+    onSyncAll?: () => Promise<string>;
+    onSignOut?: () => void;
+    onBudget?: (act: 'export' | 'rename' | 'versions' | 'delete') => void;
+  } = {},
+) {
   const host = document.body.appendChild(document.createElement('div'));
   await act(() =>
-    render(withBudget(<SettingsSheet view={view(patch)} onSync={() => {}} onSyncAll={on.onSyncAll ?? (async () => '')} onClose={() => {}} onSwitchBudget={() => {}} onBudget={on.onBudget ?? (() => {})} onSignOut={on.onSignOut ?? (() => {})} />), host),
+    render(
+      withBudget(
+        <SettingsSheet
+          view={view(patch)}
+          onSync={() => {}}
+          onSyncAll={on.onSyncAll ?? (async () => '')}
+          onClose={() => {}}
+          onSwitchBudget={() => {}}
+          onBudget={on.onBudget ?? (() => {})}
+          onSignOut={on.onSignOut ?? (() => {})}
+        />,
+      ),
+      host,
+    ),
   );
   return {
     host,
-    button: (text: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === text),
+    button: (text: string) =>
+      [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === text),
     /** Taps a button of the page on show (its label starts the button's text). */
     async tap(label: string) {
-      const row = [...host.querySelectorAll<HTMLElement>('button')].find((r) => r.textContent?.trim().startsWith(label));
+      const row = [...host.querySelectorAll<HTMLElement>('button')].find((r) =>
+        r.textContent?.trim().startsWith(label),
+      );
       if (!row) throw new Error(`no row "${label}"`);
       await act(() => row.click());
     },

@@ -4,10 +4,31 @@ import type { ComponentProps } from 'react';
 import type { BudgetPrefs } from './budget-view';
 import { BudgetPager } from './pager';
 
-export function WaitingList({ prefs, collapsed, view, month, className = '' }: { prefs: BudgetPrefs; collapsed: Set<string>; view: ComponentProps<typeof BudgetPager>['view']; month: string; className?: string }) {
+export function WaitingList({
+  prefs,
+  collapsed,
+  view,
+  month,
+  className = '',
+}: {
+  prefs: BudgetPrefs;
+  collapsed: Set<string>;
+  view: ComponentProps<typeof BudgetPager>['view'];
+  month: string;
+  className?: string;
+}) {
   return (
     <div className={`tab-scroller figures-pending${className && ` ${className}`}`} inert aria-hidden="true">
-      <BudgetPager prefs={{ ...prefs, hideAmounts: true }} collapsed={collapsed} onToggle={() => {}} preview view={view} month={month} onChange={() => undefined} onSheet={() => {}} />
+      <BudgetPager
+        prefs={{ ...prefs, hideAmounts: true }}
+        collapsed={collapsed}
+        onToggle={() => {}}
+        preview
+        view={view}
+        month={month}
+        onChange={() => undefined}
+        onSheet={() => {}}
+      />
     </div>
   );
 }

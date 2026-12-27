@@ -9,7 +9,14 @@ import type { Confirm } from './edit-list';
  */
 export type PlanSheet =
   | { kind: 'note'; title: string; note: string; onSave: (note: string | null) => Saved | undefined }
-  | { kind: 'move'; month: string; category: Category; categories: Record<string, CategoryMonth>; money: (n: number) => string; onMove: (change: Change) => Saved | undefined }
+  | {
+      kind: 'move';
+      month: string;
+      category: Category;
+      categories: Record<string, CategoryMonth>;
+      money: (n: number) => string;
+      onMove: (change: Change) => Saved | undefined;
+    }
   /** The month's overspent categories, from the Cover bar under Available to Budget, to pick one to cover. */
   | { kind: 'cover'; month: string }
   /** With `target`, it opens on the category's target. */

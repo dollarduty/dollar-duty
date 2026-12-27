@@ -7,20 +7,100 @@ import type { Entity } from '../../src/engine/sync';
 import { balanceOverTimeData } from '../../src/desktop/model/reports';
 
 const E = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
-  { entityType: 'account', entityId: 'VISA', accountName: 'Visa', accountType: 'CreditCard', onBudget: true, sortableIndex: 1 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
+  {
+    entityType: 'account',
+    entityId: 'VISA',
+    accountName: 'Visa',
+    accountType: 'CreditCard',
+    onBudget: true,
+    sortableIndex: 1,
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Groceries', sortableIndex: 0 },
   { entityType: 'payee', entityId: 'P1', name: 'Shop' },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-07-15', amount: 500, payeeId: 'P1', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T2', accountId: 'CHK', date: '2026-08-05', amount: -100, payeeId: 'P1', categoryId: 'C1', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T3', accountId: 'CHK', date: '2026-09-10', amount: 250, payeeId: 'P1', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T4', accountId: 'CHK', date: '2026-10-20', amount: -50, payeeId: 'P1', categoryId: 'C1', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T5', accountId: 'VISA', date: '2026-09-01', amount: -30, payeeId: 'P1', categoryId: 'C1', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T6', accountId: 'VISA', date: '2026-10-15', amount: 30, payeeId: 'P1', categoryId: 'C1', cleared: 'Cleared', accepted: true },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-07-15',
+    amount: 500,
+    payeeId: 'P1',
+    categoryId: 'Category/__ImmediateIncome__',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T2',
+    accountId: 'CHK',
+    date: '2026-08-05',
+    amount: -100,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T3',
+    accountId: 'CHK',
+    date: '2026-09-10',
+    amount: 250,
+    payeeId: 'P1',
+    categoryId: 'Category/__ImmediateIncome__',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T4',
+    accountId: 'CHK',
+    date: '2026-10-20',
+    amount: -50,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T5',
+    accountId: 'VISA',
+    date: '2026-09-01',
+    amount: -30,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T6',
+    accountId: 'VISA',
+    date: '2026-10-15',
+    amount: 30,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    cleared: 'Cleared',
+    accepted: true,
+  },
 ] as unknown as Entity[];
 const map = new Map(E.map((e) => [e.entityId, e]));
-const filter = (accounts: string[] | null = null) => ({ from: '2026-08', to: '2026-10', accounts, categories: null, payees: null });
+const filter = (accounts: string[] | null = null) => ({
+  from: '2026-08',
+  to: '2026-10',
+  accounts,
+  categories: null,
+  payees: null,
+});
 
 describe('balance over time data', () => {
   test('each account is a series of month-end balances with the change from the month before', () => {
@@ -29,7 +109,16 @@ describe('balance over time data', () => {
     expect(report.rows.find((r) => r.kind === 'total')?.label).toBe('Total');
     const data = balanceOverTimeData(report);
     expect(data.months).toEqual(['2026-08', '2026-09', '2026-10']);
-    expect(data.series.map((s) => ({ key: s.key, name: s.name, balances: s.points.map((p) => p.balance), changes: s.points.map((p) => p.change), balance: s.balance, change: s.change }))).toEqual([
+    expect(
+      data.series.map((s) => ({
+        key: s.key,
+        name: s.name,
+        balances: s.points.map((p) => p.balance),
+        changes: s.points.map((p) => p.change),
+        balance: s.balance,
+        change: s.change,
+      })),
+    ).toEqual([
       { key: 'CHK', name: 'Checking', balances: [400, 650, 600], changes: [null, 250, -50], balance: 600, change: 200 },
       { key: 'VISA', name: 'Visa', balances: [0, -30, 0], changes: [null, -30, 30], balance: 0, change: 0 },
     ]);
@@ -64,18 +153,33 @@ describe('balance over time data', () => {
     const ny = balanceOverTimeData(buildReport(map, emptyLog(), 'balance-over-time', filter(), '2026-10-26', 'nynab'));
     const nw = buildReport(map, emptyLog(), 'net-worth', filter(), '2026-10-26', 'nynab');
     expect(ny).toEqual(yn);
-    expect(nw.rows.filter((r) => r.kind === 'line').map((r) => r.values)).toEqual(yn.series.map((s) => s.points.map((p) => p.balance)));
+    expect(nw.rows.filter((r) => r.kind === 'line').map((r) => r.values)).toEqual(
+      yn.series.map((s) => s.points.map((p) => p.balance)),
+    );
   });
 
   test('names the export after the report', () => {
-    expect(exportReport(buildReport(map, emptyLog(), 'balance-over-time', filter(), '2026-10-26'), 'Home', map, emptyLog()).name).toBe("Home-Report-Balance Over Time Aug '26 to Oct '26.csv");
+    expect(
+      exportReport(buildReport(map, emptyLog(), 'balance-over-time', filter(), '2026-10-26'), 'Home', map, emptyLog())
+        .name,
+    ).toBe("Home-Report-Balance Over Time Aug '26 to Oct '26.csv");
   });
 });
 
 describe('balance over time headline', () => {
   test('stops at this month when the range runs past it, so a future-dated transaction is not counted', () => {
     const future = new Map(map);
-    future.set('T9', { entityType: 'transaction', entityId: 'T9', accountId: 'CHK', date: '2026-11-02', amount: 1000, payeeId: 'P1', categoryId: 'Category/__ImmediateIncome__', cleared: 'Uncleared', accepted: true } as unknown as Entity);
+    future.set('T9', {
+      entityType: 'transaction',
+      entityId: 'T9',
+      accountId: 'CHK',
+      date: '2026-11-02',
+      amount: 1000,
+      payeeId: 'P1',
+      categoryId: 'Category/__ImmediateIncome__',
+      cleared: 'Uncleared',
+      accepted: true,
+    } as unknown as Entity);
     const range = { from: '2026-08', to: '2026-11', accounts: null, categories: null, payees: null };
     const report = buildReport(future, emptyLog(), 'balance-over-time', range, '2026-10-26');
     const data = balanceOverTimeData(report, false, 2, '2026-10');
@@ -92,7 +196,12 @@ describe('balance over time headline', () => {
 
   test('a range wholly ahead of this month reads its first month', () => {
     const range = { from: '2026-11', to: '2026-11', accounts: ['CHK'], categories: null, payees: null };
-    const data = balanceOverTimeData(buildReport(map, emptyLog(), 'balance-over-time', range, '2026-10-26'), false, 2, '2026-10');
+    const data = balanceOverTimeData(
+      buildReport(map, emptyLog(), 'balance-over-time', range, '2026-10-26'),
+      false,
+      2,
+      '2026-10',
+    );
     expect(data.balance).toBe(600);
     expect(data.change).toBe(0);
   });

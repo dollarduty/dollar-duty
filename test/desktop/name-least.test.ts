@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import { nameLeast } from '../../src/desktop/ui/bar-least';
 
-describe('the budget name\'s least', () => {
+describe("the budget name's least", () => {
   test('holds a short name whole, with what goes round it', () => {
     expect(nameLeast(31.2, 256, 28)).toBe(60);
   });

@@ -11,7 +11,18 @@ import { currencyOf } from '../../src/engine/core/currency';
 import type { TargetProgress } from '../../src/engine/core/targets';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
-const target = (state: TargetProgress['state']): TargetProgress => ({ need: 10, asks: 10, over: 0, underfunded: state === 'underfunded' ? 5 : 0, funded: 5, left: 5, percent: 50, state, due: 'month', day: 30 });
+const target = (state: TargetProgress['state']): TargetProgress => ({
+  need: 10,
+  asks: 10,
+  over: 0,
+  underfunded: state === 'underfunded' ? 5 : 0,
+  funded: 5,
+  left: 5,
+  percent: 50,
+  state,
+  due: 'month',
+  day: 30,
+});
 
 describe('Underfunded', () => {
   it('lists an overspent category with no target, as YNAB lists T-E1-X', () => {

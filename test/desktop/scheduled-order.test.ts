@@ -1,4 +1,3 @@
-
 import { describe, expect, test } from 'vitest';
 import type { Scheduled } from '../../src/engine/budget/model';
 import { scheduledInOrder } from '../../src/desktop/accounts/ScheduledRows';
@@ -14,10 +13,48 @@ const ENTITIES: Record<string, unknown>[] = [
   { entityType: 'payee', entityId: 'P1', name: 'Landlord' },
   { entityType: 'payee', entityId: 'P2', name: 'Gym' },
   { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', targetAccountId: 'SAV' },
-  { entityType: 'scheduledTransaction', entityId: 'S1', accountId: 'CHK', date: '2026-12-01', frequency: 'Monthly', amount: -1200, payeeId: 'P1', categoryId: 'C1', memo: 'rent' },
-  { entityType: 'scheduledTransaction', entityId: 'S2', accountId: 'CHK', date: '2026-12-05', frequency: 'Weekly', amount: -100, payeeId: 'Payee/Transfer:SAV', categoryId: null, targetAccountId: 'SAV' },
-  { entityType: 'scheduledTransaction', entityId: 'S3', accountId: 'SAV', date: '2026-12-09', frequency: 'Yearly', amount: 15, payeeId: 'P1', categoryId: null },
-  { entityType: 'scheduledTransaction', entityId: 'S4', accountId: 'CHK', date: '2026-12-05', frequency: 'Monthly', amount: -40, payeeId: 'P2', categoryId: null },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S1',
+    accountId: 'CHK',
+    date: '2026-12-01',
+    frequency: 'Monthly',
+    amount: -1200,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    memo: 'rent',
+  },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S2',
+    accountId: 'CHK',
+    date: '2026-12-05',
+    frequency: 'Weekly',
+    amount: -100,
+    payeeId: 'Payee/Transfer:SAV',
+    categoryId: null,
+    targetAccountId: 'SAV',
+  },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S3',
+    accountId: 'SAV',
+    date: '2026-12-09',
+    frequency: 'Yearly',
+    amount: 15,
+    payeeId: 'P1',
+    categoryId: null,
+  },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S4',
+    accountId: 'CHK',
+    date: '2026-12-05',
+    frequency: 'Monthly',
+    amount: -40,
+    payeeId: 'P2',
+    categoryId: null,
+  },
 ];
 
 const view = async () => (await offlinePhone(desktopBudget(ENTITIES))).budget.view();

@@ -9,7 +9,17 @@ import { Chevron } from './chevron';
 /** How many months the budgeted-vs-spent chart shows. */
 const TREND_MONTHS = 12;
 
-export function SpendingPage({ view, month, onMonth, money }: { view: BudgetView; month: string; onMonth: (m: string) => void; money: (n: number) => string }) {
+export function SpendingPage({
+  view,
+  month,
+  onMonth,
+  money,
+}: {
+  view: BudgetView;
+  month: string;
+  onMonth: (m: string) => void;
+  money: (n: number) => string;
+}) {
   const at = view.months.findIndex((m) => m.month === month);
   const groups = at < 0 ? [] : spendingByGroup(view.categories, view.months[at]);
   const total = groups.reduce((sum, g) => sum + g.spent, 0);
@@ -20,9 +30,22 @@ export function SpendingPage({ view, month, onMonth, money }: { view: BudgetView
   return (
     <div className="ios-page-body">
       <div className="report-month">
-        <button type="button" className="report-step" aria-label="Previous Month" disabled={at <= 0} onClick={() => step(-1)}>
+        <button
+          type="button"
+          className="report-step"
+          aria-label="Previous Month"
+          disabled={at <= 0}
+          onClick={() => step(-1)}
+        >
           <svg className="rtl-mirror" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <div>
@@ -31,13 +54,30 @@ export function SpendingPage({ view, month, onMonth, money }: { view: BudgetView
             <CappedMoney text={money(total)} /> spent
           </div>
         </div>
-        <button type="button" className="report-step" aria-label="Next Month" disabled={at < 0 || at >= view.months.length - 1} onClick={() => step(1)}>
+        <button
+          type="button"
+          className="report-step"
+          aria-label="Next Month"
+          disabled={at < 0 || at >= view.months.length - 1}
+          onClick={() => step(1)}
+        >
           <svg className="rtl-mirror" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
-      {groups.length === 0 ? <p className="ios-footnote">Nothing was spent this month.</p> : <SpendingChart groups={groups} money={money} />}
+      {groups.length === 0 ? (
+        <p className="ios-footnote">Nothing was spent this month.</p>
+      ) : (
+        <SpendingChart groups={groups} money={money} />
+      )}
       {groups.map((g) => (
         <Section key={g.group} title={g.group}>
           {g.categories.map((c) => (
@@ -60,13 +100,29 @@ function SpendingChart({ groups, money }: { groups: GroupSpending[]; money: (n: 
   const row = 40;
   const most = groups[0].spent;
   return (
-    <svg className="report-chart" viewBox={`0 0 ${width} ${groups.length * row}`} role="img" aria-label="Spending by group">
+    <svg
+      className="report-chart"
+      viewBox={`0 0 ${width} ${groups.length * row}`}
+      role="img"
+      aria-label="Spending by group"
+    >
       {groups.map((g, i) => (
         <g key={g.group} transform={`translate(0 ${i * row})`}>
-          <text x="0" y="14" className="report-label">{g.group}</text>
-          <text x={width} y="14" className="report-amount money" textAnchor="end">{money(g.spent)}</text>
+          <text x="0" y="14" className="report-label">
+            {g.group}
+          </text>
+          <text x={width} y="14" className="report-amount money" textAnchor="end">
+            {money(g.spent)}
+          </text>
           <rect x="0" y="22" width={width} height="10" rx="5" className="report-track" />
-          <rect x="0" y="22" width={Math.max(10, (g.spent / most) * width)} height="10" rx="5" className="report-spent" />
+          <rect
+            x="0"
+            y="22"
+            width={Math.max(10, (g.spent / most) * width)}
+            height="10"
+            rx="5"
+            className="report-spent"
+          />
         </g>
       ))}
     </svg>
@@ -88,37 +144,75 @@ function TrendReport({ pairs, dates, money }: { pairs: MonthPair[]; dates: strin
   const letter = (m: string) => new Intl.DateTimeFormat(dates, { month: 'narrow' }).format(new Date(`${m}-01T00:00`));
   return (
     <>
-      <svg className="report-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Budgeted and spent by month">
+      <svg
+        className="report-chart"
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label="Budgeted and spent by month"
+      >
         {pairs.map((p, i) => {
           const x = i * slot + slot / 2;
           return (
             <g key={p.month}>
-              <rect x={x - bar} y={height - axis - tall(p.budgeted)} width={bar - 1} height={tall(p.budgeted)} className="report-budgeted" />
-              <rect x={x} y={height - axis - tall(p.spent)} width={bar - 1} height={tall(p.spent)} className={p.spent > p.budgeted ? 'report-over' : 'report-spent'} />
-              <text x={x} y={height - 4} className="report-axis" textAnchor="middle">{letter(p.month)}</text>
+              <rect
+                x={x - bar}
+                y={height - axis - tall(p.budgeted)}
+                width={bar - 1}
+                height={tall(p.budgeted)}
+                className="report-budgeted"
+              />
+              <rect
+                x={x}
+                y={height - axis - tall(p.spent)}
+                width={bar - 1}
+                height={tall(p.spent)}
+                className={p.spent > p.budgeted ? 'report-over' : 'report-spent'}
+              />
+              <text x={x} y={height - 4} className="report-axis" textAnchor="middle">
+                {letter(p.month)}
+              </text>
             </g>
           );
         })}
       </svg>
       <div className="report-legend">
-        <span><i className="report-key report-budgeted" /> Budgeted</span>
-        <span><i className="report-key report-spent" /> Spent</span>
+        <span>
+          <i className="report-key report-budgeted" /> Budgeted
+        </span>
+        <span>
+          <i className="report-key report-spent" /> Spent
+        </span>
       </div>
       <Section>
-        {[...pairs].reverse().filter((p) => p.budgeted || p.spent).map((p) => (
-          <div className="ios-row figure-row figure-pair" key={p.month}>
-            <span className="ios-row-label grow">{formatMonth(p.month, dates)}</span>
-            <span className={`ios-row-value figure ${p.spent > p.budgeted ? 'report-over-text' : ''}`}>
-              <CappedMoney text={money(p.spent)} /> of <CappedMoney text={money(p.budgeted)} />
-            </span>
-          </div>
-        ))}
+        {[...pairs]
+          .reverse()
+          .filter((p) => p.budgeted || p.spent)
+          .map((p) => (
+            <div className="ios-row figure-row figure-pair" key={p.month}>
+              <span className="ios-row-label grow">{formatMonth(p.month, dates)}</span>
+              <span className={`ios-row-value figure ${p.spent > p.budgeted ? 'report-over-text' : ''}`}>
+                <CappedMoney text={money(p.spent)} /> of <CappedMoney text={money(p.budgeted)} />
+              </span>
+            </div>
+          ))}
       </Section>
     </>
   );
 }
 
-export function TrendPage({ view, month, category, money, onCategory }: { view: BudgetView; month: string; category: Category | undefined; money: (n: number) => string; onCategory: () => void }) {
+export function TrendPage({
+  view,
+  month,
+  category,
+  money,
+  onCategory,
+}: {
+  view: BudgetView;
+  month: string;
+  category: Category | undefined;
+  money: (n: number) => string;
+  onCategory: () => void;
+}) {
   return (
     <div className="ios-page-body">
       <Section>
@@ -128,7 +222,13 @@ export function TrendPage({ view, month, category, money, onCategory }: { view: 
           <Chevron />
         </button>
       </Section>
-      {category && <TrendReport pairs={budgetedVsSpent(view.months, category.id, month, TREND_MONTHS)} dates={view.currency.dates} money={money} />}
+      {category && (
+        <TrendReport
+          pairs={budgetedVsSpent(view.months, category.id, month, TREND_MONTHS)}
+          dates={view.currency.dates}
+          money={money}
+        />
+      )}
     </div>
   );
 }

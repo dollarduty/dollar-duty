@@ -24,7 +24,15 @@ export { FLOOR_PX, fitText } from './fit-text';
 export { Icon, LockGlyph } from './icon';
 export { MorePages, type ReadPages, usePages } from './pages';
 export { byDay, byMonth, type Day, dayHeading, monthHeading, rowDay } from './days';
-export { BarActions, BarMenu, hideAmountsItem, installAppItem, type MenuItem, menuIcon, settingsItem } from './bar-menu';
+export {
+  BarActions,
+  BarMenu,
+  hideAmountsItem,
+  installAppItem,
+  type MenuItem,
+  menuIcon,
+  settingsItem,
+} from './bar-menu';
 export { applyFreshTillKey, applyKey, applyTillKey, NumberKeys } from './keys';
 export { tap } from './haptics';
 export { useBoundElement } from './bound-element';
@@ -63,7 +71,11 @@ declare module 'react' {
 }
 
 /** Calls `handler` for a custom element's event; the latest handler is always used. */
-export function useElementEvent<D = unknown>(ref: RefObject<EventTarget | null>, type: string, handler: (detail: D) => void) {
+export function useElementEvent<D = unknown>(
+  ref: RefObject<EventTarget | null>,
+  type: string,
+  handler: (detail: D) => void,
+) {
   const latest = useRef(handler);
   latest.current = handler;
   useEffect(() => {

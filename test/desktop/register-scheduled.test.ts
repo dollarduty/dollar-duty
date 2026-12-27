@@ -14,16 +14,45 @@ const ENTITIES: Record<string, unknown>[] = [
   { entityType: 'payee', entityId: 'P1', name: 'Landlord' },
   { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', targetAccountId: 'SAV' },
   { entityType: 'payee', entityId: 'Payee/Transfer:CHK', name: 'Transfer : Checking', targetAccountId: 'CHK' },
-  { entityType: 'scheduledTransaction', entityId: 'S1', accountId: 'CHK', date: '2026-12-01', frequency: 'Monthly', amount: -1200, payeeId: 'P1', categoryId: 'C1', memo: 'rent' },
-  { entityType: 'scheduledTransaction', entityId: 'S2', accountId: 'CHK', date: '2026-12-05', frequency: 'Weekly', amount: -100, payeeId: 'Payee/Transfer:SAV', categoryId: null, targetAccountId: 'SAV' },
-  { entityType: 'scheduledTransaction', entityId: 'S3', accountId: 'SAV', date: '2026-12-09', frequency: 'Yearly', amount: 15, payeeId: 'P1', categoryId: null },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S1',
+    accountId: 'CHK',
+    date: '2026-12-01',
+    frequency: 'Monthly',
+    amount: -1200,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    memo: 'rent',
+  },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S2',
+    accountId: 'CHK',
+    date: '2026-12-05',
+    frequency: 'Weekly',
+    amount: -100,
+    payeeId: 'Payee/Transfer:SAV',
+    categoryId: null,
+    targetAccountId: 'SAV',
+  },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S3',
+    accountId: 'SAV',
+    date: '2026-12-09',
+    frequency: 'Yearly',
+    amount: 15,
+    payeeId: 'P1',
+    categoryId: null,
+  },
 ];
 
 const view = async () => (await offlinePhone(desktopBudget(ENTITIES))).budget.view();
 const listed = (rows: ReturnType<typeof registerSchedules>) => rows.map((r) => [r.schedule.id, r.amount]);
 
 describe('scheduled rows in the desktop register', () => {
-  test("one account lists its own schedules and the transfers into it, signed for its side", async () => {
+  test('one account lists its own schedules and the transfers into it, signed for its side', async () => {
     const v = await view();
     expect(listed(registerSchedules(v, 'CHK', { filtering: false }))).toEqual([
       ['S1', -1200],

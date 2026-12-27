@@ -7,10 +7,14 @@ import { GUY_BOX, NAME_BOX, nameSvg, sceneSvg } from './scene';
 const COLOUR = /#[0-9A-Fa-f]{6}\b/g;
 
 /** Every page carries this, so its lines are a tenth of a unit fine: far under a pixel. */
-const shorter = (svg: string) => svg.replace(/ d="[^"]+"/g, (d) => d.replace(/-?\d*\.\d\d+/g, (x) => String(Number(Number(x).toFixed(1)))));
+const shorter = (svg: string) =>
+  svg.replace(/ d="[^"]+"/g, (d) => d.replace(/-?\d*\.\d\d+/g, (x) => String(Number(Number(x).toFixed(1)))));
 
 /** The drawing once, with a variable for each colour: the two themes are the same lines in other colours. */
-function themed(draw: (theme: 'light' | 'dark') => string, prefix: string): { svg: string; light: string; dark: string } {
+function themed(
+  draw: (theme: 'light' | 'dark') => string,
+  prefix: string,
+): { svg: string; light: string; dark: string } {
   const [day, night] = [shorter(draw('light')), shorter(draw('dark'))];
   const nights = night.match(COLOUR) ?? [];
   const vars = new Map<string, { name: string; light: string; dark: string }>();

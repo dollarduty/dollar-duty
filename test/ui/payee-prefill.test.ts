@@ -65,7 +65,9 @@ describe('guessPayee ranks recent payees', () => {
     ];
     expect(guessPayee(transfers, TODAY)).toBeNull();
     expect(guessPayee([...transfers.slice(0, 3), tx('A', 'Alder', 5), tx('A', 'Alder', 10)], TODAY)).toBeNull();
-    const adjustments = ['Starting Balance', 'Reconciliation Balance Adjustment', 'Manual Balance Adjustment'].flatMap((name, i) => [3, 8, 13].map((d) => tx(`S${i}`, name, d)));
+    const adjustments = ['Starting Balance', 'Reconciliation Balance Adjustment', 'Manual Balance Adjustment'].flatMap(
+      (name, i) => [3, 8, 13].map((d) => tx(`S${i}`, name, d)),
+    );
     expect(guessPayee(adjustments, TODAY)).toBeNull();
   });
 
@@ -84,32 +86,106 @@ describe('guessPayee ranks recent payees', () => {
   });
 
   it('is attached to the budget view read with today, never counting deleted or scheduled entries', () => {
-    const accountEntity = { entityId: 'CHK', entityType: 'account', accountName: 'Checking', accountType: 'Checking', onBudget: true };
+    const accountEntity = {
+      entityId: 'CHK',
+      entityType: 'account',
+      accountName: 'Checking',
+      accountType: 'Checking',
+      onBudget: true,
+    };
     const payeeEntity = { entityId: 'P1', entityType: 'payee', name: 'Alder', enabled: true };
-    const row = (id: string, daysAgo: number, extra: Partial<Entity> = {}): Entity => ({ entityId: id, entityType: 'transaction', accountId: 'CHK', date: dateAgo(daysAgo), amount: -10, payeeId: 'P1', ...extra });
+    const row = (id: string, daysAgo: number, extra: Partial<Entity> = {}): Entity => ({
+      entityId: id,
+      entityType: 'transaction',
+      accountId: 'CHK',
+      date: dateAgo(daysAgo),
+      amount: -10,
+      payeeId: 'P1',
+      ...extra,
+    });
     const view = (rows: Entity[]) => {
       const entities = [accountEntity, payeeEntity, ...rows].map((e) => ({ entityVersion: 'A-1', ...e }) as Entity);
-      return readBudget(new Map(entities.map((e) => [String(e.entityId), e])), undefined, {}, '2026-12', 'ynab4', {}, TODAY);
+      return readBudget(
+        new Map(entities.map((e) => [String(e.entityId), e])),
+        undefined,
+        {},
+        '2026-12',
+        'ynab4',
+        {},
+        TODAY,
+      );
     };
     const two = [row('T1', 5), row('T2', 10)];
     expect(view(two).payeeSuggestion).toBeNull();
     const deleted = row('DEL', 1, { isTombstone: true });
-    const scheduled: Entity = { entityId: 'SCH', entityType: 'scheduledTransaction', accountId: 'CHK', date: dateAgo(1), amount: -10, payeeId: 'P1', frequency: 'Monthly' };
+    const scheduled: Entity = {
+      entityId: 'SCH',
+      entityType: 'scheduledTransaction',
+      accountId: 'CHK',
+      date: dateAgo(1),
+      amount: -10,
+      payeeId: 'P1',
+      frequency: 'Monthly',
+    };
     expect(view([...two, deleted, scheduled]).payeeSuggestion).toBeNull();
     expect(view([...two, row('T3', 1)]).payeeSuggestion).toEqual({ id: 'P1', name: 'Alder' });
     expect(readBudget(new Map(), undefined, {}, '2026-12').payeeSuggestion).toBeUndefined();
   });
 });
 
-const account = (id: string, onBudget = true) => ({ id, name: id, onBudget, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false });
-const category = (id: string, name: string, income = false) => ({ id, name, group: income ? 'Income' : 'Everyday', income });
-const payee = (id: string, name: string, autoFillCategoryId: string | null): Payee => ({ id, name, autoFillCategoryId, autoFillMemo: '', autoFillAmount: 0, rules: [], used: true });
+const account = (id: string, onBudget = true) => ({
+  id,
+  name: id,
+  onBudget,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+});
+const category = (id: string, name: string, income = false) => ({
+  id,
+  name,
+  group: income ? 'Income' : 'Everyday',
+  income,
+});
+const payee = (id: string, name: string, autoFillCategoryId: string | null): Payee => ({
+  id,
+  name,
+  autoFillCategoryId,
+  autoFillMemo: '',
+  autoFillAmount: 0,
+  rules: [],
+  used: true,
+});
 const categories = [category('GROC', 'Groceries'), category('RENT', 'Rent'), category('INCOME', 'Income', true)];
-const payees = [payee('TJ', "Trader Joe's", 'GROC'), payee('LAND', 'Landlord', 'RENT'), payee('KROGER', 'Kroger 0412', null), payee('JOB', 'Acme Payroll', 'INCOME')];
-const lists = { accounts: [account('CHK'), account('HOUSE', false)], categories, payees, currency: currencyOf('en_US', null, 'en_US') } as unknown as Lists;
+const payees = [
+  payee('TJ', "Trader Joe's", 'GROC'),
+  payee('LAND', 'Landlord', 'RENT'),
+  payee('KROGER', 'Kroger 0412', null),
+  payee('JOB', 'Acme Payroll', 'INCOME'),
+];
+const lists = {
+  accounts: [account('CHK'), account('HOUSE', false)],
+  categories,
+  payees,
+  currency: currencyOf('en_US', null, 'en_US'),
+} as unknown as Lists;
 const ALL = { category: true, memo: true, amount: true };
 const suggestion = { id: 'TJ', name: "Trader Joe's" };
-const prefill = (suggestion: { id: string; name: string } | null, form = initialForm(null, 'CHK', TODAY), autofill = DESKTOP_AUTOFILL) => prefillSuggestedPayee(form, lists, autofill, suggestion);
+const prefill = (
+  suggestion: { id: string; name: string } | null,
+  form = initialForm(null, 'CHK', TODAY),
+  autofill = DESKTOP_AUTOFILL,
+) => prefillSuggestedPayee(form, lists, autofill, suggestion);
 
 describe('a new transaction is prefilled with the suggested payee and its usual category', () => {
   it('fills only payee and category, both marked Suggested, and never the amount or memo', () => {
@@ -131,7 +207,12 @@ describe('a new transaction is prefilled with the suggested payee and its usual 
     const kept = prefill(suggestion, rent);
     expect([kept.payee, kept.categoryId, kept.categoryGuess ?? null]).toEqual([null, 'RENT', null]);
     const fits = prefill({ id: 'LAND', name: 'Landlord' }, rent);
-    expect([fits.payee?.id, fits.payeeSuggested, fits.categoryId, fits.categoryGuess ?? null]).toEqual(['LAND', true, 'RENT', null]);
+    expect([fits.payee?.id, fits.payeeSuggested, fits.categoryId, fits.categoryGuess ?? null]).toEqual([
+      'LAND',
+      true,
+      'RENT',
+      null,
+    ]);
     const income = initialForm(null, 'CHK', TODAY, TODAY, false, { id: 'INCOME', income: true });
     expect(prefill(suggestion, income).payee).toBeNull();
   });
@@ -146,15 +227,38 @@ describe('a new transaction is prefilled with the suggested payee and its usual 
 
   it('drops the Suggested mark once the payee is picked, and replaces its category', () => {
     const prefilled = prefill(suggestion);
-    const picked = entryReducer(prefilled, { type: 'pickPayee', payee: { id: 'LAND', name: 'Landlord' }, lists, autofill: DESKTOP_AUTOFILL, fresh: true });
-    expect([picked.payee?.id, picked.payeeSuggested, picked.categoryId, picked.categoryGuess]).toEqual(['LAND', false, 'RENT', null]);
+    const picked = entryReducer(prefilled, {
+      type: 'pickPayee',
+      payee: { id: 'LAND', name: 'Landlord' },
+      lists,
+      autofill: DESKTOP_AUTOFILL,
+      fresh: true,
+    });
+    expect([picked.payee?.id, picked.payeeSuggested, picked.categoryId, picked.categoryGuess]).toEqual([
+      'LAND',
+      false,
+      'RENT',
+      null,
+    ]);
   });
 
   it('keeps the prefilled category when another payee with no category of its own is picked', () => {
     const prefilled = prefill(suggestion);
-    const fresh = entryReducer(prefilled, { type: 'pickPayee', payee: { id: null, name: 'Corner Shop' }, lists, autofill: DESKTOP_AUTOFILL, fresh: true });
+    const fresh = entryReducer(prefilled, {
+      type: 'pickPayee',
+      payee: { id: null, name: 'Corner Shop' },
+      lists,
+      autofill: DESKTOP_AUTOFILL,
+      fresh: true,
+    });
     expect([fresh.payee?.name, fresh.payeeSuggested, fresh.categoryId]).toEqual(['Corner Shop', false, 'GROC']);
-    const known = entryReducer(prefilled, { type: 'pickPayee', payee: { id: 'KROGER', name: 'Kroger 0412' }, lists, autofill: DESKTOP_AUTOFILL, fresh: true });
+    const known = entryReducer(prefilled, {
+      type: 'pickPayee',
+      payee: { id: 'KROGER', name: 'Kroger 0412' },
+      lists,
+      autofill: DESKTOP_AUTOFILL,
+      fresh: true,
+    });
     expect(known.categoryId).toBe('GROC');
   });
 });
@@ -164,8 +268,23 @@ afterEach(async () => {
   await open?.close();
   open = undefined;
 });
-const sheetLists = (payeeSuggestion: { id: string; name: string } | null = suggestion) => ({ ...lists, months: [], today: TODAY, newTransactionAccount: 'CHK', payeeSuggestion });
-const scheduledRow = { ...tx('', '', 0), id: 'SCH', payee: '', payeeId: null, category: '', categoryId: null, frequency: 'Monthly', next: [] } as unknown as Transaction;
+const sheetLists = (payeeSuggestion: { id: string; name: string } | null = suggestion) => ({
+  ...lists,
+  months: [],
+  today: TODAY,
+  newTransactionAccount: 'CHK',
+  payeeSuggestion,
+});
+const scheduledRow = {
+  ...tx('', '', 0),
+  id: 'SCH',
+  payee: '',
+  payeeId: null,
+  category: '',
+  categoryId: null,
+  frequency: 'Monthly',
+  next: [],
+} as unknown as Transaction;
 
 describe('the entry sheet prefills only a new transaction', () => {
   it('shows the suggested payee and category with no Suggested mark, no amount and nothing saved yet', async () => {
@@ -184,7 +303,14 @@ describe('the entry sheet prefills only a new transaction', () => {
   });
 
   it('does not prefill when editing a transaction or a scheduled one', async () => {
-    const existing = { ...tx('', '', 0), id: 'E1', payee: '', payeeId: null, category: '', categoryId: null } as Transaction;
+    const existing = {
+      ...tx('', '', 0),
+      id: 'E1',
+      payee: '',
+      payeeId: null,
+      category: '',
+      categoryId: null,
+    } as Transaction;
     open = await openEntry(sheetLists(), { editing: existing });
     expect(open.rows()).toMatchObject({ Payee: '', Category: '' });
     await open.close();

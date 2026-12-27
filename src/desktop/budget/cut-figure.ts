@@ -12,7 +12,9 @@ export function isCut(el: Element): boolean {
 /** The plain figures in `root` that can be cut: every figure cell's, but a pill's, and a month's Ready to Assign
  *  (without this, at 1024px a ₹10,00,00,01,151.40 lost its last digits to a plain clip, with nothing to say so). */
 const figures = (root: ParentNode) =>
-  [...root.querySelectorAll<HTMLElement>('td.num .money, .dd-atb-figure > .money')].filter((m) => !m.closest('.dd-avail'));
+  [...root.querySelectorAll<HTMLElement>('td.num .money, .dd-atb-figure > .money')].filter(
+    (m) => !m.closest('.dd-avail'),
+  );
 
 /** Marks `money` cut or whole: its fade (data-cut) and its tooltip, its full text, only while it is cut. */
 export function markCut(money: HTMLElement): void {
@@ -52,7 +54,13 @@ export function watchCutFigures(table: HTMLElement): () => void {
   const sized = new ResizeObserver(pass);
   sized.observe(table, { box: 'content-box' });
   const changed = new MutationObserver(pass);
-  changed.observe(table, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'style'] });
+  changed.observe(table, {
+    subtree: true,
+    childList: true,
+    characterData: true,
+    attributes: true,
+    attributeFilter: ['class', 'style'],
+  });
   document.fonts?.ready.then(pass);
   pass();
   return () => {

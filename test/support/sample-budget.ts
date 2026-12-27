@@ -7,7 +7,14 @@ export const RENT = 'A8';
 export const DINING = 'A19';
 
 let v = 67;
-const tx = (id: string, accountId: string, date: string, amount: number, categoryId: string | null, extra: object = {}) => ({
+const tx = (
+  id: string,
+  accountId: string,
+  date: string,
+  amount: number,
+  categoryId: string | null,
+  extra: object = {},
+) => ({
   entityType: 'transaction',
   entityId: id,
   entityVersion: `A-${++v}`,
@@ -35,13 +42,50 @@ const budget = (month: string, categoryId: string, budgeted: number, overspendin
 export function sampleBudget({ nested = true } = {}) {
   const io = loadFixture();
   const items = [
-    { entityType: 'account', entityId: 'CHK', entityVersion: 'A-68', accountName: 'Checking', accountType: 'Checking', onBudget: true },
-    { entityType: 'account', entityId: 'VISA', entityVersion: 'A-69', accountName: 'Visa', accountType: 'CreditCard', onBudget: true },
-    { entityType: 'account', entityId: 'HOUSE', entityVersion: 'A-70', accountName: 'House', accountType: 'OtherAsset', onBudget: false },
+    {
+      entityType: 'account',
+      entityId: 'CHK',
+      entityVersion: 'A-68',
+      accountName: 'Checking',
+      accountType: 'Checking',
+      onBudget: true,
+    },
+    {
+      entityType: 'account',
+      entityId: 'VISA',
+      entityVersion: 'A-69',
+      accountName: 'Visa',
+      accountType: 'CreditCard',
+      onBudget: true,
+    },
+    {
+      entityType: 'account',
+      entityId: 'HOUSE',
+      entityVersion: 'A-70',
+      accountName: 'House',
+      accountType: 'OtherAsset',
+      onBudget: false,
+    },
     ...(nested
-      ? [{ entityType: 'monthlyBudget', entityId: 'MB/2026-11', entityVersion: 'A-71', month: '2026-11-01', monthlySubCategoryBudgets: [budget('2026-11', DINING, 200)] }]
-      : [{ entityType: 'monthlyBudget', entityId: 'MB/2026-11', entityVersion: 'A-71', month: '2026-11-01' }, budget('2026-11', DINING, 200)]),
-    ...['2026-08', '2026-09', '2026-10'].map((m) => ({ entityType: 'monthlyBudget', entityId: `MB/${m}`, entityVersion: `A-${++v}`, month: `${m}-01` })),
+      ? [
+          {
+            entityType: 'monthlyBudget',
+            entityId: 'MB/2026-11',
+            entityVersion: 'A-71',
+            month: '2026-11-01',
+            monthlySubCategoryBudgets: [budget('2026-11', DINING, 200)],
+          },
+        ]
+      : [
+          { entityType: 'monthlyBudget', entityId: 'MB/2026-11', entityVersion: 'A-71', month: '2026-11-01' },
+          budget('2026-11', DINING, 200),
+        ]),
+    ...['2026-08', '2026-09', '2026-10'].map((m) => ({
+      entityType: 'monthlyBudget',
+      entityId: `MB/${m}`,
+      entityVersion: `A-${++v}`,
+      month: `${m}-01`,
+    })),
     // August: paid 1000, budgeted 800, overspent groceries by 50 in cash.
     tx('T1', 'CHK', '2026-08-01', 1000, 'Category/__ImmediateIncome__'),
     budget('2026-08', GROCERIES, 300),
@@ -65,10 +109,12 @@ export function sampleBudget({ nested = true } = {}) {
     }),
     tx('T9', 'CHK', '2026-10-03', -40, GROCERIES, { isTombstone: true }),
   ];
-  io.files.set(`${DESKTOP}/A-67_A-${v}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: 'A-67', endVersion: `A-${v}`, items }));
+  io.files.set(
+    `${DESKTOP}/A-67_A-${v}.ydiff`,
+    JSON.stringify({ shortDeviceId: 'A', startVersion: 'A-67', endVersion: `A-${v}`, items }),
+  );
   return io;
 }
-
 
 /** The newest version desktop stamped in the last sample budget made. */
 export const desktopVersion = () => v;

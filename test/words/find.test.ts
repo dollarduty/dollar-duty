@@ -34,7 +34,11 @@ describe('findScore', () => {
     expect(findScore('Starbucks', 'buck')).toBe(3);
     expect(findScore('Whole Foods', 'wf')).toBe(4);
     expect(findScore('Starbucks', 'starbuks')).toBe(5);
-    expect(findAll(['Gas Station', 'Vegas Trip', 'Gas'], 'gas', (n) => n)).toEqual(['Gas', 'Gas Station', 'Vegas Trip']);
+    expect(findAll(['Gas Station', 'Vegas Trip', 'Gas'], 'gas', (n) => n)).toEqual([
+      'Gas',
+      'Gas Station',
+      'Vegas Trip',
+    ]);
   });
 });
 
@@ -58,7 +62,9 @@ describe('desktop register lists find the same way', () => {
   const payees = names.map((name, i) => ({ id: `p${i}`, name }));
   const lists = { payees, accounts: [], categories: [{ id: 'c1', name: 'Groceries', group: 'Everyday' }] } as never;
   it('payees and categories', () => {
-    expect(payeeOptions('starbuks', lists, null, false).flatMap((o) => (o.kind === 'payee' ? [o.payee.name] : []))).toEqual(['Starbucks']);
+    expect(
+      payeeOptions('starbuks', lists, null, false).flatMap((o) => (o.kind === 'payee' ? [o.payee.name] : [])),
+    ).toEqual(['Starbucks']);
     expect(categoryOptions('grocries', lists).map((c) => c.name)).toEqual(['Groceries']);
     // The same name but for case and punctuation is that payee: no "Create" for a near-duplicate.
     expect(payeeOptions('mcdonalds', lists, null, false).map((o) => o.kind)).toEqual(['payee']);

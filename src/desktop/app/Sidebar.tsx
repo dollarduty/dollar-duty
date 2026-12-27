@@ -2,7 +2,17 @@
 // off budget with their balances, closed ones last, and "Add account". An account drags to a new place in the list.
 // The balances and totals are the engine's (BudgetData.accounts, accountTotals), each with the budget's symbol. Drawn
 // on the phone's band (chrome.css); the page you are on is aria-current.
-import { type DragEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  type DragEvent,
+  type KeyboardEvent,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { Account } from '../../engine/budget/model';
 import { accountsByKind } from '../../engine/budget/view';
 import { AddAccount, EditAccount } from '../accounts/AccountDialogs';
@@ -35,7 +45,9 @@ function onSideKeys(e: KeyboardEvent<HTMLDivElement>) {
   const at = rows.indexOf(t);
   if (at < 0) return;
   const list = t.closest('.dd-acct-list');
-  const row: SideRow = t.matches('button.dd-acct.head') ? { kind: 'head', open: t.getAttribute('aria-expanded') === 'true' } : { kind: 'link', inGroup: !!list };
+  const row: SideRow = t.matches('button.dd-acct.head')
+    ? { kind: 'head', open: t.getAttribute('aria-expanded') === 'true' }
+    : { kind: 'link', inGroup: !!list };
   const k = sideKey(e.key, e.shiftKey, getComputedStyle(box).direction === 'rtl', at, rows.length, row);
   if (!k) return;
   e.preventDefault();
@@ -51,7 +63,15 @@ function onSideKeys(e: KeyboardEvent<HTMLDivElement>) {
  * (SidebarToggle.tsx); ⌘\ and the edge fold it too. At its foot, the account's
  * menu (Settings among it).
  */
-export function Sidebar({ route, attention, onSignOut }: { route: Route; attention?: Attention; onSignOut: () => void }) {
+export function Sidebar({
+  route,
+  attention,
+  onSignOut,
+}: {
+  route: Route;
+  attention?: Attention;
+  onSignOut: () => void;
+}) {
   const view = useView();
   const onBudget = view.accounts.filter((a) => a.onBudget);
   const offBudget = view.accounts.filter((a) => !a.onBudget);
@@ -61,7 +81,10 @@ export function Sidebar({ route, attention, onSignOut }: { route: Route; attenti
   // placeholder below), and the list never jumps when the accounts arrive. Titles and counts only: no name, no figure.
   const groups: { fold: string; title: string; n: number }[] = kinds
     ? kinds.map((g) => ({ fold: g.kind, title: g.name, n: g.accounts.length }))
-    : [{ fold: 'on', title: 'On budget', n: onBudget.length }, ...(offBudget.length > 0 ? [{ fold: 'off', title: 'Off budget', n: offBudget.length }] : [])];
+    : [
+        { fold: 'on', title: 'On budget', n: onBudget.length },
+        ...(offBudget.length > 0 ? [{ fold: 'off', title: 'Off budget', n: offBudget.length }] : []),
+      ];
   if (view.hiddenAccounts.length > 0) groups.push({ fold: 'closed', title: 'Closed', n: view.hiddenAccounts.length });
   const shape = JSON.stringify(groups.map((g) => ({ title: g.title, rows: isFolded(g.fold) ? 0 : g.n })));
   useEffect(() => {
@@ -121,10 +144,19 @@ export function Sidebar({ route, attention, onSignOut }: { route: Route; attenti
           <Item title="Reports" icon="reports" route={{ page: 'reports' }} active={at({ page: 'reports' })} />
           <Item title="Schedules" icon="calendar" route={{ page: 'schedules' }} active={at({ page: 'schedules' })} />
           <Item title="Payees" icon="payees" route={{ page: 'payees' }} active={at({ page: 'payees' })} />
-          <button type="button" className="k-layer" title="Search" aria-haspopup="dialog" onClick={() => setSearching(true)}>
+          <button
+            type="button"
+            className="k-layer"
+            title="Search"
+            aria-haspopup="dialog"
+            onClick={() => setSearching(true)}
+          >
             <Icon name="search" size={16} style={{ color: 'var(--d-side-text-2)' }} />
             <span className="dd-nav-text">Search</span>
-            <kbd className="k-menu-key dd-nav-text" style={{ marginInlineStart: 'auto', color: 'var(--d-side-text-2)' }}>
+            <kbd
+              className="k-menu-key dd-nav-text"
+              style={{ marginInlineStart: 'auto', color: 'var(--d-side-text-2)' }}
+            >
               {keyLabel('K', MAC)}
             </kbd>
           </button>
@@ -133,19 +165,51 @@ export function Sidebar({ route, attention, onSignOut }: { route: Route; attenti
         {/* A page like the others, as YNAB lists it beside Plan and Reflect. No figure: neither YNAB shows one here. Its
             register's header gives the working balance of every account. */}
         <div className="dd-nav">
-          <Item title="All accounts" icon="accounts" route={{ page: 'accounts', accountId: 'all' }} active={at({ page: 'accounts', accountId: 'all' })} />
+          <Item
+            title="All accounts"
+            icon="accounts"
+            route={{ page: 'accounts', accountId: 'all' }}
+            active={at({ page: 'accounts', accountId: 'all' })}
+          />
         </div>
         {kinds ? (
-          kinds.map((g) => <AccountGroup key={g.kind} fold={g.kind} title={g.name} total={g.total} accounts={g.accounts} {...group} flag={g.kind === 'cash' || g.kind === 'credit'} />)
+          kinds.map((g) => (
+            <AccountGroup
+              key={g.kind}
+              fold={g.kind}
+              title={g.name}
+              total={g.total}
+              accounts={g.accounts}
+              {...group}
+              flag={g.kind === 'cash' || g.kind === 'credit'}
+            />
+          ))
         ) : !view.loaded ? null : (
-          <AccountGroup fold="on" title="On budget" total={view.accountTotals.onBudget} accounts={onBudget} {...group} flag />
+          <AccountGroup
+            fold="on"
+            title="On budget"
+            total={view.accountTotals.onBudget}
+            accounts={onBudget}
+            {...group}
+            flag
+          />
         )}
         {/* Before the budget is read its accounts are not known: the groups and rows it had last time, as bars (the group's
             title is its own word), or a few rows the first time. */}
         {!view.loaded && <SidebarSkeleton shape={seen} />}
-        {!kinds && offBudget.length > 0 && <AccountGroup fold="off" title="Off budget" total={view.accountTotals.offBudget} accounts={offBudget} {...group} />}
+        {!kinds && offBudget.length > 0 && (
+          <AccountGroup
+            fold="off"
+            title="Off budget"
+            total={view.accountTotals.offBudget}
+            accounts={offBudget}
+            {...group}
+          />
+        )}
         {/* No total: a closed account holds nothing, so its sum says nothing (YNAB's Closed shows none). */}
-        {view.hiddenAccounts.length > 0 && <AccountGroup fold="closed" title="Closed" accounts={view.hiddenAccounts} {...group} attention={undefined} />}
+        {view.hiddenAccounts.length > 0 && (
+          <AccountGroup fold="closed" title="Closed" accounts={view.hiddenAccounts} {...group} attention={undefined} />
+        )}
         {/* A button that looks like one, as YNAB's Add Account is: the way in for a new budget's first account. */}
         <button type="button" onClick={() => setAdding(true)} className="dd-side-add k-layer">
           <Icon name="add" size={12} /> Add account
@@ -156,7 +220,12 @@ export function Sidebar({ route, attention, onSignOut }: { route: Route; attenti
       </div>
       {searching && <SearchEverything onClose={() => setSearching(false)} onAddAccount={() => setAdding(true)} />}
       {adding && <AddAccount onClose={() => setAdding(false)} />}
-      <Popover triggerRef={anchor} isOpen={menu !== null} onOpenChange={(o) => !o && setMenu(null)} placement="bottom start">
+      <Popover
+        triggerRef={anchor}
+        isOpen={menu !== null}
+        onOpenChange={(o) => !o && setMenu(null)}
+        placement="bottom start"
+      >
         {menu && (
           <Menu
             label={`${menu.name} menu`}
@@ -178,7 +247,8 @@ export function Sidebar({ route, attention, onSignOut }: { route: Route; attenti
           account={editing}
           onClose={() => setEditing(null)}
           onDeleted={() => {
-            if (route.page === 'accounts' && route.accountId === editing.id) navigate({ page: 'accounts', accountId: 'all' });
+            if (route.page === 'accounts' && route.accountId === editing.id)
+              navigate({ page: 'accounts', accountId: 'all' });
             setEditing(null);
           }}
         />
@@ -249,7 +319,14 @@ function AccountGroup({
   const holds = folded && route.page === 'accounts' && accounts.some((a) => a.id === route.accountId);
   return (
     <>
-      <AccountRow name={title} balance={total} head="group" flag={flag} count={waiting} fold={{ folded, toggle, controls: list, holds }} />
+      <AccountRow
+        name={title}
+        balance={total}
+        head="group"
+        flag={flag}
+        count={waiting}
+        fold={{ folded, toggle, controls: list, holds }}
+      />
       <div id={list} hidden={folded} className="dd-acct-list">
         {accounts.map((a) => {
           const to: Route = { page: 'accounts', accountId: a.id };
@@ -257,8 +334,25 @@ function AccountGroup({
           // button in a link is invalid); out of the tab order, since the keyboard's menu key opens the same menu.
           return (
             <div key={a.id} className="dd-acct-item">
-              <AccountRow id={a.hidden ? undefined : a.id} name={a.name} balance={a.balance} route={to} active={route.page === 'accounts' && route.accountId === a.id} count={attention?.accounts.get(a.id)} flag={flag && !a.hidden} targeted={menuFor === a.id} onContextMenu={(e) => onMenu(a, e)} />
-              <button type="button" className="dd-acct-edit" tabIndex={-1} aria-label={`Edit ${a.name}`} title="Edit account" onClick={() => onEdit(a)}>
+              <AccountRow
+                id={a.hidden ? undefined : a.id}
+                name={a.name}
+                balance={a.balance}
+                route={to}
+                active={route.page === 'accounts' && route.accountId === a.id}
+                count={attention?.accounts.get(a.id)}
+                flag={flag && !a.hidden}
+                targeted={menuFor === a.id}
+                onContextMenu={(e) => onMenu(a, e)}
+              />
+              <button
+                type="button"
+                className="dd-acct-edit"
+                tabIndex={-1}
+                aria-label={`Edit ${a.name}`}
+                title="Edit account"
+                onClick={() => onEdit(a)}
+              >
                 <Icon name="edit" size={12} />
               </button>
             </div>
@@ -346,7 +440,14 @@ function AccountRow({
   // A finger, which the browser gives no drag and drop, holds an account to lift it (ui/finger-drag.ts).
   const lower = (y: number, box: DOMRect) => y > box.top + box.height / 2;
   const finger = useFingerTarget(`a:${id ?? ''}`, {
-    hover: (y, box) => setLine(dragging && id && accountDrop(view.accounts, dragging, id, lower(y, box)) ? (lower(y, box) ? 'below' : 'above') : null),
+    hover: (y, box) =>
+      setLine(
+        dragging && id && accountDrop(view.accounts, dragging, id, lower(y, box))
+          ? lower(y, box)
+            ? 'below'
+            : 'above'
+          : null,
+      ),
     leave: () => setLine(null),
     land: (y, box) => {
       setLine(null);
@@ -410,17 +511,38 @@ function AccountRow({
       )}
       {/* Zero as the currency rounds it is drawn unsigned: negating 0 must not show "-$0.00". */}
       {/* Before the budget is read a bar, never $0.00: no figure is shown that is not the budget's. */}
-      {balance === undefined ? null : view.loaded ? <span className={sign < 0 ? `money neg${flag ? ' flag' : ''}` : 'money'}>{currency.format(sign === 0 ? 0 : balance)}</span> : <span className="dd-skel" style={{ width: 52 }} aria-hidden="true" />}
+      {balance === undefined ? null : view.loaded ? (
+        <span className={sign < 0 ? `money neg${flag ? ' flag' : ''}` : 'money'}>
+          {currency.format(sign === 0 ? 0 : balance)}
+        </span>
+      ) : (
+        <span className="dd-skel" style={{ width: 52 }} aria-hidden="true" />
+      )}
     </>
   );
   if (fold)
     return (
-      <button type="button" className={`${className}${fold.holds ? ' holds' : ''} k-layer`} aria-expanded={!fold.folded} aria-controls={fold.controls} onClick={fold.toggle}>
+      <button
+        type="button"
+        className={`${className}${fold.holds ? ' holds' : ''} k-layer`}
+        aria-expanded={!fold.folded}
+        aria-controls={fold.controls}
+        onClick={fold.toggle}
+      >
         {content}
       </button>
     );
   return route ? (
-    <a href={hrefFor(route)} onClick={followLink(route)} onContextMenu={onContextMenu} className={`${className} k-layer`} style={shown} aria-current={active ? 'page' : undefined} data-targeted={targeted || undefined} {...drag}>
+    <a
+      href={hrefFor(route)}
+      onClick={followLink(route)}
+      onContextMenu={onContextMenu}
+      className={`${className} k-layer`}
+      style={shown}
+      aria-current={active ? 'page' : undefined}
+      data-targeted={targeted || undefined}
+      {...drag}
+    >
       {content}
     </a>
   ) : (
@@ -429,9 +551,25 @@ function AccountRow({
 }
 
 /** A page's link: its icon and name. */
-function Item({ title, icon, route, active }: { title: string; icon: IconName; route: Route; active: boolean }): ReactNode {
+function Item({
+  title,
+  icon,
+  route,
+  active,
+}: {
+  title: string;
+  icon: IconName;
+  route: Route;
+  active: boolean;
+}): ReactNode {
   return (
-    <a href={hrefFor(route)} title={title} onClick={followLink(route)} className="k-layer" aria-current={active ? 'page' : undefined}>
+    <a
+      href={hrefFor(route)}
+      title={title}
+      onClick={followLink(route)}
+      className="k-layer"
+      aria-current={active ? 'page' : undefined}
+    >
       {/* The page you are on in the sidebar's white, as its name; the others quieter. */}
       <Icon name={icon} size={16} style={{ color: active ? 'var(--d-side-text)' : 'var(--d-side-text-2)' }} />
       <span className="dd-nav-text">{title}</span>
@@ -452,7 +590,12 @@ function SearchEverything({ onClose, onAddAccount }: { onClose: () => void; onAd
   const [at, setAt] = useState(0);
   const list = useRef<HTMLDivElement>(null);
   const words = query.trim().toLowerCase();
-  const page = (name: string, icon: IconName, route: Route): FindRow => ({ key: `page-${icon}`, icon, name, go: () => navigate(route) });
+  const page = (name: string, icon: IconName, route: Route): FindRow => ({
+    key: `page-${icon}`,
+    icon,
+    name,
+    go: () => navigate(route),
+  });
   const all: { type: FindType; rows: FindRow[] }[] = [
     {
       type: 'Pages',
@@ -479,18 +622,49 @@ function SearchEverything({ onClose, onAddAccount }: { onClose: () => void; onAd
     {
       type: 'Categories',
       rows: view.groups.flatMap((g) =>
-        g.categories.map((c): FindRow => ({ key: `category-${c.id}`, icon: 'folder', name: c.name, detail: g.name, go: () => navigate({ page: 'accounts', accountId: 'all', search: open.categorySearch(c.id) }) })),
+        g.categories.map(
+          (c): FindRow => ({
+            key: `category-${c.id}`,
+            icon: 'folder',
+            name: c.name,
+            detail: g.name,
+            go: () => navigate({ page: 'accounts', accountId: 'all', search: open.categorySearch(c.id) }),
+          }),
+        ),
       ),
     },
-    { type: 'Payees', rows: view.payees.map((p) => ({ key: `payee-${p.id}`, icon: 'payees', name: p.name, go: () => navigate({ page: 'accounts', accountId: 'all', search: p.name }) })) },
+    {
+      type: 'Payees',
+      rows: view.payees.map((p) => ({
+        key: `payee-${p.id}`,
+        icon: 'payees',
+        name: p.name,
+        go: () => navigate({ page: 'accounts', accountId: 'all', search: p.name }),
+      })),
+    },
     { type: 'Actions', rows: [{ key: 'add-account', icon: 'add', name: 'Add account', go: onAddAccount }] },
   ];
   const sections: { title: string; rows: FindRow[] }[] = all
-    .filter((s) => (type === 'All' ? words !== '' || (s.type !== 'Categories' && s.type !== 'Payees') : s.type === type))
-    .map((s) => ({ title: s.type, rows: s.rows.filter((r) => r.name.toLowerCase().includes(words)).slice(0, type === 'All' ? 6 : 100) }))
+    .filter((s) =>
+      type === 'All' ? words !== '' || (s.type !== 'Categories' && s.type !== 'Payees') : s.type === type,
+    )
+    .map((s) => ({
+      title: s.type,
+      rows: s.rows.filter((r) => r.name.toLowerCase().includes(words)).slice(0, type === 'All' ? 6 : 100),
+    }))
     .filter((s) => s.rows.length > 0);
   if (words && type === 'All')
-    sections.push({ title: 'Transactions', rows: [{ key: 'transactions', icon: 'search', name: `Search transactions for “${query.trim()}”`, go: () => navigate({ page: 'accounts', accountId: 'all', search: query.trim() }) }] });
+    sections.push({
+      title: 'Transactions',
+      rows: [
+        {
+          key: 'transactions',
+          icon: 'search',
+          name: `Search transactions for “${query.trim()}”`,
+          go: () => navigate({ page: 'accounts', accountId: 'all', search: query.trim() }),
+        },
+      ],
+    });
   const rows = sections.flatMap((s) => s.rows);
   const chosen = rows[Math.min(at, rows.length - 1)];
   // biome-ignore lint/correctness/useExhaustiveDependencies: the chosen row stays in sight
@@ -555,7 +729,17 @@ function SearchEverything({ onClose, onAddAccount }: { onClose: () => void; onAd
               {s.title}
             </div>
             {s.rows.map((r) => (
-              <button key={r.key} id={`dd-find-${r.key}`} type="button" role="option" tabIndex={-1} aria-selected={r === chosen} className="dd-find-row" onMouseMove={() => r !== chosen && setAt(rows.indexOf(r))} onClick={() => pick(r)}>
+              <button
+                key={r.key}
+                id={`dd-find-${r.key}`}
+                type="button"
+                role="option"
+                tabIndex={-1}
+                aria-selected={r === chosen}
+                className="dd-find-row"
+                onMouseMove={() => r !== chosen && setAt(rows.indexOf(r))}
+                onClick={() => pick(r)}
+              >
                 <Icon name={r.icon} size={16} />
                 <span className="name">
                   {r.name}

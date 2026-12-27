@@ -8,8 +8,20 @@ import { openFolder, StoreFailure, type SyncIO, UnreadableBudgetError } from '..
 
 const B = '/b.ynab4';
 const D = `${B}/data1~X`;
-const device = JSON.stringify({ formatVersion: '1.2', deviceGUID: 'GA', shortDeviceId: 'A', hasFullKnowledge: true, knowledge: 'A-1', knowledgeInFullBudgetFile: 'A-1', lastDataVersionFullyKnown: '4.2', highestDataVersionImported: '4.2' });
-const full = JSON.stringify({ fileMetaData: { currentKnowledge: 'A-1', budgetDataVersion: '4.2', entityType: 'fileMetaData' }, transactions: [] });
+const device = JSON.stringify({
+  formatVersion: '1.2',
+  deviceGUID: 'GA',
+  shortDeviceId: 'A',
+  hasFullKnowledge: true,
+  knowledge: 'A-1',
+  knowledgeInFullBudgetFile: 'A-1',
+  lastDataVersionFullyKnown: '4.2',
+  highestDataVersionImported: '4.2',
+});
+const full = JSON.stringify({
+  fileMetaData: { currentKnowledge: 'A-1', budgetDataVersion: '4.2', entityType: 'fileMetaData' },
+  transactions: [],
+});
 
 function folder(yfull: string, readFails?: Error, failing = 'Budget.yfull'): SyncIO {
   const files: Record<string, string> = {
@@ -20,7 +32,13 @@ function folder(yfull: string, readFails?: Error, failing = 'Budget.yfull'): Syn
   return {
     async list(path) {
       const prefix = path.endsWith('/') ? path : `${path}/`;
-      return [...new Set(Object.keys(files).filter((f) => f.startsWith(prefix)).map((f) => f.slice(prefix.length).split('/')[0]))];
+      return [
+        ...new Set(
+          Object.keys(files)
+            .filter((f) => f.startsWith(prefix))
+            .map((f) => f.slice(prefix.length).split('/')[0]),
+        ),
+      ];
     },
     async read(path) {
       if (readFails && path.endsWith(failing)) throw readFails;
@@ -63,12 +81,17 @@ describe('which failed loads offer a backup', () => {
   });
 
   it('a device file Dropbox failed to send is not unreadable, though no full file is left to load', async () => {
-    expect((await problemFor(folder(full, new StoreFailure('transport', 'socket hang up'), 'A.ydevice')))?.kind).not.toBe('unreadable');
+    expect(
+      (await problemFor(folder(full, new StoreFailure('transport', 'socket hang up'), 'A.ydevice')))?.kind,
+    ).not.toBe('unreadable');
     expect((await problemFor(folder(full, new Error('Dropbox answered 503'), 'A.ydevice')))?.kind).toBe('failed');
   });
 
   it('a full file that parses but this app fails to take in is a failed sync, not an unreadable budget', async () => {
-    const odd = JSON.stringify({ fileMetaData: { currentKnowledge: 'A-1', budgetDataVersion: '4.2', entityType: 'fileMetaData' }, transactions: 7 });
+    const odd = JSON.stringify({
+      fileMetaData: { currentKnowledge: 'A-1', budgetDataVersion: '4.2', entityType: 'fileMetaData' },
+      transactions: 7,
+    });
     expect((await problemFor(folder(odd)))?.kind).toBe('failed');
   });
 });

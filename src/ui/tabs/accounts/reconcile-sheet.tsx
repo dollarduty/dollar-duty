@@ -6,21 +6,61 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Account, Currency, Transaction } from '../../../engine/budget/model';
 import type { Change } from '../../../engine/budget/changes';
 import type { Saved } from '../../../engine/budget/session';
-import { adjustBalanceChange, clearedThrough, isLiability, MATCH_WORDS, reconcileChange, reconcileDifference, reconcileMatches, typedBalance } from '../../../engine/edit';
+import {
+  adjustBalanceChange,
+  clearedThrough,
+  isLiability,
+  MATCH_WORDS,
+  reconcileChange,
+  reconcileDifference,
+  reconcileMatches,
+  typedBalance,
+} from '../../../engine/edit';
 import { ActionSheet, ConfirmButton, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
 
-
-function BalanceField({ label, text, setText, liability, overpaid, setOverpaid, currency }: { label: string; text: string; setText: (t: string) => void; liability: boolean; overpaid: boolean; setOverpaid: (o: boolean) => void; currency: Currency }) {
+function BalanceField({
+  label,
+  text,
+  setText,
+  liability,
+  overpaid,
+  setOverpaid,
+  currency,
+}: {
+  label: string;
+  text: string;
+  setText: (t: string) => void;
+  liability: boolean;
+  overpaid: boolean;
+  setOverpaid: (o: boolean) => void;
+  currency: Currency;
+}) {
   const field = useRef<HTMLInputElement>(null);
   useEffect(() => field.current?.focus(), []);
   return (
     <Section title={label}>
-      <input ref={field} className="ios-row ios-field" inputMode="decimal" value={text} placeholder={currency.plain(0)} aria-label={label} enterKeyHint="done" onInput={(e) => setText(e.currentTarget.value)} />
+      <input
+        ref={field}
+        className="ios-row ios-field"
+        inputMode="decimal"
+        value={text}
+        placeholder={currency.plain(0)}
+        aria-label={label}
+        enterKeyHint="done"
+        onInput={(e) => setText(e.currentTarget.value)}
+      />
       {liability && (
         <label className="ios-row">
           <span className="ios-row-label grow">Overpaid</span>
-          <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={overpaid} checked={overpaid} onChange={(e) => setOverpaid(e.currentTarget.checked)} />
+          <input
+            type="checkbox"
+            {...{ switch: '' }}
+            role="switch"
+            aria-checked={overpaid}
+            checked={overpaid}
+            onChange={(e) => setOverpaid(e.currentTarget.checked)}
+          />
         </label>
       )}
     </Section>
@@ -28,8 +68,23 @@ function BalanceField({ label, text, setText, liability, overpaid, setOverpaid, 
 }
 
 /** The uncleared transactions that add up to the difference, one match at a time, the likeliest first. Nothing clears until Clear. */
-function MatchSections({ rows, date, difference, currency, onClear }: { rows: Transaction[]; date: string; difference: number; currency: Currency; onClear: (ids: string[]) => void }) {
-  const found = useMemo(() => reconcileMatches(rows, date, difference, currency.digits), [rows, date, difference, currency.digits]);
+function MatchSections({
+  rows,
+  date,
+  difference,
+  currency,
+  onClear,
+}: {
+  rows: Transaction[];
+  date: string;
+  difference: number;
+  currency: Currency;
+  onClear: (ids: string[]) => void;
+}) {
+  const found = useMemo(
+    () => reconcileMatches(rows, date, difference, currency.digits),
+    [rows, date, difference, currency.digits],
+  );
   const [at, setAt] = useState(0);
   const place = Math.min(at, found.matches.length - 1);
   const match = found.matches[place];
@@ -47,7 +102,13 @@ function MatchSections({ rows, date, difference, currency, onClear }: { rows: Tr
       </>
     );
   const step = (label: string, to: number, d: string) => (
-    <button type="button" className="match-step" aria-label={label} disabled={to < 0 || to >= found.matches.length} onClick={() => setAt(to)}>
+    <button
+      type="button"
+      className="match-step"
+      aria-label={label}
+      disabled={to < 0 || to >= found.matches.length}
+      onClick={() => setAt(to)}
+    >
       <svg className="rtl-mirror" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
         <path d={d} fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
@@ -86,7 +147,21 @@ function MatchSections({ rows, date, difference, currency, onClear }: { rows: Tr
   );
 }
 
-export function ReconcileSheet({ account, today, currency, uncleared, onChange, onClose }: { account: Account; today: string; currency: Currency; uncleared: () => Transaction[]; onChange: (change: Change) => Saved | undefined; onClose: () => void }) {
+export function ReconcileSheet({
+  account,
+  today,
+  currency,
+  uncleared,
+  onChange,
+  onClose,
+}: {
+  account: Account;
+  today: string;
+  currency: Currency;
+  uncleared: () => Transaction[];
+  onChange: (change: Change) => Saved | undefined;
+  onClose: () => void;
+}) {
   const [date, setDate] = useState(today);
   const [text, setText] = useState('');
   const [overpaid, setOverpaid] = useState(false);
@@ -127,17 +202,49 @@ export function ReconcileSheet({ account, today, currency, uncleared, onChange, 
         <ios-page heading="Reconcile Account">
           <div className="ios-page-body">
             <Section title="Statement date">
-              <input className="ios-row ios-field" type="date" value={date} max={today} aria-label="Statement date" onInput={(e) => { setDate(e.currentTarget.value); setFinding(null); }} />
+              <input
+                className="ios-row ios-field"
+                type="date"
+                value={date}
+                max={today}
+                aria-label="Statement date"
+                onInput={(e) => {
+                  setDate(e.currentTarget.value);
+                  setFinding(null);
+                }}
+              />
             </Section>
-            <BalanceField label={liability ? 'Owed on that date' : 'Balance on that date'} text={text} setText={(t) => { setText(t); setFinding(null); }} liability={liability} overpaid={overpaid} setOverpaid={(o) => { setOverpaid(o); setFinding(null); }} currency={currency} />
+            <BalanceField
+              label={liability ? 'Owed on that date' : 'Balance on that date'}
+              text={text}
+              setText={(t) => {
+                setText(t);
+                setFinding(null);
+              }}
+              liability={liability}
+              overpaid={overpaid}
+              setOverpaid={(o) => {
+                setOverpaid(o);
+                setFinding(null);
+              }}
+              currency={currency}
+            />
             <Section>
               <div className="ios-row">
                 <span className="ios-row-label grow">Cleared balance</span>
-                <span className="ios-row-value"><span className="money">{currency.format(cleared)}</span></span>
+                <span className="ios-row-value">
+                  <span className="money">{currency.format(cleared)}</span>
+                </span>
               </div>
               <div className="ios-row">
                 <span className="ios-row-label grow">Difference</span>
-                <span className="ios-row-value">{difference === null ? '—' : <span className="money">{currency.format(balanced ? 0 : difference)}</span>}</span>
+                <span className="ios-row-value">
+                  {difference === null ? (
+                    '—'
+                  ) : (
+                    <span className="money">{currency.format(balanced ? 0 : difference)}</span>
+                  )}
+                </span>
               </div>
               {valid && !balanced && !finding && (
                 <button type="button" className="ios-row tinted" onClick={() => setFinding(uncleared())}>
@@ -145,15 +252,21 @@ export function ReconcileSheet({ account, today, currency, uncleared, onChange, 
                 </button>
               )}
             </Section>
-            {finding && difference !== null && !balanced && <MatchSections rows={finding} date={date} difference={difference} currency={currency} onClear={clear} />}
+            {finding && difference !== null && !balanced && (
+              <MatchSections rows={finding} date={date} difference={difference} currency={currency} onClear={clear} />
+            )}
             {saveProblem && (
               <p className="entry-save-error" role="alert">
                 {saveProblem}
               </p>
             )}
             <p className="ios-section-footer" role="status">
-              {balanced ? 'The cleared transactions match the statement. Finish marks them reconciled.' : 'Clear or unclear transactions until the difference is zero, or finish with an adjustment.'}{' '}
-              {account.lastReconciled ? `Reconciled ${currency.longDate(account.lastReconciled)}.` : 'This account has never been reconciled.'}
+              {balanced
+                ? 'The cleared transactions match the statement. Finish marks them reconciled.'
+                : 'Clear or unclear transactions until the difference is zero, or finish with an adjustment.'}{' '}
+              {account.lastReconciled
+                ? `Reconciled ${currency.longDate(account.lastReconciled)}.`
+                : 'This account has never been reconciled.'}
             </p>
           </div>
         </ios-page>
@@ -172,7 +285,19 @@ export function ReconcileSheet({ account, today, currency, uncleared, onChange, 
   );
 }
 
-export function AdjustBalanceSheet({ account, today, currency, onAdjust, onClose }: { account: Account; today: string; currency: Currency; onAdjust: (change: Change) => Saved | undefined; onClose: () => void }) {
+export function AdjustBalanceSheet({
+  account,
+  today,
+  currency,
+  onAdjust,
+  onClose,
+}: {
+  account: Account;
+  today: string;
+  currency: Currency;
+  onAdjust: (change: Change) => Saved | undefined;
+  onClose: () => void;
+}) {
   const [text, setText] = useState('');
   const [overpaid, setOverpaid] = useState(false);
   const [saveProblem, setSaveProblem] = useState('');
@@ -197,13 +322,25 @@ export function AdjustBalanceSheet({ account, today, currency, onAdjust, onClose
         <ConfirmButton label="Save" disabled={!change} onClick={save} />
         <ios-page heading="Adjust Balance">
           <div className="ios-page-body">
-            <BalanceField label={liability ? 'Owed now' : 'Working balance'} text={text} setText={setText} liability={liability} overpaid={overpaid} setOverpaid={setOverpaid} currency={currency} />
+            <BalanceField
+              label={liability ? 'Owed now' : 'Working balance'}
+              text={text}
+              setText={setText}
+              liability={liability}
+              overpaid={overpaid}
+              setOverpaid={setOverpaid}
+              currency={currency}
+            />
             {saveProblem && (
               <p className="entry-save-error" role="alert">
                 {saveProblem}
               </p>
             )}
-            <p className="ios-section-footer">YNAB currently thinks the working balance is <span className="money">{currency.format(account.balance)}</span>. Saving adds a cleared adjustment for the difference, dated today.</p>
+            <p className="ios-section-footer">
+              YNAB currently thinks the working balance is{' '}
+              <span className="money">{currency.format(account.balance)}</span>. Saving adds a cleared adjustment for
+              the difference, dated today.
+            </p>
           </div>
         </ios-page>
       </ios-nav-stack>

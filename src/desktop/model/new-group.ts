@@ -10,14 +10,20 @@ export type NewKind = 'group' | 'category';
  * Whether Add may send the name, and why not in words when the name has something wrong with it. An empty field just
  * can't be added. `taken` are the names it must differ from: every group's, or the categories' of the group it goes in.
  */
-export function newNameCheck(kind: NewKind, name: string, taken: readonly string[], within?: string): { ready: boolean; problem: string | null } {
+export function newNameCheck(
+  kind: NewKind,
+  name: string,
+  taken: readonly string[],
+  within?: string,
+): { ready: boolean; problem: string | null } {
   const n = name.trim();
   if (!n) return { ready: false, problem: null };
   // The engine's words, as the phone shows them, with "group" for a group.
   const engine = categoryNameProblem(n, kind === 'group');
   const problem = kind === 'group' ? (engine?.replace(/\bcategory\b/, 'group') ?? null) : engine;
   if (problem) return { ready: false, problem };
-  if (taken.some((t) => t.trim().toLowerCase() === n.toLowerCase())) return { ready: false, problem: `There’s already a ${kind} called “${n}”${within ? ` in ${within}` : ''}` };
+  if (taken.some((t) => t.trim().toLowerCase() === n.toLowerCase()))
+    return { ready: false, problem: `There’s already a ${kind} called “${n}”${within ? ` in ${within}` : ''}` };
   return { ready: true, problem: null };
 }
 
@@ -47,7 +53,10 @@ export function addedOne(before: readonly string[], after: readonly string[]): s
  * and name; otherwise the name is what was typed and the group the first that takes categories. `groups` are the
  * groups in budget order.
  */
-export function newCategoryFrom(typed: string, groups: readonly { id: string; name: string; debt: boolean }[]): { groupId: string | null; name: string } {
+export function newCategoryFrom(
+  typed: string,
+  groups: readonly { id: string; name: string; debt: boolean }[],
+): { groupId: string | null; name: string } {
   const open = groups.filter(takesCategories);
   const t = typed.trim();
   const colon = t.indexOf(':');

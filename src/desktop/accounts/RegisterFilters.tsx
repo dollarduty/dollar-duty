@@ -28,7 +28,8 @@ export function RegisterFilters({ filter, searched }: { filter: RegisterFilter; 
       <Stack style={{ flex: 1 }} />
       {searched && (
         <Text className="dd-reg-found" aria-live="polite">
-          {searched.matched} {searched.matched === 1 ? 'transaction' : 'transactions'} · Total <Money amount={searched.total} symbol />
+          {searched.matched} {searched.matched === 1 ? 'transaction' : 'transactions'} · Total{' '}
+          <Money amount={searched.total} symbol />
         </Text>
       )}
     </div>

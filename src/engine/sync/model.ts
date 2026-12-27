@@ -13,7 +13,9 @@ export type Entity = { entityId: string; entityType: string; [key: string]: unkn
  */
 export const SEPARATE_CHILDREN: Record<string, { property: string; childType: string; parentKey: string }[]> = {
   masterCategory: [{ property: 'subCategories', childType: 'category', parentKey: 'masterCategoryId' }],
-  monthlyBudget: [{ property: 'monthlySubCategoryBudgets', childType: 'monthlyCategoryBudget', parentKey: 'parentMonthlyBudgetId' }],
+  monthlyBudget: [
+    { property: 'monthlySubCategoryBudgets', childType: 'monthlyCategoryBudget', parentKey: 'parentMonthlyBudgetId' },
+  ],
   payee: [
     { property: 'renameConditions', childType: 'payeeStringCondition', parentKey: 'parentPayeeId' },
     { property: 'locations', childType: 'location', parentKey: 'parentPayeeId' },
@@ -70,7 +72,8 @@ export function parseFull(text: string): Snapshot {
     const own = { ...e };
     for (const c of SEPARATE_CHILDREN[e.entityType] ?? []) {
       const kids = own[c.property];
-      if (c.property in own && !(Array.isArray(kids) && kids.length)) childless.set(childlessKey(e.entityId, c.property), Array.isArray(kids));
+      if (c.property in own && !(Array.isArray(kids) && kids.length))
+        childless.set(childlessKey(e.entityId, c.property), Array.isArray(kids));
       delete own[c.property];
       if (Array.isArray(kids)) for (const k of kids as Entity[]) put(k);
     }
@@ -108,12 +111,45 @@ export function compareDataVersions(a: string | null, b: string | null): number 
 export const CURRENT_DATA_VERSION = '4.2';
 
 /** Budget.yfull's root keys in the order desktop writes them (as found in its files). */
-const FULL_ORDER = ['payees', 'transactions', 'accounts', 'budgetMetaData', 'monthlyBudgets', 'fileMetaData', 'masterCategories', 'scheduledTransactions', 'accountMappings'];
+const FULL_ORDER = [
+  'payees',
+  'transactions',
+  'accounts',
+  'budgetMetaData',
+  'monthlyBudgets',
+  'fileMetaData',
+  'masterCategories',
+  'scheduledTransactions',
+  'accountMappings',
+];
 
 /**
  * The fields desktop leaves out of a full file when they are false, null, 0 or "" (at any depth). A diff keeps them, so an entity taken in from a diff has them.
  */
-export const NOT_WRITTEN_IF_FALSY = new Set(['isTombstone', 'FID', 'FITID', 'YNABID', 'source', 'checkNumber', 'cleared', 'dateEnteredFromSchedule', 'targetAccountId', 'transferTransactionId', 'importedPayee', 'flag', 'payeeId', 'memo', 'subTransactions', 'matchedTransactions', 'parentTransactionIdIfMatched', 'bankAccountId', 'note', 'priorBalance', 'madeWithKnowledge', 'isResolvedConflict']);
+export const NOT_WRITTEN_IF_FALSY = new Set([
+  'isTombstone',
+  'FID',
+  'FITID',
+  'YNABID',
+  'source',
+  'checkNumber',
+  'cleared',
+  'dateEnteredFromSchedule',
+  'targetAccountId',
+  'transferTransactionId',
+  'importedPayee',
+  'flag',
+  'payeeId',
+  'memo',
+  'subTransactions',
+  'matchedTransactions',
+  'parentTransactionIdIfMatched',
+  'bankAccountId',
+  'note',
+  'priorBalance',
+  'madeWithKnowledge',
+  'isResolvedConflict',
+]);
 const desktopReplacer = (key: string, value: unknown) => (NOT_WRITTEN_IF_FALSY.has(key) && !value ? undefined : value);
 
 /**
@@ -122,7 +158,12 @@ const desktopReplacer = (key: string, value: unknown) => (NOT_WRITTEN_IF_FALSY.h
  * as desktop writes it, without the fields it leaves out. `childless` (Snapshot.childless, Replica.childless) says which
  * lists with nothing in them are [] and which null; without it, a payee's and a deleted parent's are null and the rest [].
  */
-export function serializeFull(entities: ReadonlyMap<string, Entity>, knowledge: string, extraRoot: Record<string, unknown> = {}, childless?: ReadonlyMap<string, boolean>): string {
+export function serializeFull(
+  entities: ReadonlyMap<string, Entity>,
+  knowledge: string,
+  extraRoot: Record<string, unknown> = {},
+  childless?: ReadonlyMap<string, boolean>,
+): string {
   const typeToRoot = new Map(Object.entries(ROOT_LISTS).map(([root, type]) => [type, root]));
   const childOf = new Map<string, { property: string; parentKey: string }>();
   for (const kids of Object.values(SEPARATE_CHILDREN)) for (const k of kids) childOf.set(k.childType, k);
@@ -154,7 +195,8 @@ export function serializeFull(entities: ReadonlyMap<string, Entity>, knowledge: 
   const root: Record<string, unknown> = {};
   for (const key of FULL_ORDER) {
     if (key === 'budgetMetaData') root[key] = budgetMetaData;
-    else if (key === 'fileMetaData') root[key] = { entityType: 'fileMetaData', budgetDataVersion: CURRENT_DATA_VERSION, currentKnowledge: knowledge };
+    else if (key === 'fileMetaData')
+      root[key] = { entityType: 'fileMetaData', budgetDataVersion: CURRENT_DATA_VERSION, currentKnowledge: knowledge };
     else root[key] = (lists.get(key) ?? []).map(nest);
   }
   return JSON.stringify({ ...root, ...extraRoot }, desktopReplacer, '\t');

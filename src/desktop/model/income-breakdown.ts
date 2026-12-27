@@ -89,20 +89,29 @@ interface MasterRow {
   rows: RowRef[];
 }
 
-const byAmountThenName = (a: SourceRow, b: SourceRow) => b.amount - a.amount || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
-const bySpendingThenName = (a: MasterRow, b: MasterRow) => b.spending - a.spending || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+const byAmountThenName = (a: SourceRow, b: SourceRow) =>
+  b.amount - a.amount || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
+const bySpendingThenName = (a: MasterRow, b: MasterRow) =>
+  b.spending - a.spending || a.name.localeCompare(b.name, 'en', { sensitivity: 'base' });
 
 /**
  * The Income Breakdown graph for an Income v. Expense report over the range and filters chosen. Toolkit's rule is kept:
  * positive expense categories (refunds) count as income into Budget. Payees that net below zero flow out of Budget, so
  * Net always equals the report's Net Income.
  */
-export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions = INCOME_BREAKDOWN_DEFAULTS, digits = 2): IncomeBreakdown {
+export function incomeBreakdown(
+  report: Report,
+  options: IncomeBreakdownOptions = INCOME_BREAKDOWN_DEFAULTS,
+  digits = 2,
+): IncomeBreakdown {
   if (report.kind !== 'income-expense' || report.months.length === 0) return EMPTY;
   const add = (a: number, b: number) => roundAmount(a + b, digits);
   const incomeGroup = report.rows.find((r) => r.kind === 'group' && r.label === 'All Income Sources');
 
-  const refOf = (group: ReportRow, line?: ReportRow): RowRef => ({ group: group === incomeGroup ? INCOME_SOURCES : (group.key ?? ''), ...(line && { key: line.key ?? '' }) });
+  const refOf = (group: ReportRow, line?: ReportRow): RowRef => ({
+    group: group === incomeGroup ? INCOME_SOURCES : (group.key ?? ''),
+    ...(line && { key: line.key ?? '' }),
+  });
   const payees: SourceRow[] = [];
   // A payee whose income nets below zero (a paycheck reversed) takes money out: it flows out of Budget, so Net is the
   // report's Net Income. On YNAB 4's rules it counts as spending; where the report nets income, it comes off Income.
@@ -110,15 +119,23 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
   if (incomeGroup) {
     for (const child of incomeGroup.children) {
       if (child.kind !== 'line') continue;
-      if (child.total > 0) payees.push({ name: child.label || NO_PAYEE, amount: child.total, row: refOf(incomeGroup, child) });
-      else if (child.total < 0) negativeIncome.push({ name: child.label || NO_PAYEE, amount: -child.total, row: refOf(incomeGroup, child) });
+      if (child.total > 0)
+        payees.push({ name: child.label || NO_PAYEE, amount: child.total, row: refOf(incomeGroup, child) });
+      else if (child.total < 0)
+        negativeIncome.push({ name: child.label || NO_PAYEE, amount: -child.total, row: refOf(incomeGroup, child) });
     }
   }
 
   const positives: SourceRow[] = [];
   const masters: MasterRow[] = [];
   if (negativeIncome.length) {
-    masters.push({ key: NEGATIVE_KEY, name: NEGATIVE_INCOME, spending: negativeIncome.reduce((s, p) => add(s, p.amount), 0), subs: negativeIncome, rows: negativeIncome.map((p) => p.row) });
+    masters.push({
+      key: NEGATIVE_KEY,
+      name: NEGATIVE_INCOME,
+      spending: negativeIncome.reduce((s, p) => add(s, p.amount), 0),
+      subs: negativeIncome,
+      rows: negativeIncome.map((p) => p.row),
+    });
   }
   for (const group of report.rows) {
     if (group.kind !== 'group' || group === incomeGroup) continue;
@@ -126,7 +143,14 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
     if (!lines.length) {
       // Uncategorized and Hidden Categories are one row with no children: the group stands for its categories together.
       if (group.total > 0) positives.push({ name: group.label, amount: group.total, row: refOf(group) });
-      else if (group.total < 0) masters.push({ key: group.key ?? group.label, name: group.label, spending: -group.total, subs: [], rows: [refOf(group)] });
+      else if (group.total < 0)
+        masters.push({
+          key: group.key ?? group.label,
+          name: group.label,
+          spending: -group.total,
+          subs: [],
+          rows: [refOf(group)],
+        });
       continue;
     }
     const key = group.key ?? group.label;
@@ -166,7 +190,15 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
     used.add(id);
     return id;
   };
-  const node = (base: string, name: string, kind: BreakdownKind, column: BreakdownColumn, value: number, categoryKey?: string, behind?: { rows: RowRef[]; pick: string }): BreakdownNode => ({
+  const node = (
+    base: string,
+    name: string,
+    kind: BreakdownKind,
+    column: BreakdownColumn,
+    value: number,
+    categoryKey?: string,
+    behind?: { rows: RowRef[]; pick: string },
+  ): BreakdownNode => ({
     id: uid(base),
     name,
     kind,
@@ -175,10 +207,23 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
     ...(categoryKey !== undefined && { categoryKey }),
     ...behind,
   });
-  const one = (r: RowRef) => ({ rows: [r], pick: r.key === undefined ? `group:${r.group}` : `row:${r.group}/${r.key}` });
-  const link = (source: string, target: string, value: number, kind: BreakdownLinkKind, categoryKey?: string): BreakdownLink => {
+  const one = (r: RowRef) => ({
+    rows: [r],
+    pick: r.key === undefined ? `group:${r.group}` : `row:${r.group}/${r.key}`,
+  });
+  const link = (
+    source: string,
+    target: string,
+    value: number,
+    kind: BreakdownLinkKind,
+    categoryKey?: string,
+  ): BreakdownLink => {
     // Netted income's own flows are a share of income, not of spending.
-    const incomeSide = kind === 'income' || kind === 'positive' || kind === 'gain' || (!!report.netsIncome && categoryKey === NEGATIVE_KEY);
+    const incomeSide =
+      kind === 'income' ||
+      kind === 'positive' ||
+      kind === 'gain' ||
+      (!!report.netsIncome && categoryKey === NEGATIVE_KEY);
     const base = incomeSide ? totalIncome : totalExpense;
     return {
       id: `${source}->${target}`,
@@ -202,7 +247,10 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
     }
     if (options.groupPositive && positives.length) {
       const amount = positives.reduce((s, p) => add(s, p.amount), 0);
-      const n = node('positive:all', 'Positive categories', 'positive', 'source', amount, undefined, { rows: positives.map((p) => p.row), pick: 'positive' });
+      const n = node('positive:all', 'Positive categories', 'positive', 'source', amount, undefined, {
+        rows: positives.map((p) => p.row),
+        pick: 'positive',
+      });
       sources.push(n);
       links.push(link(n.id, 'budget', n.value, 'positive'));
     } else {
@@ -225,7 +273,10 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
     for (const [i, master] of masters.entries()) {
       // Netted income goes with the income flows.
       if (report.netsIncome && master.key === NEGATIVE_KEY && !options.showIncome) continue;
-      const m = node(`master:${i}`, master.name, 'expense', 'master', master.spending, master.key, { rows: master.rows, pick: `group:${master.key}` });
+      const m = node(`master:${i}`, master.name, 'expense', 'master', master.spending, master.key, {
+        rows: master.rows,
+        pick: `group:${master.key}`,
+      });
       expenseNodes.push(m);
       links.push(link('budget', m.id, m.value, 'expense', master.key));
       if (options.showSubcategories) {
@@ -252,7 +303,13 @@ export function incomeBreakdown(report: Report, options: IncomeBreakdownOptions 
     if (l.target === 'budget') inflow = add(inflow, l.value);
     if (l.source === 'budget') outflow = add(outflow, l.value);
   }
-  const budget: BreakdownNode = { id: 'budget', name: 'Budget', kind: 'budget', column: 'budget', value: Math.max(inflow, outflow) };
+  const budget: BreakdownNode = {
+    id: 'budget',
+    name: 'Budget',
+    kind: 'budget',
+    column: 'budget',
+    value: Math.max(inflow, outflow),
+  };
   return {
     nodes: [...sources, budget, ...expenseNodes, ...(gainNode ? [gainNode] : [])],
     links,
@@ -273,7 +330,8 @@ export function itemsBehind(node: BreakdownNode, items: readonly ReportItem[]): 
 }
 
 /** The node a flow is about: the end that is not Budget, or the category under its group. */
-export const nodeOfLink = (link: Pick<BreakdownLink, 'source' | 'target'>): string => (link.target === 'budget' ? link.source : link.target);
+export const nodeOfLink = (link: Pick<BreakdownLink, 'source' | 'target'>): string =>
+  link.target === 'budget' ? link.source : link.target;
 
 export interface BreakdownLabel {
   x: number;
@@ -383,7 +441,10 @@ export function layoutIncomeBreakdown(graph: IncomeBreakdown, width: number, rtl
     const index = colIndex.get(column) ?? 0;
     const nextX = index + 1 < active.length ? (colX.get(active[index + 1]) ?? 0) : null;
     const placed = [...items]
-      .map((item) => ({ item, top: Math.max(4, Math.min(height - LABEL_HEIGHT - 4, item.ry + item.height / 2 - LABEL_HEIGHT / 2)) }))
+      .map((item) => ({
+        item,
+        top: Math.max(4, Math.min(height - LABEL_HEIGHT - 4, item.ry + item.height / 2 - LABEL_HEIGHT / 2)),
+      }))
       .sort((a, b) => a.top - b.top || a.item.node.id.localeCompare(b.item.node.id));
     for (let i = 1; i < placed.length; i++) placed[i].top = Math.max(placed[i].top, placed[i - 1].top + LABEL_STEP);
     let limit = height - LABEL_HEIGHT - 4;
@@ -397,17 +458,36 @@ export function layoutIncomeBreakdown(graph: IncomeBreakdown, width: number, rtl
     }
     for (const { item, top } of placed) {
       if (index === 0) {
-        item.label = { x: item.rx - 8, y1: top + 12, y2: top + 26, anchor: 'end', maxWidth: Math.max(48, item.rx - 16) };
+        item.label = {
+          x: item.rx - 8,
+          y1: top + 12,
+          y2: top + 26,
+          anchor: 'end',
+          maxWidth: Math.max(48, item.rx - 16),
+        };
       } else if (nextX === null) {
-        item.label = { x: item.rx + NODE_WIDTH + 8, y1: top + 12, y2: top + 26, anchor: 'start', maxWidth: Math.max(48, safeWidth - (item.rx + NODE_WIDTH + 8) - 12) };
+        item.label = {
+          x: item.rx + NODE_WIDTH + 8,
+          y1: top + 12,
+          y2: top + 26,
+          anchor: 'start',
+          maxWidth: Math.max(48, safeWidth - (item.rx + NODE_WIDTH + 8) - 12),
+        };
       } else {
-        item.label = { x: item.rx + NODE_WIDTH + 8, y1: top + 12, y2: top + 26, anchor: 'start', maxWidth: Math.max(40, nextX - (item.rx + NODE_WIDTH + 8) - 12) };
+        item.label = {
+          x: item.rx + NODE_WIDTH + 8,
+          y1: top + 12,
+          y2: top + 26,
+          anchor: 'start',
+          maxWidth: Math.max(40, nextX - (item.rx + NODE_WIDTH + 8) - 12),
+        };
       }
     }
   }
 
   const nodes: PositionedNode[] = interim.map((item) => {
-    const flip = (anchor: BreakdownLabel['anchor']): BreakdownLabel['anchor'] => (anchor === 'start' ? 'end' : anchor === 'end' ? 'start' : 'middle');
+    const flip = (anchor: BreakdownLabel['anchor']): BreakdownLabel['anchor'] =>
+      anchor === 'start' ? 'end' : anchor === 'end' ? 'start' : 'middle';
     return {
       ...item.node,
       x: r2(rtl ? safeWidth - item.rx - NODE_WIDTH : item.rx),
@@ -436,8 +516,16 @@ export function layoutIncomeBreakdown(graph: IncomeBreakdown, width: number, rtl
   }
   const byNodeX = (id: string) => at.get(id)?.x ?? 0;
   const byNodeY = (id: string) => at.get(id)?.y ?? 0;
-  for (const list of outgoing.values()) list.sort((a, b) => byNodeY(a.target) - byNodeY(b.target) || byNodeX(a.target) - byNodeX(b.target) || a.id.localeCompare(b.id));
-  for (const list of incoming.values()) list.sort((a, b) => byNodeY(a.source) - byNodeY(b.source) || byNodeX(a.source) - byNodeX(b.source) || a.id.localeCompare(b.id));
+  for (const list of outgoing.values())
+    list.sort(
+      (a, b) =>
+        byNodeY(a.target) - byNodeY(b.target) || byNodeX(a.target) - byNodeX(b.target) || a.id.localeCompare(b.id),
+    );
+  for (const list of incoming.values())
+    list.sort(
+      (a, b) =>
+        byNodeY(a.source) - byNodeY(b.source) || byNodeX(a.source) - byNodeX(b.source) || a.id.localeCompare(b.id),
+    );
 
   const sourceY = new Map<string, number>();
   const targetY = new Map<string, number>();

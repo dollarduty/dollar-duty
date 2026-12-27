@@ -15,7 +15,9 @@ const unkept = new WeakMap<Settings, boolean>();
 
 const section = (settings: Settings) =>
   // Until it is first chosen here, what the Budget tab kept when the choice was its own, so hidden figures stay hidden.
-  settings.section('hide-amounts', { on: settings.section('budget-tab', { hideAmounts: false }).get().hideAmounts === true });
+  settings.section('hide-amounts', {
+    on: settings.section('budget-tab', { hideAmounts: false }).get().hideAmounts === true,
+  });
 
 const read = (settings: Settings) => unkept.get(settings) ?? section(settings).get().on === true;
 

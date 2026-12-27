@@ -2,10 +2,25 @@
 // A to Z, the same head again turns it round), and a shift-click ticks every row from the last one ticked.
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../../src/engine/budget/model';
-import { isNewestFirst, NEWEST_FIRST, rangeBetween, registerOrder, SORTABLE, selectedTotal, sortedBy, validSort } from '../../src/desktop/model/register-sort';
+import {
+  isNewestFirst,
+  NEWEST_FIRST,
+  rangeBetween,
+  registerOrder,
+  SORTABLE,
+  selectedTotal,
+  sortedBy,
+  validSort,
+} from '../../src/desktop/model/register-sort';
 
-const t = (id: string, date: string, amount: number, payee = '', category = '', memo: string | null = null) => ({ id, date, amount, payee, category, memo, accountName: 'Checking' }) as unknown as Transaction;
-const rows = [t('a', '2026-12-09', -20, 'Landlord', '🏠 Rent'), t('b', '2026-12-08', 3200, 'Employer', 'Income'), t('c', '2026-12-08', -5, '', '🍽️ Dining', 'lunch'), t('d', '2026-12-01', -90, 'Comcast', '📱 Phone')];
+const t = (id: string, date: string, amount: number, payee = '', category = '', memo: string | null = null) =>
+  ({ id, date, amount, payee, category, memo, accountName: 'Checking' }) as unknown as Transaction;
+const rows = [
+  t('a', '2026-12-09', -20, 'Landlord', '🏠 Rent'),
+  t('b', '2026-12-08', 3200, 'Employer', 'Income'),
+  t('c', '2026-12-08', -5, '', '🍽️ Dining', 'lunch'),
+  t('d', '2026-12-01', -90, 'Comcast', '📱 Phone'),
+];
 const ids = (r: Transaction[]) => r.map((x) => x.id).join('');
 
 describe('sorting the register by a column head', () => {
@@ -29,8 +44,17 @@ describe('sorting the register by a column head', () => {
     expect(ids(registerOrder(rows, { key: 'memo', dir: 'asc' }))).toBe('cabd');
   });
   it('sorts the Flag and Cleared heads as YNAB4 does: Red first to none, reconciled first to uncleared', () => {
-    const f = (id: string, flag: string | null, cleared = false, reconciled = false) => ({ id, flag, cleared, reconciled }) as unknown as Transaction;
-    const marked = [f('n', null), f('p', 'Purple'), f('r', 'Red'), f('g', 'Green'), f('u', null, false), f('c', null, true), f('x', null, true, true)];
+    const f = (id: string, flag: string | null, cleared = false, reconciled = false) =>
+      ({ id, flag, cleared, reconciled }) as unknown as Transaction;
+    const marked = [
+      f('n', null),
+      f('p', 'Purple'),
+      f('r', 'Red'),
+      f('g', 'Green'),
+      f('u', null, false),
+      f('c', null, true),
+      f('x', null, true, true),
+    ];
     expect(sortedBy(NEWEST_FIRST, 'flag')).toEqual({ key: 'flag', dir: 'desc' });
     expect(ids(registerOrder(marked, { key: 'flag', dir: 'desc' }))).toBe('rgpnucx');
     expect(ids(registerOrder(marked, { key: 'flag', dir: 'asc' }))).toBe('nucxpgr');
@@ -64,4 +88,3 @@ describe('shift-click ticks a range', () => {
     expect(rangeBetween(ids5, 'a', 'z')).toEqual([]);
   });
 });
-

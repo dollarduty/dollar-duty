@@ -156,7 +156,7 @@ const CULTURE_ROWS = [
   'ca_ES|EUR|Catalan (Catalan)|9.876.543,21€',
   'zh_HK|HKD|Chinese (Hong Kong S.A.R.)|HK$9,876,543.21',
   'zh_MO|MOP|Chinese (Macao S.A.R.)|MOP9,876,543.21',
-  'zh_CN|CNY|Chinese (People\'s Republic of China)|￥9,876,543.21',
+  "zh_CN|CNY|Chinese (People's Republic of China)|￥9,876,543.21",
   'zh_SG|SGD|Chinese (Singapore)|$9,876,543.21',
   'zh_TW|TWD|Chinese (Taiwan)|NT$9,876,543.21',
   'hr_BA|BAM|Croatian (Bosnia and Herzegovina)|9.876.543,21KM',
@@ -196,15 +196,15 @@ const CULTURE_ROWS = [
   'fr_LU|EUR|French (Luxembourg)|9 876 543,21€',
   'fr_MU|MUR|French (Mauritius)|Rs 9,876,543.21',
   'fr_MC|EUR|French (Principality of Monaco)|9 876 543,21€',
-  'fr_CH|CHF|French (Switzerland)|SFr.9\'876\'543.21',
+  "fr_CH|CHF|French (Switzerland)|SFr.9'876'543.21",
   'fy_NL|EUR|Frisian (Netherlands)|€9.876.543,21',
   'gl_ES|EUR|Galician (Galician)|9.876.543,21€',
   'ka_GE|GEL|Georgian (Georgia)|9 876 543,21Lari',
   'de_AT|EUR|German (Austria)|€9.876.543,21',
   'de_DE|EUR|German (Germany)|9.876.543,21€',
-  'de_LI|CHF|German (Liechtenstein)|CHF 9\'876\'543.21',
+  "de_LI|CHF|German (Liechtenstein)|CHF 9'876'543.21",
   'de_LU|EUR|German (Luxembourg)|9.876.543,21€',
-  'de_CH|CHF|German (Switzerland)|SFr.9\'876\'543.21',
+  "de_CH|CHF|German (Switzerland)|SFr.9'876'543.21",
   'el_GR|EUR|Greek (Greece)|9.876.543,21€',
   'gu_IN|INR|Gujarati (India)| રૂ9,876,543.21',
   'he_IL|ILS|Hebrew (Israel)|₪9,876,543.21',
@@ -215,7 +215,7 @@ const CULTURE_ROWS = [
   'iu_Latn_CA|CAD|Inuktitut (Latin) (Canada)|$9,876,543.21',
   'ga_IE|EUR|Irish (Ireland)|€9,876,543.21',
   'it_IT|EUR|Italian (Italy)|€9.876.543,21',
-  'it_CH|CHF|Italian (Switzerland)|SFr.9\'876\'543.21',
+  "it_CH|CHF|Italian (Switzerland)|SFr.9'876'543.21",
   'ja_JP|JPY|Japanese (Japan)|¥9,876,543',
   'kn_IN|INR|Kannada (India)|ರೂ9,876,543.21',
   'kk_KZ|KZT|Kazakh (Kazakhstan)|₸9 876 543,21',
@@ -247,7 +247,7 @@ const CULTURE_ROWS = [
   'quz_EC|USD|Quechua (Ecuador)|$9.876.543,21',
   'quz_PE|PEN|Quechua (Peru)|S/.9,876,543.21',
   'ro_RO|RON|Romanian (Romania)|9.876.543,21lei',
-  'rm_CH|CHF|Romansh (Switzerland)|fr.9\'876\'543.21',
+  "rm_CH|CHF|Romansh (Switzerland)|fr.9'876'543.21",
   'ru_RU|RUB|Russian (Russia)|9 876 543,21р.',
   'smn_FI|EUR|Sami (Inari) (Finland)|9 876 543,21€',
   'smj_NO|NOK|Sami (Lule) (Norway)|kr9 876 543,21',
@@ -296,7 +296,7 @@ const CULTURE_ROWS = [
   'uk_UA|UAH|Ukrainian (Ukraine)|9 876 543,21грн.',
   'ur_PK|PKR|Urdu (Islamic Republic of Pakistan)|Rs9,876,543.21',
   'uz_Cyrl_UZ|UZS|Uzbek (Cyrillic, Uzbekistan)|9 876 543,21сўм',
-  'uz_Latn_UZ|UZS|Uzbek (Latin, Uzbekistan)|9 876 543su\'m',
+  "uz_Latn_UZ|UZS|Uzbek (Latin, Uzbekistan)|9 876 543su'm",
   'vi_VN|VND|Vietnamese (Vietnam)|9.876.543,21₫',
   'cy_GB|GBP|Welsh (United Kingdom)|£9,876,543.21',
   'xh_ZA|ZAR|Xhosa (South Africa)|R9,876,543.21',
@@ -319,10 +319,21 @@ export const DESKTOP_CULTURES: readonly DesktopCulture[] = CULTURE_ROWS.map((row
 export const culturesOfCurrency = (iso: string): DesktopCulture[] => DESKTOP_CULTURES.filter((c) => c.iso === iso);
 
 /** The culture named `name`, if desktop has it. */
-export const desktopCulture = (name: string): DesktopCulture | undefined => DESKTOP_CULTURES.find((c) => c.name === name);
+export const desktopCulture = (name: string): DesktopCulture | undefined =>
+  DESKTOP_CULTURES.find((c) => c.name === name);
 
 /** A country's main culture, where desktop lists another of its cultures first. */
-const MAIN_CULTURE: Record<string, string> = { IN: 'hi_IN', ES: 'es_ES', SE: 'sv_SE', NO: 'nb_NO', ZA: 'en_ZA', CL: 'es_CL', BO: 'es_BO', EC: 'es_EC', PE: 'es_PE' };
+const MAIN_CULTURE: Record<string, string> = {
+  IN: 'hi_IN',
+  ES: 'es_ES',
+  SE: 'sv_SE',
+  NO: 'nb_NO',
+  ZA: 'en_ZA',
+  CL: 'es_CL',
+  BO: 'es_BO',
+  EC: 'es_EC',
+  PE: 'es_PE',
+};
 
 /**
  * The desktop culture nearest a device's language tag ("en-GB", "en-IN"): the culture itself, else its country's main
@@ -330,7 +341,11 @@ const MAIN_CULTURE: Record<string, string> = { IN: 'hi_IN', ES: 'es_ES', SE: 'sv
  */
 export function desktopCultureFor(tag: string): DesktopCulture {
   const [language = '', ...rest] = tag.split(/[-_]/);
-  const country = rest.filter((p) => /^[A-Za-z]{2}$/.test(p)).at(-1)?.toUpperCase() ?? '';
+  const country =
+    rest
+      .filter((p) => /^[A-Za-z]{2}$/.test(p))
+      .at(-1)
+      ?.toUpperCase() ?? '';
   const exact = `${language.toLowerCase()}_${country}`;
   const ofCountry = (c: DesktopCulture) => country !== '' && c.name.endsWith(`_${country}`);
   const ofLanguage = (c: DesktopCulture) => c.name.split('_')[0] === language.toLowerCase();
@@ -346,7 +361,18 @@ export function desktopCultureFor(tag: string): DesktopCulture {
 }
 
 /** A currency's main format, where desktop lists another of its cultures first. */
-const MAIN_FORMAT: Record<string, string> = { USD: 'en_US', EUR: 'de_DE', INR: 'hi_IN', CHF: 'de_CH', ZAR: 'en_ZA', SEK: 'sv_SE', NOK: 'nb_NO', BOB: 'es_BO', CLP: 'es_CL', PEN: 'es_PE' };
+const MAIN_FORMAT: Record<string, string> = {
+  USD: 'en_US',
+  EUR: 'de_DE',
+  INR: 'hi_IN',
+  CHF: 'de_CH',
+  ZAR: 'en_ZA',
+  SEK: 'sv_SE',
+  NOK: 'nb_NO',
+  BOB: 'es_BO',
+  CLP: 'es_CL',
+  PEN: 'es_PE',
+};
 
 /**
  * The format money in `iso` starts with: the first of `near` (the phone's culture, the chosen date format) that writes

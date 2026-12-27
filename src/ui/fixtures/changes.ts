@@ -12,18 +12,54 @@ const day = (month: string, d: number) => `${month}-${String(d).padStart(2, '0')
 
 export const CHANGES = {
   /** A credit card added owing ₹1,250.40: its debt goes in a Pre-YNAB Debt category named for it. */
-  creditCard: (v) => [{ addAccount: { name: 'Visa Platinum', type: 'CreditCard', onBudget: true }, balance: -1250.4, date: v.today }],
+  creditCard: (v) => [
+    { addAccount: { name: 'Visa Platinum', type: 'CreditCard', onBudget: true }, balance: -1250.4, date: v.today },
+  ],
   /** One transaction in Checking for each of desktop's six flags. */
   flags: (v) =>
     FLAGS.map((flag, i) => ({
-      add: { accountId: 'DEMO-A1', transferAccountId: null, date: v.today, amount: -(10 + i), payee: { id: null, name: `${flag} flag` }, categoryId: 'A18', memo: '', cleared: false, flag },
+      add: {
+        accountId: 'DEMO-A1',
+        transferAccountId: null,
+        date: v.today,
+        amount: -(10 + i),
+        payee: { id: null, name: `${flag} flag` },
+        categoryId: 'A18',
+        memo: '',
+        cleared: false,
+        flag,
+      },
     })),
   /** Rent each month from next month, and a phone bill every 4 weeks, both from Checking. */
   scheduled: (v) => {
     const next = addMonths(v.today.slice(0, 7), 1);
     return [
-      { addSchedule: { accountId: 'DEMO-A1', transferAccountId: null, date: day(next, 1), amount: -1200, payee: { id: null, name: 'Landlord' }, categoryId: 'A8', memo: 'Rent', flag: null, frequency: 'Monthly' } },
-      { addSchedule: { accountId: 'DEMO-A1', transferAccountId: null, date: day(next, 9), amount: -45.5, payee: { id: null, name: 'Phone company' }, categoryId: 'A9', memo: '', flag: 'Blue', frequency: 'Every4Weeks' } },
+      {
+        addSchedule: {
+          accountId: 'DEMO-A1',
+          transferAccountId: null,
+          date: day(next, 1),
+          amount: -1200,
+          payee: { id: null, name: 'Landlord' },
+          categoryId: 'A8',
+          memo: 'Rent',
+          flag: null,
+          frequency: 'Monthly',
+        },
+      },
+      {
+        addSchedule: {
+          accountId: 'DEMO-A1',
+          transferAccountId: null,
+          date: day(next, 9),
+          amount: -45.5,
+          payee: { id: null, name: 'Phone company' },
+          categoryId: 'A9',
+          memo: '',
+          flag: 'Blue',
+          frequency: 'Every4Weeks',
+        },
+      },
     ];
   },
 } satisfies Record<string, ChangeSet>;

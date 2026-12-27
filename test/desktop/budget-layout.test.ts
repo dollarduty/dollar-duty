@@ -1,7 +1,14 @@
 // The desktop Budget page in YNAB 4's layout: up to three months side by side unless fewer were chosen, and the month
 // summary in the phone's own words and signs.
 import { describe, expect, test } from 'vitest';
-import { CATEGORY_WIDTH, FIGURE_MIN, figureWidth, monthCount, STRIP_MIN, tableMinWidth } from '../../src/desktop/model/budget-grid';
+import {
+  CATEGORY_WIDTH,
+  FIGURE_MIN,
+  figureWidth,
+  monthCount,
+  STRIP_MIN,
+  tableMinWidth,
+} from '../../src/desktop/model/budget-grid';
 import { summaryLines, summaryPart } from '../../src/engine/budget/plan';
 import { currencyOf } from '../../src/engine/core/currency';
 
@@ -32,7 +39,8 @@ describe('the budget table never squeezes below its least width', () => {
   // The strip runs over the whole table, the names too, so the twelve months need the table, not the figure columns,
   // to be STRIP_MIN wide.
   test('the table is never narrower than the strip', () => {
-    for (const count of [1, 2, 3]) for (const figure of [FIGURE_MIN, 152]) expect(tableMinWidth(count, figure)).toBeGreaterThanOrEqual(STRIP_MIN);
+    for (const count of [1, 2, 3])
+      for (const figure of [FIGURE_MIN, 152]) expect(tableMinWidth(count, figure)).toBeGreaterThanOrEqual(STRIP_MIN);
   });
   // One month at a small window used to hold each figure column at 212px for the strip's sake, while a ₹ figure needed
   // about 140px and the names beside them were cut short. The figure columns are now only as wide as their figures.
@@ -51,13 +59,29 @@ describe('no gaps between months', () => {
 });
 
 describe('the month summary, the same in both views', () => {
-  const month = { month: '2026-01', notBudgetedLastMonth: -0.004, overspentLastMonth: 8.6, income: 540, budgeted: 1200 };
+  const month = {
+    month: '2026-01',
+    notBudgetedLastMonth: -0.004,
+    overspentLastMonth: 8.6,
+    income: 540,
+    budgeted: 1200,
+  };
   test("YNAB4's four lines, labelled across a year boundary, with a zero that is no overbudgeting", () => {
-    expect(summaryLines(month, inr).map((l) => l.label)).toEqual(['Not Budgeted in Dec', 'Overspent in Dec', 'Income for Jan', 'Budgeted in Jan']);
+    expect(summaryLines(month, inr).map((l) => l.label)).toEqual([
+      'Not Budgeted in Dec',
+      'Overspent in Dec',
+      'Income for Jan',
+      'Budgeted in Jan',
+    ]);
     expect(summaryLines({ ...month, notBudgetedLastMonth: -5 }, inr)[0].label).toBe('Overbudgeted in Dec');
   });
   test('each signed as it adds into Available to Budget', () => {
-    expect(summaryLines(month, inr).map((l) => summaryPart(l.amount, inr))).toEqual(['₹0.00', '−₹8.60', '+₹540.00', '−₹1,200.00']);
+    expect(summaryLines(month, inr).map((l) => summaryPart(l.amount, inr))).toEqual([
+      '₹0.00',
+      '−₹8.60',
+      '+₹540.00',
+      '−₹1,200.00',
+    ]);
   });
 });
 

@@ -7,7 +7,8 @@ import { BUDGET, DATA, loadFixture } from '../support/fixture';
 /** This phone joining the budget, as a browser that has never synced it: a fresh GUID each time. */
 const phone = () => ({ deviceGUID: null, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'My iPhone' });
 const nothing = () => undefined;
-const letters = async (io: MemoryIO) => (await openFolder(io, BUDGET, { as: 'phone' })).devices.map((d) => d.letter).sort();
+const letters = async (io: MemoryIO) =>
+  (await openFolder(io, BUDGET, { as: 'phone' })).devices.map((d) => d.letter).sort();
 
 describe('registering', () => {
   it("takes the first free letter once, leaving the desktop's device file alone", async () => {
@@ -16,7 +17,12 @@ describe('registering', () => {
     const first = await exchange(io, BUDGET, phone(), nothing, Date.now);
     expect(first.device).toMatchObject({ shortDeviceId: 'B', friendlyName: 'My iPhone' });
     expect(first.published).toBeNull();
-    expect(JSON.parse(io.files.get(`${DATA}/devices/B.ydevice`)!)).toMatchObject({ deviceGUID: first.device.deviceGUID, hasFullKnowledge: false, knowledge: 'A-67', YNABVersion: 'Dollar Duty' });
+    expect(JSON.parse(io.files.get(`${DATA}/devices/B.ydevice`)!)).toMatchObject({
+      deviceGUID: first.device.deviceGUID,
+      hasFullKnowledge: false,
+      knowledge: 'A-67',
+      YNABVersion: 'Dollar Duty',
+    });
     expect(io.files.get(`${DATA}/devices/A.ydevice`)).toBe(desktopFile);
 
     const again = await exchange(io, BUDGET, { ...phone(), deviceGUID: first.device.deviceGUID }, nothing, Date.now);
@@ -26,9 +32,16 @@ describe('registering', () => {
 
   it('registers under the GUID the caller kept, and is that device again after a cut-off', async () => {
     const io = loadFixture();
-    const cutAfterRegistering: SyncIO = { list: (p) => io.list(p), read: (p) => io.read(p), write: async () => Promise.reject(new Error('network lost')), create: (p, c) => io.create(p, c) };
+    const cutAfterRegistering: SyncIO = {
+      list: (p) => io.list(p),
+      read: (p) => io.read(p),
+      write: async () => Promise.reject(new Error('network lost')),
+      create: (p, c) => io.create(p, c),
+    };
     const joining = { ...phone(), newDeviceGUID: 'KEPT-GUID' };
-    await expect(exchange(cutAfterRegistering, BUDGET, joining, (r) => r.write('T-NEW', { entityType: 'transaction' }), Date.now)).rejects.toThrow('network lost');
+    await expect(
+      exchange(cutAfterRegistering, BUDGET, joining, (r) => r.write('T-NEW', { entityType: 'transaction' }), Date.now),
+    ).rejects.toThrow('network lost');
     const again = await exchange(io, BUDGET, joining, nothing, Date.now);
     expect(again.device).toMatchObject({ deviceGUID: 'KEPT-GUID', shortDeviceId: 'B' });
     expect(await letters(io)).toEqual(['A', 'B']);
@@ -42,7 +55,17 @@ describe('registering', () => {
       read: (p) => io.read(p),
       write: (p, c) => io.write(p, c),
       create: async (p, c) => {
-        if (p.endsWith('/devices/B.ydevice') && !io.files.has(p)) io.files.set(p, JSON.stringify({ formatVersion: '1.2', deviceGUID: 'OTHER-PHONE', shortDeviceId: 'B', hasFullKnowledge: false, knowledge: 'A-67' }));
+        if (p.endsWith('/devices/B.ydevice') && !io.files.has(p))
+          io.files.set(
+            p,
+            JSON.stringify({
+              formatVersion: '1.2',
+              deviceGUID: 'OTHER-PHONE',
+              shortDeviceId: 'B',
+              hasFullKnowledge: false,
+              knowledge: 'A-67',
+            }),
+          );
         return io.create(p, c);
       },
     };
@@ -54,7 +77,13 @@ describe('registering', () => {
 
   it('still fails when the device file could not be written for another reason', async () => {
     const io = loadFixture();
-    const offline: SyncIO = { ...io, list: (p) => io.list(p), read: (p) => io.read(p), write: (p, c) => io.write(p, c), create: async () => Promise.reject(new Error('network lost')) };
+    const offline: SyncIO = {
+      ...io,
+      list: (p) => io.list(p),
+      read: (p) => io.read(p),
+      write: (p, c) => io.write(p, c),
+      create: async () => Promise.reject(new Error('network lost')),
+    };
     await expect(exchange(offline, BUDGET, phone(), nothing, Date.now)).rejects.toThrow('network lost');
   });
 
@@ -63,15 +92,36 @@ describe('registering', () => {
     io.files.set(`${DATA}/devices/B.ydevice`, '{ half written');
     await expect(exchange(io, BUDGET, phone(), nothing, Date.now)).rejects.toThrow(/still syncing/);
     expect(io.files.has(`${DATA}/devices/C.ydevice`)).toBe(false);
-    io.files.set(`${DATA}/devices/B.ydevice`, JSON.stringify({ formatVersion: '1.2', deviceGUID: 'OTHER-PHONE', shortDeviceId: 'B', hasFullKnowledge: false, knowledge: 'A-67' }));
+    io.files.set(
+      `${DATA}/devices/B.ydevice`,
+      JSON.stringify({
+        formatVersion: '1.2',
+        deviceGUID: 'OTHER-PHONE',
+        shortDeviceId: 'B',
+        hasFullKnowledge: false,
+        knowledge: 'A-67',
+      }),
+    );
     expect((await exchange(io, BUDGET, phone(), nothing, Date.now)).device.shortDeviceId).toBe('C');
   });
 
   it('says the connection dropped when a diff could not be fetched, not that the folder is still syncing', async () => {
     const io = loadFixture();
     // Another device publishes a diff the snapshot doesn't cover, so this phone has to fetch it.
-    await exchange(io, BUDGET, { ...phone(), friendlyName: 'Other' }, (r) => r.write('T-OTHER', { entityType: 'transaction', memo: 'from the other device' }), Date.now);
-    const dropping: SyncIO = { ...io, list: (p) => io.list(p), write: (p, c) => io.write(p, c), create: (p, c) => io.create(p, c), read: (p) => (p.endsWith('.ydiff') ? Promise.reject(new StoreFailure('transport', 'network lost')) : io.read(p)) };
+    await exchange(
+      io,
+      BUDGET,
+      { ...phone(), friendlyName: 'Other' },
+      (r) => r.write('T-OTHER', { entityType: 'transaction', memo: 'from the other device' }),
+      Date.now,
+    );
+    const dropping: SyncIO = {
+      ...io,
+      list: (p) => io.list(p),
+      write: (p, c) => io.write(p, c),
+      create: (p, c) => io.create(p, c),
+      read: (p) => (p.endsWith('.ydiff') ? Promise.reject(new StoreFailure('transport', 'network lost')) : io.read(p)),
+    };
     await expect(exchange(dropping, BUDGET, phone(), nothing, Date.now)).rejects.toMatchObject({ kind: 'transport' });
   });
 
@@ -79,7 +129,16 @@ describe('registering', () => {
     const io = loadFixture();
     for (let i = 1; i < 26; i++) {
       const letter = String.fromCharCode(65 + i);
-      io.files.set(`${DATA}/devices/${letter}.ydevice`, JSON.stringify({ formatVersion: '1.2', deviceGUID: `G-${letter}`, shortDeviceId: letter, hasFullKnowledge: false, knowledge: 'A-67' }));
+      io.files.set(
+        `${DATA}/devices/${letter}.ydevice`,
+        JSON.stringify({
+          formatVersion: '1.2',
+          deviceGUID: `G-${letter}`,
+          shortDeviceId: letter,
+          hasFullKnowledge: false,
+          knowledge: 'A-67',
+        }),
+      );
     }
     await expect(exchange(io, BUDGET, phone(), nothing, Date.now)).rejects.toThrow(/26 devices/);
   });
@@ -113,13 +172,22 @@ describe('publishing', () => {
   it("publishes what `edit` changed as this device's diff, and returns what it returned", async () => {
     const io = loadFixture();
     const { device } = await exchange(io, BUDGET, phone(), nothing, Date.now);
-    const result = await exchange(io, BUDGET, { ...phone(), deviceGUID: device.deviceGUID }, (replica) => {
-      replica.write('NOTE-1', { entityType: 'payee', name: 'Corner Cafe', enabled: true });
-      return 'edited';
-    }, Date.now);
+    const result = await exchange(
+      io,
+      BUDGET,
+      { ...phone(), deviceGUID: device.deviceGUID },
+      (replica) => {
+        replica.write('NOTE-1', { entityType: 'payee', name: 'Corner Cafe', enabled: true });
+        return 'edited';
+      },
+      Date.now,
+    );
     expect(result.edited).toBe('edited');
     expect(result.published).toBe('A-67,B-0_B-1.ydiff');
-    expect(JSON.parse(io.files.get(`${DATA}/${device.deviceGUID}/${result.published}`)!).items[0]).toMatchObject({ entityId: 'NOTE-1', entityVersion: 'B-1' });
+    expect(JSON.parse(io.files.get(`${DATA}/${device.deviceGUID}/${result.published}`)!).items[0]).toMatchObject({
+      entityId: 'NOTE-1',
+      entityVersion: 'B-1',
+    });
     expect(result.entities.get('NOTE-1')).toMatchObject({ name: 'Corner Cafe' });
     expect(JSON.parse(io.files.get(`${DATA}/devices/B.ydevice`)!).knowledge).toBe('A-67,B-1');
   });
@@ -128,7 +196,15 @@ describe('publishing', () => {
     const io = loadFixture();
     const { device } = await exchange(io, BUDGET, phone(), nothing, Date.now);
     const me = { ...phone(), deviceGUID: device.deviceGUID };
-    io.files.set(`${DATA}/ACD9E8B4-8F14-601D-3F15-9A4E22298986/A-67_A-68.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: 'A-67', endVersion: 'A-68', items: [{ entityType: 'payee', entityId: 'P1', entityVersion: 'A-68', name: 'Grocer' }] }));
+    io.files.set(
+      `${DATA}/ACD9E8B4-8F14-601D-3F15-9A4E22298986/A-67_A-68.ydiff`,
+      JSON.stringify({
+        shortDeviceId: 'A',
+        startVersion: 'A-67',
+        endVersion: 'A-68',
+        items: [{ entityType: 'payee', entityId: 'P1', entityVersion: 'A-68', name: 'Grocer' }],
+      }),
+    );
     const before = io.files.get(`${DATA}/devices/B.ydevice`);
     await exchange(io, BUDGET, me, nothing, Date.now);
     expect(JSON.parse(io.files.get(`${DATA}/devices/B.ydevice`)!).knowledge).toBe('A-68');

@@ -17,9 +17,27 @@ import { BUDGET } from '../support/fixture';
 
 const TODAY = '2026-10-20';
 const AHEAD = '2026-10-29';
-const tx = (entityId: string, extra: object = {}) => ({ entityType: 'transaction', entityId, accountId: 'CHK', date: '2026-10-02', amount: -10, payeeId: 'P1', categoryId: 'C1', cleared: 'Uncleared', accepted: true, ...extra });
+const tx = (entityId: string, extra: object = {}) => ({
+  entityType: 'transaction',
+  entityId,
+  accountId: 'CHK',
+  date: '2026-10-02',
+  amount: -10,
+  payeeId: 'P1',
+  categoryId: 'C1',
+  cleared: 'Uncleared',
+  accepted: true,
+  ...extra,
+});
 const ENTITIES: Record<string, unknown>[] = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Rent', sortableIndex: 0 },
   { entityType: 'payee', entityId: 'P1', name: 'Landlord' },
@@ -51,9 +69,23 @@ async function open(view: 'phone' | 'desktop') {
   await act(() => render(el, host!));
   const change = (c: Change) => act(() => void budget.change(c));
   const button = (text: string) => [...host!.querySelectorAll('button')].filter((b) => b.textContent === text).at(-1);
-  return { budget, change, button, redate: (id: string, date = AHEAD) => change({ edit: id, set: { date } }), account: () => budget.view().accounts[0] };
+  return {
+    budget,
+    change,
+    button,
+    redate: (id: string, date = AHEAD) => change({ edit: id, set: { date } }),
+    account: () => budget.view().accounts[0],
+  };
 }
-const DESKTOP = (budget: ReturnType<typeof createBudget>) => createElement(DesktopProvider, { budgets: budget, device: { settings: createSettings(localStorage, { prefix: 't.', defaultAppKey: 'key' }) } } as never, createElement(Notifications));
+const DESKTOP = (budget: ReturnType<typeof createBudget>) =>
+  createElement(
+    DesktopProvider,
+    {
+      budgets: budget,
+      device: { settings: createSettings(localStorage, { prefix: 't.', defaultAppKey: 'key' }) },
+    } as never,
+    createElement(Notifications),
+  );
 
 describe.each(['phone', 'desktop'] as const)('on %s, a date edited ahead', (view) => {
   it('says it counts now, and Schedule has it wait: out of the balance until then', async () => {

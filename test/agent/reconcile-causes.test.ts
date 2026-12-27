@@ -8,7 +8,9 @@ const DATE = '2025-11-30';
 /** Wallet holds 250.50 cleared; these rows are added to it. */
 async function causes(rows: { amount: string; cleared?: boolean }[], balance: string) {
   const { ctx } = await setUpAgent();
-  await addTransactions(ctx, { rows: rows.map((r, i) => ({ account: 'Wallet', date: '2025-11-20', payee: `P${i}`, cleared: false, ...r })) });
+  await addTransactions(ctx, {
+    rows: rows.map((r, i) => ({ account: 'Wallet', date: '2025-11-20', payee: `P${i}`, cleared: false, ...r })),
+  });
   const result = await reconcile(ctx, { account: 'Wallet', balance, date: DATE, dryRun: true });
   return result.causes.filter((c) => c.kind !== 'wrong-account').map((c) => c.kind);
 }

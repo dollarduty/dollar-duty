@@ -81,14 +81,24 @@ export function RenameBudgetSheet({ view, onClose }: { view: Pick<BudgetView, 'p
   );
 }
 
-export function DeleteBudgetSheet({ view, onClose }: { view: Pick<BudgetView, 'path' | 'name' | 'waiting'>; onClose: () => void }) {
+export function DeleteBudgetSheet({
+  view,
+  onClose,
+}: {
+  view: Pick<BudgetView, 'path' | 'name' | 'waiting'>;
+  onClose: () => void;
+}) {
   const budgets = useBudget();
   const sheet = useRef<IosSheet>(null);
   useElementEvent(sheet, 'closed', onClose);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState('');
   // Kept as the sheet opened: once deleted, the view is of no budget.
-  const [{ path, name, waiting }] = useState(() => ({ path: view.path, name: view.name, waiting: view.waiting ? waitingWords({ name: view.name, waiting: view.waiting, waitingElsewhere: [] }) : undefined }));
+  const [{ path, name, waiting }] = useState(() => ({
+    path: view.path,
+    name: view.name,
+    waiting: view.waiting ? waitingWords({ name: view.name, waiting: view.waiting, waitingElsewhere: [] }) : undefined,
+  }));
 
   const remove = async () => {
     if (busy) return;

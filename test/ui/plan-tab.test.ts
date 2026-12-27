@@ -36,7 +36,11 @@ afterEach(() => {
 
 /** One category in "Bills" with the given month's cents, and the bar the tab draws for it. */
 function bar(row: [number, number, number]) {
-  const plan = mount({ categories: [category('A1', 'Bills')], months: [monthOf('2026-10', { A1: row })], prefs: { bars: true } });
+  const plan = mount({
+    categories: [category('A1', 'Bills')],
+    months: [monthOf('2026-10', { A1: row })],
+    prefs: { bars: true },
+  });
   const el = plan.root.querySelector('.cat-bar')!;
   const grow = (part: string) => Number(el.querySelector<HTMLElement>(`.cat-bar-${part}`)?.style.flexGrow ?? 0);
   // Each figure is isolated for right-to-left text (\u2068…\u2069); the words are compared without the marks.
@@ -58,11 +62,18 @@ describe('progress bar', () => {
   });
   it('counts money carried over from earlier months', () => {
     // 100 budgeted, 400 carried in, 250 spent: 250 of 500
-    expect(bar([10_000, -25_000, 25_000])).toMatchObject({ parts: { spent: 250, available: 250 }, caption: 'Spent $250.00 of $500.00' });
+    expect(bar([10_000, -25_000, 25_000])).toMatchObject({
+      parts: { spent: 250, available: 250 },
+      caption: 'Spent $250.00 of $500.00',
+    });
   });
   it('is all money left for a category nothing was spent from, and bare track for one with nothing', () => {
     expect(bar([2_000_000, 0, 2_000_000])).toMatchObject({ parts: { spent: 0, available: 20_000 }, caption: null });
-    expect(bar([0, 0, 0])).toMatchObject({ parts: { spent: 0, available: 0, over: 0 }, label: 'Nothing assigned or spent', caption: null });
+    expect(bar([0, 0, 0])).toMatchObject({
+      parts: { spent: 0, available: 0, over: 0 },
+      label: 'Nothing assigned or spent',
+      caption: null,
+    });
   });
   it('splits an overspent bar into what was funded and what was not', () => {
     // The YNAB screenshot's Utilities: 26,000 spent of 10,000.
@@ -80,15 +91,32 @@ describe('progress bar', () => {
 });
 
 describe('filters', () => {
-  const categories = [category('A1', 'Bills', 'Rent'), category('A2', 'Bills', 'Power'), category('A3', 'Fun', 'Movies'), category('A4', 'Fun', 'Books')];
-  const rows = { A1: [3_000_000, -2_800_000, 200_000], A2: [0, -500, -500], A3: [0, 0, 0], A4: [500, 0, 500] } as { [id: string]: [number, number, number] };
-  const names = (filter: string) => mount({ categories, months: [monthOf('2026-10', rows)], prefs: { filter } }).groups();
+  const categories = [
+    category('A1', 'Bills', 'Rent'),
+    category('A2', 'Bills', 'Power'),
+    category('A3', 'Fun', 'Movies'),
+    category('A4', 'Fun', 'Books'),
+  ];
+  const rows = { A1: [3_000_000, -2_800_000, 200_000], A2: [0, -500, -500], A3: [0, 0, 0], A4: [500, 0, 500] } as {
+    [id: string]: [number, number, number];
+  };
+  const names = (filter: string) =>
+    mount({ categories, months: [monthOf('2026-10', rows)], prefs: { filter } }).groups();
 
   it('match desktop numbers', () => {
-    expect(names('all')).toEqual([['Bills', ['Rent', 'Power']], ['Fun', ['Movies', 'Books']]]);
+    expect(names('all')).toEqual([
+      ['Bills', ['Rent', 'Power']],
+      ['Fun', ['Movies', 'Books']],
+    ]);
     expect(names('overspent')).toEqual([['Bills', ['Power']]]);
-    expect(names('available')).toEqual([['Bills', ['Rent']], ['Fun', ['Books']]]);
-    expect(names('budgeted')).toEqual([['Bills', ['Rent']], ['Fun', ['Books']]]);
+    expect(names('available')).toEqual([
+      ['Bills', ['Rent']],
+      ['Fun', ['Books']],
+    ]);
+    expect(names('budgeted')).toEqual([
+      ['Bills', ['Rent']],
+      ['Fun', ['Books']],
+    ]);
     expect(names('activity')).toEqual([['Bills', ['Rent', 'Power']]]);
   });
 
@@ -99,24 +127,46 @@ describe('filters', () => {
 });
 
 describe('groups under a filter', () => {
-  const categories = [category('A1', 'Bills'), category('A2', 'Bills'), category('A3', 'Fun'), { ...category('A4', 'Income'), income: true }];
+  const categories = [
+    category('A1', 'Bills'),
+    category('A2', 'Bills'),
+    category('A3', 'Fun'),
+    { ...category('A4', 'Income'), income: true },
+  ];
   const month = fc.record({
-    A1: fc.tuple(fc.integer({ min: -100000, max: 100000 }), fc.integer({ min: -100000, max: 100000 }), fc.integer({ min: -100000, max: 100000 })),
-    A2: fc.tuple(fc.integer({ min: -100000, max: 100000 }), fc.integer({ min: -100000, max: 100000 }), fc.integer({ min: -100000, max: 100000 })),
-    A3: fc.tuple(fc.integer({ min: -100000, max: 100000 }), fc.integer({ min: -100000, max: 100000 }), fc.integer({ min: -100000, max: 100000 })),
+    A1: fc.tuple(
+      fc.integer({ min: -100000, max: 100000 }),
+      fc.integer({ min: -100000, max: 100000 }),
+      fc.integer({ min: -100000, max: 100000 }),
+    ),
+    A2: fc.tuple(
+      fc.integer({ min: -100000, max: 100000 }),
+      fc.integer({ min: -100000, max: 100000 }),
+      fc.integer({ min: -100000, max: 100000 }),
+    ),
+    A3: fc.tuple(
+      fc.integer({ min: -100000, max: 100000 }),
+      fc.integer({ min: -100000, max: 100000 }),
+      fc.integer({ min: -100000, max: 100000 }),
+    ),
   });
   /** A group header's Budgeted and Balance as drawn. */
   const totals = (plan: ReturnType<typeof mountPlan>) =>
     new Map(
       [...plan.root.querySelectorAll('section')].map((s) => [
         s.querySelector('.cat-group-title')!.textContent!,
-        [...s.querySelectorAll('.cat-group .col')].map((c) => c.textContent!.replace(c.querySelector('.col-label')!.textContent!, '')).join(' / '),
+        [...s.querySelectorAll('.cat-group .col')]
+          .map((c) => c.textContent!.replace(c.querySelector('.col-label')!.textContent!, ''))
+          .join(' / '),
       ]),
     );
 
   it('leaves out Income and keeps every other category in its group', () => {
     const plan = mount({ categories, months: [monthOf('2026-10', { A1: [0, 0, 0], A2: [0, 0, 0], A3: [0, 0, 0] })] });
-    expect(plan.groups()).toEqual([['Bills', ['Category A1', 'Category A2']], ['Fun', ['Category A3']]]);
+    expect(plan.groups()).toEqual([
+      ['Bills', ['Category A1', 'Category A2']],
+      ['Fun', ['Category A3']],
+    ]);
   });
 
   it('group totals are the same under every filter; rows are a subset in order', () => {
@@ -144,15 +194,28 @@ describe('groups under a filter', () => {
   it('only "all" keeps a group with no rows', () => {
     const plan = mount({ categories, months: [monthOf('2026-10', {})], prefs: { filter: 'all' } });
     expect(plan.groups().map(([g]) => g)).toEqual(['Bills', 'Fun']);
-    expect(mount({ categories, months: [monthOf('2026-10', {})], prefs: { filter: 'overspent' } }).groups()).toEqual([]);
-    expect(mount({ categories, months: [monthOf('2026-10', { A3: [0, 0, -500] })], prefs: { filter: 'overspent' } }).groups().map(([g]) => g)).toEqual(['Fun']);
+    expect(mount({ categories, months: [monthOf('2026-10', {})], prefs: { filter: 'overspent' } }).groups()).toEqual(
+      [],
+    );
+    expect(
+      mount({ categories, months: [monthOf('2026-10', { A3: [0, 0, -500] })], prefs: { filter: 'overspent' } })
+        .groups()
+        .map(([g]) => g),
+    ).toEqual(['Fun']);
   });
 
   it('shows no overspent badge on a group header, whatever the filter', () => {
     // A1 overspent (carried in, nothing spent); A2 spent but funded.
     const rows = { A1: [0, 0, -500], A2: [0, -100, -0.4] } as { [id: string]: [number, number, number] };
-    for (const filter of ['all', 'activity']) expect(mount({ categories, months: [monthOf('2026-10', rows)], prefs: { filter } }).root.querySelector('section .cat-group .over-count')).toBeNull();
-    expect(mount({ categories, months: [monthOf('2026-10', rows)], prefs: { filter: 'activity' } }).groups()).toEqual([['Bills', ['Category A2']]]);
+    for (const filter of ['all', 'activity'])
+      expect(
+        mount({ categories, months: [monthOf('2026-10', rows)], prefs: { filter } }).root.querySelector(
+          'section .cat-group .over-count',
+        ),
+      ).toBeNull();
+    expect(mount({ categories, months: [monthOf('2026-10', rows)], prefs: { filter: 'activity' } }).groups()).toEqual([
+      ['Bills', ['Category A2']],
+    ]);
   });
 });
 
@@ -179,7 +242,9 @@ describe('the Hidden Categories group', () => {
   it('sits last, with each hidden category tappable as a normal budget row', () => {
     const plan = mountPlan({
       categories: [category('A1', 'Bills')],
-      hiddenCategories: [{ id: 'hc1', name: 'Everyday Expenses: Groceries', group: 'Hidden Categories', income: false }],
+      hiddenCategories: [
+        { id: 'hc1', name: 'Everyday Expenses: Groceries', group: 'Hidden Categories', income: false },
+      ],
       months: [monthOf('2026-10', { A1: [0, 0, 0], hc1: [0, -1000, -1000] })],
     });
     const sections = [...plan.root.querySelectorAll('section')];
@@ -190,15 +255,24 @@ describe('the Hidden Categories group', () => {
 
   const hidden = (id: string) => ({ id, name: `Old ${id}`, group: 'Hidden Categories', income: false });
   const withHidden = (rows: Record<string, [number, number, number]>, prefs = {}) =>
-    mount({ categories: [category('A1', 'Bills')], hiddenCategories: [hidden('hc1'), hidden('hc2')], months: [monthOf('2026-10', { A1: [0, 0, 0], ...rows })], prefs });
+    mount({
+      categories: [category('A1', 'Bills')],
+      hiddenCategories: [hidden('hc1'), hidden('hc2')],
+      months: [monthOf('2026-10', { A1: [0, 0, 0], ...rows })],
+      prefs,
+    });
 
   it('has the groups’ own columns and its chevron first, but reads quieter than a group', () => {
     const plan = withHidden({ hc1: [500, 0, 4000], hc2: [0, 0, 475] });
-    const [group, header] = [...plan.root.querySelectorAll('.cats section')].map((s) => s.querySelector('button[aria-expanded]')!);
+    const [group, header] = [...plan.root.querySelectorAll('.cats section')].map(
+      (s) => s.querySelector('button[aria-expanded]')!,
+    );
     expect(header.querySelector('.cat-group-title')!.textContent).toBe('2 hidden categories');
     expect([...header.children].map((c) => c.tagName)).toEqual([...group.children].map((c) => c.tagName));
     expect(header.firstElementChild!.classList).toContain('chevron');
-    expect([...header.querySelectorAll('.col-label')].map((l) => l.textContent)).toEqual([...group.querySelectorAll('.col-label')].map((l) => l.textContent));
+    expect([...header.querySelectorAll('.col-label')].map((l) => l.textContent)).toEqual(
+      [...group.querySelectorAll('.col-label')].map((l) => l.textContent),
+    );
     expect([...header.querySelectorAll('.col .money')].map((m) => m.textContent)).toEqual(['$5.00', '$44.75']);
     expect([header, group].map((h) => h.classList.contains('quiet'))).toEqual([true, false]);
   });
@@ -231,7 +305,10 @@ describe('touches on the list', () => {
   it('are listened to only while the tab is on show, and once', async () => {
     const watch = watchListeners();
     try {
-      const plan = mount({ categories: [category('A1', 'Bills')], months: [monthOf('2026-09', { A1: [0, 0, 0] }), monthOf('2026-10', { A1: [0, 0, 0] })] });
+      const plan = mount({
+        categories: [category('A1', 'Bills')],
+        months: [monthOf('2026-09', { A1: [0, 0, 0] }), monthOf('2026-10', { A1: [0, 0, 0] })],
+      });
       await plan.show(true);
       const scroller = () => plan.root.querySelector('.tab-scroller')!;
       const first = scroller();
@@ -249,7 +326,9 @@ describe('touches on the list', () => {
 });
 
 describe('which month opens', () => {
-  const months = fc.uniqueArray(fc.constantFrom('2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'), { maxLength: 6 }).map((ms) => ms.sort());
+  const months = fc
+    .uniqueArray(fc.constantFrom('2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11'), { maxLength: 6 })
+    .map((ms) => ms.sort());
   const now = fc.constantFrom([2026, 4], [2026, 7], [2026, 9], [2026, 11]);
   const categories = [category('A1', 'Bills')];
   const open = (ms: string[]) => mountPlan({ categories, months: ms.map((m) => monthOf(m, { A1: [0, 0, 0] })) });
@@ -267,18 +346,26 @@ describe('which month opens', () => {
     );
   }, 60_000);
 
-  it('is the one picked from the list of the budget\'s months', async () => {
+  it("is the one picked from the list of the budget's months", async () => {
     await fc.assert(
-      fc.asyncProperty(months.filter((ms) => ms.length > 0), fc.nat(), async (ms, pick) => {
-        const plan = open(ms);
-        const want = ms[pick % ms.length];
-        // The title opens a popover on the page with the year's twelve months; the budget's months are all in 2026.
-        await act(() => plan.root.querySelector<HTMLButtonElement>('.budget-bar .month-picker')!.click());
-        const cells = [...document.querySelectorAll<HTMLButtonElement>('.month-pop-page:not([aria-hidden="true"]) .month-pop-month')];
-        await act(() => cells[Number(want.slice(5)) - 1].click());
-        expect(plan.shown()).toBe(want);
-        plan.unmount();
-      }),
+      fc.asyncProperty(
+        months.filter((ms) => ms.length > 0),
+        fc.nat(),
+        async (ms, pick) => {
+          const plan = open(ms);
+          const want = ms[pick % ms.length];
+          // The title opens a popover on the page with the year's twelve months; the budget's months are all in 2026.
+          await act(() => plan.root.querySelector<HTMLButtonElement>('.budget-bar .month-picker')!.click());
+          const cells = [
+            ...document.querySelectorAll<HTMLButtonElement>(
+              '.month-pop-page:not([aria-hidden="true"]) .month-pop-month',
+            ),
+          ];
+          await act(() => cells[Number(want.slice(5)) - 1].click());
+          expect(plan.shown()).toBe(want);
+          plan.unmount();
+        },
+      ),
     );
   }, 60_000);
 
@@ -286,13 +373,19 @@ describe('which month opens', () => {
     // They come once the screen is still (months-beside.test.ts).
     const still = () => act(() => new Promise((r) => setTimeout(r, 80)));
     vi.setSystemTime(new Date(2026, 11, 18));
-    const december = mountPlan({ categories, months: ['2026-11', '2026-12', '2027-01', '2027-03'].map((m) => monthOf(m, { A1: [0, 0, 0] })) });
+    const december = mountPlan({
+      categories,
+      months: ['2026-11', '2026-12', '2027-01', '2027-03'].map((m) => monthOf(m, { A1: [0, 0, 0] })),
+    });
     expect(december.shown()).toBe('2026-12');
     await still();
     expect(december.pages()).toEqual(['before', 'shown', 'after']);
     december.unmount();
     vi.setSystemTime(new Date(2027, 0, 18));
-    const january = mountPlan({ categories, months: ['2026-11', '2026-12', '2027-01', '2027-03'].map((m) => monthOf(m, { A1: [0, 0, 0] })) });
+    const january = mountPlan({
+      categories,
+      months: ['2026-11', '2026-12', '2027-01', '2027-03'].map((m) => monthOf(m, { A1: [0, 0, 0] })),
+    });
     expect(january.shown()).toBe('2027-01');
     await still();
     // No month sits between January and March in the budget, so none is laid out after it.

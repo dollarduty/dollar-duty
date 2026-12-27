@@ -7,7 +7,13 @@ import { SummaryPill } from './summary-pill';
 const meta = {
   title: 'Patterns/SummaryPill',
   component: SummaryPill,
-  decorators: [(Story) => <main className="app" style={{ padding: 16 }}>{Story()}</main>],
+  decorators: [
+    (Story) => (
+      <main className="app" style={{ padding: 16 }}>
+        {Story()}
+      </main>
+    ),
+  ],
   args: { amount: '$1,234.56', label: 'Available to Budget', tone: 'pos' },
 } satisfies Meta<typeof SummaryPill>;
 export default meta;

@@ -8,7 +8,12 @@ const SEED = 'payee/ACT1/do/';
 
 /** A budget where a payee has the id this step's seed would give, and it is not there any more: the desktop deleted it. */
 function withDeletedPayee(): Replica {
-  const deleted: Entity = { entityId: idFromSeed(SEED), entityType: 'payee', name: 'Old shop', isTombstone: true } as Entity;
+  const deleted: Entity = {
+    entityId: idFromSeed(SEED),
+    entityType: 'payee',
+    name: 'Old shop',
+    isTombstone: true,
+  } as Entity;
   return new Replica({ device: 'phone' }, new Map([[deleted.entityId, deleted]]));
 }
 

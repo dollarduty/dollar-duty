@@ -3,11 +3,26 @@
 // budget always keeps one of those (`currencyLocale`), the nearest there is, and the exact look is kept in Dollar Duty's
 // own file beside the budget (sync/entries-file.ts), under the culture it was chosen with. A date format needs no such
 // file: YNAB 4's cultures have the same seven.
-import { culturesOfCurrency, currencyCultureFor, DESKTOP_CULTURES, DESKTOP_CURRENCIES, desktopCulture } from './desktop-cultures';
+import {
+  culturesOfCurrency,
+  currencyCultureFor,
+  DESKTOP_CULTURES,
+  DESKTOP_CURRENCIES,
+  desktopCulture,
+} from './desktop-cultures';
 import { decimalDigits, desktopAmountFormat, desktopDateFormat } from './desktop-locales';
 
 /** 123456.78 as each of new YNAB's number formats writes it, in its order. The sample is the format's name. */
-export const NUMBER_FORMATS = ['123,456.78', '123.456,78', '123 456.78', "123'456.78", '123 456-78', '123 456,78', '123,456/78', '1,23,456.78'] as const;
+export const NUMBER_FORMATS = [
+  '123,456.78',
+  '123.456,78',
+  '123 456.78',
+  "123'456.78",
+  '123 456-78',
+  '123 456,78',
+  '123,456/78',
+  '1,23,456.78',
+] as const;
 export type NumberFormat = (typeof NUMBER_FORMATS)[number];
 
 /** Where the currency's sign goes, or that it isn't shown. */
@@ -20,26 +35,41 @@ export interface NumberLook {
 }
 
 /** New YNAB's date formats, in its order. */
-export const DATE_FORMATS = ['YYYY/MM/DD', 'YYYY-MM-DD', 'DD-MM-YYYY', 'DD/MM/YYYY', 'DD.MM.YYYY', 'MM/DD/YYYY', 'YYYY.MM.DD'] as const;
+export const DATE_FORMATS = [
+  'YYYY/MM/DD',
+  'YYYY-MM-DD',
+  'DD-MM-YYYY',
+  'DD/MM/YYYY',
+  'DD.MM.YYYY',
+  'MM/DD/YYYY',
+  'YYYY.MM.DD',
+] as const;
 export type DateFormat = (typeof DATE_FORMATS)[number];
 
 /** What stands between a format's thousands, and before its decimals. */
 export const separatorsOf = (number: NumberFormat): { group: string; decimal: string; lakh: boolean } =>
-  number === '1,23,456.78' ? { group: ',', decimal: '.', lakh: true } : { group: number[3], decimal: number[7], lakh: false };
+  number === '1,23,456.78'
+    ? { group: ',', decimal: '.', lakh: true }
+    : { group: number[3], decimal: number[7], lakh: false };
 
 export const sameLook = (a: NumberLook, b: NumberLook): boolean => a.number === b.number && a.placement === b.placement;
 
 /** A look as a file or this device's settings hold it, or null when it isn't one this version knows. */
 export function readLook(value: unknown): NumberLook | null {
   const { number, placement } = (value ?? {}) as Partial<NumberLook>;
-  return NUMBER_FORMATS.includes(number as NumberFormat) && PLACEMENTS.includes(placement as Placement) ? { number: number as NumberFormat, placement: placement as Placement } : null;
+  return NUMBER_FORMATS.includes(number as NumberFormat) && PLACEMENTS.includes(placement as Placement)
+    ? { number: number as NumberFormat, placement: placement as Placement }
+    : null;
 }
 
 // Where money is counted in lakhs and crores.
 const LAKH_COUNTRIES = ['IN'];
 
 /** The look chosen for a budget now in `currencyLocale`, from its formats files' entries; null when none was, or this version can't read it. */
-export const chosenLook = (entries: Record<string, { value: unknown }> | undefined, currencyLocale: string): NumberLook | null => readLook(entries?.[currencyLocale]?.value);
+export const chosenLook = (
+  entries: Record<string, { value: unknown }> | undefined,
+  currencyLocale: string,
+): NumberLook | null => readLook(entries?.[currencyLocale]?.value);
 
 const looks = new Map<string, NumberLook>();
 
@@ -55,7 +85,10 @@ export function lookOfCulture(currencyLocale: string): NumberLook {
   // Its spaces are ones that never break a line.
   const group = (/9(.)876\1(?=543)/.exec(sample)?.[1] ?? ',').replace(/\s/, ' ');
   const lakh = group === ',' && LAKH_COUNTRIES.includes(currencyLocale.split('_').at(-1) ?? '');
-  const number = lakh ? '1,23,456.78' : (NUMBER_FORMATS.find((n) => separatorsOf(n).group === group && separatorsOf(n).decimal === decimalSeparator) ?? '123,456.78');
+  const number = lakh
+    ? '1,23,456.78'
+    : (NUMBER_FORMATS.find((n) => separatorsOf(n).group === group && separatorsOf(n).decimal === decimalSeparator) ??
+      '123,456.78');
   const look: NumberLook = { number, placement: symbolRight ? 'after' : 'before' };
   looks.set(currencyLocale, look);
   return look;
@@ -78,7 +111,11 @@ export function cultureForLook(iso: string, look: NumberLook, near: readonly str
   const score = (name: string) => {
     const has = lookOfCulture(name);
     const is = separatorsOf(has.number);
-    return (is.decimal === want.decimal ? 4 : 0) + (is.group === want.group ? 2 : 0) + (look.placement !== 'hidden' && has.placement === look.placement ? 1 : 0);
+    return (
+      (is.decimal === want.decimal ? 4 : 0) +
+      (is.group === want.group ? 2 : 0) +
+      (look.placement !== 'hidden' && has.placement === look.placement ? 1 : 0)
+    );
   };
   const ranked = [...near, currencyCultureFor(iso, [])?.name ?? '', ...WELL_KNOWN];
   const place = (name: string) => (ranked.includes(name) ? ranked.indexOf(name) : ranked.length);
@@ -103,7 +140,11 @@ const DATE_CULTURE: Record<DateFormat, string> = {
 export function cultureForDates(format: DateFormat, near: readonly string[]): string {
   const writes = (name: string) => desktopCulture(name) !== undefined && desktopDateFormat(name) === format;
   const languages = near.map((n) => n.split('_')[0]);
-  return near.find(writes) ?? DESKTOP_CULTURES.find((c) => languages.includes(c.name.split('_')[0]) && writes(c.name))?.name ?? DATE_CULTURE[format];
+  return (
+    near.find(writes) ??
+    DESKTOP_CULTURES.find((c) => languages.includes(c.name.split('_')[0]) && writes(c.name))?.name ??
+    DATE_CULTURE[format]
+  );
 }
 
 // New YNAB's names for the currencies YNAB 4 names otherwise.
@@ -123,7 +164,10 @@ const FIRST = ['USD', 'GBP', 'CAD', 'AUD', 'EUR'];
 
 /** Every currency YNAB 4 can open, in new YNAB's names and order: the five commonest, then the rest by name. */
 export const CURRENCIES: readonly { iso: string; name: string; label: string }[] = (() => {
-  const all = DESKTOP_CURRENCIES.map(({ iso, name }) => ({ iso, name: CLEARER_NAMES[iso] ?? name })).map((c) => ({ ...c, label: `${c.name}–${c.iso}` }));
+  const all = DESKTOP_CURRENCIES.map(({ iso, name }) => ({ iso, name: CLEARER_NAMES[iso] ?? name })).map((c) => ({
+    ...c,
+    label: `${c.name}–${c.iso}`,
+  }));
   const first = FIRST.flatMap((iso) => all.filter((c) => c.iso === iso));
   return [...first, ...all.filter((c) => !FIRST.includes(c.iso)).sort((a, b) => a.name.localeCompare(b.name, 'en'))];
 })();

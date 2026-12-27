@@ -22,7 +22,8 @@ export function EntryAmount({ entry }: { entry: Entry }) {
   return (
     <>
       <div className={`entry-amount ${kind}`}>
-        <button type="button"
+        <button
+          type="button"
           className={`big-amount ${padOpen ? 'editing' : ''} ${amountText === '' ? 'blank' : ''}`}
           disabled={Boolean(original?.splitLine)}
           onClick={() => dispatch({ type: 'editAmount' })}
@@ -39,7 +40,14 @@ export function EntryAmount({ entry }: { entry: Entry }) {
           <KindIcon path={kindInfo.icon} />
           <span>{kindInfo.label}</span>
           <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-            <path d="M8 9l4-4 4 4M8 15l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M8 9l4-4 4 4M8 15l4 4 4-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
           {/* iOS's own menu. An existing transfer stays a transfer, and an existing transaction cannot become one. */}
           <select
@@ -59,7 +67,14 @@ export function EntryAmount({ entry }: { entry: Entry }) {
         </label>
       </div>
 
-      {payment && isPayment(form, payment) && <PaymentHint payment={payment} amount={typedSum(amountText, onPad(money))} currency={money} onPick={(n) => dispatch({ type: 'amount', text: String(n) })} />}
+      {payment && isPayment(form, payment) && (
+        <PaymentHint
+          payment={payment}
+          amount={typedSum(amountText, onPad(money))}
+          currency={money}
+          onPick={(n) => dispatch({ type: 'amount', text: String(n) })}
+        />
+      )}
     </>
   );
 }

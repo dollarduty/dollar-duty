@@ -5,7 +5,12 @@ import { describe, expect, it } from 'vitest';
 import { nextSort, sortRows } from '../../src/desktop/kit/sort';
 
 describe('sorting a table by its column heads', () => {
-  const rows = [{ n: 'b2', v: 5 }, { n: 'a', v: 9 }, { n: '', v: 1 }, { n: 'b10', v: 7 }];
+  const rows = [
+    { n: 'b2', v: 5 },
+    { n: 'a', v: 9 },
+    { n: '', v: 1 },
+    { n: 'b10', v: 7 },
+  ];
   const by = { n: (r: (typeof rows)[0]) => r.n, v: (r: (typeof rows)[0]) => r.v };
   it('goes ascending, descending, then back to the table’s own order', () => {
     let s = nextSort(null, 'n');
@@ -21,7 +26,11 @@ describe('sorting a table by its column heads', () => {
   });
   it('sorts a name by its letters, past the emoji it opens with', () => {
     const cats = [{ n: '🏠 Rent' }, { n: '🍽️ Dining' }, { n: 'Bills' }];
-    expect(sortRows(cats, { key: 'n', dir: 'asc' }, { n: (r) => r.n }).map((r) => r.n)).toEqual(['Bills', '🍽️ Dining', '🏠 Rent']);
+    expect(sortRows(cats, { key: 'n', dir: 'asc' }, { n: (r) => r.n }).map((r) => r.n)).toEqual([
+      'Bills',
+      '🍽️ Dining',
+      '🏠 Rent',
+    ]);
   });
   it('sorts amounts as numbers and leaves the rows alone with no sort', () => {
     expect(sortRows(rows, { key: 'v', dir: 'desc' }, by).map((r) => r.v)).toEqual([9, 7, 5, 1]);

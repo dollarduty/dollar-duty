@@ -51,7 +51,9 @@ export async function undo(ctx: AgentContext, input: UndoInput = {}): Promise<Un
   const ordered = [...batch.actions].reverse();
   const writable = ordered.filter((a) => a.kind !== 'none');
   if (input.dryRun) {
-    const lines = [`Dry run: would undo batch ${batch.id} (${batch.command}): ${batch.summary || batch.command}. Nothing written.`];
+    const lines = [
+      `Dry run: would undo batch ${batch.id} (${batch.command}): ${batch.summary || batch.command}. Nothing written.`,
+    ];
     for (const a of ordered) lines.push(`  ${a.description}`);
     return {
       summary: lines.join('\n'),
@@ -74,13 +76,18 @@ export async function undo(ctx: AgentContext, input: UndoInput = {}): Promise<Un
       `Can't undo batch ${batch.id}: ${changedSince.length} thing${changedSince.length === 1 ? '' : 's'} it wrote changed since (${changedSince
         .map(([id]) => id)
         .slice(0, 5)
-        .join(', ')}${changedSince.length > 5 ? ', …' : ''}), on another device or by a later batch. Undo later batches first, or fix it by hand.`,
+        .join(
+          ', ',
+        )}${changedSince.length > 5 ? ', …' : ''}), on another device or by a later batch. Undo later batches first, or fix it by hand.`,
     );
   // A reconcile is undone through the budget's own history, which toggles: an entry already undone stays as it is.
   for (const action of ordered)
     if (action.kind === 'engine-undo') {
       const row = ctx.budget.view().history.find((h) => h.id === action.entry);
-      if (!row) throw new Error(`The budget no longer has the edit to undo: ${action.description}. Its history keeps only the latest edits.`);
+      if (!row)
+        throw new Error(
+          `The budget no longer has the edit to undo: ${action.description}. Its history keeps only the latest edits.`,
+        );
       if (row.undone) throw new Error(`Already undone in the budget: ${action.description}.`);
     }
   const backup = writable.length ? await backupBeforeWrite(ctx, view) : undefined;
@@ -94,8 +101,14 @@ export async function undo(ctx: AgentContext, input: UndoInput = {}): Promise<Un
       } else if (action.kind === 'change') {
         // A category the batch added is removed only while nothing uses it; once a transaction or money is in it, undo
         // hides it instead, so nothing ends up pointing at a deleted category.
-        const change = 'deleteCategory' in action.change && ctx.budget.ledger().categoryInUse(action.change.deleteCategory) ? { editCategory: action.change.deleteCategory, set: { hidden: true } } : action.change;
-        const description = change === action.change ? action.description : `${action.description}: hidden instead, as it holds transactions or money`;
+        const change =
+          'deleteCategory' in action.change && ctx.budget.ledger().categoryInUse(action.change.deleteCategory)
+            ? { editCategory: action.change.deleteCategory, set: { hidden: true } }
+            : action.change;
+        const description =
+          change === action.change
+            ? action.description
+            : `${action.description}: hidden instead, as it holds transactions or money`;
         // The view is another one once the record changes. The history would miss a rename, which it doesn't list.
         const before = ctx.budget.view();
         const saved = ctx.budget.change(change);
@@ -105,7 +118,8 @@ export async function undo(ctx: AgentContext, input: UndoInput = {}): Promise<Un
         ctx.budget.undoOrRedo(action.entry);
         const row = ctx.budget.view().history.find((h) => h.id === action.entry);
         if (!row) throw new Error(`The budget no longer has the edit to undo: ${action.description}`);
-        if (!row.undone) throw new Error(`The budget refused to undo: ${action.description}${row.blocked ? ` (${row.blocked})` : ''}`);
+        if (!row.undone)
+          throw new Error(`The budget refused to undo: ${action.description}${row.blocked ? ` (${row.blocked})` : ''}`);
         done.push({ kind: action.kind, description: action.description, applied: true });
       } else {
         // The last one reached is the target the category had before the batch.
@@ -122,7 +136,8 @@ export async function undo(ctx: AgentContext, input: UndoInput = {}): Promise<Un
   batch.undoneAt = at;
   sidecar.undo[index] = batch;
   // Rows this batch imported are gone again: the same statement rows may be imported anew.
-  for (const [key, record] of Object.entries(sidecar.imports)) if (record.batch === batch.id) delete sidecar.imports[key];
+  for (const [key, record] of Object.entries(sidecar.imports))
+    if (record.batch === batch.id) delete sidecar.imports[key];
   if (writable.length) await syncAfterWrite(ctx);
   await writeSidecar(ctx, sidecar);
   const lines = [

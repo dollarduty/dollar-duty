@@ -46,7 +46,12 @@ export async function topClaim(io: SyncIO, dataPath: string, guid: string): Prom
 export const adoptable = (devices: DeviceFile[]): Adoptable[] =>
   devices
     .filter(isOurDevice)
-    .map((d) => ({ deviceGUID: d.deviceGUID, letter: d.shortDeviceId, name: d.friendlyName ?? '', knowledge: d.knowledge }))
+    .map((d) => ({
+      deviceGUID: d.deviceGUID,
+      letter: d.shortDeviceId,
+      name: d.friendlyName ?? '',
+      knowledge: d.knowledge,
+    }))
     .sort((a, b) => a.letter.localeCompare(b.letter));
 
 /** Takes the device `guid` for this browser: writes the next claim on it and returns what to sync as. */
@@ -60,7 +65,8 @@ export async function adoptDevice(
   for (;;) {
     const state = await readFolder(io, budgetPath);
     const device = state.devices.map((d) => d.device).find((d) => d.deviceGUID === guid);
-    if (!device || !isOurDevice(device)) throw new Error('That device is no longer in this budget. Sync again to choose.');
+    if (!device || !isOurDevice(device))
+      throw new Error('That device is no longer in this budget. Sync again to choose.');
     const claim = await nextClaim(io, state.dataPath, guid, me.friendlyName, clock());
     if (claim === null) continue;
     return { deviceGUID: guid, shortDeviceId: device.shortDeviceId, claim };
@@ -71,10 +77,19 @@ export async function adoptDevice(
  * Writes the next claim on the device in folder `guid` and returns its number; null when another browser took that
  * number first (it may have taken a newer one too, so look again).
  */
-export async function nextClaim(io: SyncIO, dataPath: string, guid: string, by: string, at: number): Promise<number | null> {
+export async function nextClaim(
+  io: SyncIO,
+  dataPath: string,
+  guid: string,
+  by: string,
+  at: number,
+): Promise<number | null> {
   const claim = (await topClaim(io, dataPath, guid)) + 1;
   try {
-    await io.create(join(dataPath, guid, `claim-${claim}.json`), JSON.stringify({ by, at: new Date(at).toISOString() }, null, '\t'));
+    await io.create(
+      join(dataPath, guid, `claim-${claim}.json`),
+      JSON.stringify({ by, at: new Date(at).toISOString() }, null, '\t'),
+    );
     return claim;
   } catch (e) {
     if ((await topClaim(io, dataPath, guid)) >= claim) return null;
@@ -90,7 +105,12 @@ export const RECLAIM_IDLE_MS = 30 * 24 * 60 * 60 * 1000;
  * device file, nor a diff, full file or claim in its folder. A file the storage gives no time for counts as fresh, so a
  * device is taken only on the storage's word that it is idle.
  */
-export async function idlestDigitDevice(io: BrowseIO, dataPath: string, devices: DeviceFile[], now: number): Promise<DeviceFile | null> {
+export async function idlestDigitDevice(
+  io: BrowseIO,
+  dataPath: string,
+  devices: DeviceFile[],
+  now: number,
+): Promise<DeviceFile | null> {
   const deviceFiles = await io.entries(join(dataPath, 'devices'));
   let idlest: { device: DeviceFile; last: number } | null = null;
   for (const device of devices) {

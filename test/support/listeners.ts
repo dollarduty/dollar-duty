@@ -28,7 +28,8 @@ const id = (o: unknown) => {
   return w.__id;
 };
 const key = (target: unknown, type: string, listener: unknown, options: unknown) => {
-  const capture = typeof options === 'boolean' ? options : Boolean((options as AddEventListenerOptions | undefined)?.capture);
+  const capture =
+    typeof options === 'boolean' ? options : Boolean((options as AddEventListenerOptions | undefined)?.capture);
   return `${id(target)}:${type}:${id(listener)}:${capture}`;
 };
 

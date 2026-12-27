@@ -58,7 +58,13 @@ export function applyTillKey(text: string, key: string, digits = 2, parse?: (tex
  * `applyTillKey` pad that opens on an amount: with `fresh`, the first digit or Delete starts from nothing, while an
  * operator works on the amount already there.
  */
-export function applyFreshTillKey(text: string, fresh: boolean, key: string, digits = 2, parse?: (text: string) => number | null): string {
+export function applyFreshTillKey(
+  text: string,
+  fresh: boolean,
+  key: string,
+  digits = 2,
+  parse?: (text: string) => number | null,
+): string {
   const starts = fresh && (/^\d+$/.test(key) || key === 'back');
   return applyTillKey(starts ? '' : text, key, digits, parse);
 }
@@ -101,7 +107,13 @@ export function NumberKeys({
   const back = key(
     'back',
     <svg className="rtl-mirror" viewBox="0 0 24 24" width="28" height="28" aria-label="Delete">
-      <path d="M9 5h11a1 1 0 011 1v12a1 1 0 01-1 1H9l-6-7z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
+      <path
+        d="M9 5h11a1 1 0 011 1v12a1 1 0 01-1 1H9l-6-7z"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
       <path d="M11.5 9.5l5 5M16.5 9.5l-5 5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
     </svg>,
     'op',

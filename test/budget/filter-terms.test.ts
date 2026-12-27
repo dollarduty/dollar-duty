@@ -1,11 +1,25 @@
 // The register's filters are its search text (filter-terms.ts): the header's balances, the Filter menu and the chips all
 // add and remove its terms, so they never disagree with the rows.
 import { describe, expect, it } from 'vitest';
-import { chipWords, CLEARED, hasTerm, joinTerms, splitTerms, statusTerm, toggleTerm, UNCLEARED, withoutTerm, withTerm } from '../../src/engine/budget/view/filter-terms';
+import {
+  chipWords,
+  CLEARED,
+  hasTerm,
+  joinTerms,
+  splitTerms,
+  statusTerm,
+  toggleTerm,
+  UNCLEARED,
+  withoutTerm,
+  withTerm,
+} from '../../src/engine/budget/view/filter-terms';
 
 describe('splitTerms', () => {
   it('keeps the terms ended with a comma as chips, the rest as what is typed', () => {
-    expect(splitTerms('Is:Uncleared, Payee: Shell, gro')).toEqual({ terms: ['Is:Uncleared', 'Payee: Shell'], text: 'gro' });
+    expect(splitTerms('Is:Uncleared, Payee: Shell, gro')).toEqual({
+      terms: ['Is:Uncleared', 'Payee: Shell'],
+      text: 'gro',
+    });
     expect(splitTerms('Category: Food: Groceries, ')).toEqual({ terms: ['Category: Food: Groceries'], text: '' });
     expect(splitTerms('')).toEqual({ terms: [], text: '' });
   });

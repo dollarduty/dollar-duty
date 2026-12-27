@@ -9,8 +9,28 @@ const ENTITIES: Record<string, unknown>[] = [
   { entityType: 'payee', entityId: 'P1', name: 'Amazon' },
   { entityType: 'payee', entityId: 'P2', name: 'AMZN Mktp US' },
   { entityType: 'payee', entityId: 'P3', name: 'Corner Shop' },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-10-01', amount: -10, payeeId: 'P2', categoryId: null, cleared: 'Uncleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T2', accountId: 'CHK', date: '2026-10-02', amount: -20, payeeId: 'P1', categoryId: null, cleared: 'Uncleared', accepted: true },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-10-01',
+    amount: -10,
+    payeeId: 'P2',
+    categoryId: null,
+    cleared: 'Uncleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T2',
+    accountId: 'CHK',
+    date: '2026-10-02',
+    amount: -20,
+    payeeId: 'P1',
+    categoryId: null,
+    cleared: 'Uncleared',
+    accepted: true,
+  },
 ];
 const phone = () => offlinePhone(desktopBudget(ENTITIES));
 
@@ -39,7 +59,7 @@ describe('the Payees page', () => {
     expect(after.accounts[0].transactions.map((t) => t.payee)).toEqual(['Amazon', 'Amazon']);
   });
 
-  test("Rename Existing takes in the used payees a rule matches", async () => {
+  test('Rename Existing takes in the used payees a rule matches', async () => {
     const p = await phone();
     let v = p.change({ addPayeeRule: 'P1', operator: 'Starts with', operand: 'AMZN' });
     const amazon = v.payees.find((x) => x.id === 'P1');

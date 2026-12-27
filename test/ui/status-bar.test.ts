@@ -32,7 +32,7 @@ describe('the status bar color', () => {
     bar = installStatusBar(doc);
   });
 
-  it('is the look\'s color when no sheet is up', () => {
+  it("is the look's color when no sheet is up", () => {
     bar.set('#f1e6cf');
     expect(meta()).toBe('#f1e6cf');
   });
@@ -67,7 +67,7 @@ describe('the status bar color', () => {
     expect(meta()).toBe('#17263c');
   });
 
-  it('installed on the page, it writes the look\'s color to the theme-color meta', () => {
+  it("installed on the page, it writes the look's color to the theme-color meta", () => {
     document.head.innerHTML = '<meta name="theme-color" content="#000000" />';
     const bar = installStatusBar(document);
     bar.set('#f1e6cf');

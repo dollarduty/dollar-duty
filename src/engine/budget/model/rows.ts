@@ -12,7 +12,12 @@ import type { Act, RuleOperator } from './values';
  * shown on desktop as an arrow in the pill), else 'cash' when it is overspent, else absent. On new YNAB's rules it is
  * 'credit' when all of the overspending is card spending nothing funded (it stays card debt, not out of next month).
  */
-export type CategoryMonth = [budgeted: number, activity: number, available: number, overspending?: 'cash' | 'carry' | 'credit'];
+export type CategoryMonth = [
+  budgeted: number,
+  activity: number,
+  available: number,
+  overspending?: 'cash' | 'carry' | 'credit',
+];
 
 export interface Month {
   /** yyyy-mm */
@@ -111,7 +116,14 @@ export interface Transaction {
    * A split's lines, in its order: each one's id, category (null when it has none, as a transfer line between budget
    * accounts), amount, memo, whether it is a transfer and to which account. Absent when not a split.
    */
-  lines?: { id: string; categoryId: string | null; amount: number; memo: string; transfer: boolean; transferAccountId?: string | null }[];
+  lines?: {
+    id: string;
+    categoryId: string | null;
+    amount: number;
+    memo: string;
+    transfer: boolean;
+    transferAccountId?: string | null;
+  }[];
   /** The other side of a split's transfer line: its amount is changed in the split, which it belongs to. */
   splitLine?: true;
   /** 'edited': changed on this phone, waiting to sync. 'waiting': added on this phone, not uploaded yet. */
@@ -137,8 +149,12 @@ export interface Scheduled extends Transaction {
  * also shows in the account it goes to, and there it names the account it comes from ("Transfer : Savings" in
  * Checking, as YNAB's register does), its amount turned to that side.
  */
-export function scheduledSide(s: Pick<Scheduled, 'accountId' | 'accountName' | 'transferAccountId' | 'payee' | 'amount'>, accountId: string): { payee: string; amount: number } {
-  if (s.transferAccountId === accountId && s.accountId !== accountId) return { payee: `Transfer : ${s.accountName}`, amount: -s.amount };
+export function scheduledSide(
+  s: Pick<Scheduled, 'accountId' | 'accountName' | 'transferAccountId' | 'payee' | 'amount'>,
+  accountId: string,
+): { payee: string; amount: number } {
+  if (s.transferAccountId === accountId && s.accountId !== accountId)
+    return { payee: `Transfer : ${s.accountName}`, amount: -s.amount };
   return { payee: s.payee, amount: s.amount };
 }
 

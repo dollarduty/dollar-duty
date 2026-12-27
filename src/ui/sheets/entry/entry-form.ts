@@ -6,10 +6,21 @@ import type { BudgetView } from '../../../engine/budget/session';
 import type { CardPayment } from '../../../engine/budget/plan';
 import { type CategoryGuess, guessCategory } from '../../../engine/budget/view';
 import type { Draft, Frequency, PayeeSuggestion, Scheduled, Transaction } from '../../../engine/budget/model';
-import { amountText as amountTextOf, needsCategory as needsCategoryFor, onPad, type OneTime, type Split, splitOf as engineSplitOf, type TransactionInput, transactionDraft, typedAmount } from '../../../engine/edit';
+import {
+  amountText as amountTextOf,
+  needsCategory as needsCategoryFor,
+  onPad,
+  type OneTime,
+  type Split,
+  splitOf as engineSplitOf,
+  type TransactionInput,
+  transactionDraft,
+  typedAmount,
+} from '../../../engine/edit';
 
 /** What the form needs of the budget. */
-export type Lists = Pick<BudgetView, 'accounts' | 'categories' | 'payees' | 'currency'> & Partial<Pick<BudgetView, 'groups' | 'hiddenAccounts' | 'payeeSuggestion'>>;
+export type Lists = Pick<BudgetView, 'accounts' | 'categories' | 'payees' | 'currency'> &
+  Partial<Pick<BudgetView, 'groups' | 'hiddenAccounts' | 'payeeSuggestion'>>;
 
 /** `move`: the accounts a saved transaction or schedule can move to (desktop's Move to account). */
 export type Page = 'payee' | 'category' | 'account' | 'to' | 'move' | 'split' | 'lineCategory' | 'lineTo';
@@ -79,14 +90,22 @@ export interface EntryForm {
 const turnsToInflow = (f: EntryForm) => f.kind !== 'transfer' && !Number(f.amountText);
 
 /** A transfer is edited from one of its sides: the one money leaves ('from') or the one it reaches ('to'). */
-export const editedFromSide = (original: Transaction | undefined) => (original?.transferAccountId ? (original.amount < 0 ? 'from' : 'to') : null);
+export const editedFromSide = (original: Transaction | undefined) =>
+  original?.transferAccountId ? (original.amount < 0 ? 'from' : 'to') : null;
 
 /**
  * A new form as a payment to a card (engine/budget/plan/card-payment.ts): the transfer filled in as far as it is known. With
  * all of it known the pad stays away, so Save is at hand; the amount is a tap away.
  */
 export function paymentForm(f: EntryForm, p: CardPayment): EntryForm {
-  return { ...f, kind: 'transfer', accountId: p.from ?? '', toAccountId: p.cardId, amountText: p.amount ? String(p.amount) : '', padOpen: !p.amount };
+  return {
+    ...f,
+    kind: 'transfer',
+    accountId: p.from ?? '',
+    toAccountId: p.cardId,
+    amountText: p.amount ? String(p.amount) : '',
+    padOpen: !p.amount,
+  };
 }
 
 /** Whether the form is still that payment: money from another account into the card. */
@@ -100,18 +119,41 @@ export const canBeTransfer = (original: Transaction | undefined) => !original ||
  * unless the sheet remembers another day); an existing one keeps its own date. `clears`: a new one starts cleared (its
  * account is Cash, clearsOnEntry).
  */
-export function initialForm(original: Transaction | Scheduled | null | undefined, firstAccount: string, today: string, startDate: string = today, clears = false, startCategory?: { id: string; income: boolean }, draft?: Draft | null, draftRepeat: Frequency | null = null, currency: Pick<Lists['currency'], 'digits' | 'decimal'> = { digits: 2, decimal: '.' }): EntryForm {
+export function initialForm(
+  original: Transaction | Scheduled | null | undefined,
+  firstAccount: string,
+  today: string,
+  startDate: string = today,
+  clears = false,
+  startCategory?: { id: string; income: boolean },
+  draft?: Draft | null,
+  draftRepeat: Frequency | null = null,
+  currency: Pick<Lists['currency'], 'digits' | 'decimal'> = { digits: 2, decimal: '.' },
+): EntryForm {
   // A split line's amount is typed in a text field, in the budget's number format; the main one on the pad, always with a ".".
   const lineText = (amount: number) => amountTextOf(Math.abs(amount), currency);
   const side = editedFromSide(original ?? undefined);
   const base: EntryForm = {
-    kind: original ? (original.transferAccountId ? 'transfer' : original.amount > 0 ? 'in' : 'out') : startCategory?.income ? 'in' : 'out',
+    kind: original
+      ? original.transferAccountId
+        ? 'transfer'
+        : original.amount > 0
+          ? 'in'
+          : 'out'
+      : startCategory?.income
+        ? 'in'
+        : 'out',
     toAccountId: original?.transferAccountId ? (side === 'from' ? original.transferAccountId : original.accountId) : '',
     amountText: original ? String(Math.abs(original.amount)) : '',
-    payee: original && !original.transferAccountId && original.payee ? { id: original.payeeId, name: original.payee } : null,
+    payee:
+      original && !original.transferAccountId && original.payee ? { id: original.payeeId, name: original.payee } : null,
     categoryId: original ? (original.categoryId ?? '') : (startCategory?.id ?? ''),
     payeeSuggested: false,
-    accountId: original ? (original.transferAccountId && side === 'to' ? original.transferAccountId : original.accountId) : firstAccount,
+    accountId: original
+      ? original.transferAccountId && side === 'to'
+        ? original.transferAccountId
+        : original.accountId
+      : firstAccount,
     date: original?.date ?? startDate,
     showCalendar: false,
     memo: original?.memo ?? '',
@@ -121,7 +163,16 @@ export function initialForm(original: Transaction | Scheduled | null | undefined
     flag: original?.flag ?? '',
     repeat: original && 'frequency' in original ? original.frequency : null,
     repeatSet: Boolean(original),
-    lines: original?.lines ? original.lines.map((l) => ({ id: l.id, categoryId: l.categoryId ?? '', amountText: lineText(l.amount), inflow: l.amount > 0, memo: l.memo, transferTo: l.transferAccountId ?? '' })) : null,
+    lines: original?.lines
+      ? original.lines.map((l) => ({
+          id: l.id,
+          categoryId: l.categoryId ?? '',
+          amountText: lineText(l.amount),
+          inflow: l.amount > 0,
+          memo: l.memo,
+          transferTo: l.transferAccountId ?? '',
+        }))
+      : null,
     wasSplit: Boolean(original?.split),
     lineIndex: 0,
     pages: [],
@@ -148,7 +199,14 @@ export function initialForm(original: Transaction | Scheduled | null | undefined
     flag: draft.flag ?? '',
     ...(!original && { repeat: draftRepeat, repeatSet: true }),
     lines: draft.lines?.length
-      ? draft.lines.map((l) => ({ id: l.id, categoryId: l.categoryId ?? '', amountText: lineText(l.amount), inflow: l.amount > 0, memo: l.memo, transferTo: l.transferAccountId ?? '' }))
+      ? draft.lines.map((l) => ({
+          id: l.id,
+          categoryId: l.categoryId ?? '',
+          amountText: lineText(l.amount),
+          inflow: l.amount > 0,
+          memo: l.memo,
+          transferTo: l.transferAccountId ?? '',
+        }))
       : null,
     padOpen: false,
   };
@@ -160,13 +218,25 @@ export function initialForm(original: Transaction | Scheduled | null | undefined
  * own or guessed category matches it. Never fills an amount or memo. Only for a new transaction: the sheet calls this
  * without an original, so editing an existing transaction or a schedule keeps what it has.
  */
-export function prefillSuggestedPayee(f: EntryForm, lists: Lists, autofill: Autofill, suggestion: PayeeSuggestion | null | undefined): EntryForm {
+export function prefillSuggestedPayee(
+  f: EntryForm,
+  lists: Lists,
+  autofill: Autofill,
+  suggestion: PayeeSuggestion | null | undefined,
+): EntryForm {
   if (!suggestion || f.payee) return f;
   const known = lists.payees.find((p) => p.id === suggestion.id);
   if (!known) return f;
   const usual = known.autoFillCategoryId ? lists.categories.find((c) => c.id === known.autoFillCategoryId) : undefined;
-  const guess = !usual && known.categorization !== 'none' && f.kind !== 'transfer' && !f.lines ? guessCategory(known.name, lists, known.id) : null;
-  const fill = usual ? { categoryId: usual.id, income: usual.income, guess: { categoryId: usual.id, why: 'usual' } as CategoryGuess } : guess ? { categoryId: guess.categoryId, income: false, guess } : null;
+  const guess =
+    !usual && known.categorization !== 'none' && f.kind !== 'transfer' && !f.lines
+      ? guessCategory(known.name, lists, known.id)
+      : null;
+  const fill = usual
+    ? { categoryId: usual.id, income: usual.income, guess: { categoryId: usual.id, why: 'usual' } as CategoryGuess }
+    : guess
+      ? { categoryId: guess.categoryId, income: false, guess }
+      : null;
   if (f.categoryId) {
     if (!fill || fill.categoryId !== f.categoryId) return f;
     return { ...f, payee: { id: known.id, name: known.name }, payeeSuggested: true };
@@ -277,10 +347,17 @@ export function entryReducer(f: EntryForm, a: EntryAction): EntryForm {
       // A category suggested for the payee before stays with the new payee, unless that payee has a category of its own.
       const p = a.payee;
       const known = p.id ? a.lists.payees.find((x) => x.id === p.id) : undefined;
-      const own = known?.autoFillCategoryId ? a.lists.categories.find((c) => c.id === known.autoFillCategoryId) : undefined;
+      const own = known?.autoFillCategoryId
+        ? a.lists.categories.find((c) => c.id === known.autoFillCategoryId)
+        : undefined;
       // A payee set to never fill one in gets none, guessed or left from the payee before.
       const never = known?.categorization === 'none';
-      const next: EntryForm = { ...f, payee: p, ...(f.payeeSuggested && { payeeSuggested: false }), ...(f.categoryGuess && (own || never) && { categoryId: '', categoryGuess: null }) };
+      const next: EntryForm = {
+        ...f,
+        payee: p,
+        ...(f.payeeSuggested && { payeeSuggested: false }),
+        ...(f.categoryGuess && (own || never) && { categoryId: '', categoryGuess: null }),
+      };
       if (known && a.fresh && a.autofill.memo && !f.memo.trim() && known.autoFillMemo) next.memo = known.autoFillMemo;
       if (known && a.fresh && a.autofill.amount && !f.lines && !Number(f.amountText) && known.autoFillAmount) {
         next.amountText = String(Math.abs(known.autoFillAmount));
@@ -299,19 +376,42 @@ export function entryReducer(f: EntryForm, a: EntryAction): EntryForm {
       return guess ? { ...next, categoryId: guess.categoryId, categoryGuess: guess } : next;
     }
     case 'pickCategory':
-      return { ...f, categoryId: a.categoryId, categoryGuess: null, kind: a.income && turnsToInflow(f) ? 'in' : f.kind };
+      return {
+        ...f,
+        categoryId: a.categoryId,
+        categoryGuess: null,
+        kind: a.income && turnsToInflow(f) ? 'in' : f.kind,
+      };
     case 'pickAccount':
       if (a.target) return { ...f, toAccountId: a.accountId };
-      return { ...f, accountId: a.accountId, toAccountId: f.toAccountId === a.accountId ? '' : f.toAccountId, cleared: f.clearedSet ? f.cleared : Boolean(a.clears) };
+      return {
+        ...f,
+        accountId: a.accountId,
+        toAccountId: f.toAccountId === a.accountId ? '' : f.toAccountId,
+        cleared: f.clearedSet ? f.cleared : Boolean(a.clears),
+      };
     case 'split': {
-      const blank = (categoryId: string): FormLine => ({ id: null, categoryId, amountText: '', inflow: f.kind === 'in', memo: '' });
+      const blank = (categoryId: string): FormLine => ({
+        id: null,
+        categoryId,
+        amountText: '',
+        inflow: f.kind === 'in',
+        memo: '',
+      });
       // The Split page takes the Category page's place, so going back returns to the form.
-      return { ...f, categoryGuess: null, lines: f.lines ?? [blank(f.categoryId), blank('')], pages: [...f.pages.filter((p) => p !== 'category'), 'split'] };
+      return {
+        ...f,
+        categoryGuess: null,
+        lines: f.lines ?? [blank(f.categoryId), blank('')],
+        pages: [...f.pages.filter((p) => p !== 'category'), 'split'],
+      };
     }
     case 'unsplit':
       return { ...f, lines: null };
     case 'addLine':
-      return f.lines ? { ...f, lines: [...f.lines, { id: null, categoryId: '', amountText: '', inflow: f.kind === 'in', memo: '' }] } : f;
+      return f.lines
+        ? { ...f, lines: [...f.lines, { id: null, categoryId: '', amountText: '', inflow: f.kind === 'in', memo: '' }] }
+        : f;
     case 'removeLine':
       return f.lines ? { ...f, lines: f.lines.filter((_, i) => i !== a.index) } : f;
     case 'line':
@@ -319,11 +419,27 @@ export function entryReducer(f: EntryForm, a: EntryAction): EntryForm {
     case 'editLineCategory':
       return { ...f, lineIndex: a.index, padOpen: false, showCalendar: false, pages: [...f.pages, 'lineCategory'] };
     case 'pickLineCategory':
-      return f.lines ? { ...f, lines: f.lines.map((l, i) => (i === f.lineIndex ? { ...l, categoryId: a.categoryId, inflow: a.income || l.inflow } : l)) } : f;
+      return f.lines
+        ? {
+            ...f,
+            lines: f.lines.map((l, i) =>
+              i === f.lineIndex ? { ...l, categoryId: a.categoryId, inflow: a.income || l.inflow } : l,
+            ),
+          }
+        : f;
     case 'editLineTo':
       return { ...f, lineIndex: a.index, padOpen: false, showCalendar: false, pages: [...f.pages, 'lineTo'] };
     case 'pickLineTo':
-      return f.lines ? { ...f, lines: f.lines.map((l, i) => (i === f.lineIndex ? { ...l, transferTo: a.accountId, categoryId: a.keepsCategory ? l.categoryId : '' } : l)) } : f;
+      return f.lines
+        ? {
+            ...f,
+            lines: f.lines.map((l, i) =>
+              i === f.lineIndex
+                ? { ...l, transferTo: a.accountId, categoryId: a.keepsCategory ? l.categoryId : '' }
+                : l,
+            ),
+          }
+        : f;
     case 'confirmDelete':
       return { ...f, confirmDelete: a.open };
     case 'confirmNoCategory':
@@ -348,19 +464,33 @@ function inputOf(f: EntryForm, amount: number, lists: Lists): TransactionInput {
     checkNumber: f.checkNumber,
     cleared: f.cleared,
     flag: f.flag || null,
-    lines: f.kind !== 'transfer' && f.lines ? f.lines.map((l) => ({ id: l.id, categoryId: l.categoryId || null, amount: lineAmount(l, lists), memo: l.memo, transferTo: l.transferTo || null })) : null,
+    lines:
+      f.kind !== 'transfer' && f.lines
+        ? f.lines.map((l) => ({
+            id: l.id,
+            categoryId: l.categoryId || null,
+            amount: lineAmount(l, lists),
+            memo: l.memo,
+            transferTo: l.transferTo || null,
+          }))
+        : null,
     wasSplit: f.wasSplit,
   };
 }
 
 /** A line's amount as typed, signed by its own direction: null while blank, NaN when it isn't an amount. */
-const lineAmount = (l: FormLine, lists: Pick<Lists, 'currency'>) => (l.amountText.trim() === '' ? null : (typedAmount(l.amountText, lists.currency) ?? NaN) * (l.inflow ? 1 : -1));
+const lineAmount = (l: FormLine, lists: Pick<Lists, 'currency'>) =>
+  l.amountText.trim() === '' ? null : (typedAmount(l.amountText, lists.currency) ?? NaN) * (l.inflow ? 1 : -1);
 
 /** What the form means for the budget: the accounts involved, whether a category is needed, and whether it can be saved. */
 export function deriveEntry(f: EntryForm, lists: Lists) {
   const account = lists.accounts.find((a) => a.id === f.accountId);
-  const transferTo = f.kind === 'transfer' ? lists.accounts.find((a) => a.id === f.toAccountId && a.id !== f.accountId) : undefined;
-  const needsCategory = f.kind === 'transfer' ? Boolean(transferTo) && needsCategoryFor(f.accountId, transferTo?.id ?? null, lists) : needsCategoryFor(f.accountId, null, lists);
+  const transferTo =
+    f.kind === 'transfer' ? lists.accounts.find((a) => a.id === f.toAccountId && a.id !== f.accountId) : undefined;
+  const needsCategory =
+    f.kind === 'transfer'
+      ? Boolean(transferTo) && needsCategoryFor(f.accountId, transferTo?.id ?? null, lists)
+      : needsCategoryFor(f.accountId, null, lists);
   const category = lists.categories.find((c) => c.id === f.categoryId);
   const amount = typedAmount(f.amountText, onPad(lists.currency)) ?? NaN;
   const split = f.kind !== 'transfer' && f.lines ? splitOf(f.lines, f.kind === 'in' ? amount : -amount, lists) : null;
@@ -368,7 +498,17 @@ export function deriveEntry(f: EntryForm, lists: Lists) {
   const valid = !('problem' in made);
   /** Save asks before saving a transaction the budget needs a category for without one. A split's lines carry its categories. */
   const missingCategory = needsCategory && !category && !split;
-  return { account, transferTo, needsCategory, category, missingCategory, amount, valid, split, draft: 'draft' in made ? made.draft : null };
+  return {
+    account,
+    transferTo,
+    needsCategory,
+    category,
+    missingCategory,
+    amount,
+    valid,
+    split,
+    draft: 'draft' in made ? made.draft : null,
+  };
 }
 
 /**
@@ -376,7 +516,11 @@ export function deriveEntry(f: EntryForm, lists: Lists) {
  * assign. One blank line takes what is left, so a split of two needs only one amount typed (engine/edit's splitOf).
  */
 export function splitOf(lines: FormLine[], total: number, lists: Pick<Lists, 'currency'>): Split {
-  return engineSplitOf(total, lines.map((l) => lineAmount(l, lists)), lists.currency);
+  return engineSplitOf(
+    total,
+    lines.map((l) => lineAmount(l, lists)),
+    lists.currency,
+  );
 }
 
 export type Derived = ReturnType<typeof deriveEntry>;

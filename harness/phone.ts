@@ -8,7 +8,14 @@ import type { Budget } from '../test/support/one-budget';
 import { createBudget } from '../test/support/one-budget';
 import { scopedKeyValue } from '../src/engine/kv';
 import { budgetKeys, deviceIdentity, phoneChoices } from '../src/engine/budget/session/journal';
-import { type BrowseIO, type Knowledge, type LockManagerLike, openFolder, type SyncIO, withSyncLock } from '../src/engine/sync';
+import {
+  type BrowseIO,
+  type Knowledge,
+  type LockManagerLike,
+  openFolder,
+  type SyncIO,
+  withSyncLock,
+} from '../src/engine/sync';
 import { nodeIO } from './node-io';
 
 /** One lock per name in this process, like the browser's Web Locks within one origin. */
@@ -131,7 +138,9 @@ export async function openPhone(path: string, o: PhoneOptions = {}): Promise<Pho
     },
     async device() {
       const letter = budget.view().device;
-      const row = (await openFolder(o.folder ?? nodeIO, path, { as: 'phone' })).devices.find((d) => d.letter === letter);
+      const row = (await openFolder(o.folder ?? nodeIO, path, { as: 'phone' })).devices.find(
+        (d) => d.letter === letter,
+      );
       if (!row) throw new Error(`No device file for letter ${letter}`);
       return { letter, guid: row.guid };
     },
@@ -139,8 +148,24 @@ export async function openPhone(path: string, o: PhoneOptions = {}): Promise<Pho
 }
 
 /** A new transaction as the entry sheet makes it. */
-export function spend(accountId: string, memo: string, o: { amount?: number; date?: string; categoryId?: string | null; payee?: string } = {}): Change {
-  return { add: { accountId, transferAccountId: null, date: o.date ?? '2026-10-15', amount: o.amount ?? -10, payee: o.payee ? { id: null, name: o.payee } : null, categoryId: o.categoryId ?? null, memo, cleared: false, flag: null } };
+export function spend(
+  accountId: string,
+  memo: string,
+  o: { amount?: number; date?: string; categoryId?: string | null; payee?: string } = {},
+): Change {
+  return {
+    add: {
+      accountId,
+      transferAccountId: null,
+      date: o.date ?? '2026-10-15',
+      amount: o.amount ?? -10,
+      payee: o.payee ? { id: null, name: o.payee } : null,
+      categoryId: o.categoryId ?? null,
+      memo,
+      cleared: false,
+      flag: null,
+    },
+  };
 }
 
 /**

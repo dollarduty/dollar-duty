@@ -35,7 +35,8 @@ export async function compareResult(folder: string, result: OracleResult, month:
   let cells = 0;
   const same = (what: string, desktop: unknown, ours: unknown) => {
     cells++;
-    if (cents(desktop) !== cents(ours)) problems.push(`${what}: desktop ${cents(desktop) / 100}, Dollar Duty ${cents(ours) / 100}`);
+    if (cents(desktop) !== cents(ours))
+      problems.push(`${what}: desktop ${cents(desktop) / 100}, Dollar Duty ${cents(ours) / 100}`);
   };
 
   // Desktop's rows by the id the oracle reports. Without one (an older oracle build), by the name desktop's model
@@ -43,7 +44,9 @@ export async function compareResult(folder: string, result: OracleResult, month:
   // screens' category list, but they still have a row each month. A name two categories share can't be judged.
   // The uncategorised row has no name.
   const idsByName = new Map<string | null, string[]>();
-  for (const e of loaded.entities.values()) if (e.entityType === 'category' && !e.isTombstone) idsByName.set(String(e.name ?? ''), [...(idsByName.get(String(e.name ?? '')) ?? []), e.entityId]);
+  for (const e of loaded.entities.values())
+    if (e.entityType === 'category' && !e.isTombstone)
+      idsByName.set(String(e.name ?? ''), [...(idsByName.get(String(e.name ?? '')) ?? []), e.entityId]);
   idsByName.set(null, ['Category/__Uncategorized__']);
   const ambiguous = new Set<string>();
   const categoryOf = (dc: { id?: string | null; name: string | null }) => {
@@ -65,13 +68,20 @@ export async function compareResult(folder: string, result: OracleResult, month:
     same(`${month} Available to Budget`, dm.available, m.availableToBudget);
     const ids = new Set<string>();
     desktopIds.set(month, ids);
-    for (const dc of dm.categories as { id?: string | null; name: string | null; budgeted: number; spent: number; balance: number }[]) {
+    for (const dc of dm.categories as {
+      id?: string | null;
+      name: string | null;
+      budgeted: number;
+      spent: number;
+      balance: number;
+    }[]) {
       // Desktop's built-in uncategorised row has an id of its own, and no entity in the files.
       const id = dc.id === null || dc.id === DESKTOP_UNCATEGORIZED ? 'Category/__Uncategorized__' : categoryOf(dc);
       if (id) ids.add(id);
       const row = id ? m.categories[id] : undefined;
       if (!row) {
-        if (cents(dc.budgeted) || cents(dc.spent) || cents(dc.balance)) problems.push(`${month} ${dc.name ?? 'Uncategorized'}: desktop has a row with money, Dollar Duty none`);
+        if (cents(dc.budgeted) || cents(dc.spent) || cents(dc.balance))
+          problems.push(`${month} ${dc.name ?? 'Uncategorized'}: desktop has a row with money, Dollar Duty none`);
         continue;
       }
       const [budgeted, activity, balance] = row;
@@ -89,7 +99,8 @@ export async function compareResult(folder: string, result: OracleResult, month:
     for (const [id, row] of Object.entries(m.categories)) {
       if (ids.has(id)) continue;
       const [budgeted, activity, balance] = row;
-      if (cents(budgeted) || cents(activity) || cents(balance)) problems.push(`${month} ${id}: Dollar Duty has a row with money, desktop none`);
+      if (cents(budgeted) || cents(activity) || cents(balance))
+        problems.push(`${month} ${id}: Dollar Duty has a row with money, desktop none`);
     }
   }
   // A closed account is not in the open list but is on the phone's own Hidden Accounts list, balances and all.
@@ -97,18 +108,24 @@ export async function compareResult(folder: string, result: OracleResult, month:
   for (const da of result.accounts) {
     const named = everyAccount.filter((x) => x.name === da.name);
     if (!da.id && named.length > 1) {
-      problems.push(`account ${da.name}: more than one account is named so, and desktop's report has no id to tell them apart`);
+      problems.push(
+        `account ${da.name}: more than one account is named so, and desktop's report has no id to tell them apart`,
+      );
       continue;
     }
     const a = da.id ? everyAccount.find((x) => x.id === da.id) : named[0];
     if (!a) {
-      if (cents(da.working)) problems.push(`account ${da.name}: desktop ${cents(da.working) / 100}, Dollar Duty has no such account`);
+      if (cents(da.working))
+        problems.push(`account ${da.name}: desktop ${cents(da.working) / 100}, Dollar Duty has no such account`);
       continue;
     }
     same(`account ${da.name} cleared`, da.cleared, a.cleared);
     same(`account ${da.name} uncleared`, da.uncleared, a.uncleared);
   }
-  for (const name of ambiguous) problems.push(`category ${name}: more than one category is named so, and desktop's report has no id to tell them apart`);
+  for (const name of ambiguous)
+    problems.push(
+      `category ${name}: more than one category is named so, and desktop's report has no id to tell them apart`,
+    );
   return { cells, problems };
 }
 

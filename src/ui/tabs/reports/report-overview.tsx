@@ -5,7 +5,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { AGE_OF_MONEY_WORDS } from '../../../engine/budget/view';
 import type { Currency } from '../../../engine/budget/model';
 import { flows, type Report, worth } from '../../../engine/budget/reports';
-import { AGE_OF_MONEY_REPORT_WORDS, AGE_OF_MONEY_WINDOWS, ageOfMoneyReport, ageOfMoneySlice, type AgeOfMoneyWindow } from '../../../engine/words/age-of-money-report';
+import {
+  AGE_OF_MONEY_REPORT_WORDS,
+  AGE_OF_MONEY_WINDOWS,
+  ageOfMoneyReport,
+  ageOfMoneySlice,
+  type AgeOfMoneyWindow,
+} from '../../../engine/words/age-of-money-report';
 import { useDevice } from '../../context';
 import { CappedMoney, Section, segmented } from '../../kit';
 import { formatMonth } from '../../sheets/entry/month-range';
@@ -34,16 +40,33 @@ export function ReportOverview({ report, currency, current }: { report: Report; 
     return (
       <Card icon="bank" title="Net Worth" className="report-overview">
         <span className="report-overview-head" aria-live="polite">
-          <span className="reflect-sub">{picked === null ? `End of ${formatMonth(w.month, dates)}` : formatMonth(w.month, dates)}</span>
+          <span className="reflect-sub">
+            {picked === null ? `End of ${formatMonth(w.month, dates)}` : formatMonth(w.month, dates)}
+          </span>
           <Headline text={money(w.net)} />
           {since !== null && (
             <span className="reflect-sub report-summary">
-              <CappedMoney text={`${since >= 0 ? '+' : '−'}${money(Math.abs(since))}`} /> since {formatMonth(data[0].month, dates)}
+              <CappedMoney text={`${since >= 0 ? '+' : '−'}${money(Math.abs(since))}`} /> since{' '}
+              {formatMonth(data[0].month, dates)}
             </span>
           )}
-          <Pairs pairs={[{ name: 'Assets', tone: 'assets', text: money(w.assets) }, { name: 'Debts', tone: 'debts', text: money(-w.debts) }]} />
+          <Pairs
+            pairs={[
+              { name: 'Assets', tone: 'assets', text: money(w.assets) },
+              { name: 'Debts', tone: 'debts', text: money(-w.debts) },
+            ]}
+          />
         </span>
-        <WorthChart key={`${first}${last}`} worth={data} current={current} currency={currency} height={190} at={picked} onAt={setAt} haptics={haptics} />
+        <WorthChart
+          key={`${first}${last}`}
+          worth={data}
+          current={current}
+          currency={currency}
+          height={190}
+          at={picked}
+          onAt={setAt}
+          haptics={haptics}
+        />
         <PickHint picked={picked} />
       </Card>
     );
@@ -58,16 +81,32 @@ export function ReportOverview({ report, currency, current }: { report: Report; 
     return (
       <Card icon="bars" title="Income vs. Expense" className="report-overview">
         <span className="report-overview-head" aria-live="polite">
-          <span className="reflect-sub">{picked === null ? `Net income, ${range}` : `Net income, ${formatMonth(data[picked].month, dates)}`}</span>
+          <span className="reflect-sub">
+            {picked === null ? `Net income, ${range}` : `Net income, ${formatMonth(data[picked].month, dates)}`}
+          </span>
           <Headline text={money(net)} />
           {picked === null && data.length > 1 && (
             <span className="reflect-sub report-summary">
               <CappedMoney text={money(net / data.length)} /> a month on average
             </span>
           )}
-          <Pairs pairs={[{ name: 'Income', tone: 'income', text: money(income) }, { name: 'Expenses', tone: 'spending', text: money(-spending) }]} />
+          <Pairs
+            pairs={[
+              { name: 'Income', tone: 'income', text: money(income) },
+              { name: 'Expenses', tone: 'spending', text: money(-spending) },
+            ]}
+          />
         </span>
-        <FlowChart key={`${first}${last}`} flows={data} current={current} currency={currency} height={190} at={picked} onAt={setAt} haptics={haptics} />
+        <FlowChart
+          key={`${first}${last}`}
+          flows={data}
+          current={current}
+          currency={currency}
+          height={190}
+          at={picked}
+          onAt={setAt}
+          haptics={haptics}
+        />
         <FlowLegend />
         <PickHint picked={picked} />
       </Card>
@@ -78,7 +117,11 @@ export function ReportOverview({ report, currency, current }: { report: Report; 
 
 /** A quiet line that says the chart can be touched, until a month is picked. */
 function PickHint({ picked }: { picked: number | null }) {
-  return <span className="report-pick-hint">{picked === null ? 'Touch a month to see its figures.' : 'Touch it again for the whole range.'}</span>;
+  return (
+    <span className="report-pick-hint">
+      {picked === null ? 'Touch a month to see its figures.' : 'Touch it again for the whole range.'}
+    </span>
+  );
 }
 
 /**
@@ -87,7 +130,15 @@ function PickHint({ picked }: { picked: number | null }) {
  * explanation card under them. Touching a month shows its days in
  * the head; touching it again goes back to Current.
  */
-export function AgePage({ ages, current, dates }: { ages: { month: string; days: number | null }[]; current: string; dates: string }) {
+export function AgePage({
+  ages,
+  current,
+  dates,
+}: {
+  ages: { month: string; days: number | null }[];
+  current: string;
+  dates: string;
+}) {
   const { settings } = useDevice();
   const haptics = settings.prefs.get().haptics;
   const data = useMemo(() => ageOfMoneyReport(ages, current), [ages, current]);
@@ -116,7 +167,9 @@ export function AgePage({ ages, current, dates }: { ages: { month: string; days:
         <Card icon="clock" title="Age of Money" className="report-overview report-age-card">
           <div className="report-age-top">
             <span className="report-overview-head" aria-live="polite">
-              <span className="reflect-sub">{picked === null ? AGE_OF_MONEY_REPORT_WORDS.current : formatMonth(shown.month, dates)}</span>
+              <span className="reflect-sub">
+                {picked === null ? AGE_OF_MONEY_REPORT_WORDS.current : formatMonth(shown.month, dates)}
+              </span>
               <span className="reflect-figure report-age-days">
                 <bdi>{AGE_OF_MONEY_WORDS.days(shown.days)}</bdi>
               </span>
@@ -125,14 +178,31 @@ export function AgePage({ ages, current, dates }: { ages: { month: string; days:
               <div className="segmented report-age-windows" ref={segmented} role="radiogroup" aria-label="Timeframe">
                 {data.windows.map((w) => (
                   // biome-ignore lint/a11y/useSemanticElements: the phone's segmented control, chosen at once
-                  <button key={w.id} type="button" role="radio" aria-checked={w.id === selected.id} className={w.id === selected.id ? 'on' : ''} onClick={() => setWindowId(w.id)}>
+                  <button
+                    key={w.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={w.id === selected.id}
+                    className={w.id === selected.id ? 'on' : ''}
+                    onClick={() => setWindowId(w.id)}
+                  >
                     {w.label}
                   </button>
                 ))}
               </div>
             )}
           </div>
-          <AgeChart key={`${selected.id}:${first}:${last}`} ages={slice.points} current={current} dates={dates} height={190} at={picked} onAt={setAt} haptics={haptics} average={average} />
+          <AgeChart
+            key={`${selected.id}:${first}:${last}`}
+            ages={slice.points}
+            current={current}
+            dates={dates}
+            height={190}
+            at={picked}
+            onAt={setAt}
+            haptics={haptics}
+            average={average}
+          />
           <PickHint picked={picked} />
         </Card>
       ) : null}

@@ -7,7 +7,7 @@ import { add } from '../support/phone';
 import { Origin } from '../support/origin';
 import { sampleBudget } from '../support/sample-budget';
 
-describe('asking the browser to keep the phone\'s storage', () => {
+describe("asking the browser to keep the phone's storage", () => {
   it('asks once a budget is open, since an open budget is work to keep', async () => {
     const origin = new Origin(sampleBudget());
     const budget = createBudget(origin.tab());

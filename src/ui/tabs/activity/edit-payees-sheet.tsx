@@ -4,7 +4,15 @@
 // are listed last, to show again. Transfer payees are named for their accounts, so they aren't listed.
 import { useRef, useState } from 'react';
 import { type Autofill, type Change, RULE_OPERATORS } from '../../../engine/budget/changes';
-import { type Categorization, type Category, type Payee, PAYEE_MODE_WORDS, type PayeeMode, type PayeeRuleRow, type RuleOperator } from '../../../engine/budget/model';
+import {
+  type Categorization,
+  type Category,
+  type Payee,
+  PAYEE_MODE_WORDS,
+  type PayeeMode,
+  type PayeeRuleRow,
+  type RuleOperator,
+} from '../../../engine/budget/model';
 import { renamedBy, renameOf } from '../../../engine/edit';
 import { ActionSheet, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { SearchBox } from '../../kit';
@@ -51,7 +59,14 @@ export function EditPayeesSheet({
   const fillSwitch = (key: keyof Autofill, label: string) => (
     <label className="ios-row">
       <span className="ios-row-label grow">{label}</span>
-      <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={autofill[key]} checked={autofill[key]} onChange={(e) => fill({ [key]: e.currentTarget.checked })} />
+      <input
+        type="checkbox"
+        {...{ switch: '' }}
+        role="switch"
+        aria-checked={autofill[key]}
+        checked={autofill[key]}
+        onChange={(e) => fill({ [key]: e.currentTarget.checked })}
+      />
     </label>
   );
   useElementEvent(sheet, 'closed', onClose);
@@ -89,16 +104,35 @@ export function EditPayeesSheet({
                   {fillSwitch('memo', 'Memo')}
                   {fillSwitch('amount', 'Amount')}
                 </Section>
-                <p className="ios-section-footer">What picking a payee fills in, from the last transaction entered with it. Memo and amount fill in only new transactions.</p>
+                <p className="ios-section-footer">
+                  What picking a payee fills in, from the last transaction entered with it. Memo and amount fill in only
+                  new transactions.
+                </p>
               </>
             )}
           </div>
         </ios-page>
         {payee && (
-          <PayeePage key={payee.id} payee={payee} others={all.filter((p) => p.id !== payee.id)} hidden={hidden.includes(payee)} categories={categories} onChange={onChange} onMode={onMode} onDone={change} onConfirm={setConfirm} />
+          <PayeePage
+            key={payee.id}
+            payee={payee}
+            others={all.filter((p) => p.id !== payee.id)}
+            hidden={hidden.includes(payee)}
+            categories={categories}
+            onChange={onChange}
+            onMode={onMode}
+            onDone={change}
+            onConfirm={setConfirm}
+          />
         )}
       </ios-nav-stack>
-      <ActionSheet open={confirm !== null} title={confirm?.title} action={confirm?.action ?? ''} onAction={() => confirm && change(confirm.change)} onCancel={() => setConfirm(null)} />
+      <ActionSheet
+        open={confirm !== null}
+        title={confirm?.title}
+        action={confirm?.action ?? ''}
+        onAction={() => confirm && change(confirm.change)}
+        onCancel={() => setConfirm(null)}
+      />
     </ios-sheet>
   );
 }
@@ -162,7 +196,15 @@ function PayeePage({
     <ios-page heading={payee.name}>
       <div className="ios-page-body">
         <Section>
-          <input className="ios-row ios-field" value={name} placeholder="Payee Name" aria-label="Payee Name" autoComplete="off" enterKeyHint="done" onInput={(e) => setName(e.currentTarget.value)} />
+          <input
+            className="ios-row ios-field"
+            value={name}
+            placeholder="Payee Name"
+            aria-label="Payee Name"
+            autoComplete="off"
+            enterKeyHint="done"
+            onInput={(e) => setName(e.currentTarget.value)}
+          />
         </Section>
         {n && problem && <p className="ios-section-footer">{problem}</p>}
         <Section>
@@ -172,19 +214,31 @@ function PayeePage({
             disabled={!made || 'problem' in made}
             onClick={() => {
               if (!made || 'problem' in made) return;
-              if (into) onConfirm({ title: `Combine “${payee.name}” into “${into.name}”? Its transactions, entered and scheduled, move to “${into.name}”, and “${payee.name}” is removed. This can’t be undone.`, action: 'Combine Payees', change: made.change });
+              if (into)
+                onConfirm({
+                  title: `Combine “${payee.name}” into “${into.name}”? Its transactions, entered and scheduled, move to “${into.name}”, and “${payee.name}” is removed. This can’t be undone.`,
+                  action: 'Combine Payees',
+                  change: made.change,
+                });
               else onDone(made.change);
             }}
           >
             {into ? `Combine with ${into.name}` : 'Rename Payee'}
           </button>
         </Section>
-        <p className="ios-section-footer">Its transactions keep it under the new name, and YNAB4 renames “{payee.name}” to it when importing.</p>
+        <p className="ios-section-footer">
+          Its transactions keep it under the new name, and YNAB4 renames “{payee.name}” to it when importing.
+        </p>
         <Section>
           <label className="ios-row">
             <span className="ios-row-label grow">{PAYEE_MODE_WORDS.title}</span>
             <span className="ios-row-value">{PAYEE_MODE_WORDS[shownMode]}</span>
-            <select className="ios-overlay" value={shownMode} aria-label={PAYEE_MODE_WORDS.title} onChange={(e) => chooseMode(e.currentTarget.value as Categorization)}>
+            <select
+              className="ios-overlay"
+              value={shownMode}
+              aria-label={PAYEE_MODE_WORDS.title}
+              onChange={(e) => chooseMode(e.currentTarget.value as Categorization)}
+            >
               {(['history', 'fixed', 'none'] as const).map((m) => (
                 <option key={m} value={m}>
                   {PAYEE_MODE_WORDS[m]}
@@ -196,7 +250,12 @@ function PayeePage({
             <label className="ios-row">
               <span className="ios-row-label grow">Category</span>
               <span className="ios-row-value">{category?.name ?? (always ? 'Choose' : 'None')}</span>
-              <select className="ios-overlay" value={category?.id ?? ''} aria-label="Category" onChange={(e) => pickCategory(e.currentTarget.value || null)}>
+              <select
+                className="ios-overlay"
+                value={category?.id ?? ''}
+                aria-label="Category"
+                onChange={(e) => pickCategory(e.currentTarget.value || null)}
+              >
                 <option value="">None</option>
                 {groups.map((g) => (
                   <optgroup key={g} label={g}>
@@ -218,7 +277,11 @@ function PayeePage({
             {modeProblem}
           </p>
         )}
-        <p className="ios-section-footer">{shownMode === 'none' ? 'Picking the payee fills in no category.' : 'Filled in as the payee is picked, where autofill fills in a category.'}</p>
+        <p className="ios-section-footer">
+          {shownMode === 'none'
+            ? 'Picking the payee fills in no category.'
+            : 'Filled in as the payee is picked, where autofill fills in a category.'}
+        </p>
         <RulesSection payee={payee} onChange={onChange} />
         {payee.rules.length > 0 && (
           <>
@@ -238,15 +301,27 @@ function PayeePage({
                 Rename Existing Transactions
               </button>
             </Section>
-            <p className="ios-section-footer">{renamed.length ? `Renames the transactions whose payee these rules match to “${payee.name}”.` : 'No other payee’s transactions match these rules.'}</p>
+            <p className="ios-section-footer">
+              {renamed.length
+                ? `Renames the transactions whose payee these rules match to “${payee.name}”.`
+                : 'No other payee’s transactions match these rules.'}
+            </p>
           </>
         )}
         <Section>
-          <button type="button" className="ios-row tinted" onClick={() => onDone({ hidePayee: payee.id, hidden: !hidden })}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            onClick={() => onDone({ hidePayee: payee.id, hidden: !hidden })}
+          >
             {hidden ? 'Show Payee' : 'Hide Payee'}
           </button>
         </Section>
-        <p className="ios-section-footer">{hidden ? 'Shown again, it is suggested as you enter a payee.' : 'A hidden payee keeps its transactions; it is no longer suggested as you enter a payee.'}</p>
+        <p className="ios-section-footer">
+          {hidden
+            ? 'Shown again, it is suggested as you enter a payee.'
+            : 'A hidden payee keeps its transactions; it is no longer suggested as you enter a payee.'}
+        </p>
       </div>
     </ios-page>
   );
@@ -258,12 +333,22 @@ function PayeePage({
  */
 function RulesSection({ payee, onChange }: { payee: Payee; onChange: (change: Change) => void }) {
   const [adding, setAdding] = useState<RuleOperator | null>(null);
-  const ruleRows = (rule: Pick<PayeeRuleRow, 'operator' | 'operand'>, label: string, set: (operator: RuleOperator, operand: string) => void, remove: () => void) => (
+  const ruleRows = (
+    rule: Pick<PayeeRuleRow, 'operator' | 'operand'>,
+    label: string,
+    set: (operator: RuleOperator, operand: string) => void,
+    remove: () => void,
+  ) => (
     <>
       <label className="ios-row">
         <span className="ios-row-label grow">{label}</span>
         <span className="ios-row-value">{rule.operator}</span>
-        <select className="ios-overlay" value={rule.operator} aria-label={`${label}: how it matches`} onChange={(e) => set(e.currentTarget.value as RuleOperator, rule.operand)}>
+        <select
+          className="ios-overlay"
+          value={rule.operator}
+          aria-label={`${label}: how it matches`}
+          onChange={(e) => set(e.currentTarget.value as RuleOperator, rule.operand)}
+        >
           {RULE_OPERATORS.map((o) => (
             <option key={o} value={o}>
               {o}
@@ -313,7 +398,12 @@ function RulesSection({ payee, onChange }: { payee: Payee; onChange: (change: Ch
         </Section>
       )}
       <Section>
-        <button type="button" className="ios-row tinted" disabled={adding !== null} onClick={() => setAdding('Contains')}>
+        <button
+          type="button"
+          className="ios-row tinted"
+          disabled={adding !== null}
+          onClick={() => setAdding('Contains')}
+        >
           Add Rename Rule
         </button>
       </Section>
@@ -344,7 +434,14 @@ function RuleText({ operand, label, onDone }: { operand: string; label: string; 
 function Chevron() {
   return (
     <svg className="rtl-mirror ios-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path d="M9 4.5l7.5 7.5L9 19.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 4.5l7.5 7.5L9 19.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

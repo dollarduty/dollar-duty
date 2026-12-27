@@ -12,7 +12,12 @@ export function MonthsButton() {
   const next = (most % MOST_MONTHS) + 1;
   return (
     <Tooltip text="Months shown">
-      <Button variant="bare" className="dd-quiet dd-bar-btn dd-months-btn" aria-label={`Months shown: ${most}`} onPress={() => choose(next)}>
+      <Button
+        variant="bare"
+        className="dd-quiet dd-bar-btn dd-months-btn"
+        aria-label={`Months shown: ${most}`}
+        onPress={() => choose(next)}
+      >
         <Icon name="calendar" size={14} />
         <span className="dd-months-count">{most}</span>
       </Button>

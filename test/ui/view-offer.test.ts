@@ -25,7 +25,11 @@ beforeEach(() => {
   crossed.clear();
   globalThis.matchMedia = ((query: string) =>
     /min-width/.test(query)
-      ? { matches: false, addEventListener: (_: string, f: () => void) => crossed.add(f), removeEventListener: (_: string, f: () => void) => crossed.delete(f) }
+      ? {
+          matches: false,
+          addEventListener: (_: string, f: () => void) => crossed.add(f),
+          removeEventListener: (_: string, f: () => void) => crossed.delete(f),
+        }
       : realMatchMedia(query)) as typeof matchMedia;
 });
 
@@ -48,7 +52,10 @@ function cross(view: View | null): void {
 }
 
 function mount(children: ReactNode) {
-  const device = { view: { get: () => 'phone', choose: vi.fn(), offer: (here: View) => (offered === here ? null : offered) }, site: SITE } as unknown as Device;
+  const device = {
+    view: { get: () => 'phone', choose: vi.fn(), offer: (here: View) => (offered === here ? null : offered) },
+    site: SITE,
+  } as unknown as Device;
   host = document.createElement('div');
   document.body.append(host);
   root = createRoot(host);
@@ -57,7 +64,10 @@ function mount(children: ReactNode) {
 }
 
 const bar = () => document.querySelector('.view-offer');
-const button = (name: string) => [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name) as HTMLButtonElement | undefined;
+const button = (name: string) =>
+  [...document.querySelectorAll('button')].find((b) => (b.getAttribute('aria-label') ?? b.textContent) === name) as
+    | HTMLButtonElement
+    | undefined;
 
 describe('the offer on the phone view', () => {
   it('shows only while the device would now get the desktop, and goes when the window narrows again', () => {

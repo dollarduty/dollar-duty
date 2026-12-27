@@ -2,7 +2,23 @@ import { useBack } from './back';
 import { SlideUp } from './slide-up';
 
 /** A confirmation from the bottom of the sheet, like UIAlertController's action sheet; `other` is a safer way out, offered below the action. */
-export function ActionSheet({ open, title, action, safe = false, other, onAction, onCancel }: { open: boolean; title?: string; action: string; /** The action takes nothing away for good, so it isn't red. */ safe?: boolean; other?: { label: string; run: () => void }; onAction: () => void; onCancel: () => void }) {
+export function ActionSheet({
+  open,
+  title,
+  action,
+  safe = false,
+  other,
+  onAction,
+  onCancel,
+}: {
+  open: boolean;
+  title?: string;
+  action: string /** The action takes nothing away for good, so it isn't red. */;
+  safe?: boolean;
+  other?: { label: string; run: () => void };
+  onAction: () => void;
+  onCancel: () => void;
+}) {
   useBack(open, onCancel);
   return (
     <>

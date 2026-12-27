@@ -30,7 +30,14 @@ function setup() {
   const origin = new Origin(io);
   origin.now = new Date(2026, 11, 22, 12).getTime();
   const budget = createBudget(origin.tab(io));
-  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => true, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+  const device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => true,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  } as unknown as Device;
   return { io, origin, budget, device };
 }
 
@@ -45,7 +52,8 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
-const button = (words: string) => [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(words));
+const button = (words: string) =>
+  [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(words));
 
 async function pickExport() {
   await act(() => button(W.sources.actual.title)?.click());
@@ -75,12 +83,24 @@ describe('importing from Actual Budget', () => {
   it('on desktop, shows Actual’s figures and makes the budget with the type chosen', async () => {
     const { io, budget, device } = setup();
     const made = vi.spyOn(budget, 'importBudget');
-    await act(() => render(createElement(DesktopProvider, { budgets: budget, device } as never, createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} })), host));
+    await act(() =>
+      render(
+        createElement(
+          DesktopProvider,
+          { budgets: budget, device } as never,
+          createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }),
+        ),
+        host,
+      ),
+    );
     await pickExport();
     expect(host.textContent).not.toContain(RULES_WORDS.importInstead.button);
     expect(host.textContent).toContain(P.differenceTitle(7, 9, 0));
     expect(host.textContent).toContain('Nothing changes in Actual');
-    await chooseType(host.querySelector<HTMLSelectElement>(`select[aria-label="${W.preview.typeOf('Visa')}"]`), 'CreditCard');
+    await chooseType(
+      host.querySelector<HTMLSelectElement>(`select[aria-label="${W.preview.typeOf('Visa')}"]`),
+      'CreditCard',
+    );
     await act(() => button(W.preview.importButton)?.click());
     await vi.waitFor(() => expect(made).toHaveBeenCalled());
     const path = await made.mock.results[0].value;
@@ -90,7 +110,20 @@ describe('importing from Actual Budget', () => {
   it('on the phone, the same', async () => {
     const { io, origin, budget, device } = setup();
     let path = '';
-    await act(() => render(createElement(DeviceProvider, { value: device }, createElement(BudgetProvider, { value: budget }, createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: (p) => (path = p) }))), host));
+    await act(() =>
+      render(
+        createElement(
+          DeviceProvider,
+          { value: device },
+          createElement(
+            BudgetProvider,
+            { value: budget },
+            createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: (p) => (path = p) }),
+          ),
+        ),
+        host,
+      ),
+    );
     await pickExport();
     expect(host.textContent).not.toContain(RULES_WORDS.importInstead.button);
     expect(host.textContent).toContain(P.differenceTitle(7, 9, 0));

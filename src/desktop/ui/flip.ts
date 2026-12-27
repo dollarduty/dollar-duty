@@ -44,10 +44,13 @@ export function useFlip(body: RefObject<HTMLElement | null>, list: string) {
     // The rows both redraws show, in each one's order: the same order, and nothing came or went, is no move.
     const kept = order.filter((id) => was.tops.has(id));
     const keptBefore = was.order.filter((id) => tops.has(id));
-    if (kept.length === order.length && kept.length === was.order.length && kept.every((id, i) => keptBefore[i] === id)) return;
+    if (kept.length === order.length && kept.length === was.order.length && kept.every((id, i) => keptBefore[i] === id))
+      return;
     const first = rows.get(order[0])?.[0];
     const rowHeight = first?.offsetHeight || 30;
-    const moves = kept.map((id) => ({ id, dy: (was.tops.get(id) ?? 0) - (tops.get(id) ?? 0) })).filter((m) => Math.abs(m.dy) >= 1);
+    const moves = kept
+      .map((id) => ({ id, dy: (was.tops.get(id) ?? 0) - (tops.get(id) ?? 0) }))
+      .filter((m) => Math.abs(m.dy) >= 1);
     if (moves.filter((m) => Math.abs(m.dy) > rowHeight * JUMP_ROWS).length > MOST_JUMPS) return;
     // Only what is on screen, or comes onto it: a glide nobody sees costs a frame for nothing.
     const duration = motionMs('--d-dur-move');
@@ -56,7 +59,10 @@ export function useFlip(body: RefObject<HTMLElement | null>, list: string) {
         const box = row.getBoundingClientRect();
         if (box.bottom < 0 && box.bottom + dy < 0) continue;
         if (box.top > innerHeight && box.top + dy > innerHeight) continue;
-        row.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+        row.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], {
+          duration,
+          easing: 'cubic-bezier(0.2, 0, 0, 1)',
+        });
       }
     }
   });

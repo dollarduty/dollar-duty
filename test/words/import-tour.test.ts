@@ -8,7 +8,8 @@ import { cardMonths } from '../import/card-months';
 
 const monthName = (m: string) => ({ '2026-11': 'November 2026', '2026-12': 'December 2026' })[m] ?? m;
 const isZero = (n: number) => Math.abs(n) < 0.005;
-const read = (t: TourText) => t.map((p) => (typeof p === 'string' ? p : `[${p.signed && p.amount > 0 ? '+' : ''}${p.amount}]`)).join('');
+const read = (t: TourText) =>
+  t.map((p) => (typeof p === 'string' ? p : `[${p.signed && p.amount > 0 ? '+' : ''}${p.amount}]`)).join('');
 
 describe('the tour after an nYNAB import', () => {
   const { report } = nynabToBudget(cardMonths(), { currencyLocale: 'hi_IN', dateLocale: 'hi_IN' }, '2026-11-20');
@@ -26,10 +27,14 @@ describe('the tour after an nYNAB import', () => {
       ['end', 'available-to-budget'],
     ]);
     expect(read(steps[0].body)).toMatch(/^All 2 accounts have the same balances/);
-    expect(read(steps[1].body)).toBe('YNAB showed [7000] Ready to Assign for November 2026. Here, Available to Budget is [7500]: [500] more. The next steps show where every bit of that comes from.');
+    expect(read(steps[1].body)).toBe(
+      'YNAB showed [7000] Ready to Assign for November 2026. Here, Available to Budget is [7500]: [500] more. The next steps show where every bit of that comes from.',
+    );
     expect(read(steps[3].body)).toContain('[8450] still to pay off');
     expect(read(steps[3].body)).toMatch(/Here: \[\+8450\]\.$/);
-    expect(read(steps[6].body)).toBe('YNAB’s [7000] and the steps you’ve seen make [7500], with nothing left unexplained. In December 2026, YNAB shows [500] and this budget [6900], for the same reasons.');
+    expect(read(steps[6].body)).toBe(
+      'YNAB’s [7000] and the steps you’ve seen make [7500], with nothing left unexplained. In December 2026, YNAB shows [500] and this budget [6900], for the same reasons.',
+    );
   });
 
   it('says plainly when the steps don’t add up', () => {
@@ -41,7 +46,11 @@ describe('the tour after an nYNAB import', () => {
   });
 
   it('has nothing to walk when the figures are the same', () => {
-    const steps = importTourSteps({ accounts: 1, walks: [{ month: '2026-11', source: 10, ours: 10, lines: [] }] }, monthName, isZero);
+    const steps = importTourSteps(
+      { accounts: 1, walks: [{ month: '2026-11', source: 10, ours: 10, lines: [] }] },
+      monthName,
+      isZero,
+    );
     expect(steps.map((s) => s.id)).toEqual(['accounts', 'same', 'end']);
     expect(read(steps[0].body)).toMatch(/^Your account has the same balance/);
   });

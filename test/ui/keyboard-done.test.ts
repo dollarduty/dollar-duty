@@ -96,7 +96,26 @@ describe('the done key of the keyboard', () => {
 
 describe('the Memo field of the transaction sheet', () => {
   const lists = {
-    accounts: [{ id: 'CHK', name: 'Checking', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false }],
+    accounts: [
+      {
+        id: 'CHK',
+        name: 'Checking',
+        onBudget: true,
+        type: 'Checking',
+        note: '',
+        hidden: false,
+        deletable: false,
+        cleared: 0,
+        uncleared: 0,
+        balance: 0,
+        reconciled: 0,
+        lastReconciled: null,
+        nextCheckNumber: 1,
+        toReconcile: [],
+        transactions: [],
+        more: false,
+      },
+    ],
     categories: [],
     payees: [],
     currency: currencyOf('en_US', null, 'en_US'),

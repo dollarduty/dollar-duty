@@ -39,5 +39,7 @@ export function requireVersion(ctx: AgentContext, expected: string): void {
   }
   const changed = [...counters(ctx)].filter(([letter, n]) => n > (seen.get(letter) ?? -1)).map(([letter]) => letter);
   if (changed.length)
-    throw new Error(`The budget changed on another device (${changed.join(', ')}) since version ${expected || '(empty)'} was read, so nothing was written. Read it again, check, and retry with --expect ${budgetVersion(ctx)}.`);
+    throw new Error(
+      `The budget changed on another device (${changed.join(', ')}) since version ${expected || '(empty)'} was read, so nothing was written. Read it again, check, and retry with --expect ${budgetVersion(ctx)}.`,
+    );
 }

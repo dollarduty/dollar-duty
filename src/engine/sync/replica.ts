@@ -81,10 +81,18 @@ export class Replica {
   importDiffs(diffs: SyncDiff[]): ImportReport {
     const dataVersion = highestDataVersion(diffs.map((diff) => diff.dataVersion));
     if (compareDataVersions(dataVersion, this.maxDataVersion) > 0) {
-      throw new FormatVersionTooHighError(`These changes use data version ${dataVersion}, newer than the ${this.maxDataVersion} this app reads`);
+      throw new FormatVersionTooHighError(
+        `These changes use data version ${dataVersion}, newer than the ${this.maxDataVersion} this app reads`,
+      );
     }
     const { versions, end } = gatherDiffs(diffs);
-    const report: ImportReport = { imported: diffs.length, created: [], overwritten: [], conflicts: [], aggregateArrays: [] };
+    const report: ImportReport = {
+      imported: diffs.length,
+      created: [],
+      overwritten: [],
+      conflicts: [],
+      aggregateArrays: [],
+    };
     const hadOwnChanges = this.hasOwnChanges();
     this.importing = new Undo(this);
     try {
@@ -128,7 +136,11 @@ export class Replica {
       }
       const { localWins, rule } = meeting;
       report.conflicts.push({
-        entityId, local: String(local.entityVersion), incoming: String(incoming.entity.entityVersion), kept: localWins, rule,
+        entityId,
+        local: String(local.entityVersion),
+        incoming: String(incoming.entity.entityVersion),
+        kept: localWins,
+        rule,
       });
       if (!localWins) this.takeOver(local, incoming, report);
       if (rule !== 'both-resolved') needsStamp = true;
@@ -156,7 +168,11 @@ export class Replica {
       }
       for (const child of children) {
         // Being in the list says whose child it is and of what kind, should the child itself not.
-        this.putAsGiven({ entityType: spec.childType, [spec.parentKey]: parentId, ...(child as Partial<Entity>) } as Entity);
+        this.putAsGiven({
+          entityType: spec.childType,
+          [spec.parentKey]: parentId,
+          ...(child as Partial<Entity>),
+        } as Entity);
       }
       if (children.length === 0) this.childless.set(childlessKey(parentId, spec.property), true);
     }

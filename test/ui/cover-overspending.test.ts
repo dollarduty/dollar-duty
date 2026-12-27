@@ -35,7 +35,13 @@ describe('overspentCategories', () => {
   it('lists the month’s overspent categories in budget order, hidden ones last, marking credit overspending', () => {
     const income = { ...category('I', 'Income', 'Inflow'), income: true };
     const books = category('C', 'Fun', 'Books');
-    const month = october({ A: [0, -4000, -4000, 'credit'], B: [0, 0, 0], C: [0, -500, -500], I: [0, 5000, 5000], H: [0, -100, -100] });
+    const month = october({
+      A: [0, -4000, -4000, 'credit'],
+      B: [0, 0, 0],
+      C: [0, -500, -500],
+      I: [0, 5000, 5000],
+      H: [0, -100, -100],
+    });
     const rows = overspentCategories([income, food, fuel, books], month.categories, [old]);
     expect(rows.map(({ c, credit }) => [c.name, credit])).toEqual([
       ['Food', true],
@@ -47,7 +53,10 @@ describe('overspentCategories', () => {
 
 describe('the Cover bar', () => {
   it('sits right under Available to Budget with the count, and opens the overspent categories', async () => {
-    const plan = mount({ categories: [food, fuel], months: [october({ A: [0, -4000, -4000, 'credit'], B: [0, -2800, -2800] })] });
+    const plan = mount({
+      categories: [food, fuel],
+      months: [october({ A: [0, -4000, -4000, 'credit'], B: [0, -2800, -2800] })],
+    });
     const atb = page(plan).querySelector('.atb')!;
     const bar = cover(plan)!;
     expect(atb.nextElementSibling).toBe(bar);
@@ -71,7 +80,10 @@ describe('the Cover bar', () => {
       ['Fuel', money(-2800), 'pick-amount neg'],
     ]);
     // Each figure has .money, so Hide Amounts blurs it as it blurs every other figure in the app.
-    expect([...sheet.querySelectorAll('.cover-row .pick-amount .money')].map(text)).toEqual([money(-4000), money(-2800)]);
+    expect([...sheet.querySelectorAll('.cover-row .pick-amount .money')].map(text)).toEqual([
+      money(-4000),
+      money(-2800),
+    ]);
   });
 
   it('is left off a month shown beside the live one while paging', async () => {
@@ -98,7 +110,11 @@ describe('the Cover bar', () => {
   });
 
   it('counts a hidden overspent category and lists it', async () => {
-    const plan = mount({ categories: [food], hiddenCategories: [old], months: [october({ A: [0, 0, 0], H: [0, -100, -100] })] });
+    const plan = mount({
+      categories: [food],
+      hiddenCategories: [old],
+      months: [october({ A: [0, 0, 0], H: [0, -100, -100] })],
+    });
     expect(text(cover(plan)!.querySelector('.cover-label'))).toBe('Overspent category');
     await act(() => cover(plan)!.click());
     const rows = [...document.querySelectorAll('.cover-row')].map((r) => text(r.querySelector('.ios-row-label')));

@@ -15,7 +15,11 @@ import { join, StoreFailure, type SyncIO } from '../../sync/io';
 import { monthOfCategoryBudget } from '../../core/schema';
 
 export type Move =
-  | (MoveBase & { kind: 'moved'; /** Where the money came from. */ from: string; /** Moved, more than 0. */ amount: number })
+  | (MoveBase & {
+      kind: 'moved' /** Where the money came from. */;
+      from: string /** Moved, more than 0. */;
+      amount: number;
+    })
   /** A change whose amount before is known: `amount` is after − before, below 0 when money was taken out. */
   | (MoveBase & { kind: 'assigned'; amount: number; before: number; after: number })
   /** A change whose amount before can't be proven from the folder: only what it was set to. */
@@ -71,7 +75,12 @@ const READS_AT_ONCE = 8;
  * The budget at `budgetPath`'s Recent Moves, from every diff in its folder. `digits` is the currency's decimal places:
  * amounts are counted in whole minor units, as the budget's math counts them.
  */
-export async function recentMoves(io: SyncIO, budgetPath: string, digits: number, cache: MovesCache = newMovesCache()): Promise<RecentMoves> {
+export async function recentMoves(
+  io: SyncIO,
+  budgetPath: string,
+  digits: number,
+  cache: MovesCache = newMovesCache(),
+): Promise<RecentMoves> {
   const state = await readFolder(io, budgetPath);
   const names = new Map(state.devices.map(({ device: d }) => [d.shortDeviceId, d.friendlyName ?? '']));
   const listed = await listDiffs(io, state);
@@ -113,7 +122,11 @@ async function readAll(io: SyncIO, listed: PlanInput<DiffRef>[], cache: MovesCac
   return { diffs, unreadable };
 }
 
-async function readBase(io: SyncIO, state: Awaited<ReturnType<typeof readFolder>>, cache: MovesCache): Promise<Base | null> {
+async function readBase(
+  io: SyncIO,
+  state: Awaited<ReturnType<typeof readFolder>>,
+  cache: MovesCache,
+): Promise<Base | null> {
   for (const d of snapshotCandidates(state.devices.map((x) => x.device))) {
     const key = `${d.deviceGUID} ${d.knowledgeInFullBudgetFile}`;
     if (cache.snapshot?.key === key) return cache.snapshot.base;
@@ -136,9 +149,16 @@ async function readBase(io: SyncIO, state: Awaited<ReturnType<typeof readFolder>
 const leq = (a: VV, b: VV) => dominates(b, a);
 
 /** The moves in `diffs`, against the snapshot `base`. Exported for tests. */
-export function movesOf(diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[], base: Base | null, names: Map<string, string>, digits: number, unreadable = 0): RecentMoves {
+export function movesOf(
+  diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[],
+  base: Base | null,
+  names: Map<string, string>,
+  digits: number,
+  unreadable = 0,
+): RecentMoves {
   const scale = 10 ** digits;
-  const minor = (x: unknown): number | null => (typeof x === 'number' && Number.isFinite(x) ? Math.round(x * scale) : null);
+  const minor = (x: unknown): number | null =>
+    typeof x === 'number' && Number.isFinite(x) ? Math.round(x * scale) : null;
 
   // Every version of every category budget the diffs hold. A version is the writer's own when its letter is the diff's;
   // one passed on in another device's diff says nothing of what its writer knew.
@@ -153,7 +173,11 @@ export function movesOf(diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[], 
       versions.set(item.entityId, byStamp);
       const key = `${stamp.device}-${stamp.counter}`;
       if (byStamp.get(key)?.knows && !own) continue;
-      byStamp.set(key, { covers: new Map([[stamp.device, stamp.counter]]), knows: own ? diff.startVersion : null, entity: item });
+      byStamp.set(key, {
+        covers: new Map([[stamp.device, stamp.counter]]),
+        knows: own ? diff.startVersion : null,
+        entity: item,
+      });
     }
   }
 
@@ -190,7 +214,8 @@ export function movesOf(diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[], 
       if (baseKnown && leq(v.covers, base.knowledge)) continue; // the snapshot has it, or what replaced it
       known.push(v);
     }
-    if (baseKnown) known.push({ covers: base.knowledge, knows: base.knowledge, entity: base.mcb.get(entityId) ?? null });
+    if (baseKnown)
+      known.push({ covers: base.knowledge, knows: base.knowledge, entity: base.mcb.get(entityId) ?? null });
     const last = known.find((m) => m.knows && known.every((v) => v === m || leq(v.covers, m.knows as VV)));
     if (!last?.knows) return undefined;
     // A version the folder no longer holds could be newer than `last`, unless its writer (or the snapshot) knew it.
@@ -218,7 +243,14 @@ export function movesOf(diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[], 
       if (!stamp || stamp.device !== diff.shortDeviceId || !month || !categoryId || after === null) return;
       const id = `${input.ref.file}#${i}`;
       const was = before(diff, item.entityId, `${stamp.device}-${stamp.counter}`);
-      const prior = was === undefined ? undefined : was.entity === null ? 0 : was.entity.isTombstone ? undefined : minor(was.entity.budgeted ?? 0);
+      const prior =
+        was === undefined
+          ? undefined
+          : was.entity === null
+            ? 0
+            : was.entity.isTombstone
+              ? undefined
+              : minor(was.entity.budgeted ?? 0);
       if (prior === undefined || prior === null) {
         out.push({ ...common, id, month, categoryId, kind: 'set', after: after / scale, seq, i });
         return;
@@ -231,19 +263,42 @@ export function movesOf(diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[], 
       const up = ups.find((u) => u.month === down.month && u.delta === -down.delta);
       if (up) {
         ups.splice(ups.indexOf(up), 1);
-        out.push({ ...common, id: `${input.ref.file}#${down.i}+${up.i}`, month: up.month, categoryId: up.categoryId, kind: 'moved', from: down.categoryId, amount: up.delta / scale, seq, i: Math.min(up.i, down.i) });
+        out.push({
+          ...common,
+          id: `${input.ref.file}#${down.i}+${up.i}`,
+          month: up.month,
+          categoryId: up.categoryId,
+          kind: 'moved',
+          from: down.categoryId,
+          amount: up.delta / scale,
+          seq,
+          i: Math.min(up.i, down.i),
+        });
       } else out.push(assigned(down));
     }
     for (const up of ups) out.push(assigned(up));
     moves.push(...out);
 
     function assigned(r: (typeof ups)[number]): Move & { seq: number; i: number } {
-      return { ...common, id: `${input.ref.file}#${r.i}`, month: r.month, categoryId: r.categoryId, kind: 'assigned', amount: r.delta / scale, before: r.before / scale, after: r.after / scale, seq, i: r.i };
+      return {
+        ...common,
+        id: `${input.ref.file}#${r.i}`,
+        month: r.month,
+        categoryId: r.categoryId,
+        kind: 'assigned',
+        amount: r.delta / scale,
+        before: r.before / scale,
+        after: r.after / scale,
+        seq,
+        i: r.i,
+      };
     }
   });
   // Newest first: by when published, and where that is the same or unknown, later in the replay first, and within a
   // diff, later in it first.
-  moves.sort((a, b) => (b.at ?? Number.NEGATIVE_INFINITY) - (a.at ?? Number.NEGATIVE_INFINITY) || b.seq - a.seq || b.i - a.i);
+  moves.sort(
+    (a, b) => (b.at ?? Number.NEGATIVE_INFINITY) - (a.at ?? Number.NEGATIVE_INFINITY) || b.seq - a.seq || b.i - a.i,
+  );
   return { moves: moves.map(({ seq: _, i: __, ...m }) => m), unreadable, noSnapshot: !base };
 }
 
@@ -251,7 +306,10 @@ export function movesOf(diffs: { input: PlanInput<DiffRef>; diff: SyncDiff }[], 
 function replayOrder<T extends { input: PlanInput<DiffRef> }>(diffs: T[]): T[] {
   if (!diffs.length) return [];
   const from = diffs.map((d) => d.input.name.start).reduce((a, b) => meet(a, b));
-  const plan = planImport(from, diffs.map((d) => ({ name: d.input.name, ref: d })));
+  const plan = planImport(
+    from,
+    diffs.map((d) => ({ name: d.input.name, ref: d })),
+  );
   const order = [...plan.alreadyKnown, ...plan.canImport, ...plan.cantImport].map((c) => c.ref);
   return order;
 }

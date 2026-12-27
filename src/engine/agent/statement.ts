@@ -106,7 +106,19 @@ export interface DiffStatementResult {
   balanceCheck: BalanceCheck | null;
 }
 
-const MAP_KEYS = ['date', 'payee', 'category', 'memo', 'amount', 'outflow', 'inflow', 'debit', 'credit', 'check', 'dateOrder'] as const;
+const MAP_KEYS = [
+  'date',
+  'payee',
+  'category',
+  'memo',
+  'amount',
+  'outflow',
+  'inflow',
+  'debit',
+  'credit',
+  'check',
+  'dateOrder',
+] as const;
 
 function parseMap(raw: string | StatementMap): StatementMap {
   let object: unknown;
@@ -131,7 +143,8 @@ function parseMap(raw: string | StatementMap): StatementMap {
   if (!object || typeof object !== 'object' || Array.isArray(object)) throw new Error('--map must name columns.');
   const out: Partial<StatementMap> & Record<string, unknown> = {};
   for (const [key, value] of Object.entries(object as Record<string, unknown>)) {
-    if (!(MAP_KEYS as readonly string[]).includes(key)) throw new Error(`Unknown column map field: ${key} (known: ${MAP_KEYS.join(', ')})`);
+    if (!(MAP_KEYS as readonly string[]).includes(key))
+      throw new Error(`Unknown column map field: ${key} (known: ${MAP_KEYS.join(', ')})`);
     if (value === undefined || value === null || value === '') continue;
     if (key === 'dateOrder') {
       const order = String(value).toUpperCase();
@@ -140,7 +153,8 @@ function parseMap(raw: string | StatementMap): StatementMap {
     } else out[key] = String(value);
   }
   if (!out.date) throw new Error('A column map needs date.');
-  if (!out.amount && !out.outflow && !out.inflow && !out.debit && !out.credit) throw new Error('A column map needs amount, outflow/inflow or debit/credit.');
+  if (!out.amount && !out.outflow && !out.inflow && !out.debit && !out.credit)
+    throw new Error('A column map needs amount, outflow/inflow or debit/credit.');
   return out as StatementMap;
 }
 
@@ -226,8 +240,11 @@ function transformCsv(text: string, map: StatementMap): string {
   const outflowAt = srcIndex(header, map.outflow ?? map.debit);
   const inflowAt = srcIndex(header, map.inflow ?? map.credit);
   if (!useOutflow && amountAt < 0) throw new Error(`The CSV has no column “${map.amount ?? ''}” for amount.`);
-  if (useOutflow && outflowAt < 0 && inflowAt < 0) throw new Error('The CSV has no debit/credit or outflow/inflow column.');
-  const outHeader = useOutflow ? ['Date', 'Payee', 'Category', 'Memo', 'Outflow', 'Inflow', 'Check'] : ['Date', 'Payee', 'Category', 'Memo', 'Amount', 'Check'];
+  if (useOutflow && outflowAt < 0 && inflowAt < 0)
+    throw new Error('The CSV has no debit/credit or outflow/inflow column.');
+  const outHeader = useOutflow
+    ? ['Date', 'Payee', 'Category', 'Memo', 'Outflow', 'Inflow', 'Check']
+    : ['Date', 'Payee', 'Category', 'Memo', 'Amount', 'Check'];
   const rows = [outHeader.join(sep)];
   for (const line of lines) {
     const v = splitCsvLine(line, sep);
@@ -259,11 +276,16 @@ function parseJsonStatement(text: string): ParsedStatement {
     if (o.closingBalance !== undefined) closingBalance = o.closingBalance as string | number;
     else if (o.closing !== undefined) closingBalance = o.closing as string | number;
   }
-  if (!Array.isArray(rows)) throw new Error('The statement JSON must be an array of rows, or an object with a rows array.');
+  if (!Array.isArray(rows))
+    throw new Error('The statement JSON must be an array of rows, or an object with a rows array.');
   return { rows: rows as StatementRowInput[], openingBalance, closingBalance, source: 'json' };
 }
 
-function parseStatementFile(input: DiffStatementInput, view: ReturnType<typeof requireView>, sidecar: Record<string, StatementMap>): Promise<{ parsed: ParsedStatement; map?: StatementMap; mapChanged: boolean }> {
+function parseStatementFile(
+  input: DiffStatementInput,
+  view: ReturnType<typeof requireView>,
+  sidecar: Record<string, StatementMap>,
+): Promise<{ parsed: ParsedStatement; map?: StatementMap; mapChanged: boolean }> {
   let fileName = input.fileName ?? 'statement';
   let ext = /\.([^.]+)$/.exec(fileName)?.[1]?.toLowerCase();
   const bytes = input.bytes ? Uint8Array.from(input.bytes) : new TextEncoder().encode(input.text ?? '');
@@ -304,7 +326,8 @@ function parseStatementFile(input: DiffStatementInput, view: ReturnType<typeof r
   const read = readFiles([{ name: workName, bytes: fileBytes }], view.currency.digits);
   if (read.problems.length) throw new Error(read.problems.join(' '));
   if (!read.accounts.length) throw new Error('The statement file has no transactions.');
-  if (read.accounts.length > 1) throw new Error('The statement file has more than one account; split it into one file per account.');
+  if (read.accounts.length > 1)
+    throw new Error('The statement file has more than one account; split it into one file per account.');
   const accountFile = read.accounts[0];
   const choices = startingChoices(accountFile, view.currency.dateLocale);
   if (map?.dateOrder) choices.order = map.dateOrder;
@@ -312,7 +335,14 @@ function parseStatementFile(input: DiffStatementInput, view: ReturnType<typeof r
   if (!rows) throw new Error('The statement dates could not be read in this date order.');
   return Promise.resolve({
     parsed: {
-      rows: rows.map((r) => ({ date: r.date, amount: r.amount, payee: r.payee, memo: r.memo ?? '', category: r.category ?? undefined, checkNumber: r.checkNumber ?? undefined })),
+      rows: rows.map((r) => ({
+        date: r.date,
+        amount: r.amount,
+        payee: r.payee,
+        memo: r.memo ?? '',
+        category: r.category ?? undefined,
+        checkNumber: r.checkNumber ?? undefined,
+      })),
       source: 'file',
       bank,
     },
@@ -341,8 +371,10 @@ export async function diffStatement(ctx: AgentContext, input: DiffStatementInput
     const out = await parseStatementFile(input, view, sidecar.statementMaps);
     parsed = {
       ...out.parsed,
-      ...(out.parsed.openingBalance === undefined && input.openingBalance !== undefined && { openingBalance: input.openingBalance }),
-      ...(out.parsed.closingBalance === undefined && input.closingBalance !== undefined && { closingBalance: input.closingBalance }),
+      ...(out.parsed.openingBalance === undefined &&
+        input.openingBalance !== undefined && { openingBalance: input.openingBalance }),
+      ...(out.parsed.closingBalance === undefined &&
+        input.closingBalance !== undefined && { closingBalance: input.closingBalance }),
     };
     savedMap = out.map;
     mapChanged = out.mapChanged;
@@ -428,9 +460,12 @@ export async function diffStatement(ctx: AgentContext, input: DiffStatementInput
       });
       continue;
     }
-    const samePayee = (r: typeof accountRows[number]) => s.payee !== '' && r.payee.toLowerCase() === s.payee.toLowerCase();
+    const samePayee = (r: (typeof accountRows)[number]) =>
+      s.payee !== '' && r.payee.toLowerCase() === s.payee.toLowerCase();
     const sameDayUnused = accountRows.filter((r) => !usedAccount.has(r.id) && r.date === s.date);
-    const nearUnused = accountRows.filter((r) => !usedAccount.has(r.id) && samePayee(r) && Math.abs(daysBetween(r.date, s.date)) <= 3);
+    const nearUnused = accountRows.filter(
+      (r) => !usedAccount.has(r.id) && samePayee(r) && Math.abs(daysBetween(r.date, s.date)) <= 3,
+    );
     const mismatch = sameDayUnused.find(samePayee) ?? sameDayUnused[0] ?? nearUnused[0];
     if (mismatch) {
       usedAccount.add(mismatch.id);
@@ -480,13 +515,19 @@ export async function diffStatement(ctx: AgentContext, input: DiffStatementInput
   const f = currency.format;
   const lines = [`${account.name}: ${rows.length} statement row${rows.length === 1 ? '' : 's'}`];
   lines.push(`Missing (${missing.length}):${missing.length ? '' : ' none'}`);
-  for (const m of missing) lines.push(`  row ${m.row}: ${m.date} ${m.payee || '(no payee)'} ${f(m.amount)} — ${m.reason}`);
+  for (const m of missing)
+    lines.push(`  row ${m.row}: ${m.date} ${m.payee || '(no payee)'} ${f(m.amount)} — ${m.reason}`);
   lines.push(`Duplicate (${duplicates.length}):${duplicates.length ? '' : ' none'}`);
-  for (const d of duplicates) lines.push(`  row ${d.row}: ${d.date} ${d.payee || '(no payee)'} ${f(d.amount)} — ${d.reason}`);
+  for (const d of duplicates)
+    lines.push(`  row ${d.row}: ${d.date} ${d.payee || '(no payee)'} ${f(d.amount)} — ${d.reason}`);
   lines.push(`Amount mismatch (${amountMismatches.length}):${amountMismatches.length ? '' : ' none'}`);
-  for (const m of amountMismatches) lines.push(`  row ${m.row}: ${m.statementDate} ${m.statementPayee || '(no payee)'} ${f(m.statementAmount)} vs ${f(m.existingAmount)} (${f(m.difference)} difference) — ${m.reason}`);
+  for (const m of amountMismatches)
+    lines.push(
+      `  row ${m.row}: ${m.statementDate} ${m.statementPayee || '(no payee)'} ${f(m.statementAmount)} vs ${f(m.existingAmount)} (${f(m.difference)} difference) — ${m.reason}`,
+    );
   lines.push(`Wrong account (${wrongAccount.length}):${wrongAccount.length ? '' : ' none'}`);
-  for (const w of wrongAccount) lines.push(`  row ${w.row}: ${w.date} ${w.payee || '(no payee)'} ${f(w.amount)} — ${w.reason}`);
+  for (const w of wrongAccount)
+    lines.push(`  row ${w.row}: ${w.date} ${w.payee || '(no payee)'} ${f(w.amount)} — ${w.reason}`);
   if (balanceCheck) {
     lines.push(
       `Balance check: opening ${f(balanceCheck.opening)} + rows ${f(balanceCheck.rowsTotal)} = ${f(balanceCheck.expectedClosing)}; closing ${f(balanceCheck.closing)} — ${
@@ -497,7 +538,12 @@ export async function diffStatement(ctx: AgentContext, input: DiffStatementInput
   return {
     summary: lines.join('\n'),
     account: { id: account.id, name: account.name },
-    statement: { rows: rows.length, source: parsed.source, bank: parsed.bank ?? null, ...(savedMap && { map: savedMap }) },
+    statement: {
+      rows: rows.length,
+      source: parsed.source,
+      bank: parsed.bank ?? null,
+      ...(savedMap && { map: savedMap }),
+    },
     missing,
     duplicates,
     amountMismatches,

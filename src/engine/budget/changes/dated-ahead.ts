@@ -9,7 +9,12 @@ import type { Change } from './record';
  * for an import, which the bank has seen: moving it would delete it. `source` is read here because the edit approves it,
  * after which the view no longer tells an import from the rest.
  */
-export function movedAhead(change: Change, facts: readonly Fact[], today: string, budget: ReadonlyMap<string, Entity>): string | undefined {
+export function movedAhead(
+  change: Change,
+  facts: readonly Fact[],
+  today: string,
+  budget: ReadonlyMap<string, Entity>,
+): string | undefined {
   if (!('edit' in change) || String(budget.get(change.edit)?.source ?? '').startsWith('Imported')) return undefined;
   const date = facts.find((f) => f.field === 'date' && f.key === change.edit);
   return date && String(date.before) <= today && String(date.after) > today ? change.edit : undefined;
@@ -21,7 +26,10 @@ export function movedAhead(change: Change, facts: readonly Fact[], today: string
  * likelier a slip, and for the other side of a split's line, which moves with its split. `losesCheck`: a schedule has no
  * check number.
  */
-export function scheduleOffer(view: Pick<BudgetData, 'accounts' | 'hiddenAccounts'> & { today: string }, id: string): { change: Change; losesCheck: boolean } | null {
+export function scheduleOffer(
+  view: Pick<BudgetData, 'accounts' | 'hiddenAccounts'> & { today: string },
+  id: string,
+): { change: Change; losesCheck: boolean } | null {
   for (const a of [...view.accounts, ...view.hiddenAccounts]) {
     const t = a.transactions.find((x) => x.id === id);
     if (!t) continue;

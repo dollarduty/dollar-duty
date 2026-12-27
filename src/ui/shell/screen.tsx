@@ -31,7 +31,17 @@ type Tab = 'budget' | 'accounts' | 'activity' | 'reports';
 const TAB_ORDER: readonly Tab[] = ['budget', 'activity', 'accounts', 'reports'];
 
 /** The signed-in app: its four tabs and the sheets over them. Budget pulls down to sync; Settings syncs too. */
-export function Main({ view, open, onSignOut, offline }: { view: BudgetView; open: OpenBudget; onSignOut: () => void; offline?: { close: () => void } | null }) {
+export function Main({
+  view,
+  open,
+  onSignOut,
+  offline,
+}: {
+  view: BudgetView;
+  open: OpenBudget;
+  onSignOut: () => void;
+  offline?: { close: () => void } | null;
+}) {
   const budgets = useBudget();
   const { settings } = useDevice();
   const [showSettings, setShowSettings] = useState(false);
@@ -80,7 +90,9 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
   }, [leaving, tab]);
 
   // Activity's category filter, kept for the session per budget, so the tab comes back narrowed as it was left.
-  const [categories, setCategories] = useState<ReadonlySet<string>>(() => memory.activityCategories.get(view.path) ?? new Set());
+  const [categories, setCategories] = useState<ReadonlySet<string>>(
+    () => memory.activityCategories.get(view.path) ?? new Set(),
+  );
   const chooseCategories = (next: Set<string>) => {
     memory.activityCategories.set(view.path, next);
     setCategories(next);
@@ -100,12 +112,20 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
       if (from === document) {
         const { scrollHeight } = document.documentElement;
         const top = window.scrollY;
-        return { top, room: hasRoomToScroll(scrollHeight, window.innerHeight, 0), bottom: atBottom(top, scrollHeight, window.innerHeight) };
+        return {
+          top,
+          room: hasRoomToScroll(scrollHeight, window.innerHeight, 0),
+          bottom: atBottom(top, scrollHeight, window.innerHeight),
+        };
       }
       const el = from as Element;
       const paddingBottom = parseFloat(getComputedStyle(el).paddingBottom) || 0;
       const top = el.scrollTop;
-      return { top, room: hasRoomToScroll(el.scrollHeight, el.clientHeight, paddingBottom), bottom: atBottom(top, el.scrollHeight, el.clientHeight) };
+      return {
+        top,
+        room: hasRoomToScroll(el.scrollHeight, el.clientHeight, paddingBottom),
+        bottom: atBottom(top, el.scrollHeight, el.clientHeight),
+      };
     };
     const settle = () => {
       const from = motion.current.from as EventTarget | null;
@@ -123,7 +143,10 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
       setAway(motion.current.away);
       if (from !== watched) {
         watching.disconnect();
-        const watch = from === document ? [document.body, document.documentElement] : [from as Element, ...(from as Element).children];
+        const watch =
+          from === document
+            ? [document.body, document.documentElement]
+            : [from as Element, ...(from as Element).children];
         for (const el of watch) watching.observe(el as Element, { box: el === from ? 'content-box' : 'border-box' });
         watched = from;
       }
@@ -151,7 +174,12 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
   const [acting, setActing] = useState<BudgetAct | null>(null);
   const openSettings = () => setShowSettings(true);
   const tourOpen =
-    tab === 'budget' && !tourDone && !showSettings && view.loaded && starterOf(settings).isNew(view.path) && !starterTourSeen(open.settings());
+    tab === 'budget' &&
+    !tourDone &&
+    !showSettings &&
+    view.loaded &&
+    starterOf(settings).isNew(view.path) &&
+    !starterTourSeen(open.settings());
   const finishTour = () => {
     open.keepSettings({ [STARTER_TOUR_SETTING]: true }, {});
     setTourDone(true);
@@ -161,7 +189,15 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
     shown === 'budget' ? (
       <BudgetTab view={view} onChange={change} onSettings={openSettings} installItem={installItem} offline={offline} />
     ) : shown === 'accounts' ? (
-      <AccountsTab view={view} olderRows={open.olderRows} search={open} reselect={reselected} onChange={change} onSettings={openSettings} installItem={installItem} />
+      <AccountsTab
+        view={view}
+        olderRows={open.olderRows}
+        search={open}
+        reselect={reselected}
+        onChange={change}
+        onSettings={openSettings}
+        installItem={installItem}
+      />
     ) : shown === 'reports' ? (
       <ReportsTab view={view} reselect={reselected} onSettings={openSettings} installItem={installItem} />
     ) : (
@@ -206,7 +242,8 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
               <Icon name="budget" />
               Budget
             </button>
-            <button type="button"
+            <button
+              type="button"
               className={tab === 'activity' ? 'on' : ''}
               // Said as "Activity 3, waiting to sync" rather than "Activity3": it starts with what is shown, for voice control.
               aria-label={waiting ? `Activity ${waiting}, waiting to sync` : 'Activity'}
@@ -218,10 +255,7 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
               {waiting > 0 && ' '}
               {waiting > 0 && <span className="badge">{waiting}</span>}
             </button>
-            <button type="button"
-              className={tab === 'accounts' ? 'on' : ''}
-              onClick={() => choose('accounts')}
-            >
+            <button type="button" className={tab === 'accounts' ? 'on' : ''} onClick={() => choose('accounts')}>
               <Icon name="account" />
               Accounts
             </button>
@@ -242,8 +276,26 @@ export function Main({ view, open, onSignOut, offline }: { view: BudgetView; ope
         />
         {!showSettings && <UpdateNotice />}
 
-        {reopened && <TransactionSheet key={reopened.entry} draft={reopened.draft} repeat={reopened.repeat} editing={reopened.editing} onClose={() => setReopened(null)} />}
-        {showSettings && <SettingsSheet view={view} onSync={open.sync} onSyncAll={async () => unsyncedWords(await budgets.syncAll()) ?? ''} onClose={() => setShowSettings(false)} onSwitchBudget={budgets.open} onSignOut={onSignOut} onBudget={setActing} />}
+        {reopened && (
+          <TransactionSheet
+            key={reopened.entry}
+            draft={reopened.draft}
+            repeat={reopened.repeat}
+            editing={reopened.editing}
+            onClose={() => setReopened(null)}
+          />
+        )}
+        {showSettings && (
+          <SettingsSheet
+            view={view}
+            onSync={open.sync}
+            onSyncAll={async () => unsyncedWords(await budgets.syncAll()) ?? ''}
+            onClose={() => setShowSettings(false)}
+            onSwitchBudget={budgets.open}
+            onSignOut={onSignOut}
+            onBudget={setActing}
+          />
+        )}
         {showInstall && install && <InstallGuideSheet platform={install} onClose={() => setShowInstall(false)} />}
         {acting === 'export' && <ExportSheet exporter={open} budgetOnly onClose={() => setActing(null)} />}
         {acting === 'rename' && <RenameBudgetSheet view={view} onClose={() => setActing(null)} />}

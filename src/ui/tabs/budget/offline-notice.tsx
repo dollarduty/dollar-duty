@@ -10,7 +10,9 @@ export function OfflineNotice({ status, onClose }: { status: Status; onClose: ()
     <div className="offline-notice" role="alert">
       <p>
         <strong>{status.problem?.kind === 'offline' ? 'No internet access' : 'Can’t reach Dropbox'}</strong>
-        {status.lastSync ? `These numbers are from the last sync, ${agoLabel(status.lastSync)}.` : 'These numbers are the ones saved on this phone.'}
+        {status.lastSync
+          ? `These numbers are from the last sync, ${agoLabel(status.lastSync)}.`
+          : 'These numbers are the ones saved on this phone.'}
       </p>
       <button type="button" aria-label="Dismiss" onClick={onClose}>
         ×

@@ -25,8 +25,14 @@ describe("the phone's accent", () => {
   });
 
   // --money-neg-on-dark is written once, at the root, with light's.
-  it.each(['--ios-red', '--money-neg-on-dark', '--reflect-t2', '--reflect-t3', '--reflect-t4', '--reflect-t5'])('is told apart from %s in dark', (other) => {
-    const apart = deltaE(colour(phone.dark, '--ios-tint'), colour(other === '--money-neg-on-dark' ? phone.light : phone.dark, other));
-    expect(apart).toBeGreaterThan(0.08);
-  });
+  it.each(['--ios-red', '--money-neg-on-dark', '--reflect-t2', '--reflect-t3', '--reflect-t4', '--reflect-t5'])(
+    'is told apart from %s in dark',
+    (other) => {
+      const apart = deltaE(
+        colour(phone.dark, '--ios-tint'),
+        colour(other === '--money-neg-on-dark' ? phone.light : phone.dark, other),
+      );
+      expect(apart).toBeGreaterThan(0.08);
+    },
+  );
 });

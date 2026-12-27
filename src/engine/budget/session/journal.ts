@@ -74,8 +74,15 @@ export interface PhoneChoices {
  * The choices kept under `keyName` in the journal, read as JSON; the defaults where none are kept. A choice the phone
  * cannot save (storage full) lasts until the page closes.
  */
-export function phoneChoices(journal: KeyValue, keyName: string): { get(): PhoneChoices; set(patch: Partial<PhoneChoices>): void } {
-  const get = (): PhoneChoices => ({ deviceName: 'iPhone (web)', defaultAccounts: {}, ...readFrom<Partial<PhoneChoices>>(journal, keyName, {}) });
+export function phoneChoices(
+  journal: KeyValue,
+  keyName: string,
+): { get(): PhoneChoices; set(patch: Partial<PhoneChoices>): void } {
+  const get = (): PhoneChoices => ({
+    deviceName: 'iPhone (web)',
+    defaultAccounts: {},
+    ...readFrom<Partial<PhoneChoices>>(journal, keyName, {}),
+  });
   return {
     get,
     set(patch) {
@@ -92,7 +99,11 @@ export function phoneChoices(journal: KeyValue, keyName: string): { get(): Phone
  * The default-account map with `account` set for `budget`, or cleared for it when `account` is null. The other budgets keep
  * theirs; the map given is not changed.
  */
-export function withDefaultAccount(defaults: Record<string, string>, budget: string, account: string | null): Record<string, string> {
+export function withDefaultAccount(
+  defaults: Record<string, string>,
+  budget: string,
+  account: string | null,
+): Record<string, string> {
   const next = { ...defaults };
   if (account === null) delete next[budget];
   else next[budget] = account;
@@ -119,7 +130,15 @@ export function phoneRecordStore(storage: StorageLike, key: ReturnType<typeof bu
   const writeJSON = (k: string, value: unknown) => storage.setItem(k, JSON.stringify(value));
   const read = (at: string): PhoneRecord => {
     const kept = readJSON<Partial<PhoneRecord>>(key.phone(at), {});
-    return { told: [], toldLosses: [], lastAccountId: null, lastSyncAt: null, devices: null, ...kept, log: kept.log ?? emptyLog() };
+    return {
+      told: [],
+      toldLosses: [],
+      lastAccountId: null,
+      lastSyncAt: null,
+      devices: null,
+      ...kept,
+      log: kept.log ?? emptyLog(),
+    };
   };
   const write = (at: string, rec: PhoneRecord) => {
     const phones = readJSON<string[]>(key.phones, []);
@@ -163,7 +182,10 @@ export function deviceIdentity(journal: KeyValue, keyName: string, newGUID: () =
     remember(at: string, device: { deviceGUID: string; shortDeviceId: string }, held?: number): void {
       const known = readAll()[at] ?? {};
       const claim = held ?? (known.deviceGUID === device.deviceGUID ? known.claim : undefined);
-      writeAll({ ...readAll(), [at]: { deviceGUID: device.deviceGUID, shortDeviceId: device.shortDeviceId, ...(claim ? { claim } : {}) } });
+      writeAll({
+        ...readAll(),
+        [at]: { deviceGUID: device.deviceGUID, shortDeviceId: device.shortDeviceId, ...(claim ? { claim } : {}) },
+      });
     },
     /** The claim this browser holds on its device in `at`, if it took the device back. */
     claim: (at: string): number | undefined => readAll()[at]?.claim,
@@ -171,7 +193,10 @@ export function deviceIdentity(journal: KeyValue, keyName: string, newGUID: () =
     asks: (at: string): boolean => !readAll()[at]?.deviceGUID && !readAll()[at]?.isNew,
     /** This browser is the device it took back in `at`. */
     adopt(at: string, device: { deviceGUID: string; shortDeviceId: string; claim: number }): void {
-      writeAll({ ...readAll(), [at]: { deviceGUID: device.deviceGUID, shortDeviceId: device.shortDeviceId, claim: device.claim } });
+      writeAll({
+        ...readAll(),
+        [at]: { deviceGUID: device.deviceGUID, shortDeviceId: device.shortDeviceId, claim: device.claim },
+      });
     },
     /** The person chose that this browser is a new device in `at`; it registers on the next sync. */
     registerNew(at: string): void {
@@ -210,7 +235,14 @@ const OUTBOX_KINDS = ['transactions', 'budgets', 'edits', 'notes'];
 function unsentIn(queue: unknown): number {
   if (Array.isArray(queue)) return queue.length;
   if (!queue || typeof queue !== 'object') return 0;
-  return OUTBOX_KINDS.reduce((n, kind) => n + (Array.isArray((queue as Record<string, unknown>)[kind]) ? ((queue as Record<string, unknown>)[kind] as unknown[]).length : 0), 0);
+  return OUTBOX_KINDS.reduce(
+    (n, kind) =>
+      n +
+      (Array.isArray((queue as Record<string, unknown>)[kind])
+        ? ((queue as Record<string, unknown>)[kind] as unknown[]).length
+        : 0),
+    0,
+  );
 }
 
 /** The budgets whose records this phone may hold: those listed, and the one open (its record may predate the list). */
@@ -229,7 +261,9 @@ function recordsWithOutbox(journal: KeyValue): { path: string; record: Record<st
 
 /** How many changes an earlier version kept on this phone and never sent. Zero when there are none. */
 export function earlierUnsent(journal: KeyValue): number {
-  const top = unsentIn(readFrom<unknown>(journal, 'queue', null)) + ['budgets', 'edits', 'notes'].reduce((n, k) => n + unsentIn(readFrom<unknown>(journal, k, null)), 0);
+  const top =
+    unsentIn(readFrom<unknown>(journal, 'queue', null)) +
+    ['budgets', 'edits', 'notes'].reduce((n, k) => n + unsentIn(readFrom<unknown>(journal, k, null)), 0);
   return recordsWithOutbox(journal).reduce((n, { record }) => n + unsentIn(record.queue), top);
 }
 

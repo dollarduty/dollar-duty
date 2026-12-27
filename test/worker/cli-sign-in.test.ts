@@ -7,7 +7,9 @@ import { route } from '../../worker/index';
 const assets = {
   fetch: async (r: Request) => {
     const { pathname } = new URL(r.url);
-    return pathname.endsWith('.html') ? new Response(null, { status: 307, headers: { Location: pathname.slice(0, -5) } }) : new Response(pathname);
+    return pathname.endsWith('.html')
+      ? new Response(null, { status: 307, headers: { Location: pathname.slice(0, -5) } })
+      : new Response(pathname);
   },
 };
 
@@ -49,7 +51,9 @@ describe("the command line's sign-in return", () => {
     // A privileged port, a short nonce, or a host in the state never redirect.
     expect(await answer('https://dollarduty.org/?code=abc123&state=cli:80:AbCdEfGhIjKlMnOp_-12')).toBe('asset /');
     expect(await answer('https://dollarduty.org/?code=abc123&state=cli:51234:short')).toBe('asset /');
-    expect(await answer('https://dollarduty.org/?code=abc123&state=cli:51234:AbCdEfGhIjKlMnOp@evil.example')).toBe('asset /');
+    expect(await answer('https://dollarduty.org/?code=abc123&state=cli:51234:AbCdEfGhIjKlMnOp@evil.example')).toBe(
+      'asset /',
+    );
     // No code and no error: not a sign-in return.
     expect(await answer('https://dollarduty.org/?state=cli:51234:AbCdEfGhIjKlMnOp_-12')).toBe('asset /');
   });

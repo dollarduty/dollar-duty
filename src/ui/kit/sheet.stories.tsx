@@ -15,7 +15,11 @@ function SheetHarness() {
       <p role="status">{open ? 'Sheet open' : 'Sheet closed'}</p>
       {!open && (
         // Plain text on the page, not the browser's grey button, which the brand's dark label fails contrast on.
-        <button type="button" style={{ background: 'none', color: 'inherit', border: 0, padding: '12px 16px' }} onClick={() => setOpen(true)}>
+        <button
+          type="button"
+          style={{ background: 'none', color: 'inherit', border: 0, padding: '12px 16px' }}
+          onClick={() => setOpen(true)}
+        >
           Open Sheet
         </button>
       )}

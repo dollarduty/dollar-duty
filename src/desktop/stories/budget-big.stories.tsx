@@ -5,7 +5,11 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { desktopAt } from './host';
 import { STATES } from './states';
 
-const meta = { title: 'Desktop/Budget, big', render: desktopAt({ hash: '#/budget' }), ...STATES.typical } satisfies Meta;
+const meta = {
+  title: 'Desktop/Budget, big',
+  render: desktopAt({ hash: '#/budget' }),
+  ...STATES.typical,
+} satisfies Meta;
 export default meta;
 type Story = StoryObj;
 

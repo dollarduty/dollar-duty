@@ -34,7 +34,14 @@ function setup() {
   const origin = new Origin(io);
   origin.now = new Date(2026, 10, 21, 12).getTime();
   const budget = createBudget(origin.tab(io));
-  const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => true, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+  const device = {
+    settings: origin.settings,
+    builtInAppKey: false,
+    storageKept: () => true,
+    account: origin.account,
+    view: origin.view,
+    site: SITE,
+  } as unknown as Device;
   return { io, origin, budget, device };
 }
 
@@ -52,7 +59,10 @@ afterEach(() => vi.useRealTimers());
 const text = (el: Element | null) => el?.textContent?.replace(/[\s⁨⁩]+/g, ' ').trim() ?? '';
 
 async function pickFile(el: HTMLElement, plan = PLAN) {
-  const press = (words: string) => act(() => [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(words))!.click());
+  const press = (words: string) =>
+    act(() =>
+      [...el.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(words))!.click(),
+    );
   await press(W.sources.ynab.title);
   await press(W.useFile);
   const input = el.querySelector<HTMLInputElement>('input[type="file"]');
@@ -74,7 +84,10 @@ function unkeepable() {
 }
 
 async function useYnab4() {
-  const button = () => [...host!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === RULES_WORDS.importInstead.button);
+  const button = () =>
+    [...host!.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === RULES_WORDS.importInstead.button,
+    );
   await vi.waitFor(() => expect(button()).toBeDefined());
   await act(() => button()!.click());
 }
@@ -83,7 +96,11 @@ function phoneTree(budget: ReturnType<typeof createBudget>, device: Device, chil
   return createElement(
     DeviceProvider,
     { value: device },
-    createElement(BudgetProvider, { value: budget }, createElement(OpenBudgetProvider, { value: budget.opened() }, child)),
+    createElement(
+      BudgetProvider,
+      { value: budget },
+      createElement(OpenBudgetProvider, { value: budget.opened() }, child),
+    ),
   );
 }
 
@@ -95,13 +112,29 @@ describe('the nYNAB import preview', () => {
     await act(() =>
       render(
         which === 'desktop'
-          ? createElement(DesktopProvider, { budgets: budget, device, children: createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }) })
-          : phoneTree(budget, device, createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: (path) => { imported = path; } })),
+          ? createElement(DesktopProvider, {
+              budgets: budget,
+              device,
+              children: createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }),
+            })
+          : phoneTree(
+              budget,
+              device,
+              createElement(ImportBudgetPages, {
+                onOpenYnab4: () => {},
+                onImported: (path) => {
+                  imported = path;
+                },
+              }),
+            ),
         host!,
       ),
     );
     await pickFile(host);
-    const button = () => [...host!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(W.preview.importButton))!;
+    const button = () =>
+      [...host!.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+        b.textContent?.includes(W.preview.importButton),
+      )!;
     // Ready to import at once: no choice is waiting to be made.
     await vi.waitFor(() => expect(button().disabled).toBe(false));
     expect(text(host)).toContain(P.footer);
@@ -110,7 +143,9 @@ describe('the nYNAB import preview', () => {
     expect(text(host)).not.toContain(RULES_WORDS.importInstead.button);
     expect(text(host)).not.toContain(P.differenceBody);
     await act(() => button().click());
-    await vi.waitFor(() => expect(which === 'desktop' ? budget.view().loaded : imported !== '').toBe(true), { timeout: 5000 });
+    await vi.waitFor(() => expect(which === 'desktop' ? budget.view().loaded : imported !== '').toBe(true), {
+      timeout: 5000,
+    });
     if (which === 'phone') await budget.open(imported);
     await vi.waitFor(() => expect(budget.view().loaded).toBe(true));
     expect(budget.view().rules).toBe('nynab');
@@ -120,11 +155,27 @@ describe('the nYNAB import preview', () => {
     const { origin, budget, device } = setup();
     host = document.body.appendChild(document.createElement('div'));
     let imported = '';
-    await act(() => render(phoneTree(budget, device, createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: (path) => { imported = path; } })), host!));
+    await act(() =>
+      render(
+        phoneTree(
+          budget,
+          device,
+          createElement(ImportBudgetPages, {
+            onOpenYnab4: () => {},
+            onImported: (path) => {
+              imported = path;
+            },
+          }),
+        ),
+        host!,
+      ),
+    );
     await pickFile(host, unkeepable());
     await useYnab4();
     await vi.waitFor(() => expect(text(host!)).toContain(P.differenceBody));
-    const importButton = [...host.querySelectorAll<HTMLButtonElement>('button.ios-row')].find((b) => b.textContent?.includes(W.preview.importButton));
+    const importButton = [...host.querySelectorAll<HTMLButtonElement>('button.ios-row')].find((b) =>
+      b.textContent?.includes(W.preview.importButton),
+    );
     if (!importButton) throw new Error('no Import budget button');
     await act(() => importButton.click());
     await vi.waitFor(() => expect(imported).not.toBe(''));
@@ -155,7 +206,9 @@ describe('the nYNAB import preview', () => {
       if (line.startsWith('All ')) expect(text(host)).toContain(line);
     }
     expect(text(host)).toContain('Available to Budget differs from YNAB’s Ready to Assign');
-    const done = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === W.note.done);
+    const done = [...host.querySelectorAll<HTMLButtonElement>('button')].find(
+      (b) => b.textContent?.trim() === W.note.done,
+    );
     if (!done) throw new Error('no Done button on the import note');
     await act(() => done.click());
     expect(host.textContent).not.toContain(P.noteTitle);
@@ -165,42 +218,72 @@ describe('the nYNAB import preview', () => {
   it('offers YNAB4’s where nYNAB’s can’t be kept', async () => {
     const { budget, device } = setup();
     host = document.body.appendChild(document.createElement('div'));
-    await act(() => render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }) }), host!));
+    await act(() =>
+      render(
+        createElement(DesktopProvider, {
+          budgets: budget,
+          device,
+          children: createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }),
+        }),
+        host!,
+      ),
+    );
     await pickFile(host, unkeepable());
     await vi.waitFor(() => expect(text(host!)).toContain(W.preview.problems));
     expect(host.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(true);
     await useYnab4();
     // Import waits for the conversion to YNAB 4's.
-    await vi.waitFor(() => expect(host!.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false));
+    await vi.waitFor(() =>
+      expect(host!.querySelector<HTMLButtonElement>('button[type="submit"]')?.disabled).toBe(false),
+    );
   });
 
-  it.each(['desktop', 'phone'] as const)('%s: goes on by itself from a pasted token, and past the plan list when there is one plan', async (which) => {
-    const { budget, device } = setup();
-    const plan = JSON.parse(PLAN).data;
-    const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
-      const { id, name } = plan.plan ?? plan.budget;
-      const body = /\/(plans|budgets)(\?.*)?$/.test(String(url)) ? { data: { plans: [{ id, name }], budgets: [{ id, name }] } } : JSON.parse(PLAN);
-      return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
-    });
-    try {
-      host = document.body.appendChild(document.createElement('div'));
-      await act(() =>
-        render(
-          which === 'desktop'
-            ? createElement(DesktopProvider, { budgets: budget, device, children: createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }) })
-            : phoneTree(budget, device, createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: () => {} })),
-          host!,
-        ),
-      );
-      await act(() => [...host!.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes(W.sources.ynab.title))!.click());
-      const field = host.querySelector<HTMLInputElement>(`input[aria-label="${W.tokenLabel}"]`)!;
-      const paste = Object.assign(new Event('paste', { bubbles: true, cancelable: true }), { clipboardData: { getData: () => ' made-up-token ' } });
-      await act(async () => {
-        field.dispatchEvent(paste);
+  it.each(['desktop', 'phone'] as const)(
+    '%s: goes on by itself from a pasted token, and past the plan list when there is one plan',
+    async (which) => {
+      const { budget, device } = setup();
+      const plan = JSON.parse(PLAN).data;
+      const fetched = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+        const { id, name } = plan.plan ?? plan.budget;
+        const body = /\/(plans|budgets)(\?.*)?$/.test(String(url))
+          ? { data: { plans: [{ id, name }], budgets: [{ id, name }] } }
+          : JSON.parse(PLAN);
+        return new Response(JSON.stringify(body), { status: 200, headers: { 'Content-Type': 'application/json' } });
       });
-      await vi.waitFor(() => expect(text(host!)).toContain(W.preview.accountsRow));
-    } finally {
-      fetched.mockRestore();
-    }
-  });
+      try {
+        host = document.body.appendChild(document.createElement('div'));
+        await act(() =>
+          render(
+            which === 'desktop'
+              ? createElement(DesktopProvider, {
+                  budgets: budget,
+                  device,
+                  children: createElement(ImportBudget, { onOpenYnab4: () => {}, onCancel: () => {} }),
+                })
+              : phoneTree(
+                  budget,
+                  device,
+                  createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: () => {} }),
+                ),
+            host!,
+          ),
+        );
+        await act(() =>
+          [...host!.querySelectorAll<HTMLButtonElement>('button')]
+            .find((b) => b.textContent?.includes(W.sources.ynab.title))!
+            .click(),
+        );
+        const field = host.querySelector<HTMLInputElement>(`input[aria-label="${W.tokenLabel}"]`)!;
+        const paste = Object.assign(new Event('paste', { bubbles: true, cancelable: true }), {
+          clipboardData: { getData: () => ' made-up-token ' },
+        });
+        await act(async () => {
+          field.dispatchEvent(paste);
+        });
+        await vi.waitFor(() => expect(text(host!)).toContain(W.preview.accountsRow));
+      } finally {
+        fetched.mockRestore();
+      }
+    },
+  );
 });

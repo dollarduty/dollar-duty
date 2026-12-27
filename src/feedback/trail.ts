@@ -6,7 +6,9 @@ import { type Context, readError, readWord, RECENT, type ViewKind } from './mess
 
 interface Budgets {
   watch(listener: (changed: { told: { kind: string; done?: string; verb?: string }[] }) => void): () => void;
-  opened(): { view(): { rules: 'ynab4' | 'nynab'; path: string; status: { kind: string; problem?: { kind: string } | null } } };
+  opened(): {
+    view(): { rules: 'ynab4' | 'nynab'; path: string; status: { kind: string; problem?: { kind: string } | null } };
+  };
 }
 
 let entries: { what: string; at: number }[] = [];
@@ -39,7 +41,9 @@ export function errorCode(e: unknown): string {
   const stack = e instanceof Error ? (e.stack ?? '') : '';
   const frames = stack.split('\n').flatMap((line) => {
     // Chrome writes "    at fn (url:1:2)", Safari and Firefox "fn@url:1:2"; any other line is the message.
-    const at = /^\s+at .*?([\w.-]+\.[jt]sx?)(?:\?[^:)]*)?:(\d+):(\d+)\)?$/.exec(line) ?? /^[^@\s]*@\S*?([\w.-]+\.[jt]sx?)(?:\?[^:]*)?:(\d+):(\d+)$/.exec(line);
+    const at =
+      /^\s+at .*?([\w.-]+\.[jt]sx?)(?:\?[^:)]*)?:(\d+):(\d+)\)?$/.exec(line) ??
+      /^[^@\s]*@\S*?([\w.-]+\.[jt]sx?)(?:\?[^:]*)?:(\d+):(\d+)$/.exec(line);
     return at ? [` at ${at[1]}:${at[2]}:${at[3]}`] : [];
   });
   return readError(name + frames.slice(0, 3).join('')) ?? name;

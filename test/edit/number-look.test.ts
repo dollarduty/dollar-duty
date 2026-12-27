@@ -4,10 +4,32 @@ import { describe, expect, it } from 'vitest';
 import { currencyOf, desktopDateFormat } from '../../src/engine/budget/model';
 import { DESKTOP_CULTURES, desktopCulture } from '../../src/engine/core/desktop-cultures';
 import { decimalDigits } from '../../src/engine/core/desktop-locales';
-import { CURRENCIES, cultureForDates, cultureForLook, DATE_FORMATS, lookOfCulture, NUMBER_FORMATS, PLACEMENTS, readLook } from '../../src/engine/core/number-look';
-import { amountText, dayPlaceholder, editText, numericDate, onPad, padText, typedDay, typedSum } from '../../src/engine/edit';
+import {
+  CURRENCIES,
+  cultureForDates,
+  cultureForLook,
+  DATE_FORMATS,
+  lookOfCulture,
+  NUMBER_FORMATS,
+  PLACEMENTS,
+  readLook,
+} from '../../src/engine/core/number-look';
+import {
+  amountText,
+  dayPlaceholder,
+  editText,
+  numericDate,
+  onPad,
+  padText,
+  typedDay,
+  typedSum,
+} from '../../src/engine/edit';
 
-const inLook = (number: (typeof NUMBER_FORMATS)[number], placement: (typeof PLACEMENTS)[number] = 'before', locale = 'en_US') => currencyOf(locale, null, 'en_US', { number, placement });
+const inLook = (
+  number: (typeof NUMBER_FORMATS)[number],
+  placement: (typeof PLACEMENTS)[number] = 'before',
+  locale = 'en_US',
+) => currencyOf(locale, null, 'en_US', { number, placement });
 // The screen's grouping space never breaks a line.
 const plain = (s: string) => s.replace(/\u00A0/g, ' ');
 
@@ -17,11 +39,19 @@ describe('writing money', () => {
   });
 
   it('puts the sign before, after or nowhere, the minus always first', () => {
-    expect(PLACEMENTS.map((p) => inLook('123.456,78', p).format(-1234.5))).toEqual(['−$1.234,50', '−1.234,50$', '−1.234,50']);
+    expect(PLACEMENTS.map((p) => inLook('123.456,78', p).format(-1234.5))).toEqual([
+      '−$1.234,50',
+      '−1.234,50$',
+      '−1.234,50',
+    ]);
   });
 
   it('shortens an axis label in the same look', () => {
-    expect([inLook('123,456.78').compact(-1500), inLook('123.456,78', 'after').compact(1500), currencyOf('hi_IN', 'INR', 'hi_IN').compact(200000)]).toEqual(['-$1.5K', '1,5K$', '₹2L']);
+    expect([
+      inLook('123,456.78').compact(-1500),
+      inLook('123.456,78', 'after').compact(1500),
+      currencyOf('hi_IN', 'INR', 'hi_IN').compact(200000),
+    ]).toEqual(['-$1.5K', '1,5K$', '₹2L']);
   });
 });
 
@@ -42,15 +72,21 @@ describe('reading a typed amount', () => {
             expect([where, c.parse(c.plain(n))]).toEqual([where, n]);
             expect([where, c.parse(amountText(n, c))]).toEqual([where, n]);
             expect([where, c.parse(editText(n, c))]).toEqual([where, n]);
-            expect([where, c.parse(`${editText(n, c)}+${editText(n, c)}`)]).toEqual([where, n === 0 ? null : Math.round(2 * units) / 10 ** c.digits]);
+            expect([where, c.parse(`${editText(n, c)}+${editText(n, c)}`)]).toEqual([
+              where,
+              n === 0 ? null : Math.round(2 * units) / 10 ** c.digits,
+            ]);
           }
         }
   });
 
-  const typed = (number: (typeof NUMBER_FORMATS)[number], texts: string[]) => texts.map((t) => typedSum(t, inLook(number)));
+  const typed = (number: (typeof NUMBER_FORMATS)[number], texts: string[]) =>
+    texts.map((t) => typedSum(t, inLook(number)));
 
   it('takes a dot for thousands only where three figures follow it, as every keyboard’s decimal key is a dot', () => {
-    expect(typed('123.456,78', ['1.234', '12.50', '12,50', '1.234,5', '1.234.567', '0.5', '1.234+0,50'])).toEqual([1234, 12.5, 12.5, 1234.5, 1234567, 0.5, 1234.5]);
+    expect(typed('123.456,78', ['1.234', '12.50', '12,50', '1.234,5', '1.234.567', '0.5', '1.234+0,50'])).toEqual([
+      1234, 12.5, 12.5, 1234.5, 1234567, 0.5, 1234.5,
+    ]);
   });
 
   it('refuses what can only be another format, rather than guess', () => {
@@ -113,12 +149,29 @@ describe('what YNAB4 is given', () => {
 
 it('reads and writes days as the date format chosen says', () => {
   const dates = (locale: string) => currencyOf('en_US', null, locale).dates;
-  expect(DATE_FORMATS.map((f) => numericDate('2026-12-30', dates(cultureForDates(f, []))))).toEqual(['2026/12/30', '2026-12-30', '30-12-2026', '30/12/2026', '30.12.2026', '12/30/2026', '2026.12.30']);
-  for (const c of DESKTOP_CULTURES) expect(typedDay(numericDate('2026-11-05', dates(c.name)), dates(c.name))).toBe('2026-11-05');
+  expect(DATE_FORMATS.map((f) => numericDate('2026-12-30', dates(cultureForDates(f, []))))).toEqual([
+    '2026/12/30',
+    '2026-12-30',
+    '30-12-2026',
+    '30/12/2026',
+    '30.12.2026',
+    '12/30/2026',
+    '2026.12.30',
+  ]);
+  for (const c of DESKTOP_CULTURES)
+    expect(typedDay(numericDate('2026-11-05', dates(c.name)), dates(c.name))).toBe('2026-11-05');
   expect(dayPlaceholder(dates('de_DE'))).toBe('dd.mm.yyyy');
 });
 
 it('takes only a look it knows from a file', () => {
   expect(readLook({ number: '123.456,78', placement: 'after' })).toEqual({ number: '123.456,78', placement: 'after' });
-  for (const v of [null, undefined, 7, {}, { number: '1_2', placement: 'after' }, { number: '123,456.78', placement: 'left' }]) expect(readLook(v)).toBe(null);
+  for (const v of [
+    null,
+    undefined,
+    7,
+    {},
+    { number: '1_2', placement: 'after' },
+    { number: '123,456.78', placement: 'left' },
+  ])
+    expect(readLook(v)).toBe(null);
 });

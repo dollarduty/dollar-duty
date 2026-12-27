@@ -38,9 +38,17 @@ export function CopyPrompt({ line }: { line?: boolean }) {
   const changed = pressed ? now : undefined;
   return (
     <>
-      <button type="button" className={line ? 'landing-copy landing-copy-line' : 'landing-btn landing-btn-soft landing-copy'} onClick={copy}>
+      <button
+        type="button"
+        className={line ? 'landing-copy landing-copy-line' : 'landing-btn landing-btn-soft landing-copy'}
+        onClick={copy}
+      >
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path key={now} data-changed={changed} d={copied ? 'M5 12.5l4.5 4.5L19 7.5' : 'M9 9h11v11H9zM5 15H4V4h11v1'} />
+          <path
+            key={now}
+            data-changed={changed}
+            d={copied ? 'M5 12.5l4.5 4.5L19 7.5' : 'M9 9h11v11H9zM5 15H4V4h11v1'}
+          />
         </svg>
         <span className="landing-copy-says" aria-live="polite" data-other={copied ? COPY_LABEL : COPIED_LABEL}>
           <span key={now} data-changed={changed}>
@@ -48,7 +56,16 @@ export function CopyPrompt({ line }: { line?: boolean }) {
           </span>
         </span>
       </button>
-      {refused && <textarea ref={words} className="landing-prompt" aria-label="Setup prompt, to copy" readOnly rows={8} value={SETUP_PROMPT} />}
+      {refused && (
+        <textarea
+          ref={words}
+          className="landing-prompt"
+          aria-label="Setup prompt, to copy"
+          readOnly
+          rows={8}
+          value={SETUP_PROMPT}
+        />
+      )}
     </>
   );
 }

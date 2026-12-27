@@ -83,7 +83,11 @@ export function createSettings(storage: KeyValue, { prefix, defaultAppKey }: Set
   const getPrefs = (): Prefs => {
     const stored = readJSON<Record<string, unknown> | null>(storage, KEY, null) ?? {};
     // Only the settings this version knows are read; a field an earlier version left is ignored, and dropped on the next save.
-    const saved = Object.fromEntries(Object.keys(defaults).filter((k) => k in stored).map((k) => [k, stored[k]])) as Partial<Prefs>;
+    const saved = Object.fromEntries(
+      Object.keys(defaults)
+        .filter((k) => k in stored)
+        .map((k) => [k, stored[k]]),
+    ) as Partial<Prefs>;
     return { ...defaults, ...saved };
   };
 
@@ -95,14 +99,24 @@ export function createSettings(storage: KeyValue, { prefix, defaultAppKey }: Set
   const shared = (): Shared => {
     const { autofill, saveOnEnter, deselectOnSave, mathKeys } = getPrefs();
     const bars = tab().bars ?? true;
-    return { 'autofill.category': autofill.category, 'autofill.memo': autofill.memo, 'autofill.amount': autofill.amount, saveOnEnter, deselectOnSave, mathKeys, bars: bars === true };
+    return {
+      'autofill.category': autofill.category,
+      'autofill.memo': autofill.memo,
+      'autofill.amount': autofill.amount,
+      saveOnEnter,
+      deselectOnSave,
+      mathKeys,
+      bars: bars === true,
+    };
   };
   /** Runs a write and tells of the shared settings it changed. */
   const choosing = (write: () => void) => {
     const before = shared();
     write();
     const after = shared();
-    const changed = Object.fromEntries(SHARED_SETTINGS.filter((k) => after[k] !== before[k]).map((k) => [k, after[k]])) as Partial<Shared>;
+    const changed = Object.fromEntries(
+      SHARED_SETTINGS.filter((k) => after[k] !== before[k]).map((k) => [k, after[k]]),
+    ) as Partial<Shared>;
     if (Object.keys(changed).length) for (const listener of chosen) listener(changed);
   };
   const listen = <T>(to: Set<T>, listener: T) => {
@@ -118,9 +132,14 @@ export function createSettings(storage: KeyValue, { prefix, defaultAppKey }: Set
         const next = { ...now };
         for (const k of SHARED_SETTINGS as readonly SharedName[]) if (typeof held[k] === 'boolean') next[k] = held[k];
         const { bars, saveOnEnter, deselectOnSave, mathKeys } = next;
-        const autofill = { category: next['autofill.category'], memo: next['autofill.memo'], amount: next['autofill.amount'] };
+        const autofill = {
+          category: next['autofill.category'],
+          memo: next['autofill.memo'],
+          amount: next['autofill.amount'],
+        };
         try {
-          if (JSON.stringify(next) !== JSON.stringify(now)) storage.setItem(KEY, JSON.stringify({ ...getPrefs(), autofill, saveOnEnter, deselectOnSave, mathKeys }));
+          if (JSON.stringify(next) !== JSON.stringify(now))
+            storage.setItem(KEY, JSON.stringify({ ...getPrefs(), autofill, saveOnEnter, deselectOnSave, mathKeys }));
           if (bars !== now.bars) storage.setItem(TAB_KEY, JSON.stringify({ ...tab(), bars }));
         } catch {
           // Storage is full or blocked; this device goes on with its own.
@@ -149,7 +168,11 @@ export function createSettings(storage: KeyValue, { prefix, defaultAppKey }: Set
           const stored = readJSON<Record<string, unknown> | null>(storage, sectionKey, null);
           if (!stored || typeof stored !== 'object') return defaults;
           // Only the keys the defaults name are read; anything else saved is dropped on the next save.
-          const saved = Object.fromEntries(Object.keys(defaults).filter((k) => k in stored).map((k) => [k, stored[k]]));
+          const saved = Object.fromEntries(
+            Object.keys(defaults)
+              .filter((k) => k in stored)
+              .map((k) => [k, stored[k]]),
+          );
           return { ...defaults, ...saved } as T;
         },
         set(next: T) {

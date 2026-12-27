@@ -27,5 +27,7 @@ await new Promise<void>((done) => process.once('message', () => done()));
 
 const settled = await Promise.allSettled(paths.map((path, i) => io.create(path, `${writer}:${i}`)));
 const won = settled.flatMap((r, i) => (r.status === 'fulfilled' ? [i] : []));
-const failed = settled.flatMap((r, i) => (r.status === 'rejected' ? [{ i, kind: (r.reason as { kind?: string } | undefined)?.kind }] : []));
+const failed = settled.flatMap((r, i) =>
+  r.status === 'rejected' ? [{ i, kind: (r.reason as { kind?: string } | undefined)?.kind }] : [],
+);
 writeFileSync(result, JSON.stringify({ won, failed }));

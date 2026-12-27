@@ -18,15 +18,21 @@ function setUp(plugins: Record<string, string> = {}) {
   const warned: string[] = [];
   const run = async (args: string[], stdin = '') => {
     const said: string[] = [];
-    await runCli([...args, '--state', join(work, 'state.json'), '--folder', root, '--budget', BUDGET], { out: (t) => said.push(t), warn: (t) => warned.push(t), readStdin: async () => stdin });
+    await runCli([...args, '--state', join(work, 'state.json'), '--folder', root, '--budget', BUDGET], {
+      out: (t) => said.push(t),
+      warn: (t) => warned.push(t),
+      readStdin: async () => stdin,
+    });
     return said.join('\n');
   };
   const json = async (...args: string[]) => JSON.parse(await run([...args, '--json']));
   return { work, root, run, json, warned };
 }
 
-const plugin = (body: string, more = '') => `export default { api: 1, name: 'p', commands: [{ name: 'mine', about: 'does mine', ${more} async run(budget, input) { ${body} } }] };`;
-const available = async (cli: ReturnType<typeof setUp>, month: string, name: string) => (await cli.json('budget', month)).categories.find((c: { name: string }) => c.name === name).available;
+const plugin = (body: string, more = '') =>
+  `export default { api: 1, name: 'p', commands: [{ name: 'mine', about: 'does mine', ${more} async run(budget, input) { ${body} } }] };`;
+const available = async (cli: ReturnType<typeof setUp>, month: string, name: string) =>
+  (await cli.json('budget', month)).categories.find((c: { name: string }) => c.name === name).available;
 
 describe('plugins', () => {
   it('adds its command to help and runs it with its inputs, the ledger and the other commands’ results', async () => {
@@ -44,7 +50,10 @@ describe('plugins', () => {
   it('makes all of a command’s changes one undo, and none of them on --dry-run or when it fails', async () => {
     const two = `await budget.run('create-group', { name: 'Made' }); await budget.run('create-category', { group: 'Made', name: 'Here' });`;
     const cli = setUp({
-      'a.mjs': plugin(`${two} return { summary: String(budget.ledger.groups.some((g) => g.name === 'Made')) };`, 'writes: true,'),
+      'a.mjs': plugin(
+        `${two} return { summary: String(budget.ledger.groups.some((g) => g.name === 'Made')) };`,
+        'writes: true,',
+      ),
       'b.mjs': plugin(`${two} throw new Error('stopped');`, 'writes: true,').replace(`'mine'`, `'fails'`),
     });
     const has = async () => (await cli.run(['categories'])).includes('Here');
@@ -67,7 +76,12 @@ describe('plugins', () => {
   });
 
   it('can’t change the budget without saying it writes, nor run what can’t be made together', async () => {
-    const cli = setUp({ 'mine.mjs': plugin(`return budget.run(input.name, { name: 'X' });`, `inputs: { name: { from: 'word', shown: '<name>', need: 'name' } },`) });
+    const cli = setUp({
+      'mine.mjs': plugin(
+        `return budget.run(input.name, { name: 'X' });`,
+        `inputs: { name: { from: 'word', shown: '<name>', need: 'name' } },`,
+      ),
+    });
     await expect(cli.run(['mine', 'create-group'])).rejects.toThrow('doesn’t say it writes');
     await expect(cli.run(['mine', 'undo'])).rejects.toThrow('A plugin can’t run “undo”');
     expect(await cli.run(['categories'])).not.toContain('X (');
@@ -108,15 +122,32 @@ describe('the subscriptions plugin', () => {
     const cli = setUp();
     cpSync(join(__dirname, '../../plugins/subscriptions.mjs'), join(cli.work, 'plugins/subscriptions.mjs'));
     const ago = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
-    const row = (payee: string, days: number, amount: string) => ({ account: 'Savings', date: ago(days), amount, payee });
+    const row = (payee: string, days: number, amount: string) => ({
+      account: 'Savings',
+      date: ago(days),
+      amount,
+      payee,
+    });
     const rows = [
-      row('Filmbox', 92, '-10'), row('Filmbox', 61, '-10'), row('Filmbox', 31, '-12'), row('Filmbox', 1, '-12'),
-      row('Paper', 15, '-3'), row('Paper', 8, '-3'), row('Paper', 1, '-3'),
+      row('Filmbox', 92, '-10'),
+      row('Filmbox', 61, '-10'),
+      row('Filmbox', 31, '-12'),
+      row('Filmbox', 1, '-12'),
+      row('Paper', 15, '-3'),
+      row('Paper', 8, '-3'),
+      row('Paper', 1, '-3'),
       // Uneven gaps, uneven amounts, stopped long ago, and only twice.
-      row('Grocer', 40, '-20'), row('Grocer', 33, '-20'), row('Grocer', 2, '-20'),
-      row('Power', 61, '-20'), row('Power', 31, '-90'), row('Power', 1, '-45'),
-      row('Gym', 200, '-9'), row('Gym', 170, '-9'), row('Gym', 140, '-9'),
-      row('New', 31, '-5'), row('New', 1, '-5'),
+      row('Grocer', 40, '-20'),
+      row('Grocer', 33, '-20'),
+      row('Grocer', 2, '-20'),
+      row('Power', 61, '-20'),
+      row('Power', 31, '-90'),
+      row('Power', 1, '-45'),
+      row('Gym', 200, '-9'),
+      row('Gym', 170, '-9'),
+      row('Gym', 140, '-9'),
+      row('New', 31, '-5'),
+      row('New', 1, '-5'),
     ];
     await cli.run(['add-transactions', '-'], JSON.stringify(rows));
     const found = await cli.json('subscriptions', '--account', 'Savings');

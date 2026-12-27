@@ -15,16 +15,26 @@ function phone(store: MemoryIO) {
   origin.now = new Date(2026, 11, 23, 12).getTime();
   const budget = createBudget(origin.tab(io));
   const settings = createSettings(memoryKeyValue(), { prefix: 't.', defaultAppKey: '' });
-  keepWithBudget(settings, { settings: () => budget.opened().settings(), keep: (c, o) => budget.opened().keepSettings(c, o), watch: budget.watch });
+  keepWithBudget(settings, {
+    settings: () => budget.opened().settings(),
+    keep: (c, o) => budget.opened().keepSettings(c, o),
+    watch: budget.watch,
+  });
   return { origin, budget, settings };
 }
 const bars = (p: ReturnType<typeof phone>) => p.settings.section('budget-tab', { bars: true, filter: 'all' });
-const files = (store: MemoryIO, path: string) => [...store.files.keys()].filter((k) => k.startsWith(`${path}/dollar-duty.settings.`));
+const files = (store: MemoryIO, path: string) =>
+  [...store.files.keys()].filter((k) => k.startsWith(`${path}/dollar-duty.settings.`));
 
 async function home() {
   const store = new MemoryIO();
   const first = phone(store);
-  const path = await first.budget.create({ name: 'Home', type: 'Personal', currencyLocale: 'en_US', dateLocale: 'en_US' });
+  const path = await first.budget.create({
+    name: 'Home',
+    type: 'Personal',
+    currencyLocale: 'en_US',
+    dateLocale: 'en_US',
+  });
   await first.budget.open(path);
   await first.budget.sync();
   const join = async () => {
@@ -44,7 +54,11 @@ describe('settings kept with the budget', () => {
     await first.budget.sync();
 
     const again = await join();
-    expect(again.settings.prefs.get()).toMatchObject({ saveOnEnter: true, deselectOnSave: false, autofill: { category: false, memo: true, amount: false } });
+    expect(again.settings.prefs.get()).toMatchObject({
+      saveOnEnter: true,
+      deselectOnSave: false,
+      autofill: { category: false, memo: true, amount: false },
+    });
     expect(bars(again).get()).toEqual({ bars: false, filter: 'all' });
   });
 
@@ -71,7 +85,11 @@ describe('settings kept with the budget', () => {
     // Before this device has read the budget: its choice goes along, its other settings don't.
     other.settings.prefs.set({ mathKeys: false });
     await other.budget.sync();
-    expect((await join()).settings.prefs.get()).toMatchObject({ saveOnEnter: true, mathKeys: false, deselectOnSave: false });
+    expect((await join()).settings.prefs.get()).toMatchObject({
+      saveOnEnter: true,
+      mathKeys: false,
+      deselectOnSave: false,
+    });
   });
 
   it('reach a device already open at its next sync, and tell its screens', async () => {

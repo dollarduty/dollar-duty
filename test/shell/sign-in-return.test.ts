@@ -13,8 +13,10 @@ describe('the sign-in return', () => {
   });
 
   it('reads Dropbox coming back, with a code or with why it failed, and nothing else', () => {
-    for (const q of ['?code=abc&state=x', '?code=abc', '?error=access_denied', '?error_description=The+user+said+no']) expect(isSignInReturn(q), q).toBe(true);
-    for (const q of ['', '?demo', '?demo=local', '?rows=100', '?view=phone', '?codes=1']) expect(isSignInReturn(q), q).toBe(false);
+    for (const q of ['?code=abc&state=x', '?code=abc', '?error=access_denied', '?error_description=The+user+said+no'])
+      expect(isSignInReturn(q), q).toBe(true);
+    for (const q of ['', '?demo', '?demo=local', '?rows=100', '?view=phone', '?codes=1'])
+      expect(isSignInReturn(q), q).toBe(false);
   });
 });
 
@@ -45,7 +47,11 @@ describe('a computer’s sign-in, back at /', () => {
 
   it('leaves a phone’s sign-in, and a page that is no sign-in, to the phone’s app', () => {
     const go = vi.fn();
-    for (const [view, search] of [['phone', '?code=abc'], ['desktop', ''], ['desktop', '?demo']] as const) {
+    for (const [view, search] of [
+      ['phone', '?code=abc'],
+      ['desktop', ''],
+      ['desktop', '?demo'],
+    ] as const) {
       const d = device(view, async () => true);
       expect(handDesktopSignIn(d, search, go, vi.fn()), `${view} ${search}`).toBe(false);
       expect(d.account.finishSignIn).not.toHaveBeenCalled();

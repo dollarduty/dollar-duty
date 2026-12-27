@@ -27,4 +27,5 @@ export function accountNameProblem(name: string, taken: readonly string[]): stri
 }
 
 /** The starting balance as recorded: a liability's is owed, so any amount entered becomes negative, as on desktop. */
-export const startingBalance = (type: AccountType, entered: number) => (ACCOUNT_TYPES[type].asset ? entered : -Math.abs(entered));
+export const startingBalance = (type: AccountType, entered: number) =>
+  ACCOUNT_TYPES[type].asset ? entered : -Math.abs(entered);

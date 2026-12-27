@@ -4,7 +4,15 @@ import { type CSSProperties, useEffect, useMemo, useRef, useSyncExternalStore } 
 import { ACCOUNT_TYPES, type AccountType, RULES_WORDS } from '../../engine/budget/model';
 import { TYPE_NAMES } from '../../engine/budget/changes';
 import { usualFormats } from '../../engine/edit';
-import { actualAccountType, type Converted, createImportReview, type ImportFile, type ImportFormats, type ImportReview, nynabName } from '../../engine/import';
+import {
+  actualAccountType,
+  type Converted,
+  createImportReview,
+  type ImportFile,
+  type ImportFormats,
+  type ImportReview,
+  nynabName,
+} from '../../engine/import';
 import { importWordsFor, NYNAB_IMPORT_WORDS as W } from '../../engine/words/nynab-import';
 import { useBudgets } from '../data/context';
 import { Button, Icon, TextField } from '../kit';
@@ -13,7 +21,12 @@ import { Back, Failure, ImportProgressView, Row, Sheet, words } from './import-p
 import { keepTour } from './import-tour-store';
 
 /** A money figure kept whole, its sign where it belongs, in a right-to-left page too. */
-const figure: CSSProperties = { fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', unicodeBidi: 'isolate', direction: 'ltr' };
+const figure: CSSProperties = {
+  fontVariantNumeric: 'tabular-nums',
+  whiteSpace: 'nowrap',
+  unicodeBidi: 'isolate',
+  direction: 'ltr',
+};
 const today = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -22,7 +35,17 @@ const today = () => {
 const SAMPLE = 1_234.56;
 
 /** What the import would make, and Import when every account comes out as the source has it. */
-export function ImportReviewCard({ file, onBack, onCancel, onBusyChange }: { file: ImportFile; onBack: () => void; onCancel: () => void; onBusyChange?: (busy: boolean) => void }) {
+export function ImportReviewCard({
+  file,
+  onBack,
+  onCancel,
+  onBusyChange,
+}: {
+  file: ImportFile;
+  onBack: () => void;
+  onCancel: () => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const budgets = useBudgets();
   const review = useMemo(() => createImportReview(file, today(), navigator.language), [file]);
   const state = useSyncExternalStore(review.subscribe, review.get);
@@ -37,7 +60,15 @@ export function ImportReviewCard({ file, onBack, onCancel, onBusyChange }: { fil
 
   if (!formats)
     return (
-      <Sheet heading={W.title} footer={<><Back onPress={onBack} /><Button onPress={onCancel}>Cancel</Button></>}>
+      <Sheet
+        heading={W.title}
+        footer={
+          <>
+            <Back onPress={onBack} />
+            <Button onPress={onCancel}>Cancel</Button>
+          </>
+        }
+      >
         <p className="dd-import-problem" role="alert">
           {W.preview.currencyUnsupported(review.iso())}
         </p>
@@ -58,7 +89,12 @@ export function ImportReviewCard({ file, onBack, onCancel, onBusyChange }: { fil
       open: async (path, { report }) => {
         // The tour that walks YNAB's Ready to Assign to Available to Budget shows when the budget first opens; on new
         // YNAB's rules the two are the same, so there is nothing to walk.
-        if (state.rules === 'ynab4') keepTour(path, { ...(source.from && { app: source.from.app }), accounts: report.accounts.length, walks: report.walks });
+        if (state.rules === 'ynab4')
+          keepTour(path, {
+            ...(source.from && { app: source.from.app }),
+            accounts: report.accounts.length,
+            walks: report.walks,
+          });
         await budgets.open(path);
       },
     });
@@ -77,7 +113,15 @@ export function ImportReviewCard({ file, onBack, onCancel, onBusyChange }: { fil
 
   if (state.error !== null || !shown)
     return (
-      <Sheet heading={heading} footer={<><Back onPress={goBack} /><Button onPress={cancel}>Cancel</Button></>}>
+      <Sheet
+        heading={heading}
+        footer={
+          <>
+            <Back onPress={goBack} />
+            <Button onPress={cancel}>Cancel</Button>
+          </>
+        }
+      >
         {state.error !== null ? (
           <Failure>{words(state.error, 'The budget could not be read.')}</Failure>
         ) : (
@@ -110,12 +154,20 @@ export function ImportReviewCard({ file, onBack, onCancel, onBusyChange }: { fil
         <AccountsRow file={file} review={review} formats={formats} shown={shown} />
         <Row title={W.preview.formatsRow} value={amountsIn(review, formats)(SAMPLE)}>
           {/* Actual may name no currency: any can be chosen for it. */}
-          <FormatFields formats={state.look ? { ...formats, look: state.look } : usualFormats(formats)} onChange={review.setFormats} currency={Boolean(file.actual)} />
+          <FormatFields
+            formats={state.look ? { ...formats, look: state.look } : usualFormats(formats)}
+            onChange={review.setFormats}
+            currency={Boolean(file.actual)}
+          />
         </Row>
         <DifferenceRows review={review} formats={formats} shown={shown} />
       </div>
 
-      {state.failure !== null ? <Failure>{words(state.failure, 'The budget could not be imported.')}</Failure> : <p className="dd-import-quiet">{P.footer}</p>}
+      {state.failure !== null ? (
+        <Failure>{words(state.failure, 'The budget could not be imported.')}</Failure>
+      ) : (
+        <p className="dd-import-quiet">{P.footer}</p>
+      )}
     </Sheet>
   );
 }
@@ -168,15 +220,7 @@ function NameField({ review }: { review: ImportReview }) {
   const nameProblem = review.nameProblem();
   return (
     <div className="dd-fields">
-      <Labelled label={W.preview.name}>
-        {(id) => (
-          <TextField
-            id={id}
-            value={name}
-            onChange={review.setName}
-          />
-        )}
-      </Labelled>
+      <Labelled label={W.preview.name}>{(id) => <TextField id={id} value={name} onChange={review.setName} />}</Labelled>
       {nameProblem && name !== '' && (
         <p className="dd-field-note" data-problem role="alert">
           {nameProblem}.
@@ -187,7 +231,17 @@ function NameField({ review }: { review: ImportReview }) {
 }
 
 /** Each account's balances, the source's beside this budget's. Actual doesn't say what type an account is, so its accounts are open to be checked. */
-function AccountsRow({ file, review, formats, shown: { report } }: { file: ImportFile; review: ImportReview; formats: ImportFormats; shown: Converted }) {
+function AccountsRow({
+  file,
+  review,
+  formats,
+  shown: { report },
+}: {
+  file: ImportFile;
+  review: ImportReview;
+  formats: ImportFormats;
+  shown: Converted;
+}) {
   const state = review.get();
   const amount = amountsIn(review, formats);
   const c = report.counts;
@@ -204,7 +258,11 @@ function AccountsRow({ file, review, formats, shown: { report } }: { file: Impor
     </>
   );
   return (
-    <Row title={W.preview.accountsRow} value={differing ? W.preview.accountsDiffer(differing) : W.preview.accountsSame(c.accounts)} open={Boolean(file.actual) || differing > 0}>
+    <Row
+      title={W.preview.accountsRow}
+      value={differing ? W.preview.accountsDiffer(differing) : W.preview.accountsSame(c.accounts)}
+      open={Boolean(file.actual) || differing > 0}
+    >
       {file.actual && <p className="dd-import-quiet">{W.preview.typesNote}</p>}
       <table>
         <thead>
@@ -228,14 +286,21 @@ function AccountsRow({ file, review, formats, shown: { report } }: { file: Impor
                     <FieldSelect<AccountType>
                       label={W.preview.typeOf(a.name)}
                       value={state.types[actual.id] ?? actualAccountType(actual.offBudget)}
-                      options={(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((t) => ({ value: t, label: TYPE_NAMES[t] }))}
+                      options={(Object.keys(ACCOUNT_TYPES) as AccountType[]).map((t) => ({
+                        value: t,
+                        label: TYPE_NAMES[t],
+                      }))}
                       onChange={(t) => review.setType(actual.id, t)}
                     />
                   )}
                 </td>
                 <td>{here(a.source.cleared, a.ours.cleared)}</td>
                 <td>{here(a.source.uncleared, a.ours.uncleared)}</td>
-                <td>{a.source.transactions === a.ours.transactions ? a.ours.transactions : `${a.ours.transactions} of ${a.source.transactions}`}</td>
+                <td>
+                  {a.source.transactions === a.ours.transactions
+                    ? a.ours.transactions
+                    : `${a.ours.transactions} of ${a.source.transactions}`}
+                </td>
               </tr>
             );
           })}
@@ -246,7 +311,15 @@ function AccountsRow({ file, review, formats, shown: { report } }: { file: Impor
 }
 
 /** What is left out, what changes, and which figures differ. What a choice changes shows only once it is converted for that choice. */
-function DifferenceRows({ review, formats, shown }: { review: ImportReview; formats: ImportFormats; shown: Converted }) {
+function DifferenceRows({
+  review,
+  formats,
+  shown,
+}: {
+  review: ImportReview;
+  formats: ImportFormats;
+  shown: Converted;
+}) {
   const P = importWordsFor(review.source.from?.app);
   const settled = review.get().made?.report;
   if (!settled) return null;
@@ -274,7 +347,14 @@ function DifferenceRows({ review, formats, shown }: { review: ImportReview; form
         </Row>
       )}
       {(settled.months.length > 0 || settled.categories.length > 0) && (
-        <Row title={P.differsRow} value={settled.months.length ? W.preview.monthsDiffer(settled.months.length, c.months) : W.preview.categoriesDiffer(settled.categories.length)}>
+        <Row
+          title={P.differsRow}
+          value={
+            settled.months.length
+              ? W.preview.monthsDiffer(settled.months.length, c.months)
+              : W.preview.categoriesDiffer(settled.categories.length)
+          }
+        >
           <p>{P.differenceTitle(settled.months.length, c.months, settled.categories.length)}.</p>
           <p className="dd-import-quiet">{P.differenceBody}</p>
           <table>
@@ -295,7 +375,9 @@ function DifferenceRows({ review, formats, shown }: { review: ImportReview; form
               ))}
               {settled.categories.map((k) => (
                 <tr key={`${k.name} ${k.month}`}>
-                  <td>{k.name} ({k.month})</td>
+                  <td>
+                    {k.name} ({k.month})
+                  </td>
                   <td>{amount(k.source)}</td>
                   <td>{amount(k.ours)}</td>
                 </tr>

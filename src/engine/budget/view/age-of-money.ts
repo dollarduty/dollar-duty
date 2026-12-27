@@ -22,7 +22,9 @@ export function ageOfMoney(entities: Iterable<Entity>, asOf: string): number | n
 
 /** Each month's Age of Money at its last day ("yyyy-mm" each, oldest first), in one walk through the transactions. */
 export function ageOfMoneyByMonth(entities: Iterable<Entity>, months: readonly string[]): Map<string, number | null> {
-  const ends = months.map((m) => new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10));
+  const ends = months.map((m) =>
+    new Date(Date.UTC(Number(m.slice(0, 4)), Number(m.slice(5, 7)), 0)).toISOString().slice(0, 10),
+  );
   const ages = agesAt(entities, ends);
   return new Map(months.map((m, i) => [m, ages[i]]));
 }
@@ -32,11 +34,20 @@ function agesAt(entities: Iterable<Entity>, days: readonly string[]): (number | 
   const all = [...entities];
   const cash = new Set(
     all
-      .filter((e) => e.entityType === 'account' && !e.isTombstone && e.onBudget !== false && ACCOUNT_TYPES[e.accountType as AccountType]?.asset)
+      .filter(
+        (e) =>
+          e.entityType === 'account' &&
+          !e.isTombstone &&
+          e.onBudget !== false &&
+          ACCOUNT_TYPES[e.accountType as AccountType]?.asset,
+      )
       .map((e) => e.entityId),
   );
   const moves = all
-    .filter((e) => e.entityType === 'transaction' && !e.isTombstone && cash.has(String(e.accountId)) && typeof e.date === 'string')
+    .filter(
+      (e) =>
+        e.entityType === 'transaction' && !e.isTombstone && cash.has(String(e.accountId)) && typeof e.date === 'string',
+    )
     .filter((e) => !(e.targetAccountId && cash.has(String(e.targetAccountId))))
     .map((e) => ({ date: String(e.date), amount: Number(e.amount) || 0 }))
     // Each day's money in before its money out, so a day's pay can pay that day's bills.
@@ -106,7 +117,8 @@ export const AGE_OF_MONEY_WORDS = {
   label: 'Age of Money',
   days: (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`,
   /** Its tooltip: what the figure means. */
-  about: 'How long, on average, the money you spent lately sat in your accounts. Older money means more breathing room.',
+  about:
+    'How long, on average, the money you spent lately sat in your accounts. Older money means more breathing room.',
   /** The date of the money being spent (Toolkit's Date of Money): the day the age is measured on, less the age. */
   dateOfMoney: 'Date of Money',
 } as const;

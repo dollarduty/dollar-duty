@@ -24,14 +24,40 @@ export const SEPARATE_CHILDREN: Record<string, { property: string; childType: st
 };
 
 /** Root collections of Budget.yfull. */
-const ROOT_LISTS = ['accountMappings', 'payees', 'transactions', 'monthlyBudgets', 'scheduledTransactions', 'masterCategories', 'accounts'];
+const ROOT_LISTS = [
+  'accountMappings',
+  'payees',
+  'transactions',
+  'monthlyBudgets',
+  'scheduledTransactions',
+  'masterCategories',
+  'accounts',
+];
 
 /** Fields Budget.yfull leaves out when false, null, 0 or "" (YNABVOToJSONBridge); diffs write them anyway. */
 export const OMITTED_WHEN_FALSY = new Set([
-  'isTombstone', 'FID', 'FITID', 'YNABID', 'source', 'checkNumber', 'cleared', 'dateEnteredFromSchedule',
-  'targetAccountId', 'transferTransactionId', 'importedPayee', 'flag', 'payeeId', 'memo', 'subTransactions',
-  'matchedTransactions', 'parentTransactionIdIfMatched', 'bankAccountId', 'note', 'priorBalance',
-  'madeWithKnowledge', 'isResolvedConflict',
+  'isTombstone',
+  'FID',
+  'FITID',
+  'YNABID',
+  'source',
+  'checkNumber',
+  'cleared',
+  'dateEnteredFromSchedule',
+  'targetAccountId',
+  'transferTransactionId',
+  'importedPayee',
+  'flag',
+  'payeeId',
+  'memo',
+  'subTransactions',
+  'matchedTransactions',
+  'parentTransactionIdIfMatched',
+  'bankAccountId',
+  'note',
+  'priorBalance',
+  'madeWithKnowledge',
+  'isResolvedConflict',
 ]);
 
 /** Written into Budget.yfull by desktop's budget math without a new version: a cache, not replicated state. */
@@ -66,7 +92,11 @@ export function parseVV(text: string | null | undefined): VV | null {
   return vv;
 }
 
-export const formatVV = (vv: VV) => [...vv.keys()].sort().map((d) => `${d}-${vv.get(d)}`).join(',');
+export const formatVV = (vv: VV) =>
+  [...vv.keys()]
+    .sort()
+    .map((d) => `${d}-${vv.get(d)}`)
+    .join(',');
 export const get = (vv: VV, device: string) => vv.get(device) ?? 0;
 
 /** A diff file name as desktop reads it: "<start>_<writer's end element>.ydiff"; the end is the start with that element raised. */
@@ -137,7 +167,10 @@ export function readFull(text: string): { knowledge: string | null; entities: Ma
 }
 
 /** A budget folder's data folder and the device files desktop would read (one-letter names only). */
-export async function readDevices(io: { list(p: string): Promise<string[]>; read(p: string): Promise<string> }, budgetPath: string) {
+export async function readDevices(
+  io: { list(p: string): Promise<string[]>; read(p: string): Promise<string> },
+  budgetPath: string,
+) {
   const meta = JSON.parse(await io.read(join(budgetPath, 'Budget.ymeta'))) as { relativeDataFolderName: string };
   const dataPath = join(budgetPath, meta.relativeDataFolderName);
   const devices: { file: string; device: DeviceFile }[] = [];

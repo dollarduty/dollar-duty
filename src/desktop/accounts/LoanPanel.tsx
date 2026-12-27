@@ -7,7 +7,17 @@
 // one-time extra payment, and a target month that says what to pay.
 import { type ComponentType, Suspense, useState } from 'react';
 import { type Account, type LoanTerms, setOnDay } from '../../engine/budget/model';
-import { LOAN_WORDS, loanCharge, type LoanOffer, loanOffers, loanPaymentBy, type LoanPlan, loanPlan, type PlanPayoff, typedRate } from '../../engine/budget/plan';
+import {
+  LOAN_WORDS,
+  loanCharge,
+  type LoanOffer,
+  loanOffers,
+  loanPaymentBy,
+  type LoanPlan,
+  loanPlan,
+  type PlanPayoff,
+  typedRate,
+} from '../../engine/budget/plan';
 import { editText, typedAmount } from '../../engine/edit';
 import { useOpenBudget, useView } from '../data/context';
 import { monthName } from '../model/months';
@@ -22,7 +32,17 @@ const EMPTY: LoanTerms = { kind: 'other', rates: {}, payments: {}, escrow: {} };
 export type LoanChartType = ComponentType<{ accountId: string; balances: LoanPlan['balances'] }>;
 const MONTHS = Array.from({ length: 12 }, (_, i) => String(i + 1).padStart(2, '0'));
 
-export function LoanPanel({ account, asked, onClose, Chart }: { account: Account; asked: number; onClose: () => void; Chart: LoanChartType }) {
+export function LoanPanel({
+  account,
+  asked,
+  onClose,
+  Chart,
+}: {
+  account: Account;
+  asked: number;
+  onClose: () => void;
+  Chart: LoanChartType;
+}) {
   const view = useView();
   const open = useOpenBudget();
   const { currency } = view;
@@ -39,15 +59,34 @@ export function LoanPanel({ account, asked, onClose, Chart }: { account: Account
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
-  const typed = { rate: typedRate(rate), payment: payment.trim() ? typedAmount(payment, currency) : 0, escrow: escrow.trim() ? typedAmount(escrow, currency) : 0, extra: extra.trim() ? typedAmount(extra, currency) : 0, once: once.trim() ? typedAmount(once, currency) : 0 };
+  const typed = {
+    rate: typedRate(rate),
+    payment: payment.trim() ? typedAmount(payment, currency) : 0,
+    escrow: escrow.trim() ? typedAmount(escrow, currency) : 0,
+    extra: extra.trim() ? typedAmount(extra, currency) : 0,
+    once: once.trim() ? typedAmount(once, currency) : 0,
+  };
   const edited: LoanTerms | null =
     typed.rate !== null && typed.payment !== null && typed.escrow !== null
-    ? { ...terms, rates: setOnDay(terms.rates, view.today, typed.rate), payments: setOnDay(terms.payments, view.today, typed.payment), escrow: setOnDay(terms.escrow, view.today, typed.escrow) }
-    : null;
-  const changed = edited !== null && (edited.rates !== terms.rates || edited.payments !== terms.payments || edited.escrow !== terms.escrow);
-  const plan = edited && typed.extra !== null && typed.once !== null ? loanPlan(edited, account.balance, view.today, typed.extra, currency.digits, typed.once) : null;
+      ? {
+          ...terms,
+          rates: setOnDay(terms.rates, view.today, typed.rate),
+          payments: setOnDay(terms.payments, view.today, typed.payment),
+          escrow: setOnDay(terms.escrow, view.today, typed.escrow),
+        }
+      : null;
+  const changed =
+    edited !== null &&
+    (edited.rates !== terms.rates || edited.payments !== terms.payments || edited.escrow !== terms.escrow);
+  const plan =
+    edited && typed.extra !== null && typed.once !== null
+      ? loanPlan(edited, account.balance, view.today, typed.extra, currency.digits, typed.once)
+      : null;
   const by = byMonth && byYear ? `${byYear}-${byMonth}` : null;
-  const needed = by && edited && typed.once !== null ? loanPaymentBy(edited, account.balance, view.today, by, currency.digits, typed.once) : null;
+  const needed =
+    by && edited && typed.once !== null
+      ? loanPaymentBy(edited, account.balance, view.today, by, currency.digits, typed.once)
+      : null;
 
   const offers = loanOffers(account, view.loans[account.id], view.today, currency.digits);
 
@@ -65,7 +104,15 @@ export function LoanPanel({ account, asked, onClose, Chart }: { account: Account
   };
 
   return (
-    <SidePanel className="dd-inspector dd-loan" label="Loan" titleId="dd-loan-title" title={LOAN_WORDS.title} subtitle={`${LOAN_WORDS.kind[terms.kind]} · ${account.name}`} asked={asked} onClose={onClose}>
+    <SidePanel
+      className="dd-inspector dd-loan"
+      label="Loan"
+      titleId="dd-loan-title"
+      title={LOAN_WORDS.title}
+      subtitle={`${LOAN_WORDS.kind[terms.kind]} · ${account.name}`}
+      asked={asked}
+      onClose={onClose}
+    >
       <Stack style={{ gap: 12, padding: '10px 14px' }}>
         <form
           className="dd-insp-card dd-insp-form"
@@ -77,7 +124,16 @@ export function LoanPanel({ account, asked, onClose, Chart }: { account: Account
         >
           <div className="dd-insp-field">
             <span>{LOAN_WORDS.rate}</span>
-            <TextField className="k-money-field" inputMode="decimal" dir="ltr" placeholder="0%" aria-label={LOAN_WORDS.rate} aria-invalid={typed.rate === null || undefined} value={rate} onChange={setRate} />
+            <TextField
+              className="k-money-field"
+              inputMode="decimal"
+              dir="ltr"
+              placeholder="0%"
+              aria-label={LOAN_WORDS.rate}
+              aria-invalid={typed.rate === null || undefined}
+              value={rate}
+              onChange={setRate}
+            />
           </div>
           <div className="dd-insp-field">
             <span>{LOAN_WORDS.payment}</span>
@@ -120,7 +176,8 @@ export function LoanPanel({ account, asked, onClose, Chart }: { account: Account
               </div>
               {plan.saved && plan.saved.months + plan.saved.interest > 0 && (
                 <Text style={{ color: 'var(--d-text-2)' }}>
-                  Saves <Money amount={plan.saved.interest} symbol /> in interest and {LOAN_WORDS.duration(plan.saved.months)}.
+                  Saves <Money amount={plan.saved.interest} symbol /> in interest and{' '}
+                  {LOAN_WORDS.duration(plan.saved.months)}.
                 </Text>
               )}
               {account.balance < 0 && (
@@ -128,11 +185,33 @@ export function LoanPanel({ account, asked, onClose, Chart }: { account: Account
                   <div className="dd-insp-field">
                     <span>{LOAN_WORDS.target}</span>
                     <div style={{ display: 'flex', gap: 8 }}>
-                      <Select aria-label={`${LOAN_WORDS.target}: month`} options={[['', 'Month'] as const, ...MONTHS.map((m) => [m, monthName(`2000-${m}`, currency.dates, false)] as const)]} value={byMonth} onChange={setByMonth} style={{ flex: 1 }} />
-                      <Select aria-label={`${LOAN_WORDS.target}: year`} options={[['', 'Year'] as const, ...Array.from({ length: 41 }, (_, i) => String(Number(view.today.slice(0, 4)) + i)).map((y) => [y, y] as const)]} value={byYear} onChange={setByYear} style={{ flex: 1 }} />
+                      <Select
+                        aria-label={`${LOAN_WORDS.target}: month`}
+                        options={[
+                          ['', 'Month'] as const,
+                          ...MONTHS.map((m) => [m, monthName(`2000-${m}`, currency.dates, false)] as const),
+                        ]}
+                        value={byMonth}
+                        onChange={setByMonth}
+                        style={{ flex: 1 }}
+                      />
+                      <Select
+                        aria-label={`${LOAN_WORDS.target}: year`}
+                        options={[
+                          ['', 'Year'] as const,
+                          ...Array.from({ length: 41 }, (_, i) => String(Number(view.today.slice(0, 4)) + i)).map(
+                            (y) => [y, y] as const,
+                          ),
+                        ]}
+                        value={byYear}
+                        onChange={setByYear}
+                        style={{ flex: 1 }}
+                      />
                     </div>
                   </div>
-                  {by && by <= view.today.slice(0, 7) && <Text style={{ color: 'var(--d-warn-fg)' }}>{LOAN_WORDS.pastTarget}</Text>}
+                  {by && by <= view.today.slice(0, 7) && (
+                    <Text style={{ color: 'var(--d-warn-fg)' }}>{LOAN_WORDS.pastTarget}</Text>
+                  )}
                   {needed && (
                     <div role="status">
                       <div className="dd-insp-line">
@@ -196,12 +275,15 @@ function Charge({ offer, more }: { offer: LoanOffer; more: number }) {
 
 function Payoff({ payoff }: { payoff: PlanPayoff }) {
   const { currency } = useView();
-  if (payoff.months === null || payoff.paidOff === null) return <Text style={{ color: 'var(--d-warn-fg)' }}>{LOAN_WORDS.never}</Text>;
+  if (payoff.months === null || payoff.paidOff === null)
+    return <Text style={{ color: 'var(--d-warn-fg)' }}>{LOAN_WORDS.never}</Text>;
   return (
     <>
       <div className="dd-insp-line">
         <span>{LOAN_WORDS.paidOff}</span>
-        <strong style={{ fontWeight: 'var(--fw-semibold)', whiteSpace: 'nowrap' }}>{monthName(payoff.paidOff, currency.dates)}</strong>
+        <strong style={{ fontWeight: 'var(--fw-semibold)', whiteSpace: 'nowrap' }}>
+          {monthName(payoff.paidOff, currency.dates)}
+        </strong>
       </div>
       <div className="dd-insp-line">
         <span>{LOAN_WORDS.left}</span>

@@ -24,7 +24,8 @@ export function dateFormat(dates: string, options: Intl.DateTimeFormatOptions): 
   }
   return f;
 }
-const monthFormat = (dates: string, withYear: boolean) => dateFormat(dates, { month: 'long', ...(withYear && { year: 'numeric' }), timeZone: 'UTC' });
+const monthFormat = (dates: string, withYear: boolean) =>
+  dateFormat(dates, { month: 'long', ...(withYear && { year: 'numeric' }), timeZone: 'UTC' });
 
 /** "Nov" */
 export function shortMonthName(month: string, dates: string): string {
@@ -40,7 +41,6 @@ export function narrowMonthName(month: string, dates: string): string {
 
 /** The month a day is in: "2026-11-05" → "2026-11". */
 export const monthOf = (day: string): string => day.slice(0, 7);
-
 
 /** Every month from `from` to `to`, newest first, as the register's date filter lists them: "2026-11", "2026-10", … */
 export function monthsBetween(from: string, to: string): string[] {

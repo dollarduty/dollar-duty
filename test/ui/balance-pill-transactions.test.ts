@@ -16,7 +16,10 @@ afterEach(() => {
 });
 
 function mount() {
-  const plan = mountPlan({ categories: [category('A1', 'Bills', 'Rent')], months: [monthOf('2026-10', { A1: [10_000, -4_000, 6_000] })] });
+  const plan = mountPlan({
+    categories: [category('A1', 'Bills', 'Rent')],
+    months: [monthOf('2026-10', { A1: [10_000, -4_000, 6_000] })],
+  });
   open.push(plan);
   return plan;
 }

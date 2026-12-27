@@ -24,12 +24,21 @@ async function get(token: string, path: string, fetchFn: FetchLike): Promise<{ s
   if (!t) throw new YnabApiError('Paste your YNAB personal access token first.');
   let res: Awaited<ReturnType<FetchLike>>;
   try {
-    res = await fetchFn(`${API}${path}`, { headers: { Authorization: `Bearer ${t}`, Accept: 'application/json' }, credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+    res = await fetchFn(`${API}${path}`, {
+      headers: { Authorization: `Bearer ${t}`, Accept: 'application/json' },
+      credentials: 'omit',
+      cache: 'no-store',
+      referrerPolicy: 'no-referrer',
+    });
   } catch {
     throw new YnabApiError('Couldn’t reach YNAB. Check the connection and try again.');
   }
-  if (res.status === 401 || res.status === 403) throw new YnabApiError('YNAB didn’t accept that token. Copy the whole token from YNAB’s Developer Settings, or make a new one.');
-  if (res.status === 429) throw new YnabApiError('YNAB is limiting requests from this token for now (200 an hour). Try again later.');
+  if (res.status === 401 || res.status === 403)
+    throw new YnabApiError(
+      'YNAB didn’t accept that token. Copy the whole token from YNAB’s Developer Settings, or make a new one.',
+    );
+  if (res.status === 429)
+    throw new YnabApiError('YNAB is limiting requests from this token for now (200 an hour). Try again later.');
   return { status: res.status, text: await res.text() };
 }
 
@@ -41,7 +50,9 @@ export async function listPlans(token: string, fetchFn: FetchLike): Promise<Ynab
   if (r.status !== 200) throw new YnabApiError(`YNAB answered with an error (${r.status}). Try again later.`);
   const data = (JSON.parse(r.text) as { data?: { plans?: unknown[]; budgets?: unknown[] } }).data;
   const list = (data?.plans ?? data?.budgets ?? []) as { id: string; name: string; last_modified_on?: string | null }[];
-  return list.map((p) => ({ id: p.id, name: p.name, lastModified: p.last_modified_on ?? null })).sort((a, b) => (b.lastModified ?? '').localeCompare(a.lastModified ?? ''));
+  return list
+    .map((p) => ({ id: p.id, name: p.name, lastModified: p.last_modified_on ?? null }))
+    .sort((a, b) => (b.lastModified ?? '').localeCompare(a.lastModified ?? ''));
 }
 
 /** One plan whole: its accounts, categories, months, transactions and schedules. */
@@ -53,6 +64,8 @@ export async function getPlan(token: string, id: string, fetchFn: FetchLike): Pr
   try {
     return parseNynab(r.text);
   } catch (e) {
-    throw new YnabApiError(e instanceof NotNynabError ? 'YNAB sent something that isn’t a whole plan. Try again later.' : String(e));
+    throw new YnabApiError(
+      e instanceof NotNynabError ? 'YNAB sent something that isn’t a whole plan. Try again later.' : String(e),
+    );
   }
 }

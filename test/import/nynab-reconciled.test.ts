@@ -10,7 +10,8 @@ const source = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/exampl
 const made = nynabToBudget(source, { currencyLocale: 'en_US', dateLocale: 'en_US' }, '2026-11-21', 'nynab');
 const view = readBudget(made.entities, undefined, {}, '2026-11', 'nynab');
 const account = (name: string) => [...view.accounts, ...view.hiddenAccounts].find((a) => a.name === name);
-const entity = (name: string) => [...made.entities.values()].find((e) => e.entityType === 'account' && e.accountName === name);
+const entity = (name: string) =>
+  [...made.entities.values()].find((e) => e.entityType === 'account' && e.accountName === name);
 
 describe('an imported account’s last reconciliation', () => {
   it('keeps the day YNAB reconciled it and the balance reconciled then', () => {

@@ -67,8 +67,15 @@ export function MonthView({
 
   return (
     <div className="budget">
-      <ToBudget view={view} summary={summary} money={money} onAssign={() => !passive && onSheet({ kind: 'assign', month })} />
-      {!passive && !preview && <CoverBar view={view} summary={summary} onCover={() => onSheet({ kind: 'cover', month })} />}
+      <ToBudget
+        view={view}
+        summary={summary}
+        money={money}
+        onAssign={() => !passive && onSheet({ kind: 'assign', month })}
+      />
+      {!passive && !preview && (
+        <CoverBar view={view} summary={summary} onCover={() => onSheet({ kind: 'cover', month })} />
+      )}
       {!passive && <FutureWarning view={view} month={month} money={money} onShowMonth={onShowMonth} />}
       <NarrowedNotes rows={rows} search={search} onClearSearch={onClearSearch} />
       <div className={`cats ${prefs.bars ? 'with-bars' : ''}`}>
@@ -88,39 +95,55 @@ export function MonthView({
                 onToggle={() => onToggle(group)}
               />
               <Collapse open={!closed} className="cat-rows">
-                  {listed.map(({ c, v }) => (
-                    <CategoryRow
-                      key={c.id}
-                      name={c.name}
-                      v={v}
-                      amount={amount}
-                      currency={view.currency}
-                      bar={prefs.bars}
-                      target={summary.targets?.[c.id]}
-                      cardShort={summary.cardShort?.[c.id]}
-                      bills={summary.bills?.[c.id]}
-                      debt={rows.debtIds.has(c.id)}
-                      editing={editing?.category.id === c.id ? editing.text : null}
-                      pending={summary.waiting.includes(c.id)}
-                      note={Boolean(summary.notes[c.id] || c.note)}
-                      onMove={
-                        passive || c.id === UNCATEGORIZED_CATEGORY.id
-                          ? undefined
-                          : () => onSheet({ kind: 'move', month, category: c, categories: summary.categories, money, onMove: onChange })
-                      }
-                      onBalance={passive ? undefined : () => {
-                        commit();
-                        onSheet({ kind: 'transactions', month, category: c });
-                      }}
-                      menu={passive ? null : categoryHoldMenu(c, menuContext)}
-                      haptic={haptic}
-                      onTap={c.id === UNCATEGORIZED_CATEGORY.id ? undefined : (row) => {
-                        commit();
-                        setEditing({ category: c, text: String(v[0]), fresh: true });
-                        requestAnimationFrame(() => revealRow(row, padElement.current));
-                      }}
-                    />
-                  ))}
+                {listed.map(({ c, v }) => (
+                  <CategoryRow
+                    key={c.id}
+                    name={c.name}
+                    v={v}
+                    amount={amount}
+                    currency={view.currency}
+                    bar={prefs.bars}
+                    target={summary.targets?.[c.id]}
+                    cardShort={summary.cardShort?.[c.id]}
+                    bills={summary.bills?.[c.id]}
+                    debt={rows.debtIds.has(c.id)}
+                    editing={editing?.category.id === c.id ? editing.text : null}
+                    pending={summary.waiting.includes(c.id)}
+                    note={Boolean(summary.notes[c.id] || c.note)}
+                    onMove={
+                      passive || c.id === UNCATEGORIZED_CATEGORY.id
+                        ? undefined
+                        : () =>
+                            onSheet({
+                              kind: 'move',
+                              month,
+                              category: c,
+                              categories: summary.categories,
+                              money,
+                              onMove: onChange,
+                            })
+                    }
+                    onBalance={
+                      passive
+                        ? undefined
+                        : () => {
+                            commit();
+                            onSheet({ kind: 'transactions', month, category: c });
+                          }
+                    }
+                    menu={passive ? null : categoryHoldMenu(c, menuContext)}
+                    haptic={haptic}
+                    onTap={
+                      c.id === UNCATEGORIZED_CATEGORY.id
+                        ? undefined
+                        : (row) => {
+                            commit();
+                            setEditing({ category: c, text: String(v[0]), fresh: true });
+                            requestAnimationFrame(() => revealRow(row, padElement.current));
+                          }
+                    }
+                  />
+                ))}
               </Collapse>
             </section>
           );
@@ -130,7 +153,17 @@ export function MonthView({
       {/* Room to scroll the last rows above the number pad, added at the end so nothing above moves. The pad itself is
           drawn on the page, over the tab bar and the + button, which stay as they are underneath. */}
       {editing && <div className="pad-spacer" />}
-      {!passive && <BudgetPad pad={pad} elementRef={padElement} view={view} summary={summary} money={money} onChange={onChange} onSheet={onSheet} />}
+      {!passive && (
+        <BudgetPad
+          pad={pad}
+          elementRef={padElement}
+          view={view}
+          summary={summary}
+          money={money}
+          onChange={onChange}
+          onSheet={onSheet}
+        />
+      )}
     </div>
   );
 }

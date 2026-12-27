@@ -7,7 +7,15 @@ import { groupBoxPicks, groupState } from '../model/selection';
  * A checkbox in the names' column, as new YNAB's: a category's adds it to the categories picked or takes it away; a
  * group's picks all its categories listed when none are, and otherwise clears them; it shows mixed while some are. The inspector shows what is picked.
  */
-export function PickBox({ label, state, onChange }: { label: string; state: 'all' | 'some' | 'none'; onChange: (box: HTMLInputElement, shift: boolean) => void }) {
+export function PickBox({
+  label,
+  state,
+  onChange,
+}: {
+  label: string;
+  state: 'all' | 'some' | 'none';
+  onChange: (box: HTMLInputElement, shift: boolean) => void;
+}) {
   const box = useRef<HTMLInputElement>(null);
   useLayoutEffect(() => {
     if (box.current) box.current.indeterminate = state === 'some';
@@ -16,7 +24,14 @@ export function PickBox({ label, state, onChange }: { label: string; state: 'all
   // Wrapped in its label, so the 24px square around the 14px box picks too (WCAG 2.5.8 target size).
   return (
     <label className="dd-pick-hit">
-      <input ref={box} type="checkbox" className="dd-pick" aria-label={label} checked={state === 'all'} onChange={(e) => onChange(e.currentTarget, (e.nativeEvent as MouseEvent).shiftKey === true)} />
+      <input
+        ref={box}
+        type="checkbox"
+        className="dd-pick"
+        aria-label={label}
+        checked={state === 'all'}
+        onChange={(e) => onChange(e.currentTarget, (e.nativeEvent as MouseEvent).shiftKey === true)}
+      />
     </label>
   );
 }
@@ -41,7 +56,13 @@ export function setPickAnchor(from: Element, id: string) {
 }
 
 /** Picks a category or takes its pick away; with Shift, every one from the last picked to it. */
-export function pickRow(pick: (ids: readonly string[], on: boolean) => void, id: string, picked: boolean, from: Element, shift: boolean) {
+export function pickRow(
+  pick: (ids: readonly string[], on: boolean) => void,
+  id: string,
+  picked: boolean,
+  from: Element,
+  shift: boolean,
+) {
   const range = shift ? pickedRange(from, id) : null;
   if (range) return pick(range, true);
   setPickAnchor(from, id);
@@ -49,9 +70,23 @@ export function pickRow(pick: (ids: readonly string[], on: boolean) => void, id:
 }
 
 /** A category's box, drawn again only when it is picked or let go: React writes a checkbox's type and name afresh on every redraw, and the browser restyles its row for it. */
-export const CategoryPick = memo(function CategoryPick({ id, name, picked }: { id: string; name: string; picked: boolean }) {
+export const CategoryPick = memo(function CategoryPick({
+  id,
+  name,
+  picked,
+}: {
+  id: string;
+  name: string;
+  picked: boolean;
+}) {
   const { pick } = useInspect();
-  return <PickBox label={`Select ${name}`} state={picked ? 'all' : 'none'} onChange={(box, shift) => pickRow(pick, id, picked, box, shift)} />;
+  return (
+    <PickBox
+      label={`Select ${name}`}
+      state={picked ? 'all' : 'none'}
+      onChange={(box, shift) => pickRow(pick, id, picked, box, shift)}
+    />
+  );
 });
 
 export function GroupPick({ name, ids }: { name: string; ids: string[] }) {
@@ -59,7 +94,13 @@ export function GroupPick({ name, ids }: { name: string; ids: string[] }) {
   const { selected } = usePicked();
   const state = groupState(selected, ids);
   if (!ids.length) return null;
-  return <PickBox label={`Select every category in ${name}`} state={state} onChange={() => pick(ids, groupBoxPicks(state))} />;
+  return (
+    <PickBox
+      label={`Select every category in ${name}`}
+      state={state}
+      onChange={() => pick(ids, groupBoxPicks(state))}
+    />
+  );
 }
 
 /** The names' column head's box: every category listed, or none; mixed while some are. */

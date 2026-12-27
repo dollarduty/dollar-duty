@@ -30,7 +30,8 @@ const STATES = [
   ['needs', 'Needs a category', NEEDS_CATEGORY],
 ] as const;
 
-const months = (m: Months, dates: string) => (m.from === m.to ? monthName(m.from, dates) : `${monthName(m.from, dates)} – ${monthName(m.to, dates)}`);
+const months = (m: Months, dates: string) =>
+  m.from === m.to ? monthName(m.from, dates) : `${monthName(m.from, dates)} – ${monthName(m.to, dates)}`;
 
 /**
  * The Filter button: its menu, and the date range's popover. `onTerm` adds a whole term; `onStart` puts the start of
@@ -62,7 +63,9 @@ export function FilterButton({
   const trigger = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
   // How many each state finds in the whole register, counted when the menu opens: the same search the row adds.
-  const counts = menu ? Object.fromEntries(STATES.map(([name, , term]) => [name, open.search(accountId, term).rows.length])) : {};
+  const counts = menu
+    ? Object.fromEntries(STATES.map(([name, , term]) => [name, open.search(accountId, term).rows.length]))
+    : {};
   return (
     <>
       <Button ref={trigger} variant="bare" className="dd-tool" aria-label="Add a filter" onPress={() => setMenu(true)}>
@@ -73,11 +76,24 @@ export function FilterButton({
           label="Filter by"
           items={[
             { type: Menu.label, name: 'state', text: 'Show only' },
-            ...STATES.map(([name, text, term]) => ({ name, text, figure: String(counts[name] ?? ''), icon: isOn(term) ? '✓' : undefined })),
+            ...STATES.map(([name, text, term]) => ({
+              name,
+              text,
+              figure: String(counts[name] ?? ''),
+              icon: isOn(term) ? '✓' : undefined,
+            })),
             Menu.line,
             { type: Menu.label, name: 'flag', text: 'Flag' },
-            ...FLAGS.map((f) => ({ name: `flag:${f}`, text: isOn(`Flag: ${f}`) ? `${f} ✓` : f, icon: <Icon name="flag" size={16} className="dd-pennant" style={{ color: FLAG_COLORS[f] }} /> })),
-            { name: 'flag:None', text: isOn('Flag: None') ? 'No flag ✓' : 'No flag', icon: <Icon name="flag-outline" size={16} className="dd-pennant" style={{ color: 'var(--d-muted)' }} /> },
+            ...FLAGS.map((f) => ({
+              name: `flag:${f}`,
+              text: isOn(`Flag: ${f}`) ? `${f} ✓` : f,
+              icon: <Icon name="flag" size={16} className="dd-pennant" style={{ color: FLAG_COLORS[f] }} />,
+            })),
+            {
+              name: 'flag:None',
+              text: isOn('Flag: None') ? 'No flag ✓' : 'No flag',
+              icon: <Icon name="flag-outline" size={16} className="dd-pennant" style={{ color: 'var(--d-muted)' }} />,
+            },
             Menu.line,
             { name: 'dates', text: 'Date range…' },
             ...STARTS.map(([name, text]) => ({ name, text })),
@@ -94,7 +110,14 @@ export function FilterButton({
           }}
         />
       </Popover>
-      <DateRange accountId={accountId} trigger={trigger} range={range} onRange={onRange} isOpen={dateOpen} onOpenChange={onDateOpen} />
+      <DateRange
+        accountId={accountId}
+        trigger={trigger}
+        range={range}
+        onRange={onRange}
+        isOpen={dateOpen}
+        onOpenChange={onDateOpen}
+      />
     </>
   );
 }
@@ -125,7 +148,10 @@ function DateRange({
     setWas(isOpen);
     if (isOpen) setDraft(range ?? { from: bounds.to, to: bounds.to });
   }
-  const all = monthsBetween(range && range.from < bounds.from ? range.from : bounds.from, range && range.to > bounds.to ? range.to : bounds.to);
+  const all = monthsBetween(
+    range && range.from < bounds.from ? range.from : bounds.from,
+    range && range.to > bounds.to ? range.to : bounds.to,
+  );
   const options = all.map((m) => [m, monthName(m, currency.dates)] as const);
   return (
     <Popover triggerRef={trigger} isOpen={isOpen} onOpenChange={onOpenChange} placement="bottom start">
@@ -133,11 +159,23 @@ function DateRange({
         <Text style={{ fontWeight: 'var(--fw-medium)' }}>Date range</Text>
         <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ width: 36 }}>From</Text>
-          <Select aria-label="From" options={options} value={draft.from} onChange={(from) => setDraft((d) => ({ from, to: d.to < from ? from : d.to }))} style={{ flex: 1 }} />
+          <Select
+            aria-label="From"
+            options={options}
+            value={draft.from}
+            onChange={(from) => setDraft((d) => ({ from, to: d.to < from ? from : d.to }))}
+            style={{ flex: 1 }}
+          />
         </Stack>
         <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <Text style={{ width: 36 }}>To</Text>
-          <Select aria-label="To" options={options} value={draft.to} onChange={(to) => setDraft((d) => ({ from: d.from > to ? to : d.from, to }))} style={{ flex: 1 }} />
+          <Select
+            aria-label="To"
+            options={options}
+            value={draft.to}
+            onChange={(to) => setDraft((d) => ({ from: d.from > to ? to : d.from, to }))}
+            style={{ flex: 1 }}
+          />
         </Stack>
         <Stack style={{ flexDirection: 'row', justifyContent: 'flex-end', gap: 8 }}>
           <Button onPress={() => onOpenChange(false)}>Cancel</Button>
@@ -183,7 +221,11 @@ export function FilterChips({
   return (
     <ul className="dd-filter-chips" aria-label="Filters">
       {range && (
-        <Chip words={{ kind: 'Date', value: months(range, currency.dates) }} onEdit={onEditRange} onRemove={onClearRange} />
+        <Chip
+          words={{ kind: 'Date', value: months(range, currency.dates) }}
+          onEdit={onEditRange}
+          onRemove={onClearRange}
+        />
       )}
       {terms.map((t) => (
         <Chip key={t} words={chipWords(t)} onEdit={() => onEdit(t)} onRemove={() => onRemove(t)} />
@@ -204,12 +246,25 @@ function Chip({ words, onEdit, onRemove }: { words: ChipWords; onEdit: () => voi
   const said = `${words.kind ? `${words.kind} ` : ''}${words.value}`;
   return (
     <li className="dd-filter-chip">
-      <button type="button" className="dd-filter-chip-body k-layer" title={`Change the filter: ${said}`} onClick={onEdit}>
+      <button
+        type="button"
+        className="dd-filter-chip-body k-layer"
+        title={`Change the filter: ${said}`}
+        onClick={onEdit}
+      >
         {words.flag && <Icon name="flag" size={12} className="dd-pennant" style={{ color: FLAG_COLORS[words.flag] }} />}
         {words.kind && <span className="kind">{words.kind}</span>}
-        <bdi className={words.kind === 'Outflow' || words.kind === 'Inflow' ? 'value money' : 'value'}>{words.value}</bdi>
+        <bdi className={words.kind === 'Outflow' || words.kind === 'Inflow' ? 'value money' : 'value'}>
+          {words.value}
+        </bdi>
       </button>
-      <button type="button" className="dd-filter-chip-x k-layer" aria-label={`Remove the filter: ${said}`} title="Remove this filter" onClick={onRemove}>
+      <button
+        type="button"
+        className="dd-filter-chip-x k-layer"
+        aria-label={`Remove the filter: ${said}`}
+        title="Remove this filter"
+        onClick={onRemove}
+      >
         <Icon name="close" size={8} />
       </button>
     </li>

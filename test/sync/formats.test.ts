@@ -25,14 +25,27 @@ describe('as3DateString', () => {
 describe('a diff as written', () => {
   it('stamps publishTime from the time it is given, not the wall clock', () => {
     process.env.TZ = 'Asia/Kolkata';
-    const diff = { dataVersion: '4.2', shortDeviceId: 'B', deviceGUID: 'G', startVersion: new Map(), endVersion: new Map([['B', 1]]), items: [], extra: {} };
-    expect(JSON.parse(serializeDiff(diff, Date.parse('2026-10-18T11:28:44Z'))).publishTime).toBe('Sun Oct 18 16:58:44 GMT+0530 2026');
+    const diff = {
+      dataVersion: '4.2',
+      shortDeviceId: 'B',
+      deviceGUID: 'G',
+      startVersion: new Map(),
+      endVersion: new Map([['B', 1]]),
+      items: [],
+      extra: {},
+    };
+    expect(JSON.parse(serializeDiff(diff, Date.parse('2026-10-18T11:28:44Z'))).publishTime).toBe(
+      'Sun Oct 18 16:58:44 GMT+0530 2026',
+    );
   });
 });
 
 describe('device file', () => {
   it('leaves highestDataVersionImported null until a diff is imported', () => {
-    const file = partialDeviceFile({ deviceGUID: 'G', shortDeviceId: 'B', friendlyName: 'Phone' }, new Replica({ device: 'B' }));
+    const file = partialDeviceFile(
+      { deviceGUID: 'G', shortDeviceId: 'B', friendlyName: 'Phone' },
+      new Replica({ device: 'B' }),
+    );
     expect(file.highestDataVersionImported).toBeNull();
   });
 });

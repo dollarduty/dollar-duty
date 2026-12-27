@@ -17,19 +17,49 @@ const ENTITIES: Record<string, unknown>[] = [
   { entityType: 'payee', entityId: 'P1', name: 'Landlord' },
   { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', targetAccountId: 'SAV' },
   { entityType: 'payee', entityId: 'Payee/Transfer:CHK', name: 'Transfer : Checking', targetAccountId: 'CHK' },
-  { entityType: 'scheduledTransaction', entityId: 'S1', accountId: 'CHK', date: '2026-12-01', frequency: 'Monthly', amount: -1200, payeeId: 'P1', categoryId: 'C1', memo: 'rent' },
+  {
+    entityType: 'scheduledTransaction',
+    entityId: 'S1',
+    accountId: 'CHK',
+    date: '2026-12-01',
+    frequency: 'Monthly',
+    amount: -1200,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    memo: 'rent',
+  },
 ];
 
 const phone = () => offlinePhone(desktopBudget(ENTITIES));
-const shown = (v: BudgetView) => v.scheduled.map((s) => [s.accountId, s.date, s.frequency, s.amount, s.payee, s.categoryId ?? '', s.memo ?? '', s.transferAccountId ?? '', JSON.stringify(s.lines?.map((l) => [l.categoryId, l.amount, l.memo]) ?? null)].join('|')).sort();
+const shown = (v: BudgetView) =>
+  v.scheduled
+    .map((s) =>
+      [
+        s.accountId,
+        s.date,
+        s.frequency,
+        s.amount,
+        s.payee,
+        s.categoryId ?? '',
+        s.memo ?? '',
+        s.transferAccountId ?? '',
+        JSON.stringify(s.lines?.map((l) => [l.categoryId, l.amount, l.memo]) ?? null),
+      ].join('|'),
+    )
+    .sort();
 type Steps = Parameters<typeof entryReducer>[1][];
 
 /** What entry.tsx's save sends for a schedule: the draft's fields, cleared and reconciled aside, and how often. */
 function phoneSchedule(v: BudgetView, id: string | null, steps: Steps, frequency: string): Change {
   const original = id ? v.scheduled.find((s) => s.id === id) : null;
-  const form = steps.reduce(entryReducer, initialForm(original ?? null, 'CHK', v.today, original ? undefined : '2026-12-15'));
+  const form = steps.reduce(
+    entryReducer,
+    initialForm(original ?? null, 'CHK', v.today, original ? undefined : '2026-12-15'),
+  );
   const { cleared: _, reconciled: __, ...fields } = draftOf(form, deriveEntry(form, v));
-  return original ? ({ editSchedule: original.id, set: { ...fields, frequency } } as Change) : ({ addSchedule: { ...fields, frequency } } as Change);
+  return original
+    ? ({ editSchedule: original.id, set: { ...fields, frequency } } as Change)
+    : ({ addSchedule: { ...fields, frequency } } as Change);
 }
 
 async function same(desktop: (v: BudgetView) => Change | null | undefined, phoneSide: (v: BudgetView) => Change) {
@@ -44,15 +74,57 @@ async function same(desktop: (v: BudgetView) => Change | null | undefined, phone
 describe('the schedule editor saves what the phone saves', () => {
   test('a new monthly schedule', () =>
     same(
-      (v) => scheduleChange({ ...blankRow('CHK', '2026-12-15'), payee: { payee: { id: null, name: 'Gym' } }, categoryId: 'C2', outflow: '40', memo: 'dues' }, 'Monthly', v)?.change,
       (v) =>
-        phoneSchedule(v, null, [{ type: 'amount', text: '40' }, { type: 'pickPayee', payee: { id: null, name: 'Gym' }, lists: v, autofill: { category: false, memo: false, amount: false }, fresh: true }, { type: 'pickCategory', categoryId: 'C2', income: false }, { type: 'memo', memo: 'dues' }], 'Monthly'),
+        scheduleChange(
+          {
+            ...blankRow('CHK', '2026-12-15'),
+            payee: { payee: { id: null, name: 'Gym' } },
+            categoryId: 'C2',
+            outflow: '40',
+            memo: 'dues',
+          },
+          'Monthly',
+          v,
+        )?.change,
+      (v) =>
+        phoneSchedule(
+          v,
+          null,
+          [
+            { type: 'amount', text: '40' },
+            {
+              type: 'pickPayee',
+              payee: { id: null, name: 'Gym' },
+              lists: v,
+              autofill: { category: false, memo: false, amount: false },
+              fresh: true,
+            },
+            { type: 'pickCategory', categoryId: 'C2', income: false },
+            { type: 'memo', memo: 'dues' },
+          ],
+          'Monthly',
+        ),
     ));
 
   test('a transfer every other week', () =>
     same(
-      (v) => scheduleChange({ ...blankRow('CHK', '2026-12-15'), payee: { transferTo: 'SAV' }, outflow: '100' }, 'EveryOtherWeek', v)?.change,
-      (v) => phoneSchedule(v, null, [{ type: 'kind', kind: 'transfer' }, { type: 'pickAccount', accountId: 'SAV', target: true }, { type: 'amount', text: '100' }], 'EveryOtherWeek'),
+      (v) =>
+        scheduleChange(
+          { ...blankRow('CHK', '2026-12-15'), payee: { transferTo: 'SAV' }, outflow: '100' },
+          'EveryOtherWeek',
+          v,
+        )?.change,
+      (v) =>
+        phoneSchedule(
+          v,
+          null,
+          [
+            { type: 'kind', kind: 'transfer' },
+            { type: 'pickAccount', accountId: 'SAV', target: true },
+            { type: 'amount', text: '100' },
+          ],
+          'EveryOtherWeek',
+        ),
     ));
 
   test('an edit: the amount and how often', () =>

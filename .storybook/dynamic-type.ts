@@ -40,11 +40,14 @@ function parts(selector: string): string[] {
 }
 
 /** Only while the ladder is on (`data-sb-type` on <html>), so the default size is the app's own CSS untouched. */
-const scoped = (part: string) => (part.startsWith(':root') ? part.replace(':root', ':root[data-sb-type]') : `:root[data-sb-type] ${part}`);
+const scoped = (part: string) =>
+  part.startsWith(':root') ? part.replace(':root', ':root[data-sb-type]') : `:root[data-sb-type] ${part}`;
 
 /** tokens.css's text ramp, so a rule that writes var(--ios-text-body) scales from 17px as one that writes 17px does. */
 const TEXT: Record<string, string> = Object.fromEntries(
-  Object.values(sources).flatMap((css) => Array.from(css.matchAll(/(--ios-text-[a-z0-9-]+):\s*([\d.]+px)/g), (m) => [m[1], m[2]])),
+  Object.values(sources).flatMap((css) =>
+    Array.from(css.matchAll(/(--ios-text-[a-z0-9-]+):\s*([\d.]+px)/g), (m) => [m[1], m[2]]),
+  ),
 );
 
 /** One rule per keyword-carrying rule: its fallback size times --sb-type-scale. */
@@ -54,9 +57,13 @@ export function dynamicTypeCss(): string {
     const text = css.replace(/\/\*[\s\S]*?\*\//g, '');
     for (const [, selector, body] of text.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)) {
       if (!/font:\s*-apple-system-/.test(body)) continue;
-      const size = body.replace(/var\((--ios-text-[a-z0-9-]+)\)/g, (_, name: string) => TEXT[name] ?? _).match(/font:[^;]*?(\d+(?:\.\d+)?)px/)?.[1];
+      const size = body
+        .replace(/var\((--ios-text-[a-z0-9-]+)\)/g, (_, name: string) => TEXT[name] ?? _)
+        .match(/font:[^;]*?(\d+(?:\.\d+)?)px/)?.[1];
       if (!size) continue;
-      out.push(`${parts(selector).map(scoped).join(', ')} { font-size: calc(${size}px * var(--sb-type-scale)) !important; }`);
+      out.push(
+        `${parts(selector).map(scoped).join(', ')} { font-size: calc(${size}px * var(--sb-type-scale)) !important; }`,
+      );
     }
   }
   return out.join('\n');

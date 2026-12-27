@@ -48,7 +48,10 @@ describe('readJSON', () => {
 describe('the settings read through readJSON', () => {
   it('keeps the defaults when the stored settings are the JSON null', () => {
     const plain = createSettings(memoryKeyValue(), { prefix: 'p.', defaultAppKey: '' }).prefs.get();
-    const stored = createSettings(memoryKeyValue({ 'p.settings': 'null' }), { prefix: 'p.', defaultAppKey: '' }).prefs.get();
+    const stored = createSettings(memoryKeyValue({ 'p.settings': 'null' }), {
+      prefix: 'p.',
+      defaultAppKey: '',
+    }).prefs.get();
     expect(stored).toEqual(plain);
   });
 

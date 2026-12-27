@@ -65,7 +65,16 @@ export function useInspecting(view: BudgetView, inspected: Month | undefined, th
   // Read when a name's menu asks, so the names aren't drawn again for each change of month or figure.
   const hiding = useRef({ view, month: inspected?.month ?? thisMonth });
   hiding.current = { view, month: inspected?.month ?? thisMonth };
-  const asksHide = useCallback((what: Parameters<typeof hideOffer>[2]) => hideOffer(hiding.current.view, hiding.current.month, what, amountsHidden() ? () => '•••••' : hiding.current.view.currency.format), []);
+  const asksHide = useCallback(
+    (what: Parameters<typeof hideOffer>[2]) =>
+      hideOffer(
+        hiding.current.view,
+        hiding.current.month,
+        what,
+        amountsHidden() ? () => '•••••' : hiding.current.view.currency.format,
+      ),
+    [],
+  );
   const inspectContext = useMemo(() => ({ inspect, select, pick, asksHide }), [inspect, select, pick, asksHide]);
   const pickedContext = useMemo(() => ({ selected: picked, month: inspected?.month }), [picked, inspected?.month]);
   // Shows or hides the inspector: the panel button over the names.

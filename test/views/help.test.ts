@@ -8,7 +8,8 @@ import { DOC_PAGES, docHref, docPlace, partId, searchDocs } from '../../src/ui/l
 import { helpHref } from '../../src/views/help';
 import { route } from '../../worker/index';
 
-const names = (items: ReturnType<typeof helpItems> | ReturnType<typeof accountItems>) => items.flatMap((i) => (typeof i === 'object' ? [i.name] : []));
+const names = (items: ReturnType<typeof helpItems> | ReturnType<typeof accountItems>) =>
+  items.flatMap((i) => (typeof i === 'object' ? [i.name] : []));
 
 describe('the Help menu', () => {
   it('holds what to read, then the ways to write', () => {
@@ -56,7 +57,19 @@ describe('the docs', () => {
       const moved = await site(path);
       expect([moved.status, moved.headers.get('Location')]).toEqual([301, 'https://dollarduty.org/docs']);
     }
-    for (const id of ['start', 'budgeting', 'transactions', 'ynab', 'actual', 'ynab4', 'numbers', 'overspending', 'sync', 'undo', 'contact']) {
+    for (const id of [
+      'start',
+      'budgeting',
+      'transactions',
+      'ynab',
+      'actual',
+      'ynab4',
+      'numbers',
+      'overspending',
+      'sync',
+      'undo',
+      'contact',
+    ]) {
       expect(docPlace('/docs', `#${id}`)).toEqual({ page: id });
     }
   });

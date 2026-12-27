@@ -3,7 +3,14 @@
 // few, the rest as Other); spending trends and net worth go month by month; income and expense pairs each month's two
 // totals.
 import { type Currency, roundAmount } from '../../engine/budget/model';
-import type { Report, ReportItem, ReportChoices, ReportFilter, ReportKind, ReportRow } from '../../engine/budget/reports';
+import type {
+  Report,
+  ReportItem,
+  ReportChoices,
+  ReportFilter,
+  ReportKind,
+  ReportRow,
+} from '../../engine/budget/reports';
 
 /** A report's filter as it opens: the months desktop offers first, every account (budget accounts for all but Net Worth), every category and payee. */
 export function defaultFilter(choices: ReportChoices): ReportFilter {
@@ -19,17 +26,25 @@ export function toggleReportSelection(current: string | undefined, key: string |
  * The rows the report's TOTAL adds up: its lines, and any group written as one row with nothing under it (Spending By
  * Category's Uncategorized Transactions and Hidden Categories), so the bars always add up to the TOTAL.
  */
-const lines = (rows: ReportRow[]): ReportRow[] => rows.flatMap((r) => (r.kind === 'line' || (r.kind === 'group' && r.children.length === 0) ? [r] : lines(r.children)));
+const lines = (rows: ReportRow[]): ReportRow[] =>
+  rows.flatMap((r) => (r.kind === 'line' || (r.kind === 'group' && r.children.length === 0) ? [r] : lines(r.children)));
 const totalRow = (r: Report, label: string) => r.rows.find((x) => x.kind === 'total' && x.label === label);
 
 /** The largest `n` totals, largest first, then the rest as one "Other" bar; none at zero. */
-export function ranked(report: Report, n: number, currency: Pick<Currency, 'digits' | 'sign'>): { label: string; amount: number }[] {
+export function ranked(
+  report: Report,
+  n: number,
+  currency: Pick<Currency, 'digits' | 'sign'>,
+): { label: string; amount: number }[] {
   const all = lines(report.rows)
     .filter((r) => currency.sign(r.total) !== 0)
     .map((r) => ({ label: r.label || '(no payee)', amount: r.total }))
     .sort((a, b) => b.amount - a.amount);
   if (all.length <= n + 1) return all;
-  const other = roundAmount(all.slice(n).reduce((s, r) => s + r.amount, 0), currency.digits);
+  const other = roundAmount(
+    all.slice(n).reduce((s, r) => s + r.amount, 0),
+    currency.digits,
+  );
   return [...all.slice(0, n), { label: `Other (${all.length - n})`, amount: other }];
 }
 
@@ -41,13 +56,23 @@ export function monthly(report: Report): MonthPoint[] {
   const at = (row: ReportRow | undefined, i: number) => row?.values[i] ?? 0;
   if (report.kind === 'net-worth') {
     const net = totalRow(report, 'Net Worth');
-    return report.months.map((month, i) => ({ month, net: at(net, i), assets: report.assets?.[i] ?? 0, liabilities: report.liabilities?.[i] ?? 0 }));
+    return report.months.map((month, i) => ({
+      month,
+      net: at(net, i),
+      assets: report.assets?.[i] ?? 0,
+      liabilities: report.liabilities?.[i] ?? 0,
+    }));
   }
   if (report.kind === 'income-expense') {
     const income = totalRow(report, 'Total Income');
     const expenses = totalRow(report, 'Total Expenses');
     const net = totalRow(report, 'Net Income');
-    return report.months.map((month, i) => ({ month, income: at(income, i), expenses: -at(expenses, i) || 0, net: at(net, i) }));
+    return report.months.map((month, i) => ({
+      month,
+      income: at(income, i),
+      expenses: -at(expenses, i) || 0,
+      net: at(net, i),
+    }));
   }
   const total = totalRow(report, 'TOTAL');
   return report.months.map((month, i) => ({ month, spending: at(total, i) }));
@@ -118,7 +143,10 @@ export function trendData(report: Report, digits = 2): TrendData {
 export const trendPick = (month: string, group: string): string => `${month}:${group}`;
 
 /** What a pick stands for in the chart shown, or null when a filter has taken it out. */
-export function trendPart(data: TrendData, pick: string | undefined): { month: string; group: TrendGroup; value: number } | null {
+export function trendPart(
+  data: TrendData,
+  pick: string | undefined,
+): { month: string; group: TrendGroup; value: number } | null {
   const month = pick?.slice(0, 7);
   const point = data.points.find((p) => p.month === month);
   const group = data.groups.find((g) => g.key === pick?.slice(8));
@@ -127,11 +155,14 @@ export function trendPart(data: TrendData, pick: string | undefined): { month: s
 }
 
 /** The items (reportItems, 'spending-by-category') behind a part of a bar: they add up to it. */
-export const trendItems = (part: { month: string; group: TrendGroup }, items: readonly ReportItem[]): ReportItem[] => items.filter((i) => i.month === part.month && i.group === part.group.key);
+export const trendItems = (part: { month: string; group: TrendGroup }, items: readonly ReportItem[]): ReportItem[] =>
+  items.filter((i) => i.month === part.month && i.group === part.group.key);
 
 /** A percentage as the Net Worth report writes it: one decimal, grouped, with U+2212 for a fall. */
 export function percentWords(pct: number, locale = 'en-US'): string {
-  const abs = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(Math.abs(pct));
+  const abs = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(
+    Math.abs(pct),
+  );
   return `${pct < 0 ? '\u2212' : ''}${abs}%`;
 }
 
@@ -258,7 +289,12 @@ export interface BalanceOverTimeData {
  * The headline balance and change stop at thisMonth when the range runs past it, so a future-dated transaction never
  * shows as money held today; the chart still draws every month in the range.
  */
-export function balanceOverTimeData(report: Report, group = false, digits = 2, thisMonth?: string): BalanceOverTimeData {
+export function balanceOverTimeData(
+  report: Report,
+  group = false,
+  digits = 2,
+  thisMonth?: string,
+): BalanceOverTimeData {
   const months = report.months;
   // The month the headline reads: the last one up to thisMonth, or the first when the whole range is ahead of it.
   const past = thisMonth === undefined ? months.length : months.filter((m) => m <= thisMonth).length;

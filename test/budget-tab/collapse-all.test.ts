@@ -42,7 +42,11 @@ describe('the one fold-all button', () => {
 describe('the “…” menu’s first row', () => {
   it('says Expand All once most of the groups drawn are shut, an empty Uncategorized not counted', async () => {
     const rows = { rent: [0, 0, 0], food: [0, 0, 0], movies: [0, 0, 0] } as Record<string, [number, number, number]>;
-    const plan = mountPlan({ categories: [cat('rent', 'Bills'), cat('food', 'Everyday'), cat('movies', 'Fun')], months: [monthOf('2026-10', rows)], collapsed: ['Bills', 'Everyday'] });
+    const plan = mountPlan({
+      categories: [cat('rent', 'Bills'), cat('food', 'Everyday'), cat('movies', 'Fun')],
+      months: [monthOf('2026-10', rows)],
+      collapsed: ['Bills', 'Everyday'],
+    });
     await act(() => plan.root.querySelector<HTMLElement>('.appbar-actions button[aria-haspopup]')!.click());
     expect(document.querySelector('.bar-menu-text')?.firstChild?.textContent).toBe('Expand All');
     plan.unmount();

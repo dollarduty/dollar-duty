@@ -7,7 +7,8 @@ import { budgetChange } from '../../src/engine/edit/budget';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 const eur = currencyOf('de_DE', 'EUR', 'de_DE');
-const typed = (text: string, current = 0, currency = usd) => budgetChange(text, current, '2026-11', 'c', currency, true);
+const typed = (text: string, current = 0, currency = usd) =>
+  budgetChange(text, current, '2026-11', 'c', currency, true);
 const set = (budget: number) => ({ budget, month: '2026-11', categoryId: 'c' });
 
 it('reads past a currency sign, as YNAB does', () => {
@@ -29,5 +30,6 @@ it('reads Arabic-Indic, Persian and full-width digits as the same digits', () =>
 });
 
 it('still refuses what is not a sum', () => {
-  for (const t of ['$', 'abc', '$abc', '12abc', '1e5', '50%', '(20)', '--5', '$$', '*2']) expect(typed(t), t).toBe('invalid');
+  for (const t of ['$', 'abc', '$abc', '12abc', '1e5', '50%', '(20)', '--5', '$$', '*2'])
+    expect(typed(t), t).toBe('invalid');
 });

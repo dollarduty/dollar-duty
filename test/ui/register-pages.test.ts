@@ -59,56 +59,66 @@ const ends = {
   phone: (onMore: () => void) => createElement(MorePages, { more: true, onMore, shown: 40 }),
   desktop: (onMore: () => void) => createElement(ReadAhead, { more: true, onMore, shown: 40, children: 'Show more' }),
 };
-it.each(['phone', 'desktop'] as const)('%s: reads on when the end comes near, though the list moves again before the page is asked for', async (view) => {
-  // As a browser's: a new observer reports how things stand at the next frame, then only when that changes.
-  const watching = new Set<() => void>();
-  vi.stubGlobal(
-    'IntersectionObserver',
-    class {
-      last: boolean | null = null;
-      look = () => {
-        const isIntersecting = top < 2000;
-        if (isIntersecting === this.last) return;
-        this.last = isIntersecting;
-        this.report([{ isIntersecting }]);
-      };
-      constructor(readonly report: (seen: { isIntersecting: boolean }[]) => void) {}
-      observe() {
-        watching.add(this.look);
-      }
-      disconnect() {
-        watching.delete(this.look);
-      }
-    },
-  );
-  let top = 5000;
-  const place = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(() => ({ top, bottom: top }) as DOMRect);
-  const frame = (then?: () => void) =>
-    act(() => {
-      for (const look of [...watching]) look();
-      then?.();
-    });
-  try {
-    document.body.innerHTML = '<div id="app"></div>';
-    const app = document.getElementById('app')!;
-    let asked = 0;
-    await act(() => render(ends[view](() => asked++), app));
-    await frame();
-    expect(asked).toBe(0);
+it.each(['phone', 'desktop'] as const)(
+  '%s: reads on when the end comes near, though the list moves again before the page is asked for',
+  async (view) => {
+    // As a browser's: a new observer reports how things stand at the next frame, then only when that changes.
+    const watching = new Set<() => void>();
+    vi.stubGlobal(
+      'IntersectionObserver',
+      class {
+        last: boolean | null = null;
+        look = () => {
+          const isIntersecting = top < 2000;
+          if (isIntersecting === this.last) return;
+          this.last = isIntersecting;
+          this.report([{ isIntersecting }]);
+        };
+        constructor(readonly report: (seen: { isIntersecting: boolean }[]) => void) {}
+        observe() {
+          watching.add(this.look);
+        }
+        disconnect() {
+          watching.delete(this.look);
+        }
+      },
+    );
+    let top = 5000;
+    const place = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(() => ({ top, bottom: top }) as DOMRect);
+    const frame = (then?: () => void) =>
+      act(() => {
+        for (const look of [...watching]) look();
+        then?.();
+      });
+    try {
+      document.body.innerHTML = '<div id="app"></div>';
+      const app = document.getElementById('app')!;
+      let asked = 0;
+      await act(() =>
+        render(
+          ends[view](() => asked++),
+          app,
+        ),
+      );
+      await frame();
+      expect(asked).toBe(0);
 
-    // Scrolled near the end; the days above it are then drawn taller, which pushes the end off again before React's effects.
-    top = 1000;
-    await frame(() => {
-      top = 5000;
-    });
-    // Scrolled near it again before the next frame, so the browser sees no change to report.
-    top = 1000;
-    await frame();
-    await frame();
-    expect(asked).toBe(1);
-    render(null, app);
-  } finally {
-    place.mockRestore();
-    vi.unstubAllGlobals();
-  }
-});
+      // Scrolled near the end; the days above it are then drawn taller, which pushes the end off again before React's effects.
+      top = 1000;
+      await frame(() => {
+        top = 5000;
+      });
+      // Scrolled near it again before the next frame, so the browser sees no change to report.
+      top = 1000;
+      await frame();
+      await frame();
+      expect(asked).toBe(1);
+      render(null, app);
+    } finally {
+      place.mockRestore();
+      vi.unstubAllGlobals();
+    }
+  },
+);

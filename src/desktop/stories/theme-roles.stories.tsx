@@ -14,9 +14,20 @@ import { reactArgs } from './host';
 
 type Scheme = 'light' | 'dark';
 
-const cell: CSSProperties = { padding: '6px 10px', borderBottom: '1px solid var(--d-line)', fontVariantNumeric: 'tabular-nums' };
+const cell: CSSProperties = {
+  padding: '6px 10px',
+  borderBottom: '1px solid var(--d-line)',
+  fontVariantNumeric: 'tabular-nums',
+};
 const money: CSSProperties = { unicodeBidi: 'isolate', direction: 'ltr' };
-const link: CSSProperties = { color: 'var(--d-accent)', background: 'none', border: 0, padding: 0, font: 'inherit', cursor: 'pointer' };
+const link: CSSProperties = {
+  color: 'var(--d-accent)',
+  background: 'none',
+  border: 0,
+  padding: 0,
+  font: 'inherit',
+  cursor: 'pointer',
+};
 
 /** A budget-like row on a given fill: its name, a link, a red and a green figure. */
 function Row({ label, fill, pressed }: { label: string; fill: string; pressed?: string }) {
@@ -39,12 +50,36 @@ function Row({ label, fill, pressed }: { label: string; fill: string; pressed?: 
 }
 
 function Pill({ bg, fg, children }: { bg: string; fg: string; children: ReactNode }) {
-  return <span style={{ background: `var(${bg})`, color: `var(${fg})`, borderRadius: 'var(--d-radius-pill)', padding: '2px 8px', ...money }}>{children}</span>;
+  return (
+    <span
+      style={{
+        background: `var(${bg})`,
+        color: `var(${fg})`,
+        borderRadius: 'var(--d-radius-pill)',
+        padding: '2px 8px',
+        ...money,
+      }}
+    >
+      {children}
+    </span>
+  );
 }
 
 function Pane({ scheme }: { scheme: Scheme }) {
   return (
-    <section aria-label={scheme === 'light' ? 'Light' : 'Dark'} data-scheme={scheme} style={{ colorScheme: scheme, background: 'var(--d-page)', color: 'var(--d-text)', padding: 16, display: 'grid', gap: 14, alignContent: 'start' }}>
+    <section
+      aria-label={scheme === 'light' ? 'Light' : 'Dark'}
+      data-scheme={scheme}
+      style={{
+        colorScheme: scheme,
+        background: 'var(--d-page)',
+        color: 'var(--d-text)',
+        padding: 16,
+        display: 'grid',
+        gap: 14,
+        alignContent: 'start',
+      }}
+    >
       <Text style={{ fontWeight: 600 }}>{scheme === 'light' ? 'Light' : 'Dark'}</Text>
       <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <Button variant="primary">Assign</Button>
@@ -55,7 +90,9 @@ function Pane({ scheme }: { scheme: Scheme }) {
         <label style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
           <input type="checkbox" defaultChecked style={{ accentColor: 'var(--d-control-on)' }} /> On
         </label>
-        <span style={{ outline: '2px solid var(--d-focus)', outlineOffset: 1, borderRadius: 4, padding: '2px 6px' }}>Focused</span>
+        <span style={{ outline: '2px solid var(--d-focus)', outlineOffset: 1, borderRadius: 4, padding: '2px 6px' }}>
+          Focused
+        </span>
       </div>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <span style={{ color: 'var(--d-text)' }}>Text</span>
@@ -63,7 +100,14 @@ function Pane({ scheme }: { scheme: Scheme }) {
         <span style={{ color: 'var(--d-muted)' }}>Caption</span>
         <span style={{ color: 'var(--d-accent)' }}>Pressable</span>
       </div>
-      <table style={{ borderCollapse: 'collapse', background: 'var(--d-card)', border: '1px solid var(--d-card-line)', borderRadius: 10 }}>
+      <table
+        style={{
+          borderCollapse: 'collapse',
+          background: 'var(--d-card)',
+          border: '1px solid var(--d-card-line)',
+          borderRadius: 10,
+        }}
+      >
         <tbody>
           <Row label="A row" fill="--d-card" />
           <Row label="Under the pointer" fill="--d-hover" />
@@ -91,8 +135,21 @@ function Pane({ scheme }: { scheme: Scheme }) {
       {/* Every role the rules read, as a swatch: the play reads these back. */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 4 }}>
         {ROLES.map((role) => (
-          <div key={role} style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: 'var(--d-text-2)' }}>
-            <span data-role={role} style={{ inlineSize: 16, blockSize: 16, borderRadius: 4, border: '1px solid var(--d-chip-line)', background: `var(${role})`, flex: 'none' }} />
+          <div
+            key={role}
+            style={{ display: 'flex', gap: 6, alignItems: 'center', fontSize: 11, color: 'var(--d-text-2)' }}
+          >
+            <span
+              data-role={role}
+              style={{
+                inlineSize: 16,
+                blockSize: 16,
+                borderRadius: 4,
+                border: '1px solid var(--d-chip-line)',
+                background: `var(${role})`,
+                flex: 'none',
+              }}
+            />
             {role.replace('--d-', '')}
           </div>
         ))}

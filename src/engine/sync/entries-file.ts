@@ -47,7 +47,8 @@ export const KINDS = {
 export type EntriesKind = keyof typeof KINDS;
 
 /** Files a later version of the app wrote, which this one can't read: what the person is told. */
-export const laterVersion = (kind: EntriesKind): string => `This budget’s ${KINDS[kind].noun} were saved by a later version of Dollar Duty. Reload the app to update it.`;
+export const laterVersion = (kind: EntriesKind): string =>
+  `This budget’s ${KINDS[kind].noun} were saved by a later version of Dollar Duty. Reload the app to update it.`;
 
 const PREFIX = 'dollar-duty.';
 const SUFFIX = '.json';
@@ -76,7 +77,8 @@ export async function readEntries(io: SyncIO, budgetPath: string, kind: EntriesK
       throw new Error(`${name} in this budget isn’t JSON.`);
     }
     const file = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : {};
-    if (file.version !== KINDS[kind].version) return { unknown: typeof file.version === 'number' ? file.version : Number.NaN };
+    if (file.version !== KINDS[kind].version)
+      return { unknown: typeof file.version === 'number' ? file.version : Number.NaN };
     const held = file[kind] && typeof file[kind] === 'object' ? (file[kind] as Record<string, unknown>) : {};
     for (const [id, e] of Object.entries(held)) {
       if (!isEntry(e)) continue;
@@ -94,7 +96,14 @@ const after = (stamp: string): string => new Date(Date.parse(stamp) + 1).toISOSt
  * Sets (or with `null`, removes) the entries in `changes` and writes `device`'s file of `kind` with every entry now known.
  * `now` is the device's clock, as an ISO time. Returns the merged entries as written.
  */
-export async function writeEntries(io: SyncIO, budgetPath: string, kind: EntriesKind, device: string, changes: Record<string, unknown>, now: string): Promise<Entries> {
+export async function writeEntries(
+  io: SyncIO,
+  budgetPath: string,
+  kind: EntriesKind,
+  device: string,
+  changes: Record<string, unknown>,
+  now: string,
+): Promise<Entries> {
   const read = await readEntries(io, budgetPath, kind);
   if ('unknown' in read) throw new Error(laterVersion(kind));
   const merged = { ...read.entries };

@@ -51,7 +51,9 @@ function read(root: HTMLElement) {
   const groups = new Map<string, { budgeted: string; balance: string }>();
   for (const s of root.querySelectorAll('section')) {
     // A group header reads "Budgeted <figure> Balance <figure>": the figure is what follows each label.
-    const [budgeted, balance] = [...s.querySelectorAll('.cat-group .col')].map((col) => col.textContent!.replace(col.querySelector('.col-label')!.textContent!, ''));
+    const [budgeted, balance] = [...s.querySelectorAll('.cat-group .col')].map((col) =>
+      col.textContent!.replace(col.querySelector('.col-label')!.textContent!, ''),
+    );
     groups.set(s.querySelector('.cat-group-title')!.textContent!, { budgeted, balance });
   }
   return { atb: root.querySelector('.atb-amount')!.textContent!, groups };
@@ -97,7 +99,8 @@ describe('Budget screen figures', () => {
         const want = expected(c);
         expect(got.atb).toBe(money(want.atb));
         expect(got.groups.size).toBe(want.groups.size);
-        for (const [name, g] of want.groups) expect(got.groups.get(name)).toEqual({ budgeted: money(g.budgeted), balance: money(g.balance) });
+        for (const [name, g] of want.groups)
+          expect(got.groups.get(name)).toEqual({ budgeted: money(g.budgeted), balance: money(g.balance) });
         mounted.pop()!.unmount();
       }),
       { numRuns: runs(300) },
@@ -105,7 +108,17 @@ describe('Budget screen figures', () => {
   }, 60_000);
 
   it('adds tenths and hundredths the way whole cents do', () => {
-    const c: Case = { cats: [[10, 0, 10], [20, 0, 20], [5, 0, 5], [100, 0, 1005]], groupOf: [0, 0, 0, 0], availableToBudget: 0, edits: new Map() };
+    const c: Case = {
+      cats: [
+        [10, 0, 10],
+        [20, 0, 20],
+        [5, 0, 5],
+        [100, 0, 1005],
+      ],
+      groupOf: [0, 0, 0, 0],
+      availableToBudget: 0,
+      edits: new Map(),
+    };
     expect(read(mount(c)).groups.get('Group 0')).toEqual({ budgeted: money(135), balance: money(1040) });
   });
 
@@ -126,7 +139,15 @@ describe('Budget screen figures', () => {
   });
 
   it('draws no Outflows column, and no month totals row', () => {
-    const c: Case = { cats: [[30000, -35000, -5000], [10000, -1000, 9000]], groupOf: [0, 0], availableToBudget: 0, edits: new Map() };
+    const c: Case = {
+      cats: [
+        [30000, -35000, -5000],
+        [10000, -1000, 9000],
+      ],
+      groupOf: [0, 0],
+      availableToBudget: 0,
+      edits: new Map(),
+    };
     const root = mount(c);
     // A category row shows budgeted and balance, with no outflows between them.
     const row = root.querySelector('.cat-row')!;

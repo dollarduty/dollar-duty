@@ -1,12 +1,25 @@
 // Taking back a device this app registered before (src/engine/sync/adopt.ts): the choice before registering, the claim,
 // the counter going on from where the device left off, and the browser that lost its device stopping before it writes.
 import { describe, expect, it } from 'vitest';
-import { adoptDevice, ChooseDeviceError, exchange, type MemoryIO, ReplacedError, type SyncIO } from '../../src/engine/sync';
+import {
+  adoptDevice,
+  ChooseDeviceError,
+  exchange,
+  type MemoryIO,
+  ReplacedError,
+  type SyncIO,
+} from '../../src/engine/sync';
 import { BUDGET, DATA, loadFixture } from '../support/fixture';
 
-const fresh = (ask = true) => ({ deviceGUID: null, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'My iPhone', ask });
+const fresh = (ask = true) => ({
+  deviceGUID: null,
+  newDeviceGUID: crypto.randomUUID().toUpperCase(),
+  friendlyName: 'My iPhone',
+  ask,
+});
 const nothing = () => undefined;
-const add = (id: string) => (r: { write(id: string, e: object): void }) => r.write(id, { entityType: 'payee', name: id });
+const add = (id: string) => (r: { write(id: string, e: object): void }) =>
+  r.write(id, { entityType: 'payee', name: id });
 const files = (io: MemoryIO, under: string) => [...io.files.keys()].filter((p) => p.startsWith(under)).sort();
 /** The counters this device used, from its diffs' names: "<start>_<end>.ydiff", the end naming its own counter. */
 const counters = (io: MemoryIO, guid: string, letter: string) =>
@@ -21,7 +34,9 @@ describe('a browser with no device in the budget', () => {
     const before = new Map(io.files);
     const asked = exchange(io, BUDGET, fresh(), nothing, Date.now);
     await expect(asked).rejects.toBeInstanceOf(ChooseDeviceError);
-    await expect(asked).rejects.toMatchObject({ devices: [{ deviceGUID: first.device.deviceGUID, letter: 'B', name: 'My iPhone' }] });
+    await expect(asked).rejects.toMatchObject({
+      devices: [{ deviceGUID: first.device.deviceGUID, letter: 'B', name: 'My iPhone' }],
+    });
     expect(io.files).toEqual(before);
   });
 
@@ -37,8 +52,15 @@ describe('taking back a device', () => {
     const first = await exchange(io, BUDGET, fresh(false), add('P-1'), Date.now);
     const guid = first.device.deviceGUID;
     // The next upload's diff arrives, then the connection drops before the device file says so.
-    const cut: SyncIO = { list: (p) => io.list(p), read: (p) => io.read(p), create: (p, c) => io.create(p, c), write: () => Promise.reject(new Error('network lost')) };
-    await expect(exchange(cut, BUDGET, { ...fresh(false), deviceGUID: guid }, add('P-2'), Date.now)).rejects.toThrow('network lost');
+    const cut: SyncIO = {
+      list: (p) => io.list(p),
+      read: (p) => io.read(p),
+      create: (p, c) => io.create(p, c),
+      write: () => Promise.reject(new Error('network lost')),
+    };
+    await expect(exchange(cut, BUDGET, { ...fresh(false), deviceGUID: guid }, add('P-2'), Date.now)).rejects.toThrow(
+      'network lost',
+    );
     const used = counters(io, guid, 'B');
 
     const taken = await adoptDevice(io, BUDGET, guid, { friendlyName: 'New iPhone' }, Date.now);
@@ -80,13 +102,17 @@ describe('taking back a device', () => {
     };
     const first = await adoptDevice(racing, BUDGET, guid, { friendlyName: 'Mine' }, Date.now);
     expect(first.claim).toBe(2);
-    await expect(exchange(io, BUDGET, { ...fresh(false), deviceGUID: guid, claim: 1 }, nothing, Date.now)).rejects.toBeInstanceOf(ReplacedError);
+    await expect(
+      exchange(io, BUDGET, { ...fresh(false), deviceGUID: guid, claim: 1 }, nothing, Date.now),
+    ).rejects.toBeInstanceOf(ReplacedError);
     await exchange(io, BUDGET, { ...fresh(false), deviceGUID: guid, claim: 2 }, add('P-X'), Date.now);
   });
 
   it('refuses a device that is not one of this app', async () => {
     const io = loadFixture();
     const desktop = JSON.parse(await io.read(`${DATA}/devices/A.ydevice`)).deviceGUID;
-    await expect(adoptDevice(io, BUDGET, desktop, { friendlyName: 'x' }, Date.now)).rejects.toThrow(/no longer in this budget/);
+    await expect(adoptDevice(io, BUDGET, desktop, { friendlyName: 'x' }, Date.now)).rejects.toThrow(
+      /no longer in this budget/,
+    );
   });
 });

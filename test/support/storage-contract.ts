@@ -121,7 +121,9 @@ export function storageContract(name: string, make: MakeStorage): void {
         await storage.io.create(join(budget, 'data1~5E6F7A8B', 'devices', 'A.ydevice'), 'A');
         await storage.io.create(join(budget, 'readme.txt'), '\r\nline one \r\nline two');
         expect(await storage.io.read(join(budget, 'readme.txt'))).toBe('\r\nline one \r\nline two');
-        expect((await storage.io.entries('/YNAB')).map((e) => [e.name, e.folder])).toEqual([['Shop & Co (2)~1A2B3C4D.ynab4', true]]);
+        expect((await storage.io.entries('/YNAB')).map((e) => [e.name, e.folder])).toEqual([
+          ['Shop & Co (2)~1A2B3C4D.ynab4', true],
+        ]);
         expect((await storage.io.entries(budget)).map((e) => e.name).sort()).toEqual(['data1~5E6F7A8B', 'readme.txt']);
       });
 

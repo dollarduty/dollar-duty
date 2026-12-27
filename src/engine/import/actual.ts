@@ -4,13 +4,30 @@
 // written; the result is the plain data described in actual-types.ts.
 import { readZip } from '../sync/zip';
 import { readSchedules } from './actual-schedules';
-import { categoryResolver, countUnread, firstMonthOf, type Lookups, readAccounts, readBudgeted, readBuffered, readCategories, readCategoryGroups, readNotes, readPayees, readPreferences, readTransactions, type Tables, tablesOf } from './actual-tables';
+import {
+  categoryResolver,
+  countUnread,
+  firstMonthOf,
+  type Lookups,
+  readAccounts,
+  readBudgeted,
+  readBuffered,
+  readCategories,
+  readCategoryGroups,
+  readNotes,
+  readPayees,
+  readPreferences,
+  readTransactions,
+  type Tables,
+  tablesOf,
+} from './actual-tables';
 import type { ActualBudget } from './actual-types';
 import { NotActualError } from './actual-values';
 import { readSqliteTables, SqliteError } from './sqlite';
 
 /** What `parseNynab` says of an Actual Budget export, which import-file.ts reads before it gets there. */
-export const NOT_YNAB_BUT_ACTUAL = 'This is an Actual Budget export (a zip of db.sqlite and metadata.json), not a YNAB plan.';
+export const NOT_YNAB_BUT_ACTUAL =
+  'This is an Actual Budget export (a zip of db.sqlite and metadata.json), not a YNAB plan.';
 
 const decode = new TextDecoder();
 
@@ -35,11 +52,14 @@ async function unzip(bytes: Uint8Array): Promise<{ metadata: Uint8Array; databas
   const names = entries.map((e) => e.name);
   const dir = actualDirOf(names);
   if (dir === null) {
-    throw new NotActualError('This isn’t an Actual Budget export: the zip doesn’t contain db.sqlite and metadata.json together.');
+    throw new NotActualError(
+      'This isn’t an Actual Budget export: the zip doesn’t contain db.sqlite and metadata.json together.',
+    );
   }
   const metaEntry = entries.find((e) => e.name === `${dir}metadata.json`);
   const dbEntry = entries.find((e) => e.name === `${dir}db.sqlite`);
-  if (!metaEntry || !dbEntry) throw new NotActualError('This isn’t an Actual Budget export: db.sqlite or metadata.json is missing.');
+  if (!metaEntry || !dbEntry)
+    throw new NotActualError('This isn’t an Actual Budget export: db.sqlite or metadata.json is missing.');
   return { metadata: metaEntry.data, database: dbEntry.data };
 }
 
@@ -60,29 +80,32 @@ function budgetName(data: Uint8Array): string {
 
 function openDatabase(data: Uint8Array): Tables {
   try {
-    return tablesOf(readSqliteTables(
-      data,
-      new Set([
-        'accounts',
-        'categories',
-        'category_groups',
-        'payees',
-        'transactions',
-        'payee_mapping',
-        'category_mapping',
-        'preferences',
-        'zero_budgets',
-        'reflect_budgets',
-        'zero_budget_months',
-        'notes',
-        'rules',
-        'schedules',
-        'schedules_next_date',
-        'payee_locations',
-      ]),
-    ));
+    return tablesOf(
+      readSqliteTables(
+        data,
+        new Set([
+          'accounts',
+          'categories',
+          'category_groups',
+          'payees',
+          'transactions',
+          'payee_mapping',
+          'category_mapping',
+          'preferences',
+          'zero_budgets',
+          'reflect_budgets',
+          'zero_budget_months',
+          'notes',
+          'rules',
+          'schedules',
+          'schedules_next_date',
+          'payee_locations',
+        ]),
+      ),
+    );
   } catch (e) {
-    if (e instanceof SqliteError) throw new NotActualError(`The Actual Budget export’s db.sqlite couldn’t be read: ${e.message}.`);
+    if (e instanceof SqliteError)
+      throw new NotActualError(`The Actual Budget export’s db.sqlite couldn’t be read: ${e.message}.`);
     throw e;
   }
 }
@@ -127,8 +150,12 @@ export async function parseActualExport(bytes: Uint8Array): Promise<ActualBudget
 /** The folder holding both db.sqlite and metadata.json ('' for the root, or one shared folder), or null. */
 function actualDirOf(names: string[] | null): string | null {
   if (!names) return null;
-  const dbDirs = names.filter((n) => n === 'db.sqlite' || n.endsWith('/db.sqlite')).map((n) => n.slice(0, -'db.sqlite'.length));
-  const metaDirs = names.filter((n) => n === 'metadata.json' || n.endsWith('/metadata.json')).map((n) => n.slice(0, -'metadata.json'.length));
+  const dbDirs = names
+    .filter((n) => n === 'db.sqlite' || n.endsWith('/db.sqlite'))
+    .map((n) => n.slice(0, -'db.sqlite'.length));
+  const metaDirs = names
+    .filter((n) => n === 'metadata.json' || n.endsWith('/metadata.json'))
+    .map((n) => n.slice(0, -'metadata.json'.length));
   const shared = dbDirs.filter((dir) => metaDirs.includes(dir));
   if (shared.includes('')) return '';
   return shared.length === 1 ? shared[0] : null;
@@ -136,7 +163,8 @@ function actualDirOf(names: string[] | null): string | null {
 
 /** Entry names from a zip's central directory, without decompressing any entry; null when it isn't a zip. */
 function zipEntryNames(bytes: Uint8Array): string[] | null {
-  if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4b || bytes[2] !== 0x03 || bytes[3] !== 0x04) return null;
+  if (bytes.length < 22 || bytes[0] !== 0x50 || bytes[1] !== 0x4b || bytes[2] !== 0x03 || bytes[3] !== 0x04)
+    return null;
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   let end = -1;
   for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 22 - 0xffff); i--) {

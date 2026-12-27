@@ -20,7 +20,9 @@ describe('balanceKind', () => {
     [-1, 'neg'],
   ] as const)('%s rupees is %s', (amount, kind) => {
     expect(balanceKind(inr, amount)).toBe(kind);
-    expect(balanceKind(inr, amount), 'agrees with the figure drawn').toBe(inr.format(amount).startsWith('\u2212') ? 'neg' : /[1-9]/.test(inr.format(amount)) ? 'pos' : 'zero');
+    expect(balanceKind(inr, amount), 'agrees with the figure drawn').toBe(
+      inr.format(amount).startsWith('\u2212') ? 'neg' : /[1-9]/.test(inr.format(amount)) ? 'pos' : 'zero',
+    );
   });
 
   it("follows the currency's decimals", () => {
@@ -33,7 +35,13 @@ describe('balanceKind', () => {
 
 describe('progress, in the engine so both views draw the same bar', () => {
   it('is spent over spent plus available', () => {
-    expect(progress([0, -25, 75], inr)).toMatchObject({ spent: 25, of: 100, fraction: 0.25, overspent: false, funded: 1 });
+    expect(progress([0, -25, 75], inr)).toMatchObject({
+      spent: 25,
+      of: 100,
+      fraction: 0.25,
+      overspent: false,
+      funded: 1,
+    });
     expect(progress([0, -100, -20], inr)).toMatchObject({ overspent: true, fraction: 1, funded: 0.8 });
   });
 });

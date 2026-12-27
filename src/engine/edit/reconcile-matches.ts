@@ -31,10 +31,17 @@ export interface Matches<T> {
 }
 
 /** The uncleared rows through `date` whose amounts add up to `difference`. Later rows don't count toward the statement, so they are never offered. */
-export function reconcileMatches<T extends MatchRow>(all: readonly T[], date: string, difference: number, digits: number): Matches<T> {
+export function reconcileMatches<T extends MatchRow>(
+  all: readonly T[],
+  date: string,
+  difference: number,
+  digits: number,
+): Matches<T> {
   const target = unitsOf(difference, digits);
   // A row of zero would join every match and change none.
-  const rows = all.filter((r) => !r.cleared && !r.reconciled && r.date <= date && unitsOf(r.amount, digits) !== 0).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const rows = all
+    .filter((r) => !r.cleared && !r.reconciled && r.date <= date && unitsOf(r.amount, digits) !== 0)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const n = rows.length;
   if (!n || target === 0) return { matches: [], more: false, partial: false, tried: n };
   const units = rows.map((r) => unitsOf(r.amount, digits));
@@ -56,7 +63,10 @@ export function reconcileMatches<T extends MatchRow>(all: readonly T[], date: st
       const whole = sum(units);
       smallGroups(some, whole - target, (out) => {
         const left = new Set(out);
-        if (out.length < n) best.add(best.score(n - out.length, (n * (n - 1)) / 2 - sum(out)), () => range(n).filter((i) => !left.has(i)));
+        if (out.length < n)
+          best.add(best.score(n - out.length, (n * (n - 1)) / 2 - sum(out)), () =>
+            range(n).filter((i) => !left.has(i)),
+          );
       });
     }
   }
@@ -136,7 +146,8 @@ function everyCombination(units: number[], target: number, best: Best) {
 /** The sum of each subset, by its bits. */
 function sums(units: number[]): number[] {
   const out = new Array<number>(1 << units.length).fill(0);
-  for (let mask = 1; mask < out.length; mask++) out[mask] = out[mask & (mask - 1)] + units[31 - Math.clz32(mask & -mask)];
+  for (let mask = 1; mask < out.length; mask++)
+    out[mask] = out[mask & (mask - 1)] + units[31 - Math.clz32(mask & -mask)];
   return out;
 }
 
@@ -150,18 +161,31 @@ function smallGroups(units: number[], target: number, found: (ids: number[]) => 
   });
   let left = ENOUGH;
   for (const i of at.get(target) ?? []) found([i]);
-  for (let i = 0; i < units.length; i++) for (const j of at.get(target - units[i]) ?? []) if (j > i && left-- > 0) found([i, j]);
+  for (let i = 0; i < units.length; i++)
+    for (const j of at.get(target - units[i]) ?? []) if (j > i && left-- > 0) found([i, j]);
   for (let i = 0; i < units.length && left > 0; i++)
-    for (let j = i + 1; j < units.length && left > 0; j++) for (const k of at.get(target - units[i] - units[j]) ?? []) if (k > j && left-- > 0) found([i, j, k]);
+    for (let j = i + 1; j < units.length && left > 0; j++)
+      for (const k of at.get(target - units[i] - units[j]) ?? []) if (k > j && left-- > 0) found([i, j, k]);
 }
 
 /** What both views say about the matches. */
 export const MATCH_WORDS = {
-  heading: (count: number) => (count === 1 ? 'This uncleared transaction equals the difference:' : `These ${count} uncleared transactions add up to the difference:`),
+  heading: (count: number) =>
+    count === 1
+      ? 'This uncleared transaction equals the difference:'
+      : `These ${count} uncleared transactions add up to the difference:`,
   none: (m: Pick<Matches<unknown>, 'partial' | 'tried'>, day: string) =>
-    m.tried === 0 ? `Every transaction through ${day} is already cleared.` : m.partial ? 'None of the combinations tried adds up to the difference.' : 'No uncleared transactions add up to the difference.',
+    m.tried === 0
+      ? `Every transaction through ${day} is already cleared.`
+      : m.partial
+        ? 'None of the combinations tried adds up to the difference.'
+        : 'No uncleared transactions add up to the difference.',
   /** Which way the gap runs, said around its amount. */
-  gap: (sign: number): [string, string] => ['Your statement has ', sign < 0 ? ' more going out than you’ve cleared.' : ' more coming in than you’ve cleared.'],
+  gap: (sign: number): [string, string] => [
+    'Your statement has ',
+    sign < 0 ? ' more going out than you’ve cleared.' : ' more coming in than you’ve cleared.',
+  ],
   partial: 'With this many uncleared transactions, only the likelier combinations were tried.',
-  place: (at: number, m: Pick<Matches<unknown>, 'matches' | 'more'>) => `${at + 1} of ${m.matches.length}${m.more ? '+' : ''}`,
+  place: (at: number, m: Pick<Matches<unknown>, 'matches' | 'more'>) =>
+    `${at + 1} of ${m.matches.length}${m.more ? '+' : ''}`,
 };

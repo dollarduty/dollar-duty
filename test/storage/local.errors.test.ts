@@ -22,7 +22,13 @@ vi.mock('node:fs/promises', async (original) => {
       return await (real[name] as (...a: unknown[]) => unknown)(...args);
     }) as unknown as Fs[K];
   // Only the calls the adapter makes, so the whole of src still sees a working file system in this file.
-  return { ...real, open: guarded('open'), link: guarded('link'), readdir: guarded('readdir'), readFile: guarded('readFile') };
+  return {
+    ...real,
+    open: guarded('open'),
+    link: guarded('link'),
+    readdir: guarded('readdir'),
+    readFile: guarded('readFile'),
+  };
 });
 
 describe('a file system that refuses', () => {
@@ -62,7 +68,8 @@ describe('a file system that refuses', () => {
     ] as const) {
       failing.call = call;
       failing.code = code;
-      const what = call === 'readdir' ? io.list('/YNAB') : call === 'readFile' ? io.read('/YNAB/x') : io.write('/YNAB/x', 'x');
+      const what =
+        call === 'readdir' ? io.list('/YNAB') : call === 'readFile' ? io.read('/YNAB/x') : io.write('/YNAB/x', 'x');
       expect((await failure(what)).kind).toBe('transport');
     }
   });

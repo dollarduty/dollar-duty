@@ -90,7 +90,15 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
 
   const syncing = syncTurning({ syncing: view.status.kind === 'syncing', askedRunning: asked === 'running', held });
   // With no budget open there is none being read (the frame stands behind the chooser): the line says nothing.
-  const synced = syncNote({ loaded: view.loaded, syncing, problem, waiting: view.waiting, notSent: view.notSent, waitingSince, lastSync: view.status.lastSync });
+  const synced = syncNote({
+    loaded: view.loaded,
+    syncing,
+    problem,
+    waiting: view.waiting,
+    notSent: view.notSent,
+    waitingSince,
+    lastSync: view.status.lastSync,
+  });
   const note = view.path ? synced : { ...synced, line: '' };
   const heard = syncHeard({ asked: asked !== 'no', syncing: asked === 'running', problem: Boolean(problem) });
 
@@ -153,7 +161,13 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
       <span role="status" className="dd-visually-hidden">
         {heard}
       </span>
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="top start" style={{ minWidth: 240 }}>
+      <Popover
+        triggerRef={trigger}
+        isOpen={open}
+        onOpenChange={setOpen}
+        placement="top start"
+        style={{ minWidth: 240 }}
+      >
         <Menu
           label="Account"
           items={accountItems({ amountsHidden: hidden, sync: { said: note.menu, syncing }, mac: MAC })}

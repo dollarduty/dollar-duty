@@ -19,7 +19,9 @@ describe('a transaction started from a category', () => {
   });
 
   it("leaves an edited transaction's own category alone", () => {
-    const original = { id: 't', accountId: 'CHK', amount: -500, categoryId: 'FOOD', date: TODAY } as Parameters<typeof initialForm>[0];
+    const original = { id: 't', accountId: 'CHK', amount: -500, categoryId: 'FOOD', date: TODAY } as Parameters<
+      typeof initialForm
+    >[0];
     expect(initialForm(original, 'CHK', TODAY, TODAY, false, { id: 'RENT', income: false }).categoryId).toBe('FOOD');
   });
 });

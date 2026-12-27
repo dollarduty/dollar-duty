@@ -59,12 +59,17 @@ describe('a cut figure is marked, and says itself whole in its tooltip', () => {
     expect(money.hasAttribute('title')).toBe(false);
   });
   it('an Assigned figure, cut on its own block', () => {
-    const td = cell('<div data-budgeted><button data-budget-cell><span class="money">$123,456,789.12</span></button></div>', { '.money': [90, 126] });
+    const td = cell(
+      '<div data-budgeted><button data-budget-cell><span class="money">$123,456,789.12</span></button></div>',
+      { '.money': [90, 126] },
+    );
     markCellOf(td.querySelector('button'));
     expect(td.querySelector('.money')?.hasAttribute('data-cut')).toBe(true);
   });
   it('a pill is left to its "…" and its own tooltip', () => {
-    const td = cell('<button><span class="dd-avail"><span class="money">$123,456,789.12</span></span></button>', { '.money': [70, 114] });
+    const td = cell('<button><span class="dd-avail"><span class="money">$123,456,789.12</span></span></button>', {
+      '.money': [70, 114],
+    });
     markCutFigures(td);
     expect(td.querySelector('.money')?.hasAttribute('data-cut')).toBe(false);
     expect(td.querySelector('.money')?.hasAttribute('title')).toBe(false);

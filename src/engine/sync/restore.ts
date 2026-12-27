@@ -23,7 +23,13 @@ export interface Restored {
  * folders have. Everything is written into the new folder first; Budget.ymeta is written last,
  * so a restore cut off part-way leaves the budget as it was (and an unused folder).
  */
-export async function restoreBackup(io: BrowseIO, budgetPath: string, backup: Backup, me: { deviceGUID: string; friendlyName: string }, hex: () => string): Promise<Restored> {
+export async function restoreBackup(
+  io: BrowseIO,
+  budgetPath: string,
+  backup: Backup,
+  me: { deviceGUID: string; friendlyName: string },
+  hex: () => string,
+): Promise<Restored> {
   const contents = await readBackup(io, budgetPath, backup);
   const knowledge = Knowledge.parse(contents.knowledgeText);
   if (!knowledge) throw new Error(`${backup.file} does not say what it holds.`);
@@ -33,7 +39,8 @@ export async function restoreBackup(io: BrowseIO, budgetPath: string, backup: Ba
   const entries = await io.entries(budgetPath);
   const folders = entries.filter((e) => e.folder).length;
   let dataFolder = `data${folders + 1}-${hex()}`;
-  while (entries.some((e) => e.name.toLowerCase() === dataFolder.toLowerCase())) dataFolder = `data${folders + 1}-${hex()}`;
+  while (entries.some((e) => e.name.toLowerCase() === dataFolder.toLowerCase()))
+    dataFolder = `data${folders + 1}-${hex()}`;
   const dataPath = join(budgetPath, dataFolder);
   const text = knowledge.toString();
   // The first letter in an empty folder: A. The device holds the restored budget as its full file.

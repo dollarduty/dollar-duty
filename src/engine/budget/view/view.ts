@@ -3,23 +3,72 @@
 // number: every number is worked out from the budget the next sync will leave, so what the phone shows
 // before it syncs is what desktop shows after.
 import { currencyOf, roundAmount, withLook } from '../../core/currency';
-import { type ActivityPart, addMonths, type BudgetNumbers, computeBudget, hasRealData, type Rules } from '../../core/math';
+import {
+  type ActivityPart,
+  addMonths,
+  type BudgetNumbers,
+  computeBudget,
+  hasRealData,
+  type Rules,
+} from '../../core/math';
 import { chosenLook } from '../../core/number-look';
 import { recurrenceOf, upcoming } from '../../core/schedule';
-import { DEFERRED_INCOME, HIDDEN_MASTER, IMMEDIATE_INCOME, isBuiltInMaster, isCardType, isCleared, isIncome, isTransferPayee, monthOfCategoryBudget, PRE_YNAB_DEBT_MASTER, preYnabDebtCategoryId, SPLIT, UNCATEGORIZED } from '../../core/schema';
+import {
+  DEFERRED_INCOME,
+  HIDDEN_MASTER,
+  IMMEDIATE_INCOME,
+  isBuiltInMaster,
+  isCardType,
+  isCleared,
+  isIncome,
+  isTransferPayee,
+  monthOfCategoryBudget,
+  PRE_YNAB_DEBT_MASTER,
+  preYnabDebtCategoryId,
+  SPLIT,
+  UNCATEGORIZED,
+} from '../../core/schema';
 import { type Target, type TargetProgress, targetProgress } from '../../core/targets';
 import type { Entity, Entries } from '../../sync';
 import { cardsOwe } from '../plan';
 import { ageOfMoneyByMonth } from './age-of-money';
 import { daysOfBuffering } from './days-of-buffering';
-import { type Account, type Act, type BudgetData, type Category, type CategoryGroup, type CategoryMonth, type Draft, MONEY_WORDS, type Month, type Payee, type PayeeRuleRow, type RuleOperator, type Scheduled, type Transaction } from '../model';
-import { accountInUse, creations, emptyLog, fold, isMatched, type Log, scheduledCardPayments, scheduledNet, scheduledOutflows } from '../changes';
+import {
+  type Account,
+  type Act,
+  type BudgetData,
+  type Category,
+  type CategoryGroup,
+  type CategoryMonth,
+  type Draft,
+  MONEY_WORDS,
+  type Month,
+  type Payee,
+  type PayeeRuleRow,
+  type RuleOperator,
+  type Scheduled,
+  type Transaction,
+} from '../model';
+import {
+  accountInUse,
+  creations,
+  emptyLog,
+  fold,
+  isMatched,
+  type Log,
+  scheduledCardPayments,
+  scheduledNet,
+  scheduledOutflows,
+} from '../changes';
 import { guessPayee } from './payee-prefill';
 import { categoryDisplayName, parseSearch, runSearch, searchables, searchContext } from './search';
 
 /** Each month with its Age of Money (age-of-money.ts), worked out in one walk through the transactions. */
 function withAgeOfMoney<T extends { months: Month[] }>(read: T, all: Entity[]): T {
-  const ages = ageOfMoneyByMonth(all, read.months.map((m) => m.month));
+  const ages = ageOfMoneyByMonth(
+    all,
+    read.months.map((m) => m.month),
+  );
   for (const m of read.months) m.ageOfMoney = ages.get(m.month) ?? null;
   return read;
 }
@@ -37,7 +86,11 @@ const ACTIVITY_PAGE = 40;
 export function waitingIn(log: Log): number {
   // biome-ignore lint/style/noNonNullAssertion: every step belongs to an act of the same log
   const acts = log.steps.map((s) => log.acts.find((a) => a.id === s.act)!);
-  return new Set(acts.flatMap((a) => a.facts.map((f) => `${f.key} ${f.field === 'budgeted' || f.field === 'note' ? f.field : 'tx'}`))).size;
+  return new Set(
+    acts.flatMap((a) =>
+      a.facts.map((f) => `${f.key} ${f.field === 'budgeted' || f.field === 'note' ? f.field : 'tx'}`),
+    ),
+  ).size;
 }
 
 /** How many of the waiting changes a sync set aside (`told`): the rest only wait for the next sync. */
@@ -60,7 +113,13 @@ function unmangleHiddenName(name: string): string {
 }
 
 /** The registers last read, and what from: the screens read the same budget several times for each change. */
-let lastRead: { synced: ReadonlyMap<string, Entity>; size: number; log: string; rules: Rules; read: ReturnType<typeof foldRegisters> } | null = null;
+let lastRead: {
+  synced: ReadonlyMap<string, Entity>;
+  size: number;
+  log: string;
+  rules: Rules;
+  read: ReturnType<typeof foldRegisters>;
+} | null = null;
 
 /**
  * The budget's registers: `synced` with `log` folded in, each account's transactions as rows, newest first, every
@@ -71,8 +130,19 @@ let lastRead: { synced: ReadonlyMap<string, Entity>; size: number; log: string; 
 function readRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules?: Rules): ReturnType<typeof foldRegisters> {
   const text = JSON.stringify(log);
   // `rules` names the rows' income category; a reader that shows no row names (rules undefined) takes either reading.
-  if (lastRead?.synced !== synced || lastRead.size !== synced.size || lastRead.log !== text || (rules !== undefined && lastRead.rules !== rules))
-    lastRead = { synced, size: synced.size, log: text, rules: rules ?? 'ynab4', read: foldRegisters(synced, log, rules ?? 'ynab4') };
+  if (
+    lastRead?.synced !== synced ||
+    lastRead.size !== synced.size ||
+    lastRead.log !== text ||
+    (rules !== undefined && lastRead.rules !== rules)
+  )
+    lastRead = {
+      synced,
+      size: synced.size,
+      log: text,
+      rules: rules ?? 'ynab4',
+      read: foldRegisters(synced, log, rules ?? 'ynab4'),
+    };
   return lastRead.read;
 }
 
@@ -90,7 +160,11 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
   }
   const ofType = (type: string): Entity[] => kinds.get(type) ?? [];
   const meta = ofType('budgetMetaData')[0];
-  const currency = currencyOf(String(meta?.currencyLocale ?? 'en_US'), (meta?.currencyISOSymbol as string | null | undefined) ?? null, String(meta?.dateLocale ?? 'en_US'));
+  const currency = currencyOf(
+    String(meta?.currencyLocale ?? 'en_US'),
+    (meta?.currencyISOSymbol as string | null | undefined) ?? null,
+    String(meta?.dateLocale ?? 'en_US'),
+  );
   // What the waiting steps wrote: transactions they created wait to upload, the others carry a change.
   const stateOf = (id: string): Transaction['state'] => {
     if (!replica.changed.has(id)) return 'synced';
@@ -101,8 +175,12 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
   const waiting = log.steps.map((s) => log.acts.find((a) => a.id === s.act)!);
 
   const byIndex = (a: Entity, b: Entity) => Number(a.sortableIndex ?? 0) - Number(b.sortableIndex ?? 0);
-  const openAccounts = ofType('account').filter((e) => !e.hidden).sort(byIndex);
-  const hiddenAccountEntities = ofType('account').filter((e) => e.hidden).sort(byIndex);
+  const openAccounts = ofType('account')
+    .filter((e) => !e.hidden)
+    .sort(byIndex);
+  const hiddenAccountEntities = ofType('account')
+    .filter((e) => e.hidden)
+    .sort(byIndex);
   const round = (n: number) => roundAmount(n, currency.digits);
 
   const categoryName = (id: unknown, date: string): string => {
@@ -139,7 +217,9 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
       amount: round(Number(t.amount ?? 0)),
       payee: String(byId.get(String(t.payeeId))?.name ?? ''),
       payeeId: (t.payeeId as string | null | undefined) ?? null,
-      category: split ? `Split (${parts.length})` : categoryName(t.categoryId, String(t.date)) || (transfer ? 'Transfer' : ''),
+      category: split
+        ? `Split (${parts.length})`
+        : categoryName(t.categoryId, String(t.date)) || (transfer ? 'Transfer' : ''),
       categoryId: (t.categoryId as string | null | undefined) ?? null,
       transferAccountId: transfer ? ((t.targetAccountId as string | null | undefined) ?? null) : null,
       memo: (t.memo as string | null | undefined) ?? null,
@@ -149,8 +229,19 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
       flag: (t.flag as string | null | undefined) ?? null,
       ...(reviewOf(t) && { review: reviewOf(t) }),
       split,
-      ...(split && { lines: parts.map((p) => ({ id: p.entityId, categoryId: (p.categoryId as string | null | undefined) ?? null, amount: round(Number(p.amount ?? 0)), memo: typeof p.memo === 'string' ? p.memo.trim() : '', transfer: Boolean(p.targetAccountId || p.transferTransactionId) || isTransferPayee(p.payeeId), transferAccountId: (p.targetAccountId as string | null | undefined) || null })) }),
-      ...(transfer && t.transferTransactionId && byId.get(String(t.transferTransactionId))?.entityType !== 'transaction' ? { splitLine: true as const } : {}),
+      ...(split && {
+        lines: parts.map((p) => ({
+          id: p.entityId,
+          categoryId: (p.categoryId as string | null | undefined) ?? null,
+          amount: round(Number(p.amount ?? 0)),
+          memo: typeof p.memo === 'string' ? p.memo.trim() : '',
+          transfer: Boolean(p.targetAccountId || p.transferTransactionId) || isTransferPayee(p.payeeId),
+          transferAccountId: (p.targetAccountId as string | null | undefined) || null,
+        })),
+      }),
+      ...(transfer && t.transferTransactionId && byId.get(String(t.transferTransactionId))?.entityType !== 'transaction'
+        ? { splitLine: true as const }
+        : {}),
       state: stateOf(t.entityId),
       ...(enteredTwice(t) && { twice: true as const }),
     };
@@ -175,14 +266,32 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
   // Accounts holds them.
   const accounts = [...openAccounts, ...hiddenAccountEntities];
   const ids = new Set(accounts.map((a) => a.entityId));
-  const every = ordered(ofType('transaction').flatMap((t) => (typeof t.date === 'string' && ids.has(String(t.accountId)) ? [row(t)] : [])));
+  const every = ordered(
+    ofType('transaction').flatMap((t) => (typeof t.date === 'string' && ids.has(String(t.accountId)) ? [row(t)] : [])),
+  );
   const registers = new Map(accounts.map((a) => [a.entityId, [] as Transaction[]]));
   // biome-ignore lint/style/noNonNullAssertion: every row is of one of these accounts
   for (const t of every) registers.get(t.accountId)!.push(t);
   // Desktop's all-accounts register, without what this phone added and has not uploaded: Activity lists those apart.
   const allAccounts = every.filter(notWaiting);
   const firstPage = wholeDays(allAccounts, 0, ACTIVITY_PAGE);
-  return { replica, all, live, byId, ofType, currency, waiting, openAccounts, hiddenAccountEntities, byIndex, round, row, registers, allAccounts, firstPage };
+  return {
+    replica,
+    all,
+    live,
+    byId,
+    ofType,
+    currency,
+    waiting,
+    openAccounts,
+    hiddenAccountEntities,
+    byIndex,
+    round,
+    row,
+    registers,
+    allAccounts,
+    firstPage,
+  };
 }
 
 /** The rows made so far, by the entity they were made from, while the names and currency they show stay `context`. */
@@ -208,7 +317,9 @@ function ordered(rows: Transaction[]): Transaction[] {
   return out;
 }
 
-const MONTH_NAMES = Array.from({ length: 12 }, (_, i) => new Date(2000, i, 1).toLocaleString('en-US', { month: 'long' }));
+const MONTH_NAMES = Array.from({ length: 12 }, (_, i) =>
+  new Date(2000, i, 1).toLocaleString('en-US', { month: 'long' }),
+);
 /** A month's name in English, January for 0: desktop names income months so. */
 const monthName = (month: number) => MONTH_NAMES[month];
 
@@ -236,7 +347,21 @@ export function readBudget(
   /** The day on the phone's clock, "yyyy-mm-dd", when Days of Buffering is wanted; absent for a rules preview. */
   today?: string,
 ): BudgetData {
-  const { replica, all, live, byId, ofType, currency, waiting, openAccounts, hiddenAccountEntities, row, registers, allAccounts, firstPage } = readRegisters(synced, log, rules);
+  const {
+    replica,
+    all,
+    live,
+    byId,
+    ofType,
+    currency,
+    waiting,
+    openAccounts,
+    hiddenAccountEntities,
+    row,
+    registers,
+    allAccounts,
+    firstPage,
+  } = readRegisters(synced, log, rules);
   // Balances are computeBudget's integer sums, each amount rounded to the currency first as desktop does,
   // so the Accounts tab and the budget agree to the last decimal.
   let through = month;
@@ -249,24 +374,65 @@ export function readBudget(
   for (const a of openAccounts) {
     // biome-ignore lint/style/noNonNullAssertion: registers has an entry for every open account
     const rows = registers.get(a.entityId)!;
-    const { cleared, uncleared, working, reconciled } = numbers.accounts.get(a.entityId) ?? { cleared: 0, uncleared: 0, working: 0, reconciled: 0 };
+    const { cleared, uncleared, working, reconciled } = numbers.accounts.get(a.entityId) ?? {
+      cleared: 0,
+      uncleared: 0,
+      working: 0,
+      reconciled: 0,
+    };
     const onBudget = a.onBudget !== false;
     totals[onBudget ? 'onBudget' : 'offBudget'] += working;
     const { shown, older } = splitRegister(rows);
     // A balance moved from another card is no payment from an account the person pays with.
-    const paidFrom = isCardType(a.accountType) ? rows.find((t) => t.amount > 0 && payers.has(t.transferAccountId ?? ''))?.transferAccountId : null;
-    accounts.push({ id: a.entityId, name: String(a.accountName ?? ''), onBudget, type: String(a.accountType ?? ''), note: String(a.note ?? ''), hidden: false, deletable: !accountInUse(live, a.entityId), cleared: unit(cleared), uncleared: unit(uncleared), balance: unit(working), ...reconciling(a, unit(reconciled), rows), ...(paidFrom && { paidFrom }), transactions: shown, more: older.length > 0 });
+    const paidFrom = isCardType(a.accountType)
+      ? rows.find((t) => t.amount > 0 && payers.has(t.transferAccountId ?? ''))?.transferAccountId
+      : null;
+    accounts.push({
+      id: a.entityId,
+      name: String(a.accountName ?? ''),
+      onBudget,
+      type: String(a.accountType ?? ''),
+      note: String(a.note ?? ''),
+      hidden: false,
+      deletable: !accountInUse(live, a.entityId),
+      cleared: unit(cleared),
+      uncleared: unit(uncleared),
+      balance: unit(working),
+      ...reconciling(a, unit(reconciled), rows),
+      ...(paidFrom && { paidFrom }),
+      transactions: shown,
+      more: older.length > 0,
+    });
   }
 
   // Hidden accounts keep a separate total, as desktop's sidebar does; their
   // balances come from the same integer sums as every other account.
   const hiddenAccounts: Account[] = hiddenAccountEntities.map((a) => {
-    const { cleared, uncleared, working, reconciled } = numbers.accounts.get(a.entityId) ?? { cleared: 0, uncleared: 0, working: 0, reconciled: 0 };
+    const { cleared, uncleared, working, reconciled } = numbers.accounts.get(a.entityId) ?? {
+      cleared: 0,
+      uncleared: 0,
+      working: 0,
+      reconciled: 0,
+    };
     totals.hidden += working;
     // biome-ignore lint/style/noNonNullAssertion: registers holds every account
     const rows = registers.get(a.entityId)!;
     const { shown, older } = splitRegister(rows);
-    return { id: a.entityId, name: String(a.accountName ?? ''), onBudget: a.onBudget !== false, type: String(a.accountType ?? ''), note: String(a.note ?? ''), hidden: true, deletable: !accountInUse(live, a.entityId), cleared: unit(cleared), uncleared: unit(uncleared), balance: unit(working), ...reconciling(a, unit(reconciled), rows), transactions: shown, more: older.length > 0 };
+    return {
+      id: a.entityId,
+      name: String(a.accountName ?? ''),
+      onBudget: a.onBudget !== false,
+      type: String(a.accountType ?? ''),
+      note: String(a.note ?? ''),
+      hidden: true,
+      deletable: !accountInUse(live, a.entityId),
+      cleared: unit(cleared),
+      uncleared: unit(uncleared),
+      balance: unit(working),
+      ...reconciling(a, unit(reconciled), rows),
+      transactions: shown,
+      more: older.length > 0,
+    };
   });
 
   const { categories, hiddenCategories, groups } = categoryListsOf(ofType, rules);
@@ -297,7 +463,8 @@ export function readBudget(
   const hiddenPayees = payeesWhere(false);
 
   // A transaction that can't be written isn't in the budget; it still shows as waiting, from what was entered.
-  const name = (id: string | null) => String(replica.entities.get(id ?? '')?.name ?? replica.entities.get(id ?? '')?.accountName ?? '');
+  const name = (id: string | null) =>
+    String(replica.entities.get(id ?? '')?.name ?? replica.entities.get(id ?? '')?.accountName ?? '');
   const entered = (id: string, t: Draft): Transaction => ({
     id,
     accountId: t.accountId,
@@ -342,13 +509,29 @@ export function readBudget(
     rules,
     accounts,
     hiddenAccounts,
-    accountTotals: { onBudget: unit(totals.onBudget), offBudget: unit(totals.offBudget), all: unit(totals.onBudget + totals.offBudget), hidden: unit(totals.hidden) },
+    accountTotals: {
+      onBudget: unit(totals.onBudget),
+      offBudget: unit(totals.offBudget),
+      all: unit(totals.onBudget + totals.offBudget),
+      hidden: unit(totals.hidden),
+    },
     categories,
     hiddenCategories,
     groups,
     payees,
     hiddenPayees,
-    ...withAgeOfMoney(readMonths(numbers, all, waiting, currency.digits, [...categories.filter((c) => !c.income).map((c) => c.id), UNCATEGORIZED, ...hiddenCategories.map((c) => c.id)], targets, rules === 'nynab' ? { now: month, owed: cardsOwe(accounts) } : undefined), all),
+    ...withAgeOfMoney(
+      readMonths(
+        numbers,
+        all,
+        waiting,
+        currency.digits,
+        [...categories.filter((c) => !c.income).map((c) => c.id), UNCATEGORIZED, ...hiddenCategories.map((c) => c.id)],
+        targets,
+        rules === 'nynab' ? { now: month, owed: cardsOwe(accounts) } : undefined,
+      ),
+      all,
+    ),
     targets,
     activity: allAccounts.slice(0, firstPage),
     activityMore: firstPage < allAccounts.length,
@@ -357,21 +540,36 @@ export function readBudget(
     scheduled,
     unsent,
     sent,
-    history: log.acts.filter((a) => a.label).map(({ id, at, label, undone, blocked }) => {
-      const last = log.steps.filter((s) => s.act === id && s.dir !== 'do').pop();
-      return { id, at, label, undone, blocked, ...(last && { pending: last.dir === 'undo' ? ('undo' as const) : ('redo' as const) }) };
-    }),
+    history: log.acts
+      .filter((a) => a.label)
+      .map(({ id, at, label, undone, blocked }) => {
+        const last = log.steps.filter((s) => s.act === id && s.dir !== 'do').pop();
+        return {
+          id,
+          at,
+          label,
+          undone,
+          blocked,
+          ...(last && { pending: last.dir === 'undo' ? ('undo' as const) : ('redo' as const) }),
+        };
+      }),
     waiting: waitingIn(log),
     currency,
     newTransactionAccount: preferred ?? accounts[0]?.id ?? '',
     ...(today
-      ? { daysOfBuffering: daysOfBuffering(all, [...accounts, ...hiddenAccounts], { today, digits: currency.digits }), payeeSuggestion: guessPayee([...allAccounts.filter((t) => !closed.has(t.accountId)), ...unsent], today) }
+      ? {
+          daysOfBuffering: daysOfBuffering(all, [...accounts, ...hiddenAccounts], { today, digits: currency.digits }),
+          payeeSuggestion: guessPayee([...allAccounts.filter((t) => !closed.has(t.accountId)), ...unsent], today),
+        }
       : {}),
   };
 }
 
 /** A register split into the rows the view lists for its account and the older ones a page reads. */
-const splitRegister = (rows: Transaction[]) => ({ shown: rows.slice(0, REGISTER_LENGTH), older: rows.slice(REGISTER_LENGTH) });
+const splitRegister = (rows: Transaction[]) => ({
+  shown: rows.slice(0, REGISTER_LENGTH),
+  older: rows.slice(REGISTER_LENGTH),
+});
 const reconciling = (a: Entity, reconciled: number, rows: Transaction[]) => ({
   reconciled,
   lastReconciled: (a.lastReconciledDate as string | null) ?? null,
@@ -411,12 +609,24 @@ export interface Page {
  * at the first page. With `unreconciled`, the register as desktop shows it with reconciled transactions hidden, paged
  * from its start: its first page is that of `before` null.
  */
-export function olderRows(synced: ReadonlyMap<string, Entity>, log: Log, register: string, before: string | null, count: number, unreconciled = false, rules?: Rules): Page {
+export function olderRows(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  register: string,
+  before: string | null,
+  count: number,
+  unreconciled = false,
+  rules?: Rules,
+): Page {
   const { registers, allAccounts, firstPage } = readRegisters(synced, log, rules);
   const whole = register === 'all' ? allAccounts : (registers.get(register) ?? []);
   // Desktop's register with reconciled transactions hidden (RegisterFilter.filter): paged from its start, as the view's
   // first page has them.
-  const rest = unreconciled ? whole.filter((t) => !t.reconciled) : register === 'all' ? allAccounts.slice(firstPage) : splitRegister(whole).older;
+  const rest = unreconciled
+    ? whole.filter((t) => !t.reconciled)
+    : register === 'all'
+      ? allAccounts.slice(firstPage)
+      : splitRegister(whole).older;
   const start = rest.findIndex((t) => t.id === before) + 1;
   const end = register === 'all' ? wholeDays(rest, start, count) : start + count;
   return { rows: rest.slice(start, end), more: end < rest.length };
@@ -433,7 +643,11 @@ const balancesOf = new WeakMap<Transaction[], Record<string, number>>();
  * whatever order the register shows it. Summed in whole cents (paise), so the last is the account's balance to the
  * cent. None for 'all': desktop offers the column in an account's register only.
  */
-export function runningBalances(synced: ReadonlyMap<string, Entity>, log: Log, register: string): Record<string, number> {
+export function runningBalances(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  register: string,
+): Record<string, number> {
   const { registers, currency } = readRegisters(synced, log);
   const rows = register === 'all' ? undefined : registers.get(register);
   if (!rows) return {};
@@ -477,12 +691,32 @@ export interface Results {
  * shown: `query` in desktop's search language (src/engine/budget/view/search.ts), and `months` (yyyy-mm, first and last) as
  * desktop's date filter narrows it.
  */
-export function searchRows(synced: ReadonlyMap<string, Entity>, log: Log, register: string, query: string, today: string, months?: MonthRange, rules?: Rules, formats?: Entries): Results {
+export function searchRows(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  register: string,
+  query: string,
+  today: string,
+  months?: MonthRange,
+  rules?: Rules,
+  formats?: Entries,
+): Results {
   const { live, currency, registers, round } = readRegisters(synced, log, rules);
   const shown = new Map<string, Transaction>();
-  for (const [id, rows] of registers) if (register === 'all' || id === register) for (const t of rows) shown.set(t.id, t);
-  const terms = parseSearch(query, searchContext(live, currency.dateLocale, withLook(currency, chosenLook(formats, currency.locale)).decimal === ',', today));
-  const items = searchables(live).filter((t) => shown.has(t.id) && (!months || (t.date.slice(0, 7) >= months.from && t.date.slice(0, 7) <= months.to)));
+  for (const [id, rows] of registers)
+    if (register === 'all' || id === register) for (const t of rows) shown.set(t.id, t);
+  const terms = parseSearch(
+    query,
+    searchContext(
+      live,
+      currency.dateLocale,
+      withLook(currency, chosenLook(formats, currency.locale)).decimal === ',',
+      today,
+    ),
+  );
+  const items = searchables(live).filter(
+    (t) => shown.has(t.id) && (!months || (t.date.slice(0, 7) >= months.from && t.date.slice(0, 7) <= months.to)),
+  );
   const { amounts, total } = runSearch(terms, items);
   const rows = [...amounts.keys()].map((id) => shown.get(id) as Transaction);
   rows.sort(register === 'all' ? activityOrder : (x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
@@ -500,7 +734,13 @@ export interface ActivityParts extends Results {
  * transactions, newest first, each with what it adds; and, for a card's payment category on new YNAB's rules, what
  * each category's card spending moved into it. `total` is the Activity figure itself, so the pieces always add up to it.
  */
-export function activityParts(synced: ReadonlyMap<string, Entity>, log: Log, categoryId: string, month: string, rules: Rules = 'ynab4'): ActivityParts {
+export function activityParts(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  categoryId: string,
+  month: string,
+  rules: Rules = 'ynab4',
+): ActivityParts {
   const { all, byId, currency, row, round } = readRegisters(synced, log, rules);
   const byTransaction = new Map<string, number>();
   const byCategory = new Map<string, number>();
@@ -538,10 +778,17 @@ export interface MonthRange {
  * The months a register's date filter chooses among: from its first
  * transaction's to its last's, or this month for a register with none.
  */
-export function registerMonths(synced: ReadonlyMap<string, Entity>, log: Log, register: string, today: string): MonthRange {
+export function registerMonths(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  register: string,
+  today: string,
+): MonthRange {
   const { registers } = readRegisters(synced, log);
   // Each register is newest first: its last row is its first transaction, its first row its last.
-  const ends = [...registers].filter(([id, rows]) => (register === 'all' || id === register) && rows.length).flatMap(([, rows]) => [rows[0].date.slice(0, 7), rows[rows.length - 1].date.slice(0, 7)]);
+  const ends = [...registers]
+    .filter(([id, rows]) => (register === 'all' || id === register) && rows.length)
+    .flatMap(([, rows]) => [rows[0].date.slice(0, 7), rows[rows.length - 1].date.slice(0, 7)]);
   if (!ends.length) return { from: today.slice(0, 7), to: today.slice(0, 7) };
   ends.sort();
   return { from: ends[0], to: ends[ends.length - 1] };
@@ -558,7 +805,15 @@ export function categorySearch(synced: ReadonlyMap<string, Entity>, log: Log, ca
  * Each month as the Budget screen shows it, in currency units, with its notes; and the amounts the math found irregular.
  * `nynab`, on new YNAB's rules only: the month we are in, and what the cards owe (cardsOwe), which its targets read.
  */
-function readMonths({ months, irregular }: BudgetNumbers, all: Entity[], waiting: Act[], digits: number, categoryIds: string[], targets: Record<string, Target> = {}, nynab?: { now: string; owed: Record<string, number> }): { months: Month[]; irregular: string[] } {
+function readMonths(
+  { months, irregular }: BudgetNumbers,
+  all: Entity[],
+  waiting: Act[],
+  digits: number,
+  categoryIds: string[],
+  targets: Record<string, Target> = {},
+  nynab?: { now: string; owed: Record<string, number> },
+): { months: Month[]; irregular: string[] } {
   const unit = (n: number) => n / 10 ** digits || 0;
   // A target reads the category's figures in any month since it was made, in the currency's integer units.
   const byMonth = new Map(months.map((m) => [m.month, m]));
@@ -571,8 +826,28 @@ function readMonths({ months, irregular }: BudgetNumbers, all: Entity[], waiting
         const c = byMonth.get(m)?.categories.get(id);
         return c && { budgeted: c.budgeted, activity: -c.spent, available: c.balance };
       };
-      const p = targetProgress(targets[id], month, figures, 10 ** digits, nynab && { notBegun: month > nynab.now, owed: id in nynab.owed ? Math.round(nynab.owed[id] * 10 ** digits) : undefined });
-      if (p) found[id] = { ...p, need: unit(p.need), asks: unit(p.asks), over: unit(p.over), ...(p.balance !== undefined && { balance: unit(p.balance) }), underfunded: unit(p.underfunded), funded: unit(p.funded), left: unit(p.left), week: p.week == null ? null : unit(p.week) };
+      const p = targetProgress(
+        targets[id],
+        month,
+        figures,
+        10 ** digits,
+        nynab && {
+          notBegun: month > nynab.now,
+          owed: id in nynab.owed ? Math.round(nynab.owed[id] * 10 ** digits) : undefined,
+        },
+      );
+      if (p)
+        found[id] = {
+          ...p,
+          need: unit(p.need),
+          asks: unit(p.asks),
+          over: unit(p.over),
+          ...(p.balance !== undefined && { balance: unit(p.balance) }),
+          underfunded: unit(p.underfunded),
+          funded: unit(p.funded),
+          left: unit(p.left),
+          week: p.week == null ? null : unit(p.week),
+        };
     }
     return found;
   };
@@ -594,14 +869,18 @@ function readMonths({ months, irregular }: BudgetNumbers, all: Entity[], waiting
   const schedules = all.filter((e) => e.entityType === 'scheduledTransaction' && !e.isTombstone);
   const shown = months.map((m, i): Month => {
     const prev = months[i - 1];
-    const categories: Month['categories'] = Object.fromEntries(categoryIds.map((id) => [id, [0, 0, 0] as CategoryMonth]));
+    const categories: Month['categories'] = Object.fromEntries(
+      categoryIds.map((id) => [id, [0, 0, 0] as CategoryMonth]),
+    );
     // What covering each category's card overspending would move to each card's payment category (new YNAB's rules).
     const covering: Record<string, number> = {};
     const paid: Record<string, number> = {};
     for (const [id, c] of m.categories) {
       // A payment category's activity is what card spending brought it less what was paid to the card.
       if (nynab && id in nynab.owed && c.spent + (c.cardFunded ?? 0)) paid[id] = unit(c.spent + (c.cardFunded ?? 0));
-      if (id !== UNCATEGORIZED) for (const [card, n] of Object.entries(c.creditCards ?? {})) covering[preYnabDebtCategoryId(card)] = (covering[preYnabDebtCategoryId(card)] ?? 0) + n;
+      if (id !== UNCATEGORIZED)
+        for (const [card, n] of Object.entries(c.creditCards ?? {}))
+          covering[preYnabDebtCategoryId(card)] = (covering[preYnabDebtCategoryId(card)] ?? 0) + n;
       const row: CategoryMonth = [unit(c.budgeted), unit(-c.spent), unit(c.balance)];
       if (c.handling === 'Confined') row.push('carry');
       else if (c.balance < 0) row.push(c.creditOverspent === -c.balance ? 'credit' : 'cash');
@@ -629,20 +908,34 @@ function readMonths({ months, irregular }: BudgetNumbers, all: Entity[], waiting
       availableToBudget: unit(m.available - (later ?? 0)),
       ...(later !== undefined && { assignedLater: unit(later) }),
       ...(Object.keys(paid).length && { paid }),
-      ...(Object.keys(covering).length && { covering: Object.fromEntries(Object.entries(covering).map(([id, n]) => [id, unit(n)])) }),
+      ...(Object.keys(covering).length && {
+        covering: Object.fromEntries(Object.entries(covering).map(([id, n]) => [id, unit(n)])),
+      }),
       categories,
       note: notes.get(m.month)?.note ?? '',
       notes: notes.get(m.month)?.notes ?? {},
       hasData: hasRealData(m),
       scheduled: Object.fromEntries(scheduledOutflows(schedules, m.month, digits)),
       upcoming: Object.fromEntries(scheduledNet(schedules, m.month, digits)),
-      waiting: [...new Set(waiting.flatMap((a) => a.facts.filter((f) => f.field === 'budgeted' && monthOfCategoryBudget(f.key) === m.month).map((f) => f.key.slice(`MCB/${m.month}/`.length))))],
+      waiting: [
+        ...new Set(
+          waiting.flatMap((a) =>
+            a.facts
+              .filter((f) => f.field === 'budgeted' && monthOfCategoryBudget(f.key) === m.month)
+              .map((f) => f.key.slice(`MCB/${m.month}/`.length)),
+          ),
+        ),
+      ],
     };
   });
   const kept = shown.slice(-KEEP_MONTHS);
   if (targetIds.length) for (const m of kept) m.targets = progressIn(m.month);
   if (nynab) {
-    const cards = new Set(all.filter((e) => e.entityType === 'account' && preYnabDebtCategoryId(e.entityId) in nynab.owed).map((e) => e.entityId));
+    const cards = new Set(
+      all
+        .filter((e) => e.entityType === 'account' && preYnabDebtCategoryId(e.entityId) in nynab.owed)
+        .map((e) => e.entityId),
+    );
     for (const m of kept) {
       if (m.month < nynab.now) continue;
       const short = Object.entries(nynab.owed).flatMap(([id, owed]) => {
@@ -652,9 +945,14 @@ function readMonths({ months, irregular }: BudgetNumbers, all: Entity[], waiting
       if (short.length) m.cardShort = Object.fromEntries(short);
       // YNAB takes each month's own schedules against that month's Available: a bill never comes off a later month's.
       const paid = scheduledCardPayments(schedules, m.month, digits, cards);
-      const bills = [...Object.entries(m.upcoming), ...[...paid].map(([card, n]) => [preYnabDebtCategoryId(card), n] as const)].flatMap(([id, net]) => {
+      const bills = [
+        ...Object.entries(m.upcoming),
+        ...[...paid].map(([card, n]) => [preYnabDebtCategoryId(card), n] as const),
+      ].flatMap(([id, net]) => {
         const by = roundAmount(-net - (m.categories[id]?.[2] ?? 0), digits);
-        return id !== UNCATEGORIZED && m.categories[id] && net < 0 && by > 0 ? [[id, { due: -net, short: by }] as const] : [];
+        return id !== UNCATEGORIZED && m.categories[id] && net < 0 && by > 0
+          ? [[id, { due: -net, short: by }] as const]
+          : [];
       });
       if (bills.length) m.bills = Object.fromEntries(bills);
     }
@@ -668,31 +966,64 @@ function readMonths({ months, irregular }: BudgetNumbers, all: Entity[], waiting
  * ones apart; on new YNAB's rules the cards' payment categories too. Read from the live entities by type (`ofType`), so
  * a first open can list them from the full file alone before its diffs are in (session.ts, the first read's outline).
  */
-export function categoryListsOf(ofType: (type: string) => Entity[], rules: Rules): { categories: Category[]; hiddenCategories: Category[]; groups: CategoryGroup[] } {
+export function categoryListsOf(
+  ofType: (type: string) => Entity[],
+  rules: Rules,
+): { categories: Category[]; hiddenCategories: Category[]; groups: CategoryGroup[] } {
   const byIndex = (a: Entity, b: Entity) => Number(a.sortableIndex ?? 0) - Number(b.sortableIndex ?? 0);
-  const openAccounts = ofType('account').filter((e) => !e.hidden).sort(byIndex);
+  const openAccounts = ofType('account')
+    .filter((e) => !e.hidden)
+    .sort(byIndex);
   const masterOf = new Map(ofType('category').map((e) => [e.entityId, String(e.masterCategoryId)]));
-  const masters = new Map(ofType('masterCategory').filter((m) => !isBuiltInMaster(m.entityId)).map((m) => [m.entityId, m]));
+  const masters = new Map(
+    ofType('masterCategory')
+      .filter((m) => !isBuiltInMaster(m.entityId))
+      .map((m) => [m.entityId, m]),
+  );
   const masterOrder = [...masters.values()].sort(byIndex).map((m) => m.entityId);
   const categories: Category[] = [
     { id: IMMEDIATE_INCOME, name: MONEY_WORDS[rules].income, group: MONEY_WORDS[rules].incomeGroup, income: true },
     // New YNAB's rules count all income the month it comes in, so there is no next month to pick. A transaction already
     // in it keeps its name, and counts this month.
-    ...(rules === 'nynab' ? [] : [{ id: DEFERRED_INCOME, name: 'Income for next month', group: 'Income', income: true }]),
+    ...(rules === 'nynab'
+      ? []
+      : [{ id: DEFERRED_INCOME, name: 'Income for next month', group: 'Income', income: true }]),
     ...ofType('category')
       .filter((e) => e.masterCategoryId !== HIDDEN_MASTER && masters.has(String(e.masterCategoryId)))
-      .sort((a, b) => masterOrder.indexOf(String(a.masterCategoryId)) - masterOrder.indexOf(String(b.masterCategoryId)) || byIndex(a, b))
-      .map((s) => ({ id: s.entityId, name: String(s.name ?? ''), group: String(masters.get(String(s.masterCategoryId))?.name ?? ''), income: false, ...noteOf(s) })),
+      .sort(
+        (a, b) =>
+          masterOrder.indexOf(String(a.masterCategoryId)) - masterOrder.indexOf(String(b.masterCategoryId)) ||
+          byIndex(a, b),
+      )
+      .map((s) => ({
+        id: s.entityId,
+        name: String(s.name ?? ''),
+        group: String(masters.get(String(s.masterCategoryId))?.name ?? ''),
+        income: false,
+        ...noteOf(s),
+      })),
   ];
   // Hidden categories stay in the month totals (the math reads them), but live under a group of their own, names unmangled.
   const hiddenCategories: Category[] = ofType('category')
     .filter((e) => e.masterCategoryId === HIDDEN_MASTER)
     .sort(byIndex)
-    .map((s) => ({ id: s.entityId, name: unmangleHiddenName(String(s.name ?? '')), group: 'Hidden Categories', income: false, ...noteOf(s) }));
+    .map((s) => ({
+      id: s.entityId,
+      name: unmangleHiddenName(String(s.name ?? '')),
+      group: 'Hidden Categories',
+      income: false,
+      ...noteOf(s),
+    }));
 
   const groups: CategoryGroup[] = masterOrder
     .filter((id) => id !== HIDDEN_MASTER)
-    .map((id) => ({ id, name: String(masters.get(id)?.name ?? ''), ...noteOf(masters.get(id)), debt: id === PRE_YNAB_DEBT_MASTER, categories: categories.filter((c) => !c.income && String(masterOf.get(c.id)) === id) }));
+    .map((id) => ({
+      id,
+      name: String(masters.get(id)?.name ?? ''),
+      ...noteOf(masters.get(id)),
+      debt: id === PRE_YNAB_DEBT_MASTER,
+      categories: categories.filter((c) => !c.income && String(masterOf.get(c.id)) === id),
+    }));
   if (rules === 'nynab') cardPayments(categories, groups, openAccounts);
   return { categories, hiddenCategories, groups };
 }
@@ -724,7 +1055,12 @@ function cardPayments(categories: Category[], groups: CategoryGroup[], openAccou
   for (const a of openAccounts) {
     const id = preYnabDebtCategoryId(a.entityId);
     if (!isCardType(a.accountType) || a.onBudget === false || listed.has(id)) continue;
-    const row: Category = { id, name: String(a.accountName ?? '').replaceAll(':', '-'), group: CARD_PAYMENTS_GROUP, income: false };
+    const row: Category = {
+      id,
+      name: String(a.accountName ?? '').replaceAll(':', '-'),
+      group: CARD_PAYMENTS_GROUP,
+      income: false,
+    };
     group.categories.push(row);
     categories.splice(at++, 0, row);
   }

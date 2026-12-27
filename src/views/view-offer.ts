@@ -111,7 +111,19 @@ export function useHoldsEdit(open: boolean): void {
   }, [open]);
 }
 
-const TYPED = new Set(['text', 'search', 'number', 'email', 'tel', 'url', 'password', 'date', 'month', 'time', 'datetime-local']);
+const TYPED = new Set([
+  'text',
+  'search',
+  'number',
+  'email',
+  'tel',
+  'url',
+  'password',
+  'date',
+  'month',
+  'time',
+  'datetime-local',
+]);
 
 /** Whether `el` takes typing: a text field, a text area, a list box to pick from, or editable text. */
 function typesIn(el: Element | null): boolean {
@@ -133,7 +145,9 @@ export function editOpen(doc: Document): boolean {
 }
 
 /** editOpen, redrawn when focus moves, a held row opens or closes, or a dialog comes or goes. */
-export function useEditOpen(doc: Document | undefined = typeof document === 'undefined' ? undefined : document): boolean {
+export function useEditOpen(
+  doc: Document | undefined = typeof document === 'undefined' ? undefined : document,
+): boolean {
   const [open, setOpen] = useState(() => (doc ? editOpen(doc) : false));
   useEffect(() => {
     if (!doc) return;

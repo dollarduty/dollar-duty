@@ -18,7 +18,21 @@ import { REPORT, ReportForm } from './report-problem';
 import { AppearancePage, BankPage, type BudgetAct, BudgetActs, DevicesPage, PlanPage } from './settings-pages';
 import { WhatsNewPage } from './whats-new-page';
 
-export type SettingsPageName = 'plan' | 'bank' | 'appearance' | 'account' | 'budgets' | 'new-budget' | 'import-budget' | 'devices' | 'help' | 'feedback' | 'report' | 'whats-new' | 'install' | `folder:${string}`;
+export type SettingsPageName =
+  | 'plan'
+  | 'bank'
+  | 'appearance'
+  | 'account'
+  | 'budgets'
+  | 'new-budget'
+  | 'import-budget'
+  | 'devices'
+  | 'help'
+  | 'feedback'
+  | 'report'
+  | 'whats-new'
+  | 'install'
+  | `folder:${string}`;
 
 interface PageProps {
   page: SettingsPageName;
@@ -54,7 +68,10 @@ export function SettingsPage(props: PageProps) {
   );
 }
 
-function pageOf({ page, view, push, onPick, onOpen, onAct, fromImport }: PageProps): { heading: string; content: ReactNode } {
+function pageOf({ page, view, push, onPick, onOpen, onAct, fromImport }: PageProps): {
+  heading: string;
+  content: ReactNode;
+} {
   const shown = (heading: string, content: ReactNode) => ({ heading, content });
   switch (page) {
     case 'account':
@@ -76,14 +93,32 @@ function pageOf({ page, view, push, onPick, onOpen, onAct, fromImport }: PagePro
     case 'whats-new':
       return shown(WHATS_NEW, <WhatsNewPage />);
     case 'budgets':
-      return shown('Budgets', <BudgetChoices current={view.path} onPick={onPick} onChooseFolder={() => push('folder:/')} onCreate={() => push('new-budget')} onImport={() => push('import-budget')} />);
+      return shown(
+        'Budgets',
+        <BudgetChoices
+          current={view.path}
+          onPick={onPick}
+          onChooseFolder={() => push('folder:/')}
+          onCreate={() => push('new-budget')}
+          onImport={() => push('import-budget')}
+        />,
+      );
     case 'new-budget':
       return shown(budgetEntry('new').heading, <NewBudgetForm onCreated={onOpen} />);
     case 'install':
       return shown('Install Dollar Duty', <InstallGuide />);
     default: {
       const path = page.slice('folder:'.length);
-      return shown(folderHeading(path), <FolderChoices path={path} current={view.path} fromImport={fromImport} onPick={onPick} onOpen={(to) => push(`folder:${to}`)} />);
+      return shown(
+        folderHeading(path),
+        <FolderChoices
+          path={path}
+          current={view.path}
+          fromImport={fromImport}
+          onPick={onPick}
+          onOpen={(to) => push(`folder:${to}`)}
+        />,
+      );
     }
   }
 }
@@ -115,13 +150,21 @@ function DefaultAccountPage({ view }: { view: BudgetView }) {
     <section className="ios-section">
       <div className="ios-group">
         {[{ id: null, name: 'Last Used' }, ...view.accounts].map((a) => (
-          <button type="button" key={a.id ?? 'last'} className="ios-row" aria-current={(view.defaultAccount ?? null) === a.id ? 'true' : undefined} onClick={() => open.setDefaultAccount(a.id)}>
+          <button
+            type="button"
+            key={a.id ?? 'last'}
+            className="ios-row"
+            aria-current={(view.defaultAccount ?? null) === a.id ? 'true' : undefined}
+            onClick={() => open.setDefaultAccount(a.id)}
+          >
             <span className="ios-row-label grow">{a.name}</span>
             {(view.defaultAccount ?? null) === a.id && <Check />}
           </button>
         ))}
       </div>
-      <p className="ios-section-footer">The account a new transaction starts in. “Last Used” follows the one you saved to last.</p>
+      <p className="ios-section-footer">
+        The account a new transaction starts in. “Last Used” follows the one you saved to last.
+      </p>
     </section>
   );
 }

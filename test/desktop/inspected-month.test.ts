@@ -31,4 +31,3 @@ describe('the month a cell is in', () => {
     expect(monthOfCell(2, true)).toBe(1);
   });
 });
-

@@ -18,9 +18,13 @@ let server: PreviewServer;
 let browser: Browser;
 
 async function build(dir = outDir) {
-  await run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', dir, '--emptyOutDir'], {
-    env: { ...process.env, NODE_ENV: 'production' },
-  });
+  await run(
+    process.execPath,
+    ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', dir, '--emptyOutDir'],
+    {
+      env: { ...process.env, NODE_ENV: 'production' },
+    },
+  );
 }
 
 /** Builds another release into `outDir` (the served folder), replacing what the page already loaded. */
@@ -63,7 +67,9 @@ function workerState(page: Page) {
 
 /** The build caches (`dollar-duty-<hash>`), not the `dollar-duty-active` record, sorted by name. */
 function buildCaches(page: Page) {
-  return page.evaluate(async () => (await caches.keys()).filter((k) => k.startsWith('dollar-duty-') && k !== 'dollar-duty-active').sort());
+  return page.evaluate(async () =>
+    (await caches.keys()).filter((k) => k.startsWith('dollar-duty-') && k !== 'dollar-duty-active').sort(),
+  );
 }
 
 it('boots after a redeploy and keeps the previous build for one activation', async () => {
@@ -97,7 +103,8 @@ for (const [view, path, device] of [
   it(`Reopen finishes a waiting update and its notice goes away (${view})`, async () => {
     const base = server.resolvedUrls!.local[0];
     const context = await browser.newContext({ ...device, reducedMotion: 'reduce' });
-    const waiting = (page: Page) => page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting);
+    const waiting = (page: Page) =>
+      page.evaluate(async () => !!(await navigator.serviceWorker.getRegistration())?.waiting);
     try {
       const page = await context.newPage();
       await page.goto(base + path);

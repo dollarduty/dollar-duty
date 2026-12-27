@@ -14,9 +14,18 @@ export function Paragraph({ tone, className, ...props }: HTMLAttributes<HTMLPara
   return <p {...props} className={join('k-p', tone && `k-tone-${tone}`, className)} />;
 }
 
-export type StackProps = HTMLAttributes<HTMLDivElement> & { row?: boolean; gap?: number; align?: CSSProperties['alignItems']; justify?: CSSProperties['justifyContent'] };
+export type StackProps = HTMLAttributes<HTMLDivElement> & {
+  row?: boolean;
+  gap?: number;
+  align?: CSSProperties['alignItems'];
+  justify?: CSSProperties['justifyContent'];
+};
 
-export const Stack = forwardRef<HTMLDivElement, StackProps>(function Stack({ row, gap, align, justify, className, style, ...props }, ref) {
-  const layout = gap !== undefined || align || justify ? { gap, alignItems: align, justifyContent: justify, ...style } : style;
+export const Stack = forwardRef<HTMLDivElement, StackProps>(function Stack(
+  { row, gap, align, justify, className, style, ...props },
+  ref,
+) {
+  const layout =
+    gap !== undefined || align || justify ? { gap, alignItems: align, justifyContent: justify, ...style } : style;
   return <div ref={ref} {...props} className={join('k-stack', row && 'k-row', className)} style={layout} />;
 });

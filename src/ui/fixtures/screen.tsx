@@ -22,12 +22,10 @@ export const demoLoader = async (): Promise<Loaded> => {
 };
 
 /** The demo budget, synced, its view showing `status` (fixtures/demo.ts SYNC_STATES). */
-export const statusLoader =
-  (status: Status) =>
-  async (): Promise<Loaded> => {
-    const { budgets, device } = await demoLoader();
-    return { budgets: withStatus(budgets, status), device };
-  };
+export const statusLoader = (status: Status) => async (): Promise<Loaded> => {
+  const { budgets, device } = await demoLoader();
+  return { budgets: withStatus(budgets, status), device };
+};
 
 /** The demo budget, still loading. */
 export const loadingLoader = async (): Promise<Loaded> => {
@@ -36,25 +34,29 @@ export const loadingLoader = async (): Promise<Loaded> => {
 };
 
 /** The demo budget opened for the first time on this phone, its first read at `status` (fixtures/demo.ts SYNC_STATES). */
-export const firstReadLoader =
-  (status: Status) =>
-  async (): Promise<Loaded> => {
-    const { budgets, device } = await demoLoader();
-    return { budgets: withStatus(withLoading(budgets), status), device };
-  };
+export const firstReadLoader = (status: Status) => async (): Promise<Loaded> => {
+  const { budgets, device } = await demoLoader();
+  return { budgets: withStatus(withLoading(budgets), status), device };
+};
 
 /**
  * A first read partway through its diffs, `done` of `total` in: the full file is read, so the status lists the budget's
  * categories (its outline), here the demo's own.
  */
-export const firstReadOutlineLoader =
-  (done: number, total: number) =>
-  async (): Promise<Loaded> => {
-    const { budgets, device } = await demoLoader();
-    const view = budgets.opened().view();
-    const outline = { categories: view.categories, hiddenCategories: view.hiddenCategories, rules: view.rules };
-    return { budgets: withStatus(withLoading(budgets), { kind: 'syncing', problem: null, lastSync: null, progress: { step: 'changes', done, total, outline } }), device };
+export const firstReadOutlineLoader = (done: number, total: number) => async (): Promise<Loaded> => {
+  const { budgets, device } = await demoLoader();
+  const view = budgets.opened().view();
+  const outline = { categories: view.categories, hiddenCategories: view.hiddenCategories, rules: view.rules };
+  return {
+    budgets: withStatus(withLoading(budgets), {
+      kind: 'syncing',
+      problem: null,
+      lastSync: null,
+      progress: { step: 'changes', done, total, outline },
+    }),
+    device,
   };
+};
 
 /**
  * The demo budget opened again on this phone: its Budget month and Accounts list as the last open showed them kept
@@ -92,5 +94,7 @@ export function AppScreen({ loaded }: { loaded: Loaded }) {
 /** A story's loaders and render for the app over the budget `load` makes; the play() finds it as `loaded.app`. */
 export const onBudget = (load: () => Promise<Loaded>) => ({
   loaders: [async () => ({ app: await load() })],
-  render: (_args: unknown, { loaded }: { loaded: Record<string, unknown> }) => <AppScreen loaded={loaded.app as Loaded} />,
+  render: (_args: unknown, { loaded }: { loaded: Record<string, unknown> }) => (
+    <AppScreen loaded={loaded.app as Loaded} />
+  ),
 });

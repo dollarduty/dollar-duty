@@ -55,7 +55,9 @@ export function snapshotCandidates(devices: DeviceFile[]): DeviceFile[] {
       (d) =>
         d.hasFullKnowledge &&
         d.knowledgeInFullBudgetFile != null &&
-        (d.lastDataVersionFullyKnown == null || d.highestDataVersionImported == null || compareDataVersions(d.lastDataVersionFullyKnown, d.highestDataVersionImported) >= 0),
+        (d.lastDataVersionFullyKnown == null ||
+          d.highestDataVersionImported == null ||
+          compareDataVersions(d.lastDataVersionFullyKnown, d.highestDataVersionImported) >= 0),
     )
     .sort((a, b) => {
       const v = compareDataVersions(a.lastDataVersionFullyKnown, b.lastDataVersionFullyKnown);

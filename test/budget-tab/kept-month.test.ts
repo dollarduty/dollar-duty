@@ -7,9 +7,14 @@ import { lastMonth } from '../../src/ui/context/kept-month';
 
 const store = () => {
   const data = new Map<string, string>();
-  return { getItem: (k: string) => data.get(k) ?? null, setItem: (k: string, v: string) => void data.set(k, v), removeItem: (k: string) => void data.delete(k) };
+  return {
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, v),
+    removeItem: (k: string) => void data.delete(k),
+  };
 };
-const open = (storage: ReturnType<typeof store>) => createSettings(storage as never, { prefix: 'dd.', defaultAppKey: '' } as never);
+const open = (storage: ReturnType<typeof store>) =>
+  createSettings(storage as never, { prefix: 'dd.', defaultAppKey: '' } as never);
 
 describe('the month last used', () => {
   it('is there for a new session, for its own budget only', () => {

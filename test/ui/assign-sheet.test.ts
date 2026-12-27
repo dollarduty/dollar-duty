@@ -29,7 +29,10 @@ afterEach(() => {
 });
 
 function mount() {
-  const plan = mountPlan({ categories: [category('A1', 'Bills', 'Rent'), category('A2', 'Bills', 'Phone')], months: [monthOf('2026-10', { A1: [10_000, 0, 10_000], A2: [0, 0, 0] }, { availableToBudget: 540 })] });
+  const plan = mountPlan({
+    categories: [category('A1', 'Bills', 'Rent'), category('A2', 'Bills', 'Phone')],
+    months: [monthOf('2026-10', { A1: [10_000, 0, 10_000], A2: [0, 0, 0] }, { availableToBudget: 540 })],
+  });
   open.push(plan);
   return plan;
 }
@@ -53,7 +56,8 @@ describe('Assign Money sheet', () => {
     expect(document.querySelector('.assign-pad')).toBeNull();
     await tap([...document.querySelectorAll('.assign-row')].find((r) => r.textContent?.includes('Phone')));
     expect(document.querySelector('.assign-pad .key.done')!.textContent).toBe('Done');
-    for (const key of ['1', '2', '5', '0', '0']) await tap(document.querySelector(`.assign-pad .key[aria-label="${key}"]`));
+    for (const key of ['1', '2', '5', '0', '0'])
+      await tap(document.querySelector(`.assign-pad .key[aria-label="${key}"]`));
     expect(document.querySelector('.assign-row.on .assign-row-budget')!.textContent).toBe('$125.00');
     await tap(document.querySelector('.assign-pad .key.done'));
     expect(plan.changes).toEqual([{ budget: 125, month: '2026-10', categoryId: 'A2' }]);
@@ -81,11 +85,17 @@ describe('Assign Money sheet', () => {
     });
     open.push(plan);
     // The Budget tab's bar under each row, in the same colours as the pills.
-    const bar = (name: string) => [...plan.root.querySelectorAll('.cat-row')].find((r) => r.textContent?.includes(name))!.querySelector('.cat-bar')!;
+    const bar = (name: string) =>
+      [...plan.root.querySelectorAll('.cat-row')]
+        .find((r) => r.textContent?.includes(name))!
+        .querySelector('.cat-bar')!;
     expect(bar('Cinema').className).toContain('over credit');
     expect(bar('Books').className).not.toContain('credit');
     await tap(plan.root.querySelector('.atb'));
-    const pill = (name: string) => [...document.querySelectorAll('.assign-row')].find((r) => r.textContent?.includes(name))!.querySelector('.avail')!;
+    const pill = (name: string) =>
+      [...document.querySelectorAll('.assign-row')]
+        .find((r) => r.textContent?.includes(name))!
+        .querySelector('.avail')!;
     expect(pill('Cinema').classList.contains('credit')).toBe(true);
     expect(pill('Cinema').getAttribute('aria-label')).toBe('−$20.00, overspent on a credit card, owed on the card');
     expect(pill('Books').classList.contains('credit')).toBe(false);

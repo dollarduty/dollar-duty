@@ -8,10 +8,15 @@ const OWN_WINDOW = '(display-mode: standalone), (display-mode: window-controls-o
 interface Overlay extends EventTarget {
   visible: boolean;
 }
-const overlay = (): Overlay | undefined => (navigator as Navigator & { windowControlsOverlay?: Overlay }).windowControlsOverlay;
+const overlay = (): Overlay | undefined =>
+  (navigator as Navigator & { windowControlsOverlay?: Overlay }).windowControlsOverlay;
 
 export function inOwnWindow(): boolean {
-  return matchMedia(OWN_WINDOW).matches || Boolean(overlay()?.visible) || (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return (
+    matchMedia(OWN_WINDOW).matches ||
+    Boolean(overlay()?.visible) ||
+    (navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
 }
 
 /** Follows the window: Chrome's installed app can open a page in a tab, and its overlay switches on and off. */

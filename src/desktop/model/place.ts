@@ -14,7 +14,8 @@ export function routeOfPlace(place: Place): Route {
 
 /** The place the desktop is at, on `route` with `month` the budget's month shown: a page with no phone tab is the budget. */
 export function placeOf(route: Route, month: string | null): Place {
-  if (route.page === 'accounts') return route.accountId === 'all' ? { page: 'activity' } : { page: 'accounts', account: route.accountId };
+  if (route.page === 'accounts')
+    return route.accountId === 'all' ? { page: 'activity' } : { page: 'accounts', account: route.accountId };
   if (route.page === 'reports') return { page: 'reports' };
   return month ? { page: 'budget', month } : { page: 'budget' };
 }

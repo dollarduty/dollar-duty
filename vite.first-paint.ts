@@ -25,12 +25,20 @@ const VALUES: Record<string, string> = {
 };
 
 /** The launch picture's first frame, with its own rules: the stylesheet is not there yet when it shows in development. */
-const still = () => stillHtml(readFileSync(resolve(import.meta.dirname, 'src/styles/shell/launch.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\s+/g, ' '));
+const still = () =>
+  stillHtml(
+    readFileSync(resolve(import.meta.dirname, 'src/styles/shell/launch.css'), 'utf8')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/\s+/g, ' '),
+  );
 
 /** `html` with each placeholder replaced by the app's value for it. */
 export function fillFirstPaint(html: string, enabled = LAUNCH_SCREEN_ENABLED): string {
   return html
-    .replace(/__(?:APPEARANCE_KEY|THEME_LIGHT_COLOR|THEME_DARK_COLOR|VIEW_KEY|DESKTOP_MIN_SCREEN|DESKTOP_MIN_WINDOW|TOKEN_KEY|LAUNCH_WIDEST|LAUNCH_TALL_PER_WIDE|LAUNCH_PLUS)__/g, (placeholder) => VALUES[placeholder])
+    .replace(
+      /__(?:APPEARANCE_KEY|THEME_LIGHT_COLOR|THEME_DARK_COLOR|VIEW_KEY|DESKTOP_MIN_SCREEN|DESKTOP_MIN_WINDOW|TOKEN_KEY|LAUNCH_WIDEST|LAUNCH_TALL_PER_WIDE|LAUNCH_PLUS)__/g,
+      (placeholder) => VALUES[placeholder],
+    )
     .replace('__LAUNCH_SCREEN_ENABLED__', String(enabled))
     .replace('<!--launch-still-->', enabled ? still() : '');
 }

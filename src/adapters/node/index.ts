@@ -69,7 +69,8 @@ export function createNodeEnv(options: NodeOptions): NodeHost {
   const journal: Journal = { ...state, onOtherTab: () => undefined };
   // The name is kept only until the person chooses another; setDeviceName is the one place that changes it.
   const key = budgetKeys();
-  if (!state.getItem(key.choices)) phoneChoices(journal, key.choices).set({ deviceName: options.deviceName ?? CLI_DEVICE_NAME });
+  if (!state.getItem(key.choices))
+    phoneChoices(journal, key.choices).set({ deviceName: options.deviceName ?? CLI_DEVICE_NAME });
   const lock = options.lock ?? `${options.state}.lock`;
   const snapshot = new Map<string, Entity[]>();
   // One state file, read once: the token and the journal must be written through the same copy of it.
@@ -81,7 +82,9 @@ export function createNodeEnv(options: NodeOptions): NodeHost {
     try {
       fd = openSync(lock, 'wx');
     } catch {
-      throw new Error(`Another Dollar Duty command is syncing (${lock} is held). Run it again when it finishes; if it is left from a crash, delete that file.`);
+      throw new Error(
+        `Another Dollar Duty command is syncing (${lock} is held). Run it again when it finishes; if it is left from a crash, delete that file.`,
+      );
     }
     try {
       return await fn();
@@ -98,7 +101,10 @@ export function createNodeEnv(options: NodeOptions): NodeHost {
       save: async (path, entities) => void snapshot.set(path, entities),
     },
     // Without a folder the budget is in Dropbox; with one it is on this disk, and no token is asked for or used.
-    folder: options.folder === undefined ? dropbox.folder({ store: memoryKept(), fetch: options.fetch }) : localFolder(options.folder),
+    folder:
+      options.folder === undefined
+        ? dropbox.folder({ store: memoryKept(), fetch: options.fetch })
+        : localFolder(options.folder),
     // In turn within this command, as Env promises: making the budgets starts a sync of the one in use, and an import or
     // a new budget asked for meanwhile waits for it.
     exclusive: (fn) => {

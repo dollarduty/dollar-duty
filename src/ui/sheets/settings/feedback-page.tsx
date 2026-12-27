@@ -2,7 +2,17 @@
 // from. Nothing from the budget goes with it.
 import { useState } from 'react';
 import { MAX_FEEDBACK_LENGTH } from '../../../feedback/message';
-import { buildFeedback, FEEDBACK_ABOUT, FEEDBACK_PLACEHOLDER, FEEDBACK_SEND, FEEDBACK_SENDING, FEEDBACK_SENT, FEEDBACK_WORDS, type Sent, sendFeedback } from '../../../feedback/send';
+import {
+  buildFeedback,
+  FEEDBACK_ABOUT,
+  FEEDBACK_PLACEHOLDER,
+  FEEDBACK_SEND,
+  FEEDBACK_SENDING,
+  FEEDBACK_SENT,
+  FEEDBACK_WORDS,
+  type Sent,
+  sendFeedback,
+} from '../../../feedback/send';
 import type { LandingFeedback } from '../../landing/landing-feedback';
 
 export function FeedbackPage() {
@@ -29,7 +39,12 @@ export function FeedbackPage() {
             if (state !== 'sending') setState(null);
           }}
         />
-        <button type="button" className="ios-row tinted" disabled={text.trim() === '' || state === 'sending'} onClick={() => void send()}>
+        <button
+          type="button"
+          className="ios-row tinted"
+          disabled={text.trim() === '' || state === 'sending'}
+          onClick={() => void send()}
+        >
           {state === 'sending' ? FEEDBACK_SENDING : FEEDBACK_SEND}
         </button>
       </div>

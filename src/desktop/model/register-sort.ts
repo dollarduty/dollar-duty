@@ -5,8 +5,29 @@
 import { FLAGS, type Transaction } from '../../engine/budget/model';
 import { type Sort, sortRows } from './sort';
 
-export type RegisterColumn = 'account' | 'flag' | 'date' | 'check' | 'payee' | 'category' | 'memo' | 'outflow' | 'inflow' | 'cleared';
-export const SORTABLE: RegisterColumn[] = ['account', 'flag', 'date', 'check', 'payee', 'category', 'memo', 'outflow', 'inflow', 'cleared'];
+export type RegisterColumn =
+  | 'account'
+  | 'flag'
+  | 'date'
+  | 'check'
+  | 'payee'
+  | 'category'
+  | 'memo'
+  | 'outflow'
+  | 'inflow'
+  | 'cleared';
+export const SORTABLE: RegisterColumn[] = [
+  'account',
+  'flag',
+  'date',
+  'check',
+  'payee',
+  'category',
+  'memo',
+  'outflow',
+  'inflow',
+  'cleared',
+];
 export type RegisterSort = { key: RegisterColumn; dir: 'asc' | 'desc' };
 
 export const NEWEST_FIRST: RegisterSort = { key: 'date', dir: 'desc' };
@@ -18,11 +39,15 @@ const LARGEST_FIRST: RegisterColumn[] = ['date', 'outflow', 'inflow', 'flag', 'c
 /** A sort kept from an earlier visit, if it names a column that still sorts. */
 export const validSort = (s: unknown): RegisterSort | null => {
   const v = s as Partial<RegisterSort> | null;
-  return v && SORTABLE.includes(v.key as RegisterColumn) && (v.dir === 'asc' || v.dir === 'desc') ? { key: v.key as RegisterColumn, dir: v.dir } : null;
+  return v && SORTABLE.includes(v.key as RegisterColumn) && (v.dir === 'asc' || v.dir === 'desc')
+    ? { key: v.key as RegisterColumn, dir: v.dir }
+    : null;
 };
 
 export const sortedBy = (now: RegisterSort, key: RegisterColumn): RegisterSort =>
-  now.key === key ? { key, dir: now.dir === 'asc' ? 'desc' : 'asc' } : { key, dir: LARGEST_FIRST.includes(key) ? 'desc' : 'asc' };
+  now.key === key
+    ? { key, dir: now.dir === 'asc' ? 'desc' : 'asc' }
+    : { key, dir: LARGEST_FIRST.includes(key) ? 'desc' : 'asc' };
 
 /**
  * `rows` (newest first, as the register keeps them) in the order asked for. A day's rows keep their order within it, and

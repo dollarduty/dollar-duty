@@ -47,12 +47,29 @@ describe('quick budget for one category', () => {
   });
 
   it('a fill put in the phone’s pad budgets exactly what desktop’s menu budgets, in any currency format', () => {
-    for (const currency of [currencyOf('en_US', 'USD', 'en_US'), currencyOf('de_DE', 'EUR', 'de_DE'), currencyOf('fr_FR', 'EUR', 'fr_FR'), currencyOf('ar_KW', 'KWD', 'en_US'), currencyOf('ja_JP', 'JPY', 'ja_JP')]) {
-      const shown = months.map((m) => ({ ...m, categories: { c: m.categories.c.map((n) => (typeof n === 'number' ? Math.round(n * 10 ** currency.digits) / 10 ** currency.digits : n)) as Month['categories'][string] } }));
+    for (const currency of [
+      currencyOf('en_US', 'USD', 'en_US'),
+      currencyOf('de_DE', 'EUR', 'de_DE'),
+      currencyOf('fr_FR', 'EUR', 'fr_FR'),
+      currencyOf('ar_KW', 'KWD', 'en_US'),
+      currencyOf('ja_JP', 'JPY', 'ja_JP'),
+    ]) {
+      const shown = months.map((m) => ({
+        ...m,
+        categories: {
+          c: m.categories.c.map((n) =>
+            typeof n === 'number' ? Math.round(n * 10 ** currency.digits) / 10 ** currency.digits : n,
+          ) as Month['categories'][string],
+        },
+      }));
       const now = shown[3].categories.c[0];
       for (const f of cellFills(shown, '2026-11', 'c', '2026-11-05', currency)) {
         const phone = budgetChange(padText(f.amount, currency.digits), now, '2026-11', 'c', currency);
-        expect([currency.locale, f.kind, phone]).toEqual([currency.locale, f.kind, budgetTo(f.amount, now, '2026-11', 'c', currency)]);
+        expect([currency.locale, f.kind, phone]).toEqual([
+          currency.locale,
+          f.kind,
+          budgetTo(f.amount, now, '2026-11', 'c', currency),
+        ]);
       }
     }
   });

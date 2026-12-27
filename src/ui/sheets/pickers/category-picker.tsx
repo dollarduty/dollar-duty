@@ -68,7 +68,9 @@ export function CategoryList({
         <Section>
           <button type="button" className="ios-row" onClick={toBudget.onPick}>
             <span className="ios-row-label grow">{toBudget.name}</span>
-            <span className={`pick-amount ${balanceKind(currency, toBudget.amount)}`}><span className="money">{currency.format(toBudget.amount)}</span></span>
+            <span className={`pick-amount ${balanceKind(currency, toBudget.amount)}`}>
+              <span className="money">{currency.format(toBudget.amount)}</span>
+            </span>
           </button>
         </Section>
       )}
@@ -80,7 +82,9 @@ export function CategoryList({
               <button type="button" key={c.id} className="ios-row" onClick={() => onPick(c)}>
                 <span className="ios-row-label grow">{c.name}</span>
                 {!c.income && (
-                  <span className={`pick-amount ${balanceKind(currency, available ?? 0)}`}><span className="money">{currency.format(available ?? 0)}</span></span>
+                  <span className={`pick-amount ${balanceKind(currency, available ?? 0)}`}>
+                    <span className="money">{currency.format(available ?? 0)}</span>
+                  </span>
                 )}
                 {c.id === selected && <Check />}
               </button>

@@ -1,7 +1,14 @@
 // The budget as one object, for tests that work with one budget at a time: the open budget's view and changes, the
 // phone's budgets, and the receipts of the open budget. Test code only: it composes the public API (createBudgets and
 // the open budget's object) and adds nothing the app does not use.
-import { type Budgets, createBudgets, type Env, type Receipt, type BudgetView, type Saved } from '../../src/engine/budget/session';
+import {
+  type Budgets,
+  createBudgets,
+  type Env,
+  type Receipt,
+  type BudgetView,
+  type Saved,
+} from '../../src/engine/budget/session';
 import type { Change } from '../../src/engine/budget/changes';
 
 export type Budget = Budgets & {

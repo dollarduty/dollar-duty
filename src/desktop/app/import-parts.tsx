@@ -9,9 +9,18 @@ import { ReportLink } from './ReportProblem';
 
 export const words = (e: unknown, fallback: string) => failureWords(e) || fallback;
 
-
 /** A step's heading, what it holds, and its buttons. */
-export function Sheet({ heading, children, footer, onSubmit }: { heading: string; children: ReactNode; footer: ReactNode; onSubmit?: () => void }) {
+export function Sheet({
+  heading,
+  children,
+  footer,
+  onSubmit,
+}: {
+  heading: string;
+  children: ReactNode;
+  footer: ReactNode;
+  onSubmit?: () => void;
+}) {
   return (
     <form
       className="dd-launch-form"
@@ -44,7 +53,17 @@ export const Failure = ({ children }: { children: ReactNode }) => (
 );
 
 /** One line of the review, its count or value in sight and its details inside. */
-export function Row({ title, value, open = false, children }: { title: string; value: ReactNode; open?: boolean; children: ReactNode }) {
+export function Row({
+  title,
+  value,
+  open = false,
+  children,
+}: {
+  title: string;
+  value: ReactNode;
+  open?: boolean;
+  children: ReactNode;
+}) {
   return (
     <details open={open}>
       <summary>
@@ -65,7 +84,14 @@ export function ImportProgressView({ progress, message }: { progress: ImportProg
       <span role="status" className="dd-import-progress-text">
         {message ?? (progress ? <ProgressWords progress={progress} /> : W.progress.preparing)}
       </span>
-      <div className="dd-import-progress-bar" role="progressbar" aria-label="Import progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(fraction * 100)}>
+      <div
+        className="dd-import-progress-bar"
+        role="progressbar"
+        aria-label="Import progress"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={Math.round(fraction * 100)}
+      >
         <span style={{ transform: `scaleX(${fraction})` }} />
       </div>
     </div>

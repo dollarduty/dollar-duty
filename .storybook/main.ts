@@ -16,7 +16,13 @@ const config: StorybookConfig = {
   core: { disableTelemetry: true, ...(process.env.TAILNET_HOST ? { allowedHosts: [process.env.TAILNET_HOST] } : {}) },
   async viteFinal(vite) {
     const keep = (plugins: unknown[]): unknown[] =>
-      plugins.flatMap((p) => (Array.isArray(p) ? [keep(p)] : p && typeof p === 'object' && 'name' in p && APP_ONLY.has(String(p.name)) ? [] : [p]));
+      plugins.flatMap((p) =>
+        Array.isArray(p)
+          ? [keep(p)]
+          : p && typeof p === 'object' && 'name' in p && APP_ONLY.has(String(p.name))
+            ? []
+            : [p],
+      );
     return { ...vite, plugins: keep(vite.plugins ?? []) as typeof vite.plugins };
   },
 };

@@ -9,16 +9,22 @@ const body = () => document.body;
 const buttons = () => [...body().querySelectorAll<HTMLElement>('button')];
 /** A button by its accessible name: its label, else its text. */
 const name = (b: Element) => b.getAttribute('aria-label') ?? b.textContent?.trim() ?? '';
-const find = (text: RegExp | string) => buttons().find((b) => (typeof text === 'string' ? name(b) === text : text.test(name(b))));
+const find = (text: RegExp | string) =>
+  buttons().find((b) => (typeof text === 'string' ? name(b) === text : text.test(name(b))));
 const tap = (el: Element | null | undefined) => {
   if (!el) throw new Error('nothing to tap');
   return act(() => (el as HTMLElement).click());
 };
-const tapTab = (name: string) => tap([...body().querySelectorAll<HTMLElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith(name)));
+const tapTab = (name: string) =>
+  tap([...body().querySelectorAll<HTMLElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith(name)));
 const sheetOpen = () => body().querySelector('ios-sheet') !== null;
 const toast = () => body().querySelector('.toast')?.textContent ?? null;
 /** The value shown beside a form row, such as the Account row of the New Transaction sheet. */
-const rowValue = (label: string) => [...body().querySelectorAll<HTMLElement>('ios-sheet button')].find((b) => b.textContent?.trim().startsWith(label))?.textContent?.trim().slice(label.length) ?? null;
+const rowValue = (label: string) =>
+  [...body().querySelectorAll<HTMLElement>('ios-sheet button')]
+    .find((b) => b.textContent?.trim().startsWith(label))
+    ?.textContent?.trim()
+    .slice(label.length) ?? null;
 
 beforeAll(async () => {
   (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM.setURL('http://localhost/?demo');
@@ -42,14 +48,18 @@ const openRegister = async (account: RegExp) => {
   await tapTab('Accounts');
   // The tab remembers an open account; tapping it again goes back to the list.
   if (body().querySelectorAll('.tab-stack ios-page').length > 1) {
-    await vi.waitFor(() => expect(body().querySelector<HTMLElement>('.tab-stack ios-page:last-child')?.inert).toBe(false));
+    await vi.waitFor(() =>
+      expect(body().querySelector<HTMLElement>('.tab-stack ios-page:last-child')?.inert).toBe(false),
+    );
     await tapTab('Accounts');
     await vi.waitFor(() => expect(body().querySelectorAll('.tab-stack ios-page').length).toBe(1));
   }
   await tap(find(account));
   await vi.waitFor(() => expect(body().textContent).toMatch(/Working Balance/i));
   // The page is pushed with an animation, and ignores taps until it has settled.
-  await vi.waitFor(() => expect(body().querySelector<HTMLElement>('.tab-stack ios-page:last-child')?.inert).toBe(false));
+  await vi.waitFor(() =>
+    expect(body().querySelector<HTMLElement>('.tab-stack ios-page:last-child')?.inert).toBe(false),
+  );
 };
 
 describe('the app', () => {

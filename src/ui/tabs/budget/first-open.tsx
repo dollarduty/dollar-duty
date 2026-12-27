@@ -24,8 +24,26 @@ export function stepOf(status: Status): { step: number; done?: number; total?: n
 
 /** A month with no figures, for drawing the outline's rows with Hide Amounts on: every figure is a bar there. */
 export function blankMonth(month: string, categories: Category[]): Month {
-  const rows: Month['categories'] = Object.fromEntries(categories.filter((c) => !c.income).map((c) => [c.id, [0, 0, 0]]));
-  return { month, notBudgetedLastMonth: 0, overspentLastMonth: 0, income: 0, budgeted: 0, outflows: 0, remaining: 0, availableToBudget: 0, categories: rows, note: '', notes: {}, waiting: [], hasData: false, scheduled: {}, upcoming: {} };
+  const rows: Month['categories'] = Object.fromEntries(
+    categories.filter((c) => !c.income).map((c) => [c.id, [0, 0, 0]]),
+  );
+  return {
+    month,
+    notBudgetedLastMonth: 0,
+    overspentLastMonth: 0,
+    income: 0,
+    budgeted: 0,
+    outflows: 0,
+    remaining: 0,
+    availableToBudget: 0,
+    categories: rows,
+    note: '',
+    notes: {},
+    waiting: [],
+    hasData: false,
+    scheduled: {},
+    upcoming: {},
+  };
 }
 
 export function FirstOpen({ status, onRetry, list }: { status: Status; onRetry: () => void; list?: ReactNode }) {
@@ -64,7 +82,11 @@ export function FirstOpen({ status, onRetry, list }: { status: Status; onRetry: 
       <section className="first-open-card" aria-label="Opening your budget">
         <ol className="first-open-steps">
           {STEPS.map((s, i) => (
-            <li key={s} className={i < at.step ? 'done' : i === at.step ? (trouble ? 'stopped' : 'now') : ''} aria-current={i === at.step ? 'step' : undefined}>
+            <li
+              key={s}
+              className={i < at.step ? 'done' : i === at.step ? (trouble ? 'stopped' : 'now') : ''}
+              aria-current={i === at.step ? 'step' : undefined}
+            >
               <span className="first-open-mark" aria-hidden="true">
                 {i < at.step ? '✓' : ''}
               </span>
@@ -77,7 +99,14 @@ export function FirstOpen({ status, onRetry, list }: { status: Status; onRetry: 
             </li>
           ))}
         </ol>
-        <div className="first-open-progress" role="progressbar" aria-label="Opening your budget" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(progress * 100)}>
+        <div
+          className="first-open-progress"
+          role="progressbar"
+          aria-label="Opening your budget"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(progress * 100)}
+        >
           <span style={{ transform: `scaleX(${progress})` }} />
         </div>
         {trouble ? (
@@ -89,7 +118,9 @@ export function FirstOpen({ status, onRetry, list }: { status: Status; onRetry: 
           </div>
         ) : (
           <p className="first-open-note" role="status">
-            {slow ? 'Keep Dollar Duty open while it reads your budget. This happens only the first time.' : 'The first time takes longer. After this, your budget opens right away.'}
+            {slow
+              ? 'Keep Dollar Duty open while it reads your budget. This happens only the first time.'
+              : 'The first time takes longer. After this, your budget opens right away.'}
           </p>
         )}
       </section>

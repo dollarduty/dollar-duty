@@ -13,7 +13,9 @@ function setUpCli() {
   const work = mkdtempSync(join(tmpdir(), 'dollar-duty-cli-commands-'));
   const root = join(work, 'root');
   const state = join(work, 'state.json');
-  cpSync(join(__dirname, '..', 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), { recursive: true });
+  cpSync(join(__dirname, '..', 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), {
+    recursive: true,
+  });
   return {
     work,
     root,
@@ -25,7 +27,10 @@ function setUpCli() {
     },
     run: async (args: string[], opts: { readStdin?: () => Promise<string> } = {}) => {
       const lines: string[] = [];
-      await runCli([...args, '--state', state, '--folder', root, '--budget', BUDGET], { ...opts, out: (text) => lines.push(text) });
+      await runCli([...args, '--state', state, '--folder', root, '--budget', BUDGET], {
+        ...opts,
+        out: (text) => lines.push(text),
+      });
       return lines.join('\n');
     },
   };
@@ -33,7 +38,11 @@ function setUpCli() {
 
 type Cli = ReturnType<typeof setUpCli>;
 
-async function json<T = Record<string, unknown>>(cli: Cli, args: string[], opts?: { readStdin?: () => Promise<string> }): Promise<T> {
+async function json<T = Record<string, unknown>>(
+  cli: Cli,
+  args: string[],
+  opts?: { readStdin?: () => Promise<string> },
+): Promise<T> {
   const text = await cli.run([...args, '--json'], opts);
   return JSON.parse(text) as T;
 }
@@ -56,14 +65,25 @@ describe('the duty command line', () => {
     const cli = setUpCli();
     const acc = await json<{ accounts: { name: string; working: number }[] }>(cli, ['accounts']);
     expect(acc.accounts.map((a) => a.name)).toEqual(['Test Account', 'Savings', 'Wallet']);
-    const tx = await json<{ count: number; transactions: { id: string; payee: string }[] }>(cli, ['transactions', '--account', 'Wallet']);
+    const tx = await json<{ count: number; transactions: { id: string; payee: string }[] }>(cli, [
+      'transactions',
+      '--account',
+      'Wallet',
+    ]);
     expect(tx.count).toBe(3);
-    const budget = await json<{ month: string; availableToBudget: number; categories: { name: string; available: number }[] }>(cli, ['budget', '2025-11']);
+    const budget = await json<{
+      month: string;
+      availableToBudget: number;
+      categories: { name: string; available: number }[];
+    }>(cli, ['budget', '2025-11']);
     expect(budget.month).toBe('2025-11');
     expect(budget.categories.find((c) => c.name === 'Groceries')?.available).toBe(452.65);
     const cats = await json<{ categories: { name: string; id: string; hidden: boolean }[] }>(cli, ['categories']);
     expect(cats.categories.find((c) => c.name === 'Groceries')).toMatchObject({ id: 'A16', hidden: false });
-    const history = await json<{ count: number; usualCategory: { name: string } }>(cli, ['payee-history', 'Corner Market']);
+    const history = await json<{ count: number; usualCategory: { name: string } }>(cli, [
+      'payee-history',
+      'Corner Market',
+    ]);
     expect(history.count).toBe(3);
     expect(history.usualCategory.name).toBe('Groceries');
     const needs = await json<{ count: number }>(cli, ['needs-category']);
@@ -84,7 +104,12 @@ describe('the duty command line', () => {
     await cli.run(['accounts']);
     await cli.run(['accounts']);
     const before = folderBytes(cli.root);
-    const rows = cli.file('rows.json', JSON.stringify([{ account: 'Wallet', date: '2025-11-20', payee: 'Corner Market', category: 'Groceries', amount: '-9.99' }]));
+    const rows = cli.file(
+      'rows.json',
+      JSON.stringify([
+        { account: 'Wallet', date: '2025-11-20', payee: 'Corner Market', category: 'Groceries', amount: '-9.99' },
+      ]),
+    );
     const text = await cli.run(['add-transactions', '--dry-run', rows]);
     expect(text).toContain('Dry run');
     expect(folderBytes(cli.root)).toEqual(before);
@@ -95,11 +120,28 @@ describe('the duty command line', () => {
     const rows = cli.file(
       'rows.json',
       JSON.stringify([
-        { account: 'Wallet', date: '2025-11-10', payee: 'Corner Market', category: 'Groceries', amount: '-12.34', cleared: false },
-        { account: 'Wallet', date: '2025-11-10', payee: 'Corner Market', category: 'Groceries', amount: '-12.34', cleared: false },
+        {
+          account: 'Wallet',
+          date: '2025-11-10',
+          payee: 'Corner Market',
+          category: 'Groceries',
+          amount: '-12.34',
+          cleared: false,
+        },
+        {
+          account: 'Wallet',
+          date: '2025-11-10',
+          payee: 'Corner Market',
+          category: 'Groceries',
+          amount: '-12.34',
+          cleared: false,
+        },
       ]),
     );
-    const added = await json<{ added: { id: string }[]; skipped: unknown[]; batch: string; backup: { file: string } }>(cli, ['add-transactions', rows]);
+    const added = await json<{ added: { id: string }[]; skipped: unknown[]; batch: string; backup: { file: string } }>(
+      cli,
+      ['add-transactions', rows],
+    );
     expect(added.added).toHaveLength(2);
     expect(added.skipped).toEqual([]);
     expect(added.backup.file).toMatch(/^Backup_/);
@@ -111,32 +153,56 @@ describe('the duty command line', () => {
     const month = await json<{ categories: { name: string; available: number }[] }>(cli, ['budget', '2025-11']);
     expect(month.categories.find((c) => c.name === 'Groceries')?.available).toBe(427.97);
 
-    const rec = await json<{ balanced: boolean; reconciled: boolean; batch: string }>(cli, ['reconcile', 'Wallet', '--balance', '250.50', '--date', '2025-11-30']);
+    const rec = await json<{ balanced: boolean; reconciled: boolean; batch: string }>(cli, [
+      'reconcile',
+      'Wallet',
+      '--balance',
+      '250.50',
+      '--date',
+      '2025-11-30',
+    ]);
     expect(rec).toMatchObject({ balanced: true, reconciled: true });
-    const accountsAfterReconcile = await json<{ accounts: { name: string; lastReconciled: string | null; reconciled: number }[] }>(cli, ['accounts']);
-    expect(accountsAfterReconcile.accounts.find((a) => a.name === 'Wallet')).toMatchObject({ lastReconciled: '2025-11-30', reconciled: 250.5 });
+    const accountsAfterReconcile = await json<{
+      accounts: { name: string; lastReconciled: string | null; reconciled: number }[];
+    }>(cli, ['accounts']);
+    expect(accountsAfterReconcile.accounts.find((a) => a.name === 'Wallet')).toMatchObject({
+      lastReconciled: '2025-11-30',
+      reconciled: 250.5,
+    });
 
     const undone = await json<{ actions: { applied: boolean }[] }>(cli, ['undo']);
     expect(undone.actions.every((a) => a.applied)).toBe(true);
-    const accountsAfterUndo = await json<{ accounts: { name: string; lastReconciled: string | null; reconciled: number }[] }>(cli, ['accounts']);
-    expect(accountsAfterUndo.accounts.find((a) => a.name === 'Wallet')).toMatchObject({ lastReconciled: null, reconciled: 0 });
+    const accountsAfterUndo = await json<{
+      accounts: { name: string; lastReconciled: string | null; reconciled: number }[];
+    }>(cli, ['accounts']);
+    expect(accountsAfterUndo.accounts.find((a) => a.name === 'Wallet')).toMatchObject({
+      lastReconciled: null,
+      reconciled: 0,
+    });
   });
 
   it('reads add-transactions rows from stdin', async () => {
     const cli = setUpCli();
-    const rows = JSON.stringify([{ account: 'Wallet', date: '2025-11-21', payee: 'Corner Market', category: 'Groceries', amount: '-3.21' }]);
+    const rows = JSON.stringify([
+      { account: 'Wallet', date: '2025-11-21', payee: 'Corner Market', category: 'Groceries', amount: '-3.21' },
+    ]);
     const result = await json<{ added: unknown[] }>(cli, ['add-transactions', '-'], { readStdin: async () => rows });
     expect(result.added).toHaveLength(1);
   });
 
   it('covers write commands through the command line flags and validates undo', async () => {
     const cli = setUpCli();
-    const tx = await json<{ transactions: { id: string; payee: string }[] }>(cli, ['transactions', '--account', 'Wallet']);
+    const tx = await json<{ transactions: { id: string; payee: string }[] }>(cli, [
+      'transactions',
+      '--account',
+      'Wallet',
+    ]);
     const corner = tx.transactions.find((t) => t.payee === 'Corner Market')?.id ?? '';
     const edited = await json<{ changed: boolean }>(cli, ['edit', corner, '--memo', 'cli edit', '--amount', '-211.05']);
     expect(edited.changed).toBe(true);
 
-    const cafe = (await json<{ transactions: { id: string }[] }>(cli, ['transactions', '--text', 'Cafe'])).transactions[0].id;
+    const cafe = (await json<{ transactions: { id: string }[] }>(cli, ['transactions', '--text', 'Cafe']))
+      .transactions[0].id;
     const categorized = await json<{ changed: unknown[] }>(cli, ['categorize', cafe, '--category', 'Restaurants']);
     expect(categorized.changed).toHaveLength(1);
 
@@ -154,7 +220,14 @@ describe('the duty command line', () => {
     const renamed = await json<{ changed: boolean }>(cli, ['rename-payee', 'Cafe', 'Cafe Two']);
     expect(renamed.changed).toBe(true);
 
-    const target = await json<{ changed: boolean; description: string }>(cli, ['set-target', 'Groceries', '--amount', '150', '--every', 'month']);
+    const target = await json<{ changed: boolean; description: string }>(cli, [
+      'set-target',
+      'Groceries',
+      '--amount',
+      '150',
+      '--every',
+      'month',
+    ]);
     expect(target.changed).toBe(true);
     expect(target.description).toContain('$150.00');
     const goals = await json<{ goals: unknown[] }>(cli, ['goals']);
@@ -182,12 +255,19 @@ describe('the duty command line', () => {
         ],
       }),
     );
-    const result = await json<{ missing: unknown[]; duplicates: unknown[]; balanceCheck: { matches: boolean } }>(cli, ['diff-statement', 'Wallet', statement]);
+    const result = await json<{ missing: unknown[]; duplicates: unknown[]; balanceCheck: { matches: boolean } }>(cli, [
+      'diff-statement',
+      'Wallet',
+      statement,
+    ]);
     expect(result.missing).toHaveLength(1);
     expect(result.duplicates).toHaveLength(1);
     expect(result.balanceCheck.matches).toBe(true);
 
-    const csv = cli.file('statement.csv', 'Posted Date,Description,Debit,Credit\n2025-11-02,Corner Market,210.05,\n2025-11-10,New Shop,10.00,\n');
+    const csv = cli.file(
+      'statement.csv',
+      'Posted Date,Description,Debit,Credit\n2025-11-02,Corner Market,210.05,\n2025-11-10,New Shop,10.00,\n',
+    );
     const mapped = await json<{ missing: unknown[]; duplicates: unknown[] }>(cli, [
       'diff-statement',
       'Wallet',

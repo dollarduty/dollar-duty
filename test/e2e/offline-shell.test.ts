@@ -20,9 +20,13 @@ let browser: Browser;
 beforeAll(async () => {
   outDir = await mkdtemp(join(tmpdir(), 'dollar-duty-offline-'));
   // A child process, not vite's build(): vitest sets NODE_ENV=test, which would build without the worker's registration.
-  await run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', outDir, '--emptyOutDir'], {
-    env: { ...process.env, NODE_ENV: 'production' },
-  });
+  await run(
+    process.execPath,
+    ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', outDir, '--emptyOutDir'],
+    {
+      env: { ...process.env, NODE_ENV: 'production' },
+    },
+  );
   server = await preview({ logLevel: 'silent', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } });
   browser = await webkit.launch();
 }, 180_000);
@@ -50,7 +54,9 @@ it('opens offline after one visit online', async () => {
     // may fail outright; what counts is whether the app then opens.
     const relaunched = await context.newPage();
     await relaunched.goto(base, { timeout: 15_000 }).catch(() => {});
-    await relaunched.getByRole('heading', { name: /^Every dollar has a job/ }).waitFor({ state: 'visible', timeout: 10_000 });
+    await relaunched
+      .getByRole('heading', { name: /^Every dollar has a job/ })
+      .waitFor({ state: 'visible', timeout: 10_000 });
   } finally {
     await context.close();
   }

@@ -5,7 +5,25 @@ import type { BudgetView } from '../../src/engine/budget/session';
 import { type Change, DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
 import type { Transaction } from '../../src/engine/budget/model';
 import { cellChange, editable, typedAmount, unsplitChange } from '../../src/engine/edit';
-import { addChange, addLine, amountLeft, balanced, blankRow, distribute, editLine, type NewRow, payeeOptions, pickPayee, removeLine, rowProblem, rowSplit, type SplitDraft, signedAmount, splitChange, startSplit } from '../../src/desktop/model/register';
+import {
+  addChange,
+  addLine,
+  amountLeft,
+  balanced,
+  blankRow,
+  distribute,
+  editLine,
+  type NewRow,
+  payeeOptions,
+  pickPayee,
+  removeLine,
+  rowProblem,
+  rowSplit,
+  type SplitDraft,
+  signedAmount,
+  splitChange,
+  startSplit,
+} from '../../src/desktop/model/register';
 import { deriveEntry, draftOf, entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form';
 import { desktopBudget, offlinePhone } from '../support/phone';
 
@@ -16,19 +34,106 @@ const ENTITIES: Record<string, unknown>[] = [
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C1', masterCategoryId: 'M1', name: 'Rent', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C2', masterCategoryId: 'M1', name: 'Food', sortableIndex: 1 },
-  { entityType: 'payee', entityId: 'P1', name: 'Shop', autoFillCategoryId: 'C2', autoFillMemo: 'weekly', autoFillAmount: -25 },
+  {
+    entityType: 'payee',
+    entityId: 'P1',
+    name: 'Shop',
+    autoFillCategoryId: 'C2',
+    autoFillMemo: 'weekly',
+    autoFillAmount: -25,
+  },
   { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', targetAccountId: 'SAV' },
   { entityType: 'payee', entityId: 'Payee/Transfer:CHK', name: 'Transfer : Checking', targetAccountId: 'CHK' },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-10-01', amount: -10, payeeId: 'P1', categoryId: 'C1', memo: 'a', cleared: 'Uncleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T2', accountId: 'CHK', date: '2026-10-02', amount: -20, payeeId: 'P1', categoryId: 'C2', memo: null, cleared: 'Reconciled', accepted: true },
-  { entityType: 'transaction', entityId: 'TR', accountId: 'CHK', date: '2026-10-03', amount: -50, payeeId: 'Payee/Transfer:SAV', categoryId: null, memo: 'save', cleared: 'Uncleared', accepted: true, targetAccountId: 'SAV', transferTransactionId: 'TR_T_0' },
-  { entityType: 'transaction', entityId: 'TS', accountId: 'CHK', date: '2026-10-04', amount: -30, payeeId: 'P1', categoryId: 'Category/__Split__', memo: null, cleared: 'Uncleared', accepted: true, subTransactions: [{ entityType: 'subTransaction', entityId: 'S1', amount: -10, categoryId: 'C1' }, { entityType: 'subTransaction', entityId: 'S2', amount: -20, categoryId: 'C2' }] },
-  { entityType: 'transaction', entityId: 'TR_T_0', accountId: 'SAV', date: '2026-10-03', amount: 50, payeeId: 'Payee/Transfer:CHK', categoryId: null, memo: 'save', cleared: 'Uncleared', accepted: true, targetAccountId: 'CHK', transferTransactionId: 'TR' },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-10-01',
+    amount: -10,
+    payeeId: 'P1',
+    categoryId: 'C1',
+    memo: 'a',
+    cleared: 'Uncleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T2',
+    accountId: 'CHK',
+    date: '2026-10-02',
+    amount: -20,
+    payeeId: 'P1',
+    categoryId: 'C2',
+    memo: null,
+    cleared: 'Reconciled',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'TR',
+    accountId: 'CHK',
+    date: '2026-10-03',
+    amount: -50,
+    payeeId: 'Payee/Transfer:SAV',
+    categoryId: null,
+    memo: 'save',
+    cleared: 'Uncleared',
+    accepted: true,
+    targetAccountId: 'SAV',
+    transferTransactionId: 'TR_T_0',
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'TS',
+    accountId: 'CHK',
+    date: '2026-10-04',
+    amount: -30,
+    payeeId: 'P1',
+    categoryId: 'Category/__Split__',
+    memo: null,
+    cleared: 'Uncleared',
+    accepted: true,
+    subTransactions: [
+      { entityType: 'subTransaction', entityId: 'S1', amount: -10, categoryId: 'C1' },
+      { entityType: 'subTransaction', entityId: 'S2', amount: -20, categoryId: 'C2' },
+    ],
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'TR_T_0',
+    accountId: 'SAV',
+    date: '2026-10-03',
+    amount: 50,
+    payeeId: 'Payee/Transfer:CHK',
+    categoryId: null,
+    memo: 'save',
+    cleared: 'Uncleared',
+    accepted: true,
+    targetAccountId: 'CHK',
+    transferTransactionId: 'TR',
+  },
 ];
 
 /** What the screens show, ids aside (an added transaction gets a new one each time). */
 const shown = (v: BudgetView) => ({
-  rows: v.accounts.flatMap((a) => a.transactions.map((t) => [t.accountId, t.date, t.amount, t.payee, t.categoryId ?? '', t.memo ?? '', t.cleared, t.transferAccountId ?? '', t.flag ?? '', JSON.stringify(t.lines?.map((l) => [l.categoryId, l.amount, l.memo]) ?? null)].join('|'))).sort(),
+  rows: v.accounts
+    .flatMap((a) =>
+      a.transactions.map((t) =>
+        [
+          t.accountId,
+          t.date,
+          t.amount,
+          t.payee,
+          t.categoryId ?? '',
+          t.memo ?? '',
+          t.cleared,
+          t.transferAccountId ?? '',
+          t.flag ?? '',
+          JSON.stringify(t.lines?.map((l) => [l.categoryId, l.amount, l.memo]) ?? null),
+        ].join('|'),
+      ),
+    )
+    .sort(),
   balances: v.accounts.map((a) => [a.id, a.balance]),
   months: v.months.map((m) => [m.month, m.availableToBudget, JSON.stringify(m.categories)]),
 });
@@ -60,20 +165,65 @@ async function same(desktop: (v: BudgetView) => Change | null | 'confirm', phone
 }
 
 describe('a cell edited in place changes the budget as the phone does', () => {
-  test('outflow amount', () => same((v) => cellChange(row(v, 'T1'), { amount: -12.5 }, v), (v) => phoneEdit(v, 'T1', [{ type: 'amount', text: '12.5' }])));
-  test('a transfer seen from the side money reaches', () => same((v) => cellChange(row(v, 'TR_T_0'), { amount: 80 }, v), (v) => phoneEdit(v, 'TR_T_0', [{ type: 'amount', text: '80' }])));
-  test('a transfer seen from the side money leaves', () => same((v) => cellChange(row(v, 'TR'), { amount: -70 }, v), (v) => phoneEdit(v, 'TR', [{ type: 'amount', text: '70' }])));
-  test('outflow to inflow', () => same((v) => cellChange(row(v, 'T1'), { amount: 10 }, v), (v) => phoneEdit(v, 'T1', [{ type: 'kind', kind: 'in' }])));
-  test('category', () => same((v) => cellChange(row(v, 'T1'), { categoryId: 'C2' }, v), (v) => phoneEdit(v, 'T1', [{ type: 'pickCategory', categoryId: 'C2', income: false }])));
-  test('date', () => same((v) => cellChange(row(v, 'T1'), { date: '2026-09-30' }, v), (v) => phoneEdit(v, 'T1', [{ type: 'date', date: '2026-09-30' }])));
-  test('memo', () => same((v) => cellChange(row(v, 'T1'), { memo: 'rent, late' }, v), (v) => phoneEdit(v, 'T1', [{ type: 'memo', memo: 'rent, late' }])));
+  test('outflow amount', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { amount: -12.5 }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'amount', text: '12.5' }]),
+    ));
+  test('a transfer seen from the side money reaches', () =>
+    same(
+      (v) => cellChange(row(v, 'TR_T_0'), { amount: 80 }, v),
+      (v) => phoneEdit(v, 'TR_T_0', [{ type: 'amount', text: '80' }]),
+    ));
+  test('a transfer seen from the side money leaves', () =>
+    same(
+      (v) => cellChange(row(v, 'TR'), { amount: -70 }, v),
+      (v) => phoneEdit(v, 'TR', [{ type: 'amount', text: '70' }]),
+    ));
+  test('outflow to inflow', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { amount: 10 }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'kind', kind: 'in' }]),
+    ));
+  test('category', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { categoryId: 'C2' }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'pickCategory', categoryId: 'C2', income: false }]),
+    ));
+  test('date', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { date: '2026-09-30' }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'date', date: '2026-09-30' }]),
+    ));
+  test('memo', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { memo: 'rent, late' }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'memo', memo: 'rent, late' }]),
+    ));
   test('new payee', () =>
     same(
       (v) => cellChange(row(v, 'T1'), { payee: { id: null, name: 'Landlord' } }, v),
-      (v) => phoneEdit(v, 'T1', [{ type: 'pickPayee', payee: { id: null, name: 'Landlord' }, lists: v, autofill: DESKTOP_AUTOFILL, fresh: false }]),
+      (v) =>
+        phoneEdit(v, 'T1', [
+          {
+            type: 'pickPayee',
+            payee: { id: null, name: 'Landlord' },
+            lists: v,
+            autofill: DESKTOP_AUTOFILL,
+            fresh: false,
+          },
+        ]),
     ));
-  test('flag', () => same((v) => cellChange(row(v, 'T1'), { flag: 'Purple' }, v), (v) => phoneEdit(v, 'T1', [{ type: 'flag', flag: 'Purple' }])));
-  test('cleared', () => same((v) => cellChange(row(v, 'T1'), { cleared: true }, v), (v) => phoneEdit(v, 'T1', [{ type: 'cleared', cleared: true }])));
+  test('flag', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { flag: 'Purple' }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'flag', flag: 'Purple' }]),
+    ));
+  test('cleared', () =>
+    same(
+      (v) => cellChange(row(v, 'T1'), { cleared: true }, v),
+      (v) => phoneEdit(v, 'T1', [{ type: 'cleared', cleared: true }]),
+    ));
 });
 
 describe('the new-transaction row adds what the phone adds', () => {
@@ -90,25 +240,56 @@ describe('the new-transaction row adds what the phone adds', () => {
         expect(r.categoryId).toBe('C2');
         return addChange(r, v)?.change ?? null;
       },
-      (v) => phoneAdd(v, [{ type: 'amount', text: '30' }, { type: 'pickPayee', payee: { id: 'P1', name: 'Shop' }, lists: v, autofill: DESKTOP_AUTOFILL, fresh: true }]),
+      (v) =>
+        phoneAdd(v, [
+          { type: 'amount', text: '30' },
+          { type: 'pickPayee', payee: { id: 'P1', name: 'Shop' }, lists: v, autofill: DESKTOP_AUTOFILL, fresh: true },
+        ]),
     ));
 
   test('a transfer between budget accounts drops the category', () =>
     same(
-      (v) => addChange({ ...blankRow('CHK', '2026-10-05'), payee: { transferTo: 'SAV' }, categoryId: 'C1', outflow: '100' }, v)?.change ?? null,
-      (v) => phoneAdd(v, [{ type: 'kind', kind: 'transfer' }, { type: 'pickAccount', accountId: 'SAV', target: true }, { type: 'amount', text: '100' }]),
+      (v) =>
+        addChange(
+          { ...blankRow('CHK', '2026-10-05'), payee: { transferTo: 'SAV' }, categoryId: 'C1', outflow: '100' },
+          v,
+        )?.change ?? null,
+      (v) =>
+        phoneAdd(v, [
+          { type: 'kind', kind: 'transfer' },
+          { type: 'pickAccount', accountId: 'SAV', target: true },
+          { type: 'amount', text: '100' },
+        ]),
     ));
 
   test('a transfer out of the budget keeps its category', () =>
     same(
-      (v) => addChange({ ...blankRow('CHK', '2026-10-05'), payee: { transferTo: 'INV' }, categoryId: 'C1', outflow: '100' }, v)?.change ?? null,
-      (v) => phoneAdd(v, [{ type: 'kind', kind: 'transfer' }, { type: 'pickAccount', accountId: 'INV', target: true }, { type: 'pickCategory', categoryId: 'C1', income: false }, { type: 'amount', text: '100' }]),
+      (v) =>
+        addChange(
+          { ...blankRow('CHK', '2026-10-05'), payee: { transferTo: 'INV' }, categoryId: 'C1', outflow: '100' },
+          v,
+        )?.change ?? null,
+      (v) =>
+        phoneAdd(v, [
+          { type: 'kind', kind: 'transfer' },
+          { type: 'pickAccount', accountId: 'INV', target: true },
+          { type: 'pickCategory', categoryId: 'C1', income: false },
+          { type: 'amount', text: '100' },
+        ]),
     ));
 
   test('a split, its lines adding up to the amount typed', () =>
     same(
       (v) => {
-        let r = { ...blankRow('CHK', '2026-10-05'), payee: { payee: { id: 'P1', name: 'Shop' } }, outflow: '30', lines: [{ id: null, categoryId: 'C1', amount: -10, memo: 'a' }, { id: null, categoryId: 'C2', amount: 0, memo: '' }] } as NewRow;
+        let r = {
+          ...blankRow('CHK', '2026-10-05'),
+          payee: { payee: { id: 'P1', name: 'Shop' } },
+          outflow: '30',
+          lines: [
+            { id: null, categoryId: 'C1', amount: -10, memo: 'a' },
+            { id: null, categoryId: 'C2', amount: 0, memo: '' },
+          ],
+        } as NewRow;
         expect(rowProblem(r, v)).toBe('The lines don’t add up to the amount.');
         expect(addChange(r, v)).toBeNull();
         const d = distribute(rowSplit(r, v.currency) as SplitDraft, v.currency);
@@ -119,7 +300,13 @@ describe('the new-transaction row adds what the phone adds', () => {
       (v) =>
         phoneAdd(v, [
           { type: 'amount', text: '30' },
-          { type: 'pickPayee', payee: { id: 'P1', name: 'Shop' }, lists: v, autofill: { ...DESKTOP_AUTOFILL, category: false }, fresh: true },
+          {
+            type: 'pickPayee',
+            payee: { id: 'P1', name: 'Shop' },
+            lists: v,
+            autofill: { ...DESKTOP_AUTOFILL, category: false },
+            fresh: true,
+          },
           { type: 'split' },
           { type: 'editLineCategory', index: 0 },
           { type: 'pickLineCategory', categoryId: 'C1', income: false },
@@ -131,14 +318,40 @@ describe('the new-transaction row adds what the phone adds', () => {
 
   test('a transfer is not split', async () => {
     const v = (await phone()).budget.view();
-    const r: NewRow = { ...blankRow('CHK', '2026-10-05'), payee: { transferTo: 'INV' }, outflow: '10', lines: [{ id: null, categoryId: 'C1', amount: -10, memo: '' }] };
+    const r: NewRow = {
+      ...blankRow('CHK', '2026-10-05'),
+      payee: { transferTo: 'INV' },
+      outflow: '10',
+      lines: [{ id: null, categoryId: 'C1', amount: -10, memo: '' }],
+    };
     expect(rowProblem(r, v)).toBe('A transfer can’t be split.');
   });
 
   test('an inflow typed as a sum', () =>
     same(
-      (v) => addChange({ ...blankRow('CHK', '2026-10-05'), payee: { payee: { id: null, name: 'Employer' } }, categoryId: 'Category/__ImmediateIncome__', inflow: '1000+250.5' }, v)?.change ?? null,
-      (v) => phoneAdd(v, [{ type: 'kind', kind: 'in' }, { type: 'amount', text: '1250.5' }, { type: 'pickPayee', payee: { id: null, name: 'Employer' }, lists: v, autofill: DESKTOP_AUTOFILL, fresh: true }, { type: 'pickCategory', categoryId: 'Category/__ImmediateIncome__', income: true }]),
+      (v) =>
+        addChange(
+          {
+            ...blankRow('CHK', '2026-10-05'),
+            payee: { payee: { id: null, name: 'Employer' } },
+            categoryId: 'Category/__ImmediateIncome__',
+            inflow: '1000+250.5',
+          },
+          v,
+        )?.change ?? null,
+      (v) =>
+        phoneAdd(v, [
+          { type: 'kind', kind: 'in' },
+          { type: 'amount', text: '1250.5' },
+          {
+            type: 'pickPayee',
+            payee: { id: null, name: 'Employer' },
+            lists: v,
+            autofill: DESKTOP_AUTOFILL,
+            fresh: true,
+          },
+          { type: 'pickCategory', categoryId: 'Category/__ImmediateIncome__', income: true },
+        ]),
     ));
 });
 
@@ -175,7 +388,11 @@ describe('a split edited in the table makes the budget the phone makes', () => {
         const d = { ...editLine(startSplit(t), 1, { amount: -25 }), total: -35 };
         return sure(splitChange(t, d, v));
       },
-      (v) => phoneEdit(v, 'TS', [{ type: 'amount', text: '35' }, { type: 'line', index: 1, set: { amountText: '25' } }]),
+      (v) =>
+        phoneEdit(v, 'TS', [
+          { type: 'amount', text: '35' },
+          { type: 'line', index: 1, set: { amountText: '25' } },
+        ]),
     ));
 
   test("a line's category, and a line removed", () =>
@@ -185,7 +402,13 @@ describe('a split edited in the table makes the budget the phone makes', () => {
         const d = { ...removeLine(editLine(startSplit(t), 0, { categoryId: 'C2' }), 1), total: -10 };
         return sure(splitChange(t, d, v));
       },
-      (v) => phoneEdit(v, 'TS', [{ type: 'amount', text: '10' }, { type: 'editLineCategory', index: 0 }, { type: 'pickLineCategory', categoryId: 'C2', income: false }, { type: 'removeLine', index: 1 }]),
+      (v) =>
+        phoneEdit(v, 'TS', [
+          { type: 'amount', text: '10' },
+          { type: 'editLineCategory', index: 0 },
+          { type: 'pickLineCategory', categoryId: 'C2', income: false },
+          { type: 'removeLine', index: 1 },
+        ]),
     ));
 
   test('a category for a split makes it plain again', () =>
@@ -211,7 +434,9 @@ describe('a split edited in the table makes the budget the phone makes', () => {
   test('a transfer is never split', async () => {
     const v = (await phone()).budget.view();
     const t = row(v, 'TR');
-    expect(splitChange(t, { total: t.amount, lines: [{ id: null, categoryId: 'C1', amount: t.amount, memo: '' }] }, v)).toBeNull();
+    expect(
+      splitChange(t, { total: t.amount, lines: [{ id: null, categoryId: 'C1', amount: t.amount, memo: '' }] }, v),
+    ).toBeNull();
   });
 });
 
@@ -227,7 +452,7 @@ describe("the table's rules", () => {
     expect(editable(t, v).cleared).toBe(false);
   });
 
-  test("a transfer keeps its payee, and one between budget accounts has no category", async () => {
+  test('a transfer keeps its payee, and one between budget accounts has no category', async () => {
     const v = (await phone()).budget.view();
     const t = row(v, 'TR');
     expect(editable(t, v)).toMatchObject({ payee: false, category: false, amount: true });
@@ -257,7 +482,9 @@ describe("the table's rules", () => {
 
   test('the payee list offers the other accounts as transfers, a new name first', async () => {
     const v = (await phone()).budget.view();
-    const kinds = payeeOptions('sa', v, 'CHK', true).map((o) => (o.kind === 'payee' ? o.payee.name : o.kind === 'transfer' ? `→${o.account.name}` : `+${o.name}`));
+    const kinds = payeeOptions('sa', v, 'CHK', true).map((o) =>
+      o.kind === 'payee' ? o.payee.name : o.kind === 'transfer' ? `→${o.account.name}` : `+${o.name}`,
+    );
     expect(kinds).toEqual(['+sa', '→Savings']);
     expect(payeeOptions('', v, 'CHK', false).map((o) => o.kind)).toEqual(['payee']);
   });

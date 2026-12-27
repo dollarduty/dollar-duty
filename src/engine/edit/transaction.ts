@@ -36,14 +36,19 @@ export function oneTime(date: string, today: string, rules: BudgetView['rules'] 
 }
 
 /** The date the next new transaction opens on after one dated `date`: the same day, but never one that would make it a schedule unasked. */
-export const nextEntryDate = (date: string, today: string, rules: BudgetView['rules'] | undefined) => (oneTime(date, today, rules) === 'default' ? today : date);
+export const nextEntryDate = (date: string, today: string, rules: BudgetView['rules'] | undefined) =>
+  oneTime(date, today, rules) === 'default' ? today : date;
 
 /**
  * Whether the budget needs a category for a transaction in `accountId`: always on budget, except a transfer to another
  * budget account; off budget, only a transfer into the budget. Moving money between two budget accounts (or two
  * tracking accounts) doesn't touch the budget; moving it in or out of the budget does.
  */
-export function needsCategory(accountId: string, transferTo: string | null, lists: Pick<EditLists, 'accounts'>): boolean {
+export function needsCategory(
+  accountId: string,
+  transferTo: string | null,
+  lists: Pick<EditLists, 'accounts'>,
+): boolean {
   const account = lists.accounts.find((a) => a.id === accountId);
   if (!transferTo) return account?.onBudget !== false;
   const other = lists.accounts.find((a) => a.id === transferTo);
@@ -82,18 +87,33 @@ export interface TransactionInput {
 }
 
 /** Why a transaction can't be saved yet. The views word it. */
-export type TransactionProblem = 'account' | 'date' | 'transfer' | 'amount' | 'split-transfer' | 'unbalanced' | 'line-category' | 'line-transfer';
+export type TransactionProblem =
+  | 'account'
+  | 'date'
+  | 'transfer'
+  | 'amount'
+  | 'split-transfer'
+  | 'unbalanced'
+  | 'line-category'
+  | 'line-transfer';
 
-const known = (lists: Pick<EditLists, 'categories'>, id: string | null) => id === null || lists.categories.some((c) => c.id === id);
+const known = (lists: Pick<EditLists, 'categories'>, id: string | null) =>
+  id === null || lists.categories.some((c) => c.id === id);
 
 /** A split line's transfer goes to another account of the budget, or there is none. */
-const lineTargetOk = (lists: Pick<EditLists, 'accounts'>, accountId: string, to: string | null | undefined) => !to || (to !== accountId && lists.accounts.some((a) => a.id === to));
+const lineTargetOk = (lists: Pick<EditLists, 'accounts'>, accountId: string, to: string | null | undefined) =>
+  !to || (to !== accountId && lists.accounts.some((a) => a.id === to));
 
 /**
  * The category a split line keeps: a transfer line has one only when its money leaves the budget (on budget to off), as
  * a transfer does; the budget drops any other.
  */
-export function lineCategory(lists: Pick<EditLists, 'accounts'>, accountId: string, to: string | null | undefined, categoryId: string | null): string | null {
+export function lineCategory(
+  lists: Pick<EditLists, 'accounts'>,
+  accountId: string,
+  to: string | null | undefined,
+  categoryId: string | null,
+): string | null {
   return !to || needsCategory(accountId, to, lists) ? categoryId || null : null;
 }
 
@@ -102,22 +122,45 @@ export function lineCategory(lists: Pick<EditLists, 'accounts'>, accountId: stri
  * category kept only where the budget needs one and it isn't a split, no payee for a transfer. `uncategorized` when
  * the budget needs a category and none is picked, which both views ask about first.
  */
-export function transactionDraft(input: TransactionInput, lists: EditLists): { draft: Draft; uncategorized: boolean } | { problem: TransactionProblem } {
+export function transactionDraft(
+  input: TransactionInput,
+  lists: EditLists,
+): { draft: Draft; uncategorized: boolean } | { problem: TransactionProblem } {
   if (!lists.accounts.some((a) => a.id === input.accountId)) return { problem: 'account' };
   if (!isDay(input.date)) return { problem: 'date' };
   const transferTo = input.transferTo;
-  if (transferTo !== null && (transferTo === input.accountId || !lists.accounts.some((a) => a.id === transferTo))) return { problem: 'transfer' };
+  if (transferTo !== null && (transferTo === input.accountId || !lists.accounts.some((a) => a.id === transferTo)))
+    return { problem: 'transfer' };
   if (!Number.isFinite(input.amount)) return { problem: 'amount' };
-  const split = input.lines ? splitOf(input.amount, input.lines.map((l) => l.amount), lists.currency) : null;
+  const split = input.lines
+    ? splitOf(
+        input.amount,
+        input.lines.map((l) => l.amount),
+        lists.currency,
+      )
+    : null;
   if (split && input.lines) {
     if (transferTo) return { problem: 'split-transfer' };
     if (!split.balanced) return { problem: 'unbalanced' };
     if (!input.lines.every((l) => known(lists, l.categoryId))) return { problem: 'line-category' };
-    if (!input.lines.every((l) => lineTargetOk(lists, input.accountId, l.transferTo))) return { problem: 'line-transfer' };
+    if (!input.lines.every((l) => lineTargetOk(lists, input.accountId, l.transferTo)))
+      return { problem: 'line-transfer' };
   }
   const needs = needsCategory(input.accountId, transferTo, lists);
-  const category = needs && !split && input.categoryId ? lists.categories.find((c) => c.id === input.categoryId) : undefined;
-  const lines = split && input.lines ? input.lines.map((l, i) => ({ id: l.id, categoryId: lineCategory(lists, input.accountId, l.transferTo, l.categoryId), amount: split.amounts[i], memo: l.memo, ...(l.transferTo ? { transferAccountId: l.transferTo } : {}) })) : input.wasSplit && !transferTo ? [] : undefined;
+  const category =
+    needs && !split && input.categoryId ? lists.categories.find((c) => c.id === input.categoryId) : undefined;
+  const lines =
+    split && input.lines
+      ? input.lines.map((l, i) => ({
+          id: l.id,
+          categoryId: lineCategory(lists, input.accountId, l.transferTo, l.categoryId),
+          amount: split.amounts[i],
+          memo: l.memo,
+          ...(l.transferTo ? { transferAccountId: l.transferTo } : {}),
+        }))
+      : input.wasSplit && !transferTo
+        ? []
+        : undefined;
   const draft: Draft = {
     accountId: input.accountId,
     transferAccountId: transferTo,
@@ -135,20 +178,30 @@ export function transactionDraft(input: TransactionInput, lists: EditLists): { d
 }
 
 /** The Change that saves a draft: a new transaction, or an edit of `original`. */
-export function saveTransaction(draft: Draft, original?: (Pick<Transaction, 'id'> & Partial<Pick<Transaction, 'accountId' | 'transferAccountId'>>) | null): Change {
+export function saveTransaction(
+  draft: Draft,
+  original?: (Pick<Transaction, 'id'> & Partial<Pick<Transaction, 'accountId' | 'transferAccountId'>>) | null,
+): Change {
   if (!original) return { add: draft };
   // Another account picked for it moves it there (Move to account), saved with the rest as one change. A transfer is
   // edited from either side, so its account says which side, not where to move it.
   if (original.accountId && !original.transferAccountId && draft.accountId !== original.accountId) {
     // A move to another account keeps the category; a tracking account's draft has none, which isn't a choice to clear it.
     const { categoryId, ...rest } = draft;
-    return { edit: original.id, set: { ...rest, accountId: original.accountId, ...(categoryId !== null && { categoryId }) }, moveTo: draft.accountId };
+    return {
+      edit: original.id,
+      set: { ...rest, accountId: original.accountId, ...(categoryId !== null && { categoryId }) },
+      moveTo: draft.accountId,
+    };
   }
   return { edit: original.id, set: draft };
 }
 
 /** Whether saving this draft moves the transaction to another account (see `saveTransaction`). */
-export function movesAccount(draft: Pick<Draft, 'accountId'>, original: Pick<Transaction, 'accountId' | 'transferAccountId'> | null | undefined): boolean {
+export function movesAccount(
+  draft: Pick<Draft, 'accountId'>,
+  original: Pick<Transaction, 'accountId' | 'transferAccountId'> | null | undefined,
+): boolean {
   return Boolean(original && !original.transferAccountId && draft.accountId !== original.accountId);
 }
 
@@ -156,14 +209,20 @@ export function movesAccount(draft: Pick<Draft, 'accountId'>, original: Pick<Tra
 export function saveSchedule(draft: Draft, frequency: Frequency, existing?: Pick<Transaction, 'id'> | null): Change {
   // A schedule has no check number: desktop's scheduled register has no Check column.
   const { cleared: _, reconciled: __, checkNumber: ___, ...fields } = draft;
-  return existing ? { editSchedule: existing.id, set: { ...fields, frequency } } : { addSchedule: { ...fields, frequency } };
+  return existing
+    ? { editSchedule: existing.id, set: { ...fields, frequency } }
+    : { addSchedule: { ...fields, frequency } };
 }
 
 /**
  * A reconciled transaction whose amount or date would change: desktop asks first. A
  * transfer edited from its other side has the amount the other way round.
  */
-export function asksReconciled(original: Pick<Transaction, 'reconciled' | 'amount' | 'date' | 'accountId'> | null | undefined, draft: Pick<Draft, 'amount' | 'date' | 'accountId'>, currency: Pick<Currency, 'sign'>): boolean {
+export function asksReconciled(
+  original: Pick<Transaction, 'reconciled' | 'amount' | 'date' | 'accountId'> | null | undefined,
+  draft: Pick<Draft, 'amount' | 'date' | 'accountId'>,
+  currency: Pick<Currency, 'sign'>,
+): boolean {
   if (!original?.reconciled) return false;
   const was = draft.accountId === original.accountId ? original.amount : -original.amount;
   return draft.date !== original.date || currency.sign(draft.amount - was) !== 0;
@@ -219,7 +278,12 @@ export function editable(t: Transaction, lists: Pick<EditLists, 'accounts'>) {
  * The change one cell's edit makes, or null when it changes nothing or can't be made. A reconciled transaction's amount
  * or date changes only `anyway`, after the person confirms, as desktop asks first.
  */
-export function cellChange(t: Transaction, edit: CellEdit, lists: EditLists, anyway = false): Change | null | 'confirm' {
+export function cellChange(
+  t: Transaction,
+  edit: CellEdit,
+  lists: EditLists,
+  anyway = false,
+): Change | null | 'confirm' {
   const can = editable(t, lists);
   const { currency } = lists;
   if ('date' in edit) {
@@ -237,7 +301,9 @@ export function cellChange(t: Transaction, edit: CellEdit, lists: EditLists, any
     return edit.memo.trim() === (t.memo ?? '').trim() ? null : { edit: t.id, set: { memo: edit.memo } };
   }
   if ('checkNumber' in edit) {
-    return edit.checkNumber.trim() === (t.checkNumber ?? '') ? null : { edit: t.id, set: { checkNumber: edit.checkNumber.trim() } };
+    return edit.checkNumber.trim() === (t.checkNumber ?? '')
+      ? null
+      : { edit: t.id, set: { checkNumber: edit.checkNumber.trim() } };
   }
   if ('categoryId' in edit) {
     if (t.split) return can.category ? unsplitChange(t, edit.categoryId, lists) : null;
@@ -247,7 +313,8 @@ export function cellChange(t: Transaction, edit: CellEdit, lists: EditLists, any
   }
   if ('amount' in edit) {
     // A split's amount follows its lines: splitChange saves it.
-    if (t.split || !can.amount || !Number.isFinite(edit.amount) || currency.sign(edit.amount - t.amount) === 0) return null;
+    if (t.split || !can.amount || !Number.isFinite(edit.amount) || currency.sign(edit.amount - t.amount) === 0)
+      return null;
     if (t.reconciled && !anyway) return 'confirm';
     return { edit: t.id, set: { amount: edit.amount } };
   }
@@ -272,17 +339,40 @@ export interface SplitLine {
  * following them. Null while they don't, or when nothing differs; 'confirm' when a reconciled transaction's amount
  * would change.
  */
-export function splitChange(t: Transaction, total: number, lines: readonly SplitLine[], lists: EditLists, anyway = false): Change | null | 'confirm' {
+export function splitChange(
+  t: Transaction,
+  total: number,
+  lines: readonly SplitLine[],
+  lists: EditLists,
+  anyway = false,
+): Change | null | 'confirm' {
   const { currency } = lists;
-  const split = splitOf(total, lines.map((l) => l.amount), currency);
+  const split = splitOf(
+    total,
+    lines.map((l) => l.amount),
+    currency,
+  );
   if (!canSplit(t) || !split.balanced) return null;
-  if (!lines.every((l) => known(lists, l.categoryId) && lineTargetOk(lists, t.accountId, l.transferAccountId))) return null;
-  const kept = lines.map((l, i) => ({ id: l.id, categoryId: lineCategory(lists, t.accountId, l.transferAccountId, l.categoryId), amount: split.amounts[i], memo: l.memo, ...(l.transferAccountId ? { transferAccountId: l.transferAccountId } : {}) }));
+  if (!lines.every((l) => known(lists, l.categoryId) && lineTargetOk(lists, t.accountId, l.transferAccountId)))
+    return null;
+  const kept = lines.map((l, i) => ({
+    id: l.id,
+    categoryId: lineCategory(lists, t.accountId, l.transferAccountId, l.categoryId),
+    amount: split.amounts[i],
+    memo: l.memo,
+    ...(l.transferAccountId ? { transferAccountId: l.transferAccountId } : {}),
+  }));
   const same =
     t.lines?.length === kept.length &&
     t.lines.every((l, i) => {
       const n = kept[i];
-      return l.id === n.id && l.categoryId === n.categoryId && (l.transferAccountId ?? null) === (n.transferAccountId ?? null) && currency.sign(l.amount - n.amount) === 0 && l.memo === n.memo.trim();
+      return (
+        l.id === n.id &&
+        l.categoryId === n.categoryId &&
+        (l.transferAccountId ?? null) === (n.transferAccountId ?? null) &&
+        currency.sign(l.amount - n.amount) === 0 &&
+        l.memo === n.memo.trim()
+      );
     });
   if (same) return null;
   if (t.reconciled && currency.sign(total - t.amount) !== 0 && !anyway) return 'confirm';
@@ -290,7 +380,11 @@ export function splitChange(t: Transaction, total: number, lines: readonly Split
 }
 
 /** Picking a category for a split makes it a plain transaction again, in that category. */
-export function unsplitChange(t: Transaction, categoryId: string | null, lists: Pick<EditLists, 'categories'>): Change | null {
+export function unsplitChange(
+  t: Transaction,
+  categoryId: string | null,
+  lists: Pick<EditLists, 'categories'>,
+): Change | null {
   if (!t.split || !canSplit(t)) return null;
   if (!known(lists, categoryId)) return null;
   return { edit: t.id, set: { lines: [], categoryId } };

@@ -92,20 +92,34 @@ export function TextCell({
       style={{ textAlign: align }}
       onKeyDown={(e) => {
         const move = moveOf(e);
-        const dayText = day && !e.metaKey && !e.ctrlKey && !e.altKey ? dayKey(e.key, e.currentTarget.value, dates, today) : null;
-        const step = nextCheck === undefined ? null : e.key === 'ArrowUp' || e.key === '+' ? 'up' : e.key === 'ArrowDown' ? 'down' : (e.altKey || e.ctrlKey) && e.code === 'KeyN' ? 'next' : null;
+        const dayText =
+          day && !e.metaKey && !e.ctrlKey && !e.altKey ? dayKey(e.key, e.currentTarget.value, dates, today) : null;
+        const step =
+          nextCheck === undefined
+            ? null
+            : e.key === 'ArrowUp' || e.key === '+'
+              ? 'up'
+              : e.key === 'ArrowDown'
+                ? 'down'
+                : (e.altKey || e.ctrlKey) && e.code === 'KeyN'
+                  ? 'next'
+                  : null;
         if (e.key === 'Escape') {
           done.current = true;
           onCancel();
         } else if (move) commit(e.currentTarget.value, move);
-        else if (sums && continuesSum(e.key, e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd, true)) {
+        else if (
+          sums &&
+          continuesSum(e.key, e.currentTarget.value, e.currentTarget.selectionStart, e.currentTarget.selectionEnd, true)
+        ) {
           const end = e.currentTarget.value.length;
           e.currentTarget.setSelectionRange(end, end);
           return;
         } else if (dayText !== null) {
           e.currentTarget.value = dayText;
           e.currentTarget.select();
-        } else if (step && nextCheck !== undefined) e.currentTarget.value = stepCheckNumber(e.currentTarget.value, step, nextCheck);
+        } else if (step && nextCheck !== undefined)
+          e.currentTarget.value = stepCheckNumber(e.currentTarget.value, step, nextCheck);
         else return;
         e.preventDefault();
         e.stopPropagation();
@@ -116,30 +130,95 @@ export function TextCell({
 }
 
 /** Actual's PayeeAutocomplete: payees, a new one by the name typed, and (for a new transaction) the other accounts as transfers. */
-export function PayeeCell({ initial, accountId, transfers, onPick, onCancel }: { initial: string; accountId: string | null; transfers: boolean; onPick: (pick: PayeePick | null, move: Move) => void; onCancel: () => void }) {
+export function PayeeCell({
+  initial,
+  accountId,
+  transfers,
+  onPick,
+  onCancel,
+}: {
+  initial: string;
+  accountId: string | null;
+  transfers: boolean;
+  onPick: (pick: PayeePick | null, move: Move) => void;
+  onCancel: () => void;
+}) {
   const view = useView();
   const options = (q: string): Option<PayeePick>[] =>
     payeeOptions(q, view, accountId, transfers).map((o: PayeeOption) =>
       o.kind === 'new'
-        ? { key: `new:${o.name}`, label: o.name, value: { payee: { id: null, name: o.name } }, render: <span>Create payee “{o.name}”</span> }
+        ? {
+            key: `new:${o.name}`,
+            label: o.name,
+            value: { payee: { id: null, name: o.name } },
+            render: <span>Create payee “{o.name}”</span>,
+          }
         : o.kind === 'payee'
-          ? { key: o.payee.id, label: o.payee.name, group: 'Payees', value: { payee: { id: o.payee.id, name: o.payee.name } } }
-          : { key: `to:${o.account.id}`, label: `Transfer : ${o.account.name}`, group: 'Transfer to/from', value: { transferTo: o.account.id }, render: o.account.name },
+          ? {
+              key: o.payee.id,
+              label: o.payee.name,
+              group: 'Payees',
+              value: { payee: { id: o.payee.id, name: o.payee.name } },
+            }
+          : {
+              key: `to:${o.account.id}`,
+              label: `Transfer : ${o.account.name}`,
+              group: 'Transfer to/from',
+              value: { transferTo: o.account.id },
+              render: o.account.name,
+            },
     );
-  return <Autocomplete initial={initial} options={options} prefer={(o) => !o.key.startsWith('new:')} onPick={onPick} onEmpty={(move) => onPick(null, move)} onCancel={onCancel} ariaLabel="Payee" className={fieldInput} />;
+  return (
+    <Autocomplete
+      initial={initial}
+      options={options}
+      prefer={(o) => !o.key.startsWith('new:')}
+      onPick={onPick}
+      onEmpty={(move) => onPick(null, move)}
+      onCancel={onCancel}
+      ariaLabel="Payee"
+      className={fieldInput}
+    />
+  );
 }
 
 /**
  * A split line's payee cell, as desktop's split editor has it: another account makes the line a transfer there.
  * Clearing the field leaves none.
  */
-export function LineTransferCell({ initial, accountId, onPick, onCancel }: { initial: string; accountId: string; onPick: (to: string | null, move: Move) => void; onCancel: () => void }) {
+export function LineTransferCell({
+  initial,
+  accountId,
+  onPick,
+  onCancel,
+}: {
+  initial: string;
+  accountId: string;
+  onPick: (to: string | null, move: Move) => void;
+  onCancel: () => void;
+}) {
   const view = useView();
   const options = (q: string): Option<string>[] =>
     payeeOptions(q, view, accountId, true)
       .flatMap((o: PayeeOption) => (o.kind === 'transfer' ? [o.account] : []))
-      .map((a) => ({ key: a.id, label: `Transfer : ${a.name}`, group: 'Transfer to/from', value: a.id, render: a.name }));
-  return <Autocomplete initial={initial} options={options} onPick={onPick} onEmpty={(move) => onPick(null, move)} onCancel={onCancel} ariaLabel="Transfer to" className={fieldInput} />;
+      .map((a) => ({
+        key: a.id,
+        label: `Transfer : ${a.name}`,
+        group: 'Transfer to/from',
+        value: a.id,
+        render: a.name,
+      }));
+  return (
+    <Autocomplete
+      initial={initial}
+      options={options}
+      onPick={onPick}
+      onEmpty={(move) => onPick(null, move)}
+      onCancel={onCancel}
+      ariaLabel="Transfer to"
+      className={fieldInput}
+    />
+  );
 }
 
 /** The value of the category list's last option, Add category…, followed by what was typed. */
@@ -153,7 +232,19 @@ const ADD = '\u0000add-category:';
  * With `availableOn` (a transaction's date), each category shows its Available in that month (this month if the budget
  * doesn't have it), as new YNAB's list does, drawn as the Move card's list draws it (ui/CategoryPick.tsx).
  */
-export function CategoryCell({ initial, split, availableOn, onPick, onCancel }: { initial: string; split?: boolean; availableOn?: string; onPick: (categoryId: string | null, move: Move) => void; onCancel: () => void }) {
+export function CategoryCell({
+  initial,
+  split,
+  availableOn,
+  onPick,
+  onCancel,
+}: {
+  initial: string;
+  split?: boolean;
+  availableOn?: string;
+  onPick: (categoryId: string | null, move: Move) => void;
+  onCancel: () => void;
+}) {
   const view = useView();
   const monthOf = (day: string) => view.months.find((m) => m.month === day.slice(0, 7));
   const month = availableOn === undefined ? undefined : (monthOf(availableOn) ?? monthOf(view.today));
@@ -189,7 +280,13 @@ export function CategoryCell({ initial, split, availableOn, onPick, onCancel }: 
           },
         ]
       : []),
-    ...categoryOptions(q, view).map((c: Category) => ({ key: c.id, label: c.name, group: c.group, value: c.id, render: withAvailable(c) })),
+    ...categoryOptions(q, view).map((c: Category) => ({
+      key: c.id,
+      label: c.name,
+      group: c.group,
+      value: c.id,
+      render: withAvailable(c),
+    })),
     ...(canAdd
       ? [
           {
@@ -244,7 +341,15 @@ export function SuggestedMark({ guess, children }: { guess?: CategoryGuess | nul
  * leaving it gives up, as the field does. A name the group already has, or one the budget can't take, says why and
  * isn't sent; the engine checks it again (categories.ts addCategory).
  */
-function NewCategory({ typed, onAdded, onCancel }: { typed: string; onAdded: (categoryId: string, move: Move) => void; onCancel: () => void }) {
+function NewCategory({
+  typed,
+  onAdded,
+  onCancel,
+}: {
+  typed: string;
+  onAdded: (categoryId: string, move: Move) => void;
+  onCancel: () => void;
+}) {
   const view = useView();
   const open = useOpenBudget();
   const change = useChange();
@@ -263,13 +368,20 @@ function NewCategory({ typed, onAdded, onCancel }: { typed: string; onAdded: (ca
     if (!ready || !group) return;
     const before = open.view().categories.map((c) => c.id);
     if (!change({ addCategory: { name: name.trim(), masterId: group.id } }).saved) return;
-    const id = addedOne(before, open.view().categories.map((c) => c.id));
+    const id = addedOne(
+      before,
+      open.view().categories.map((c) => c.id),
+    );
     if (id) onAdded(id, 'next');
     else onCancel();
   };
   return (
     <>
-      <span ref={anchor} className={fieldInput} style={{ display: 'flex', alignItems: 'center', color: 'var(--d-text-2)' }}>
+      <span
+        ref={anchor}
+        className={fieldInput}
+        style={{ display: 'flex', alignItems: 'center', color: 'var(--d-text-2)' }}
+      >
         {name.trim() || 'New category'}
       </span>
       {box && (
@@ -279,7 +391,16 @@ function NewCategory({ typed, onAdded, onCancel }: { typed: string; onAdded: (ca
             role="dialog"
             aria-label="Add category"
             className="k-popover"
-            style={{ position: 'fixed', top: box.bottom + 2, left: box.left, width: Math.max(box.width, 280), padding: 10, display: 'grid', gap: 8, zIndex: 50 }}
+            style={{
+              position: 'fixed',
+              top: box.bottom + 2,
+              left: box.left,
+              width: Math.max(box.width, 280),
+              padding: 10,
+              display: 'grid',
+              gap: 8,
+              zIndex: 50,
+            }}
             onBlur={(e) => {
               if (!panel.current?.contains(e.relatedTarget as Node | null)) onCancel();
             }}
@@ -314,7 +435,11 @@ function NewCategory({ typed, onAdded, onCancel }: { typed: string; onAdded: (ca
                 onChange={(e) => setName(e.currentTarget.value)}
               />
             </label>
-            <span id={why} role="status" style={{ fontSize: 'var(--fs-caption)', color: 'var(--d-neg-text)', minHeight: problem ? undefined : 0 }}>
+            <span
+              id={why}
+              role="status"
+              style={{ fontSize: 'var(--fs-caption)', color: 'var(--d-neg-text)', minHeight: problem ? undefined : 0 }}
+            >
               {problem}
             </span>
             <span style={{ display: 'flex', gap: 6, justifyContent: 'flex-end' }}>

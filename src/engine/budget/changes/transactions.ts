@@ -5,7 +5,16 @@ import { nextOccurrence } from '../../core/schedule';
 import type { Entity } from '../../sync';
 import { type Handlers, isDate, noted, unchanged, type Work } from './changing';
 import { FIELDS } from './fields';
-import { approvalFacts, checkLines, draftOf, isMatched, isSplitLineTransfer, scheduled, splitHasTransfer, transaction } from './records';
+import {
+  approvalFacts,
+  checkLines,
+  draftOf,
+  isMatched,
+  isSplitLineTransfer,
+  scheduled,
+  splitHasTransfer,
+  transaction,
+} from './records';
 import type { Ctx, Done, Draft, Fact, Field, Line, ScheduleDraft, Values } from '../model';
 import { creates } from './log';
 import { scheduleFacts } from './scheduling';
@@ -42,7 +51,12 @@ export interface TransactionChanges {
 }
 
 /** What a selection action sets. */
-export type Selected = { cleared: boolean } | { categoryId: string | null } | { flag: string | null } | { approved: true } | { memo: string };
+export type Selected =
+  | { cleared: boolean }
+  | { categoryId: string | null }
+  | { flag: string | null }
+  | { approved: true }
+  | { memo: string };
 
 /** Approving a matched import keeps the pair as one. */
 function matchApproval(c: Ctx, id: string): Fact[] {
@@ -63,7 +77,11 @@ function named({ c, name }: Work, e: Entity): string {
 }
 
 /** Desktop's Move to account: the facts that move these to `to`, or why none move. */
-function moving({ c, account }: Work, moveTo: string, ids: string[]): { facts: Fact[]; count: number; schedules: number } | { refused: Done | null } {
+function moving(
+  { c, account }: Work,
+  moveTo: string,
+  ids: string[],
+): { facts: Fact[]; count: number; schedules: number } | { refused: Done | null } {
   const to = account(moveTo);
   if (!to) return { refused: null };
   const facts: Fact[] = [];
@@ -76,9 +94,12 @@ function moving({ c, account }: Work, moveTo: string, ids: string[]): { facts: F
     // A transfer can't come from the account it goes to.
     if (e.targetAccountId === to) return { refused: 'transfer-into-account' };
     // A split with a transfer line, or a transfer into one, is moved in YNAB 4: its other side is a line, not a transaction.
-    if (e.categoryId === SPLIT && splitHasTransfer(e)) return { refused: isSchedule ? 'schedule-on-desktop' : 'split-on-desktop' };
-    const partner = !isSchedule && e.transferTransactionId ? transaction(c, String(e.transferTransactionId)) : undefined;
-    if (!isSchedule && e.transferTransactionId && partner?.transferTransactionId !== id) return { refused: 'split-line-side' };
+    if (e.categoryId === SPLIT && splitHasTransfer(e))
+      return { refused: isSchedule ? 'schedule-on-desktop' : 'split-on-desktop' };
+    const partner =
+      !isSchedule && e.transferTransactionId ? transaction(c, String(e.transferTransactionId)) : undefined;
+    if (!isSchedule && e.transferTransactionId && partner?.transferTransactionId !== id)
+      return { refused: 'split-line-side' };
     // Both sides moved would leave a transfer from the account to itself.
     if (partner && ids.includes(partner.entityId)) return { refused: 'transfer-into-account' };
     if (String(e.accountId) === to) continue;
@@ -98,14 +119,33 @@ export const transactionChanges: Handlers<TransactionChanges> = {
   add({ c, name, money, ids, account }, change) {
     const d = change.add;
     const to = d.transferAccountId === d.accountId ? null : account(d.transferAccountId);
-    if (!account(d.accountId) || !isDate(d.date) || !Number.isFinite(d.amount) || (d.transferAccountId && !to)) return unchanged();
+    if (!account(d.accountId) || !isDate(d.date) || !Number.isFinite(d.amount) || (d.transferAccountId && !to))
+      return unchanged();
     const payee = to || !d.payee?.name.trim() ? null : { id: d.payee.id, name: d.payee.name.trim() };
     // A split is never a transfer itself: money goes to another account from one of its lines.
-    const lines = d.lines?.length ? checkLines(c, d.lines.map((l) => ({ ...l, id: null })), d.accountId) : null;
+    const lines = d.lines?.length
+      ? checkLines(
+          c,
+          d.lines.map((l) => ({ ...l, id: null })),
+          d.accountId,
+        )
+      : null;
     if (d.lines?.length && (!lines || to)) return unchanged();
-    const tx: Draft = { ...d, transferAccountId: to, payee, memo: d.memo.trim(), flag: d.flag || null, ...(lines ? { lines, amount: total(c, lines), categoryId: SPLIT } : { lines: undefined }) };
+    const tx: Draft = {
+      ...d,
+      transferAccountId: to,
+      payee,
+      memo: d.memo.trim(),
+      flag: d.flag || null,
+      ...(lines ? { lines, amount: total(c, lines), categoryId: SPLIT } : { lines: undefined }),
+    };
     const who = to ? `Transfer : ${name(to, '')}` : payee?.name ? `transaction: ${payee.name}` : 'transaction';
-    return noted(`Added ${who} ${money(tx.amount)}`, [{ key: ids.entityId(), field: 'tx', before: null, after: tx }], 'transaction-saved', d.accountId);
+    return noted(
+      `Added ${who} ${money(tx.amount)}`,
+      [{ key: ids.entityId(), field: 'tx', before: null, after: tx }],
+      'transaction-saved',
+      d.accountId,
+    );
   },
 
   edit(work, change) {
@@ -130,10 +170,24 @@ export const transactionChanges: Handlers<TransactionChanges> = {
     if (unsplitting && (set.categoryId === undefined || set.categoryId === SPLIT)) return unchanged();
     const keepsLines = split && lines === undefined;
     // A transfer can be edited from either side; its amount is saved for the side it was entered from.
-    const amount = splitting && lines ? total(c, lines) : keepsLines ? undefined : set.amount !== undefined && row.transferAccountId && set.accountId === row.transferAccountId ? -set.amount : set.amount;
+    const amount =
+      splitting && lines
+        ? total(c, lines)
+        : keepsLines
+          ? undefined
+          : set.amount !== undefined && row.transferAccountId && set.accountId === row.transferAccountId
+            ? -set.amount
+            : set.amount;
     // A new payee is written before the transaction that names it, as desktop has seen Dollar Duty write it.
     const wanted: Partial<Values> = {
-      ...(!row.transferAccountId && { payee: set.payee === undefined ? undefined : set.payee?.name.trim() ? { id: set.payee.id, name: set.payee.name.trim() } : null }),
+      ...(!row.transferAccountId && {
+        payee:
+          set.payee === undefined
+            ? undefined
+            : set.payee?.name.trim()
+              ? { id: set.payee.id, name: set.payee.name.trim() }
+              : null,
+      }),
       date: set.date,
       amount,
       memo: set.memo,
@@ -142,18 +196,29 @@ export const transactionChanges: Handlers<TransactionChanges> = {
       flag: set.flag === undefined ? undefined : set.flag || null,
       ...(!row.transferAccountId && { categoryId: splitting ? SPLIT : keepsLines ? undefined : set.categoryId }),
     };
-    if ((wanted.date !== undefined && !isDate(wanted.date)) || (wanted.amount !== undefined && !Number.isFinite(wanted.amount))) return unchanged();
+    if (
+      (wanted.date !== undefined && !isDate(wanted.date)) ||
+      (wanted.amount !== undefined && !Number.isFinite(wanted.amount))
+    )
+      return unchanged();
     const facts = (Object.keys(wanted) as (keyof Values)[]).flatMap((field) => {
       const after = wanted[field];
       const before = FIELDS[field].read(c, id);
-      return after === undefined || (FIELDS[field] as Field<unknown>).same(before, after, c) ? [] : [{ key: id, field, before, after } as Fact];
+      return after === undefined || (FIELDS[field] as Field<unknown>).same(before, after, c)
+        ? []
+        : [{ key: id, field, before, after } as Fact];
     });
     // Lines come last as a transaction becomes a split, and first as a split becomes plain, so an undo (last first)
     // finds each fact as the one after it left it.
-    const lineFact = lines === undefined ? [] : (() => {
-      const before = FIELDS.lines.read(c, id) ?? [];
-      return FIELDS.lines.same(before, lines, c) ? [] : [{ key: id, field: 'lines', before, after: lines } as Fact];
-    })();
+    const lineFact =
+      lines === undefined
+        ? []
+        : (() => {
+            const before = FIELDS.lines.read(c, id) ?? [];
+            return FIELDS.lines.same(before, lines, c)
+              ? []
+              : [{ key: id, field: 'lines', before, after: lines } as Fact];
+          })();
     if (unsplitting) facts.unshift(...lineFact);
     else facts.push(...lineFact);
     if (moveTo) {
@@ -166,13 +231,17 @@ export const transactionChanges: Handlers<TransactionChanges> = {
     if (!facts.length) return unchanged();
     // The other side of a split's transfer line: its date goes to the split and its memo to the line, as desktop's do. Its
     // amount desktop gives the line but not the split, whose lines then don't add up, so it is changed in the split.
-    if (splitLineSide && facts.some((f) => !['cleared', 'flag', 'checkNumber', 'date', 'memo'].includes(f.field))) return unchanged('split-line-side');
+    if (splitLineSide && facts.some((f) => !['cleared', 'flag', 'checkNumber', 'date', 'memo'].includes(f.field)))
+      return unchanged('split-line-side');
     const cleared = facts.length === 1 && facts[0].field === 'cleared' ? facts[0].after : null;
     // Changing or clearing a transaction approves it; marking
     // one uncleared leaves it for review. A matched one keeps its match, which approving would undo.
     if (cleared !== false && !isMatched(e)) facts.push(...approvalFacts(c, id));
-    if (moveTo && facts.some((f) => f.field === 'accountId')) return noted(`Moved ${who} to ${name(moveTo, 'an account')}`, facts, 'moved-to-account');
-    return cleared === null ? noted(`Edited ${who}`, facts, 'changes-saved') : noted(`${cleared ? 'Cleared' : 'Uncleared'} ${who}`, facts, cleared ? 'marked-cleared' : 'marked-uncleared');
+    if (moveTo && facts.some((f) => f.field === 'accountId'))
+      return noted(`Moved ${who} to ${name(moveTo, 'an account')}`, facts, 'moved-to-account');
+    return cleared === null
+      ? noted(`Edited ${who}`, facts, 'changes-saved')
+      : noted(`${cleared ? 'Cleared' : 'Uncleared'} ${who}`, facts, cleared ? 'marked-cleared' : 'marked-uncleared');
   },
 
   remove(work, { remove: id }) {
@@ -189,7 +258,11 @@ export const transactionChanges: Handlers<TransactionChanges> = {
       return step ? { takesBack: step.act, done: 'transaction-deleted' } : unchanged();
     }
     const row = draftOf(c, e);
-    return noted(`Deleted ${named(work, e)} ${money(row.amount)}`, [{ key: id, field: 'tx', before: row, after: null }], 'transaction-deleted');
+    return noted(
+      `Deleted ${named(work, e)} ${money(row.amount)}`,
+      [{ key: id, field: 'tx', before: row, after: null }],
+      'transaction-deleted',
+    );
   },
 
   approve({ c, name, money }, change) {
@@ -198,12 +271,23 @@ export const transactionChanges: Handlers<TransactionChanges> = {
     const facts = isMatched(e) ? matchApproval(c, e.entityId) : approvalFacts(c, e.entityId);
     if (!facts.length) return unchanged();
     const payeeName = name(String(e.payeeId ?? ''), '');
-    return noted(`Approved ${payeeName ? `transaction: ${payeeName}` : 'transaction'} ${money(c.round(Number(e.amount ?? 0)))}`, facts, 'transaction-approved');
+    return noted(
+      `Approved ${payeeName ? `transaction: ${payeeName}` : 'transaction'} ${money(c.round(Number(e.amount ?? 0)))}`,
+      facts,
+      'transaction-approved',
+    );
   },
 
   selection({ c, name }, change) {
     const set = change.set;
-    if ('categoryId' in set && set.categoryId !== null && set.categoryId !== IMMEDIATE_INCOME && set.categoryId !== DEFERRED_INCOME && c.live(set.categoryId)?.entityType !== 'category') return unchanged();
+    if (
+      'categoryId' in set &&
+      set.categoryId !== null &&
+      set.categoryId !== IMMEDIATE_INCOME &&
+      set.categoryId !== DEFERRED_INCOME &&
+      c.live(set.categoryId)?.entityType !== 'category'
+    )
+      return unchanged();
     const facts: Fact[] = [];
     const seen = new Set<string>();
     // Approving one side of a transfer approves the other, which may be selected too: each fact is written once.
@@ -238,18 +322,35 @@ export const transactionChanges: Handlers<TransactionChanges> = {
       } else {
         // Splits keep their lines' categories, a transfer has the category its accounts give it, and a tracking account has none.
         const was = FIELDS.categoryId.read(c, id) ?? null;
-        if (e.categoryId === SPLIT || draftOf(c, e).transferAccountId || c.live(String(e.accountId))?.onBudget === false || was === set.categoryId) continue;
+        if (
+          e.categoryId === SPLIT ||
+          draftOf(c, e).transferAccountId ||
+          c.live(String(e.accountId))?.onBudget === false ||
+          was === set.categoryId
+        )
+          continue;
         add([{ key: id, field: 'categoryId', before: was, after: set.categoryId }]);
       }
       if (facts.length > before) count++;
     }
     if (!facts.length) return unchanged();
     const many = `${count} transaction${count === 1 ? '' : 's'}`;
-    if ('approved' in set) return noted(`Approved ${many}`, facts, count === 1 ? 'transaction-approved' : 'transactions-approved');
-    if ('cleared' in set) return noted(`${set.cleared ? 'Cleared' : 'Uncleared'} ${many}`, facts, set.cleared ? 'marked-cleared' : 'marked-uncleared');
+    if ('approved' in set)
+      return noted(`Approved ${many}`, facts, count === 1 ? 'transaction-approved' : 'transactions-approved');
+    if ('cleared' in set)
+      return noted(
+        `${set.cleared ? 'Cleared' : 'Uncleared'} ${many}`,
+        facts,
+        set.cleared ? 'marked-cleared' : 'marked-uncleared',
+      );
     if ('flag' in set) return noted(`Flagged ${many}`, facts, 'flag-changed');
-    if ('memo' in set) return noted(set.memo.trim() ? `Set the memo on ${many}` : `Cleared the memo on ${many}`, facts, 'memo-changed');
-    return noted(`Categorized ${many} as ${set.categoryId ? name(set.categoryId, 'Income') : 'no category'}`, facts, 'transactions-categorized');
+    if ('memo' in set)
+      return noted(set.memo.trim() ? `Set the memo on ${many}` : `Cleared the memo on ${many}`, facts, 'memo-changed');
+    return noted(
+      `Categorized ${many} as ${set.categoryId ? name(set.categoryId, 'Income') : 'no category'}`,
+      facts,
+      'transactions-categorized',
+    );
   },
 
   duplicate({ c, ids, account }, change) {
@@ -262,10 +363,19 @@ export const transactionChanges: Handlers<TransactionChanges> = {
       const { checkNumber: _, ...row } = draftOf(c, e);
       const to = row.transferAccountId ? account(row.transferAccountId) : null;
       if (row.transferAccountId && !to) continue;
-      facts.push({ key: ids.entityId(), field: 'tx', before: null, after: { ...row, date: change.today, cleared: false, transferAccountId: to } });
+      facts.push({
+        key: ids.entityId(),
+        field: 'tx',
+        before: null,
+        after: { ...row, date: change.today, cleared: false, transferAccountId: to },
+      });
     }
     if (!facts.length) return unchanged();
-    return noted(`Duplicated ${facts.length} transaction${facts.length === 1 ? '' : 's'}`, facts, 'transactions-duplicated');
+    return noted(
+      `Duplicated ${facts.length} transaction${facts.length === 1 ? '' : 's'}`,
+      facts,
+      'transactions-duplicated',
+    );
   },
 
   toSchedule(work, change) {
@@ -279,12 +389,29 @@ export const transactionChanges: Handlers<TransactionChanges> = {
     const row = draftOf(c, e);
     let date = row.date;
     // Make recurring: a month on, and on, until it is after today.
-    if (!change.move) do date = nextOccurrence('Monthly', date, 0); while (date <= change.today);
-    const draft: ScheduleDraft = { accountId: row.accountId, transferAccountId: row.transferAccountId, date, amount: row.amount, payee: row.payee, categoryId: row.categoryId, memo: row.memo, flag: row.flag, frequency: change.move ? 'Once' : 'Monthly', ...(row.lines?.length && { lines: row.lines }) };
+    if (!change.move)
+      do date = nextOccurrence('Monthly', date, 0);
+      while (date <= change.today);
+    const draft: ScheduleDraft = {
+      accountId: row.accountId,
+      transferAccountId: row.transferAccountId,
+      date,
+      amount: row.amount,
+      payee: row.payee,
+      categoryId: row.categoryId,
+      memo: row.memo,
+      flag: row.flag,
+      frequency: change.move ? 'Once' : 'Monthly',
+      ...(row.lines?.length && { lines: row.lines }),
+    };
     const out = scheduleFacts(c, { addSchedule: draft }, ids, money);
     if (!('facts' in out)) return unchanged(out.done);
     if (!change.move) return noted(out.label, out.facts, 'schedule-added');
-    return noted(`Moved ${named(work, e)} ${money(row.amount)} to scheduled`, [...out.facts, { key: e.entityId, field: 'tx', before: row, after: null }], 'moved-to-scheduler');
+    return noted(
+      `Moved ${named(work, e)} ${money(row.amount)} to scheduled`,
+      [...out.facts, { key: e.entityId, field: 'tx', before: row, after: null }],
+      'moved-to-scheduler',
+    );
   },
 
   moveTo(work, change) {
@@ -293,6 +420,10 @@ export const transactionChanges: Handlers<TransactionChanges> = {
     const { facts, count, schedules } = moved;
     if (!count) return unchanged();
     const what = schedules === count ? 'scheduled transaction' : 'transaction';
-    return noted(`Moved ${count} ${what}${count === 1 ? '' : 's'} to ${work.name(change.moveTo, 'an account')}`, facts, 'moved-to-account');
+    return noted(
+      `Moved ${count} ${what}${count === 1 ? '' : 's'} to ${work.name(change.moveTo, 'an account')}`,
+      facts,
+      'moved-to-account',
+    );
   },
 };

@@ -21,7 +21,13 @@ import { type Entity, type LockManagerLike, withSyncLock } from '../../engine/sy
 export { builtInAppKey, STORAGE_PREFIX } from './config';
 export { signOut } from './dropbox';
 export { createPhoneStorage, type PhoneStorage } from './storage';
-export { localStorageUsable, missingBrowserFeatures, renderUnsupportedBrowser, type MissingFeature, unsupportedBrowserHtml } from './support';
+export {
+  localStorageUsable,
+  missingBrowserFeatures,
+  renderUnsupportedBrowser,
+  type MissingFeature,
+  unsupportedBrowserHtml,
+} from './support';
 
 /** The environment this page runs: the demo's when the page was opened with `?demo`, else the browser's. */
 export function createEnv(): Phone {
@@ -58,14 +64,19 @@ export function createBrowserEnv(): Phone {
   const scoped = scopedKeyValue(phoneStorage, STORAGE_PREFIX);
   // The budget's keys, under this app's prefix. Every change of a key of this app is passed on; the budget keeps its own.
   const onOtherTab: Journal['onOtherTab'] = (changed) =>
-    inBrowser && addEventListener('storage', (e) => e.key?.startsWith(STORAGE_PREFIX) && changed(e.key.slice(STORAGE_PREFIX.length)));
+    inBrowser &&
+    addEventListener(
+      'storage',
+      (e) => e.key?.startsWith(STORAGE_PREFIX) && changed(e.key.slice(STORAGE_PREFIX.length)),
+    );
   /** How often a page in sight wakes the budget to ask whether it is time to sync (pull.ts PULL_EVERY_MS). */
   const WAKE_TICK_MS = 60_000;
   const env: Env = {
     journal: { ...scoped, onOtherTab },
     snapshot: entitySnapshot(),
     folder,
-    exclusive: (fn, onWaiting) => withSyncLock(SYNC_LOCK, fn, { locks: globalThis.navigator?.locks as LockManagerLike | undefined, onWaiting }),
+    exclusive: (fn, onWaiting) =>
+      withSyncLock(SYNC_LOCK, fn, { locks: globalThis.navigator?.locks as LockManagerLike | undefined, onWaiting }),
     clock: Date.now,
     newId: () => crypto.randomUUID().toUpperCase(),
     durable: () => void requestPersistence(),
@@ -98,5 +109,11 @@ export function createBrowserEnv(): Phone {
   };
   // Outside a browser there is no screen to read: the phone, as a device with no pointer would get (browserScreen).
   const view = deviceView(phoneStorage, browserScreen);
-  return { env, device: { settings, builtInAppKey, storageKept: keptStorage, account, view, site: SITE }, get storageBlocked() { return phoneStorage.blocked; } };
+  return {
+    env,
+    device: { settings, builtInAppKey, storageKept: keptStorage, account, view, site: SITE },
+    get storageBlocked() {
+      return phoneStorage.blocked;
+    },
+  };
 }

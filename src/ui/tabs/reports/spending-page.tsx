@@ -5,7 +5,31 @@
 import { type ReactNode, useMemo, useState } from 'react';
 import { addMonths, roundAmount } from '../../../engine/budget/model';
 import type { BudgetView } from '../../../engine/budget/session';
-import { arrange, budgetedFor, budgetedOf, byDay, changeOf, type Compare, type Excluded, excludedFrom, type Figure, figures, isLastDay, type Lens, type LensRow, lensRows, movedBy, type Period, rangeMonths, type ReportChoices, type ReportFilter, type ReportItem, shows, totalFigure, transactionsOf } from '../../../engine/budget/reports';
+import {
+  arrange,
+  budgetedFor,
+  budgetedOf,
+  byDay,
+  changeOf,
+  type Compare,
+  type Excluded,
+  excludedFrom,
+  type Figure,
+  figures,
+  isLastDay,
+  type Lens,
+  type LensRow,
+  lensRows,
+  movedBy,
+  type Period,
+  rangeMonths,
+  type ReportChoices,
+  type ReportFilter,
+  type ReportItem,
+  shows,
+  totalFigure,
+  transactionsOf,
+} from '../../../engine/budget/reports';
 import { reportNotes } from '../../../engine/words/reports';
 import { useOpenBudget } from '../../context';
 import { CappedMoney, Section, segmented } from '../../kit';
@@ -28,7 +52,12 @@ const SPANS: { short: string; preset: string }[] = [
 const TONES = 5;
 
 /** The same words as the desktop's Compare menu. */
-export const COMPARE_WORDS: Record<Compare, string> = { typical: 'vs typical', prev: 'vs period before', year: 'vs year before', budget: 'vs budgeted' };
+export const COMPARE_WORDS: Record<Compare, string> = {
+  typical: 'vs typical',
+  prev: 'vs period before',
+  year: 'vs year before',
+  budget: 'vs budgeted',
+};
 const LENSES: { id: Lens; label: string }[] = [
   { id: 'category', label: 'Category' },
   { id: 'group', label: 'Group' },
@@ -50,7 +79,14 @@ export interface SpendingData {
 }
 
 /** The figures for the phone's Spending, as the desktop works them out. */
-export function useSpending(view: BudgetView, filter: ReportFilter, choices: ReportChoices | null, by: Lens, asked: Compare | null, inside: string | null): SpendingData | null {
+export function useSpending(
+  view: BudgetView,
+  filter: ReportFilter,
+  choices: ReportChoices | null,
+  by: Lens,
+  asked: Compare | null,
+  inside: string | null,
+): SpendingData | null {
   const budget = useOpenBudget();
   const { firstData = null, months = [''], members = {} } = choices ?? {};
   const kind = by === 'payee' ? 'spending-by-payee' : 'spending-by-category';
@@ -64,23 +100,65 @@ export function useSpending(view: BudgetView, filter: ReportFilter, choices: Rep
   const { currency } = view;
   const opened = by === 'group' && inside && data?.range.rows.some((r) => r.key === inside) ? inside : null;
   const excluded = useMemo(
-    () => data && choices && excludedFrom(filter, choices, data.range, (f) => budget.report(kind, f), (n) => roundAmount(n, currency.digits), opened),
+    () =>
+      data &&
+      choices &&
+      excludedFrom(
+        filter,
+        choices,
+        data.range,
+        (f) => budget.report(kind, f),
+        (n) => roundAmount(n, currency.digits),
+        opened,
+      ),
     [data, filter, choices, budget, kind, currency.digits, opened],
   );
   if (!data) return null;
-  const period: Period = { months: data.history.months, from: filter.from, to: filter.to, today: view.today, firstData };
+  const period: Period = {
+    months: data.history.months,
+    from: filter.from,
+    to: filter.to,
+    today: view.today,
+    firstData,
+  };
   const all = lensRows(data.history, by);
   const group = by === 'group' && inside ? all.find((r) => r.key === inside && r.children.length) : undefined;
   const rows = group ? group.children : all;
   const upToDay = byDay(data.items, view.today, currency.digits);
-  const vs: Compare = asked ?? (totalFigure(rows, period, 'typical', upToDay(group ?? null), currency.digits).base === null ? 'prev' : 'typical');
-  const kept = filter.categories || filter.without?.categories ? Object.values(members).flat().filter((k) => shows(filter, 'categories', k)) : null;
-  const budgeted = by === 'payee' ? undefined : (row: LensRow) => budgetedFor(row, view.months, filter, currency.digits, members, kept);
-  const shownCategories = (group ? (members[group.key] ?? []) : Object.values(members).flat()).filter((k) => !kept || kept.includes(k));
-  const budgetedAll = by === 'payee' || !shownCategories.length ? null : budgetedOf(shownCategories, view.months, filter, currency.digits);
+  const vs: Compare =
+    asked ??
+    (totalFigure(rows, period, 'typical', upToDay(group ?? null), currency.digits).base === null ? 'prev' : 'typical');
+  const kept =
+    filter.categories || filter.without?.categories
+      ? Object.values(members)
+          .flat()
+          .filter((k) => shows(filter, 'categories', k))
+      : null;
+  const budgeted =
+    by === 'payee'
+      ? undefined
+      : (row: LensRow) => budgetedFor(row, view.months, filter, currency.digits, members, kept);
+  const shownCategories = (group ? (members[group.key] ?? []) : Object.values(members).flat()).filter(
+    (k) => !kept || kept.includes(k),
+  );
+  const budgetedAll =
+    by === 'payee' || !shownCategories.length
+      ? null
+      : budgetedOf(shownCategories, view.months, filter, currency.digits);
   const figs = figures(rows, period, vs, upToDay, currency, budgeted);
   const whole = totalFigure(rows, period, vs, upToDay(group ?? null), currency.digits, budgetedAll);
-  return { period, rows, figs: figs.rows, total: figs.total, whole, vs, items: group ? data.items.filter((i) => i.group === group.key) : data.items, notes: reportNotes(data.range), inside: !!group, excluded };
+  return {
+    period,
+    rows,
+    figs: figs.rows,
+    total: figs.total,
+    whole,
+    vs,
+    items: group ? data.items.filter((i) => i.group === group.key) : data.items,
+    notes: reportNotes(data.range),
+    inside: !!group,
+    excluded,
+  };
 }
 
 const share = (s: number) => {
@@ -93,8 +171,7 @@ export function changeWords(delta: number, money: (n: number) => string): ReactN
   if (Math.abs(delta) < 1e-9) return 'same';
   return (
     <>
-      <CappedMoney text={`${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}`} />{' '}
-      {delta > 0 ? 'more' : 'less'}
+      <CappedMoney text={`${delta > 0 ? '+' : '−'}${money(Math.abs(delta))}`} /> {delta > 0 ? 'more' : 'less'}
     </>
   );
 }
@@ -107,14 +184,29 @@ function rangeTitle(p: Period, dates: string): string {
 /** What the range is compared with, in words. */
 function against(vs: Compare, p: Period, dates: string): string {
   const n = rangeMonths(p).all.length;
-  const range = (from: string, to: string) => (from === to ? formatMonth(from, dates) : `${formatShortMonth(from, dates)} to ${formatShortMonth(to, dates)}`);
+  const range = (from: string, to: string) =>
+    from === to ? formatMonth(from, dates) : `${formatShortMonth(from, dates)} to ${formatShortMonth(to, dates)}`;
   if (vs === 'prev') return range(addMonths(p.from, -n), addMonths(p.to, -n));
   if (vs === 'year') return range(addMonths(p.from, -12), addMonths(p.to, -12));
   return vs === 'budget' ? 'budgeted' : 'typical';
 }
 
 /** Reflect's spans over the range, then the range itself with a step to either side; its name opens the Dates page. */
-export function RangeBar({ filter, presets, months, title, onRange, onDates }: { filter: ReportFilter; presets: DatePreset[]; months: string[]; title: string; onRange: (r: { from: string; to: string; label?: string }) => void; onDates: () => void }) {
+export function RangeBar({
+  filter,
+  presets,
+  months,
+  title,
+  onRange,
+  onDates,
+}: {
+  filter: ReportFilter;
+  presets: DatePreset[];
+  months: string[];
+  title: string;
+  onRange: (r: { from: string; to: string; label?: string }) => void;
+  onDates: () => void;
+}) {
   const prev = stepRange(filter, -1, months);
   const next = stepRange(filter, 1, months);
   const span = (name: string) => presets.find((p) => p.label === name);
@@ -128,7 +220,16 @@ export function RangeBar({ filter, presets, months, title, onRange, onDates }: {
           const on = s === chosen;
           return (
             // biome-ignore lint/a11y/useSemanticElements: the phone's segmented control, chosen at once
-            <button key={s.short} type="button" role="radio" aria-checked={on} aria-label={s.preset} className={on ? 'on' : ''} disabled={!p} onClick={() => p && onRange(p)}>
+            <button
+              key={s.short}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              aria-label={s.preset}
+              className={on ? 'on' : ''}
+              disabled={!p}
+              onClick={() => p && onRange(p)}
+            >
               {s.short}
             </button>
           );
@@ -136,17 +237,43 @@ export function RangeBar({ filter, presets, months, title, onRange, onDates }: {
       </div>
       {/* biome-ignore lint/a11y/useSemanticElements: a row of buttons, not a form's fields */}
       <div className="report-month report-range" role="group" aria-label="Months">
-        <button type="button" className="report-step" aria-label="Previous months" disabled={!prev} onClick={() => prev && onRange(prev)}>
+        <button
+          type="button"
+          className="report-step"
+          aria-label="Previous months"
+          disabled={!prev}
+          onClick={() => prev && onRange(prev)}
+        >
           <svg className="rtl-mirror" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M15 5l-7 7 7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
         <button type="button" className="report-month-name report-step-label" onClick={onDates}>
           {title}
         </button>
-        <button type="button" className="report-step" aria-label="Next months" disabled={!next} onClick={() => next && onRange(next)}>
+        <button
+          type="button"
+          className="report-step"
+          aria-label="Next months"
+          disabled={!next}
+          onClick={() => next && onRange(next)}
+        >
           <svg className="rtl-mirror" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M9 5l7 7-7 7"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.4"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </button>
       </div>
@@ -207,7 +334,10 @@ export function SpendingReportPage({
   const goneRestChange = changeOf(goneRest, view.currency.digits);
   const tone = new Map(shown.slice(0, TONES).map((f, i) => [f.row.key, `t${i + 1}`]));
   const restSpent = shown.slice(TONES).reduce((s, f) => s + f.spent, 0);
-  const parts = [...shown.slice(0, TONES).map((f) => ({ key: f.row.key, spent: f.spent, tone: tone.get(f.row.key) })), ...(restSpent > 0 ? [{ key: '', spent: restSpent, tone: 'rest' }] : [])];
+  const parts = [
+    ...shown.slice(0, TONES).map((f) => ({ key: f.row.key, spent: f.spent, tone: tone.get(f.row.key) })),
+    ...(restSpent > 0 ? [{ key: '', spent: restSpent, tone: 'rest' }] : []),
+  ];
   const filterRow = (page: FilterPage, label: string, value: string) => (
     <button type="button" className="ios-row" onClick={() => onFilter(page)}>
       <span className="ios-row-label grow">{label}</span>
@@ -225,36 +355,65 @@ export function SpendingReportPage({
           ) : (
             <>
               {f.spent === 0 ? 'nothing spent' : share(f.share)}
-              {f.basis === 'yearly' ? ' · yearly' : f.basis === 'new' ? ' · new' : f.delta !== null ? <> · {changeWords(f.delta, money)}</> : null}
+              {f.basis === 'yearly' ? (
+                ' · yearly'
+              ) : f.basis === 'new' ? (
+                ' · new'
+              ) : f.delta !== null ? (
+                <> · {changeWords(f.delta, money)}</>
+              ) : null}
             </>
           )}
         </span>
       </span>
-      <span className="ios-row-value figure">{f.share === null ? <>+<CappedMoney text={money(-f.spent)} /></> : <CappedMoney text={money(f.spent)} />}</span>
+      <span className="ios-row-value figure">
+        {f.share === null ? (
+          <>
+            +<CappedMoney text={money(-f.spent)} />
+          </>
+        ) : (
+          <CappedMoney text={money(f.spent)} />
+        )}
+      </span>
       <Chevron />
       {f.share !== null && f.spent > 0 && (
         <span className="report-share" aria-hidden="true">
-          <i className={`reflect-tone-${tone.get(f.row.key) ?? 'rest'}`} style={{ width: `${Math.max(f.share * 100, 0.8)}%` }} />
+          <i
+            className={`reflect-tone-${tone.get(f.row.key) ?? 'rest'}`}
+            style={{ width: `${Math.max(f.share * 100, 0.8)}%` }}
+          />
         </span>
       )}
     </button>
   );
   return (
     <div className="ios-page-body">
-      <RangeBar filter={filter} presets={presets} months={months} title={rangeTitle(data.period, dates)} onRange={onRange} onDates={() => onFilter('dates')} />
+      <RangeBar
+        filter={filter}
+        presets={presets}
+        months={months}
+        title={rangeTitle(data.period, dates)}
+        onRange={onRange}
+        onDates={() => onFilter('dates')}
+      />
       <Card icon="pie" title={inside ? `Total ${inside}` : 'Total Spending'} className="report-spent-card">
         <Headline text={money(data.total)} />
         {data.total > 0 && parts.length > 0 && (
           <span className="reflect-split" aria-hidden="true" key={`${filter.from}${filter.to}${by}${inside}`}>
             {parts.map((p, i) => (
-              <i key={p.key} className={`reflect-tone-${p.tone}`} style={{ flexGrow: p.spent, animationDelay: `${i * 40}ms` }} />
+              <i
+                key={p.key}
+                className={`reflect-tone-${p.tone}`}
+                style={{ flexGrow: p.spent, animationDelay: `${i * 40}ms` }}
+              />
             ))}
           </span>
         )}
         <span className="reflect-sub report-summary">
           {data.whole.delta !== null && data.whole.base !== null ? (
             <>
-              {Math.abs(data.whole.delta) < 1e-9 ? 'The same as' : <>{changeWords(data.whole.delta, money)} than</>} {against(data.vs, data.period, dates)} (<span className="money">{money(data.whole.base)}</span>)
+              {Math.abs(data.whole.delta) < 1e-9 ? 'The same as' : <>{changeWords(data.whole.delta, money)} than</>}{' '}
+              {against(data.vs, data.period, dates)} (<span className="money">{money(data.whole.base)}</span>)
             </>
           ) : (
             'Nothing to compare with yet'
@@ -275,14 +434,29 @@ export function SpendingReportPage({
       <div className="segmented report-lens" ref={segmented} role="radiogroup" aria-label="List by">
         {LENSES.map((l) => (
           // biome-ignore lint/a11y/useSemanticElements: the phone's segmented control, chosen at once
-          <button key={l.id} type="button" role="radio" aria-checked={l.id === by} className={l.id === by ? 'on' : ''} onClick={() => onBy(l.id)}>
+          <button
+            key={l.id}
+            type="button"
+            role="radio"
+            aria-checked={l.id === by}
+            className={l.id === by ? 'on' : ''}
+            onClick={() => onBy(l.id)}
+          >
             {l.label}
           </button>
         ))}
       </div>
       {data.notes.map((note, i) => (
         <p key={i} className="ios-footnote report-note">
-          {note.map((part, k) => (typeof part === 'string' ? part : <span key={k} className="money">{money(part.amount)}</span>))}
+          {note.map((part, k) =>
+            typeof part === 'string' ? (
+              part
+            ) : (
+              <span key={k} className="money">
+                {money(part.amount)}
+              </span>
+            ),
+          )}
         </p>
       ))}
       {!data.figs.some((f) => f.spent !== 0) ? (
@@ -305,7 +479,9 @@ export function SpendingReportPage({
                 <button type="button" className="ios-row figure-row tinted" onClick={() => setGoneAll(true)}>
                   <span className="ios-row-label grow">
                     {goneRest.length} more
-                    {goneRestChange !== null && <span className="report-change">{changeWords(goneRestChange, money)}</span>}
+                    {goneRestChange !== null && (
+                      <span className="report-change">{changeWords(goneRestChange, money)}</span>
+                    )}
                   </span>
                 </button>
               )}
@@ -328,7 +504,12 @@ export function SpendingReportPage({
         <label className="ios-row">
           <span className="ios-row-label grow">Compare</span>
           <span className="ios-row-value">{COMPARE_WORDS[data.vs]}</span>
-          <select className="ios-overlay" aria-label="Compare" value={data.vs} onChange={(e) => onCompare(e.currentTarget.value as Compare)}>
+          <select
+            className="ios-overlay"
+            aria-label="Compare"
+            value={data.vs}
+            onChange={(e) => onCompare(e.currentTarget.value as Compare)}
+          >
             {(Object.keys(COMPARE_WORDS) as Compare[])
               .filter((c) => c !== 'budget' || by !== 'payee')
               .map((c) => (
@@ -349,13 +530,31 @@ export function SpendingReportPage({
 }
 
 /** One row's page: its figure against its comparison, which payees moved it, and its transactions, largest first. */
-export function SpendingRowPage({ view, data, figure, onGroup, onExclude }: { view: BudgetView; data: SpendingData; figure: Figure; onGroup?: () => void; onExclude: () => void }) {
+export function SpendingRowPage({
+  view,
+  data,
+  figure,
+  onGroup,
+  onExclude,
+}: {
+  view: BudgetView;
+  data: SpendingData;
+  figure: Figure;
+  onGroup?: () => void;
+  onExclude: () => void;
+}) {
   const money = (n: number) => view.currency.format(n);
   const dates = view.currency.dates;
   const { list, outliers } = transactionsOf(figure.row, data.items, data.period);
   const moved = movedBy(figure.row, data.items, data.period, data.vs, view.currency.digits);
-  const day = (date: string) => new Intl.DateTimeFormat(dates, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))));
-  const sum = roundAmount(list.reduce((s, i) => s + i.amount, 0), view.currency.digits);
+  const day = (date: string) =>
+    new Intl.DateTimeFormat(dates, { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(
+      Date.UTC(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10))),
+    );
+  const sum = roundAmount(
+    list.reduce((s, i) => s + i.amount, 0),
+    view.currency.digits,
+  );
   const soFar = rangeMonths(data.period).counted.includes(view.today.slice(0, 7)) && !isLastDay(view.today);
   return (
     <div className="ios-page-body">
@@ -369,15 +568,24 @@ export function SpendingRowPage({ view, data, figure, onGroup, onExclude }: { vi
         {figure.base !== null && figure.delta !== null && (
           <div className="ios-row figure-row">
             <span className="ios-row-label grow">
-              {data.vs === 'typical' ? 'Typical' : data.vs === 'budget' ? 'Budgeted' : against(data.vs, data.period, dates)}
+              {data.vs === 'typical'
+                ? 'Typical'
+                : data.vs === 'budget'
+                  ? 'Budgeted'
+                  : against(data.vs, data.period, dates)}
               {soFar && data.vs !== 'budget' ? ' (to today)' : ''}
             </span>
             <span className="ios-row-value figure">
-              <CappedMoney text={money(figure.base)} /> · <span className="report-change" data-flag={figure.flagged || undefined}>{changeWords(figure.delta, money)}</span>
+              <CappedMoney text={money(figure.base)} /> ·{' '}
+              <span className="report-change" data-flag={figure.flagged || undefined}>
+                {changeWords(figure.delta, money)}
+              </span>
             </span>
           </div>
         )}
-        {figure.basis === 'yearly' && <p className="ios-footnote">Paid now and then: compared with its last 12 months, so it is never flagged.</p>}
+        {figure.basis === 'yearly' && (
+          <p className="ios-footnote">Paid now and then: compared with its last 12 months, so it is never flagged.</p>
+        )}
         {figure.basis === 'new' && <p className="ios-footnote">Not enough history to say what is typical yet.</p>}
         {onGroup && (
           <button type="button" className="ios-row" onClick={onGroup}>
@@ -410,7 +618,15 @@ export function SpendingRowPage({ view, data, figure, onGroup, onExclude }: { vi
                 {outliers.has(t.id) ? ' · unusual' : ''}
               </span>
             </span>
-            <span className="ios-row-value figure">{t.amount < 0 ? <>+<CappedMoney text={money(-t.amount)} /></> : <CappedMoney text={money(t.amount)} />}</span>
+            <span className="ios-row-value figure">
+              {t.amount < 0 ? (
+                <>
+                  +<CappedMoney text={money(-t.amount)} />
+                </>
+              ) : (
+                <CappedMoney text={money(t.amount)} />
+              )}
+            </span>
           </div>
         ))}
         <div className="ios-row figure-row">

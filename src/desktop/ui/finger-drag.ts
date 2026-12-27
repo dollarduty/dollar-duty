@@ -30,7 +30,11 @@ function edgeStep(s: HTMLElement, y: number): number {
 }
 
 /** What a row does as a lifted row passes over it, leaves it, and is let go on it. */
-export type FingerTarget = { hover: (y: number, box: DOMRect) => void; leave: () => void; land: (y: number, box: DOMRect) => void };
+export type FingerTarget = {
+  hover: (y: number, box: DOMRect) => void;
+  leave: () => void;
+  land: (y: number, box: DOMRect) => void;
+};
 
 /** The rows a finger's drag can drop on, by their data-drop-key. */
 const targets = new Map<string, FingerTarget>();
@@ -40,7 +44,11 @@ export function useFingerTarget(key: string, target: FingerTarget) {
   const latest = useRef(target);
   latest.current = target;
   useEffect(() => {
-    const t: FingerTarget = { hover: (y, box) => latest.current.hover(y, box), leave: () => latest.current.leave(), land: (y, box) => latest.current.land(y, box) };
+    const t: FingerTarget = {
+      hover: (y, box) => latest.current.hover(y, box),
+      leave: () => latest.current.leave(),
+      land: (y, box) => latest.current.land(y, box),
+    };
     targets.set(key, t);
     return () => {
       if (targets.get(key) === t) targets.delete(key);
@@ -122,7 +130,10 @@ export function fingerDrag(e: ReactPointerEvent<HTMLElement>, lift: () => void, 
     finish();
     // Held and let go in place: the long press's menu, which the hold kept the browser from opening. Before the swallow
     // below, which would eat the click that opens it.
-    if (held) el.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY }));
+    if (held)
+      el.dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: ev.clientX, clientY: ev.clientY }),
+      );
     // The lifted row was dragged or held, not tapped.
     if (lifted) swallowClick();
   };

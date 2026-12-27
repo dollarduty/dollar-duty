@@ -28,7 +28,6 @@ import {
 } from './harness';
 import { FLAG_COLORS } from '../../src/ui/kit/flag-colors';
 
-
 function sheetOpen() {
   return findButton('Close');
 }
@@ -97,7 +96,10 @@ async function savedRow(memo: string) {
   if (!findButton(/^Checking/)) await tap(await dockButton('Accounts'));
   await tap(await button(/^Checking/));
   const row = await waitFor(
-    () => [...document.querySelectorAll<HTMLElement>('.register .reg-row')].find((r) => isShown(r) && r.querySelector('.reg-open')?.getAttribute('aria-label')?.includes(memo)),
+    () =>
+      [...document.querySelectorAll<HTMLElement>('.register .reg-row')].find(
+        (r) => isShown(r) && r.querySelector('.reg-open')?.getAttribute('aria-label')?.includes(memo),
+      ),
     `the saved row "${memo}"`,
   );
   return { row, words: row.querySelector('.reg-open')?.getAttribute('aria-label') ?? '' };
@@ -105,11 +107,20 @@ async function savedRow(memo: string) {
 
 onTimeoutDescribe(() => {
   const stack = document.querySelector('ios-nav-stack') as (HTMLElement & { busy?: boolean }) | null;
-  const tabs = [...document.querySelectorAll('.tabbar button')].map((b) => `${(b as HTMLElement).innerText.replace(/\s+/g, ' ')}:${isShown(b)}:${JSON.stringify(b.getBoundingClientRect().toJSON())}`).join(' | ');
-  if (!stack) return `no stack; tabs ${tabs}; modal ${document.querySelector('[aria-modal="true"], .sheet')?.outerHTML.slice(0, 80)}; waiting ${waitingCount()}`;
+  const tabs = [...document.querySelectorAll('.tabbar button')]
+    .map(
+      (b) =>
+        `${(b as HTMLElement).innerText.replace(/\s+/g, ' ')}:${isShown(b)}:${JSON.stringify(b.getBoundingClientRect().toJSON())}`,
+    )
+    .join(' | ');
+  if (!stack)
+    return `no stack; tabs ${tabs}; modal ${document.querySelector('[aria-modal="true"], .sheet')?.outerHTML.slice(0, 80)}; waiting ${waitingCount()}`;
   const pages = [...stack.children].filter((c) => c.localName === 'ios-page') as HTMLElement[];
   const track = stack.shadowRoot?.querySelector('.track') as HTMLElement | null;
-  return `waiting ${waitingCount()}; pages ${pages.map((p) => `${p.dataset.page ?? 'root'}${p.inert ? '(inert)' : ''}@${Math.round(p.getBoundingClientRect().left)}`).join(' ')}, scroll ${track?.scrollLeft}, busy ${String(stack.busy)}, anims ${document.getAnimations().map((a) => a.playState).join(',')}`;
+  return `waiting ${waitingCount()}; pages ${pages.map((p) => `${p.dataset.page ?? 'root'}${p.inert ? '(inert)' : ''}@${Math.round(p.getBoundingClientRect().left)}`).join(' ')}, scroll ${track?.scrollLeft}, busy ${String(stack.busy)}, anims ${document
+    .getAnimations()
+    .map((a) => a.playState)
+    .join(',')}`;
 });
 
 afterEach(async () => {
@@ -212,7 +223,10 @@ test('Save stays off for a transfer with no To account', async () => {
   if (findButton('Done')) await tap('Done');
   await pickKind('Transfer');
   const saveButton = (await button('Save')) as HTMLButtonElement;
-  expectTrue(saveButton.disabled || saveButton.getAttribute('aria-disabled') === 'true', 'Save is disabled with no To account');
+  expectTrue(
+    saveButton.disabled || saveButton.getAttribute('aria-disabled') === 'true',
+    'Save is disabled with no To account',
+  );
   await closeSheet();
 });
 
@@ -258,7 +272,12 @@ test('an existing transaction can be edited', async () => {
   await openRegisterEntry('Blue Bottle Coffee');
   await tap(await button(/^Amount\b/));
   // No Clear key on the till pad: Delete shifts the digits back out until the amount is empty.
-  for (let i = 0; i < 14 && !/^Amount, (minus |plus )?\$0\.00$/.test((await button(/^Amount\b/)).getAttribute('aria-label') ?? ''); i++) await tap(await button('back'));
+  for (
+    let i = 0;
+    i < 14 && !/^Amount, (minus |plus )?\$0\.00$/.test((await button(/^Amount\b/)).getAttribute('aria-label') ?? '');
+    i++
+  )
+    await tap(await button('back'));
   await enterAmount('42');
   await tap('Save');
   await gone(sheetOpen, 'the sheet');
@@ -283,12 +302,21 @@ test('swiping a transaction left offers Delete, and Delete removes it', async ()
   await tap(await dockButton('Accounts'));
   if (!findButton(/^Checking/)) await tap(await dockButton('Accounts'));
   await tap(await button(/^Checking/));
-  const landlords = () => [...document.querySelectorAll<HTMLElement>('.swipe-row')].filter((r) => isShown(r) && /Landlord/.test(r.innerText));
+  const landlords = () =>
+    [...document.querySelectorAll<HTMLElement>('.swipe-row')].filter((r) => isShown(r) && /Landlord/.test(r.innerText));
   const row = await waitFor(() => landlords()[0], 'a swipeable Landlord row');
   const rows = landlords().length;
   // A swipe is native scrolling; scroll the row open as a finger would.
   row.scrollLeft = row.scrollWidth;
-  await tap(await waitFor(() => [...row.querySelectorAll<HTMLElement>('.swipe-action')].find((b) => b.innerText.trim() === 'Delete' && isShown(b)), 'the swiped row’s Delete'));
+  await tap(
+    await waitFor(
+      () =>
+        [...row.querySelectorAll<HTMLElement>('.swipe-action')].find(
+          (b) => b.innerText.trim() === 'Delete' && isShown(b),
+        ),
+      'the swiped row’s Delete',
+    ),
+  );
   await waitFor(() => waitingCount() > before, 'the delete waiting to sync');
   await waitFor(() => landlords().length === rows - 1, 'the deleted row to go');
 });
@@ -318,7 +346,10 @@ test('a transaction can be marked cleared from the register', async () => {
   await tap(await button(/^Checking/));
   // Transactions still waiting to sync can't be changed; take the first that can.
   const dot = await waitFor(
-    () => [...document.querySelectorAll<HTMLButtonElement>('button[aria-label]')].find((b) => /^(Cleared|Uncleared)\. Tap to mark/.test(b.getAttribute('aria-label')!) && !b.disabled && isShown(b)),
+    () =>
+      [...document.querySelectorAll<HTMLButtonElement>('button[aria-label]')].find(
+        (b) => /^(Cleared|Uncleared)\. Tap to mark/.test(b.getAttribute('aria-label')!) && !b.disabled && isShown(b),
+      ),
     'a cleared button',
   );
   await tap(dot);
@@ -370,16 +401,28 @@ test('Recent Moves lists what was changed and undoes one from there', async () =
 test('Activity shows the currency sign, the cleared mark on the right, and full-width rows', async () => {
   await tap(await dockButton(/^Activity\b/));
   const row = await waitFor(
-    () => [...document.querySelectorAll<HTMLElement>('.activity .reg-row')].find((r) => r.querySelector('.cleared-dot') && r.querySelector('.amount')) ?? null,
+    () =>
+      [...document.querySelectorAll<HTMLElement>('.activity .reg-row')].find(
+        (r) => r.querySelector('.cleared-dot') && r.querySelector('.amount'),
+      ) ?? null,
     'a cleared Activity row',
   );
   const amount = row.querySelector<HTMLElement>('.amount')!;
   const dot = row.querySelector<HTMLElement>('.cleared-dot')!;
   expectTrue(/^[-]?[₹$€£¥]/.test(amount.textContent ?? ''), `the amount has its currency sign (${amount.textContent})`);
-  expectTrue(dot.getBoundingClientRect().left >= amount.getBoundingClientRect().right, 'the cleared mark sits to the right of the amount');
+  expectTrue(
+    dot.getBoundingClientRect().left >= amount.getBoundingClientRect().right,
+    'the cleared mark sits to the right of the amount',
+  );
   const group = row.closest<HTMLElement>('.ios-group')!;
-  expectTrue(group.getBoundingClientRect().left <= 0.5, `the row starts at the screen edge (${group.getBoundingClientRect().left}px)`);
-  expectTrue(group.getBoundingClientRect().right >= innerWidth - 0.5, `the row ends at the screen edge (${group.getBoundingClientRect().right}px)`);
+  expectTrue(
+    group.getBoundingClientRect().left <= 0.5,
+    `the row starts at the screen edge (${group.getBoundingClientRect().left}px)`,
+  );
+  expectTrue(
+    group.getBoundingClientRect().right >= innerWidth - 0.5,
+    `the row ends at the screen edge (${group.getBoundingClientRect().right}px)`,
+  );
 });
 
 test('Cancel on the number pad keeps the old amount', async () => {
@@ -404,7 +447,10 @@ test('Settings show the budget and the Dropbox account, with sign-out, and close
 test('the budget list checks the current budget, and picking it goes back', async () => {
   await openSettings();
   await tap(await waitFor(() => settingsRow('Demo Budget'), 'the budget row'));
-  const current = await waitFor(() => document.querySelector<HTMLElement>('ios-sheet .budget-choice[aria-current="true"]'), 'the checked budget');
+  const current = await waitFor(
+    () => document.querySelector<HTMLElement>('ios-sheet .budget-choice[aria-current="true"]'),
+    'the checked budget',
+  );
   // Until the push ends both pages are inert and a tap is dropped (as UIKit does), so wait for it to end rather
   // than for a fixed time: on a loaded machine (CI, with other WebKit tests running alongside) it takes longer.
   const stack = current.closest('ios-nav-stack') as (HTMLElement & { busy?: boolean }) | null;
@@ -424,8 +470,15 @@ test('Choose Another Folder lists the Dropbox folders, and tapping one opens it'
   const stack = folder.closest('ios-nav-stack') as (HTMLElement & { busy?: boolean }) | null;
   await waitFor(() => isShown(folder) && !stack?.busy, 'the push to the folder list to finish');
   await tap(folder);
-  await waitFor(() => document.querySelector<HTMLElement>('ios-sheet .budget-choice .ios-row-title') && !stack?.busy, 'the budget in the YNAB folder');
-  expectEqual(document.querySelector('ios-sheet .budget-choice .ios-row-title')?.textContent, 'Demo Budget', 'the budget named in the folder');
+  await waitFor(
+    () => document.querySelector<HTMLElement>('ios-sheet .budget-choice .ios-row-title') && !stack?.busy,
+    'the budget in the YNAB folder',
+  );
+  expectEqual(
+    document.querySelector('ios-sheet .budget-choice .ios-row-title')?.textContent,
+    'Demo Budget',
+    'the budget named in the folder',
+  );
 });
 
 /** Settings, from the Budget screen's "…" menu. */
@@ -436,11 +489,19 @@ async function openSettings() {
 }
 
 function folderRow(name: string) {
-  return Array.from(document.querySelectorAll<HTMLElement>('ios-sheet .ios-row')).find((r) => r.querySelector('.ios-row-label')?.textContent?.trim() === name) ?? null;
+  return (
+    Array.from(document.querySelectorAll<HTMLElement>('ios-sheet .ios-row')).find(
+      (r) => r.querySelector('.ios-row-label')?.textContent?.trim() === name,
+    ) ?? null
+  );
 }
 
 function settingsRow(text: string) {
-  return Array.from(document.querySelectorAll<HTMLElement>('ios-sheet .ios-row')).find((r) => r.textContent?.includes(text)) ?? null;
+  return (
+    Array.from(document.querySelectorAll<HTMLElement>('ios-sheet .ios-row')).find((r) =>
+      r.textContent?.includes(text),
+    ) ?? null
+  );
 }
 
 // A run happens once per tab: a browser that reloads a background tab (Safari does) must not start a
@@ -455,7 +516,11 @@ async function main() {
   // Nothing says "Synced" any more (9b740c26): the first sync is done when Budget shows its list and Available to
   // Budget, with no loading card, no sync line under the month and no refresh spinner.
   await waitFor(
-    () => !!document.querySelector('.tab-scroller') && !!findText(/Available to Budget/) && !findText(/Syncing|Loading/) && !document.querySelector('.sync-status, .tab-scroller.refreshing'),
+    () =>
+      !!document.querySelector('.tab-scroller') &&
+      !!findText(/Available to Budget/) &&
+      !findText(/Syncing|Loading/) &&
+      !document.querySelector('.sync-status, .tab-scroller.refreshing'),
     'the first sync',
     20000,
   );

@@ -12,22 +12,102 @@ const base = (): Map<string, Entity> =>
   new Map(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
-      { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: true, sortableIndex: 2 },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Bank',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
+      {
+        entityType: 'account',
+        entityId: 'SAV',
+        accountName: 'Savings',
+        accountType: 'Savings',
+        onBudget: true,
+        sortableIndex: 2,
+      },
       { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1 },
-      { entityType: 'category', entityId: 'RENT', name: 'Rent', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
+      {
+        entityType: 'category',
+        entityId: 'RENT',
+        name: 'Rent',
+        type: 'OUTFLOW',
+        masterCategoryId: 'BILLS',
+        sortableIndex: 1,
+      },
       { entityType: 'payee', entityId: 'LANDLORD', name: 'Landlord', enabled: true },
       { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', enabled: true },
       { entityType: 'payee', entityId: 'Payee/Transfer:ACC', name: 'Transfer : Bank', enabled: true },
       // Entered by desktop's scheduler, not yet approved.
-      { entityType: 'transaction', entityId: 'RENT_2026-10-15_0', accountId: 'ACC', date: '2026-10-15', amount: -700, payeeId: 'LANDLORD', categoryId: 'RENT', cleared: 'Uncleared', accepted: false, dateEnteredFromSchedule: TODAY },
+      {
+        entityType: 'transaction',
+        entityId: 'RENT_2026-10-15_0',
+        accountId: 'ACC',
+        date: '2026-10-15',
+        amount: -700,
+        payeeId: 'LANDLORD',
+        categoryId: 'RENT',
+        cleared: 'Uncleared',
+        accepted: false,
+        dateEnteredFromSchedule: TODAY,
+      },
       // A scheduled transfer, both sides entered unapproved.
-      { entityType: 'transaction', entityId: 'MOVE_2026-10-20_0', accountId: 'ACC', date: '2026-10-20', amount: -50, payeeId: 'Payee/Transfer:SAV', categoryId: null, cleared: 'Cleared', accepted: false, dateEnteredFromSchedule: TODAY, targetAccountId: 'SAV', transferTransactionId: 'MOVE_2026-10-20_0_T_0' },
-      { entityType: 'transaction', entityId: 'MOVE_2026-10-20_0_T_0', accountId: 'SAV', date: '2026-10-20', amount: 50, payeeId: 'Payee/Transfer:ACC', categoryId: null, cleared: 'Uncleared', accepted: false, dateEnteredFromSchedule: TODAY, targetAccountId: 'ACC', transferTransactionId: 'MOVE_2026-10-20_0' },
+      {
+        entityType: 'transaction',
+        entityId: 'MOVE_2026-10-20_0',
+        accountId: 'ACC',
+        date: '2026-10-20',
+        amount: -50,
+        payeeId: 'Payee/Transfer:SAV',
+        categoryId: null,
+        cleared: 'Cleared',
+        accepted: false,
+        dateEnteredFromSchedule: TODAY,
+        targetAccountId: 'SAV',
+        transferTransactionId: 'MOVE_2026-10-20_0_T_0',
+      },
+      {
+        entityType: 'transaction',
+        entityId: 'MOVE_2026-10-20_0_T_0',
+        accountId: 'SAV',
+        date: '2026-10-20',
+        amount: 50,
+        payeeId: 'Payee/Transfer:ACC',
+        categoryId: null,
+        cleared: 'Uncleared',
+        accepted: false,
+        dateEnteredFromSchedule: TODAY,
+        targetAccountId: 'ACC',
+        transferTransactionId: 'MOVE_2026-10-20_0',
+      },
       // Entered by hand.
-      { entityType: 'transaction', entityId: 'HAND', accountId: 'ACC', date: '2026-10-01', amount: -5, payeeId: 'LANDLORD', categoryId: 'RENT', cleared: 'Uncleared', accepted: true },
+      {
+        entityType: 'transaction',
+        entityId: 'HAND',
+        accountId: 'ACC',
+        date: '2026-10-01',
+        amount: -5,
+        payeeId: 'LANDLORD',
+        categoryId: 'RENT',
+        cleared: 'Uncleared',
+        accepted: true,
+      },
       // An import matched to one entered by hand.
-      { entityType: 'transaction', entityId: 'MATCHED', accountId: 'ACC', date: '2026-10-02', amount: -9, payeeId: 'LANDLORD', categoryId: 'RENT', cleared: 'Uncleared', accepted: false, source: 'Imported', matchedTransactions: [{ entityId: 'BANK1' }] },
+      {
+        entityType: 'transaction',
+        entityId: 'MATCHED',
+        accountId: 'ACC',
+        date: '2026-10-02',
+        amount: -9,
+        payeeId: 'LANDLORD',
+        categoryId: 'RENT',
+        cleared: 'Uncleared',
+        accepted: false,
+        source: 'Imported',
+        matchedTransactions: [{ entityId: 'BANK1' }],
+      },
     ].map((e) => [e.entityId, e as Entity]),
   );
 
@@ -36,8 +116,13 @@ function ids(): Ids {
   return { entityId: () => `ID${++n}`, actId: () => `ACT${++n}`, now: () => 0 };
 }
 
-const rowsOf = (synced: Map<string, Entity>, log = emptyLog()) => readBudget(synced, log, {}, '2026-10').accounts.flatMap((a) => a.transactions);
-const review = (synced: Map<string, Entity>, log = emptyLog()) => rowsOf(synced, log).filter((t) => t.review).map((t) => t.id).sort();
+const rowsOf = (synced: Map<string, Entity>, log = emptyLog()) =>
+  readBudget(synced, log, {}, '2026-10').accounts.flatMap((a) => a.transactions);
+const review = (synced: Map<string, Entity>, log = emptyLog()) =>
+  rowsOf(synced, log)
+    .filter((t) => t.review)
+    .map((t) => t.id)
+    .sort();
 
 describe('transactions for review', () => {
   it('marks the ones the scheduler entered, or an import matched, and not the ones entered by hand', () => {
@@ -48,7 +133,9 @@ describe('transactions for review', () => {
     const synced = base();
     const out = record(emptyLog(), { approve: 'RENT_2026-10-15_0' }, synced, ids());
     expect(out.done).toBe('transaction-approved');
-    expect(out.log.acts[0].facts).toEqual([{ key: 'RENT_2026-10-15_0', field: 'accepted', before: false, after: true }]);
+    expect(out.log.acts[0].facts).toEqual([
+      { key: 'RENT_2026-10-15_0', field: 'accepted', before: false, after: true },
+    ]);
     const e = fold(synced, out.log).entities.get('RENT_2026-10-15_0');
     expect(e).toMatchObject({ accepted: true, cleared: 'Uncleared', amount: -700, dateEnteredFromSchedule: TODAY });
     expect(review(synced, out.log)).not.toContain('RENT_2026-10-15_0');
@@ -70,7 +157,10 @@ describe('transactions for review', () => {
     expect(record(emptyLog(), { approve: 'HAND' }, synced, ids()).done).toBe(null);
     const matched = record(emptyLog(), { approve: 'MATCHED' }, synced, ids());
     expect(matched.done).toBe('transaction-approved');
-    expect(fold(synced, matched.log).entities.get('MATCHED')).toMatchObject({ accepted: true, matchedTransactions: [] });
+    expect(fold(synced, matched.log).entities.get('MATCHED')).toMatchObject({
+      accepted: true,
+      matchedTransactions: [],
+    });
   });
 
   it('rejects one by deleting it', () => {
@@ -87,11 +177,17 @@ describe('transactions for review', () => {
 
     const cleared = record(emptyLog(), { edit: 'RENT_2026-10-15_0', set: { cleared: true } }, synced, ids());
     expect(cleared.done).toBe('marked-cleared');
-    expect(fold(synced, cleared.log).entities.get('RENT_2026-10-15_0')).toMatchObject({ cleared: 'Cleared', accepted: true });
+    expect(fold(synced, cleared.log).entities.get('RENT_2026-10-15_0')).toMatchObject({
+      cleared: 'Cleared',
+      accepted: true,
+    });
 
     const uncleared = record(emptyLog(), { edit: 'MOVE_2026-10-20_0', set: { cleared: false } }, synced, ids());
     expect(uncleared.done).toBe('marked-uncleared');
-    expect(fold(synced, uncleared.log).entities.get('MOVE_2026-10-20_0')).toMatchObject({ cleared: 'Uncleared', accepted: false });
+    expect(fold(synced, uncleared.log).entities.get('MOVE_2026-10-20_0')).toMatchObject({
+      cleared: 'Uncleared',
+      accepted: false,
+    });
 
     // An edit that changes nothing approves nothing.
     expect(record(emptyLog(), { edit: 'RENT_2026-10-15_0', set: { amount: -700 } }, synced, ids()).done).toBe(null);

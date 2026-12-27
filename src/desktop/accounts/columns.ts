@@ -29,7 +29,14 @@ export const CHOOSABLE: { key: Exclude<keyof Columns, 'reconciled'>; name: strin
   { key: 'balance', name: 'Running Balance', accountOnly: true },
 ];
 
-export const DEFAULT: Columns = { flag: true, cleared: true, check: false, memo: true, balance: false, reconciled: true };
+export const DEFAULT: Columns = {
+  flag: true,
+  cleared: true,
+  check: false,
+  memo: true,
+  balance: false,
+  reconciled: true,
+};
 
 const KEY = 'dd.desktop.registerColumns';
 /** The columns "every register" was last given, under the registers' own. */

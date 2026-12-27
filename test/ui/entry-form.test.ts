@@ -21,7 +21,24 @@ const IMMEDIATE_INCOME = 'Category/__ImmediateIncome__';
 const DEFERRED_INCOME = 'Category/__DeferredIncome__';
 /** A payee that fills in nothing but its category. */
 const NO_AUTOFILL = { autoFillMemo: '', autoFillAmount: 0, rules: [], used: false };
-const account = (id: string, name: string, onBudget: boolean) => ({ id, name, onBudget, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false });
+const account = (id: string, name: string, onBudget: boolean) => ({
+  id,
+  name,
+  onBudget,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+});
 const lists = {
   accounts: [account('CHK', 'Checking', true), account('VISA', 'Visa', true), account('HOUSE', 'House', false)],
   categories: [
@@ -41,7 +58,8 @@ const lists = {
 };
 
 const sheets: Awaited<ReturnType<typeof openEntry>>[] = [];
-const sheet = async (options?: Parameters<typeof openEntry>[1]) => sheets[sheets.push(await openEntry(lists, options)) - 1];
+const sheet = async (options?: Parameters<typeof openEntry>[1]) =>
+  sheets[sheets.push(await openEntry(lists, options)) - 1];
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 9, 17) });
   // The sums typed below need the pad's maths keys (Settings > Calculator Keys, off by default).
@@ -56,13 +74,32 @@ afterEach(async () => {
 /** The budget behind `lists`, holding `row` as desktop stores it (a transfer with both sides). */
 function budgetWith(row?: Transaction): Map<string, Entity> {
   const list: Record<string, unknown>[] = [
-    ...lists.accounts.map((a) => ({ entityType: 'account', entityId: a.id, accountName: a.name, onBudget: a.onBudget })),
+    ...lists.accounts.map((a) => ({
+      entityType: 'account',
+      entityId: a.id,
+      accountName: a.name,
+      onBudget: a.onBudget,
+    })),
     ...lists.payees.map((p) => ({ entityType: 'payee', entityId: p.id, name: p.name })),
   ];
   if (row) {
-    const side = (id: string, accountId: string, to: string | null, amount: number, partner: string | null) => ({ entityType: 'transaction', entityId: id, accountId, date: row.date, amount, payeeId: to ? `Payee/Transfer:${to}` : row.payee ? (row.payeeId ?? 'TYPED') : null, categoryId: row.categoryId, memo: row.memo, cleared: row.cleared ? 'Cleared' : 'Uncleared', flag: row.flag, targetAccountId: to, transferTransactionId: partner });
+    const side = (id: string, accountId: string, to: string | null, amount: number, partner: string | null) => ({
+      entityType: 'transaction',
+      entityId: id,
+      accountId,
+      date: row.date,
+      amount,
+      payeeId: to ? `Payee/Transfer:${to}` : row.payee ? (row.payeeId ?? 'TYPED') : null,
+      categoryId: row.categoryId,
+      memo: row.memo,
+      cleared: row.cleared ? 'Cleared' : 'Uncleared',
+      flag: row.flag,
+      targetAccountId: to,
+      transferTransactionId: partner,
+    });
     const other = row.id.endsWith('_T_0') ? row.id.slice(0, -4) : `${row.id}_T_0`;
-    if (!row.transferAccountId && row.payee && !row.payeeId) list.push({ entityType: 'payee', entityId: 'TYPED', name: row.payee });
+    if (!row.transferAccountId && row.payee && !row.payeeId)
+      list.push({ entityType: 'payee', entityId: 'TYPED', name: row.payee });
     list.push(side(row.id, row.accountId, row.transferAccountId, row.amount, row.transferAccountId && other));
     if (row.transferAccountId) list.push(side(other, row.transferAccountId, row.accountId, -row.amount, row.id));
   }
@@ -81,7 +118,10 @@ async function phoneWith(row?: Transaction) {
 const FIELDS = ['date', 'amount', 'memo', 'cleared', 'flag', 'categoryId', 'payee', 'transferAccountId'] as const;
 type Hands = Awaited<ReturnType<typeof openEntry>>;
 /** What Save, after `touch`, changes of `row` as the phone then shows it: the fields that now differ, with their values. */
-async function changesOf(row: Transaction, touch: (hands: Hands) => Promise<unknown> = async () => {}): Promise<Partial<Transaction>> {
+async function changesOf(
+  row: Transaction,
+  touch: (hands: Hands) => Promise<unknown> = async () => {},
+): Promise<Partial<Transaction>> {
   const hands = await sheet({ editing: row });
   await touch(hands);
   const change = await hands.save();
@@ -92,7 +132,9 @@ async function changesOf(row: Transaction, touch: (hands: Hands) => Promise<unkn
   if (view.waiting === 0) return {};
   const now = view.accounts.flatMap((a) => a.transactions).find((t) => t.id === row.id)!;
   const shownBefore = { ...row, payee: row.transferAccountId ? now.payee : row.payee, memo: row.memo || null };
-  return Object.fromEntries(FIELDS.filter((k) => JSON.stringify(now[k]) !== JSON.stringify(shownBefore[k])).map((k) => [k, now[k]]));
+  return Object.fromEntries(
+    FIELDS.filter((k) => JSON.stringify(now[k]) !== JSON.stringify(shownBefore[k])).map((k) => [k, now[k]]),
+  );
 }
 /** What Save, after `touch`, enters as a new transaction, as the phone's list of what waits to upload shows it. */
 async function added(touch: (hands: Hands) => Promise<unknown>): Promise<Transaction> {
@@ -145,7 +187,10 @@ const entry: fc.Arbitrary<Transaction> = fc
 /** A transaction with no payee at all: nothing to change when only the other fields are. */
 const payeeless = (e: Transaction) => !e.transferAccountId && !e.payee;
 /** The row as its register shows it: a transfer seen from its other side is the other account's row, with the amount the other way. */
-const seen = (e: Transaction, side: 'this' | 'other'): Transaction => (side === 'other' && e.transferAccountId ? { ...e, id: `${e.id}_T_0`, accountId: e.transferAccountId, transferAccountId: e.accountId, amount: -e.amount } : e);
+const seen = (e: Transaction, side: 'this' | 'other'): Transaction =>
+  side === 'other' && e.transferAccountId
+    ? { ...e, id: `${e.id}_T_0`, accountId: e.transferAccountId, transferAccountId: e.accountId, amount: -e.amount }
+    : e;
 const fromSide = fc.constantFrom<'this' | 'other'>('this', 'other');
 const cents = (amount: number) => Math.round(Math.abs(amount) * 100);
 
@@ -160,38 +205,82 @@ describe('opening the sheet on an existing transaction', () => {
   });
 
   it('Save on an untouched transaction with no payee sends nothing (it used to send payeeId/payeeName null)', async () => {
-    const e = { id: 'T1', accountId: 'CHK', accountName: 'Checking', state: 'synced', payeeId: null, categoryId: null, transferAccountId: null, split: false, date: '2026-10-01', payee: '', category: '', memo: null, amount: -5, cleared: false, reconciled: false, flag: null } as Transaction;
+    const e = {
+      id: 'T1',
+      accountId: 'CHK',
+      accountName: 'Checking',
+      state: 'synced',
+      payeeId: null,
+      categoryId: null,
+      transferAccountId: null,
+      split: false,
+      date: '2026-10-01',
+      payee: '',
+      category: '',
+      memo: null,
+      amount: -5,
+      cleared: false,
+      reconciled: false,
+      flag: null,
+    } as Transaction;
     expect(await changesOf(e)).toEqual({});
   });
 
   it('changing one field changes only that field', async () => {
     await fc.assert(
-      fc.asyncProperty(entry.filter((e) => !e.transferAccountId && !payeeless(e)), async (e) => {
-        expect(Object.keys(await changesOf(e, (h) => h.date(e.date === '2026-10-01' ? '2026-10-02' : '2026-10-01')))).toEqual(['date']);
-        expect(Object.keys(await changesOf(e, (h) => h.memo(`${e.memo ?? ''}x`)))).toEqual(['memo']);
-        expect(Object.keys(await changesOf(e, (h) => h.cleared(!e.cleared)))).toEqual(['cleared']);
-        expect(Object.keys(await changesOf(e, (h) => h.flag(e.flag === 'Red' ? 'Blue' : 'Red')))).toEqual(['flag']);
-        expect(Object.keys(await changesOf(e, (h) => h.amount(typed(cents(e.amount) + 100))))).toEqual(['amount']);
-      }),
+      fc.asyncProperty(
+        entry.filter((e) => !e.transferAccountId && !payeeless(e)),
+        async (e) => {
+          expect(
+            Object.keys(await changesOf(e, (h) => h.date(e.date === '2026-10-01' ? '2026-10-02' : '2026-10-01'))),
+          ).toEqual(['date']);
+          expect(Object.keys(await changesOf(e, (h) => h.memo(`${e.memo ?? ''}x`)))).toEqual(['memo']);
+          expect(Object.keys(await changesOf(e, (h) => h.cleared(!e.cleared)))).toEqual(['cleared']);
+          expect(Object.keys(await changesOf(e, (h) => h.flag(e.flag === 'Red' ? 'Blue' : 'Red')))).toEqual(['flag']);
+          expect(Object.keys(await changesOf(e, (h) => h.amount(typed(cents(e.amount) + 100))))).toEqual(['amount']);
+        },
+      ),
       { numRuns: runs(15) },
     );
   }, 60_000);
 
   it('a transfer is only ever saved with an amount for the side it was opened from', async () => {
     await fc.assert(
-      fc.asyncProperty(entry.filter((e) => e.transferAccountId !== null), fromSide, centsOf, async (e, seenFrom, newCents) => {
-        const row = seen(e, seenFrom);
-        const changes = await changesOf(row, (h) => h.amount(typed(newCents)));
-        expect(Object.keys(changes).every((k) => k === 'amount')).toBe(true);
-        if (changes.amount !== undefined) expect(Math.sign(changes.amount)).toBe(Math.sign(row.amount));
-      }),
+      fc.asyncProperty(
+        entry.filter((e) => e.transferAccountId !== null),
+        fromSide,
+        centsOf,
+        async (e, seenFrom, newCents) => {
+          const row = seen(e, seenFrom);
+          const changes = await changesOf(row, (h) => h.amount(typed(newCents)));
+          expect(Object.keys(changes).every((k) => k === 'amount')).toBe(true);
+          if (changes.amount !== undefined) expect(Math.sign(changes.amount)).toBe(Math.sign(row.amount));
+        },
+      ),
       { numRuns: runs(20) },
     );
   });
 });
 
 describe('protecting reconciled transactions', () => {
-  const reconciled = { id: 'T1', accountId: 'CHK', accountName: 'Checking', state: 'synced', payeeId: 'P1', categoryId: 'FOOD', transferAccountId: null, split: false, date: '2026-10-01', payee: 'Shop', category: 'Food', memo: null, amount: -5, cleared: true, reconciled: true, flag: null } as Transaction;
+  const reconciled = {
+    id: 'T1',
+    accountId: 'CHK',
+    accountName: 'Checking',
+    state: 'synced',
+    payeeId: 'P1',
+    categoryId: 'FOOD',
+    transferAccountId: null,
+    split: false,
+    date: '2026-10-01',
+    payee: 'Shop',
+    category: 'Food',
+    memo: null,
+    amount: -5,
+    cleared: true,
+    reconciled: true,
+    flag: null,
+  } as Transaction;
 
   it('asks before changing its amount', async () => {
     const hands = await sheet({ editing: reconciled });
@@ -269,7 +358,7 @@ describe('the date a new transaction opens on', () => {
     expect(await savedDate()).toBe(lists.today);
   });
 
-  it('an edit keeps the transaction\'s own date, whatever the start date', async () => {
+  it("an edit keeps the transaction's own date, whatever the start date", async () => {
     const editing = { ...fc.sample(entry, 1)[0], date: '2026-09-30' };
     const hands = await sheet({ editing, startDate: '2026-10-03' });
     const change = await hands.save();
@@ -280,26 +369,35 @@ describe('the date a new transaction opens on', () => {
 describe('saving a new transaction', () => {
   it('spending is negative, inflow positive, the amount is what was typed, and text is trimmed', async () => {
     await fc.assert(
-      fc.asyncProperty(fc.constantFrom<'out' | 'in'>('out', 'in'), centsOf, text, text, async (kind, amount, memo, name) => {
-        const t = await added(async (h) => {
-          await h.kind(kind);
-          await h.amount(typed(amount));
-          await h.memo(memo);
-          if (name) await (name === 'Shop' ? h.payee('Shop') : h.newPayee(name));
-          await h.category('Food');
-        });
-        expect(t.amount).toBe((kind === 'in' ? amount : -amount) / 100);
-        expect(t.memo).toBe(memo.trim() || null);
-        expect(t.payee).toBe(name.trim());
-        expect(t.transferAccountId).toBeNull();
-        for (const s of sheets.splice(0)) await s.close();
-      }),
+      fc.asyncProperty(
+        fc.constantFrom<'out' | 'in'>('out', 'in'),
+        centsOf,
+        text,
+        text,
+        async (kind, amount, memo, name) => {
+          const t = await added(async (h) => {
+            await h.kind(kind);
+            await h.amount(typed(amount));
+            await h.memo(memo);
+            if (name) await (name === 'Shop' ? h.payee('Shop') : h.newPayee(name));
+            await h.category('Food');
+          });
+          expect(t.amount).toBe((kind === 'in' ? amount : -amount) / 100);
+          expect(t.memo).toBe(memo.trim() || null);
+          expect(t.payee).toBe(name.trim());
+          expect(t.transferAccountId).toBeNull();
+          for (const s of sheets.splice(0)) await s.close();
+        },
+      ),
       { numRuns: runs(10) },
     );
   }, 60_000);
 
   it('a transfer carries no payee, and a category only when it crosses the budget boundary', async () => {
-    for (const [to, crosses] of [['Visa', false], ['House', true]] as const) {
+    for (const [to, crosses] of [
+      ['Visa', false],
+      ['House', true],
+    ] as const) {
       const hands = await sheet();
       await hands.payee('Shop');
       await hands.transferBetweenAccounts();
@@ -411,14 +509,32 @@ describe('what each tap does', () => {
 
   it('only a new transaction or an existing transfer may be a transfer', async () => {
     // Offering it on an existing spending made Save clear its category and keep it a payee transaction.
-    const spending = { id: 'T1', accountId: 'CHK', accountName: 'Checking', state: 'synced', date: '2026-10-01', amount: -50, payee: 'Shop', payeeId: 'P1', categoryId: 'FOOD', category: 'Food', transferAccountId: null, split: false, memo: null, cleared: false, flag: null } as Transaction;
+    const spending = {
+      id: 'T1',
+      accountId: 'CHK',
+      accountName: 'Checking',
+      state: 'synced',
+      date: '2026-10-01',
+      amount: -50,
+      payee: 'Shop',
+      payeeId: 'P1',
+      categoryId: 'FOOD',
+      category: 'Food',
+      transferAccountId: null,
+      split: false,
+      memo: null,
+      cleared: false,
+      flag: null,
+    } as Transaction;
     const fresh = await sheet();
     expect(fresh.kindsOffered()).toContain('transfer');
     expect(await fresh.transferOffered()).toBe(true);
     const existing = await sheet({ editing: spending });
     expect(existing.kindsOffered()).not.toContain('transfer');
     expect(await existing.transferOffered()).toBe(false);
-    const transfer = await sheet({ editing: { ...spending, payee: '', payeeId: null, categoryId: null, transferAccountId: 'VISA' } });
+    const transfer = await sheet({
+      editing: { ...spending, payee: '', payeeId: null, categoryId: null, transferAccountId: 'VISA' },
+    });
     expect(transfer.kindLocked()).toBe(true);
   });
 

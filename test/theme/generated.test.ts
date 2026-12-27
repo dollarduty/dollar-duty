@@ -5,7 +5,18 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FIXED, PALETTE } from '../../src/theme/palette';
-import { CONTRAST_FILE, contrastCss, END, LOOK_FILE, lookCss, PAGE_COLOUR_FILES, pageColour, START, TOKENS_FILE, tokensShared } from '../../tools/theme/render';
+import {
+  CONTRAST_FILE,
+  contrastCss,
+  END,
+  LOOK_FILE,
+  lookCss,
+  PAGE_COLOUR_FILES,
+  pageColour,
+  START,
+  TOKENS_FILE,
+  tokensShared,
+} from '../../tools/theme/render';
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 const read = (file: string) => readFileSync(join(ROOT, file), 'utf8');
@@ -15,7 +26,8 @@ describe('the generated colours are the palette’s', () => {
   it(TOKENS_FILE, () => expect(read(TOKENS_FILE) === tokensShared(PALETTE), STALE).toBe(true));
   it(CONTRAST_FILE, () => expect(read(CONTRAST_FILE) === contrastCss(PALETTE), STALE).toBe(true));
   it(LOOK_FILE, () => expect(read(LOOK_FILE) === lookCss(PALETTE, read(LOOK_FILE)), STALE).toBe(true));
-  for (const file of Object.keys(PAGE_COLOUR_FILES)) it(file, () => expect(read(file) === pageColour(file, read(file)), STALE).toBe(true));
+  for (const file of Object.keys(PAGE_COLOUR_FILES))
+    it(file, () => expect(read(file) === pageColour(file, read(file)), STALE).toBe(true));
 });
 
 // A light launch of the desktop opens on its white page, not the phone's cream: no cream flash before the first paint.
@@ -33,7 +45,8 @@ const EXEMPT = /^src\/theme\/|\.stories\.tsx$|\/(?:stories|playground|fixtures)\
 const TOKEN_FILES = [TOKENS_FILE, CONTRAST_FILE];
 const LITERAL = /#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})\b|\b(?:rgba?|hsla?|hwb|oklch|oklab|lab|lch|color)\(\s*[\d.]/gi;
 /** A colour by name in a stylesheet's value. In a mask, black is what shows, not a colour; the sheen lightens and darkens. */
-const NAMED = /\b(?:white|black|red|pink|magenta|purple|violet|orange|yellow|green|blue|navy|gr[ae]y|silver|gold|brown|crimson|salmon|coral|tomato|orchid|plum|maroon|teal)\b(?!-|\()/gi;
+const NAMED =
+  /\b(?:white|black|red|pink|magenta|purple|violet|orange|yellow|green|blue|navy|gr[ae]y|silver|gold|brown|crimson|salmon|coral|tomato|orchid|plum|maroon|teal)\b(?!-|\()/gi;
 const NOT_A_COLOUR = /^\s*(?:(?:-webkit-)?mask(?:-image)?|--save-fade|--dd-sheen|--note-glyph)\s*:/;
 
 /** The file with its comments blanked, line for line, and look.css without its generated block. */
@@ -71,7 +84,14 @@ describe('no shipped file writes a colour the palette does not make', () => {
         [...shipped(name).matchAll(/(?:^|[;{])\s*([-\w]+\s*:[^;{}]*)(?=[;}])/g)]
           .map(([, d]) => d)
           .filter((d) => !NOT_A_COLOUR.test(d))
-          .flatMap((d) => [...d.slice(d.indexOf(':')).replace(/var\([^)]*\)|--[-\w]+|(["']).*?\1/g, '').matchAll(NAMED)].map(([m]) => `${name} ${m} in ${d.trim()}`)),
+          .flatMap((d) =>
+            [
+              ...d
+                .slice(d.indexOf(':'))
+                .replace(/var\([^)]*\)|--[-\w]+|(["']).*?\1/g, '')
+                .matchAll(NAMED),
+            ].map(([m]) => `${name} ${m} in ${d.trim()}`),
+          ),
       );
     expect(found).toEqual([]);
   });

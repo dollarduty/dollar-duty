@@ -1,7 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import {
-  compareDeviceIds, compareForSort, compareVersions, dominates, dominatesStamp, equalVV, formatStamp, formatVV, get, join,
-  Knowledge, meet, parseStamp, parseVV,
+  compareDeviceIds,
+  compareForSort,
+  compareVersions,
+  dominates,
+  dominatesStamp,
+  equalVV,
+  formatStamp,
+  formatVV,
+  get,
+  join,
+  Knowledge,
+  meet,
+  parseStamp,
+  parseVV,
 } from '../../src/engine/sync/vv';
 
 const vv = (text: string) => parseVV(text) ?? new Map<string, number>();
@@ -42,7 +54,15 @@ describe('stamps', () => {
 
 describe('knowledge', () => {
   it('is written sorted by device, zeros included', () => {
-    expect(formatVV(new Map([['B', 0], ['A', 12], ['0', 4]]))).toBe('0-4,A-12,B-0');
+    expect(
+      formatVV(
+        new Map([
+          ['B', 0],
+          ['A', 12],
+          ['0', 4],
+        ]),
+      ),
+    ).toBe('0-4,A-12,B-0');
     expect(formatVV(new Map())).toBe('');
   });
 
@@ -54,7 +74,10 @@ describe('knowledge', () => {
   });
 
   it('counts a device listed twice at its highest', () => {
-    expect([...parseVV('A-3,B-1,A-9, A-4')!]).toEqual([['A', 9], ['B', 1]]);
+    expect([...parseVV('A-3,B-1,A-9, A-4')!]).toEqual([
+      ['A', 9],
+      ['B', 1],
+    ]);
   });
 
   it('refuses text with a bad stamp in it', () => {

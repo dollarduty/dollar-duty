@@ -27,7 +27,8 @@ function StorageNote() {
   return (
     <section className="ios-section">
       <p className="ios-section-footer">
-        Your browser may clear changes that haven’t synced if you don’t open the app for a week. Sync soon, or add Dollar Duty to your Home Screen to keep them safe.
+        Your browser may clear changes that haven’t synced if you don’t open the app for a week. Sync soon, or add
+        Dollar Duty to your Home Screen to keep them safe.
       </p>
     </section>
   );
@@ -37,7 +38,19 @@ function StorageNote() {
 const irregularWarning = (n: number) =>
   `${n === 1 ? '1 amount in this budget is' : `${n} amounts in this budget are`} finer than the currency’s smallest unit. YNAB4 rounds as it adds them up, so a total here may differ from YNAB4 by that unit.`;
 
-export function SettingsHome({ view, push, onSync, signingOut, onSignOut }: { view: BudgetView; push: Push; onSync: () => void; signingOut: boolean; onSignOut: () => void }) {
+export function SettingsHome({
+  view,
+  push,
+  onSync,
+  signingOut,
+  onSignOut,
+}: {
+  view: BudgetView;
+  push: Push;
+  onSync: () => void;
+  signingOut: boolean;
+  onSignOut: () => void;
+}) {
   return (
     <div className="ios-page-body">
       <BudgetSection view={view} push={push} onSync={onSync} />
@@ -74,13 +87,24 @@ function BudgetSection({ view, push, onSync }: { view: BudgetView; push: Push; o
         </div>
         <div className="ios-row">
           <span className="ios-row-label">Last Sync</span>
-          <span className="ios-row-value">{sync.kind === 'syncing' ? 'Syncing…' : sync.kind === 'waiting' ? 'Waiting for another tab' : sinceLabel(sync.lastSync)}</span>
+          <span className="ios-row-value">
+            {sync.kind === 'syncing'
+              ? 'Syncing…'
+              : sync.kind === 'waiting'
+                ? 'Waiting for another tab'
+                : sinceLabel(sync.lastSync)}
+          </span>
         </div>
         <div className="ios-row">
           <span className="ios-row-label">Waiting to Upload</span>
           <span className="ios-row-value">{view.waiting}</span>
         </div>
-        <button type="button" className="ios-row tinted" disabled={sync.kind === 'syncing' || sync.kind === 'waiting'} onClick={onSync}>
+        <button
+          type="button"
+          className="ios-row tinted"
+          disabled={sync.kind === 'syncing' || sync.kind === 'waiting'}
+          onClick={onSync}
+        >
           <span className="ios-row-label grow">{sync.kind === 'syncing' ? 'Syncing…' : 'Sync Now'}</span>
         </button>
         <button type="button" className="ios-row" onClick={() => push('plan')}>
@@ -133,7 +157,9 @@ function DeviceSection({ view, push }: { view: BudgetView; push: Push }) {
           {lettersWarning(letters)}
         </p>
       ) : (
-        <p className="ios-section-footer">Other Dollar Duty devices on this budget show this name. YNAB4 doesn’t show device names.</p>
+        <p className="ios-section-footer">
+          Other Dollar Duty devices on this budget show this name. YNAB4 doesn’t show device names.
+        </p>
       )}
     </section>
   );
@@ -166,20 +192,43 @@ function AppSection({ view, push }: { view: BudgetView; push: Push }) {
       <div className="ios-group">
         <button type="button" className="ios-row" onClick={() => push('account')}>
           <span className="ios-row-label">Default Account</span>
-          <span className="ios-row-value">{accounts.find((a) => a.id === (view.defaultAccount ?? null))?.name ?? 'Last Used'}</span>
+          <span className="ios-row-value">
+            {accounts.find((a) => a.id === (view.defaultAccount ?? null))?.name ?? 'Last Used'}
+          </span>
           <Chevron />
         </button>
         <label className="ios-row">
           <span className="ios-row-label grow">Haptics</span>
-          <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={prefs.haptics} checked={prefs.haptics} onChange={(e) => change({ haptics: e.currentTarget.checked })} />
+          <input
+            type="checkbox"
+            {...{ switch: '' }}
+            role="switch"
+            aria-checked={prefs.haptics}
+            checked={prefs.haptics}
+            onChange={(e) => change({ haptics: e.currentTarget.checked })}
+          />
         </label>
         <label className="ios-row">
           <span className="ios-row-label grow">Calculator Keys</span>
-          <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={prefs.mathKeys} checked={prefs.mathKeys} onChange={(e) => change({ mathKeys: e.currentTarget.checked })} />
+          <input
+            type="checkbox"
+            {...{ switch: '' }}
+            role="switch"
+            aria-checked={prefs.mathKeys}
+            checked={prefs.mathKeys}
+            onChange={(e) => change({ mathKeys: e.currentTarget.checked })}
+          />
         </label>
         <label className="ios-row">
           <span className="ios-row-label grow">Open to New Transaction</span>
-          <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={prefs.openToEntry} checked={prefs.openToEntry} onChange={(e) => change({ openToEntry: e.currentTarget.checked })} />
+          <input
+            type="checkbox"
+            {...{ switch: '' }}
+            role="switch"
+            aria-checked={prefs.openToEntry}
+            checked={prefs.openToEntry}
+            onChange={(e) => change({ openToEntry: e.currentTarget.checked })}
+          />
         </label>
         <button type="button" className="ios-row" onClick={() => push('appearance')}>
           <span className="ios-row-label">Appearance</span>

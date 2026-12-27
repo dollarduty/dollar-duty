@@ -19,7 +19,8 @@ import { DINING, GROCERIES, RENT, sampleBudget } from '../support/sample-budget'
 const month = (b: BudgetData, m: string) => b.months.find((x) => x.month === m)!;
 const account = (b: BudgetData, id: string) => b.accounts.find((a) => a.id === id)!;
 /** What desktop shows for the folder: everything synced, nothing waiting. */
-const desktopShows = async (io = sampleBudget()) => readBudget((await openFolder(io, BUDGET, { as: 'desktop' })).entities, undefined, {}, ORIGIN_MONTH);
+const desktopShows = async (io = sampleBudget()) =>
+  readBudget((await openFolder(io, BUDGET, { as: 'desktop' })).entities, undefined, {}, ORIGIN_MONTH);
 
 describe('the synced budget', () => {
   it('lists accounts with their balances, categories with Income first, and payees', async () => {
@@ -34,13 +35,18 @@ describe('the synced budget', () => {
       ['Income', true],
       ['Income', true],
     ]);
-    expect(b.categories).toContainEqual({ id: GROCERIES, name: 'Groceries', group: 'Everyday Expenses', income: false });
+    expect(b.categories).toContainEqual({
+      id: GROCERIES,
+      name: 'Groceries',
+      group: 'Everyday Expenses',
+      income: false,
+    });
     expect(b.payees).toEqual([]);
     expect(b.currency).toMatchObject({ locale: 'en_US', iso: null, digits: 2, dateLocale: 'en_US', code: 'USD' });
     expect(b.waiting).toBe(0);
   });
 
-  it("orders payees as desktop does (Payee.compareTo: case-insensitive), the same on a phone set to another language", async () => {
+  it('orders payees as desktop does (Payee.compareTo: case-insensitive), the same on a phone set to another language', async () => {
     const synced = new Map((await openFolder(sampleBudget(), BUDGET, { as: 'desktop' })).entities);
     for (const [i, name] of ['Zinc', 'Äpple', 'apple', 'Apricot', 'Item 10', 'Item 9'].entries()) {
       synced.set(`P${i}`, { entityId: `P${i}`, entityType: 'payee', entityVersion: 'A-1', name, enabled: true });
@@ -51,7 +57,14 @@ describe('the synced budget', () => {
       return swedish.compare(String(this), other);
     });
     try {
-      expect(readBudget(synced, undefined, {}, ORIGIN_MONTH).payees.map((p) => p.name)).toEqual(['apple', 'Äpple', 'Apricot', 'Item 10', 'Item 9', 'Zinc']);
+      expect(readBudget(synced, undefined, {}, ORIGIN_MONTH).payees.map((p) => p.name)).toEqual([
+        'apple',
+        'Äpple',
+        'Apricot',
+        'Item 10',
+        'Item 9',
+        'Zinc',
+      ]);
     } finally {
       spy.mockRestore();
     }
@@ -59,7 +72,12 @@ describe('the synced budget', () => {
 
   it("works out each month with desktop's rules", async () => {
     const b = await desktopShows();
-    expect(month(b, '2026-09')).toMatchObject({ notBudgetedLastMonth: 200, overspentLastMonth: 50, budgeted: 100, availableToBudget: 50 });
+    expect(month(b, '2026-09')).toMatchObject({
+      notBudgetedLastMonth: 200,
+      overspentLastMonth: 50,
+      budgeted: 100,
+      availableToBudget: 50,
+    });
     expect(month(b, '2026-09').categories[RENT]).toEqual([0, -30, -30, 'carry']);
     expect(month(b, '2026-10').categories[DINING]).toEqual([0, -5, -5, 'cash']);
   });
@@ -85,7 +103,14 @@ describe('the synced budget', () => {
       [
         { entityId: 'a1', entityType: 'account', accountType: 'Checking', accountName: 'Checking', onBudget: true },
         { entityId: 'MB/2026-10', entityType: 'monthlyBudget', month: '2026-10-01' },
-        { entityId: 't1', entityType: 'transaction', accountId: 'a1', date: '2026-10-01', amount: -25, categoryId: null },
+        {
+          entityId: 't1',
+          entityType: 'transaction',
+          accountId: 'a1',
+          date: '2026-10-01',
+          amount: -25,
+          categoryId: null,
+        },
       ].map((e) => [e.entityId, { entityVersion: 'A-1', ...e } as Entity]),
     );
     const m = readBudget(entities, undefined, {}, ORIGIN_MONTH).months.find((x) => x.month === '2026-10')!;
@@ -101,9 +126,38 @@ describe('the synced budget', () => {
       [
         { entityId: 'a1', entityType: 'account', accountType: 'Checking', accountName: 'Checking', onBudget: true },
         { entityId: 'MB/2026-10', entityType: 'monthlyBudget', month: '2026-10-01' },
-        { entityId: 'imp', entityType: 'transaction', accountId: 'a1', date: '2026-10-02', amount: -5, categoryId: null, accepted: false, source: 'Imported', cleared: 'Cleared' },
-        { entityId: 'S1_2026-10-03_1', entityType: 'transaction', accountId: 'a1', date: '2026-10-03', amount: -7, categoryId: null, accepted: false, dateEnteredFromSchedule: '2026-10-03', cleared: 'Uncleared' },
-        { entityId: 'own', entityType: 'transaction', accountId: 'a1', date: '2026-10-01', amount: -9, categoryId: null, accepted: true, cleared: 'Uncleared' },
+        {
+          entityId: 'imp',
+          entityType: 'transaction',
+          accountId: 'a1',
+          date: '2026-10-02',
+          amount: -5,
+          categoryId: null,
+          accepted: false,
+          source: 'Imported',
+          cleared: 'Cleared',
+        },
+        {
+          entityId: 'S1_2026-10-03_1',
+          entityType: 'transaction',
+          accountId: 'a1',
+          date: '2026-10-03',
+          amount: -7,
+          categoryId: null,
+          accepted: false,
+          dateEnteredFromSchedule: '2026-10-03',
+          cleared: 'Uncleared',
+        },
+        {
+          entityId: 'own',
+          entityType: 'transaction',
+          accountId: 'a1',
+          date: '2026-10-01',
+          amount: -9,
+          categoryId: null,
+          accepted: true,
+          cleared: 'Uncleared',
+        },
       ].map((e) => [e.entityId, { entityVersion: 'A-1', ...e } as Entity]),
     );
     const b = readBudget(entities, undefined, {}, ORIGIN_MONTH);
@@ -117,17 +171,36 @@ describe('the synced budget', () => {
   it('exposes hidden categories under their own group, names unmangled', () => {
     const entities = new Map<string, Entity>(
       [
-        { entityId: 'MasterCategory/__Hidden__', entityType: 'masterCategory', name: 'Hidden Categories', type: 'OUTFLOW' },
+        {
+          entityId: 'MasterCategory/__Hidden__',
+          entityType: 'masterCategory',
+          name: 'Hidden Categories',
+          type: 'OUTFLOW',
+        },
         { entityId: 'm1', entityType: 'masterCategory', name: 'Everyday Expenses', type: 'OUTFLOW' },
         { entityId: 'a1', entityType: 'account', accountType: 'Checking', accountName: 'Checking', onBudget: true },
         { entityId: 'MB/2026-10', entityType: 'monthlyBudget', month: '2026-10-01' },
         { entityId: 'c1', entityType: 'category', name: 'Groceries', masterCategoryId: 'm1' },
-        { entityId: 'hc1', entityType: 'category', name: 'Everyday Expenses ` Groceries ` m1', masterCategoryId: 'MasterCategory/__Hidden__' },
-        { entityId: 't1', entityType: 'transaction', accountId: 'a1', date: '2026-10-01', amount: -10, categoryId: 'hc1' },
+        {
+          entityId: 'hc1',
+          entityType: 'category',
+          name: 'Everyday Expenses ` Groceries ` m1',
+          masterCategoryId: 'MasterCategory/__Hidden__',
+        },
+        {
+          entityId: 't1',
+          entityType: 'transaction',
+          accountId: 'a1',
+          date: '2026-10-01',
+          amount: -10,
+          categoryId: 'hc1',
+        },
       ].map((e) => [e.entityId, { entityVersion: 'A-1', ...e } as Entity]),
     );
     const b = readBudget(entities, undefined, {}, ORIGIN_MONTH);
-    expect(b.hiddenCategories).toEqual([{ id: 'hc1', name: 'Everyday Expenses: Groceries', group: 'Hidden Categories', income: false }]);
+    expect(b.hiddenCategories).toEqual([
+      { id: 'hc1', name: 'Everyday Expenses: Groceries', group: 'Hidden Categories', income: false },
+    ]);
     expect(b.categories.some((c) => c.id === 'hc1')).toBe(false);
     const m = b.months.find((x) => x.month === '2026-10')!;
     expect(m.categories.hc1).toEqual([0, -10, -10, 'cash']);
@@ -146,7 +219,14 @@ describe('the synced budget', () => {
   it("lists an account's transactions newest first, as desktop labels them", async () => {
     const chk = account(await desktopShows(), 'CHK');
     expect(chk.transactions.map((t) => t.id)).toEqual(['T8', 'T6', 'T5', 'T3', 'T2', 'T1']);
-    expect(chk.transactions[0]).toMatchObject({ category: 'Split (2)', split: true, amount: -15, cleared: false, state: 'synced', accountName: 'Checking' });
+    expect(chk.transactions[0]).toMatchObject({
+      category: 'Split (2)',
+      split: true,
+      amount: -15,
+      cleared: false,
+      state: 'synced',
+      accountName: 'Checking',
+    });
     expect(chk.transactions[1]).toMatchObject({ category: 'Income for October', amount: 500 });
     expect(chk.more).toBe(false);
   });
@@ -166,11 +246,20 @@ describe('waiting changes show at once', () => {
   });
 
   it('a new transaction: in its account as waiting, in its category, and in the list of what is unsent', async () => {
-    const b = (await offlinePhone()).change(add({ amount: -25, categoryId: GROCERIES, payee: { id: null, name: 'Corner Shop' }, memo: 'milk' }));
+    const b = (await offlinePhone()).change(
+      add({ amount: -25, categoryId: GROCERIES, payee: { id: null, name: 'Corner Shop' }, memo: 'milk' }),
+    );
     const chk = account(b, 'CHK');
     expect(chk.uncleared).toBe(580);
     const id = b.unsent[0].id;
-    expect(chk.transactions[0]).toMatchObject({ id, payee: 'Corner Shop', category: 'Groceries', memo: 'milk', amount: -25, state: 'waiting' });
+    expect(chk.transactions[0]).toMatchObject({
+      id,
+      payee: 'Corner Shop',
+      category: 'Groceries',
+      memo: 'milk',
+      amount: -25,
+      state: 'waiting',
+    });
     expect(month(b, '2026-10').categories[GROCERIES]).toEqual([50, -35, 15]);
     expect(b.unsent.map((r) => [r.id, r.payee, r.accountName])).toEqual([[id, 'Corner Shop', 'Checking']]);
     expect(b.activity.some((r) => r.id === id)).toBe(false);
@@ -180,18 +269,38 @@ describe('waiting changes show at once', () => {
   it('a transfer: waiting in both accounts, once in what is unsent', async () => {
     const b = (await offlinePhone()).change(add({ transferAccountId: 'VISA', amount: -100 }));
     expect(b.unsent).toHaveLength(1);
-    expect(account(b, 'CHK').transactions[0]).toMatchObject({ id: b.unsent[0].id, payee: 'Transfer : Visa', category: 'Transfer', state: 'waiting', transferAccountId: 'VISA' });
-    expect(account(b, 'VISA').transactions[0]).toMatchObject({ payee: 'Transfer : Checking', amount: 100, state: 'waiting' });
+    expect(account(b, 'CHK').transactions[0]).toMatchObject({
+      id: b.unsent[0].id,
+      payee: 'Transfer : Visa',
+      category: 'Transfer',
+      state: 'waiting',
+      transferAccountId: 'VISA',
+    });
+    expect(account(b, 'VISA').transactions[0]).toMatchObject({
+      payee: 'Transfer : Checking',
+      amount: 100,
+      state: 'waiting',
+    });
   });
 
   it('an edit: the new values, marked as changed, on both sides of a transfer', async () => {
     const phone = await offlinePhone();
     phone.change(add({ transferAccountId: 'VISA', date: '2026-10-10', amount: -100 }));
-    const id = (await phone.online()).accounts.find((a) => a.id === 'CHK')!.transactions.find((t) => t.amount === -100)!.id;
+    const id = (await phone.online()).accounts
+      .find((a) => a.id === 'CHK')!
+      .transactions.find((t) => t.amount === -100)!.id;
     phone.origin.online = false;
     const b = phone.change({ edit: id, set: { amount: -80, memo: 'card' } }, { edit: 'T2', set: { cleared: true } });
-    expect(account(b, 'CHK').transactions.find((t) => t.id === id)).toMatchObject({ amount: -80, memo: 'card', state: 'edited' });
-    expect(account(b, 'VISA').transactions.find((t) => t.transferAccountId === 'CHK')).toMatchObject({ amount: 80, memo: 'card', state: 'edited' });
+    expect(account(b, 'CHK').transactions.find((t) => t.id === id)).toMatchObject({
+      amount: -80,
+      memo: 'card',
+      state: 'edited',
+    });
+    expect(account(b, 'VISA').transactions.find((t) => t.transferAccountId === 'CHK')).toMatchObject({
+      amount: 80,
+      memo: 'card',
+      state: 'edited',
+    });
     expect(b.activity.find((t) => t.id === 'T2')).toMatchObject({ cleared: true, state: 'edited' });
     expect(account(b, 'CHK').cleared).toBe(-350);
   });
@@ -203,9 +312,15 @@ describe('waiting changes show at once', () => {
   });
 
   it('notes on a month and on a category in it', async () => {
-    const b = (await offlinePhone()).change({ note: 'Diwali month', month: '2026-10', categoryId: null }, { note: 'sweets', month: '2026-10', categoryId: GROCERIES });
+    const b = (await offlinePhone()).change(
+      { note: 'Diwali month', month: '2026-10', categoryId: null },
+      { note: 'sweets', month: '2026-10', categoryId: GROCERIES },
+    );
     expect(month(b, '2026-10')).toMatchObject({ note: 'Diwali month', notes: { [GROCERIES]: 'sweets' } });
-    const removed = (await offlinePhone()).change({ note: 'Diwali month', month: '2026-10', categoryId: null }, { note: '', month: '2026-10', categoryId: null });
+    const removed = (await offlinePhone()).change(
+      { note: 'Diwali month', month: '2026-10', categoryId: null },
+      { note: '', month: '2026-10', categoryId: null },
+    );
     expect(month(removed, '2026-10').note).toBe('');
   });
 
@@ -215,16 +330,26 @@ describe('waiting changes show at once', () => {
     // Desktop deletes the card account before the transfer goes up.
     desktopWrites(phone.io, [{ entityType: 'account', entityId: 'VISA', accountName: 'Visa', isTombstone: true }]);
     const b = await phone.online();
-    expect(b.unsent).toMatchObject([{ payee: 'Transfer : Visa', accountName: 'Checking', amount: -5, state: 'waiting' }]);
+    expect(b.unsent).toMatchObject([
+      { payee: 'Transfer : Visa', accountName: 'Checking', amount: -5, state: 'waiting' },
+    ]);
     expect(account(b, 'CHK').uncleared).toBe(605);
   });
 });
 
 describe('the account a new transaction starts in', () => {
   it('is the default if set and still there, else the last used, else the first', async () => {
-    expect((await offlinePhone(sampleBudget(), { defaultAccounts: { [BUDGET]: 'VISA' } })).change(add({ accountId: 'CHK' })).newTransactionAccount).toBe('VISA');
-    expect((await offlinePhone(sampleBudget(), { defaultAccounts: { [BUDGET]: 'GONE' } })).change(add({ accountId: 'CHK' })).newTransactionAccount).toBe('CHK');
-    expect((await offlinePhone(sampleBudget())).budget.view().newTransactionAccount).toBe('3192A8BB-0172-7830-F16F-9A65B6B6911B');
+    expect(
+      (await offlinePhone(sampleBudget(), { defaultAccounts: { [BUDGET]: 'VISA' } })).change(add({ accountId: 'CHK' }))
+        .newTransactionAccount,
+    ).toBe('VISA');
+    expect(
+      (await offlinePhone(sampleBudget(), { defaultAccounts: { [BUDGET]: 'GONE' } })).change(add({ accountId: 'CHK' }))
+        .newTransactionAccount,
+    ).toBe('CHK');
+    expect((await offlinePhone(sampleBudget())).budget.view().newTransactionAccount).toBe(
+      '3192A8BB-0172-7830-F16F-9A65B6B6911B',
+    );
   });
 });
 
@@ -245,7 +370,17 @@ describe('all accounts in one list', () => {
           ['t3', 'a2', '2026-10-16', -50.5, 'Uncleared', 'p1'],
           ['t4', 'a2', '2026-10-16', 1000, 'Cleared', 'p1'],
         ] as const
-      ).map(([id, acct, date, amount, cleared, payee]) => ({ entityId: id, entityType: 'transaction', accountId: acct, date, amount, cleared, payeeId: payee, categoryId: 'c1', memo: id === 't2' ? 'Bread' : null })),
+      ).map(([id, acct, date, amount, cleared, payee]) => ({
+        entityId: id,
+        entityType: 'transaction',
+        accountId: acct,
+        date,
+        amount,
+        cleared,
+        payeeId: payee,
+        categoryId: 'c1',
+        memo: id === 't2' ? 'Bread' : null,
+      })),
     ].map((e) => [e.entityId, { entityVersion: 'A-1', ...e } as Entity]),
   );
   const activity = () => readBudget(entities, undefined, {}, ORIGIN_MONTH).activity;
@@ -263,7 +398,17 @@ describe('all accounts in one list', () => {
 
   it('keeps older uncleared transactions beyond what each account shows', () => {
     const many = new Map(entities);
-    for (let i = 0; i < 70; i++) many.set(`x${i}`, { entityId: `x${i}`, entityType: 'transaction', entityVersion: 'A-1', accountId: 'a1', date: '2026-11-01', amount: -1, cleared: 'Cleared', categoryId: 'c1' } as Entity);
+    for (let i = 0; i < 70; i++)
+      many.set(`x${i}`, {
+        entityId: `x${i}`,
+        entityType: 'transaction',
+        entityVersion: 'A-1',
+        accountId: 'a1',
+        date: '2026-11-01',
+        amount: -1,
+        cleared: 'Cleared',
+        categoryId: 'c1',
+      } as Entity);
     const b = readBudget(many, undefined, {}, ORIGIN_MONTH);
     expect(b.accounts.find((a) => a.id === 'a1')!.transactions).toHaveLength(60);
     expect(b.accounts.find((a) => a.id === 'a1')!.more).toBe(true);
@@ -274,7 +419,16 @@ describe('all accounts in one list', () => {
     const many = new Map(entities);
     for (let i = 0; i < 70; i++) {
       const day = String(1 + (i % 28)).padStart(2, '0');
-      many.set(`x${i}`, { entityId: `x${i}`, entityType: 'transaction', entityVersion: 'A-1', accountId: 'a1', date: `2026-0${1 + Math.floor(i / 28)}-${day}`, amount: -1 - i, cleared: 'Cleared', categoryId: 'c1' } as Entity);
+      many.set(`x${i}`, {
+        entityId: `x${i}`,
+        entityType: 'transaction',
+        entityVersion: 'A-1',
+        accountId: 'a1',
+        date: `2026-0${1 + Math.floor(i / 28)}-${day}`,
+        amount: -1 - i,
+        cleared: 'Cleared',
+        categoryId: 'c1',
+      } as Entity);
     }
     const b = readBudget(many, undefined, {}, ORIGIN_MONTH);
     const a1 = b.accounts.find((a) => a.id === 'a1')!;
@@ -305,18 +459,72 @@ describe('all accounts in one list', () => {
 // Activity's list is desktop's all-accounts register from its newest row, in whole days: what a busy account did last
 // week is there before what a quiet one did years ago, and an old uncleared row waits for its turn.
 describe('the all-accounts register, a page at a time', () => {
-  const day = (i: number) => new Date(Date.UTC(2026, 9, 28) - Math.floor(i / 5) * 86_400_000).toISOString().slice(0, 10);
+  const day = (i: number) =>
+    new Date(Date.UTC(2026, 9, 28) - Math.floor(i / 5) * 86_400_000).toISOString().slice(0, 10);
   const register = new Map<string, Entity>([
-    ...(['busy', 'quiet'] as const).map((id, i) => [id, { entityId: id, entityType: 'account', entityVersion: 'A-1', accountName: id, accountType: 'Checking', onBudget: true, sortableIndex: i }] as [string, Entity]),
+    ...(['busy', 'quiet'] as const).map(
+      (id, i) =>
+        [
+          id,
+          {
+            entityId: id,
+            entityType: 'account',
+            entityVersion: 'A-1',
+            accountName: id,
+            accountType: 'Checking',
+            onBudget: true,
+            sortableIndex: i,
+          },
+        ] as [string, Entity],
+    ),
     // The busy account: five a day for 60 days. The quiet one: one row a year for 70 years, the oldest left uncleared.
-    ...Array.from({ length: 300 }, (_, i) => [`b${i}`, { entityId: `b${i}`, entityType: 'transaction', entityVersion: 'A-1', accountId: 'busy', date: day(i), amount: -1 - i, cleared: 'Cleared', categoryId: 'c1' }] as [string, Entity]),
-    ...Array.from({ length: 70 }, (_, i) => [`q${i}`, { entityId: `q${i}`, entityType: 'transaction', entityVersion: 'A-1', accountId: 'quiet', date: `${2025 - i}-06-01`, amount: -5, cleared: i === 69 ? 'Uncleared' : 'Reconciled', categoryId: 'c1' }] as [string, Entity]),
+    ...Array.from(
+      { length: 300 },
+      (_, i) =>
+        [
+          `b${i}`,
+          {
+            entityId: `b${i}`,
+            entityType: 'transaction',
+            entityVersion: 'A-1',
+            accountId: 'busy',
+            date: day(i),
+            amount: -1 - i,
+            cleared: 'Cleared',
+            categoryId: 'c1',
+          },
+        ] as [string, Entity],
+    ),
+    ...Array.from(
+      { length: 70 },
+      (_, i) =>
+        [
+          `q${i}`,
+          {
+            entityId: `q${i}`,
+            entityType: 'transaction',
+            entityVersion: 'A-1',
+            accountId: 'quiet',
+            date: `${2025 - i}-06-01`,
+            amount: -5,
+            cleared: i === 69 ? 'Uncleared' : 'Reconciled',
+            categoryId: 'c1',
+          },
+        ] as [string, Entity],
+    ),
   ]);
-  const everything = () => [...readBudget(register, emptyLog(), {}, ORIGIN_MONTH).activity, ...olderRows(register, emptyLog(), 'all', null, 10_000).rows];
+  const everything = () => [
+    ...readBudget(register, emptyLog(), {}, ORIGIN_MONTH).activity,
+    ...olderRows(register, emptyLog(), 'all', null, 10_000).rows,
+  ];
 
   it('starts with the newest whole days of every account, and no older row', () => {
     const b = readBudget(register, emptyLog(), {}, ORIGIN_MONTH);
-    expect(b.activity.map((t) => t.id)).toEqual(everything().slice(0, b.activity.length).map((t) => t.id));
+    expect(b.activity.map((t) => t.id)).toEqual(
+      everything()
+        .slice(0, b.activity.length)
+        .map((t) => t.id),
+    );
     expect(b.activity.length).toBeGreaterThanOrEqual(40);
     expect(b.activity.length % 5).toBe(0);
     expect(b.activity.every((t) => t.accountId === 'busy')).toBe(true);
@@ -333,7 +541,10 @@ describe('the all-accounts register, a page at a time', () => {
       const page = olderRows(register, emptyLog(), 'all', before, 3);
       // A page ends where a day does.
       expect(page.rows.length).toBeGreaterThanOrEqual(1);
-      if (page.more) expect(olderRows(register, emptyLog(), 'all', page.rows.at(-1)!.id, 1).rows[0].date).not.toBe(page.rows.at(-1)!.date);
+      if (page.more)
+        expect(olderRows(register, emptyLog(), 'all', page.rows.at(-1)!.id, 1).rows[0].date).not.toBe(
+          page.rows.at(-1)!.date,
+        );
       rows.push(...page.rows);
       before = page.rows.at(-1)!.id;
       if (!page.more) break;
@@ -346,7 +557,10 @@ describe('the all-accounts register, a page at a time', () => {
   it('reads the budget again once a change waits or a sync brings another', () => {
     const before = readBudget(register, emptyLog(), {}, ORIGIN_MONTH).activity[0];
     const synced = new Map(register).set('b0', { ...register.get('b0')!, memo: 'from desktop' });
-    expect(readBudget(synced, emptyLog(), {}, ORIGIN_MONTH).activity[0]).toMatchObject({ id: before.id, memo: 'from desktop' });
+    expect(readBudget(synced, emptyLog(), {}, ORIGIN_MONTH).activity[0]).toMatchObject({
+      id: before.id,
+      memo: 'from desktop',
+    });
   });
 });
 
@@ -359,7 +573,8 @@ describe('what a read keeps for the next', () => {
   };
   const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
   type Step = { synced: (m: Map<string, Entity>, i: number) => void } | { change: Change };
-  const ofType = (m: Map<string, Entity>, type: string) => [...m.values()].filter((e) => e.entityType === type && !e.isTombstone);
+  const ofType = (m: Map<string, Entity>, type: string) =>
+    [...m.values()].filter((e) => e.entityType === type && !e.isTombstone);
   const touch = (type: string, set: (e: Entity, i: number) => Partial<Entity>): Step => ({
     synced: (m, i) => {
       const list = ofType(m, type);
@@ -373,11 +588,21 @@ describe('what a read keeps for the next', () => {
     fc.constant(touch('account', (_, i) => ({ accountName: `Renamed ${i}` }))),
     fc.constant(touch('transaction', (_, i) => ({ memo: `from desktop ${i}`, amount: -i }))),
     fc.constant(touch('transaction', () => ({ isTombstone: true }))),
-    fc.constant<Step>({ synced: (m, i) => {
-      const t = ofType(m, 'transaction')[0];
-      if (t) m.set(`NEW-${i}`, { ...t, entityId: `NEW-${i}`, date: '2026-10-10', amount: -7 });
-    } }),
-    fc.record({ edit: fc.constantFrom('T2', 'T3', 'T4', 'T5', 'T6'), set: fc.record({ amount: fc.constantFrom(-1, -350), memo: fc.constantFrom('', 'changed'), cleared: fc.boolean() }, { requiredKeys: [] }) }).map((change): Step => ({ change })),
+    fc.constant<Step>({
+      synced: (m, i) => {
+        const t = ofType(m, 'transaction')[0];
+        if (t) m.set(`NEW-${i}`, { ...t, entityId: `NEW-${i}`, date: '2026-10-10', amount: -7 });
+      },
+    }),
+    fc
+      .record({
+        edit: fc.constantFrom('T2', 'T3', 'T4', 'T5', 'T6'),
+        set: fc.record(
+          { amount: fc.constantFrom(-1, -350), memo: fc.constantFrom('', 'changed'), cleared: fc.boolean() },
+          { requiredKeys: [] },
+        ),
+      })
+      .map((change): Step => ({ change })),
     fc.constant<Step>({ change: add({ date: '2026-10-21', amount: -3 }) }),
   );
 
@@ -398,7 +623,9 @@ describe('what a read keeps for the next', () => {
           const kept = readBudget(synced, log, {}, ORIGIN_MONTH);
           // As plain data: the currency's functions come from each copy of the module.
           expect(plain(kept)).toEqual(plain((await fresh())(synced, log, {}, ORIGIN_MONTH)));
-          expect(olderRows(synced, log, 'all', null, 10_000)).toEqual((await import('../../src/engine/budget/view/view')).olderRows(synced, log, 'all', null, 10_000));
+          expect(olderRows(synced, log, 'all', null, 10_000)).toEqual(
+            (await import('../../src/engine/budget/view/view')).olderRows(synced, log, 'all', null, 10_000),
+          );
         }
       }),
       { numRuns: runs(100) },
@@ -414,14 +641,46 @@ describe('before and after the sync', () => {
   const date = fc.constantFrom('2026-08-15', '2026-09-30', '2026-10-01', '2026-11-20', '2026-12-05');
   const category = fc.constantFrom(null, GROCERIES, RENT, DINING, 'Category/__ImmediateIncome__');
   const transaction = fc
-    .record({ accountId, transfer: fc.option(accountId), date, amount, categoryId: category, payee: fc.constantFrom(null, 'Corner Shop', 'Grocer'), cleared: fc.boolean() })
-    .map((t) => add({ accountId: t.accountId, transferAccountId: t.transfer, date: t.date, amount: t.amount, categoryId: t.categoryId, payee: t.payee ? { id: null, name: t.payee } : null, cleared: t.cleared }));
-  const budget: fc.Arbitrary<Change> = fc.record({ month: fc.constantFrom('2026-09', '2026-10', '2026-11', '2026-12'), categoryId: fc.constantFrom(GROCERIES, RENT, DINING), budget: fc.integer({ min: 0, max: 100000 }).map((x) => x / 100) });
+    .record({
+      accountId,
+      transfer: fc.option(accountId),
+      date,
+      amount,
+      categoryId: category,
+      payee: fc.constantFrom(null, 'Corner Shop', 'Grocer'),
+      cleared: fc.boolean(),
+    })
+    .map((t) =>
+      add({
+        accountId: t.accountId,
+        transferAccountId: t.transfer,
+        date: t.date,
+        amount: t.amount,
+        categoryId: t.categoryId,
+        payee: t.payee ? { id: null, name: t.payee } : null,
+        cleared: t.cleared,
+      }),
+    );
+  const budget: fc.Arbitrary<Change> = fc.record({
+    month: fc.constantFrom('2026-09', '2026-10', '2026-11', '2026-12'),
+    categoryId: fc.constantFrom(GROCERIES, RENT, DINING),
+    budget: fc.integer({ min: 0, max: 100000 }).map((x) => x / 100),
+  });
   const edit: fc.Arbitrary<Change> = fc.oneof(
-    fc.record({ edit: fc.constantFrom('T2', 'T3', 'T4', 'T5', 'T6'), set: fc.record({ amount, memo: fc.constantFrom('', 'changed'), cleared: fc.boolean(), categoryId: category }, { requiredKeys: [] }) }),
+    fc.record({
+      edit: fc.constantFrom('T2', 'T3', 'T4', 'T5', 'T6'),
+      set: fc.record(
+        { amount, memo: fc.constantFrom('', 'changed'), cleared: fc.boolean(), categoryId: category },
+        { requiredKeys: [] },
+      ),
+    }),
     fc.record({ remove: fc.constantFrom('T2', 'T5') }),
   );
-  const note: fc.Arbitrary<Change> = fc.record({ month: fc.constantFrom('2026-10', '2026-11'), categoryId: fc.constantFrom(null, GROCERIES), note: fc.constantFrom('', 'a note') });
+  const note: fc.Arbitrary<Change> = fc.record({
+    month: fc.constantFrom('2026-10', '2026-11'),
+    categoryId: fc.constantFrom(null, GROCERIES),
+    note: fc.constantFrom('', 'a note'),
+  });
   const changes = fc.array(fc.oneof(transaction, budget, edit, note), { maxLength: 12 });
   /** What the screens show, without the marks for changes still waiting. */
   const shown = (b: BudgetData) => ({
@@ -433,7 +692,10 @@ describe('before and after the sync', () => {
   });
 
   /** Syncs what waits; `fresh` reads the budget back from the folder, as the next device to open it loads it. */
-  async function check(list: Change[], { fresh, nested, fullFiles }: { fresh: boolean; nested: boolean; fullFiles?: boolean }) {
+  async function check(
+    list: Change[],
+    { fresh, nested, fullFiles }: { fresh: boolean; nested: boolean; fullFiles?: boolean },
+  ) {
     const phone = await offlinePhone(sampleBudget({ nested }), {}, fullFiles);
     const before = phone.change(...list);
     const after = await phone.online();
@@ -443,15 +705,23 @@ describe('before and after the sync', () => {
     const { activity: a2, ...rest2 } = shown(synced);
     expect(rest1).toEqual(rest2);
     const sentIds = new Set(before.unsent.map((t) => t.id));
-    expect(a1).toEqual(a2.filter((t) => !sentIds.has(t.id) && !(t.transferAccountId && [...sentIds].some((id) => t.id === `${id}_T_0`))));
+    expect(a1).toEqual(
+      a2.filter((t) => !sentIds.has(t.id) && !(t.transferAccountId && [...sentIds].some((id) => t.id === `${id}_T_0`))),
+    );
   }
 
   it('what the phone shows while changes wait is what the budget holds once they are synced', async () => {
-    await fc.assert(fc.asyncProperty(changes, (list) => check(list, { fresh: false, nested: true })), { numRuns: runs(600) });
+    await fc.assert(
+      fc.asyncProperty(changes, (list) => check(list, { fresh: false, nested: true })),
+      { numRuns: runs(600) },
+    );
   }, 600_000);
 
   it('and what the next device to open the budget loads from the folder', async () => {
-    await fc.assert(fc.asyncProperty(changes, (list) => check(list, { fresh: true, nested: false })), { numRuns: runs(600) });
+    await fc.assert(
+      fc.asyncProperty(changes, (list) => check(list, { fresh: true, nested: false })),
+      { numRuns: runs(600) },
+    );
   }, 600_000);
 
   // Known hazard, from before this code: a month whose rows came inside it (as old

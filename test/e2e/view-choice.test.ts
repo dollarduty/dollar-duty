@@ -24,7 +24,12 @@ let base = '';
 
 beforeAll(async () => {
   outDir = await mkdtemp(join(tmpdir(), 'dollar-duty-views-'));
-  const vite = (args: string[]) => run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', outDir, ...args], { env: { ...process.env, NODE_ENV: 'production' } });
+  const vite = (args: string[]) =>
+    run(
+      process.execPath,
+      ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error', '--outDir', outDir, ...args],
+      { env: { ...process.env, NODE_ENV: 'production' } },
+    );
   await vite(['--emptyOutDir']);
   server = await preview({ logLevel: 'silent', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } });
   base = server.resolvedUrls!.local[0];
@@ -43,7 +48,13 @@ const IPHONE = devices['iPhone 15'];
 const IPAD = devices['iPad Pro 11 landscape'];
 
 /** A Dropbox sign-in as the app keeps it; Dropbox itself is never reached (open blocks it). */
-const TOKEN = JSON.stringify({ accessToken: 'a', refreshToken: 'r', expiresAt: 4_102_444_800_000, appKey: 'k', accountId: 'dbid:x' });
+const TOKEN = JSON.stringify({
+  accessToken: 'a',
+  refreshToken: 'r',
+  expiresAt: 4_102_444_800_000,
+  appKey: 'k',
+  accountId: 'dbid:x',
+});
 
 /** Opens `path` on a device (signed in unless `signedIn` is false, with `saved` as its kept choice, if any) and returns the page once it has settled. */
 async function open(device: BrowserContextOptions, path: string, saved?: string, signedIn = true): Promise<Page> {
@@ -60,9 +71,11 @@ async function open(device: BrowserContextOptions, path: string, saved?: string,
 // The phone's page (its root, landing page or budgets); the desktop (there is no budget chooser now: a signed-in desktop
 // opens the last budget, or a first one, at once).
 const phoneShown = (page: Page) => page.locator('.app').first().waitFor({ state: 'visible', timeout: 15_000 });
-const landingShown = (page: Page) => page.getByRole('heading', { name: /^Every dollar has a job/ }).waitFor({ state: 'visible', timeout: 15_000 });
+const landingShown = (page: Page) =>
+  page.getByRole('heading', { name: /^Every dollar has a job/ }).waitFor({ state: 'visible', timeout: 15_000 });
 // Dropbox is blocked here, so the desktop shows why it can't sync, with Try again; the path (/budget) says it is the desktop.
-const desktopShown = (page: Page) => page.getByRole('button', { name: 'Try again' }).waitFor({ state: 'visible', timeout: 15_000 });
+const desktopShown = (page: Page) =>
+  page.getByRole('button', { name: 'Try again' }).waitFor({ state: 'visible', timeout: 15_000 });
 const pathOf = (page: Page) => new URL(page.url()).pathname + new URL(page.url()).search + new URL(page.url()).hash;
 
 it('signed out, a computer with a mouse and a wide screen stays on the main page, for the landing page', async () => {
@@ -114,4 +127,3 @@ it('a deep link is never moved: the demo, a hash, Dropbox’s sign-in return', a
     await page.context().close();
   }
 }, 30_000);
-

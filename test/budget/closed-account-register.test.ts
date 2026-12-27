@@ -7,7 +7,16 @@ import { olderRows, readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (id: string, accountId: string, amount: number, extra: Record<string, unknown> = {}) =>
-  ({ entityId: id, entityType: 'transaction', accountId, date: '2026-10-02', amount, cleared: 'Cleared', categoryId: null, ...extra }) as Entity;
+  ({
+    entityId: id,
+    entityType: 'transaction',
+    accountId,
+    date: '2026-10-02',
+    amount,
+    cleared: 'Cleared',
+    categoryId: null,
+    ...extra,
+  }) as Entity;
 
 const base = [
   { entityId: 'MB/2026-10', entityType: 'monthlyBudget', month: '2026-10-01' },

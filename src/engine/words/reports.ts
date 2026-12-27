@@ -11,17 +11,30 @@ export const REPORTS_EMPTY = "Reports fill in once you've added transactions.";
 
 /** Whether the budget has no transactions yet, so reports have nothing to fill in. */
 export function noTransactions(view: Pick<BudgetView, 'activity' | 'unsent' | 'hiddenAccounts'>): boolean {
-  return view.activity.length === 0 && view.unsent.length === 0 && view.hiddenAccounts.every((a) => a.cleared === 0 && a.uncleared === 0 && a.balance === 0);
+  return (
+    view.activity.length === 0 &&
+    view.unsent.length === 0 &&
+    view.hiddenAccounts.every((a) => a.cleared === 0 && a.uncleared === 0 && a.balance === 0)
+  );
 }
 
 export function reportNotes(report: Report): NotePart[][] {
   const notes: NotePart[][] = [];
   if (report.tracking?.length) {
     const total = report.tracking.reduce((s, t) => s + t.total, 0);
-    const each = report.tracking.flatMap((t, i): NotePart[] => [...(i ? [' · '] : []), `${t.name} `, { amount: t.total }]);
+    const each = report.tracking.flatMap((t, i): NotePart[] => [
+      ...(i ? [' · '] : []),
+      `${t.name} `,
+      { amount: t.total },
+    ]);
     notes.push(['Includes ', { amount: Math.round(total * 1e6) / 1e6 }, ' moved to tracking accounts: ', ...each, '.']);
   }
-  if (report.uncategorizedIn) notes.push(['Uncategorized includes ', { amount: report.uncategorizedIn }, ' of money coming in. Categorize it as income to count it as income.']);
+  if (report.uncategorizedIn)
+    notes.push([
+      'Uncategorized includes ',
+      { amount: report.uncategorizedIn },
+      ' of money coming in. Categorize it as income to count it as income.',
+    ]);
   return notes;
 }
 
@@ -32,7 +45,12 @@ export function reportNotes(report: Report): NotePart[][] {
  * Worth the last month against the first. Null for the other reports, and when there is nothing to say.
  */
 export function reportTakeaway(report: Report, today: string, monthName: (month: string) => string): NotePart[] | null {
-  const total = report.rows.find((r) => r.kind === 'total' && r.label === (report.kind === 'income-expense' ? 'Net Income' : report.kind === 'net-worth' ? 'Net Worth' : 'TOTAL'));
+  const total = report.rows.find(
+    (r) =>
+      r.kind === 'total' &&
+      r.label ===
+        (report.kind === 'income-expense' ? 'Net Income' : report.kind === 'net-worth' ? 'Net Worth' : 'TOTAL'),
+  );
   const n = report.months.length;
   if (!total || n === 0) return null;
   const cents = (x: number) => Math.round(x * 100) / 100;
@@ -46,7 +64,13 @@ export function reportTakeaway(report: Report, today: string, monthName: (month:
     const by = cents(last - total.values[k - 2]);
     const before = monthName(report.months[k - 2]);
     if (by === 0) return ['You spent ', { amount: last }, `${when}, the same as ${before}.`];
-    return ['You spent ', { amount: last }, `${when}, `, { amount: Math.abs(by) }, ` ${by > 0 ? 'more' : 'less'} than ${before}.`];
+    return [
+      'You spent ',
+      { amount: last },
+      `${when}, `,
+      { amount: Math.abs(by) },
+      ` ${by > 0 ? 'more' : 'less'} than ${before}.`,
+    ];
   }
   if (report.kind === 'income-expense') {
     // The total over the months, as the report's own head says it; the row's average adds up rounded averages, as desktop's table does.
@@ -63,7 +87,13 @@ export function reportTakeaway(report: Report, today: string, monthName: (month:
     const by = cents(now - total.values[0]);
     const since = monthName(report.months[0]);
     if (by === 0) return ['Your net worth is ', { amount: now }, `, the same as in ${since}.`];
-    return ['Your net worth is ', { amount: now }, `, ${by > 0 ? 'up' : 'down'} `, { amount: Math.abs(by) }, ` since ${since}.`];
+    return [
+      'Your net worth is ',
+      { amount: now },
+      `, ${by > 0 ? 'up' : 'down'} `,
+      { amount: Math.abs(by) },
+      ` since ${since}.`,
+    ];
   }
   return null;
 }

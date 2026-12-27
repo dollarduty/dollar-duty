@@ -50,23 +50,30 @@ export interface ApplyResult extends WriteReport {
 
 /** The command a step is, once its fields are the ones the command has. */
 function check(step: unknown): { command: Command; input: Step } {
-  if (!step || typeof step !== 'object' || Array.isArray(step)) throw new Error('expected an object such as {"do":"create-group","name":"Loans"}.');
+  if (!step || typeof step !== 'object' || Array.isArray(step))
+    throw new Error('expected an object such as {"do":"create-group","name":"Loans"}.');
   const { do: name, ...given } = step as Step;
   const command = STEPS.get(String(name ?? ''));
   if (!command) throw new Error(`“do” must be one of: ${[...STEPS.keys()].join(', ')}.`);
   const { needs, may } = fieldsOf(command);
   const fields = [...needs, ...may];
   const unknown = Object.keys(given).filter((k) => !fields.includes(k));
-  if (unknown.length) throw new Error(`no field ${unknown.map((k) => `“${k}”`).join(', ')}. It has: ${fields.join(', ')}.`);
+  if (unknown.length)
+    throw new Error(`no field ${unknown.map((k) => `“${k}”`).join(', ')}. It has: ${fields.join(', ')}.`);
   const missing = needs.filter((k) => given[k] === undefined || given[k] === null || given[k] === '');
   if (missing.length) throw new Error(`missing ${missing.join(', ')}.`);
   return { command, input: given };
 }
 
 export async function applyPlan(ctx: AgentContext, input: ApplyInput): Promise<ApplyResult> {
-  if (!Array.isArray(input.steps) || !input.steps.length) throw new Error('A plan is a list of steps, such as [{"do":"create-group","name":"Loans"}], or an object with that list as “steps”.');
-  const label = (i: number, step: unknown) => `Step ${i + 1}${(step as Step | null)?.do ? ` (${String((step as Step).do)})` : ''}`;
-  const failed = (i: number, step: unknown, e: unknown) => new Error(`${label(i, step)}: ${e instanceof Error ? e.message : String(e)} Nothing was written.`);
+  if (!Array.isArray(input.steps) || !input.steps.length)
+    throw new Error(
+      'A plan is a list of steps, such as [{"do":"create-group","name":"Loans"}], or an object with that list as “steps”.',
+    );
+  const label = (i: number, step: unknown) =>
+    `Step ${i + 1}${(step as Step | null)?.do ? ` (${String((step as Step).do)})` : ''}`;
+  const failed = (i: number, step: unknown, e: unknown) =>
+    new Error(`${label(i, step)}: ${e instanceof Error ? e.message : String(e)} Nothing was written.`);
   // Every step's shape first: a plan with a misspelt field says so before anything is worked out.
   const checked = input.steps.map((step, i) => {
     try {
@@ -76,7 +83,11 @@ export async function applyPlan(ctx: AgentContext, input: ApplyInput): Promise<A
     }
   });
   const dryRun = Boolean(input.dryRun);
-  const { value: steps, steps: writes, ...report } = await writeGroup(
+  const {
+    value: steps,
+    steps: writes,
+    ...report
+  } = await writeGroup(
     ctx,
     { command: 'apply', dryRun, summary: (s) => `Applied a plan: ${s.length} change${s.length === 1 ? '' : 's'}` },
     async (group) => {
@@ -105,8 +116,17 @@ export async function applyPlan(ctx: AgentContext, input: ApplyInput): Promise<A
   );
   const count = writes.length;
   const lines = [
-    !count ? 'Nothing to change.' : dryRun ? `Dry run: all ${steps.length} step${steps.length === 1 ? '' : 's'} would work. Nothing written.` : `Applied ${steps.length} step${steps.length === 1 ? '' : 's'}.`,
-    ...steps.flatMap((s) => [`  ${s.step}. ${s.summary}`, ...(s.possibleDuplicates ?? []).map((d) => `     possible duplicate, row ${d.row}: ${d.date} ${d.payee} — ${d.reason}`)]),
+    !count
+      ? 'Nothing to change.'
+      : dryRun
+        ? `Dry run: all ${steps.length} step${steps.length === 1 ? '' : 's'} would work. Nothing written.`
+        : `Applied ${steps.length} step${steps.length === 1 ? '' : 's'}.`,
+    ...steps.flatMap((s) => [
+      `  ${s.step}. ${s.summary}`,
+      ...(s.possibleDuplicates ?? []).map(
+        (d) => `     possible duplicate, row ${d.row}: ${d.date} ${d.payee} — ${d.reason}`,
+      ),
+    ]),
     ...(report.backupNote ? [report.backupNote] : []),
   ];
   return { summary: lines.join('\n'), dryRun, changed: count > 0, steps, ...report };
@@ -115,5 +135,10 @@ export async function applyPlan(ctx: AgentContext, input: ApplyInput): Promise<A
 /** Every command, and the plan made of them. */
 export const ALL_COMMANDS: readonly Command[] = [
   ...COMMANDS,
-  writesAlone('apply', 'many writes as one: all or none, one backup, one undo (steps: see guide)', { steps: json('steps', 'plan.json|-', 'plan JSON file (or - for stdin)') }, applyPlan),
+  writesAlone(
+    'apply',
+    'many writes as one: all or none, one backup, one undo (steps: see guide)',
+    { steps: json('steps', 'plan.json|-', 'plan JSON file (or - for stdin)') },
+    applyPlan,
+  ),
 ];

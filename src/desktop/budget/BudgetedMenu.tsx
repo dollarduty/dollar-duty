@@ -33,7 +33,18 @@ export function BudgetedMenu({ month, categoryId, name }: { month: string; categ
   // Worked out when the menu opens: the averages read every month.
   // With a target that falls short this month, what meets it comes first (new YNAB's Auto-Assign "Underfunded").
   // On new YNAB's rules, new YNAB's Auto-Assign for the one category, as its inspector lists it.
-  const fills = !open ? [] : view.rules === 'nynab' ? autoAssignFills(view, month, categoryId) : cellFills(view.months, month, categoryId, view.today, view.currency, view.months.find((m) => m.month === month)?.targets?.[categoryId]);
+  const fills = !open
+    ? []
+    : view.rules === 'nynab'
+      ? autoAssignFills(view, month, categoryId)
+      : cellFills(
+          view.months,
+          month,
+          categoryId,
+          view.today,
+          view.currency,
+          view.months.find((m) => m.month === month)?.targets?.[categoryId],
+        );
   return (
     <>
       <button
@@ -49,13 +60,31 @@ export function BudgetedMenu({ month, categoryId, name }: { month: string; categ
       >
         <Icon name="chevron-down" size={10} />
       </button>
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start" style={{ minWidth: 280 }}>
+      <Popover
+        triggerRef={trigger}
+        isOpen={open}
+        onOpenChange={setOpen}
+        placement="bottom start"
+        style={{ minWidth: 280 }}
+      >
         <Menu
           label="Fill in"
-          items={fills.length ? fills.map((f) => ({ name: f.kind, text: f.label, figure: view.currency.plain(f.amount) })) : [{ name: 'none', text: 'Nothing to fill in', disabled: true }]}
+          items={
+            fills.length
+              ? fills.map((f) => ({ name: f.kind, text: f.label, figure: view.currency.plain(f.amount) }))
+              : [{ name: 'none', text: 'Nothing to fill in', disabled: true }]
+          }
           onMenuSelect={(kind) => {
             const fill = fills.find((f) => f.kind === kind);
-            const c = fill && budgetTo(fill.amount, view.months.find((m) => m.month === month)?.categories[categoryId]?.[0] ?? 0, month, categoryId, view.currency);
+            const c =
+              fill &&
+              budgetTo(
+                fill.amount,
+                view.months.find((m) => m.month === month)?.categories[categoryId]?.[0] ?? 0,
+                month,
+                categoryId,
+                view.currency,
+              );
             if (c) change(c);
             setOpen(false);
           }}

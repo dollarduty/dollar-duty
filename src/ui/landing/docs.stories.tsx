@@ -7,10 +7,22 @@ import { Docs, type DocsProps } from './docs';
 function Site({ page }: { page: string }) {
   const [place, setPlace] = useState<DocsProps['place']>({ page });
   const [dark, setDark] = useState(document.documentElement.dataset.theme === 'dark');
-  return <Docs place={place} onGo={(to) => setPlace({ ...to, moved: true })} dark={dark} onToggleTheme={() => setDark((d) => !d)} />;
+  return (
+    <Docs
+      place={place}
+      onGo={(to) => setPlace({ ...to, moved: true })}
+      dark={dark}
+      onToggleTheme={() => setDark((d) => !d)}
+    />
+  );
 }
 
-const meta = { title: 'Landing/Docs', component: Site, args: { page: 'start' }, parameters: { layout: 'fullscreen' } } satisfies Meta<typeof Site>;
+const meta = {
+  title: 'Landing/Docs',
+  component: Site,
+  args: { page: 'start' },
+  parameters: { layout: 'fullscreen' },
+} satisfies Meta<typeof Site>;
 export default meta;
 type Story = StoryObj<typeof meta>;
 
@@ -24,7 +36,9 @@ export const Searching: Story = {
     const c = within(canvasElement);
     await userEvent.click(c.getByRole('button', { name: 'Menu' }));
     await userEvent.type(c.getByRole('searchbox'), 'reconcile{Enter}');
-    await waitFor(() => expect(c.getByRole('heading', { level: 1 })).toHaveTextContent('Adding and importing transactions'));
+    await waitFor(() =>
+      expect(c.getByRole('heading', { level: 1 })).toHaveTextContent('Adding and importing transactions'),
+    );
     await expect(c.queryByRole('searchbox')).toBeNull();
     const heading = c.getByRole('heading', { name: 'Reconcile' });
     await expect(heading).toHaveFocus();
@@ -34,7 +48,11 @@ export const Searching: Story = {
 };
 
 export const Computer: Story = { globals: DESKTOP };
-export const ComputerDark: Story = { name: 'Computer, dark', args: { page: 'ynab' }, globals: { ...DESKTOP, theme: 'dark' } };
+export const ComputerDark: Story = {
+  name: 'Computer, dark',
+  args: { page: 'ynab' },
+  globals: { ...DESKTOP, theme: 'dark' },
+};
 export const Phone: Story = {
   globals: PHONE,
   play: async () => {

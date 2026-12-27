@@ -19,7 +19,6 @@ import { caretBox, cellText, groupCell, groupHeadBox, nameBox, nameText, pickedB
 /** Credit Card Payments' total, in words: what its "Payment" says. */
 const CARD_PAYMENT_TIP = 'What the payment categories hold toward paying the cards, after this month’s card spending';
 
-
 /** A month's three cells with nothing in them, so a row that only has a name still draws each month's panel. */
 export function EmptyMonths({ months }: { months: Month[] }) {
   return months.map((m) => (
@@ -32,7 +31,23 @@ export function EmptyMonths({ months }: { months: Month[] }) {
 }
 
 /** A master category's band: its name and totals in bold, its categories under it, a table body of its own. */
-export function GroupBody({ group, months, bars, fresh, onReveal, collapsed, onToggle }: { group: CategoryGroup; months: Month[]; bars: boolean; fresh: boolean; onReveal: () => void; collapsed: boolean; onToggle: (every?: boolean) => void }) {
+export function GroupBody({
+  group,
+  months,
+  bars,
+  fresh,
+  onReveal,
+  collapsed,
+  onToggle,
+}: {
+  group: CategoryGroup;
+  months: Month[];
+  bars: boolean;
+  fresh: boolean;
+  onReveal: () => void;
+  collapsed: boolean;
+  onToggle: (every?: boolean) => void;
+}) {
   const view = useView();
   const { currency } = view;
   // New YNAB's Credit Card Payments: its total is what the cards' payment categories hold toward paying them, labelled
@@ -51,11 +66,16 @@ export function GroupBody({ group, months, bars, fresh, onReveal, collapsed, onT
   const [freshCategory, setFreshCategory] = useState<string | null>(null);
   useEffect(() => {
     if (!addedFrom.current) return;
-    const id = addedOne(addedFrom.current, all.map((c) => c.id));
+    const id = addedOne(
+      addedFrom.current,
+      all.map((c) => c.id),
+    );
     if (!id) return;
     addedFrom.current = null;
     setFreshCategory(id);
-    row.current?.parentElement?.querySelector(`[data-category-row="${CSS.escape(id)}"]`)?.scrollIntoView({ block: 'nearest' });
+    row.current?.parentElement
+      ?.querySelector(`[data-category-row="${CSS.escape(id)}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
   }, [all]);
   useEffect(() => {
     if (!freshCategory) return;
@@ -67,14 +87,29 @@ export function GroupBody({ group, months, bars, fresh, onReveal, collapsed, onT
   const closeAdding = () => {
     setAdding(false);
     const back = addedWith.current;
-    focusBack(() => (back?.isConnected ? back : row.current?.querySelector<HTMLElement>('button[aria-haspopup="menu"]')));
+    focusBack(() =>
+      back?.isConnected ? back : row.current?.querySelector<HTMLElement>('button[aria-haspopup="menu"]'),
+    );
   };
   return (
     <tbody>
-      <tr ref={row} className="dd-group" data-group-row={group.id} data-debt={group.debt || undefined} data-fresh={fresh || undefined} {...drop}>
+      <tr
+        ref={row}
+        className="dd-group"
+        data-group-row={group.id}
+        data-debt={group.debt || undefined}
+        data-fresh={fresh || undefined}
+        {...drop}
+      >
         {/* The row's head, named by the group alone: a screen reader says "Family" moving along its totals. */}
         <th scope="row" className="dd-name" aria-label={group.name}>
-          <GroupHeader name={group.name} collapsed={collapsed} onToggle={onToggle} dragged={{ group: group.id }} pick={<GroupPick name={group.name} ids={group.categories.map((c) => c.id)} />}>
+          <GroupHeader
+            name={group.name}
+            collapsed={collapsed}
+            onToggle={onToggle}
+            dragged={{ group: group.id }}
+            pick={<GroupPick name={group.name} ids={group.categories.map((c) => c.id)} />}
+          >
             <GroupName
               group={group}
               onAddCategory={(from) => {
@@ -117,7 +152,19 @@ export function GroupBody({ group, months, bars, fresh, onReveal, collapsed, onT
           );
         })}
       </tr>
-      {!collapsed && group.categories.map((c) => <CategoryRow key={c.id} category={c} picked={selected.includes(c.id)} month={month} debt={group.debt} months={months} bars={bars && !cards} fresh={c.id === freshCategory} />)}
+      {!collapsed &&
+        group.categories.map((c) => (
+          <CategoryRow
+            key={c.id}
+            category={c}
+            picked={selected.includes(c.id)}
+            month={month}
+            debt={group.debt}
+            months={months}
+            bars={bars && !cards}
+            fresh={c.id === freshCategory}
+          />
+        ))}
       {/* Where the new category will be: at the end of its group, as YNAB 4 adds one (fields.ts addCategory). */}
       {adding && (
         <tr className="dd-cat">
@@ -143,7 +190,17 @@ export function GroupBody({ group, months, bars, fresh, onReveal, collapsed, onT
 }
 
 /** Hidden categories, shown on request at the end as Actual shows them: dimmed, their amounts read only, Show or Delete in the menu. */
-export function HiddenBody({ categories, months, collapsed, onToggle }: { categories: Category[]; months: Month[]; collapsed: boolean; onToggle: (every?: boolean) => void }) {
+export function HiddenBody({
+  categories,
+  months,
+  collapsed,
+  onToggle,
+}: {
+  categories: Category[];
+  months: Month[];
+  collapsed: boolean;
+  onToggle: (every?: boolean) => void;
+}) {
   // Its totals are every hidden category's, whatever a search or filter leaves out, as a group's are (GroupBody).
   const { currency, hiddenCategories } = useView();
   const { selected, month } = usePicked();
@@ -151,7 +208,12 @@ export function HiddenBody({ categories, months, collapsed, onToggle }: { catego
     <tbody className="dd-hidden">
       <tr className="dd-group">
         <th scope="row" className="dd-name" aria-label="Hidden Categories">
-          <GroupHeader name="Hidden Categories" collapsed={collapsed} onToggle={onToggle} pick={<GroupPick name="Hidden Categories" ids={categories.map((c) => c.id)} />}>
+          <GroupHeader
+            name="Hidden Categories"
+            collapsed={collapsed}
+            onToggle={onToggle}
+            pick={<GroupPick name="Hidden Categories" ids={categories.map((c) => c.id)} />}
+          >
             <span>Hidden Categories</span>
           </GroupHeader>
         </th>
@@ -161,8 +223,12 @@ export function HiddenBody({ categories, months, collapsed, onToggle }: { catego
           // and Activity come with the categories when it is opened.
           return (
             <Fragment key={m.month}>
-              <td className="num m-start">{!collapsed && <Money amount={t.budgeted} style={groupCell} symbol zero="subdued" />}</td>
-              <td className="num">{!collapsed && <Money amount={t.activity} style={groupCell} symbol zero="subdued" />}</td>
+              <td className="num m-start">
+                {!collapsed && <Money amount={t.budgeted} style={groupCell} symbol zero="subdued" />}
+              </td>
+              <td className="num">
+                {!collapsed && <Money amount={t.activity} style={groupCell} symbol zero="subdued" />}
+              </td>
               <td className="num m-end">
                 <Money amount={t.available} style={groupCell} symbol colored />
               </td>
@@ -170,7 +236,10 @@ export function HiddenBody({ categories, months, collapsed, onToggle }: { catego
           );
         })}
       </tr>
-      {!collapsed && categories.map((c) => <CategoryRow key={c.id} category={c} picked={selected.includes(c.id)} month={month} hidden months={months} />)}
+      {!collapsed &&
+        categories.map((c) => (
+          <CategoryRow key={c.id} category={c} picked={selected.includes(c.id)} month={month} hidden months={months} />
+        ))}
     </tbody>
   );
 }
@@ -193,7 +262,11 @@ export function UncategorizedBody({ months }: { months: Month[] }) {
           <div data-name-row="" className={`${nameBox} ${pickedBox}`}>
             {/* Picked, the inspector shows what its Available is made of, as YNAB's does: it has no target to set. */}
             <span className="dd-pick-slot">
-              <PickBox label={`Select ${UNCATEGORIZED_GROUP_NAME}`} state={picked ? 'all' : 'none'} onChange={() => pick([UNCATEGORIZED], !picked)} />
+              <PickBox
+                label={`Select ${UNCATEGORIZED_GROUP_NAME}`}
+                state={picked ? 'all' : 'none'}
+                onChange={() => pick([UNCATEGORIZED], !picked)}
+              />
             </span>
             {/* One line, as every row's name: trimmed with "…" when short of room, never wrapped to a taller row. */}
             <span className={nameText} title={UNCATEGORIZED_GROUP_NAME}>
@@ -208,7 +281,11 @@ export function UncategorizedBody({ months }: { months: Month[] }) {
               <td className="num m-start">
                 {/* Nothing can be budgeted to it: a dash, as YNAB shows, unless a YNAB 4 budget has put something there. */}
                 {currency.sign(budgeted) === 0 ? (
-                  <span style={cellText} className="dd-cant-budget" title="Nothing is budgeted to Uncategorized Transactions">
+                  <span
+                    style={cellText}
+                    className="dd-cant-budget"
+                    title="Nothing is budgeted to Uncategorized Transactions"
+                  >
                     <span aria-hidden="true">–</span>
                     <span className="dd-visually-hidden">Can’t be budgeted</span>
                   </span>
@@ -221,7 +298,12 @@ export function UncategorizedBody({ months }: { months: Month[] }) {
               </td>
               <td className="num m-end">
                 {/* Card spending left uncategorized is owed on the card: yellow, as YNAB and the phone show it. */}
-                <BalancePill available={available} carry={overspending === 'carry'} credit={overspending === 'credit'} uncategorized />
+                <BalancePill
+                  available={available}
+                  carry={overspending === 'carry'}
+                  credit={overspending === 'credit'}
+                  uncategorized
+                />
               </td>
             </Fragment>
           );
@@ -232,7 +314,21 @@ export function UncategorizedBody({ months }: { months: Month[] }) {
 }
 
 /** A master category's row: the chevron opens or shuts it (as does a click on the name; ⌥ with either, every group), its menu is on the name's hover. */
-function GroupHeader({ name, collapsed, onToggle, dragged = null, pick, children }: { name: string; collapsed: boolean; onToggle: (every: boolean) => void; dragged?: { group: string } | null; pick?: ReactNode; children: ReactNode }) {
+function GroupHeader({
+  name,
+  collapsed,
+  onToggle,
+  dragged = null,
+  pick,
+  children,
+}: {
+  name: string;
+  collapsed: boolean;
+  onToggle: (every: boolean) => void;
+  dragged?: { group: string } | null;
+  pick?: ReactNode;
+  children: ReactNode;
+}) {
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: the chevron button is the keyboard's way
     <div
@@ -242,7 +338,13 @@ function GroupHeader({ name, collapsed, onToggle, dragged = null, pick, children
       className={groupHeadBox}
     >
       {/* A fixed 20px column at the table's left edge, so every group's chevron sits in one line. */}
-      <button type="button" onClick={(e) => onToggle(e.altKey)} aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`} aria-expanded={!collapsed} className={caretBox}>
+      <button
+        type="button"
+        onClick={(e) => onToggle(e.altKey)}
+        aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${name}`}
+        aria-expanded={!collapsed}
+        className={caretBox}
+      >
         <Icon name="caret" size={10} style={{ flexShrink: 0, transform: collapsed ? 'rotate(-90deg)' : undefined }} />
       </button>
       <span className="dd-pick-slot">{pick}</span>

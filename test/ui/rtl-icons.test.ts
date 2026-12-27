@@ -35,7 +35,8 @@ describe('directional icons in right-to-left', () => {
       if (disclosure) disclosures++;
       if (!disclosure && !DIRECTIONAL.some((d) => svg[0].includes(`d="${d}"`))) continue;
       const open = /<svg\b[^>]*>/.exec(svg[0])?.[0] ?? '';
-      if (!/class(Name)?=\{?[`"'][^`"']*\brtl-mirror\b/.test(open)) unflipped.push(`${file.slice(root.length + 1)}: ${open.slice(0, 80)}`);
+      if (!/class(Name)?=\{?[`"'][^`"']*\brtl-mirror\b/.test(open))
+        unflipped.push(`${file.slice(root.length + 1)}: ${open.slice(0, 80)}`);
     }
   }
   it('every icon that points along the line is mirrored', () => {

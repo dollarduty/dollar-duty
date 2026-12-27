@@ -18,7 +18,11 @@ export const LargeAndNegative: Story = { ...STATES.large };
 /** Overspent categories and an Overbudgeted month. */
 export const Overspent: Story = { ...STATES.overspent };
 export const ThreeMonths: Story = { render: desktopAt({ hash: '#/budget', months: 3 }) };
-export const TwoMonthsDark: Story = { ...STATES.overspent, render: desktopAt({ hash: '#/budget', months: 2 }), globals: { theme: 'dark' } };
+export const TwoMonthsDark: Story = {
+  ...STATES.overspent,
+  render: desktopAt({ hash: '#/budget', months: 2 }),
+  globals: { theme: 'dark' },
+};
 export const Dark: Story = { ...STATES.overspent, globals: { theme: 'dark' } };
 export const RightToLeft: Story = { ...STATES.overspent, globals: { dir: 'rtl' } };
 export const RightToLeftDark: Story = { ...STATES.overspent, globals: { dir: 'rtl', theme: 'dark' } };
@@ -58,7 +62,12 @@ export const GroupBoxMixedClears: Story = {
     // The group's first category rows follow its own row; pick two of them by their boxes.
     const groupRow = groupBox().closest('tr') as HTMLTableRowElement;
     const mine: HTMLTableRowElement[] = [];
-    for (let r = groupRow.nextElementSibling; r instanceof HTMLTableRowElement && r.dataset.categoryRow; r = r.nextElementSibling) mine.push(r);
+    for (
+      let r = groupRow.nextElementSibling;
+      r instanceof HTMLTableRowElement && r.dataset.categoryRow;
+      r = r.nextElementSibling
+    )
+      mine.push(r);
     expect(mine.length, 'a group with at least three categories').toBeGreaterThanOrEqual(3);
     for (const r of mine.slice(0, 2)) await userEvent.click(r.querySelector('input.dd-pick') as HTMLInputElement);
     await waitFor(() => expect(groupBox().indeterminate).toBe(true));
@@ -73,7 +82,9 @@ export const GroupBoxMixedClears: Story = {
 
 export const InspectorCreatesATarget: Story = {
   play: async ({ canvasElement }) => {
-    const name = await waitFor(() => canvasElement.ownerDocument.querySelector<HTMLElement>('tr[data-category-row] .dd-name'));
+    const name = await waitFor(() =>
+      canvasElement.ownerDocument.querySelector<HTMLElement>('tr[data-category-row] .dd-name'),
+    );
     if (!name) throw new Error('no category row');
     await userEvent.click(name);
     const panel = await waitFor(() => {

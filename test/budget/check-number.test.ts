@@ -13,17 +13,87 @@ const base = (lastCheck = -1): Map<string, Entity> =>
   new Map(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1, lastEnteredCheckNumber: lastCheck },
-      { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: true, sortableIndex: 2, lastEnteredCheckNumber: -1 },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Bank',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+        lastEnteredCheckNumber: lastCheck,
+      },
+      {
+        entityType: 'account',
+        entityId: 'SAV',
+        accountName: 'Savings',
+        accountType: 'Savings',
+        onBudget: true,
+        sortableIndex: 2,
+        lastEnteredCheckNumber: -1,
+      },
       { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1 },
-      { entityType: 'category', entityId: 'FOOD', name: 'Food', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
+      {
+        entityType: 'category',
+        entityId: 'FOOD',
+        name: 'Food',
+        type: 'OUTFLOW',
+        masterCategoryId: 'BILLS',
+        sortableIndex: 1,
+      },
       { entityType: 'payee', entityId: 'SHOP', name: 'Shop', enabled: true },
       { entityType: 'payee', entityId: 'Payee/Transfer:SAV', name: 'Transfer : Savings', enabled: true },
       { entityType: 'payee', entityId: 'Payee/Transfer:ACC', name: 'Transfer : Bank', enabled: true },
-      { entityType: 'transaction', entityId: 'OLD', accountId: 'ACC', date: '2026-09-01', amount: -5, payeeId: 'SHOP', categoryId: 'FOOD', cleared: 'Cleared', accepted: true, checkNumber: '1040' },
-      { entityType: 'transaction', entityId: 'NEW', accountId: 'ACC', date: '2026-10-01', amount: -6, payeeId: 'SHOP', categoryId: 'FOOD', cleared: 'Uncleared', accepted: false, dateEnteredFromSchedule: '2026-10-01', checkNumber: 'ATM' },
-      { entityType: 'transaction', entityId: 'T', accountId: 'ACC', date: '2026-10-04', amount: -50, payeeId: 'Payee/Transfer:SAV', categoryId: null, cleared: 'Uncleared', accepted: true, targetAccountId: 'SAV', transferTransactionId: 'T2' },
-      { entityType: 'transaction', entityId: 'T2', accountId: 'SAV', date: '2026-10-04', amount: 50, payeeId: 'Payee/Transfer:ACC', categoryId: null, cleared: 'Uncleared', accepted: true, targetAccountId: 'ACC', transferTransactionId: 'T' },
+      {
+        entityType: 'transaction',
+        entityId: 'OLD',
+        accountId: 'ACC',
+        date: '2026-09-01',
+        amount: -5,
+        payeeId: 'SHOP',
+        categoryId: 'FOOD',
+        cleared: 'Cleared',
+        accepted: true,
+        checkNumber: '1040',
+      },
+      {
+        entityType: 'transaction',
+        entityId: 'NEW',
+        accountId: 'ACC',
+        date: '2026-10-01',
+        amount: -6,
+        payeeId: 'SHOP',
+        categoryId: 'FOOD',
+        cleared: 'Uncleared',
+        accepted: false,
+        dateEnteredFromSchedule: '2026-10-01',
+        checkNumber: 'ATM',
+      },
+      {
+        entityType: 'transaction',
+        entityId: 'T',
+        accountId: 'ACC',
+        date: '2026-10-04',
+        amount: -50,
+        payeeId: 'Payee/Transfer:SAV',
+        categoryId: null,
+        cleared: 'Uncleared',
+        accepted: true,
+        targetAccountId: 'SAV',
+        transferTransactionId: 'T2',
+      },
+      {
+        entityType: 'transaction',
+        entityId: 'T2',
+        accountId: 'SAV',
+        date: '2026-10-04',
+        amount: 50,
+        payeeId: 'Payee/Transfer:ACC',
+        categoryId: null,
+        cleared: 'Uncleared',
+        accepted: true,
+        targetAccountId: 'ACC',
+        transferTransactionId: 'T',
+      },
     ].map((e) => [e.entityId, e as Entity]),
   );
 
@@ -32,8 +102,20 @@ function ids(): Ids {
   return { entityId: () => `ID${++n}`, actId: () => `ACT${++n}`, now: () => 0 };
 }
 
-const draft = (d: Partial<Draft> = {}): Draft => ({ accountId: 'ACC', transferAccountId: null, date: '2026-10-10', amount: -12, payee: { id: 'SHOP', name: 'Shop' }, categoryId: 'FOOD', memo: '', cleared: false, flag: null, ...d });
-const added = (e: Map<string, Entity>, date: string) => [...e.values()].filter((x) => x.entityType === 'transaction' && x.date === date);
+const draft = (d: Partial<Draft> = {}): Draft => ({
+  accountId: 'ACC',
+  transferAccountId: null,
+  date: '2026-10-10',
+  amount: -12,
+  payee: { id: 'SHOP', name: 'Shop' },
+  categoryId: 'FOOD',
+  memo: '',
+  cleared: false,
+  flag: null,
+  ...d,
+});
+const added = (e: Map<string, Entity>, date: string) =>
+  [...e.values()].filter((x) => x.entityType === 'transaction' && x.date === date);
 
 describe('a check number entered with a transaction', () => {
   it('is written trimmed, and becomes the account’s last when it reads as a number', () => {
@@ -55,9 +137,17 @@ describe('a check number entered with a transaction', () => {
 
   it('goes on its own side of a transfer only', () => {
     const synced = base();
-    const out = record(emptyLog(), { add: draft({ transferAccountId: 'SAV', payee: null, categoryId: null, checkNumber: '1050' }) }, synced, ids());
+    const out = record(
+      emptyLog(),
+      { add: draft({ transferAccountId: 'SAV', payee: null, categoryId: null, checkNumber: '1050' }) },
+      synced,
+      ids(),
+    );
     const sides = added(fold(synced, out.log).entities, '2026-10-10');
-    expect(sides.map((t) => [t.accountId, t.checkNumber]).sort()).toEqual([['ACC', '1050'], ['SAV', null]]);
+    expect(sides.map((t) => [t.accountId, t.checkNumber]).sort()).toEqual([
+      ['ACC', '1050'],
+      ['SAV', null],
+    ]);
     const e = fold(synced, out.log).entities;
     expect([e.get('ACC')?.lastEnteredCheckNumber, e.get('SAV')?.lastEnteredCheckNumber]).toEqual([1050, -1]);
   });
@@ -71,7 +161,11 @@ describe('a check number edited', () => {
     expect(out.log.acts).toHaveLength(1);
     expect(out.log.acts[0].facts.map((f) => f.field)).toEqual(['checkNumber', 'accepted']);
     const e = fold(synced, out.log).entities;
-    expect([e.get('NEW')?.checkNumber, e.get('NEW')?.accepted, e.get('ACC')?.lastEnteredCheckNumber]).toEqual(['1042', true, 1042]);
+    expect([e.get('NEW')?.checkNumber, e.get('NEW')?.accepted, e.get('ACC')?.lastEnteredCheckNumber]).toEqual([
+      '1042',
+      true,
+      1042,
+    ]);
     const back = toggle(out.log, out.entry, synced, ids());
     expect(back?.refused).toBeUndefined();
     expect(fold(synced, back!.log).entities.get('NEW')?.checkNumber).toBe('ATM');
@@ -98,11 +192,16 @@ describe('a check number edited', () => {
 });
 
 describe('the check number shown and the next one', () => {
-  const accountOf = (synced: Map<string, Entity>, id: string) => readBudget(synced, emptyLog(), {}, '2026-10').accounts.find((a) => a.id === id)!;
+  const accountOf = (synced: Map<string, Entity>, id: string) =>
+    readBudget(synced, emptyLog(), {}, '2026-10').accounts.find((a) => a.id === id)!;
 
   it('shows each transaction’s check number', () => {
     const rows = accountOf(base(), 'ACC').transactions;
-    expect(Object.fromEntries(rows.map((t) => [t.id, t.checkNumber]))).toEqual({ OLD: '1040', NEW: 'ATM', T: undefined });
+    expect(Object.fromEntries(rows.map((t) => [t.id, t.checkNumber]))).toEqual({
+      OLD: '1040',
+      NEW: 'ATM',
+      T: undefined,
+    });
   });
 
   it('is one after the account’s last entered, else after its newest that is a number, else 1', () => {

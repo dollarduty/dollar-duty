@@ -36,7 +36,10 @@ export const AssistantsLink: Story = {
     heading.scrollIntoView();
     await waitFor(() => expect(heading.getBoundingClientRect().top).toBeLessThan(200));
     await expect(heading.getBoundingClientRect().top).toBeGreaterThanOrEqual(bar.getBoundingClientRect().bottom);
-    await expect(within(canvasElement).getByRole('button', { name: 'an AI assistant' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(within(canvasElement).getByRole('button', { name: 'an AI assistant' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
   },
 };
 
@@ -115,7 +118,10 @@ export const ReportsTour: Story = {
   play: async ({ canvasElement }) => {
     const tour = canvasElement.querySelector('.landing-reports') as HTMLElement;
     const c = within(tour);
-    const shown = () => [...tour.querySelectorAll<HTMLElement>('.landing-report')].filter((r) => getComputedStyle(r).visibility === 'visible').map((r) => r.dataset.report);
+    const shown = () =>
+      [...tour.querySelectorAll<HTMLElement>('.landing-report')]
+        .filter((r) => getComputedStyle(r).visibility === 'visible')
+        .map((r) => r.dataset.report);
     await expect(shown()).toEqual(['spending']);
     tour.querySelector('.landing-reports-window')?.scrollIntoView({ block: 'center' });
     await waitFor(() => expect(shown()).toEqual(['trends']), { timeout: 8000 });
@@ -128,7 +134,9 @@ export const ReportsTour: Story = {
     await wait(5000);
     await expect(shown()).toEqual(['net-worth']);
     // Its tab is some way along the window (reports.json); the pointer has gone there.
-    const [w, p] = ['.landing-reports-window', '.landing-reports-pointer'].map((s) => (tour.querySelector(s) as HTMLElement).getBoundingClientRect());
+    const [w, p] = ['.landing-reports-window', '.landing-reports-pointer'].map((s) =>
+      (tour.querySelector(s) as HTMLElement).getBoundingClientRect(),
+    );
     await expect((p.left - w.left) / w.width).toBeCloseTo(reportPlaces.tabs['net-worth'][0] / reportPlaces.w, 2);
   },
 };
@@ -180,7 +188,8 @@ export const WorkflowPicked: Story = {
       await userEvent.click(f.button('Previous'));
       await rests('Set a target');
       await waitFor(() => expect(f.frame()).toBe('target-1'), { timeout: 4000 });
-      for (const other of f.row.querySelectorAll('.landing-flow:not([data-on]) .landing-film-frame[data-on]')) await expect((other as HTMLElement).dataset.frame).toMatch(/-0$/);
+      for (const other of f.row.querySelectorAll('.landing-flow:not([data-on]) .landing-film-frame[data-on]'))
+        await expect((other as HTMLElement).dataset.frame).toMatch(/-0$/);
       const step = f.row.children[1].getBoundingClientRect().left - f.row.children[2].getBoundingClientRect().left;
       f.row.scrollBy({ left: step, behavior: 'smooth' });
       await waitFor(() => expect(f.pressed(), dir).toBe('Cover overspending'), { timeout: 3000 });
@@ -201,7 +210,9 @@ export const WorkflowStill: Story = {
     await expect(f.frame()).toBe('after');
     await expect(f.chosen().querySelector('.landing-film-pill')).toHaveTextContent(`$${places.pill.to.toFixed(2)}`);
     // The counting figure lies on the picture's own, no larger, though the screen is smaller than the app's.
-    const [pill, screen] = ['.landing-film-pill', '.landing-film-screen'].map((c) => (f.chosen().querySelector(c) as HTMLElement).getBoundingClientRect());
+    const [pill, screen] = ['.landing-film-pill', '.landing-film-screen'].map((c) =>
+      (f.chosen().querySelector(c) as HTMLElement).getBoundingClientRect(),
+    );
     await expect(pill.height / screen.height).toBeCloseTo(places.pill.height / 844, 3);
     await expect(pill.width / screen.width).toBeCloseTo(places.pill.width / 390, 2);
     await userEvent.click(f.button('Next'));
@@ -216,7 +227,10 @@ export const Questions: Story = {
   globals: { viewport: { value: 'iphone15', isRotated: false } },
   play: async ({ canvasElement }) => {
     const list = canvasElement.querySelector('.landing-questions') as HTMLElement;
-    const open = () => [...list.querySelectorAll('p')].filter((p) => p.checkVisibility({ contentVisibilityAuto: true })).map((p) => p.textContent);
+    const open = () =>
+      [...list.querySelectorAll('p')]
+        .filter((p) => p.checkVisibility({ contentVisibilityAuto: true }))
+        .map((p) => p.textContent);
     await expect(open()).toEqual([]);
     const question = within(list).getByText('Is it free?').closest('summary') as HTMLElement;
     await expect(question.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
@@ -227,10 +241,18 @@ export const Questions: Story = {
   },
 };
 
-export const PhoneMenuOpen: Story = { name: 'Phone, menu open', args: { menuOpen: true }, globals: { viewport: { value: 'iphone15', isRotated: false } } };
+export const PhoneMenuOpen: Story = {
+  name: 'Phone, menu open',
+  args: { menuOpen: true },
+  globals: { viewport: { value: 'iphone15', isRotated: false } },
+};
 
 /** Dropbox ended the session: the hero says so in place of its pitch, and both buttons connect again. */
-export const SignedOut: Story = { name: 'Signed out by Dropbox', args: { signedOutByDropbox: true }, globals: { viewport: { value: 'iphone15', isRotated: false } } };
+export const SignedOut: Story = {
+  name: 'Signed out by Dropbox',
+  args: { signedOutByDropbox: true },
+  globals: { viewport: { value: 'iphone15', isRotated: false } },
+};
 
 /** A build with no Dropbox app key built in: the key field, and Open or create a budget waits for a key. */
 export const NoAppKey: Story = {

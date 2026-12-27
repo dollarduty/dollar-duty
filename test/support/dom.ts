@@ -41,4 +41,5 @@ if (typeof globalThis.matchMedia === 'function') {
 }
 
 // The Web Locks every sync takes; happy-dom has none, and without them the app will not sync.
-if (typeof navigator !== 'undefined' && !navigator.locks) Object.defineProperty(navigator, 'locks', { configurable: true, value: new FakeLocks().tab() });
+if (typeof navigator !== 'undefined' && !navigator.locks)
+  Object.defineProperty(navigator, 'locks', { configurable: true, value: new FakeLocks().tab() });

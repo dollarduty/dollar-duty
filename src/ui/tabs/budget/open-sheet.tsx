@@ -16,7 +16,14 @@ import { EditCategoriesSheet } from './edit-categories-sheet';
 import type { Confirm } from './edit-list';
 import type { PlanSheet } from './plan-sheet';
 
-export function OpenSheet({ sheet, view, hidden, asksHide, onChange, onSheet }: {
+export function OpenSheet({
+  sheet,
+  view,
+  hidden,
+  asksHide,
+  onChange,
+  onSheet,
+}: {
   sheet: PlanSheet | null;
   view: BudgetView;
   /** Amounts are hidden. */
@@ -30,17 +37,22 @@ export function OpenSheet({ sheet, view, hidden, asksHide, onChange, onSheet }: 
   return (
     <>
       {sheet?.kind === 'note' && (
-        <NoteSheet
-          title={sheet.title}
-          note={sheet.note}
-          onClose={close}
-          onSave={sheet.onSave}
-        />
+        <NoteSheet title={sheet.title} note={sheet.note} onClose={close} onSave={sheet.onSave} />
       )}
-      <PageConfirm confirm={sheet?.kind === 'confirm' ? sheet.confirm : null} asksHide={asksHide} onAsk={(confirm) => onSheet({ kind: 'confirm', confirm })} onChange={onChange} onClose={close} />
+      <PageConfirm
+        confirm={sheet?.kind === 'confirm' ? sheet.confirm : null}
+        asksHide={asksHide}
+        onAsk={(confirm) => onSheet({ kind: 'confirm', confirm })}
+        onChange={onChange}
+        onClose={close}
+      />
       {sheet?.kind === 'cover' && (
         <OverspentSheet
-          items={overspentCategories(view.categories, view.months.find((m) => m.month === sheet.month)?.categories ?? {}, view.hiddenCategories)}
+          items={overspentCategories(
+            view.categories,
+            view.months.find((m) => m.month === sheet.month)?.categories ?? {},
+            view.hiddenCategories,
+          )}
           currency={view.currency}
           onClose={close}
           onPick={(category) => {
@@ -56,11 +68,32 @@ export function OpenSheet({ sheet, view, hidden, asksHide, onChange, onSheet }: 
           }}
         />
       )}
-      {sheet?.kind === 'assign' && <AssignSheet view={view} month={sheet.month} hidden={hidden} onChange={onChange} onClose={close} />}
-      {sheet?.kind === 'transactions' && <CategoryTransactionsSheet budget={budget} view={view} month={sheet.month} category={sheet.category} startOnTarget={sheet.target} onChange={onChange} onClose={close} />}
+      {sheet?.kind === 'assign' && (
+        <AssignSheet view={view} month={sheet.month} hidden={hidden} onChange={onChange} onClose={close} />
+      )}
+      {sheet?.kind === 'transactions' && (
+        <CategoryTransactionsSheet
+          budget={budget}
+          view={view}
+          month={sheet.month}
+          category={sheet.category}
+          startOnTarget={sheet.target}
+          onChange={onChange}
+          onClose={close}
+        />
+      )}
       {sheet?.kind === 'add' && <TransactionSheet categoryId={sheet.categoryId} onClose={close} />}
       {sheet?.kind === 'payment' && <TransactionSheet payment={cardPayment(view, sheet.cardId)} onClose={close} />}
-      {sheet?.kind === 'editCategory' && <EditCategoriesSheet groups={view.groups} hidden={view.hiddenCategories} asksHide={asksHide} startAt={sheet.id} onChange={onChange} onClose={close} />}
+      {sheet?.kind === 'editCategory' && (
+        <EditCategoriesSheet
+          groups={view.groups}
+          hidden={view.hiddenCategories}
+          asksHide={asksHide}
+          startAt={sheet.id}
+          onChange={onChange}
+          onClose={close}
+        />
+      )}
       {sheet?.kind === 'move' && (
         <MoveMoneySheet
           lists={view}
@@ -68,7 +101,10 @@ export function OpenSheet({ sheet, view, hidden, asksHide, onChange, onSheet }: 
           category={sheet.category}
           // The month as it is now: an amount typed in the pad is budgeted as the pad hands over to this sheet.
           categories={view.months.find((m) => m.month === sheet.month)?.categories ?? sheet.categories}
-          toBudget={{ name: toBudgetWord(view.rules, false), amount: view.months.find((m) => m.month === sheet.month)?.availableToBudget ?? 0 }}
+          toBudget={{
+            name: toBudgetWord(view.rules, false),
+            amount: view.months.find((m) => m.month === sheet.month)?.availableToBudget ?? 0,
+          }}
           money={sheet.money}
           onClose={close}
           onMove={sheet.onMove}
@@ -79,7 +115,19 @@ export function OpenSheet({ sheet, view, hidden, asksHide, onChange, onSheet }: 
 }
 
 /** A question asked over the page itself, not in a sheet: drawn on the body, over the tab bar. */
-function PageConfirm({ confirm, asksHide, onAsk, onChange, onClose }: { confirm: Confirm | null; asksHide: (change: Change) => Confirm | null; onAsk: (confirm: Confirm) => void; onChange: (change: Change) => Saved | undefined; onClose: () => void }) {
+function PageConfirm({
+  confirm,
+  asksHide,
+  onAsk,
+  onChange,
+  onClose,
+}: {
+  confirm: Confirm | null;
+  asksHide: (change: Change) => Confirm | null;
+  onAsk: (confirm: Confirm) => void;
+  onChange: (change: Change) => Saved | undefined;
+  onClose: () => void;
+}) {
   // While it slides away it keeps its words.
   const last = useRef(confirm);
   if (confirm) last.current = confirm;

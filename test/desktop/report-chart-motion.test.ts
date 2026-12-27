@@ -25,10 +25,21 @@ vi.mock('recharts', async () => {
     ResponsiveContainer: Box,
     ComposedChart: ({ children, data }: { children?: ReactNode; data?: unknown }) => {
       chartCalls.count += 1;
-      return React.createElement('div', { 'data-mock-chart': 'composed', 'data-points': Array.isArray(data) ? data.length : 0 }, children);
+      return React.createElement(
+        'div',
+        { 'data-mock-chart': 'composed', 'data-points': Array.isArray(data) ? data.length : 0 },
+        children,
+      );
     },
-    Bar: ({ children, dataKey, isAnimationActive }: { children?: ReactNode; dataKey?: string; isAnimationActive?: boolean }) =>
-      React.createElement('div', { 'data-mock-bar': dataKey, 'data-anim': String(isAnimationActive) }, children),
+    Bar: ({
+      children,
+      dataKey,
+      isAnimationActive,
+    }: {
+      children?: ReactNode;
+      dataKey?: string;
+      isAnimationActive?: boolean;
+    }) => React.createElement('div', { 'data-mock-bar': dataKey, 'data-anim': String(isAnimationActive) }, children),
     Line: Box,
     ReferenceLine: Box,
     Tooltip: Box,
@@ -40,14 +51,58 @@ vi.mock('recharts', async () => {
 const usd = currencyOf('en_US', 'USD', 'en_US');
 const TODAY = '2026-11-05';
 const E = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
-  { entityType: 'account', entityId: 'VISA', accountName: 'Visa', accountType: 'CreditCard', onBudget: true, sortableIndex: 1 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
+  {
+    entityType: 'account',
+    entityId: 'VISA',
+    accountName: 'Visa',
+    accountType: 'CreditCard',
+    onBudget: true,
+    sortableIndex: 1,
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Bills', sortableIndex: 0 },
   { entityType: 'category', entityId: 'C0', masterCategoryId: 'M1', name: 'Food', sortableIndex: 0 },
   { entityType: 'payee', entityId: 'P1', name: 'Shop' },
-  { entityType: 'transaction', entityId: 'T0', accountId: 'CHK', date: '2026-09-01', amount: 2000, payeeId: 'P1', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-10-01', amount: -500, payeeId: 'P1', categoryId: 'C0', cleared: 'Uncleared', accepted: true },
-  { entityType: 'transaction', entityId: 'T2', accountId: 'VISA', date: '2026-10-02', amount: -100, payeeId: 'P1', categoryId: 'C0', cleared: 'Uncleared', accepted: true },
+  {
+    entityType: 'transaction',
+    entityId: 'T0',
+    accountId: 'CHK',
+    date: '2026-09-01',
+    amount: 2000,
+    payeeId: 'P1',
+    categoryId: 'Category/__ImmediateIncome__',
+    cleared: 'Cleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-10-01',
+    amount: -500,
+    payeeId: 'P1',
+    categoryId: 'C0',
+    cleared: 'Uncleared',
+    accepted: true,
+  },
+  {
+    entityType: 'transaction',
+    entityId: 'T2',
+    accountId: 'VISA',
+    date: '2026-10-02',
+    amount: -100,
+    payeeId: 'P1',
+    categoryId: 'C0',
+    cleared: 'Uncleared',
+    accepted: true,
+  },
 ] as unknown as Entity[];
 const map = new Map(E.map((e) => [e.entityId, e]));
 const choices = reportChoices(map, emptyLog(), TODAY);
@@ -63,7 +118,8 @@ beforeEach(() => {
   chartCalls.count = 0;
   resetReportMotion();
   // support/dom asks for reduced motion; this test checks the full entrance a browser plays.
-  globalThis.matchMedia = ((query: string) => Object.create(realMatchMedia(query), { matches: { value: false } })) as typeof matchMedia;
+  globalThis.matchMedia = ((query: string) =>
+    Object.create(realMatchMedia(query), { matches: { value: false } })) as typeof matchMedia;
   host = document.body.appendChild(document.createElement('div'));
 });
 

@@ -13,13 +13,27 @@ const accountSections = (accounts: Account[], selected: string | null) =>
   [
     { title: 'Budget Accounts', onBudget: true },
     { title: 'Tracking Accounts', onBudget: false },
-  ].map(({ title, onBudget }) => ({ title, items: accounts.filter((a) => a.onBudget === onBudget).map((a) => ({ id: a.id, label: a.name, selected: a.id === selected })) }));
+  ].map(({ title, onBudget }) => ({
+    title,
+    items: accounts
+      .filter((a) => a.onBudget === onBudget)
+      .map((a) => ({ id: a.id, label: a.name, selected: a.id === selected })),
+  }));
 
 /** A page's heading and what it holds. The page itself is one element for as long as it is on show: the stack slides that element away. */
 export function EntryPage({ entry, page }: { entry: Entry; page: Page }) {
   const { kind } = entry.form;
   const accountHeading = kind !== 'transfer' ? 'Account' : page === 'to' ? 'To' : 'From';
-  const heading = { payee: 'Payee', split: 'Split', lineTo: 'Transfer To', lineCategory: 'Category', category: 'Category', move: 'Move to Account', to: accountHeading, account: accountHeading }[page];
+  const heading = {
+    payee: 'Payee',
+    split: 'Split',
+    lineTo: 'Transfer To',
+    lineCategory: 'Category',
+    category: 'Category',
+    move: 'Move to Account',
+    to: accountHeading,
+    account: accountHeading,
+  }[page];
   return (
     <ios-page data-page={page} heading={heading}>
       <PageContent entry={entry} page={page} />
@@ -108,7 +122,11 @@ function LineToChoice({ entry }: { entry: Entry }) {
       ]}
       onPick={(id) => {
         const to = lists.accounts.find((a) => a.id === id);
-        dispatch({ type: 'pickLineTo', accountId: id, keepsCategory: !to || (home?.onBudget !== false && !to.onBudget) });
+        dispatch({
+          type: 'pickLineTo',
+          accountId: id,
+          keepsCategory: !to || (home?.onBudget !== false && !to.onBudget),
+        });
         back();
       }}
     />
@@ -145,11 +163,7 @@ function CategoryChoice({ entry }: { entry: Entry }) {
       incomeFirst={kind === 'in'}
       focusSearch
       selected={categoryId}
-      onSplit={
-        kind === 'transfer'
-          ? undefined
-          : () => dispatch({ type: 'split' })
-      }
+      onSplit={kind === 'transfer' ? undefined : () => dispatch({ type: 'split' })}
       onPick={(c) => {
         dispatch({ type: 'pickCategory', categoryId: c.id, income: c.income });
         back();
@@ -162,7 +176,7 @@ function MoveChoice({ entry }: { entry: Entry }) {
   const { lists, original, schedule, keep, back, setMoveReconciled } = entry;
   if (!original) return null;
   // The open accounts but its own; nor, for a transfer, the account at its other end.
-    const choices = lists.accounts.filter((a) => a.id !== original.accountId && a.id !== original.transferAccountId);
+  const choices = lists.accounts.filter((a) => a.id !== original.accountId && a.id !== original.transferAccountId);
   return (
     <ListPicker
       sections={accountSections(choices, null)}
@@ -186,7 +200,12 @@ function AccountChoice({ entry, page }: { entry: Entry; page: Page }) {
     <ListPicker
       sections={accountSections(choices, selected)}
       onPick={(id) => {
-        dispatch({ type: 'pickAccount', accountId: id, target, clears: clearsOnEntry(lists.accounts.find((a) => a.id === id)) });
+        dispatch({
+          type: 'pickAccount',
+          accountId: id,
+          target,
+          clears: clearsOnEntry(lists.accounts.find((a) => a.id === id)),
+        });
         back();
       }}
     />

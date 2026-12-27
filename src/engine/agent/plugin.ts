@@ -45,7 +45,9 @@ export interface PluginBudget {
 }
 
 /** What a plugin may run: all that reads, and the changes that can be made together. */
-const open: ReadonlyMap<string, Command> = new Map(ALL_COMMANDS.filter((c) => !c.writes || c.inPlans).map((c) => [c.name, c]));
+const open: ReadonlyMap<string, Command> = new Map(
+  ALL_COMMANDS.filter((c) => !c.writes || c.inPlans).map((c) => [c.name, c]),
+);
 
 function budgetFor(ctx: AgentContext, command: PluginCommand): PluginBudget {
   const { today, currency } = requireView(ctx);
@@ -58,7 +60,10 @@ function budgetFor(ctx: AgentContext, command: PluginCommand): PluginBudget {
     async run(name, input = {}) {
       const found = open.get(name);
       if (!found) throw new Error(`A plugin can’t run “${name}”. It can run: ${[...open.keys()].join(', ')}.`);
-      if (found.writes && !command.writes) throw new Error(`“${command.name}” would change the budget with “${name}”, but doesn’t say it writes (writes: true).`);
+      if (found.writes && !command.writes)
+        throw new Error(
+          `“${command.name}” would change the budget with “${name}”, but doesn’t say it writes (writes: true).`,
+        );
       return (await found.run(ctx, input)) as Result & Record<string, unknown>;
     },
   };
@@ -77,10 +82,16 @@ function toCommand(command: PluginCommand): Command {
       if (!writes) return command.run(budgetFor(ctx, command), input);
       const { value, steps, ...report } = await writeGroup(
         ctx,
-        { command: name, dryRun: Boolean(dryRun), summary: (made) => `${name}: ${made.length} change${made.length === 1 ? '' : 's'}` },
+        {
+          command: name,
+          dryRun: Boolean(dryRun),
+          summary: (made) => `${name}: ${made.length} change${made.length === 1 ? '' : 's'}`,
+        },
         (group) => Promise.resolve(command.run(budgetFor(group, command), input)),
       );
-      const said = dryRun ? `Dry run, nothing written.\n${value.summary}` : [value.summary, ...(report.backupNote ? [report.backupNote] : [])].join('\n');
+      const said = dryRun
+        ? `Dry run, nothing written.\n${value.summary}`
+        : [value.summary, ...(report.backupNote ? [report.backupNote] : [])].join('\n');
       return { ...value, summary: said, dryRun: Boolean(dryRun), changed: steps.length > 0, ...report };
     },
   };
@@ -92,14 +103,18 @@ const FROM: readonly Input['from'][] = ['word', 'words', 'list', 'option', 'opti
 function problemWith(given: unknown): string | null {
   const p = given as Partial<Plugin> | null | undefined;
   if (!p || typeof p !== 'object') return 'its default export is not an object';
-  if (p.api !== PLUGIN_API) return `it is written for version ${String(p.api)} of the plugin API, and this is version ${PLUGIN_API}`;
+  if (p.api !== PLUGIN_API)
+    return `it is written for version ${String(p.api)} of the plugin API, and this is version ${PLUGIN_API}`;
   if (typeof p.name !== 'string' || !p.name) return 'it has no name';
   if (!Array.isArray(p.commands) || !p.commands.length) return 'it has no commands';
   for (const c of p.commands as Partial<PluginCommand>[]) {
-    if (typeof c?.name !== 'string' || !/^[a-z][a-z0-9-]*$/.test(c.name)) return `a command’s name must be small letters, digits and hyphens: ${String(c?.name)}`;
+    if (typeof c?.name !== 'string' || !/^[a-z][a-z0-9-]*$/.test(c.name))
+      return `a command’s name must be small letters, digits and hyphens: ${String(c?.name)}`;
     if (typeof c.about !== 'string') return `“${c.name}” has no about`;
     if (typeof c.run !== 'function') return `“${c.name}” has no run`;
-    for (const [name, i] of Object.entries(c.inputs ?? {})) if (!FROM.includes(i?.from) || typeof i.shown !== 'string') return `“${c.name}”: its input “${name}” needs from (${FROM.join(', ')}) and shown`;
+    for (const [name, i] of Object.entries(c.inputs ?? {}))
+      if (!FROM.includes(i?.from) || typeof i.shown !== 'string')
+        return `“${c.name}”: its input “${name}” needs from (${FROM.join(', ')}) and shown`;
   }
   return null;
 }

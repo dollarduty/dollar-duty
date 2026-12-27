@@ -9,11 +9,26 @@ import { FutureWarning, MonthNote, ToBudget } from './MonthSummary';
 import { QuickBudget } from './QuickBudget';
 
 /** `inspected`: the month the inspector reads, marked with an accent cap when more than one month is shown. `warning`: the future month below zero, when this card's Ready to Assign warns about it. */
-export function MonthCard({ month, inspected, warning, onShowMonth }: { month: Month; inspected: boolean; warning?: Month; onShowMonth?: (month: string) => void }) {
+export function MonthCard({
+  month,
+  inspected,
+  warning,
+  onShowMonth,
+}: {
+  month: Month;
+  inspected: boolean;
+  warning?: Month;
+  onShowMonth?: (month: string) => void;
+}) {
   const { currency } = useView();
   const named = monthName(month.month, currency.dates);
   return (
-    <section className="dd-month-card" data-month={month.month} data-inspected={inspected || undefined} aria-label={named}>
+    <section
+      className="dd-month-card"
+      data-month={month.month}
+      data-inspected={inspected || undefined}
+      aria-label={named}
+    >
       <div className="dd-month-card-top">
         {/* The date block: what the strip above says too, so a screen reader hears it once, from the card's name. */}
         <div className="dd-month-date" aria-hidden="true">

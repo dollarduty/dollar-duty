@@ -10,11 +10,28 @@
 import type { Entity } from './entity';
 import { computeNynab } from './math-nynab';
 import { addMonths } from './months';
-import type { AccountNumbers, ActivityTrace, BudgetNumbers, CategoryMonth, Handling, MonthNumbers, Rules } from './numbers';
+import type {
+  AccountNumbers,
+  ActivityTrace,
+  BudgetNumbers,
+  CategoryMonth,
+  Handling,
+  MonthNumbers,
+  Rules,
+} from './numbers';
 import { categoryBudgetId, DEFERRED_INCOME, IMMEDIATE_INCOME, SPLIT, UNCATEGORIZED } from './schema';
 
 export { addMonths };
-export type { AccountNumbers, ActivityPart, ActivityTrace, BudgetNumbers, CategoryMonth, Handling, MonthNumbers, Rules } from './numbers';
+export type {
+  AccountNumbers,
+  ActivityPart,
+  ActivityTrace,
+  BudgetNumbers,
+  CategoryMonth,
+  Handling,
+  MonthNumbers,
+  Rules,
+} from './numbers';
 
 const monthOf = (date: string) => date.slice(0, 7);
 
@@ -24,12 +41,18 @@ export function dayAt(at: number | Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-
 /** Whether anything happened in a month: money came in, was budgeted or was spent. */
-export const hasRealData = (m: MonthNumbers) => m.deferredIncomeFromPreviousMonth !== 0 || m.supplementalIncome !== 0 || m.totalBudgeted !== 0 || m.totalSpent !== 0;
+export const hasRealData = (m: MonthNumbers) =>
+  m.deferredIncomeFromPreviousMonth !== 0 || m.supplementalIncome !== 0 || m.totalBudgeted !== 0 || m.totalSpent !== 0;
 
 /** `through` carries the months on past the budget's last one, to that month: desktop shows a month before it writes one. */
-export function computeBudget(entities: Iterable<Entity>, digits = 2, through?: string, rules: Rules = 'ynab4', trace?: ActivityTrace): BudgetNumbers {
+export function computeBudget(
+  entities: Iterable<Entity>,
+  digits = 2,
+  through?: string,
+  rules: Rules = 'ynab4',
+  trace?: ActivityTrace,
+): BudgetNumbers {
   const scale = 10 ** digits;
   const irregular: string[] = [];
   const paise = (x: unknown, where: string): number => {
@@ -51,8 +74,14 @@ export function computeBudget(entities: Iterable<Entity>, digits = 2, through?: 
   const onBudget = (id: unknown) => !!accounts.get(String(id))?.onBudget;
 
   // Outflow categories that get a monthly row: live sub-categories of live outflow master categories.
-  const masters = new Map(byType('masterCategory').filter((m) => (m.type ?? 'OUTFLOW') === 'OUTFLOW').map((m) => [m.entityId, m]));
-  const subCategories = byType('category').filter((c) => masters.has(String(c.masterCategoryId)) && c.type !== 'INFLOW');
+  const masters = new Map(
+    byType('masterCategory')
+      .filter((m) => (m.type ?? 'OUTFLOW') === 'OUTFLOW')
+      .map((m) => [m.entityId, m]),
+  );
+  const subCategories = byType('category').filter(
+    (c) => masters.has(String(c.masterCategoryId)) && c.type !== 'INFLOW',
+  );
   const outflow = new Set(subCategories.map((c) => c.entityId));
   const rows = [...outflow, UNCATEGORIZED];
 
@@ -73,7 +102,15 @@ export function computeBudget(entities: Iterable<Entity>, digits = 2, through?: 
 
   const isUncategorised = (categoryId: unknown, amount: number, targetAccountId: unknown, accountOnBudget: boolean) => {
     if (!accountOnBudget || amount === 0) return false;
-    if (categoryId != null && categoryId !== '' && (outflow.has(String(categoryId)) || String(categoryId) === IMMEDIATE_INCOME || String(categoryId) === DEFERRED_INCOME || String(categoryId) === SPLIT)) return false;
+    if (
+      categoryId != null &&
+      categoryId !== '' &&
+      (outflow.has(String(categoryId)) ||
+        String(categoryId) === IMMEDIATE_INCOME ||
+        String(categoryId) === DEFERRED_INCOME ||
+        String(categoryId) === SPLIT)
+    )
+      return false;
     const target = targetAccountId == null ? null : accounts.get(String(targetAccountId));
     return !target?.onBudget;
   };
@@ -115,7 +152,14 @@ export function computeBudget(entities: Iterable<Entity>, digits = 2, through?: 
   for (const a of accountNumbers.values()) a.working = a.cleared + a.uncleared;
   if (!monthIds.length) return { months: [], accounts: accountNumbers, irregular };
   if (rules === 'nynab') {
-    const numbers = computeNynab(live, digits, through, { months: [], accounts: accountNumbers, irregular }, paise, trace);
+    const numbers = computeNynab(
+      live,
+      digits,
+      through,
+      { months: [], accounts: accountNumbers, irregular },
+      paise,
+      trace,
+    );
     return { ...numbers, irregular: [...new Set(irregular)] };
   }
 
@@ -148,7 +192,9 @@ export function computeBudget(entities: Iterable<Entity>, digits = 2, through?: 
     const supplementalIncome = income.get(`${m}/${IMMEDIATE_INCOME}`) ?? 0;
     const deferredIncomeFromPreviousMonth = income.get(`${addMonths(m, -1)}/${DEFERRED_INCOME}`) ?? 0;
     const deferredIncomeFromThisMonth = income.get(`${m}/${DEFERRED_INCOME}`) ?? 0;
-    const startingBuffer = prev ? deferredIncomeFromPreviousMonth + prev.available + prev.totalCarriedOverspending : deferredIncomeFromPreviousMonth;
+    const startingBuffer = prev
+      ? deferredIncomeFromPreviousMonth + prev.available + prev.totalCarriedOverspending
+      : deferredIncomeFromPreviousMonth;
     const available = startingBuffer + supplementalIncome - totalBudgeted;
     const month: MonthNumbers = {
       month: m,

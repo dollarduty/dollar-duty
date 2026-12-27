@@ -13,7 +13,9 @@ export interface WaitingSettings {
 
 /** The settings in the files, less any value this version can't read. */
 export const liveSettings = (entries: Entries | undefined): KeptSettings =>
-  Object.fromEntries(Object.entries(entries ?? {}).flatMap(([name, e]) => (typeof e.value === 'boolean' ? [[name, e.value]] : [])));
+  Object.fromEntries(
+    Object.entries(entries ?? {}).flatMap(([name, e]) => (typeof e.value === 'boolean' ? [[name, e.value]] : [])),
+  );
 
 /** What the budget's files lack of what waits, given what they hold now; empty when there is nothing to write. */
 export function settingsToWrite(found: Entries, waiting: WaitingSettings): KeptSettings {

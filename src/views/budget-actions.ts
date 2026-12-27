@@ -24,7 +24,9 @@ export function budgetEntry(kind: BudgetEntryKind): BudgetEntry {
 }
 
 /** The entries a place offers, in the one order and words, paired with that screen's action for each. */
-export function budgetEntries(actions: Partial<Record<BudgetEntryKind, () => void>>): (BudgetEntry & { onSelect: () => void })[] {
+export function budgetEntries(
+  actions: Partial<Record<BudgetEntryKind, () => void>>,
+): (BudgetEntry & { onSelect: () => void })[] {
   return BUDGET_ENTRIES.flatMap((entry) => {
     const onSelect = actions[entry.kind];
     return onSelect ? [{ ...entry, onSelect }] : [];

@@ -21,7 +21,8 @@ export function newBatchId(): string {
 
 export function requireView(ctx: AgentContext): BudgetView {
   const view = ctx.budget.view();
-  if (!view.loaded) throw new Error(problemWords(view.status.problem) || `${view.path || 'The budget'} could not be read`);
+  if (!view.loaded)
+    throw new Error(problemWords(view.status.problem) || `${view.path || 'The budget'} could not be read`);
   return view;
 }
 
@@ -45,7 +46,11 @@ export function parseSigned(raw: unknown, currency: Pick<Currency, 'parse' | 'pa
   return n;
 }
 
-export function parsePositive(raw: unknown, currency: Pick<Currency, 'parse' | 'parsePad' | 'sign'>, what = 'amount'): number {
+export function parsePositive(
+  raw: unknown,
+  currency: Pick<Currency, 'parse' | 'parsePad' | 'sign'>,
+  what = 'amount',
+): number {
   const n = parseSigned(raw, currency, what);
   if (typedAmount(String(raw), onPad(currency)) === null) throw new Error(`${what} can’t be negative.`);
   if (currency.sign(n) <= 0) throw new Error(`${what} must be more than zero.`);
@@ -85,7 +90,11 @@ export function resolveAccount(view: BudgetView, query: string): Account {
   throw new Error(`Account not found: ${q}`);
 }
 
-export function resolveCategory(view: BudgetView, query: string, opts: { allowUncategorized?: boolean } = {}): Category {
+export function resolveCategory(
+  view: BudgetView,
+  query: string,
+  opts: { allowUncategorized?: boolean } = {},
+): Category {
   const q = query.trim();
   if (!q) throw new Error('Which category?');
   if (opts.allowUncategorized && (q.toLowerCase() === 'uncategorized' || q.toLowerCase() === 'uncategorised')) {
@@ -105,7 +114,11 @@ export function resolveCategory(view: BudgetView, query: string, opts: { allowUn
   throw new Error(`Category not found: ${q}`);
 }
 
-export function resolvePayee(ledger: Ledger, query: string, opts: { transfer?: boolean; mustExist?: boolean } = {}): { id: string; name: string } | null {
+export function resolvePayee(
+  ledger: Ledger,
+  query: string,
+  opts: { transfer?: boolean; mustExist?: boolean } = {},
+): { id: string; name: string } | null {
   const q = query.trim();
   if (!q) return null;
   const payees = ledger.payees.filter((p) => opts.transfer || !p.transfer);
@@ -126,7 +139,10 @@ export function defaultCleared(account: Account): boolean {
   return clearsOnEntry(account);
 }
 
-export function describeRow(row: Pick<LedgerTransaction, 'date' | 'payee' | 'amount' | 'category' | 'memo' | 'transferAccountName'>, currency: Currency): string {
+export function describeRow(
+  row: Pick<LedgerTransaction, 'date' | 'payee' | 'amount' | 'category' | 'memo' | 'transferAccountName'>,
+  currency: Currency,
+): string {
   const who = row.transferAccountName ? `Transfer : ${row.transferAccountName}` : row.payee || '(no payee)';
   const cat = row.category ? ` [${row.category}]` : '';
   const memo = row.memo ? ` — ${row.memo}` : '';

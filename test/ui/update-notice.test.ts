@@ -47,7 +47,10 @@ const device = {
 describe('the update-waiting notice', () => {
   it('appears in a desktop toast with the phone’s words and a Reopen action', async () => {
     const reg = { waiting: {}, active: {}, installing: null, addEventListener: () => {} };
-    Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: { getRegistration: async () => reg } });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { getRegistration: async () => reg },
+    });
     const host = document.body.appendChild(document.createElement('div'));
     await act(async () =>
       render(
@@ -60,7 +63,9 @@ describe('the update-waiting notice', () => {
       ),
     );
     await vi.waitFor(() => expect(host.textContent).toContain(UPDATE_READY_WORDS));
-    const notice = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.includes('Reopen'));
+    const notice = [...host.querySelectorAll<HTMLButtonElement>('button')].find((b) =>
+      b.textContent?.includes('Reopen'),
+    );
     expect(notice).toBeDefined();
     await act(async () => render(null, host));
     host.remove();

@@ -35,7 +35,9 @@ describe('the settings kept on this phone', () => {
     expect(readTabChoices(tabChoices().get()).collapsed).toEqual([]);
   });
   it('starts with the app key it is given, and keeps one that is typed', () => {
-    expect(createSettings(localStorage, { prefix: 'dollar-duty.', defaultAppKey: 'built-in' }).prefs.get().appKey).toBe('built-in');
+    expect(createSettings(localStorage, { prefix: 'dollar-duty.', defaultAppKey: 'built-in' }).prefs.get().appKey).toBe(
+      'built-in',
+    );
     phone().prefs.set({ appKey: 'typed' });
     expect(phone().prefs.get().appKey).toBe('typed');
   });

@@ -49,17 +49,32 @@ describe('the not-sent line', () => {
   it('shows on the phone Budget tab when a sync reports ok with changes set aside', () => {
     const line = syncLine({ problem: null, waiting: 1, notSent: 1, syncing: false, lastSync: now - 2 * min, now });
     expect(line).toMatchObject({ line: '1 change not sent', stale: false });
-    expect(syncLine({ problem: null, waiting: 4, notSent: 3, syncing: false, lastSync: now - 2 * min, now })).toMatchObject({ line: '3 changes not sent' });
+    expect(
+      syncLine({ problem: null, waiting: 4, notSent: 3, syncing: false, lastSync: now - 2 * min, now }),
+    ).toMatchObject({ line: '3 changes not sent' });
     // A change only waiting for the next sync is not "not sent": the line stays quiet.
-    expect(syncLine({ problem: null, waiting: 1, notSent: 0, syncing: false, lastSync: now - 2 * min, now })).toBeNull();
+    expect(
+      syncLine({ problem: null, waiting: 1, notSent: 0, syncing: false, lastSync: now - 2 * min, now }),
+    ).toBeNull();
     // A sync running its retry does not report them as set aside until it finishes.
     expect(syncLine({ problem: null, waiting: 1, notSent: 1, syncing: true, lastSync: now - 2 * min, now })).toBeNull();
   });
 
   it('shows on the desktop account line when a sync reports ok with changes set aside', () => {
-    const ok = { loaded: true, syncing: false, problem: null, waiting: 1, notSent: 1, waitingSince: now - 1000, lastSync: now - 3 * min };
+    const ok = {
+      loaded: true,
+      syncing: false,
+      problem: null,
+      waiting: 1,
+      notSent: 1,
+      waitingSince: now - 1000,
+      lastSync: now - 3 * min,
+    };
     expect(syncNote(ok, now)).toMatchObject({ line: '1 change not sent', tone: 'warning' });
-    expect(syncNote({ ...ok, waiting: 2, notSent: 2 }, now)).toMatchObject({ line: '2 changes not sent', tone: 'warning' });
+    expect(syncNote({ ...ok, waiting: 2, notSent: 2 }, now)).toMatchObject({
+      line: '2 changes not sent',
+      tone: 'warning',
+    });
     // Only waiting for the next sync: as before, quietly.
     expect(syncNote({ ...ok, notSent: 0 }, now)).toMatchObject({ line: '1 waiting', tone: 'ok' });
   });
@@ -79,7 +94,12 @@ describe('the phone toast for a change that did not go through', () => {
         },
       },
       // A view with no months: nothing on screen moves, so the toast says what happened in words.
-      open: { path: AT, undoOrRedo, change: vi.fn(), view: () => ({ months: [], categories: [], hiddenCategories: [], rules: 'ynab4' }) as unknown as BudgetView },
+      open: {
+        path: AT,
+        undoOrRedo,
+        change: vi.fn(),
+        view: () => ({ months: [], categories: [], hiddenCategories: [], rules: 'ynab4' }) as unknown as BudgetView,
+      },
       say: (r: Receipt) => listener?.({ budget: AT, told: [r] }),
     };
   }

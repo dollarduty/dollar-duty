@@ -60,7 +60,19 @@ const row = (root: HTMLElement, name: string) => within(root).getByRole('button'
 const menu = () => within(document.body).getByRole('dialog', { name: 'Groceries' });
 const touch = (type: string, el: Element) => {
   const box = el.getBoundingClientRect();
-  return fireEvent(el, new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'touch', isPrimary: true, button: 0, clientX: box.left + 20, clientY: box.top + box.height / 2 }));
+  return fireEvent(
+    el,
+    new PointerEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      pointerId: 5,
+      pointerType: 'touch',
+      isPrimary: true,
+      button: 0,
+      clientX: box.left + 20,
+      clientY: box.top + box.height / 2,
+    }),
+  );
 };
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -80,7 +92,9 @@ export const Pick: Story = {
     await waitFor(() => expect(menu()).toBeVisible());
     await pause(500);
     await userEvent.click(within(menu()).getByRole('button', { name: 'Edit Category' }));
-    await waitFor(() => expect(within(canvasElement).getByRole('status')).toHaveTextContent('Edit Category: Groceries'));
+    await waitFor(() =>
+      expect(within(canvasElement).getByRole('status')).toHaveTextContent('Edit Category: Groceries'),
+    );
     await waitFor(() => expect(document.querySelector('.hold-menu')).toBeNull());
   },
 };

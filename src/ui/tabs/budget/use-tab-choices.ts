@@ -19,7 +19,10 @@ export function useTabChoices() {
     tabChoices.set({ ...readTabChoices(tabChoices.get()), ...next });
   };
   // Another device's choice of progress bars, come with the budget.
-  useEffect(() => settings.shared.onAdopted(() => setPrefs((p) => ({ ...p, bars: settings.shared.get().bars }))), [settings]);
+  useEffect(
+    () => settings.shared.onAdopted(() => setPrefs((p) => ({ ...p, bars: settings.shared.get().bars }))),
+    [settings],
+  );
   const [collapsed, setCollapsed] = useState(() => new Set(readTabChoices(tabChoices.get()).collapsed));
   // Two taps before a re-render must both build on the set the first tap left, so a toggle reads the latest value here.
   const latestCollapsed = useRef(collapsed);

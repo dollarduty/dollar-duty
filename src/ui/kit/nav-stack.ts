@@ -175,12 +175,23 @@ export class IosNavStack extends HTMLElement {
     clearTimeout(this.settling);
     this.removeAttribute('popping');
     this.showBar(this.pages.length);
-    for (const page of this.pages) for (const prop of ['transform', 'filter', 'visibility', 'transition', 'animation']) page.style.removeProperty(prop);
+    for (const page of this.pages)
+      for (const prop of ['transform', 'filter', 'visibility', 'transition', 'animation'])
+        page.style.removeProperty(prop);
   }
 
   /** The drag from the left edge: both pages follow the finger, then finish the pop or spring back. */
   private dragFrom(edge: HTMLElement) {
-    let drag: { id: number; x: number; at: number; last: { x: number; at: number }; top: HTMLElement; under: HTMLElement; width: number; flow: number } | null = null;
+    let drag: {
+      id: number;
+      x: number;
+      at: number;
+      last: { x: number; at: number };
+      top: HTMLElement;
+      under: HTMLElement;
+      width: number;
+      flow: number;
+    } | null = null;
     const place = (dx: number) => {
       if (!drag) return;
       const share = Math.min(1, Math.max(0, dx / drag.width));
@@ -194,7 +205,9 @@ export class IosNavStack extends HTMLElement {
       drag = null;
       if (pop) this.showBar(this.pages.length - 1);
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const move = reduced ? 'none' : 'transform var(--ios-spring-duration) var(--ios-spring), filter var(--ios-spring-duration) var(--ios-spring)';
+      const move = reduced
+        ? 'none'
+        : 'transform var(--ios-spring-duration) var(--ios-spring), filter var(--ios-spring-duration) var(--ios-spring)';
       top.style.transition = under.style.transition = move;
       top.style.transform = pop ? `translateX(${100 * flow}%)` : 'translateX(0)';
       under.style.transform = pop ? 'translateX(0)' : `translateX(${-PARALLAX * 100 * flow}%)`;
@@ -210,7 +223,16 @@ export class IosNavStack extends HTMLElement {
       this.setAttribute('popping', '');
       for (const page of [top, under]) page.style.animation = 'none';
       under.style.visibility = 'visible';
-      drag = { id: e.pointerId, x: e.clientX, at: e.timeStamp, last: { x: e.clientX, at: e.timeStamp }, top, under, width: this.offsetWidth, flow: getComputedStyle(this).direction === 'rtl' ? -1 : 1 };
+      drag = {
+        id: e.pointerId,
+        x: e.clientX,
+        at: e.timeStamp,
+        last: { x: e.clientX, at: e.timeStamp },
+        top,
+        under,
+        width: this.offsetWidth,
+        flow: getComputedStyle(this).direction === 'rtl' ? -1 : 1,
+      };
       edge.setPointerCapture?.(e.pointerId);
       place(0);
     });
@@ -271,7 +293,9 @@ export class IosNavStack extends HTMLElement {
   private showTitle(page: HTMLElement | undefined) {
     if (page !== this.barPage) return;
     this.barTitle.textContent = page?.getAttribute('heading') ?? '';
-    this.barTitle.style.opacity = page?.hasAttribute('large-title') ? String(Math.min(1, Math.max(0, (page.scrollTop - 28) / 16))) : '1';
+    this.barTitle.style.opacity = page?.hasAttribute('large-title')
+      ? String(Math.min(1, Math.max(0, (page.scrollTop - 28) / 16)))
+      : '1';
   }
 }
 

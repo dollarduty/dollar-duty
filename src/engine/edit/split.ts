@@ -24,7 +24,9 @@ export function splitOf(total: number, lines: readonly (number | null)[], curren
   const blanks = lines.length - typed.length;
   const known = Number.isFinite(total) && typed.every(Number.isFinite);
   const left = known ? unitsOf(total, d) - typed.reduce((sum, l) => sum + unitsOf(l, d), 0) : NaN;
-  const amounts = lines.map((l) => (l !== null ? (Number.isFinite(l) ? fromUnits(unitsOf(l, d), d) : NaN) : blanks === 1 ? fromUnits(left, d) : NaN));
+  const amounts = lines.map((l) =>
+    l !== null ? (Number.isFinite(l) ? fromUnits(unitsOf(l, d), d) : NaN) : blanks === 1 ? fromUnits(left, d) : NaN,
+  );
   const remaining = blanks === 1 && known ? 0 : fromUnits(left, d);
   return { amounts, remaining, balanced: lines.length > 0 && amounts.every(Number.isFinite) && remaining === 0 };
 }
@@ -43,7 +45,12 @@ export function amountLeft(total: number, lines: readonly number[], currency: Di
  * What is left shared among the empty lines (`empty[i]`), the odd units to the first ones; the other lines as they
  * are. With no empty line it changes nothing. One empty line takes it all, as the phone's one blank line does.
  */
-export function distribute(total: number, lines: readonly number[], empty: readonly boolean[], currency: Digits): number[] {
+export function distribute(
+  total: number,
+  lines: readonly number[],
+  empty: readonly boolean[],
+  currency: Digits,
+): number[] {
   const d = currency.digits;
   const at = lines.flatMap((_, i) => (empty[i] ? [i] : []));
   if (!at.length) return [...lines];

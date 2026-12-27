@@ -29,7 +29,12 @@ it('shows in the top sheet while one is up, and on the page again once it closes
   };
   root = document.createElement('div');
   document.body.append(root);
-  await act(() => render(createElement(Toast, { budgets, open: { path: AT, undoOrRedo: vi.fn(), change: vi.fn(), view: () => view } }), root));
+  await act(() =>
+    render(
+      createElement(Toast, { budgets, open: { path: AT, undoOrRedo: vi.fn(), change: vi.fn(), view: () => view } }),
+      root,
+    ),
+  );
   const open = () => {
     const s = document.createElement('ios-sheet') as IosSheet;
     document.body.append(s);

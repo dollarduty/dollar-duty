@@ -22,9 +22,20 @@ export function accountKind(a: Pick<Account, 'onBudget' | 'type'>): AccountKind 
 }
 
 /** The accounts by new YNAB's groups, each keeping the list's order, with its total rounded to the currency; empty groups left out. */
-export function accountsByKind(accounts: readonly Account[], digits: number): { kind: AccountKind; name: string; total: number; accounts: Account[] }[] {
+export function accountsByKind(
+  accounts: readonly Account[],
+  digits: number,
+): { kind: AccountKind; name: string; total: number; accounts: Account[] }[] {
   return ACCOUNT_KINDS.map(({ kind, name }) => {
     const mine = accounts.filter((a) => accountKind(a) === kind);
-    return { kind, name, accounts: mine, total: roundAmount(mine.reduce((s, a) => s + a.balance, 0), digits) };
+    return {
+      kind,
+      name,
+      accounts: mine,
+      total: roundAmount(
+        mine.reduce((s, a) => s + a.balance, 0),
+        digits,
+      ),
+    };
   }).filter((g) => g.accounts.length > 0);
 }

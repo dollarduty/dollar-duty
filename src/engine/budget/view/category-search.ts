@@ -43,7 +43,8 @@ export function matchPieces(search: string, name: string): [string, boolean][] {
   if (hay.length !== name.length) return [[name, false]];
   for (const f of finds) {
     const needle = lower(f);
-    for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + needle.length)) lit.fill(true, at, at + needle.length);
+    for (let at = hay.indexOf(needle); at >= 0; at = hay.indexOf(needle, at + needle.length))
+      lit.fill(true, at, at + needle.length);
   }
   const pieces: [string, boolean][] = [];
   for (let i = 0; i < name.length; i++) {
@@ -69,11 +70,16 @@ export type NarrowedWords = {
 const counted = (n: number) => `${n} ${n === 1 ? 'category' : 'categories'}`;
 
 /** The words for a list a search, a filter or both cut down, `listed` the categories left. */
-export function narrowedWords(listed: number, search: string, filter?: { label: string; detail: string }): NarrowedWords {
+export function narrowedWords(
+  listed: number,
+  search: string,
+  filter?: { label: string; detail: string },
+): NarrowedWords {
   const q = search.trim();
   const matching = q ? ` matching “${q}”` : '';
   const inFilter = filter ? ` in ${filter.label}` : '';
-  const what = q && filter ? 'The search and filter only choose' : q ? 'The search only chooses' : 'The filter only chooses';
+  const what =
+    q && filter ? 'The search and filter only choose' : q ? 'The search only chooses' : 'The filter only chooses';
   return {
     hint: `Showing ${counted(listed)}${matching}${inFilter}.`,
     say: listed ? `${counted(listed)}${matching}${inFilter}` : 'No categories match',

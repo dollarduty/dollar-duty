@@ -5,7 +5,13 @@
 import { memo, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
 import type { Category, CategoryGroup } from '../../engine/budget/model';
-import { type Change, deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP } from '../../engine/budget/changes';
+import {
+  type Change,
+  deleteCategoryWords,
+  deleteGroupWords,
+  HIDE_CATEGORY,
+  HIDE_GROUP,
+} from '../../engine/budget/changes';
 import { useChange } from '../data/context';
 import type { HideOffer } from '../../engine/edit';
 import { Button, Confirm, Icon, IconButton, Menu, Popover, Tooltip } from '../kit';
@@ -19,13 +25,32 @@ import { SearchFind } from './search-find';
 type Item = { name: string; text: string };
 
 /** The chevron and its menu; shown while the row is hovered, as Actual's are (budget.css .dd-name-btn). */
-function NameMenu({ label, items, onSelect, children }: { label: string; items: Item[]; onSelect: (name: string, at: HTMLElement | null) => void; children?: ReactNode }) {
+function NameMenu({
+  label,
+  items,
+  onSelect,
+  children,
+}: {
+  label: string;
+  items: Item[];
+  onSelect: (name: string, at: HTMLElement | null) => void;
+  children?: ReactNode;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   if (!items.length) return null;
   return (
     <>
-      <IconButton ref={trigger} icon="chevron-down" size={10} label={label} aria-haspopup="menu" aria-expanded={open} onPress={() => setOpen(true)} className="dd-name-btn" />
+      <IconButton
+        ref={trigger}
+        icon="chevron-down"
+        size={10}
+        label={label}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onPress={() => setOpen(true)}
+        className="dd-name-btn"
+      />
       <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start">
         <Menu
           items={items}
@@ -42,7 +67,15 @@ function NameMenu({ label, items, onSelect, children }: { label: string; items: 
 }
 
 /** A name typed in place: Enter or leaving the field keeps it, Escape gives up. */
-export function NameInput({ initial, label, onDone }: { initial: string; label: string; onDone: (name: string | null) => void }) {
+export function NameInput({
+  initial,
+  label,
+  onDone,
+}: {
+  initial: string;
+  label: string;
+  onDone: (name: string | null) => void;
+}) {
   const done = useRef(false);
   const end = (name: string | null) => {
     if (done.current) return;
@@ -64,7 +97,19 @@ export function NameInput({ initial, label, onDone }: { initial: string; label: 
         e.stopPropagation();
       }}
       onBlur={(e) => end(e.currentTarget.value)}
-      className={css({ font: 'inherit', fontWeight: 'inherit', minWidth: 0, flex: 1, margin: '0 4px', padding: '3px 6px', border: `1px solid var(--d-focus)`, borderRadius: 4, outline: 0, background: 'var(--d-card)', color: 'var(--d-text)' })}
+      className={css({
+        font: 'inherit',
+        fontWeight: 'inherit',
+        minWidth: 0,
+        flex: 1,
+        margin: '0 4px',
+        padding: '3px 6px',
+        border: `1px solid var(--d-focus)`,
+        borderRadius: 4,
+        outline: 0,
+        background: 'var(--d-card)',
+        color: 'var(--d-text)',
+      })}
     />
   );
 }
@@ -75,7 +120,19 @@ export function NameInput({ initial, label, onDone }: { initial: string; label: 
  * a name typed (model/new-group.ts). A name the budget won't take says why under the field, and Add stays off. After an
  * add the field closes, one Add making one (newNameAfterAdd); `onAdd` says whether it saved.
  */
-export function NewNameField({ kind, taken, within, onAdd, onClose }: { kind: NewKind; taken: readonly string[]; within?: string; onAdd: (name: string) => boolean; onClose: () => void }) {
+export function NewNameField({
+  kind,
+  taken,
+  within,
+  onAdd,
+  onClose,
+}: {
+  kind: NewKind;
+  taken: readonly string[];
+  within?: string;
+  onAdd: (name: string) => boolean;
+  onClose: () => void;
+}) {
   const [name, setName] = useState('');
   const why = useId();
   const { ready, problem } = newNameCheck(kind, name, taken, within);
@@ -139,7 +196,12 @@ export function NewNameField({ kind, taken, within, onAdd, onClose }: { kind: Ne
 }
 
 /** Sends a name typed, unless it was left empty or as it was. */
-const named = (change: (c: Change) => unknown, before: string, after: string | null, make: (name: string) => Change) => {
+const named = (
+  change: (c: Change) => unknown,
+  before: string,
+  after: string | null,
+  make: (name: string) => Change,
+) => {
   if (after?.trim() && after.trim() !== before) change(make(after.trim()));
 };
 
@@ -174,7 +236,14 @@ export function NameNote({ id, name, note = '' }: { id: string; name: string; no
           <Icon name="note" size={12} />
         </Button>
       </Tooltip>
-      {open && <NoteEditor triggerRef={trigger} note={note} onSave={(n) => change({ categoryNote: id, note: n })} onClose={() => setOpen(false)} />}
+      {open && (
+        <NoteEditor
+          triggerRef={trigger}
+          note={note}
+          onSave={(n) => change({ categoryNote: id, note: n })}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </>
   );
 }
@@ -184,14 +253,31 @@ function Found({ name }: { name: string }) {
   const search = useContext(SearchFind);
   if (!search.trim()) return <>{name}</>;
   // biome-ignore lint/suspicious/noArrayIndexKey: the pieces are the name's, in order, and change only with it
-  return <>{matchPieces(search, name).map(([text, hit], i) => (hit ? <mark key={i} className="dd-found">{text}</mark> : text))}</>;
+  return (
+    <>
+      {matchPieces(search, name).map(([text, hit], i) =>
+        hit ? (
+          <mark key={i} className="dd-found">
+            {text}
+          </mark>
+        ) : (
+          text
+        ),
+      )}
+    </>
+  );
 }
 
 /** A hide that waits for an answer about its money, and what it was asked from. */
 type Hiding = { offer: HideOffer; at: HTMLElement };
 
 /** Before hiding what still holds money: move it back to be budgeted, or leave it there. */
-function HideMoney({ offer, at, onChange, onClose }: Hiding & { onChange: (c: Change) => unknown; onClose: () => void }) {
+function HideMoney({
+  offer,
+  at,
+  onChange,
+  onClose,
+}: Hiding & { onChange: (c: Change) => unknown; onClose: () => void }) {
   const answer = (c: Change) => {
     onClose();
     onChange(c);
@@ -209,7 +295,15 @@ function HideMoney({ offer, at, onChange, onClose }: Hiding & { onChange: (c: Ch
 }
 
 /** Drawn again only for its own category: its note and menu buttons were most of a row's redraw on a step to another month. */
-export const CategoryName = memo(function CategoryName({ category, debt, hidden }: { category: Category; debt: boolean; hidden: boolean }) {
+export const CategoryName = memo(function CategoryName({
+  category,
+  debt,
+  hidden,
+}: {
+  category: Category;
+  debt: boolean;
+  hidden: boolean;
+}) {
   const change = useChange();
   const { inspect, asksHide } = useInspect();
   const [renaming, setRenaming] = useState(false);
@@ -259,10 +353,17 @@ export const CategoryName = memo(function CategoryName({ category, debt, hidden 
         <Confirm
           triggerRef={{ current: deleting }}
           message={deleteCategoryWords(category.name, !hidden)}
-          other={hidden ? undefined : { text: HIDE_CATEGORY, onPress: () => {
-            setDeleting(null);
-            hide(deleting);
-          } }}
+          other={
+            hidden
+              ? undefined
+              : {
+                  text: HIDE_CATEGORY,
+                  onPress: () => {
+                    setDeleting(null);
+                    hide(deleting);
+                  },
+                }
+          }
           okText="Delete"
           onConfirm={() => {
             setDeleting(null);
@@ -276,7 +377,13 @@ export const CategoryName = memo(function CategoryName({ category, debt, hidden 
 });
 
 /** A group's name, its menu and its ⊕ (Add category). `onAddCategory` gets what was used, for focus to go back to. */
-export function GroupName({ group, onAddCategory }: { group: CategoryGroup; onAddCategory: (from: HTMLElement | null) => void }) {
+export function GroupName({
+  group,
+  onAddCategory,
+}: {
+  group: CategoryGroup;
+  onAddCategory: (from: HTMLElement | null) => void;
+}) {
   const change = useChange();
   const { asksHide } = useInspect();
   const [renaming, setRenaming] = useState(false);
@@ -325,17 +432,27 @@ export function GroupName({ group, onAddCategory }: { group: CategoryGroup; onAd
       />
       {adds && (
         // After the menu's chevron, as Actual's (SidebarGroup).
-        <IconButton icon="add" size={12} label={budgetWords.addCategoryTo(group.name)} title={budgetWords.addCategoryTo(group.name)} className="dd-name-btn" onPress={(e) => onAddCategory(e.target as HTMLElement)} />
+        <IconButton
+          icon="add"
+          size={12}
+          label={budgetWords.addCategoryTo(group.name)}
+          title={budgetWords.addCategoryTo(group.name)}
+          className="dd-name-btn"
+          onPress={(e) => onAddCategory(e.target as HTMLElement)}
+        />
       )}
       {hiding && <HideMoney {...hiding} onChange={change} onClose={() => setHiding(null)} />}
       {deleting && (
         <Confirm
           triggerRef={{ current: deleting }}
           message={deleteGroupWords(group.name)}
-          other={{ text: HIDE_GROUP, onPress: () => {
-            setDeleting(null);
-            hide(deleting);
-          } }}
+          other={{
+            text: HIDE_GROUP,
+            onPress: () => {
+              setDeleting(null);
+              hide(deleting);
+            },
+          }}
           okText="Delete"
           onConfirm={() => {
             setDeleting(null);
@@ -347,4 +464,3 @@ export function GroupName({ group, onAddCategory }: { group: CategoryGroup; onAd
     </>
   );
 }
-

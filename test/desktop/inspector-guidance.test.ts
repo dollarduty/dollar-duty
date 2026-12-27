@@ -16,12 +16,34 @@ import type { Device } from '../../src/engine/prefs/device';
 const usd = currencyOf('en_US', 'USD', 'en_US');
 const category = { id: 'food', name: 'Food', group: 'Everyday', income: false };
 const month = (name: string, budgeted: number, more: Partial<Month> = {}) =>
-  ({ month: name, budgeted, outflows: 0, remaining: 0, categories: { food: [budgeted, 0, 0] }, scheduled: {}, upcoming: {}, ...more }) as unknown as Month;
+  ({
+    month: name,
+    budgeted,
+    outflows: 0,
+    remaining: 0,
+    categories: { food: [budgeted, 0, 0] },
+    scheduled: {},
+    upcoming: {},
+    ...more,
+  }) as unknown as Month;
 const now = month('2026-12', 27, {
   categories: { food: [27, -0.5, 26.5] },
   upcoming: { food: -40 },
   bills: { food: { due: 40, short: 13.5 } },
-  targets: { food: { state: 'underfunded', percent: 60, need: 45, asks: 45, over: 0, funded: 27, left: 18, underfunded: 18, due: 'month', day: null } },
+  targets: {
+    food: {
+      state: 'underfunded',
+      percent: 60,
+      need: 45,
+      asks: 45,
+      over: 0,
+      funded: 27,
+      left: 18,
+      underfunded: 18,
+      due: 'month',
+      day: null,
+    },
+  },
 });
 
 let host: HTMLElement | undefined;
@@ -31,7 +53,10 @@ afterEach(async () => {
   host = undefined;
 });
 
-async function show(picked: string[], options: { shown?: Month; months?: Month[]; rules?: string; accounts?: unknown[]; cat?: typeof category } = {}) {
+async function show(
+  picked: string[],
+  options: { shown?: Month; months?: Month[]; rules?: string; accounts?: unknown[]; cat?: typeof category } = {},
+) {
   const shown = options.shown ?? options.months?.[0] ?? now;
   const { months = [shown], rules = 'nynab', accounts = [], cat = category } = options;
   const view = {
@@ -52,7 +77,9 @@ async function show(picked: string[], options: { shown?: Month; months?: Month[]
   host = document.createElement('div');
   document.body.append(host);
   const inspector = createElement(Inspector, { month: shown, picked, asked: 0, onPick: () => {}, onClose: () => {} });
-  await act(() => render(createElement(DesktopProvider, { budgets, device: {} as Device, children: inspector }), host!));
+  await act(() =>
+    render(createElement(DesktopProvider, { budgets, device: {} as Device, children: inspector }), host!),
+  );
   return { change, text: () => host!.textContent ?? '' };
 }
 
@@ -119,15 +146,24 @@ describe('assigned in future months', () => {
 describe('a card’s payment category', () => {
   it('is offered what was assigned and paid last month and on average, in YNAB’s words', async () => {
     const id = 'Category/PreYNABDebt/visa';
-    const cell = (name: string, budgeted: number, more: Partial<Month> = {}) => month(name, budgeted, { categories: { [id]: [budgeted, 0, 0] }, ...more } as Partial<Month>);
+    const cell = (name: string, budgeted: number, more: Partial<Month> = {}) =>
+      month(name, budgeted, { categories: { [id]: [budgeted, 0, 0] }, ...more } as Partial<Month>);
     const months = [cell('2026-11', 30, { paid: { [id]: 25 } } as Partial<Month>), cell('2026-12', 0)];
     const { text } = await show([id], {
       shown: months[1],
       months,
       cat: { id, name: 'Visa', group: 'Credit Card Payments', income: false },
-      accounts: [{ id: 'visa', name: 'Visa', type: 'CreditCard', onBudget: true, balance: -80, transactions: [], more: false }],
+      accounts: [
+        { id: 'visa', name: 'Visa', type: 'CreditCard', onBudget: true, balance: -80, transactions: [], more: false },
+      ],
     });
-    for (const words of ['Assigned Last Month$30.00', 'Paid Last Month$25.00', 'Average Assigned$30.00', 'Average Paid$25.00']) expect(text()).toContain(words);
+    for (const words of [
+      'Assigned Last Month$30.00',
+      'Paid Last Month$25.00',
+      'Average Assigned$30.00',
+      'Average Paid$25.00',
+    ])
+      expect(text()).toContain(words);
     expect(text()).not.toContain('Spent Last Month');
   });
 });

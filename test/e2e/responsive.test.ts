@@ -25,7 +25,17 @@ let browser: Browser;
 let base = '';
 
 type Accepted = Violation & { reason: string };
-type Cell = { device: string; orientation: Orientation; theme: string; dir: string; screen: string; shot: string; violations: Violation[]; accepted: Accepted[]; errors: string[] };
+type Cell = {
+  device: string;
+  orientation: Orientation;
+  theme: string;
+  dir: string;
+  screen: string;
+  shot: string;
+  violations: Violation[];
+  accepted: Accepted[];
+  errors: string[];
+};
 
 /**
  * Findings looked at and left as they are, each with why. One matches on its rule, what it names, and where; anything
@@ -44,7 +54,13 @@ function judge(vs: Violation[], device: string, orientation: Orientation) {
   const violations: Violation[] = [];
   const accepted: Accepted[] = [];
   for (const v of vs) {
-    const a = ACCEPTED.find((a) => a.rule === v.rule && a.what.test(v.what) && (!a.devices || a.devices.includes(device)) && (!a.orientation || a.orientation === orientation));
+    const a = ACCEPTED.find(
+      (a) =>
+        a.rule === v.rule &&
+        a.what.test(v.what) &&
+        (!a.devices || a.devices.includes(device)) &&
+        (!a.orientation || a.orientation === orientation),
+    );
     if (a) accepted.push({ ...v, reason: a.reason });
     else violations.push(v);
   }
@@ -55,7 +71,11 @@ const cells: Cell[] = [];
 beforeAll(async () => {
   await rm(OUT, { recursive: true, force: true });
   await mkdir(`${OUT}/shots`, { recursive: true });
-  server = await createServer({ configFile: 'vite.config.ts', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { port: 0, host: '127.0.0.1' },
+    logLevel: 'error',
+  });
   await server.listen();
   const address = server.httpServer?.address() as { port: number } | undefined;
   base = `http://127.0.0.1:${address?.port}`;
@@ -72,7 +92,11 @@ afterAll(async () => {
 const SAFE = /env\(\s*safe-area-inset-(top|right|bottom|left)\s*\)/g;
 
 /** A phone-shaped page on the demo budget, with the device's safe areas standing in for env(). */
-async function open(shape: Shape, theme: 'light' | 'dark', dir: 'ltr' | 'rtl' = 'ltr'): Promise<{ context: BrowserContext; page: Page; errors: string[] }> {
+async function open(
+  shape: Shape,
+  theme: 'light' | 'dark',
+  dir: 'ltr' | 'rtl' = 'ltr',
+): Promise<{ context: BrowserContext; page: Page; errors: string[] }> {
   const context = await browser.newContext({
     viewport: { width: shape.width, height: shape.height },
     screen: { width: Math.max(shape.width, shape.height), height: Math.min(shape.width, shape.height) },
@@ -82,7 +106,8 @@ async function open(shape: Shape, theme: 'light' | 'dark', dir: 'ltr' | 'rtl' = 
     colorScheme: theme,
     reducedMotion: 'reduce',
     serviceWorkers: 'block',
-    userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+    userAgent:
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
   });
   await context.route(`${base}/**`, async (route) => {
     const type = route.request().resourceType();
@@ -147,7 +172,10 @@ const SCREENS: { id: string; go: (page: Page) => Promise<unknown> }[] = [
     id: 'account',
     go: async (p) => {
       await dock(p, 'Accounts').click();
-      await p.getByRole('button', { name: /^Checking/ }).first().click();
+      await p
+        .getByRole('button', { name: /^Checking/ })
+        .first()
+        .click();
     },
   },
   { id: 'reports', go: (p) => dock(p, 'Reports').click() },
@@ -156,7 +184,11 @@ const SCREENS: { id: string; go: (page: Page) => Promise<unknown> }[] = [
     id: 'settings',
     go: async (p) => {
       await p.getByRole('button', { name: 'More' }).click();
-      await p.getByRole('menuitem', { name: /^Settings/ }).or(p.getByRole('button', { name: /^Settings/ })).first().click();
+      await p
+        .getByRole('menuitem', { name: /^Settings/ })
+        .or(p.getByRole('button', { name: /^Settings/ }))
+        .first()
+        .click();
     },
   },
 ];
@@ -165,7 +197,12 @@ async function check(page: Page, shape: Shape): Promise<Violation[]> {
   return page.evaluate(audit, shape.insets);
 }
 
-async function cell(page: Page, errors: string[], meta: Omit<Cell, 'shot' | 'violations' | 'accepted' | 'errors'>, shape: Shape) {
+async function cell(
+  page: Page,
+  errors: string[],
+  meta: Omit<Cell, 'shot' | 'violations' | 'accepted' | 'errors'>,
+  shape: Shape,
+) {
   const shot = `shots/${meta.device}-${meta.orientation}-${meta.theme}${meta.dir === 'rtl' ? '-rtl' : ''}-${meta.screen}.png`;
   await page.waitForTimeout(350);
   const { violations, accepted } = judge(await check(page, shape), meta.device, meta.orientation);
@@ -188,7 +225,12 @@ for (const device of devices) {
             try {
               await home(page, shape);
               await screen.go(page);
-              const c = await cell(page, errors, { device: device.id, orientation, theme, dir: 'ltr', screen: screen.id }, shape);
+              const c = await cell(
+                page,
+                errors,
+                { device: device.id, orientation, theme, dir: 'ltr', screen: screen.id },
+                shape,
+              );
               expect(summary(c.violations)).toEqual([]);
               expect(c.errors).toEqual([]);
             } finally {
@@ -205,14 +247,21 @@ for (const device of devices) {
 for (const device of DEVICES.filter((d) => d.id === 'se' || d.id === 'ipad-pro').filter((d) => !QUICK || d.quick)) {
   describe(`${device.name}, right to left`, () => {
     for (const orientation of ORIENTATIONS) {
-      for (const screen of SCREENS.filter((s) => ['budget', 'category', 'accounts', 'account', 'add-transaction'].includes(s.id))) {
+      for (const screen of SCREENS.filter((s) =>
+        ['budget', 'category', 'accounts', 'account', 'add-transaction'].includes(s.id),
+      )) {
         it(`${orientation}: ${screen.id}`, async () => {
           const shape = device[orientation];
           const { context, page, errors } = await open(shape, 'light', 'rtl');
           try {
             await home(page, shape);
             await screen.go(page);
-            const c = await cell(page, errors, { device: device.id, orientation, theme: 'light', dir: 'rtl', screen: screen.id }, shape);
+            const c = await cell(
+              page,
+              errors,
+              { device: device.id, orientation, theme: 'light', dir: 'rtl', screen: screen.id },
+              shape,
+            );
             expect(summary(c.violations)).toEqual([]);
           } finally {
             await context.close();
@@ -244,15 +293,19 @@ async function turn(page: Page, to: Shape, falseTop: boolean) {
     requestAnimationFrame(tick);
   });
   // The insets change in the same frame as the size, as on iOS: the page puts them in from its own resize event.
-  await page.evaluate((i) => {
-    addEventListener(
-      'resize',
-      () => {
-        for (const [k, v] of Object.entries(i)) document.documentElement.style.setProperty(`--test-sai-${k}`, `${v}px`);
-      },
-      { once: true },
-    );
-  }, falseTop ? { ...to.insets, top: 59 } : to.insets);
+  await page.evaluate(
+    (i) => {
+      addEventListener(
+        'resize',
+        () => {
+          for (const [k, v] of Object.entries(i))
+            document.documentElement.style.setProperty(`--test-sai-${k}`, `${v}px`);
+        },
+        { once: true },
+      );
+    },
+    falseTop ? { ...to.insets, top: 59 } : to.insets,
+  );
   await page.setViewportSize({ width: to.width, height: to.height });
   await page.waitForTimeout(300);
   await setInsets(page, to.insets);
@@ -277,7 +330,12 @@ function jumps(samples: Sample[], key: 'title' | 'dock') {
   return [...new Set(values.filter((v) => v !== first && v !== last))];
 }
 
-const pageScroll = (page: Page) => page.evaluate(() => ({ window: Math.round(scrollY), root: Math.round(document.scrollingElement?.scrollTop ?? 0), visual: Math.round(visualViewport?.offsetTop ?? 0) }));
+const pageScroll = (page: Page) =>
+  page.evaluate(() => ({
+    window: Math.round(scrollY),
+    root: Math.round(document.scrollingElement?.scrollTop ?? 0),
+    visual: Math.round(visualViewport?.offsetTop ?? 0),
+  }));
 
 /** The category row at the top of the list, just under its sticky bars. */
 const topRow = (page: Page) =>
@@ -289,13 +347,17 @@ const topRow = (page: Page) =>
   });
 const rowShown = (page: Page, name: string) =>
   page.evaluate((name) => {
-    const row = [...document.querySelectorAll('.budget-page:not(.before):not(.after) .cat-row')].find((r) => (r as HTMLElement).innerText.startsWith(name));
+    const row = [...document.querySelectorAll('.budget-page:not(.before):not(.after) .cat-row')].find((r) =>
+      (r as HTMLElement).innerText.startsWith(name),
+    );
     if (!row) return false;
     const r = row.getBoundingClientRect();
     return r.bottom > 0 && r.top < innerHeight;
   }, name);
 
-for (const device of devices.filter((d) => d.portrait.width !== d.landscape.width || d.portrait.height !== d.landscape.height)) {
+for (const device of devices.filter(
+  (d) => d.portrait.width !== d.landscape.width || d.portrait.height !== d.landscape.height,
+)) {
   describe(`${device.name}, turning`, () => {
     it('mid-scroll on the Budget: the list keeps its place, the page is not left scrolled, the bars hold still, taps land', async () => {
       const { context, page, errors } = await open(device.portrait, 'light');
@@ -312,16 +374,35 @@ for (const device of devices.filter((d) => d.portrait.width !== d.landscape.widt
           const samples = await turn(page, to, falseTop);
           for (const key of ['title', 'dock'] as const) {
             const j = jumps(samples, key);
-            if (j.length) problems.push(`${label}: the ${key === 'title' ? 'month title' : 'tab bar'} passed through ${j.join(', ')} before settling`);
+            if (j.length)
+              problems.push(
+                `${label}: the ${key === 'title' ? 'month title' : 'tab bar'} passed through ${j.join(', ')} before settling`,
+              );
           }
           const scrolled = await pageScroll(page);
-          if (scrolled.window || scrolled.root || scrolled.visual) problems.push(`${label}: the locked page was left scrolled ${JSON.stringify(scrolled)}`);
-          if (anchor && !(await rowShown(page, anchor))) problems.push(`${label}: "${anchor}", at the top before the turn, is off screen after it`);
-          const vs = judge(await check(page, to), device.id, to === device.portrait ? 'portrait' : 'landscape').violations.filter((v) => v.rule === 'covered' || v.rule === 'overflow');
+          if (scrolled.window || scrolled.root || scrolled.visual)
+            problems.push(`${label}: the locked page was left scrolled ${JSON.stringify(scrolled)}`);
+          if (anchor && !(await rowShown(page, anchor)))
+            problems.push(`${label}: "${anchor}", at the top before the turn, is off screen after it`);
+          const vs = judge(
+            await check(page, to),
+            device.id,
+            to === device.portrait ? 'portrait' : 'landscape',
+          ).violations.filter((v) => v.rule === 'covered' || v.rule === 'overflow');
           problems.push(...summary(vs).map((s) => `${label}: ${s}`));
         }
         await page.screenshot({ path: `${OUT}/shots/${device.id}-turn-budget.png` });
-        cells.push({ device: device.id, orientation: 'portrait', theme: 'light', dir: 'ltr', screen: 'turn: budget mid-scroll', shot: `shots/${device.id}-turn-budget.png`, violations: problems.map((p) => ({ rule: 'turn', what: 'Budget', detail: p })), accepted: [], errors: [...errors] });
+        cells.push({
+          device: device.id,
+          orientation: 'portrait',
+          theme: 'light',
+          dir: 'ltr',
+          screen: 'turn: budget mid-scroll',
+          shot: `shots/${device.id}-turn-budget.png`,
+          violations: problems.map((p) => ({ rule: 'turn', what: 'Budget', detail: p })),
+          accepted: [],
+          errors: [...errors],
+        });
         expect(problems).toEqual([]);
         expect(errors).toEqual([]);
       } finally {
@@ -346,14 +427,29 @@ for (const device of devices.filter((d) => d.portrait.width !== d.landscape.widt
             [device.portrait, device.kind === 'phone', 'back to portrait'],
           ] as const) {
             await turn(page, to, falseTop);
-            const vs = judge(await check(page, to), device.id, to === device.portrait ? 'portrait' : 'landscape').violations.filter((v) => ['covered', 'overflow', 'safe-area', 'scroll-end'].includes(v.rule));
+            const vs = judge(
+              await check(page, to),
+              device.id,
+              to === device.portrait ? 'portrait' : 'landscape',
+            ).violations.filter((v) => ['covered', 'overflow', 'safe-area', 'scroll-end'].includes(v.rule));
             problems.push(...summary(vs).map((s) => `${label}: ${s}`));
             const scrolled = await pageScroll(page);
-            if (scrolled.window || scrolled.root || scrolled.visual) problems.push(`${label}: the locked page was left scrolled ${JSON.stringify(scrolled)}`);
+            if (scrolled.window || scrolled.root || scrolled.visual)
+              problems.push(`${label}: the locked page was left scrolled ${JSON.stringify(scrolled)}`);
           }
           const shot = `shots/${device.id}-turn-${id}.png`;
           await page.screenshot({ path: `${OUT}/${shot}` });
-          cells.push({ device: device.id, orientation: 'portrait', theme: 'light', dir: 'ltr', screen: `turn: ${id}`, shot, violations: problems.map((p) => ({ rule: 'turn', what: id, detail: p })), accepted: [], errors: [...errors] });
+          cells.push({
+            device: device.id,
+            orientation: 'portrait',
+            theme: 'light',
+            dir: 'ltr',
+            screen: `turn: ${id}`,
+            shot,
+            violations: problems.map((p) => ({ rule: 'turn', what: id, detail: p })),
+            accepted: [],
+            errors: [...errors],
+          });
           expect(problems).toEqual([]);
           expect(errors).toEqual([]);
         } finally {
@@ -365,7 +461,8 @@ for (const device of devices.filter((d) => d.portrait.width !== d.landscape.widt
 }
 
 function contactSheet(all: Cell[]) {
-  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+  const esc = (s: string) =>
+    s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
   const failing = all.filter((c) => c.violations.length || c.errors.length).length;
   const byRule = new Map<string, number>();
   for (const c of all) for (const v of c.violations) byRule.set(v.rule, (byRule.get(v.rule) ?? 0) + 1);
@@ -376,7 +473,10 @@ function contactSheet(all: Cell[]) {
     const list = [
       ...c.violations.map((v) => `<li><b>${esc(v.rule)}</b> ${esc(v.what)} — ${esc(v.detail)}</li>`),
       ...c.errors.map((e) => `<li><b>error</b> ${esc(e)}</li>`),
-      ...c.accepted.map((v) => `<li class="accepted"><b>accepted: ${esc(v.rule)}</b> ${esc(v.what)} — ${esc(v.detail)}. <i>${esc(v.reason)}</i></li>`),
+      ...c.accepted.map(
+        (v) =>
+          `<li class="accepted"><b>accepted: ${esc(v.rule)}</b> ${esc(v.what)} — ${esc(v.detail)}. <i>${esc(v.reason)}</i></li>`,
+      ),
     ].join('');
     return `<figure class="${bad ? 'bad' : 'ok'}"><a href="${c.shot}"><img loading="lazy" src="${c.shot}" alt=""></a><figcaption>${esc(c.device)} · ${c.orientation} · ${c.theme}${c.dir === 'rtl' ? ' · rtl' : ''} <span>${bad ? `${bad} issue${bad > 1 ? 's' : ''}` : 'ok'}</span></figcaption>${list ? `<details><summary>issues</summary><ul>${list}</ul></details>` : ''}</figure>`;
   };

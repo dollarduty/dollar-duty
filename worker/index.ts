@@ -25,7 +25,8 @@ export default {
 /** The desktop's one page, as the desktop build writes it (dist/desktop/index.html, served at /desktop/). */
 const DESKTOP_PAGE = '/desktop/';
 
-const redirect = (to: string | URL, status: 301 | 302) => new Response(null, { status, headers: { Location: String(to) } });
+const redirect = (to: string | URL, status: 301 | 302) =>
+  new Response(null, { status, headers: { Location: String(to) } });
 
 /**
  * What a request is answered with (src/engine/prefs/site.ts). Both views share one origin:
@@ -71,13 +72,15 @@ export function route(request: Request, assets: Env['ASSETS']): Promise<Response
   // Their old address. The browser keeps what follows its #, which the docs read as the page (ui/landing/docs-pages.tsx).
   if (path === '/help' || path === '/help/') return Promise.resolve(redirect(new URL('/docs', url), 301));
   if (path === DEMO_PATH) return asset('/');
-  if (path === `${DEMO_PATH}/`) return navigate ? Promise.resolve(redirect(new URL(`${DEMO_PATH}${url.search}`, url), 301)) : asset('/');
+  if (path === `${DEMO_PATH}/`)
+    return navigate ? Promise.resolve(redirect(new URL(`${DEMO_PATH}${url.search}`, url), 301)) : asset('/');
   if (path === '/' && url.searchParams.has('demo')) {
     const rest = new URLSearchParams(url.search);
     rest.delete('demo');
     return Promise.resolve(redirect(new URL(`${DEMO_PATH}${rest.size ? `?${rest}` : ''}`, url), 301));
   }
-  if ((path === '/desktop' || path === '/desktop/') && navigate) return Promise.resolve(redirect(new URL(`/budget${url.search}`, url), 301));
+  if ((path === '/desktop' || path === '/desktop/') && navigate)
+    return Promise.resolve(redirect(new URL(`/budget${url.search}`, url), 301));
   return assets.fetch(request);
 }
 
@@ -139,6 +142,10 @@ export async function storeFeedback(request: Request, db: D1 | undefined): Promi
       HOURLY,
     )
     .run();
-  if (stored.meta.changes === 0) return new Response('Too much feedback at once. Try again later.', { status: 429, headers: { 'Retry-After': '3600' } });
+  if (stored.meta.changes === 0)
+    return new Response('Too much feedback at once. Try again later.', {
+      status: 429,
+      headers: { 'Retry-After': '3600' },
+    });
   return new Response(null, { status: 204 });
 }

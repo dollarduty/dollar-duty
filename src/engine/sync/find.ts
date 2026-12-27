@@ -55,7 +55,11 @@ export async function findBudgets(io: BrowseIO, path?: string): Promise<Choice[]
       ),
   );
   const folders = [...top, ...nested.flat()].filter(isBudgetFolder);
-  const budgets = await Promise.all(folders.map(async (p): Promise<Choice> => ({ path: p, name: budgetName(p), kind: 'budget', edited: await lastSynced(io, p) })));
+  const budgets = await Promise.all(
+    folders.map(
+      async (p): Promise<Choice> => ({ path: p, name: budgetName(p), kind: 'budget', edited: await lastSynced(io, p) }),
+    ),
+  );
   return budgets.sort(byName);
 }
 
@@ -63,7 +67,10 @@ async function lastSynced(io: BrowseIO, budgetPath: string): Promise<string | nu
   try {
     const meta = parseMeta(await io.read(join(budgetPath, 'Budget.ymeta')));
     const devices = await io.entries(join(budgetPath, meta.relativeDataFolderName, 'devices'));
-    return devices.reduce<string | null>((latest, d) => (d.modified && (!latest || d.modified > latest) ? d.modified : latest), null);
+    return devices.reduce<string | null>(
+      (latest, d) => (d.modified && (!latest || d.modified > latest) ? d.modified : latest),
+      null,
+    );
   } catch {
     return null;
   }

@@ -3,7 +3,17 @@
 import { type CSSProperties, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addMonths } from '../../engine/budget/model';
 import { heldWidth } from '../ui/bar-least';
-import { STRIP_MONTH_PADDING, STRIP_NARROW_PADDING, STRIP_TIGHT_PADDING, STRIP_TIGHT_SAVES, stripForm, stripAnchor, stripMinWidth, stripMonths, stripTight } from '../model/budget-grid';
+import {
+  STRIP_MONTH_PADDING,
+  STRIP_NARROW_PADDING,
+  STRIP_TIGHT_PADDING,
+  STRIP_TIGHT_SAVES,
+  stripForm,
+  stripAnchor,
+  stripMinWidth,
+  stripMonths,
+  stripTight,
+} from '../model/budget-grid';
 import { monthName, narrowMonthName, shortMonthName } from '../model/months';
 import { Button, Icon, Popover, Stack } from '../kit';
 
@@ -11,18 +21,48 @@ import { Button, Icon, Popover, Stack } from '../kit';
  * The month picker's face: the year with its arrows, and the year's twelve months, marked as the strip marks them
  *: the shown ones filled, this month in the accent ink; months outside the budget are dimmed.
  */
-function MonthGrid({ month, count = 1, current, dates, year, onYear, onPick, from, to }: { month: string; count?: number; current: string; dates: string; year: string; onYear: (year: string) => void; onPick: (month: string) => void; from?: string; to?: string }) {
+function MonthGrid({
+  month,
+  count = 1,
+  current,
+  dates,
+  year,
+  onYear,
+  onPick,
+  from,
+  to,
+}: {
+  month: string;
+  count?: number;
+  current: string;
+  dates: string;
+  year: string;
+  onYear: (year: string) => void;
+  onPick: (month: string) => void;
+  from?: string;
+  to?: string;
+}) {
   const yearNumber = Number(year);
   const inYear = month.startsWith(year);
   const last = addMonths(month, count - 1);
   return (
     <Stack style={{ padding: 12, width: 260 }}>
       <Stack style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10 }}>
-        <Button variant="bare" aria-label="Previous year" style={{ padding: 6 }} onPress={() => onYear(String(yearNumber - 1))}>
+        <Button
+          variant="bare"
+          aria-label="Previous year"
+          style={{ padding: 6 }}
+          onPress={() => onYear(String(yearNumber - 1))}
+        >
           <Icon name="chevron-left" size={12} className="dd-mirror" />
         </Button>
         <span style={{ fontWeight: 'var(--fw-semibold)' }}>{year}</span>
-        <Button variant="bare" aria-label="Next year" style={{ padding: 6 }} onPress={() => onYear(String(yearNumber + 1))}>
+        <Button
+          variant="bare"
+          aria-label="Next year"
+          style={{ padding: 6 }}
+          onPress={() => onYear(String(yearNumber + 1))}
+        >
           <Icon name="chevron-right" size={12} className="dd-mirror" />
         </Button>
       </Stack>
@@ -44,11 +84,14 @@ function MonthGrid({ month, count = 1, current, dates, year, onYear, onPick, fro
               // The shown month is the one in the tab order, as a grid's current cell is; arrows move among the twelve.
               tabIndex={shown || (!inYear && i === 0) ? 0 : -1}
               onKeyDown={(e) => {
-                const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[e.key];
+                const step = ({ ArrowLeft: -1, ArrowRight: 1, ArrowUp: -3, ArrowDown: 3 } as Record<string, number>)[
+                  e.key
+                ];
                 if (step === undefined) return;
                 // Left and right follow the reader's direction; up and down don't.
                 const flip = Math.abs(step) === 1 && e.currentTarget.matches(':dir(rtl)') ? -1 : 1;
-                const next = e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('.dd-month-cell')[i + step * flip];
+                const next =
+                  e.currentTarget.parentElement?.querySelectorAll<HTMLElement>('.dd-month-cell')[i + step * flip];
                 if (next) {
                   e.preventDefault();
                   next.focus();
@@ -66,21 +109,72 @@ function MonthGrid({ month, count = 1, current, dates, year, onYear, onPick, fro
 }
 
 /** The month picker as a popover from `triggerRef`: any month of any year in two clicks, not one step at a time. */
-function PickerPopover({ triggerRef, shown, count, current, dates, from, to, open, setOpen, onSelect }: { triggerRef: RefObject<HTMLElement | null>; shown: string; count: number; current: string; dates: string; from: string; to: string; open: boolean; setOpen: (open: boolean) => void; onSelect: (month: string) => void }) {
+function PickerPopover({
+  triggerRef,
+  shown,
+  count,
+  current,
+  dates,
+  from,
+  to,
+  open,
+  setOpen,
+  onSelect,
+}: {
+  triggerRef: RefObject<HTMLElement | null>;
+  shown: string;
+  count: number;
+  current: string;
+  dates: string;
+  from: string;
+  to: string;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  onSelect: (month: string) => void;
+}) {
   const [year, setYear] = useState(shown.slice(0, 4));
   // It opens on the shown month's year, wherever it was left.
   useEffect(() => {
     if (open) setYear(shown.slice(0, 4));
   }, [open, shown]);
   return (
-    <Popover triggerRef={triggerRef} isOpen={open} onOpenChange={setOpen} placement="bottom" shouldCloseOnInteractOutside={(el) => !triggerRef.current?.contains(el)}>
-      <MonthGrid month={shown} count={count} current={current} dates={dates} year={year} onYear={setYear} from={from} to={to} onPick={(m) => { setOpen(false); onSelect(m); }} />
+    <Popover
+      triggerRef={triggerRef}
+      isOpen={open}
+      onOpenChange={setOpen}
+      placement="bottom"
+      shouldCloseOnInteractOutside={(el) => !triggerRef.current?.contains(el)}
+    >
+      <MonthGrid
+        month={shown}
+        count={count}
+        current={current}
+        dates={dates}
+        year={year}
+        onYear={setYear}
+        from={from}
+        to={to}
+        onPick={(m) => {
+          setOpen(false);
+          onSelect(m);
+        }}
+      />
     </Popover>
   );
 }
 
 /** The strip's year, which opens the month picker. */
-function YearButton({ year, open, setOpen, triggerRef }: { year: string; open: boolean; setOpen: (open: boolean) => void; triggerRef: RefObject<HTMLButtonElement | null> }) {
+function YearButton({
+  year,
+  open,
+  setOpen,
+  triggerRef,
+}: {
+  year: string;
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+}) {
   return (
     <Button
       ref={triggerRef}
@@ -162,14 +256,27 @@ export function MonthStrip({
       // As the roomier forms draw them, whichever is drawn now, so the form never feeds back into the measure.
       const saved = nav.dataset.form === 'tight' ? STRIP_TIGHT_SAVES : 0;
       const today = Math.ceil(nav.querySelector(':scope > .dd-strip-today')?.getBoundingClientRect().width ?? 0);
-      const fixed = Math.ceil(saved + gap + nav.offsetWidth - nav.clientWidth + [...nav.querySelectorAll(':scope > .dd-strip-year, :scope > .dd-strip-arrow, :scope > .dd-strip-today')].reduce((sum, el) => sum + width(el), 0));
+      const fixed = Math.ceil(
+        saved +
+          gap +
+          nav.offsetWidth -
+          nav.clientWidth +
+          [
+            ...nav.querySelectorAll(':scope > .dd-strip-year, :scope > .dd-strip-arrow, :scope > .dd-strip-today'),
+          ].reduce((sum, el) => sum + width(el), 0),
+      );
       // Measured in bold, as today's and the shown months are drawn, so lighting a month never widens it.
-      const widest = (kind: string) => Math.max(0, ...[...nav.querySelectorAll(`.dd-strip-measure > .${kind}`)].map((el) => Math.ceil(width(el))));
+      const widest = (kind: string) =>
+        Math.max(0, ...[...nav.querySelectorAll(`.dd-strip-measure > .${kind}`)].map((el) => Math.ceil(width(el))));
       const short = widest('short') && widest('short') + STRIP_MONTH_PADDING;
       const narrow = widest('narrow') && widest('narrow') + STRIP_NARROW_PADDING;
       const tight = widest('narrow') && widest('narrow') + STRIP_TIGHT_PADDING;
       const centred = stripForm(Math.floor(room(bar, end)?.centred ?? nav.clientWidth), fixed, short);
-      const next = centred === 'narrow' && stripTight(Math.floor(room(bar, end)?.most ?? nav.clientWidth), stripMinWidth(fixed, narrow)) ? 'tight' : centred;
+      const next =
+        centred === 'narrow' &&
+        stripTight(Math.floor(room(bar, end)?.most ?? nav.clientWidth), stripMinWidth(fixed, narrow))
+          ? 'tight'
+          : centred;
       setForm(next);
       setSlot({ short, narrow, tight }[next]);
       // Always the tight form's, whichever is drawn: a bar held at a wider least could never shrink into it.
@@ -193,10 +300,22 @@ export function MonthStrip({
   const marked = new Set(aim ? Array.from({ length: count }, (_, i) => addMonths(aim, i)) : []);
   // Where a click on this month would land: itself, or the budget's nearest. Shown already, Today would do nothing.
   const away = !shown.has(landsAt(current));
-  const kindOf = (m: string | undefined) => (m === undefined ? null : shown.has(m) ? 'shown' : marked.has(m) ? 'marked' : null);
+  const kindOf = (m: string | undefined) =>
+    m === undefined ? null : shown.has(m) ? 'shown' : marked.has(m) ? 'marked' : null;
   return (
-    <nav ref={strip} className="dd-strip" aria-label="Months" data-form={form} style={{ '--dd-strip-slot': `${slot}px`, minWidth: least || undefined } as CSSProperties}>
-      <Button variant="bare" className="dd-strip-arrow" aria-label="Previous month" onPress={() => onSelect(addMonths(first, -1))}>
+    <nav
+      ref={strip}
+      className="dd-strip"
+      aria-label="Months"
+      data-form={form}
+      style={{ '--dd-strip-slot': `${slot}px`, minWidth: least || undefined } as CSSProperties}
+    >
+      <Button
+        variant="bare"
+        className="dd-strip-arrow"
+        aria-label="Previous month"
+        onPress={() => onSelect(addMonths(first, -1))}
+      >
         <Icon name="chevron-left" size={14} />
       </Button>
       <YearButton year={anchor.slice(0, 4)} open={picking} setOpen={setPicking} triggerRef={picker} />
@@ -211,7 +330,13 @@ export function MonthStrip({
               className="dd-strip-month k-layer"
               // The short name, then the year (WCAG 2.5.3): what a voice user says is what they see, or begins with it.
               // Then what the fill and the dot say, which a screen reader can't see; today is aria-current's.
-              aria-label={[`${shortMonthName(m, dates)} ${year}`, kind === 'shown' && 'shown', m === dotted && 'selected'].filter(Boolean).join(', ')}
+              aria-label={[
+                `${shortMonthName(m, dates)} ${year}`,
+                kind === 'shown' && 'shown',
+                m === dotted && 'selected',
+              ]
+                .filter(Boolean)
+                .join(', ')}
               // A letter alone doesn't say which month: its full name, as the label does.
               title={monthName(m, dates)}
               aria-current={m === current ? 'date' : undefined}
@@ -231,7 +356,12 @@ export function MonthStrip({
           );
         })}
       </div>
-      <Button variant="bare" className="dd-strip-arrow" aria-label="Next month" onPress={() => onSelect(addMonths(first, 1), addMonths(first, count))}>
+      <Button
+        variant="bare"
+        className="dd-strip-arrow"
+        aria-label="Next month"
+        onPress={() => onSelect(addMonths(first, 1), addMonths(first, count))}
+      >
         <Icon name="chevron-right" size={14} />
       </Button>
       {/* Hidden, not gone: see above. */}
@@ -243,12 +373,26 @@ export function MonthStrip({
         onPress={(e) => {
           onSelect(current, current);
           // The button hides once pressed: a keyboard's place moves to the month it went to, not to the page's top.
-          if (e.pointerType === 'keyboard' || e.pointerType === 'virtual') requestAnimationFrame(() => strip.current?.querySelector<HTMLElement>('.dd-strip-month[aria-current]')?.focus());
+          if (e.pointerType === 'keyboard' || e.pointerType === 'virtual')
+            requestAnimationFrame(() =>
+              strip.current?.querySelector<HTMLElement>('.dd-strip-month[aria-current]')?.focus(),
+            );
         }}
       >
         Today
       </Button>
-      <PickerPopover triggerRef={picker} shown={first} count={count} current={current} dates={dates} from={from} to={to} open={picking} setOpen={setPicking} onSelect={(m) => onSelect(m, m)} />
+      <PickerPopover
+        triggerRef={picker}
+        shown={first}
+        count={count}
+        current={current}
+        dates={dates}
+        from={from}
+        to={to}
+        open={picking}
+        setOpen={setPicking}
+        onSelect={(m) => onSelect(m, m)}
+      />
       <span className="dd-strip-measure" aria-hidden="true">
         {A_YEAR.map((m) => (
           <span key={m} className="short">
@@ -270,10 +414,14 @@ export function MonthStrip({
  * padding, less the two gaps and, either side, the more of what the end holds and the start's least (its budget name
  * whole up to its cap, bar-least.ts); and the most it can give, the middle off the centre. Null outside a title bar (a story).
  */
-function room(bar: HTMLElement | null | undefined, end: HTMLElement | null | undefined): { centred: number; most: number } | null {
+function room(
+  bar: HTMLElement | null | undefined,
+  end: HTMLElement | null | undefined,
+): { centred: number; most: number } | null {
   if (!bar || !end) return null;
   const style = getComputedStyle(bar);
-  const inner = bar.clientWidth - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd);
+  const inner =
+    bar.clientWidth - Number.parseFloat(style.paddingInlineStart) - Number.parseFloat(style.paddingInlineEnd);
   const gap = Number.parseFloat(style.columnGap) || 0;
   const start = Number.parseFloat(bar.style.getPropertyValue('--dd-start-least')) || 0;
   const ends = heldWidth(end);

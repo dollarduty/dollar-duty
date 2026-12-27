@@ -4,7 +4,11 @@
 
 export interface LocksLike {
   request<T>(name: string, callback: (lock: { name: string } | null) => Promise<T>): Promise<T>;
-  request<T>(name: string, options: { ifAvailable?: boolean }, callback: (lock: { name: string } | null) => Promise<T>): Promise<T>;
+  request<T>(
+    name: string,
+    options: { ifAvailable?: boolean },
+    callback: (lock: { name: string } | null) => Promise<T>,
+  ): Promise<T>;
 }
 
 interface Waiter {
@@ -32,7 +36,8 @@ export class FakeLocks {
       if (closed) return new Promise<T>(() => {});
       const queue = this.queues.get(name) ?? [];
       this.queues.set(name, queue);
-      if (options.ifAvailable && (this.holders.has(name) || queue.length)) return Promise.resolve().then(() => callback(null));
+      if (options.ifAvailable && (this.holders.has(name) || queue.length))
+        return Promise.resolve().then(() => callback(null));
       return new Promise<T>((resolve, reject) => {
         const grant = () => {
           this.holders.set(name, tab);
@@ -52,7 +57,11 @@ export class FakeLocks {
       request: request as LocksLike['request'],
       close: () => {
         closed = true;
-        for (const [name, queue] of this.queues) this.queues.set(name, queue.filter((w) => w.tab !== tab));
+        for (const [name, queue] of this.queues)
+          this.queues.set(
+            name,
+            queue.filter((w) => w.tab !== tab),
+          );
         for (const [name, holder] of [...this.holders]) if (holder === tab) this.release(name);
       },
     };

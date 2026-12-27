@@ -11,7 +11,9 @@ import { type BankAccount, bankFileAccount, defaultChoices, importPlan } from '.
 import { readAccountSet } from '../../src/engine/edit/bank';
 import type { Entity } from '../../src/engine/sync';
 
-const set = readAccountSet(JSON.parse(readFileSync(join(__dirname, '../fixtures/simplefin/demo-accounts.json'), 'utf8')));
+const set = readAccountSet(
+  JSON.parse(readFileSync(join(__dirname, '../fixtures/simplefin/demo-accounts.json'), 'utf8')),
+);
 const account = (id: string) => {
   const a = set.accounts.find((x) => x.id === id);
   if (!a) throw new Error(`no ${id}`);
@@ -24,11 +26,45 @@ const budget = () =>
   new Map<string, Entity>(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
-      { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: true, sortableIndex: 2 },
+      {
+        entityType: 'account',
+        entityId: 'CHK',
+        accountName: 'Checking',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
+      {
+        entityType: 'account',
+        entityId: 'SAV',
+        accountName: 'Savings',
+        accountType: 'Savings',
+        onBudget: true,
+        sortableIndex: 2,
+      },
       { entityType: 'payee', entityId: 'SB', name: 'Starting Balance', enabled: true },
-      { entityType: 'transaction', entityId: 'O1', accountId: 'CHK', date: '2026-01-01', amount: 1000, payeeId: 'SB', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
-      { entityType: 'transaction', entityId: 'O2', accountId: 'SAV', date: '2026-01-01', amount: 1000, payeeId: 'SB', categoryId: 'Category/__ImmediateIncome__', cleared: 'Cleared', accepted: true },
+      {
+        entityType: 'transaction',
+        entityId: 'O1',
+        accountId: 'CHK',
+        date: '2026-01-01',
+        amount: 1000,
+        payeeId: 'SB',
+        categoryId: 'Category/__ImmediateIncome__',
+        cleared: 'Cleared',
+        accepted: true,
+      },
+      {
+        entityType: 'transaction',
+        entityId: 'O2',
+        accountId: 'SAV',
+        date: '2026-01-01',
+        amount: 1000,
+        payeeId: 'SB',
+        categoryId: 'Category/__ImmediateIncome__',
+        cleared: 'Cleared',
+        accepted: true,
+      },
     ].map((e) => [e.entityId, e as Entity]),
   );
 
@@ -63,8 +99,11 @@ describe('a pull from SimpleFIN’s demo server', () => {
     expect(pull(savings, 'SAV')).toMatchObject({ imported: 58, already: 0 });
     expect(pull(checking, 'CHK')).toMatchObject({ imported: 0, already: 58 });
     expect(pull(savings, 'SAV')).toMatchObject({ imported: 0, already: 58 });
-    const rows = [...fold(synced, log).entities.values()].filter((e) => e.entityType === 'transaction' && !e.isTombstone && e.source === 'Imported');
-    const total = (acc: string) => rows.filter((e) => e.accountId === acc).reduce((s, e) => s + cents(Number(e.amount)), 0);
+    const rows = [...fold(synced, log).entities.values()].filter(
+      (e) => e.entityType === 'transaction' && !e.isTombstone && e.source === 'Imported',
+    );
+    const total = (acc: string) =>
+      rows.filter((e) => e.accountId === acc).reduce((s, e) => s + cents(Number(e.amount)), 0);
     const bank = (a: BankAccount) => a.transactions.reduce((s, t) => s + cents(Number(t.amount)), 0);
     expect(total('CHK')).toBe(bank(checking));
     expect(total('SAV')).toBe(bank(savings));

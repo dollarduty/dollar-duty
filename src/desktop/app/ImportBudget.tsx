@@ -14,15 +14,35 @@ import { ImportReviewCard } from './ImportReview';
 const DEVELOPER_SETTINGS = 'https://app.ynab.com/settings/developer';
 
 /** `onOpenYnab4` shows Dropbox's folders: a YNAB 4 budget is opened from there, not imported. */
-export function ImportBudget({ onCancel, onOpenYnab4, onBusyChange }: { onCancel: () => void; onOpenYnab4: () => void; onBusyChange?: (busy: boolean) => void }) {
+export function ImportBudget({
+  onCancel,
+  onOpenYnab4,
+  onBusyChange,
+}: {
+  onCancel: () => void;
+  onOpenYnab4: () => void;
+  onBusyChange?: (busy: boolean) => void;
+}) {
   const [source, setSource] = useState<ImportFile | null>(null);
-  return source ? <ImportReviewCard file={source} onBack={() => setSource(null)} onCancel={onCancel} onBusyChange={onBusyChange} /> : <ChooseSource onChosen={setSource} onOpenYnab4={onOpenYnab4} onCancel={onCancel} />;
+  return source ? (
+    <ImportReviewCard file={source} onBack={() => setSource(null)} onCancel={onCancel} onBusyChange={onBusyChange} />
+  ) : (
+    <ChooseSource onChosen={setSource} onOpenYnab4={onOpenYnab4} onCancel={onCancel} />
+  );
 }
 
 type Step = 'source' | 'ynab' | 'file' | 'actual';
 
 /** Where the budget comes from, one app at a time: the plan read from YNAB with a token, or an exported file. */
-function ChooseSource({ onChosen, onOpenYnab4, onCancel }: { onChosen: (file: ImportFile) => void; onOpenYnab4: () => void; onCancel: () => void }) {
+function ChooseSource({
+  onChosen,
+  onOpenYnab4,
+  onCancel,
+}: {
+  onChosen: (file: ImportFile) => void;
+  onOpenYnab4: () => void;
+  onCancel: () => void;
+}) {
   const [step, setStep] = useState<Step>('source');
   const [token, setToken] = useState('');
   const [plans, setPlans] = useState<YnabPlan[] | null>(null);
@@ -106,7 +126,15 @@ function ChooseSource({ onChosen, onOpenYnab4, onCancel }: { onChosen: (file: Im
 
   if (step === 'file' || step === 'actual')
     return (
-      <Sheet heading={W.step[step]} footer={<>{back}{cancel}</>}>
+      <Sheet
+        heading={W.step[step]}
+        footer={
+          <>
+            {back}
+            {cancel}
+          </>
+        }
+      >
         <p>{W.fileHelp[step]}</p>
         {/* biome-ignore lint/a11y/noStaticElementInteractions: dropping a file is a shortcut for the button inside */}
         <div
@@ -158,13 +186,36 @@ function ChooseSource({ onChosen, onOpenYnab4, onCancel }: { onChosen: (file: Im
 
   if (plans?.length)
     return (
-      <Sheet heading={W.choosePlan} footer={<>{back}{cancel}</>}>
+      <Sheet
+        heading={W.choosePlan}
+        footer={
+          <>
+            {back}
+            {cancel}
+          </>
+        }
+      >
         <div className="dd-choices">
           {plans.map((p) => (
-            <button key={p.id} type="button" className="dd-choice" data-opening={busy === p.id ? '' : undefined} disabled={busy !== ''} onClick={() => void readPlan(p, token.trim())}>
+            <button
+              key={p.id}
+              type="button"
+              className="dd-choice"
+              data-opening={busy === p.id ? '' : undefined}
+              disabled={busy !== ''}
+              onClick={() => void readPlan(p, token.trim())}
+            >
               <span className="dd-choice-name">{p.name}</span>
-              {p.lastModified && <span className="dd-choice-note">{W.changed(new Date(p.lastModified).toLocaleDateString())}</span>}
-              <span className="dd-choice-meta">{busy === p.id ? <span className="dd-spin" aria-hidden="true" /> : <span className="dd-choice-arrow">›</span>}</span>
+              {p.lastModified && (
+                <span className="dd-choice-note">{W.changed(new Date(p.lastModified).toLocaleDateString())}</span>
+              )}
+              <span className="dd-choice-meta">
+                {busy === p.id ? (
+                  <span className="dd-spin" aria-hidden="true" />
+                ) : (
+                  <span className="dd-choice-arrow">›</span>
+                )}
+              </span>
             </button>
           ))}
         </div>

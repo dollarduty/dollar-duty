@@ -4,7 +4,13 @@
 // Budgets.newBudgetRules). The last choices are shared with the phone's form; the budget is made by the engine (`budgets.create`) and then opened.
 import { useState } from 'react';
 import { budgetNameProblem } from '../../engine/budget/changes';
-import { FORMAT_WORDS, NEW_BUDGET_CHOICES, type NewBudgetChoices, newBudget, newBudgetChoices } from '../../engine/edit';
+import {
+  FORMAT_WORDS,
+  NEW_BUDGET_CHOICES,
+  type NewBudgetChoices,
+  newBudget,
+  newBudgetChoices,
+} from '../../engine/edit';
 import { useBudgets, useDevice } from '../data/context';
 import { Button, TextField } from '../kit';
 import { failureWords } from '../../engine/words/problem';

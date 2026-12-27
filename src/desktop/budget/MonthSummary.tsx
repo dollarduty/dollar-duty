@@ -4,7 +4,13 @@
 // away, then the sum) with the Move form (or Cover) under it. The month's note is an icon in the card's tools (MonthNote). The card is
 // MonthCard.tsx.
 import { useRef, useState } from 'react';
-import { AGE_OF_MONEY_WORDS, ageMeasuredOn, dateOfMoney, DAYS_OF_BUFFERING_WORDS, daysOfBufferingText } from '../../engine/budget/view';
+import {
+  AGE_OF_MONEY_WORDS,
+  ageMeasuredOn,
+  dateOfMoney,
+  DAYS_OF_BUFFERING_WORDS,
+  daysOfBufferingText,
+} from '../../engine/budget/view';
 import { balanceKind, type Month, type Rules, toBudgetHeading, toBudgetWord } from '../../engine/budget/model';
 import { futureWarningWords, summaryLines, summaryPart } from '../../engine/budget/plan';
 import { useChange, useView } from '../data/context';
@@ -72,7 +78,15 @@ export function ToBudget({ month, look = 'pill' }: { month: Month; look?: 'pill'
         <span className="label">{toBudgetLabel(kind, rules)}</span>
       </button>
       {figure ? (
-        <Popover triggerRef={button} isOpen={moving === 'menu'} onOpenChange={(o) => !o && setMoving(null)} placement="bottom" offset={6} className="dd-atb-pop" aria-label={`${toBudgetLabel(kind, rules)}, ${named}`}>
+        <Popover
+          triggerRef={button}
+          isOpen={moving === 'menu'}
+          onOpenChange={(o) => !o && setMoving(null)}
+          placement="bottom"
+          offset={6}
+          className="dd-atb-pop"
+          aria-label={`${toBudgetLabel(kind, rules)}, ${named}`}
+        >
           <section className="dd-atb-math" aria-label={`${toBudgetLabel(kind, rules)}, ${named}`}>
             <p className="dd-atb-math-head">{named}</p>
             <Breakdown month={month} />
@@ -108,7 +122,12 @@ export function ToBudget({ month, look = 'pill' }: { month: Month; look?: 'pill'
           </section>
         </Popover>
       ) : (
-        <Popover triggerRef={button} isOpen={moving === 'menu'} onOpenChange={(o) => !o && setMoving(null)} placement="bottom">
+        <Popover
+          triggerRef={button}
+          isOpen={moving === 'menu'}
+          onOpenChange={(o) => !o && setMoving(null)}
+          placement="bottom"
+        >
           <Menu
             items={[
               { name: 'move', text: 'Move to a category', disabled: kind !== 'pos' },
@@ -161,7 +180,12 @@ export function FutureWarning({ month, onShow }: { month: Month; onShow: (month:
   const words = futureWarningWords(rules, named);
   const figure = currency.format(month.availableToBudget);
   return (
-    <Button variant="bare" className="dd-future-warning" aria-label={`${words}, ${figure}`} onPress={() => onShow(month.month)}>
+    <Button
+      variant="bare"
+      className="dd-future-warning"
+      aria-label={`${words}, ${figure}`}
+      onPress={() => onShow(month.month)}
+    >
       <Icon name="alert" size={12} />
       <span className="dd-future-warning-text">{words}</span>
       <bdi className="money">{figure}</bdi>
@@ -179,7 +203,8 @@ export function Breakdown({ month }: { month: Month }) {
   const { currency, rules, daysOfBuffering, today } = useView();
   const kind = balanceKind(currency, month.availableToBudget);
   const lines = summaryLines(month, currency);
-  const takes = (l: { amount: number; takes?: boolean }) => currency.sign(l.amount) < 0 || (currency.sign(l.amount) === 0 && l.takes === true);
+  const takes = (l: { amount: number; takes?: boolean }) =>
+    currency.sign(l.amount) < 0 || (currency.sign(l.amount) === 0 && l.takes === true);
   const groups = [
     { side: 'pos', name: 'Adds', items: lines.filter((l) => !takes(l)) },
     { side: 'neg', name: 'Takes away', items: lines.filter(takes) },
@@ -210,7 +235,10 @@ export function Breakdown({ month }: { month: Month }) {
       {month.ageOfMoney != null && <AgeOfMoneyRow age={month.ageOfMoney} month={month.month} />}
       {/* Days of Buffering is worked out as of today, so it belongs to the current month only. */}
       {daysOfBuffering && month.month === today.slice(0, 7) && (
-        <div className="dd-breakdown-row dd-breakdown-age" title={daysOfBuffering.days == null ? DAYS_OF_BUFFERING_WORDS.needsHistory : DAYS_OF_BUFFERING_WORDS.about}>
+        <div
+          className="dd-breakdown-row dd-breakdown-age"
+          title={daysOfBuffering.days == null ? DAYS_OF_BUFFERING_WORDS.needsHistory : DAYS_OF_BUFFERING_WORDS.about}
+        >
           <span>{DAYS_OF_BUFFERING_WORDS.label}</span>
           <bdi className="money">{daysOfBufferingText(daysOfBuffering)}</bdi>
         </div>
@@ -241,7 +269,12 @@ function AgeOfMoneyRow({ age, month }: { age: number; month: string }) {
   return (
     <>
       <Tooltip text={`${AGE_OF_MONEY_WORDS.dateOfMoney}: \u2066${date}\u2069`} placement="top">
-        <Button variant="bare" className="dd-breakdown-row dd-breakdown-age" aria-expanded={shown} onPress={() => setShown((open) => !open)}>
+        <Button
+          variant="bare"
+          className="dd-breakdown-row dd-breakdown-age"
+          aria-expanded={shown}
+          onPress={() => setShown((open) => !open)}
+        >
           {days}
         </Button>
       </Tooltip>
@@ -270,13 +303,27 @@ export function MonthNote({ month }: { month: Month }) {
   return (
     <>
       <Tooltip text={month.note ? firstLine : 'Add a note'}>
-        <Button ref={trigger} variant="bare" className="dd-month-note" data-empty={month.note ? undefined : ''}
-          aria-label={`${month.note ? 'Note' : 'Add a note'}, ${monthName(month.month, currency.dates)}`} aria-description={month.note || undefined}
-          onPress={() => setNoting(true)} style={{ padding: 4 }}>
+        <Button
+          ref={trigger}
+          variant="bare"
+          className="dd-month-note"
+          data-empty={month.note ? undefined : ''}
+          aria-label={`${month.note ? 'Note' : 'Add a note'}, ${monthName(month.month, currency.dates)}`}
+          aria-description={month.note || undefined}
+          onPress={() => setNoting(true)}
+          style={{ padding: 4 }}
+        >
           <Icon name="note" size={14} />
         </Button>
       </Tooltip>
-      {noting && <NoteEditor triggerRef={trigger} note={month.note} onSave={(note) => change({ note, month: month.month, categoryId: null })} onClose={() => setNoting(false)} />}
+      {noting && (
+        <NoteEditor
+          triggerRef={trigger}
+          note={month.note}
+          onSave={(note) => change({ note, month: month.month, categoryId: null })}
+          onClose={() => setNoting(false)}
+        />
+      )}
     </>
   );
 }

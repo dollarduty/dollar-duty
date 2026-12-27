@@ -7,7 +7,8 @@ import { budgetChange } from '../../src/engine/edit/budget';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 const jpy = currencyOf('ja_JP', 'JPY', 'ja_JP');
-const typed = (text: string, current: number, currency = usd) => budgetChange(text, current, '2026-11', 'c', currency, true);
+const typed = (text: string, current: number, currency = usd) =>
+  budgetChange(text, current, '2026-11', 'c', currency, true);
 const set = (budget: number) => ({ budget, month: '2026-11', categoryId: 'c' });
 
 describe('a leading "+" in the Assigned field', () => {

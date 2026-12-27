@@ -28,7 +28,8 @@ export function useBudget(): Budgets {
 /** The open budget the shell provides. Throws when no OpenBudgetProvider is above the caller. */
 export function useOpenBudget(): OpenBudget {
   const open = useContext(OpenBudgetContext);
-  if (!open) throw new Error('useOpenBudget() needs an OpenBudgetProvider above it: the shell provides the open budget');
+  if (!open)
+    throw new Error('useOpenBudget() needs an OpenBudgetProvider above it: the shell provides the open budget');
   return open;
 }
 

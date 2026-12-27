@@ -48,22 +48,41 @@ export type Outcome =
 export type Handlers<Kinds> = { [K in keyof Kinds]: (work: Work, change: Kinds[K]) => Outcome };
 
 /** The table entries of kinds that share one function, as they share its checks. */
-export const together = <K extends string, C>(kinds: readonly K[], handler: (work: Work, change: C) => Outcome): Record<K, (work: Work, change: C) => Outcome> =>
+export const together = <K extends string, C>(
+  kinds: readonly K[],
+  handler: (work: Work, change: C) => Outcome,
+): Record<K, (work: Work, change: C) => Outcome> =>
   Object.fromEntries(kinds.map((k) => [k, handler])) as Record<K, (work: Work, change: C) => Outcome>;
 
-export const noted = (label: string, facts: Fact[], done: Done, accountId?: string): Outcome => ({ label, facts, done, accountId });
+export const noted = (label: string, facts: Fact[], done: Done, accountId?: string): Outcome => ({
+  label,
+  facts,
+  done,
+  accountId,
+});
 export const unchanged = (done: Done | null = null): Outcome => ({ done });
 
 export const isDate = (d: unknown): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d);
 export const isMonth = (m: string): boolean => /^\d{4}-(0[1-9]|1[0-2])$/.test(m);
 
 /** The budget the screens show, ready to change. */
-export function workOn(synced: ReadonlyMap<string, Entity>, log: Log, ids: Ids, modes: PayeeModes = {}, formats?: Entries): Work {
+export function workOn(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  ids: Ids,
+  modes: PayeeModes = {},
+  formats?: Entries,
+): Work {
   const replica = fold(synced, log);
   const c = context(replica);
   const meta = [...replica.entities.values()].find((e) => e.entityType === 'budgetMetaData' && !e.isTombstone);
   const locale = String(meta?.currencyLocale ?? 'en_US');
-  const currency = currencyOf(locale, (meta?.currencyISOSymbol as string | null) ?? null, String(meta?.dateLocale ?? 'en_US'), chosenLook(formats, locale));
+  const currency = currencyOf(
+    locale,
+    (meta?.currencyISOSymbol as string | null) ?? null,
+    String(meta?.dateLocale ?? 'en_US'),
+    chosenLook(formats, locale),
+  );
   return {
     c,
     currency,
@@ -77,6 +96,9 @@ export function workOn(synced: ReadonlyMap<string, Entity>, log: Log, ids: Ids, 
       const e = id ? c.live(id) : undefined;
       return id && e?.entityType === 'account' && !e.hidden ? id : null;
     },
-    nameTaken: (n) => [...replica.entities.values()].some((e) => e.entityType === 'account' && !e.isTombstone && text(e.accountName).toLowerCase() === n.toLowerCase()),
+    nameTaken: (n) =>
+      [...replica.entities.values()].some(
+        (e) => e.entityType === 'account' && !e.isTombstone && text(e.accountName).toLowerCase() === n.toLowerCase(),
+      ),
   };
 }

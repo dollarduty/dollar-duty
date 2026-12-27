@@ -7,7 +7,8 @@ import { currencyOf } from '../../src/engine/core/currency';
 import { budgetChange } from '../../src/engine/edit/budget';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
-const typed = (text: string, rules?: 'ynab4' | 'nynab', current = 0) => budgetChange(text, current, '2026-11', 'c', usd, true, rules);
+const typed = (text: string, rules?: 'ynab4' | 'nynab', current = 0) =>
+  budgetChange(text, current, '2026-11', 'c', usd, true, rules);
 const set = (budget: number) => ({ budget, month: '2026-11', categoryId: 'c' });
 
 it('on nYNAB’s rules, rounds a typed sub-cent figure as YNAB’s field does', () => {

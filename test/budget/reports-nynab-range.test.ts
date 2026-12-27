@@ -11,14 +11,38 @@ import { categoryBudgetId } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';
 
 const TODAY = '2026-10-26';
-const tx = (entityId: string, date: string, amount: number, extra: Record<string, unknown> = {}) => ({ entityType: 'transaction', entityId, accountId: 'ACC', date, amount, cleared: 'Cleared', accepted: true, ...extra });
-const spend = (id: string, date: string, amount: number) => tx(id, date, amount, { payeeId: 'SHOP', categoryId: 'FOOD' });
+const tx = (entityId: string, date: string, amount: number, extra: Record<string, unknown> = {}) => ({
+  entityType: 'transaction',
+  entityId,
+  accountId: 'ACC',
+  date,
+  amount,
+  cleared: 'Cleared',
+  accepted: true,
+  ...extra,
+});
+const spend = (id: string, date: string, amount: number) =>
+  tx(id, date, amount, { payeeId: 'SHOP', categoryId: 'FOOD' });
 const map = (list: object[]) => new Map((list as Entity[]).map((e) => [e.entityId, e]));
 const base = [
   { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-  { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
+  {
+    entityType: 'account',
+    entityId: 'ACC',
+    accountName: 'Bank',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 1,
+  },
   { entityType: 'masterCategory', entityId: 'EVERYDAY', name: 'Everyday', type: 'OUTFLOW', sortableIndex: 1 },
-  { entityType: 'category', entityId: 'FOOD', name: 'Groceries', type: 'OUTFLOW', masterCategoryId: 'EVERYDAY', sortableIndex: 1 },
+  {
+    entityType: 'category',
+    entityId: 'FOOD',
+    name: 'Groceries',
+    type: 'OUTFLOW',
+    masterCategoryId: 'EVERYDAY',
+    sortableIndex: 1,
+  },
   { entityType: 'payee', entityId: 'SHOP', name: 'Shop', enabled: true },
   { entityType: 'payee', entityId: 'BOSS', name: 'Employer', enabled: true },
   { entityType: 'payee', entityId: 'ADJ', name: 'Balance Adjustment', enabled: true },
@@ -33,13 +57,25 @@ const budget = () =>
     spend('S3', '2026-10-05', -40),
     tx('A1', '2026-10-09', -12.5, { payeeId: 'ADJ', categoryId: 'Category/__ImmediateIncome__' }),
     { entityType: 'monthlyBudget', entityId: 'MB/2026-12', month: '2026-12-01' },
-    { entityType: 'monthlyCategoryBudget', entityId: categoryBudgetId('2026-12', 'FOOD'), categoryId: 'FOOD', budgeted: 50 },
+    {
+      entityType: 'monthlyCategoryBudget',
+      entityId: categoryBudgetId('2026-12', 'FOOD'),
+      categoryId: 'FOOD',
+      budgeted: 50,
+    },
   ]);
 
 const choices = (rules?: Rules, m = budget()) => reportChoices(m, emptyLog(), TODAY, rules);
 const report = (kind: ReportKind, rules?: Rules) => {
   const c = choices(rules);
-  return buildReport(budget(), emptyLog(), kind, { from: c.months[0], to: c.months.at(-1) as string, accounts: null, categories: null, payees: null }, TODAY, rules);
+  return buildReport(
+    budget(),
+    emptyLog(),
+    kind,
+    { from: c.months[0], to: c.months.at(-1) as string, accounts: null, categories: null, payees: null },
+    TODAY,
+    rules,
+  );
 };
 
 describe('the months on nYNAB’s rules', () => {

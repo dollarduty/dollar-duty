@@ -16,7 +16,15 @@ function List() {
     { ref, className: 'tab-scroller' },
     createElement('div', { className: 'budget-search-exit', 'aria-hidden': true }),
     createElement('div', { className: 'budget-search' }, createElement('input', { placeholder: 'Search categories' })),
-    createElement('div', { className: 'budget-pager' }, createElement('div', { className: 'budget' }, createElement('button', { type: 'button', className: 'atb' }, 'Available to Budget'))),
+    createElement(
+      'div',
+      { className: 'budget-pager' },
+      createElement(
+        'div',
+        { className: 'budget' },
+        createElement('button', { type: 'button', className: 'atb' }, 'Available to Budget'),
+      ),
+    ),
   );
 }
 

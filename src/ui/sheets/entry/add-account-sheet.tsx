@@ -1,16 +1,43 @@
 // Add Account, as desktop's (CreateAccountDialog): a name, a type, whether it is budgeted, and today's balance. A
 // liability's balance is what is owed, entered as a plain number; the type is chosen on a page pushed over the form.
 import { useEffect, useRef, useState } from 'react';
-import { ACCOUNT_TYPES, type AccountType, type Currency, dayAt, MONEY_WORDS, type Rules } from '../../../engine/budget/model';
+import {
+  ACCOUNT_TYPES,
+  type AccountType,
+  type Currency,
+  dayAt,
+  MONEY_WORDS,
+  type Rules,
+} from '../../../engine/budget/model';
 import { accountNameProblem, type Change, TYPE_NAMES } from '../../../engine/budget/changes';
 import type { Saved } from '../../../engine/budget/session';
 import { addAccountChange } from '../../../engine/edit';
-import { Check, ConfirmButton, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
+import {
+  Check,
+  ConfirmButton,
+  type IosNavStack,
+  type IosSheet,
+  Section,
+  useElementEvent,
+  CloseButton,
+} from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
 
 export { accountNameProblem, startingBalance, TYPE_NAMES } from '../../../engine/budget/changes';
 
-export function AddAccountSheet({ currency, taken, onAdd, onClose, rules }: { currency: Currency; taken: readonly string[]; onAdd: (change: Change) => Saved | undefined; onClose: () => void; rules?: Rules }) {
+export function AddAccountSheet({
+  currency,
+  taken,
+  onAdd,
+  onClose,
+  rules,
+}: {
+  currency: Currency;
+  taken: readonly string[];
+  onAdd: (change: Change) => Saved | undefined;
+  onClose: () => void;
+  rules?: Rules;
+}) {
   const [name, setName] = useState('');
   const [type, setType] = useState<AccountType>('Checking');
   const [onBudget, setOnBudget] = useState(true);
@@ -45,18 +72,42 @@ export function AddAccountSheet({ currency, taken, onAdd, onClose, rules }: { cu
         <ios-page heading="Add Account">
           <div className="ios-page-body">
             <Section>
-              <input ref={field} className="ios-row ios-field" value={name} placeholder="Account Name" aria-label="Account Name" enterKeyHint="next" autoComplete="off" onInput={(e) => setName(e.currentTarget.value)} />
+              <input
+                ref={field}
+                className="ios-row ios-field"
+                value={name}
+                placeholder="Account Name"
+                aria-label="Account Name"
+                enterKeyHint="next"
+                autoComplete="off"
+                onInput={(e) => setName(e.currentTarget.value)}
+              />
               <button type="button" className="ios-row" onClick={() => setPicking(true)}>
                 <span className="ios-row-label grow">Type</span>
                 <span className="ios-row-value">{TYPE_NAMES[type]}</span>
               </button>
               <label className="ios-row">
                 <span className="ios-row-label grow">Budget Account</span>
-                <input type="checkbox" {...{ switch: '' }} role="switch" aria-checked={onBudget} checked={onBudget} onChange={(e) => setOnBudget(e.currentTarget.checked)} />
+                <input
+                  type="checkbox"
+                  {...{ switch: '' }}
+                  role="switch"
+                  aria-checked={onBudget}
+                  checked={onBudget}
+                  onChange={(e) => setOnBudget(e.currentTarget.checked)}
+                />
               </label>
             </Section>
             <Section title={asset ? 'Balance today' : 'Owed today'}>
-              <input className="ios-row ios-field" inputMode="decimal" value={text} placeholder={currency.plain(0)} aria-label={asset ? 'Balance today' : 'Owed today'} enterKeyHint="done" onInput={(e) => setText(e.currentTarget.value)} />
+              <input
+                className="ios-row ios-field"
+                inputMode="decimal"
+                value={text}
+                placeholder={currency.plain(0)}
+                aria-label={asset ? 'Balance today' : 'Owed today'}
+                enterKeyHint="done"
+                onInput={(e) => setText(e.currentTarget.value)}
+              />
             </Section>
             {saveProblem && (
               <p className="entry-save-error" role="alert">

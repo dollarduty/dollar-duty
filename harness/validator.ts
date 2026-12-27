@@ -109,7 +109,9 @@ export class ShapeBuilder {
       f.types.add(jsonType(v));
       f.count++;
       // Embedded children (subTransactions, matchedTransactions) are entities with a shape of their own.
-      if (Array.isArray(v)) for (const c of v) if (c && typeof c === 'object' && typeof (c as Entity).entityType === 'string') this.add(into, c as Entity);
+      if (Array.isArray(v))
+        for (const c of v)
+          if (c && typeof c === 'object' && typeof (c as Entity).entityType === 'string') this.add(into, c as Entity);
     }
   }
 
@@ -147,7 +149,11 @@ export class ShapeBuilder {
       out[type] = {
         source: d ? 'diff' : 'snapshot',
         instances: primary.instances,
-        fields: Object.fromEntries([...fields].sort(([a], [b]) => (a < b ? -1 : 1)).map(([k, f]) => [k, { types: [...f.types].sort(), count: f.count }])),
+        fields: Object.fromEntries(
+          [...fields]
+            .sort(([a], [b]) => (a < b ? -1 : 1))
+            .map(([k, f]) => [k, { types: [...f.types].sort(), count: f.count }]),
+        ),
       };
     }
     return out;
@@ -158,7 +164,8 @@ export class ShapeBuilder {
 const CLAIM_NAME = /^claim-\d+\.json$/;
 
 /** A device file written by YNAB 4 desktop itself (not Dollar Duty, not the YNAB mobile apps). */
-export const isDesktopDevice = (d: DeviceFile) => /^Desktop/i.test(String(d.deviceType ?? '')) && !isDollarDutyDevice(d);
+export const isDesktopDevice = (d: DeviceFile) =>
+  /^Desktop/i.test(String(d.deviceType ?? '')) && !isDollarDutyDevice(d);
 
 /** A device file this app wrote (src/engine/sync/client.ts: its clientId). YNAB's phone apps and retired
  *  prototypes ("YNAB4 Mobile Web") are neither this nor desktop: their files are history Dollar Duty cannot change. */
@@ -177,7 +184,11 @@ export interface DerivedShapes {
  * only devices that `isDesktop` accepts are read, each one's Budget.yfull and .ydiff files and its
  * device file.
  */
-export async function deriveShapesFromBudgets(io: SyncIO, budgetPaths: string[], isDesktop: (d: DeviceFile) => boolean = isDesktopDevice): Promise<DerivedShapes> {
+export async function deriveShapesFromBudgets(
+  io: SyncIO,
+  budgetPaths: string[],
+  isDesktop: (d: DeviceFile) => boolean = isDesktopDevice,
+): Promise<DerivedShapes> {
   const builder = new ShapeBuilder();
   const read: string[] = [];
   const skipped: DerivedShapes['skipped'] = [];
@@ -185,7 +196,10 @@ export async function deriveShapesFromBudgets(io: SyncIO, budgetPaths: string[],
     const state = await readFolder(io, budgetPath);
     for (const { device, file } of state.devices) {
       if (!isDesktop(device)) {
-        skipped.push({ path: join(state.dataPath, 'devices', file), reason: `not a desktop device (${device.deviceType ?? '?'}, ${device.YNABVersion ?? '?'})` });
+        skipped.push({
+          path: join(state.dataPath, 'devices', file),
+          reason: `not a desktop device (${device.deviceType ?? '?'}, ${device.YNABVersion ?? '?'})`,
+        });
         continue;
       }
       builder.addDeviceFile(device);
@@ -217,7 +231,16 @@ export async function deriveShapesFromBudgets(io: SyncIO, budgetPaths: string[],
 export interface Finding {
   /** 'violation' always fails. 'unverified' means the oracle cannot judge it. */
   severity: 'violation' | 'unverified';
-  kind: 'outside-allowlist' | 'overwrite' | 'unreadable' | 'envelope' | 'child-list' | 'unknown-field' | 'missing-field' | 'wrong-type' | 'no-shape';
+  kind:
+    | 'outside-allowlist'
+    | 'overwrite'
+    | 'unreadable'
+    | 'envelope'
+    | 'child-list'
+    | 'unknown-field'
+    | 'missing-field'
+    | 'wrong-type'
+    | 'no-shape';
   where: string;
   message: string;
   /** Stable name for allow-lists of unverified findings, e.g. "monthlyBudget.note". */
@@ -230,7 +253,13 @@ export class ProtocolViolation extends Error {
   }
 }
 
-const violation = (kind: Finding['kind'], where: string, message: string, key = `${kind}`): Finding => ({ severity: 'violation', kind, where, message, key });
+const violation = (kind: Finding['kind'], where: string, message: string, key = `${kind}`): Finding => ({
+  severity: 'violation',
+  kind,
+  where,
+  message,
+  key,
+});
 
 // Reference types are nullable in ActionScript, so a null where desktop wrote a string, array or
 // object is a value desktop can read. Numbers and booleans are not.
@@ -245,10 +274,27 @@ export function checkItem(shapes: Shapes, item: Entity, where: string): Finding[
   const type = item.entityType;
   const at = `${where} (${type} ${item.entityId})`;
   const shape = shapes[type];
-  if (!shape) return [{ severity: 'unverified', kind: 'no-shape', where: at, key: type, message: `no desktop-written ${type} in the oracle, so its fields cannot be checked` }];
+  if (!shape)
+    return [
+      {
+        severity: 'unverified',
+        kind: 'no-shape',
+        where: at,
+        key: type,
+        message: `no desktop-written ${type} in the oracle, so its fields cannot be checked`,
+      },
+    ];
   const out: Finding[] = [];
   for (const c of SEPARATE_CHILDREN[type] ?? []) {
-    if (c.property in item) out.push(violation('child-list', at, `carries "${c.property}", which is replicated as separate ${c.childType} entities (spec A9)`, `${type}.${c.property}`));
+    if (c.property in item)
+      out.push(
+        violation(
+          'child-list',
+          at,
+          `carries "${c.property}", which is replicated as separate ${c.childType} entities (spec A9)`,
+          `${type}.${c.property}`,
+        ),
+      );
   }
   for (const [k, v] of Object.entries(item)) {
     if ((SEPARATE_CHILDREN[type] ?? []).some((c) => c.property === k)) continue;
@@ -258,22 +304,34 @@ export function checkItem(shapes: Shapes, item: Entity, where: string): Finding[
       out.push(
         shape.source === 'diff'
           ? violation('unknown-field', at, `field "${k}" is not one desktop writes for a ${type}`, key)
-          : { severity: 'unverified', kind: 'unknown-field', where: at, key, message: `field "${k}" was never seen in a ${type} (the oracle is a snapshot, which leaves out falsy fields)` },
+          : {
+              severity: 'unverified',
+              kind: 'unknown-field',
+              where: at,
+              key,
+              message: `field "${k}" was never seen in a ${type} (the oracle is a snapshot, which leaves out falsy fields)`,
+            },
       );
       continue;
     }
     if (v === undefined) continue; // dropped by JSON.stringify; reported as missing below if required
-    if (!typeAllowed(f, jsonType(v))) out.push(violation('wrong-type', at, `"${k}" is ${jsonType(v)}, desktop writes ${f.types.join('|')}`, `${type}.${k}`));
+    if (!typeAllowed(f, jsonType(v)))
+      out.push(
+        violation('wrong-type', at, `"${k}" is ${jsonType(v)}, desktop writes ${f.types.join('|')}`, `${type}.${k}`),
+      );
     if (Array.isArray(v)) {
       v.forEach((c, i) => {
-        if (c && typeof c === 'object' && typeof (c as Entity).entityType === 'string') out.push(...checkItem(shapes, c as Entity, `${at}.${k}[${i}]`));
+        if (c && typeof c === 'object' && typeof (c as Entity).entityType === 'string')
+          out.push(...checkItem(shapes, c as Entity, `${at}.${k}[${i}]`));
       });
     }
   }
   for (const [k, f] of Object.entries(shape.fields)) {
     // Fields Budget.yfull omits when falsy (M6) are absent in desktop's own files too, so absence is not an error for them.
     if (f.count === shape.instances && !OMITTED_WHEN_FALSY.has(k) && item[k] === undefined) {
-      out.push(violation('missing-field', at, `field "${k}" is missing, desktop writes it in every ${type}`, `${type}.${k}`));
+      out.push(
+        violation('missing-field', at, `field "${k}" is missing, desktop writes it in every ${type}`, `${type}.${k}`),
+      );
     }
   }
   return out;
@@ -283,10 +341,21 @@ export function checkItem(shapes: Shapes, item: Entity, where: string): Finding[
 // Files
 
 /** Top-level keys of a desktop-written .ydiff (see the fixture's A-63_A-67.ydiff and spec §file formats). */
-const DIFF_KEYS = ['budgetDataGUID', 'dataVersion', 'deviceGUID', 'endVersion', 'formatVersion', 'items', 'publishTime', 'shortDeviceId', 'startVersion'];
+const DIFF_KEYS = [
+  'budgetDataGUID',
+  'dataVersion',
+  'deviceGUID',
+  'endVersion',
+  'formatVersion',
+  'items',
+  'publishTime',
+  'shortDeviceId',
+  'startVersion',
+];
 
 /** publishTime as desktop writes it: ActionScript's Date.toString() (SyncDiff.as), e.g. "Sun Oct 18 16:58:44 GMT+0530 2026". */
-const AS3_DATE = /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} \d\d:\d\d:\d\d GMT[+-]\d{4} \d{4}$/;
+const AS3_DATE =
+  /^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \d{1,2} \d\d:\d\d:\d\d GMT[+-]\d{4} \d{4}$/;
 
 export interface DiffExpectation {
   /** The writer: the short id and GUID the diff has to name, and the folder it has to be in. */
@@ -313,12 +382,19 @@ export function checkDiffEnvelope(fileName: string, content: string, expect: Dif
   const bad = (m: string) => out.push(violation('envelope', where, m));
   for (const k of DIFF_KEYS) if (!(k in raw)) bad(`missing "${k}"`);
   for (const k of Object.keys(raw)) if (!DIFF_KEYS.includes(k)) bad(`unknown top-level key "${k}"`);
-  if (raw.dataVersion !== CURRENT_DATA_VERSION) bad(`dataVersion is ${JSON.stringify(raw.dataVersion)}, desktop 4.2 writes "${CURRENT_DATA_VERSION}"`);
-  if (typeof raw.publishTime !== 'string' || !AS3_DATE.test(raw.publishTime)) bad(`publishTime ${JSON.stringify(raw.publishTime)} is not in desktop's form ("Sun Oct 18 16:58:44 GMT+0530 2026")`);
+  if (raw.dataVersion !== CURRENT_DATA_VERSION)
+    bad(`dataVersion is ${JSON.stringify(raw.dataVersion)}, desktop 4.2 writes "${CURRENT_DATA_VERSION}"`);
+  if (typeof raw.publishTime !== 'string' || !AS3_DATE.test(raw.publishTime))
+    bad(
+      `publishTime ${JSON.stringify(raw.publishTime)} is not in desktop's form ("Sun Oct 18 16:58:44 GMT+0530 2026")`,
+    );
   const own = name.device;
-  if (raw.shortDeviceId !== own) bad(`shortDeviceId ${JSON.stringify(raw.shortDeviceId)} differs from the writer in the file name (${own})`);
-  if (expect.shortDeviceId && own !== expect.shortDeviceId) bad(`written by device ${own}, not ${expect.shortDeviceId}`);
-  if (expect.deviceGUID && raw.deviceGUID !== expect.deviceGUID) bad(`deviceGUID ${JSON.stringify(raw.deviceGUID)} is not this device's (${expect.deviceGUID})`);
+  if (raw.shortDeviceId !== own)
+    bad(`shortDeviceId ${JSON.stringify(raw.shortDeviceId)} differs from the writer in the file name (${own})`);
+  if (expect.shortDeviceId && own !== expect.shortDeviceId)
+    bad(`written by device ${own}, not ${expect.shortDeviceId}`);
+  if (expect.deviceGUID && raw.deviceGUID !== expect.deviceGUID)
+    bad(`deviceGUID ${JSON.stringify(raw.deviceGUID)} is not this device's (${expect.deviceGUID})`);
   const start = parseVV(raw.startVersion as string);
   const end = parseVV(raw.endVersion as string);
   if (!start || !end) {
@@ -326,8 +402,10 @@ export function checkDiffEnvelope(fileName: string, content: string, expect: Dif
     return out;
   }
   if (formatVV(start) !== formatVV(name.start)) bad(`startVersion ${raw.startVersion} differs from the file name`);
-  if (formatVV(end) !== formatVV(name.end)) bad(`endVersion ${raw.endVersion} differs from the version the file name implies (${formatVV(name.end)})`);
-  if (get(end, own) <= get(start, own)) bad(`the writer's counter does not advance (${get(start, own)} → ${get(end, own)})`);
+  if (formatVV(end) !== formatVV(name.end))
+    bad(`endVersion ${raw.endVersion} differs from the version the file name implies (${formatVV(name.end)})`);
+  if (get(end, own) <= get(start, own))
+    bad(`the writer's counter does not advance (${get(start, own)} → ${get(end, own)})`);
   if (!Array.isArray(raw.items)) {
     bad('items is not a list');
     return out;
@@ -342,11 +420,13 @@ export function checkDiffEnvelope(fileName: string, content: string, expect: Dif
     if (typeof item.entityType !== 'string') bad(`${at}: no entityType`);
     if (seen.has(item.entityId)) bad(`${at}: listed twice`);
     seen.add(item.entityId);
-    for (const k of ['isTombstone', 'isResolvedConflict', 'madeWithKnowledge']) if (!(k in item)) bad(`${at}: missing "${k}"`);
+    for (const k of ['isTombstone', 'isResolvedConflict', 'madeWithKnowledge'])
+      if (!(k in item)) bad(`${at}: missing "${k}"`);
     try {
       const s = parseStamp(String(item.entityVersion));
       if (s.device !== own) bad(`${at}: stamped ${item.entityVersion}, not by the writer ${own}`);
-      else if (s.counter <= get(start, own) || s.counter > get(end, own)) bad(`${at}: stamp ${item.entityVersion} is outside this diff's range`);
+      else if (s.counter <= get(start, own) || s.counter > get(end, own))
+        bad(`${at}: stamp ${item.entityVersion} is outside this diff's range`);
     } catch {
       bad(`${at}: entityVersion ${JSON.stringify(item.entityVersion)} is not a version`);
     }
@@ -363,16 +443,24 @@ function checkRulesFile(path: string, content: string): Finding[] {
   } catch {
     findings.push(violation('unreadable', path, 'dollar-duty.json is not JSON'));
   }
-  const rules = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>).rules : undefined;
-  if (data !== null && rules !== 'ynab4' && rules !== 'nynab') findings.push(violation('envelope', path, `rules ${JSON.stringify(rules)} is not one the app knows`));
+  const rules =
+    data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>).rules : undefined;
+  if (data !== null && rules !== 'ynab4' && rules !== 'nynab')
+    findings.push(violation('envelope', path, `rules ${JSON.stringify(rules)} is not one the app knows`));
   return findings;
 }
 
 /** Envelope rules plus, when `shapes` is given, the shape of every item. */
-export function checkDiffFile(fileName: string, content: string, shapes: Shapes | null, expect: DiffExpectation = {}): Finding[] {
+export function checkDiffFile(
+  fileName: string,
+  content: string,
+  shapes: Shapes | null,
+  expect: DiffExpectation = {},
+): Finding[] {
   const out = checkDiffEnvelope(fileName, content, expect);
   if (shapes && !out.some((f) => f.kind === 'unreadable')) {
-    for (const [i, item] of ((JSON.parse(content).items as Entity[] | undefined) ?? []).entries()) out.push(...checkItem(shapes, item, `${fileName} items[${i}]`));
+    for (const [i, item] of ((JSON.parse(content).items as Entity[] | undefined) ?? []).entries())
+      out.push(...checkItem(shapes, item, `${fileName} items[${i}]`));
   }
   return out;
 }
@@ -387,17 +475,41 @@ export function checkDeviceFile(fileName: string, content: string, shapes: Shape
   }
   const out: Finding[] = [];
   const letter = /^([A-Z0-9])\.ydevice$/.exec(fileName)?.[1];
-  if (!letter) out.push(violation('envelope', fileName, 'device file names are one capital letter or digit (desktop ignores longer ones)'));
-  else if (d.shortDeviceId !== letter) out.push(violation('envelope', fileName, `names itself ${JSON.stringify(d.shortDeviceId)}, not ${letter}`));
+  if (!letter)
+    out.push(
+      violation(
+        'envelope',
+        fileName,
+        'device file names are one capital letter or digit (desktop ignores longer ones)',
+      ),
+    );
+  else if (d.shortDeviceId !== letter)
+    out.push(violation('envelope', fileName, `names itself ${JSON.stringify(d.shortDeviceId)}, not ${letter}`));
   // Desktop leaves highestDataVersionImported null until it imports a diff (VOToSyncDiffBridge.as), and never claims a newer data version than its own.
   const hdvi = d.highestDataVersionImported;
-  const older = (v: string) => /^\d+(\.\d+)*$/.test(v) && v.split('.').map(Number).reduce((c, n, i) => c || n - (Number(CURRENT_DATA_VERSION.split('.')[i]) || 0), 0) <= 0;
-  if (hdvi != null && (typeof hdvi !== 'string' || !older(hdvi))) out.push(violation('envelope', fileName, `highestDataVersionImported is ${JSON.stringify(hdvi)}; desktop writes null or a version up to "${CURRENT_DATA_VERSION}"`));
+  const older = (v: string) =>
+    /^\d+(\.\d+)*$/.test(v) &&
+    v
+      .split('.')
+      .map(Number)
+      .reduce((c, n, i) => c || n - (Number(CURRENT_DATA_VERSION.split('.')[i]) || 0), 0) <= 0;
+  if (hdvi != null && (typeof hdvi !== 'string' || !older(hdvi)))
+    out.push(
+      violation(
+        'envelope',
+        fileName,
+        `highestDataVersionImported is ${JSON.stringify(hdvi)}; desktop writes null or a version up to "${CURRENT_DATA_VERSION}"`,
+      ),
+    );
   // The one field desktop does not write. SyncDevice.fromUntypedObject copies the fields it knows by name, so it never
   // reads clientId, and desktop rewrites only its own device file, so it never drops it.
   const { clientId, ...desktopFields } = d;
-  if (clientId !== undefined && clientId !== DOLLAR_DUTY_CLIENT_ID) out.push(violation('envelope', fileName, `clientId is ${JSON.stringify(clientId)}, not Dollar Duty's`));
-  if (shapes) out.push(...checkItem(shapes, { ...desktopFields, entityType: DEVICE_FILE_TYPE, entityId: d.shortDeviceId }, fileName));
+  if (clientId !== undefined && clientId !== DOLLAR_DUTY_CLIENT_ID)
+    out.push(violation('envelope', fileName, `clientId is ${JSON.stringify(clientId)}, not Dollar Duty's`));
+  if (shapes)
+    out.push(
+      ...checkItem(shapes, { ...desktopFields, entityType: DEVICE_FILE_TYPE, entityId: d.shortDeviceId }, fileName),
+    );
   return out;
 }
 
@@ -410,9 +522,19 @@ export function checkFullFile(fileName: string, content: string): Finding[] {
     return [violation('unreadable', fileName, `not a budget file desktop can read: ${e}`)];
   }
   const out: Finding[] = [];
-  if (!parseVV(full.knowledge)) out.push(violation('envelope', fileName, `fileMetaData.currentKnowledge is ${JSON.stringify(full.knowledge)}, not a version vector`));
-  if (![...full.entities.values()].some((e) => e.entityType === 'budgetMetaData')) out.push(violation('envelope', fileName, 'has no budgetMetaData'));
-  for (const e of full.entities.values()) if (e.entityType !== 'budgetMetaData' && typeof e.entityVersion !== 'string') out.push(violation('envelope', fileName, `${e.entityId} has no entityVersion`));
+  if (!parseVV(full.knowledge))
+    out.push(
+      violation(
+        'envelope',
+        fileName,
+        `fileMetaData.currentKnowledge is ${JSON.stringify(full.knowledge)}, not a version vector`,
+      ),
+    );
+  if (![...full.entities.values()].some((e) => e.entityType === 'budgetMetaData'))
+    out.push(violation('envelope', fileName, 'has no budgetMetaData'));
+  for (const e of full.entities.values())
+    if (e.entityType !== 'budgetMetaData' && typeof e.entityVersion !== 'string')
+      out.push(violation('envelope', fileName, `${e.entityId} has no entityVersion`));
   return out;
 }
 
@@ -429,11 +551,20 @@ export async function checkBackup(fileName: string, bytes: Uint8Array): Promise<
   }
   const budgets = entries.filter((e) => e.name.endsWith('.ynab4'));
   const others = entries.filter((e) => !e.name.endsWith('.ynab4') && e.name !== 'budgetSettings.ybsettings');
-  if (budgets.length !== 1) return [violation('envelope', fileName, `holds ${budgets.length} budget files; restoreFromBackup takes one`)];
-  if (others.length) return [violation('envelope', fileName, `holds ${others.map((o) => o.name).join(', ')}, which desktop never puts in a backup`)];
+  if (budgets.length !== 1)
+    return [violation('envelope', fileName, `holds ${budgets.length} budget files; restoreFromBackup takes one`)];
+  if (others.length)
+    return [
+      violation(
+        'envelope',
+        fileName,
+        `holds ${others.map((o) => o.name).join(', ')}, which desktop never puts in a backup`,
+      ),
+    ];
   const out = checkFullFile(budgets[0].name, budgets[0].data.toString('utf8'));
   const knowledge = readFull(budgets[0].data.toString('utf8')).knowledge;
-  if (`${knowledge}.ynab4` !== budgets[0].name) out.push(violation('envelope', fileName, `the budget file is named ${budgets[0].name} but holds ${knowledge}`));
+  if (`${knowledge}.ynab4` !== budgets[0].name)
+    out.push(violation('envelope', fileName, `the budget file is named ${budgets[0].name} but holds ${knowledge}`));
   return out;
 }
 
@@ -499,7 +630,24 @@ export interface ValidatingIOOptions {
    * dollar-duty.views.<this device's GUID>.json, alike, and `loans`, `payees`, `formats`,
    * `schedules` and `settings` theirs. Off unless a run asks.
    */
-  may?: { backups?: boolean; restore?: boolean; exports?: boolean; create?: boolean; snapshot?: boolean; cleanup?: boolean; heal?: boolean; rules?: boolean; targets?: boolean; views?: boolean; loans?: boolean; payees?: boolean; formats?: boolean; schedules?: boolean; settings?: boolean; renameOrDelete?: boolean };
+  may?: {
+    backups?: boolean;
+    restore?: boolean;
+    exports?: boolean;
+    create?: boolean;
+    snapshot?: boolean;
+    cleanup?: boolean;
+    heal?: boolean;
+    rules?: boolean;
+    targets?: boolean;
+    views?: boolean;
+    loans?: boolean;
+    payees?: boolean;
+    formats?: boolean;
+    schedules?: boolean;
+    settings?: boolean;
+    renameOrDelete?: boolean;
+  };
 }
 
 /** The app's per-device files beside a budget (src/engine/sync/entries-file.ts), each allowed by its own `may`. */
@@ -572,8 +720,18 @@ export class ValidatingIO implements BrowseIO {
     }
     const name = BACKUP_NAME.exec(file);
     if (!this.opts.may?.backups) findings.push(violation('outside-allowlist', path, 'this run may not write backups'));
-    else if (!name || !/\.ynab4$/.test(parts[parts.length - 2] ?? '')) findings.push(violation('outside-allowlist', path, 'a backup is Backup_<time>_<letter>_<GUID>.y4backup in the budget folder'));
-    else if (!this.own?.shortDeviceId || name[2] !== this.own.shortDeviceId || name[3] !== this.own.deviceGUID) findings.push(violation('outside-allowlist', path, `not this device's backup (${this.own?.shortDeviceId}, ${this.own?.deviceGUID})`));
+    else if (!name || !/\.ynab4$/.test(parts[parts.length - 2] ?? ''))
+      findings.push(
+        violation('outside-allowlist', path, 'a backup is Backup_<time>_<letter>_<GUID>.y4backup in the budget folder'),
+      );
+    else if (!this.own?.shortDeviceId || name[2] !== this.own.shortDeviceId || name[3] !== this.own.deviceGUID)
+      findings.push(
+        violation(
+          'outside-allowlist',
+          path,
+          `not this device's backup (${this.own?.shortDeviceId}, ${this.own?.deviceGUID})`,
+        ),
+      );
     else findings.push(...(await checkBackup(file, content)));
     if (findings.length) throw new ProtocolViolation(findings);
     this.writes.push({ op: 'create', path });
@@ -591,7 +749,11 @@ export class ValidatingIO implements BrowseIO {
       const slash = path.lastIndexOf('/');
       const folder = path.slice(0, slash);
       const dataPath = folder.slice(0, folder.lastIndexOf('/'));
-      if (!findings.length && (await this.archivedText(dataPath, path.slice(dataPath.length + 1))) !== (await this.inner.read(path))) findings.push(violation('outside-allowlist', path, 'no archive of this device\'s holds this diff as it is'));
+      if (
+        !findings.length &&
+        (await this.archivedText(dataPath, path.slice(dataPath.length + 1))) !== (await this.inner.read(path))
+      )
+        findings.push(violation('outside-allowlist', path, "no archive of this device's holds this diff as it is"));
       if (findings.length) throw new ProtocolViolation(findings);
       this.writes.push({ op: 'remove', path });
       return (this.inner as BrowseIO).remove(path);
@@ -602,8 +764,14 @@ export class ValidatingIO implements BrowseIO {
       this.writes.push({ op: 'remove', path });
       return (this.inner as BrowseIO).remove(path);
     }
-    if (!this.opts.may?.backups || !BACKUP_NAME.test(parts[parts.length - 1] ?? '') || !/\.ynab4$/.test(parts[parts.length - 2] ?? '')) {
-      throw new ProtocolViolation([violation('outside-allowlist', path, 'Dollar Duty may only delete backups, and only in a run that keeps them')]);
+    if (
+      !this.opts.may?.backups ||
+      !BACKUP_NAME.test(parts[parts.length - 1] ?? '') ||
+      !/\.ynab4$/.test(parts[parts.length - 2] ?? '')
+    ) {
+      throw new ProtocolViolation([
+        violation('outside-allowlist', path, 'Dollar Duty may only delete backups, and only in a run that keeps them'),
+      ]);
     }
     this.writes.push({ op: 'remove', path });
     return (this.inner as BrowseIO).remove(path);
@@ -612,8 +780,19 @@ export class ValidatingIO implements BrowseIO {
   /** A whole budget renamed: only in a run that allows it, and only a budget folder to another name beside it. */
   async moveFolder(from: string, to: string) {
     const budget = /\.ynab4$/i;
-    if (!this.opts.may?.renameOrDelete || !budget.test(from) || !budget.test(to) || from.slice(0, from.lastIndexOf('/')) !== to.slice(0, to.lastIndexOf('/'))) {
-      throw new ProtocolViolation([violation('outside-allowlist', from, 'Dollar Duty may only rename a budget folder, and only in a run that allows it')]);
+    if (
+      !this.opts.may?.renameOrDelete ||
+      !budget.test(from) ||
+      !budget.test(to) ||
+      from.slice(0, from.lastIndexOf('/')) !== to.slice(0, to.lastIndexOf('/'))
+    ) {
+      throw new ProtocolViolation([
+        violation(
+          'outside-allowlist',
+          from,
+          'Dollar Duty may only rename a budget folder, and only in a run that allows it',
+        ),
+      ]);
     }
     return (this.inner as BrowseIO).moveFolder(from, to);
   }
@@ -621,7 +800,13 @@ export class ValidatingIO implements BrowseIO {
   /** A whole budget deleted: only in a run that allows it, and only a budget folder. */
   async removeFolder(path: string) {
     if (!this.opts.may?.renameOrDelete || !/\.ynab4$/i.test(path)) {
-      throw new ProtocolViolation([violation('outside-allowlist', path, 'Dollar Duty may only delete a budget folder, and only in a run that allows it')]);
+      throw new ProtocolViolation([
+        violation(
+          'outside-allowlist',
+          path,
+          'Dollar Duty may only delete a budget folder, and only in a run that allows it',
+        ),
+      ]);
     }
     return (this.inner as BrowseIO).removeFolder(path);
   }
@@ -636,7 +821,11 @@ export class ValidatingIO implements BrowseIO {
     for (const file of await this.inner.list(folder)) {
       if (!ARCHIVE_NAME.test(file)) continue;
       const path = join(folder, file);
-      if (!this.archives.has(path)) this.archives.set(path, new Map(unzip(await (this.inner as BrowseIO).readBytes(path)).map((e) => [e.name, e.data.toString('utf8')])));
+      if (!this.archives.has(path))
+        this.archives.set(
+          path,
+          new Map(unzip(await (this.inner as BrowseIO).readBytes(path)).map((e) => [e.name, e.data.toString('utf8')])),
+        );
       const text = this.archives.get(path)?.get(entry);
       if (text !== undefined) return text;
     }
@@ -658,7 +847,11 @@ export class ValidatingIO implements BrowseIO {
   private async fullFileOf(dataPath: string, d: DeviceFile): Promise<Map<string, number> | null> {
     if (!d.hasFullKnowledge || !d.knowledgeInFullBudgetFile) return null;
     try {
-      if (readFull(await this.inner.read(join(dataPath, d.deviceGUID, 'Budget.yfull'))).knowledge !== d.knowledgeInFullBudgetFile) return null;
+      if (
+        readFull(await this.inner.read(join(dataPath, d.deviceGUID, 'Budget.yfull'))).knowledge !==
+        d.knowledgeInFullBudgetFile
+      )
+        return null;
     } catch {
       return null;
     }
@@ -670,10 +863,11 @@ export class ValidatingIO implements BrowseIO {
     const no = (why: string) => [violation('outside-allowlist', path, why)];
     const parts = path.split('/').filter(Boolean);
     const name = ARCHIVE_NAME.exec(parts[parts.length - 1] ?? '');
-    if (!name || !this.own || parts[parts.length - 2] !== this.own.deviceGUID) return no('an archive is OldDiffs_<time>_<knowledge>.zip in this device\'s own folder');
+    if (!name || !this.own || parts[parts.length - 2] !== this.own.deviceGUID)
+      return no("an archive is OldDiffs_<time>_<knowledge>.zip in this device's own folder");
     const dataPath = path.slice(0, path.lastIndexOf('/', path.lastIndexOf('/') - 1));
     const registered = new Set((await this.devicesIn(dataPath)).map((d) => d.deviceGUID));
-    if (!registered.has(this.own.deviceGUID)) return no('this device is not registered in the archive\'s data folder');
+    if (!registered.has(this.own.deviceGUID)) return no("this device is not registered in the archive's data folder");
     let entries: { name: string; data: Buffer }[];
     try {
       entries = unzip(content);
@@ -685,7 +879,8 @@ export class ValidatingIO implements BrowseIO {
     for (const e of entries) {
       const [folder, file, ...more] = e.name.split('/');
       const diff = file ? parseDiffFileName(file) : null;
-      if (more.length || !folder || !diff || !registered.has(folder)) return no(`holds ${e.name}, not a diff in a registered device's folder`);
+      if (more.length || !folder || !diff || !registered.has(folder))
+        return no(`holds ${e.name}, not a diff in a registered device's folder`);
       let now: string;
       try {
         now = await this.inner.read(join(dataPath, e.name));
@@ -706,17 +901,22 @@ export class ValidatingIO implements BrowseIO {
     const file = parts[parts.length - 1] ?? '';
     const folder = path.slice(0, path.lastIndexOf('/'));
     const dataPath = folder.slice(0, folder.lastIndexOf('/'));
-    if (!this.own || parts[parts.length - 2] !== this.own.deviceGUID) return no('not an archive of this device\'s');
+    if (!this.own || parts[parts.length - 2] !== this.own.deviceGUID) return no("not an archive of this device's");
     const times = (await this.inner.list(folder)).flatMap((f) => ARCHIVE_NAME.exec(f)?.[1] ?? []).sort();
     if (ARCHIVE_NAME.exec(file)?.[1] === times[times.length - 1]) return no('the newest archive is kept');
-    const ends = unzip(await (this.inner as BrowseIO).readBytes(path)).map((e) => parseDiffFileName(e.name.split('/')[1] ?? '')?.end);
+    const ends = unzip(await (this.inner as BrowseIO).readBytes(path)).map(
+      (e) => parseDiffFileName(e.name.split('/')[1] ?? '')?.end,
+    );
     if (ends.some((e) => !e)) return no('holds a file that is not a diff');
-    const covers = (k: Map<string, number> | null) => !!k && ends.every((e) => [...(e as Map<string, number>)].every(([d, c]) => get(k, d) >= c));
+    const covers = (k: Map<string, number> | null) =>
+      !!k && ends.every((e) => [...(e as Map<string, number>)].every(([d, c]) => get(k, d) >= c));
     const devices = await this.devicesIn(dataPath);
     const own = devices.find((d) => d.deviceGUID === this.own?.deviceGUID);
-    if (!own || !covers(await this.fullFileOf(dataPath, own))) return no('this device\'s full file, as named and as read, does not cover it');
-    for (const d of devices) if (d.deviceGUID !== own.deviceGUID && covers(await this.fullFileOf(dataPath, d))) return [];
-    return no('no other device\'s full file, as named and as read, covers it');
+    if (!own || !covers(await this.fullFileOf(dataPath, own)))
+      return no("this device's full file, as named and as read, does not cover it");
+    for (const d of devices)
+      if (d.deviceGUID !== own.deviceGUID && covers(await this.fullFileOf(dataPath, d))) return [];
+    return no("no other device's full file, as named and as read, covers it");
   }
 
   /** Whether `path` is a diff in a registered device's folder, missing there, that an archive of this device's holds as `content`. */
@@ -743,19 +943,26 @@ export class ValidatingIO implements BrowseIO {
     } catch (e) {
       return no(`this device's device file is not in the diff's data folder: ${e}`);
     }
-    if (own.deviceGUID !== this.own.deviceGUID) return no('the device file under this letter is another device\'s');
+    if (own.deviceGUID !== this.own.deviceGUID) return no("the device file under this letter is another device's");
     const full = own.hasFullKnowledge ? parseVV(own.knowledgeInFullBudgetFile) : null;
-    if (!full) return no('this device\'s device file names no full file');
-    if (!(await this.inner.list(join(dataPath, this.own.deviceGUID))).includes('Budget.yfull')) return no('this device\'s full file is not in the folder');
+    if (!full) return no("this device's device file names no full file");
+    if (!(await this.inner.list(join(dataPath, this.own.deviceGUID))).includes('Budget.yfull'))
+      return no("this device's full file is not in the folder");
     const devices = await this.inner.list(join(dataPath, 'devices'));
     let registered = false;
     for (const f of devices) {
       try {
-        if (parseDevice(await this.inner.read(join(dataPath, 'devices', f))).deviceGUID === folder.slice(folder.lastIndexOf('/') + 1)) registered = true;
+        if (
+          parseDevice(await this.inner.read(join(dataPath, 'devices', f))).deviceGUID ===
+          folder.slice(folder.lastIndexOf('/') + 1)
+        )
+          registered = true;
       } catch {}
     }
-    if (!registered) return no('not in a registered device\'s folder');
-    for (const [device, counter] of name.end) if (get(full, device) < counter) return no(`this device's full file (${own.knowledgeInFullBudgetFile}) does not cover it`);
+    if (!registered) return no("not in a registered device's folder");
+    for (const [device, counter] of name.end)
+      if (get(full, device) < counter)
+        return no(`this device's full file (${own.knowledgeInFullBudgetFile}) does not cover it`);
     return [];
   }
 
@@ -768,26 +975,43 @@ export class ValidatingIO implements BrowseIO {
 
     const dataFolder = parts.slice(0, -2).join('/');
     const segments = path.split('/');
-    if (this.opts.may?.create && (this.creating ? !this.creating.wrote.has('meta') && path.startsWith(`${this.creating.budget}/`) : file === 'A.ydevice' && parent === 'devices' && /\.ynab4$/.test(segments.at(-4) ?? ''))) {
+    if (
+      this.opts.may?.create &&
+      (this.creating
+        ? !this.creating.wrote.has('meta') && path.startsWith(`${this.creating.budget}/`)
+        : file === 'A.ydevice' && parent === 'devices' && /\.ynab4$/.test(segments.at(-4) ?? ''))
+    ) {
       // Creating a budget (src/engine/sync/create-budget.ts), in desktop's order: device file, full file, readme, meta.
       const c = this.creating;
-      if (op !== 'create') findings.push(violation('overwrite', path, 'a new budget\'s files are created, never written over'));
+      if (op !== 'create')
+        findings.push(violation('overwrite', path, "a new budget's files are created, never written over"));
       if (!c) {
         const budget = segments.slice(0, -3).join('/');
         const data = segments.at(-3) ?? '';
         findings.push(...checkDeviceFile(file, content, this.opts.shapes));
-        if (!/^data1~[0-9A-F]{8}$/.test(data)) findings.push(violation('outside-allowlist', path, `a new budget's data folder is "data1~<8 hex>", not ${data}`));
-        if (!/^[^~]+~[0-9A-F]{8}\.ynab4$/.test(segments.at(-4) ?? '')) findings.push(violation('outside-allowlist', path, 'a new budget\'s folder is "<name>~<8 hex>.ynab4"'));
-        if ((await this.entries(budget).catch(() => [])).length > 0) findings.push(violation('outside-allowlist', path, 'a new budget goes into a folder that does not exist yet'));
+        if (!/^data1~[0-9A-F]{8}$/.test(data))
+          findings.push(
+            violation('outside-allowlist', path, `a new budget's data folder is "data1~<8 hex>", not ${data}`),
+          );
+        if (!/^[^~]+~[0-9A-F]{8}\.ynab4$/.test(segments.at(-4) ?? ''))
+          findings.push(violation('outside-allowlist', path, 'a new budget\'s folder is "<name>~<8 hex>.ynab4"'));
+        if ((await this.entries(budget).catch(() => [])).length > 0)
+          findings.push(
+            violation('outside-allowlist', path, 'a new budget goes into a folder that does not exist yet'),
+          );
         const d = parseDevice(content);
-        if (this.own && d.deviceGUID !== this.own.deviceGUID) findings.push(violation('outside-allowlist', path, `creating as another device (${d.deviceGUID})`));
+        if (this.own && d.deviceGUID !== this.own.deviceGUID)
+          findings.push(violation('outside-allowlist', path, `creating as another device (${d.deviceGUID})`));
         if (!findings.length) {
           this.creating = { budget, data, wrote: new Set(['device']) };
           adopt = { deviceGUID: d.deviceGUID, shortDeviceId: 'A' };
           this.ownData = dataFolder;
         }
       } else if (file === 'Budget.yfull') {
-        if (path !== `${c.budget}/${c.data}/${this.own?.deviceGUID}/Budget.yfull`) findings.push(violation('outside-allowlist', path, 'Budget.yfull only in this device\'s folder of the new data folder'));
+        if (path !== `${c.budget}/${c.data}/${this.own?.deviceGUID}/Budget.yfull`)
+          findings.push(
+            violation('outside-allowlist', path, "Budget.yfull only in this device's folder of the new data folder"),
+          );
         else findings.push(...checkFullFile(file, content));
         c.wrote.add('full');
       } else if (file === 'readme.txt' && path === `${c.budget}/readme.txt`) {
@@ -800,25 +1024,53 @@ export class ValidatingIO implements BrowseIO {
         } catch {
           findings.push(violation('unreadable', path, 'Budget.ymeta is not JSON'));
         }
-        if (meta && meta.relativeDataFolderName !== c.data) findings.push(violation('outside-allowlist', path, `Budget.ymeta points at ${String(meta.relativeDataFolderName)}, not the new data folder ${c.data}`));
-        if (!c.wrote.has('full') || !c.wrote.has('readme')) findings.push(violation('envelope', path, 'Budget.ymeta before the budget\'s other files: a cut-off create would leave a budget that cannot load'));
+        if (meta && meta.relativeDataFolderName !== c.data)
+          findings.push(
+            violation(
+              'outside-allowlist',
+              path,
+              `Budget.ymeta points at ${String(meta.relativeDataFolderName)}, not the new data folder ${c.data}`,
+            ),
+          );
+        if (!c.wrote.has('full') || !c.wrote.has('readme'))
+          findings.push(
+            violation(
+              'envelope',
+              path,
+              "Budget.ymeta before the budget's other files: a cut-off create would leave a budget that cannot load",
+            ),
+          );
         c.wrote.add('meta');
       } else if (this.opts.may?.rules && file === 'dollar-duty.json' && path === `${c.budget}/dollar-duty.json`) {
         // The app's own file (src/engine/sync/rules-file.ts), before Budget.ymeta so the budget never opens on the wrong rules.
-        if (!c.wrote.has('readme')) findings.push(violation('envelope', path, 'dollar-duty.json before the budget\'s YNAB 4 files'));
+        if (!c.wrote.has('readme'))
+          findings.push(violation('envelope', path, "dollar-duty.json before the budget's YNAB 4 files"));
         findings.push(...checkRulesFile(path, content));
-      } else findings.push(violation('outside-allowlist', path, 'a new budget holds only its device file, Budget.yfull, readme.txt and Budget.ymeta'));
+      } else
+        findings.push(
+          violation(
+            'outside-allowlist',
+            path,
+            'a new budget holds only its device file, Budget.yfull, readme.txt and Budget.ymeta',
+          ),
+        );
     } else if (this.opts.may?.rules && file === 'dollar-duty.json') {
       // The app's own file, in a budget's folder beside its Budget.ymeta: desktop lists only the folders there.
       const budget = parts.slice(0, -1).join('/');
-      if (!/\.ynab4$/.test(parent) || !(await this.inner.list(`/${budget}`)).includes('Budget.ymeta')) findings.push(violation('outside-allowlist', path, 'dollar-duty.json only beside a budget\'s Budget.ymeta'));
+      if (!/\.ynab4$/.test(parent) || !(await this.inner.list(`/${budget}`)).includes('Budget.ymeta'))
+        findings.push(violation('outside-allowlist', path, "dollar-duty.json only beside a budget's Budget.ymeta"));
       findings.push(...checkRulesFile(path, content));
-    } else if (SIDECARS.some((k) => this.opts.may?.[k] && file.startsWith(`dollar-duty.${k}.`)) && file.endsWith('.json')) {
+    } else if (
+      SIDECARS.some((k) => this.opts.may?.[k] && file.startsWith(`dollar-duty.${k}.`)) &&
+      file.endsWith('.json')
+    ) {
       // The app's own targets, views, loans, payees, formats, schedules or settings, one file per device, beside the budget's Budget.ymeta: desktop lists only the folders there.
       const kind = SIDECARS.find((k) => file.startsWith(`dollar-duty.${k}.`)) as (typeof SIDECARS)[number];
       const budget = parts.slice(0, -1).join('/');
-      if (!/\.ynab4$/.test(parent) || !(await this.inner.list(`/${budget}`)).includes('Budget.ymeta')) findings.push(violation('outside-allowlist', path, `a ${kind} file only beside a budget's Budget.ymeta`));
-      if (this.own && file !== `dollar-duty.${kind}.${this.own.deviceGUID}.json`) findings.push(violation('outside-allowlist', path, `a device writes only its own ${kind} file`));
+      if (!/\.ynab4$/.test(parent) || !(await this.inner.list(`/${budget}`)).includes('Budget.ymeta'))
+        findings.push(violation('outside-allowlist', path, `a ${kind} file only beside a budget's Budget.ymeta`));
+      if (this.own && file !== `dollar-duty.${kind}.${this.own.deviceGUID}.json`)
+        findings.push(violation('outside-allowlist', path, `a device writes only its own ${kind} file`));
       let data: unknown = null;
       try {
         data = JSON.parse(content);
@@ -826,12 +1078,16 @@ export class ValidatingIO implements BrowseIO {
         findings.push(violation('unreadable', path, `a ${kind} file is not JSON`));
       }
       const o = data && typeof data === 'object' && !Array.isArray(data) ? (data as Record<string, unknown>) : null;
-      if (data !== null && (o?.version !== 1 || !o[kind] || typeof o[kind] !== 'object')) findings.push(violation('envelope', path, `a ${kind} file is { version: 1, ${kind}: {…} }`));
+      if (data !== null && (o?.version !== 1 || !o[kind] || typeof o[kind] !== 'object'))
+        findings.push(violation('envelope', path, `a ${kind} file is { version: 1, ${kind}: {…} }`));
     } else if (this.opts.may?.exports && parent === 'Exports' && /\.(csv|qif)$/.test(file)) {
       // Desktop writes its exports into "Exports" in the folder that holds the budget's own folder: outside any budget.
-      if (op !== 'write') findings.push(violation('outside-allowlist', path, 'an export is written whole, as desktop writes it'));
-      if (parts.some((p) => p.endsWith('.ynab4'))) findings.push(violation('outside-allowlist', path, 'an export inside a budget folder'));
-      else if (!(await this.inner.list(path.slice(0, path.lastIndexOf('/Exports/')))).some((n) => n.endsWith('.ynab4'))) findings.push(violation('outside-allowlist', path, 'Exports is only beside a budget folder'));
+      if (op !== 'write')
+        findings.push(violation('outside-allowlist', path, 'an export is written whole, as desktop writes it'));
+      if (parts.some((p) => p.endsWith('.ynab4')))
+        findings.push(violation('outside-allowlist', path, 'an export inside a budget folder'));
+      else if (!(await this.inner.list(path.slice(0, path.lastIndexOf('/Exports/')))).some((n) => n.endsWith('.ynab4')))
+        findings.push(violation('outside-allowlist', path, 'Exports is only beside a budget folder'));
       if (!this.writes.some((w) => w.path === path)) {
         let existing = false;
         try {
@@ -842,19 +1098,42 @@ export class ValidatingIO implements BrowseIO {
         }
         if (existing) findings.push(violation('overwrite', path, 'replaces an export this device did not write'));
       }
-      if (!content.startsWith('\uFEFF') && !content.startsWith('!Type:')) findings.push(violation('unreadable', path, 'not a CSV desktop writes (UTF-8 mark) nor a QIF account'));
-    } else if (this.opts.may?.restore && /\.ydevice$/.test(file) && parent === 'devices' && op === 'create' && this.own && dataFolder !== this.ownData && this.restoredData === null) {
+      if (!content.startsWith('\uFEFF') && !content.startsWith('!Type:'))
+        findings.push(violation('unreadable', path, 'not a CSV desktop writes (UTF-8 mark) nor a QIF account'));
+    } else if (
+      this.opts.may?.restore &&
+      /\.ydevice$/.test(file) &&
+      parent === 'devices' &&
+      op === 'create' &&
+      this.own &&
+      dataFolder !== this.ownData &&
+      this.restoredData === null
+    ) {
       // Registering in the data folder a restore makes: a new letter there, the same device.
       findings.push(...checkDeviceFile(file, content, this.opts.shapes));
       const d = parseDevice(content);
-      if (d.deviceGUID !== this.own.deviceGUID) findings.push(violation('outside-allowlist', path, `restoring as another device (${d.deviceGUID})`));
-      else if ((await this.inner.list(parts.slice(0, -1).join('/'))).length > 0) findings.push(violation('outside-allowlist', path, 'a restore registers in a new, empty data folder'));
+      if (d.deviceGUID !== this.own.deviceGUID)
+        findings.push(violation('outside-allowlist', path, `restoring as another device (${d.deviceGUID})`));
+      else if ((await this.inner.list(parts.slice(0, -1).join('/'))).length > 0)
+        findings.push(violation('outside-allowlist', path, 'a restore registers in a new, empty data folder'));
       else {
         this.restoredData = dataFolder;
         adopt = { deviceGUID: d.deviceGUID, shortDeviceId: d.shortDeviceId };
       }
     } else if (file === 'Budget.yfull' && this.opts.may?.restore) {
-      if (op !== 'create' || !this.own || parent !== this.own.deviceGUID || parts.slice(0, -2).join('/') !== this.restoredData) findings.push(violation('outside-allowlist', path, 'Budget.yfull only in this device\'s folder of the data folder it restored into'));
+      if (
+        op !== 'create' ||
+        !this.own ||
+        parent !== this.own.deviceGUID ||
+        parts.slice(0, -2).join('/') !== this.restoredData
+      )
+        findings.push(
+          violation(
+            'outside-allowlist',
+            path,
+            "Budget.yfull only in this device's folder of the data folder it restored into",
+          ),
+        );
       else findings.push(...checkFullFile(file, content));
     } else if (file === 'Budget.ymeta' && this.opts.may?.restore) {
       let meta: Record<string, unknown> | null = null;
@@ -863,10 +1142,24 @@ export class ValidatingIO implements BrowseIO {
       } catch {
         findings.push(violation('unreadable', path, 'Budget.ymeta is not JSON'));
       }
-      if (meta && (op !== 'write' || !this.restoredData || `${parts.slice(0, -1).join('/')}/${meta.relativeDataFolderName}` !== this.restoredData)) findings.push(violation('outside-allowlist', path, 'Budget.ymeta may only point at the data folder this device restored into'));
+      if (
+        meta &&
+        (op !== 'write' ||
+          !this.restoredData ||
+          `${parts.slice(0, -1).join('/')}/${meta.relativeDataFolderName}` !== this.restoredData)
+      )
+        findings.push(
+          violation(
+            'outside-allowlist',
+            path,
+            'Budget.ymeta may only point at the data folder this device restored into',
+          ),
+        );
       else if (meta) {
         const before = JSON.parse(await this.inner.read(path)) as Record<string, unknown>;
-        for (const k of Object.keys(before)) if (k !== 'relativeDataFolderName' && JSON.stringify(before[k]) !== JSON.stringify(meta[k])) findings.push(violation('envelope', path, `changes "${k}", which desktop keeps on a restore`));
+        for (const k of Object.keys(before))
+          if (k !== 'relativeDataFolderName' && JSON.stringify(before[k]) !== JSON.stringify(meta[k]))
+            findings.push(violation('envelope', path, `changes "${k}", which desktop keeps on a restore`));
       }
     } else if (file === 'Budget.yfull' && this.opts.may?.snapshot) {
       // Its own full file as it syncs. Desktop takes the file's knowledge at its word, so it must be the knowledge this
@@ -875,20 +1168,37 @@ export class ValidatingIO implements BrowseIO {
       const data = folder.slice(0, folder.lastIndexOf('/'));
       let registered: DeviceFile | undefined;
       try {
-        registered = this.own?.shortDeviceId ? parseDevice(await this.inner.read(`${data}/devices/${this.own.shortDeviceId}.ydevice`)) : undefined;
+        registered = this.own?.shortDeviceId
+          ? parseDevice(await this.inner.read(`${data}/devices/${this.own.shortDeviceId}.ydevice`))
+          : undefined;
       } catch {
         // not registered there
       }
-      if (!this.own || parent !== this.own.deviceGUID || registered?.deviceGUID !== this.own.deviceGUID) findings.push(violation('outside-allowlist', path, 'Budget.yfull only in this device\'s own folder, in the data folder it is registered in'));
+      if (!this.own || parent !== this.own.deviceGUID || registered?.deviceGUID !== this.own.deviceGUID)
+        findings.push(
+          violation(
+            'outside-allowlist',
+            path,
+            "Budget.yfull only in this device's own folder, in the data folder it is registered in",
+          ),
+        );
       else {
         findings.push(...checkFullFile(file, content));
         let knowledge: unknown;
         try {
-          knowledge = (JSON.parse(content) as { fileMetaData?: { currentKnowledge?: unknown } }).fileMetaData?.currentKnowledge;
+          knowledge = (JSON.parse(content) as { fileMetaData?: { currentKnowledge?: unknown } }).fileMetaData
+            ?.currentKnowledge;
         } catch {
           // already reported by checkFullFile
         }
-        if (knowledge !== registered.knowledge) findings.push(violation('envelope', path, `says it holds ${JSON.stringify(knowledge)} while this device's file says it knows ${JSON.stringify(registered.knowledge)}: a full file is written only once everything is published`));
+        if (knowledge !== registered.knowledge)
+          findings.push(
+            violation(
+              'envelope',
+              path,
+              `says it holds ${JSON.stringify(knowledge)} while this device's file says it knows ${JSON.stringify(registered.knowledge)}: a full file is written only once everything is published`,
+            ),
+          );
       }
     } else if (/\.ydevice$/.test(file) && parent === 'devices') {
       findings.push(...checkDeviceFile(file, content, this.opts.shapes));
@@ -901,14 +1211,34 @@ export class ValidatingIO implements BrowseIO {
       if (d) {
         const own = this.own;
         let before: DeviceFile | undefined;
-        if (own && d.deviceGUID !== own.deviceGUID) findings.push(violation('outside-allowlist', path, `device file of another device (GUID ${d.deviceGUID}, this device is ${own.deviceGUID})`));
-        else if (own?.shortDeviceId && file !== `${own.shortDeviceId}.ydevice`) findings.push(violation('outside-allowlist', path, `this device is ${own.shortDeviceId}, it may only write ${own.shortDeviceId}.ydevice`));
-        else if (!own && op !== 'create') findings.push(violation('outside-allowlist', path, 'replacing a device file before this device registered one'));
+        if (own && d.deviceGUID !== own.deviceGUID)
+          findings.push(
+            violation(
+              'outside-allowlist',
+              path,
+              `device file of another device (GUID ${d.deviceGUID}, this device is ${own.deviceGUID})`,
+            ),
+          );
+        else if (own?.shortDeviceId && file !== `${own.shortDeviceId}.ydevice`)
+          findings.push(
+            violation(
+              'outside-allowlist',
+              path,
+              `this device is ${own.shortDeviceId}, it may only write ${own.shortDeviceId}.ydevice`,
+            ),
+          );
+        else if (!own && op !== 'create')
+          findings.push(
+            violation('outside-allowlist', path, 'replacing a device file before this device registered one'),
+          );
         else if (op === 'write') {
           // Whoever is in the file now has to be this device, whatever the new content claims.
           try {
             before = parseDevice(await this.inner.read(path));
-            if (before.deviceGUID !== d.deviceGUID) findings.push(violation('outside-allowlist', path, `would replace the device file of ${before.deviceGUID}`));
+            if (before.deviceGUID !== d.deviceGUID)
+              findings.push(
+                violation('outside-allowlist', path, `would replace the device file of ${before.deviceGUID}`),
+              );
           } catch {
             // nothing there yet; a plain write of a new file is fine
           }
@@ -918,14 +1248,35 @@ export class ValidatingIO implements BrowseIO {
           const data = path.slice(0, path.lastIndexOf('/devices/'));
           let held: unknown = null;
           try {
-            held = (JSON.parse(await this.inner.read(`${data}/${d.deviceGUID}/Budget.yfull`)) as { fileMetaData?: { currentKnowledge?: unknown } }).fileMetaData?.currentKnowledge;
+            held = (
+              JSON.parse(await this.inner.read(`${data}/${d.deviceGUID}/Budget.yfull`)) as {
+                fileMetaData?: { currentKnowledge?: unknown };
+              }
+            ).fileMetaData?.currentKnowledge;
           } catch {
             // no full file, or not one that can be read
           }
-          if (held !== d.knowledgeInFullBudgetFile) findings.push(violation('envelope', path, `names a full file holding ${JSON.stringify(d.knowledgeInFullBudgetFile)}; the one in its folder holds ${JSON.stringify(held)}`));
+          if (held !== d.knowledgeInFullBudgetFile)
+            findings.push(
+              violation(
+                'envelope',
+                path,
+                `names a full file holding ${JSON.stringify(d.knowledgeInFullBudgetFile)}; the one in its folder holds ${JSON.stringify(held)}`,
+              ),
+            );
         }
-        if (d.highestDataVersionImported != null && before?.highestDataVersionImported == null && !this.readForeignDiff) {
-          findings.push(violation('envelope', path, `claims highestDataVersionImported ${JSON.stringify(d.highestDataVersionImported)} without importing a diff; desktop sets it only on import (VOToSyncDiffBridge.as:375)`));
+        if (
+          d.highestDataVersionImported != null &&
+          before?.highestDataVersionImported == null &&
+          !this.readForeignDiff
+        ) {
+          findings.push(
+            violation(
+              'envelope',
+              path,
+              `claims highestDataVersionImported ${JSON.stringify(d.highestDataVersionImported)} without importing a diff; desktop sets it only on import (VOToSyncDiffBridge.as:375)`,
+            ),
+          );
         }
         if (!findings.some((f) => f.kind === 'outside-allowlist')) {
           adopt = { deviceGUID: d.deviceGUID, shortDeviceId: d.shortDeviceId };
@@ -946,20 +1297,46 @@ export class ValidatingIO implements BrowseIO {
         }
       }
       if (op !== 'create') findings.push(violation('overwrite', path, 'claims are written once, create-only'));
-      if (!taken) findings.push(violation('outside-allowlist', path, `a claim on ${parent}, which no device file names`));
-      else if (!isDollarDutyDevice(taken)) findings.push(violation('outside-allowlist', path, `a claim on device ${taken.shortDeviceId}, which Dollar Duty did not write`));
-      else if (this.own && this.own.deviceGUID !== parent) findings.push(violation('outside-allowlist', path, `this device is ${this.own.deviceGUID}; it may not take another`));
+      if (!taken)
+        findings.push(violation('outside-allowlist', path, `a claim on ${parent}, which no device file names`));
+      else if (!isDollarDutyDevice(taken))
+        findings.push(
+          violation(
+            'outside-allowlist',
+            path,
+            `a claim on device ${taken.shortDeviceId}, which Dollar Duty did not write`,
+          ),
+        );
+      else if (this.own && this.own.deviceGUID !== parent)
+        findings.push(
+          violation('outside-allowlist', path, `this device is ${this.own.deviceGUID}; it may not take another`),
+        );
       else adopt = { deviceGUID: taken.deviceGUID, shortDeviceId: taken.shortDeviceId };
     } else if (/\.ydiff$/.test(file) && this.opts.may?.heal && op === 'create' && (await this.healing(path, content))) {
       // A diff put back exactly as an archive of this device's holds it (src/engine/sync/archive.ts restoreArchives).
     } else if (/\.ydiff$/.test(file)) {
       const own = this.own;
-      if (op !== 'create') findings.push(violation('overwrite', path, 'diffs are written once, create-only; this replaces a file'));
+      if (op !== 'create')
+        findings.push(violation('overwrite', path, 'diffs are written once, create-only; this replaces a file'));
       if (!own) findings.push(violation('outside-allowlist', path, 'a diff before this device registered'));
-      else if (parent !== own.deviceGUID) findings.push(violation('outside-allowlist', path, `diff in folder ${parent}, this device's folder is ${own.deviceGUID}`));
-      findings.push(...checkDiffFile(file, content, this.opts.shapes, { deviceGUID: own?.deviceGUID, shortDeviceId: own?.shortDeviceId }));
+      else if (parent !== own.deviceGUID)
+        findings.push(
+          violation('outside-allowlist', path, `diff in folder ${parent}, this device's folder is ${own.deviceGUID}`),
+        );
+      findings.push(
+        ...checkDiffFile(file, content, this.opts.shapes, {
+          deviceGUID: own?.deviceGUID,
+          shortDeviceId: own?.shortDeviceId,
+        }),
+      );
     } else {
-      findings.push(violation('outside-allowlist', path, 'Dollar Duty may only write its own device file and its own diffs (never Budget.ymeta, Budget.yfull, settings or another device\'s files)'));
+      findings.push(
+        violation(
+          'outside-allowlist',
+          path,
+          "Dollar Duty may only write its own device file and its own diffs (never Budget.ymeta, Budget.yfull, settings or another device's files)",
+        ),
+      );
     }
 
     const hard = findings.filter((f) => f.severity === 'violation' || this.opts.unverified === 'fail');
@@ -980,17 +1357,32 @@ export class ValidatingIO implements BrowseIO {
  * may change or appear except this device's own device file and its diffs. Catches deletes and
  * edits that went around `ValidatingIO`.
  */
-export function assertOnlyOwnFilesChanged(before: ReadonlyMap<string, string>, after: ReadonlyMap<string, string>, own: Own & { shortDeviceId: string }, may: { snapshot?: boolean } = {}) {
+export function assertOnlyOwnFilesChanged(
+  before: ReadonlyMap<string, string>,
+  after: ReadonlyMap<string, string>,
+  own: Own & { shortDeviceId: string },
+  may: { snapshot?: boolean } = {},
+) {
   const findings: Finding[] = [];
   const isOwn = (path: string) => {
     const parts = path.split('/');
     const mine = parts[parts.length - 2] === own.deviceGUID;
-    return path.endsWith(`/devices/${own.shortDeviceId}.ydevice`) || (mine && (path.endsWith('.ydiff') || CLAIM_NAME.test(parts[parts.length - 1] ?? ''))) || (mine && !!may.snapshot && parts[parts.length - 1] === 'Budget.yfull');
+    return (
+      path.endsWith(`/devices/${own.shortDeviceId}.ydevice`) ||
+      (mine && (path.endsWith('.ydiff') || CLAIM_NAME.test(parts[parts.length - 1] ?? ''))) ||
+      (mine && !!may.snapshot && parts[parts.length - 1] === 'Budget.yfull')
+    );
   };
   for (const [path, content] of before) {
     if (!after.has(path)) findings.push(violation('outside-allowlist', path, 'was deleted'));
-    else if (after.get(path) !== content && !(isOwn(path) && (path.endsWith('.ydevice') || path.endsWith('/Budget.yfull')))) findings.push(violation('outside-allowlist', path, 'was changed'));
+    else if (
+      after.get(path) !== content &&
+      !(isOwn(path) && (path.endsWith('.ydevice') || path.endsWith('/Budget.yfull')))
+    )
+      findings.push(violation('outside-allowlist', path, 'was changed'));
   }
-  for (const path of after.keys()) if (!before.has(path) && !isOwn(path)) findings.push(violation('outside-allowlist', path, 'was created and is not this device\'s'));
+  for (const path of after.keys())
+    if (!before.has(path) && !isOwn(path))
+      findings.push(violation('outside-allowlist', path, "was created and is not this device's"));
   if (findings.length) throw new ProtocolViolation(findings);
 }

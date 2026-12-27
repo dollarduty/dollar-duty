@@ -7,12 +7,22 @@ import { createElement, useState } from 'react';
 import { expect, it } from 'vitest';
 import type { MonthRange, SearchSuggestion } from '../../src/engine/budget/view';
 import { SearchBox } from '../../src/ui/kit';
-import { DatesButton, SearchSuggestions, useRegisterDates, useSearchSuggestions } from '../../src/ui/sheets/entry/register-search';
+import {
+  DatesButton,
+  SearchSuggestions,
+  useRegisterDates,
+  useSearchSuggestions,
+} from '../../src/ui/sheets/entry/register-search';
 
 const view = {};
 const budget = {
   searchSuggestions: (_: string, text: string): SearchSuggestion[] =>
-    text.endsWith('sh') ? [{ prefix: 'Payee: ', description: 'Shop', text: 'Payee: Shop' }, { prefix: 'Dates', description: '(Enter dates as MM/DD/YYYY)', text: null }] : [],
+    text.endsWith('sh')
+      ? [
+          { prefix: 'Payee: ', description: 'Shop', text: 'Payee: Shop' },
+          { prefix: 'Dates', description: '(Enter dates as MM/DD/YYYY)', text: null },
+        ]
+      : [],
   registerMonths: (): MonthRange => ({ from: '2026-01', to: '2026-10' }),
 };
 let chosen: (r: MonthRange) => void = () => undefined;
@@ -25,9 +35,18 @@ function Register() {
   return createElement(
     'div',
     null,
-    createElement(SearchBox, { value: query, label: 'Search', onInput: setQuery, onFocus: suggest.focus, onBlur: suggest.blur }),
+    createElement(SearchBox, {
+      value: query,
+      label: 'Search',
+      onInput: setQuery,
+      onFocus: suggest.focus,
+      onBlur: suggest.blur,
+    }),
     (suggest.focused || query.trim() || dates.range) && createElement(DatesButton, { dates, onOpen: () => undefined }),
-    createElement(SearchSuggestions, { suggestions: suggest.suggestions, onPick: (text: string) => setQuery(suggest.pick(text)) }),
+    createElement(SearchSuggestions, {
+      suggestions: suggest.suggestions,
+      onPick: (text: string) => setQuery(suggest.pick(text)),
+    }),
     createElement('p', { id: 'range' }, JSON.stringify(dates.range)),
   );
 }
@@ -60,8 +79,14 @@ it('offers Dates while the search is open, and treats the whole range as All Dat
   expect(datesButton()?.textContent).toBe('Dates: All Dates');
 
   await act(() => chosen({ from: '2026-10', to: '2026-10' }));
-  expect([datesButton()?.textContent, document.getElementById('range')?.textContent]).toEqual(['Dates: This Month', '{"from":"2026-10","to":"2026-10"}']);
+  expect([datesButton()?.textContent, document.getElementById('range')?.textContent]).toEqual([
+    'Dates: This Month',
+    '{"from":"2026-10","to":"2026-10"}',
+  ]);
 
   await act(() => chosen({ from: '2026-01', to: '2026-10' }));
-  expect([datesButton()?.textContent, document.getElementById('range')?.textContent]).toEqual(['Dates: All Dates', 'null']);
+  expect([datesButton()?.textContent, document.getElementById('range')?.textContent]).toEqual([
+    'Dates: All Dates',
+    'null',
+  ]);
 });

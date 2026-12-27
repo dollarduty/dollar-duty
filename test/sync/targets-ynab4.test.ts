@@ -28,8 +28,22 @@ describe('a budget’s targets files, seen from YNAB4’s side', () => {
     const io = load();
     const before = await readFolder(io, BUDGET);
     const diffsBefore = await listDiffs(io, before);
-    await writeEntries(io, BUDGET, 'targets', 'AAAAAAAA-0000-0000-0000-000000000001', { food: { type: 'NEED', amount: 100 } }, '2026-11-22T10:00:00.000Z');
-    await writeEntries(io, BUDGET, 'targets', 'BBBBBBBB-0000-0000-0000-000000000002', { rent: { type: 'TB', amount: 900 } }, '2026-11-22T11:00:00.000Z');
+    await writeEntries(
+      io,
+      BUDGET,
+      'targets',
+      'AAAAAAAA-0000-0000-0000-000000000001',
+      { food: { type: 'NEED', amount: 100 } },
+      '2026-11-22T10:00:00.000Z',
+    );
+    await writeEntries(
+      io,
+      BUDGET,
+      'targets',
+      'BBBBBBBB-0000-0000-0000-000000000002',
+      { rent: { type: 'TB', amount: 900 } },
+      '2026-11-22T11:00:00.000Z',
+    );
     expect(io.files.has(`${BUDGET}/${entriesFileName('targets', 'AAAAAAAA-0000-0000-0000-000000000001')}`)).toBe(true);
     const after = await readFolder(io, BUDGET);
     expect(after).toEqual(before);

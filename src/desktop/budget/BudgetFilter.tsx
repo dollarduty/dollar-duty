@@ -6,12 +6,24 @@
 // After the filters, the budget's custom views (new YNAB's Views, engine/budget/plan/custom-views.ts), all in the order Manage
 // Views keeps, and the views menu: Edit View while one is chosen, New View and Manage Views, as YNAB's.
 import { useLayoutEffect, useRef, useState } from 'react';
-import { type CustomView, type CustomViews, customViewId, FILTERS, type FilterId, VIEW_WORDS, type ViewChoice, viewCategories } from '../../engine/budget/plan';
+import {
+  type CustomView,
+  type CustomViews,
+  customViewId,
+  FILTERS,
+  type FilterId,
+  VIEW_WORDS,
+  type ViewChoice,
+  viewCategories,
+} from '../../engine/budget/plan';
 import { Button, type ChipOption, Chips, Icon, Menu, Popover, Tooltip } from '../kit';
 import { resizeBeforePaint } from '../ui/element-width';
 
 /** The filters desktop offers, in YNAB web's order: the target filters only to a budget with targets. */
-export const desktopFilters = (targets: boolean): FilterId[] => (targets ? ['all', 'overspent', 'underfunded', 'overfunded', 'available', 'snoozed'] : ['all', 'overspent', 'available']);
+export const desktopFilters = (targets: boolean): FilterId[] =>
+  targets
+    ? ['all', 'overspent', 'underfunded', 'overfunded', 'available', 'snoozed']
+    : ['all', 'overspent', 'available'];
 /** A long name, shortened when the names column is at its least width (CATEGORY_WIDTH): its tooltip keeps the full words. */
 const SHORT: Partial<Record<FilterId, string>> = { available: 'Available' };
 
@@ -26,7 +38,9 @@ export const shownFilter = (f: ViewChoice, targets: boolean, views: CustomView[]
 export const offeredChoices = (targets: boolean, custom: CustomViews | undefined): ViewChoice[] => {
   const filters = desktopFilters(targets);
   const order: ViewChoice[] = custom?.order ?? filters;
-  return order.filter((id) => (customViewId(id) !== null ? custom?.views.some((v) => `view:${v.id}` === id) : filters.includes(id as FilterId)));
+  return order.filter((id) =>
+    customViewId(id) !== null ? custom?.views.some((v) => `view:${v.id}` === id) : filters.includes(id as FilterId),
+  );
 };
 
 const filterOf = (id: FilterId) => FILTERS.find((x) => x.id === id) ?? FILTERS[0];
@@ -64,7 +78,15 @@ function fitsIn(widths: number[], gap: number, room: number, lines: number): boo
  * whole with More after them, never fewer than two, and the chosen one always a chip, taking the last place when it
  * would be in More (so with only two, All and the chosen one). test/desktop/filter-more.test.ts
  */
-export function chipsShown<Id extends string>(order: Id[], widths: number[], gap: number, room: number, more: number, chosen: Id, lines = 1): { shown: Id[]; more: Id[] } {
+export function chipsShown<Id extends string>(
+  order: Id[],
+  widths: number[],
+  gap: number,
+  room: number,
+  more: number,
+  chosen: Id,
+  lines = 1,
+): { shown: Id[]; more: Id[] } {
   if (fitsIn(widths, gap, room, lines)) return { shown: order, more: [] };
   let n = 2;
   while (n < order.length && fitsIn([...widths.slice(0, n + 1), more], gap, room, lines)) n++;
@@ -141,15 +163,29 @@ export function BudgetFilter({
     if (full && group) fullWidth.current = naturalWidth(group);
     const gapOf = (g: HTMLElement) => parseFloat(getComputedStyle(g).columnGap) || 0;
     // The views menu's button and the gap before it: never shrinks, so what the chips have is what is left.
-    const menu = menuButton.current ? Math.ceil(menuButton.current.getBoundingClientRect().width) + (group ? gapOf(group) : 0) : 0;
+    const menu = menuButton.current
+      ? Math.ceil(menuButton.current.getBoundingClientRect().width) + (group ? gapOf(group) : 0)
+      : 0;
     // The first two chips never shrink (budget.css), so this is their own width at the reader's text size, whatever the room.
     // With targets or views the column holds All, the widest chip (the chosen one may take the second place) and More.
-    const whole = splits && measure.current ? Array.from(measure.current.querySelectorAll<HTMLElement>('.k-chip')).map((c) => Math.ceil(c.getBoundingClientRect().width)) : [];
-    if (group && onLeading) onLeading(menu + (whole.length > 2 ? whole[0] + Math.max(...whole.slice(1, -1)) + (whole.at(-1) ?? 0) + 2 * gapOf(group) : leadingWidth(group)));
+    const whole =
+      splits && measure.current
+        ? Array.from(measure.current.querySelectorAll<HTMLElement>('.k-chip')).map((c) =>
+            Math.ceil(c.getBoundingClientRect().width),
+          )
+        : [];
+    if (group && onLeading)
+      onLeading(
+        menu +
+          (whole.length > 2
+            ? whole[0] + Math.max(...whole.slice(1, -1)) + (whole.at(-1) ?? 0) + 2 * gapOf(group)
+            : leadingWidth(group)),
+      );
     const room = el.clientWidth - menu;
     if (splits && measure.current) {
       const chips = Array.from(measure.current.querySelectorAll<HTMLElement>('.k-chip'));
-      const gap = parseFloat(getComputedStyle(measure.current.querySelector('.k-chips-group') as HTMLElement).columnGap) || 0;
+      const gap =
+        parseFloat(getComputedStyle(measure.current.querySelector('.k-chips-group') as HTMLElement).columnGap) || 0;
       const widths = chips.slice(0, offered.length).map((c) => Math.ceil(c.getBoundingClientRect().width));
       const more = Math.ceil(chips.at(-1)?.getBoundingClientRect().width ?? 0);
       const next = chipsShown(offered, widths, gap, room, more, chosen, CHIP_LINES);
@@ -165,7 +201,15 @@ export function BudgetFilter({
   // Only when what the chips say changes, or which show; the observer sees their room change. Reading widths on every
   // redraw would lay the whole table out again each time, a third of the time a month's step takes. Once
   // drawn, the observer is asked to look again, which it does after the frame's own layout and before its paint.
-  const drawnAs = [chosen, overspent, splits, full, split.shown.join(), offered.join(), views.map((v) => v.name).join('\n')].join('|');
+  const drawnAs = [
+    chosen,
+    overspent,
+    splits,
+    full,
+    split.shown.join(),
+    offered.join(),
+    views.map((v) => v.name).join('\n'),
+  ].join('|');
   // biome-ignore lint/correctness/useExhaustiveDependencies: measured again for what the chips are drawn from, not for each redraw's new functions
   useLayoutEffect(() => {
     const el = row.current;
@@ -209,9 +253,23 @@ export function BudgetFilter({
   return (
     // Contained, so the chips' own width never widens or narrows the names column.
     <div ref={row} style={{ flex: '1 1 0', minWidth: 0, contain: 'inline-size', position: 'relative' }}>
-      <Chips label={VIEW_WORDS.views} value={chosen} onChange={onFilter} onClear={chosen === 'all' ? undefined : () => onFilter('all')} options={shown.map((id) => chip(id, splits || full))}>
+      <Chips
+        label={VIEW_WORDS.views}
+        value={chosen}
+        onChange={onFilter}
+        onClear={chosen === 'all' ? undefined : () => onFilter('all')}
+        options={shown.map((id) => chip(id, splits || full))}
+      >
         {more.length > 0 && <MoreFilters ids={more} nameOf={nameOf} titleOf={titleOf} onFilter={onFilter} />}
-        {onNewView && <ViewsMenu buttonRef={menuButton} editing={chosenView} onNew={onNewView} onEdit={(v) => onEditView?.(v)} onManage={() => onManageViews?.()} />}
+        {onNewView && (
+          <ViewsMenu
+            buttonRef={menuButton}
+            editing={chosenView}
+            onNew={onNewView}
+            onEdit={(v) => onEditView?.(v)}
+            onManage={() => onManageViews?.()}
+          />
+        )}
       </Chips>
       {splits && (
         // Every chip, whole, and More, out of sight: their widths decide which fit (chipsShown).
@@ -230,12 +288,30 @@ export function BudgetFilter({
 }
 
 /** The filters and views that don't fit, as a chip that opens a menu of them. */
-function MoreFilters({ ids, nameOf, titleOf, onFilter }: { ids: ViewChoice[]; nameOf: (id: ViewChoice) => string; titleOf: (id: ViewChoice) => string | undefined; onFilter: (f: ViewChoice) => void }) {
+function MoreFilters({
+  ids,
+  nameOf,
+  titleOf,
+  onFilter,
+}: {
+  ids: ViewChoice[];
+  nameOf: (id: ViewChoice) => string;
+  titleOf: (id: ViewChoice) => string | undefined;
+  onFilter: (f: ViewChoice) => void;
+}) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button ref={trigger} variant="bare" className="k-chip" aria-haspopup="menu" aria-expanded={open} aria-label="More views" onPress={() => setOpen(true)}>
+      <Button
+        ref={trigger}
+        variant="bare"
+        className="k-chip"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="More views"
+        onPress={() => setOpen(true)}
+      >
         <span className="k-chip-text">More</span>
         <Icon name="caret" size={8} />
       </Button>
@@ -253,14 +329,33 @@ function MoreFilters({ ids, nameOf, titleOf, onFilter }: { ids: ViewChoice[]; na
   );
 }
 
-
 /** The views menu, after the chips, as YNAB's: Edit View while a custom view is chosen, New View and Manage Views. */
-function ViewsMenu({ buttonRef, editing, onNew, onEdit, onManage }: { buttonRef: React.RefObject<HTMLButtonElement | null>; editing?: CustomView; onNew: () => void; onEdit: (view: CustomView) => void; onManage: () => void }) {
+function ViewsMenu({
+  buttonRef,
+  editing,
+  onNew,
+  onEdit,
+  onManage,
+}: {
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+  editing?: CustomView;
+  onNew: () => void;
+  onEdit: (view: CustomView) => void;
+  onManage: () => void;
+}) {
   const [open, setOpen] = useState(false);
   return (
     <>
       <Tooltip text={VIEW_WORDS.views}>
-        <Button ref={buttonRef} variant="bare" className="dd-tool dd-views-menu" aria-haspopup="menu" aria-expanded={open} aria-label={`${VIEW_WORDS.views} menu`} onPress={() => setOpen(true)}>
+        <Button
+          ref={buttonRef}
+          variant="bare"
+          className="dd-tool dd-views-menu"
+          aria-haspopup="menu"
+          aria-expanded={open}
+          aria-label={`${VIEW_WORDS.views} menu`}
+          onPress={() => setOpen(true)}
+        >
           <Icon name="filter-plus" size={16} />
         </Button>
       </Tooltip>

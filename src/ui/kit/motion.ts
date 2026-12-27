@@ -10,8 +10,15 @@ export function springEasing(bouncy = false): string {
   const which = bouncy ? 'bouncy' : 'calm';
   const known = springs[which];
   if (known) return known;
-  const value = getComputedStyle(document.documentElement).getPropertyValue(bouncy ? '--ios-spring-bouncy' : '--ios-spring').trim();
-  const easing = value && CSS.supports('transition-timing-function', value) ? value : bouncy ? 'cubic-bezier(0.3, 1.3, 0.5, 1)' : 'cubic-bezier(0.2, 0.9, 0.25, 1)';
+  const value = getComputedStyle(document.documentElement)
+    .getPropertyValue(bouncy ? '--ios-spring-bouncy' : '--ios-spring')
+    .trim();
+  const easing =
+    value && CSS.supports('transition-timing-function', value)
+      ? value
+      : bouncy
+        ? 'cubic-bezier(0.3, 1.3, 0.5, 1)'
+        : 'cubic-bezier(0.2, 0.9, 0.25, 1)';
   springs[which] = easing;
   return easing;
 }

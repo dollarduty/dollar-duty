@@ -22,7 +22,9 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
     return (
       <Centered>
         <div role="alert">
-          <Paragraph style={{ fontSize: 'var(--fs-title)', fontWeight: 'var(--fw-semibold)', marginBottom: 8 }}>Something went wrong</Paragraph>
+          <Paragraph style={{ fontSize: 'var(--fs-title)', fontWeight: 'var(--fw-semibold)', marginBottom: 8 }}>
+            Something went wrong
+          </Paragraph>
           <Paragraph tone="muted" style={{ fontSize: 'var(--fs-small)' }}>
             {this.state.message}
           </Paragraph>

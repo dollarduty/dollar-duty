@@ -28,7 +28,13 @@ export function rubberBand(x: number, width: number): number {
  * cleared in the same frame. A touch that begins where `skip(target)` says is left alone: something there
  * handles its own sideways drag. Returns a cleanup.
  */
-export function swipePages(scroller: HTMLElement, strip: () => HTMLElement | null, canGo: (dir: 1 | -1) => boolean, go: (dir: 1 | -1) => Promise<void> | void, skip?: (target: EventTarget | null) => boolean) {
+export function swipePages(
+  scroller: HTMLElement,
+  strip: () => HTMLElement | null,
+  canGo: (dir: 1 | -1) => boolean,
+  go: (dir: 1 | -1) => Promise<void> | void,
+  skip?: (target: EventTarget | null) => boolean,
+) {
   let start: { x: number; y: number } | null = null;
   let base = 0; // where the strip was when this touch began (not 0 when it grabbed a spring in flight)
   let axis: 'x' | 'y' | null = null;
@@ -90,11 +96,19 @@ export function swipePages(scroller: HTMLElement, strip: () => HTMLElement | nul
     if (!el) return;
     const w = scroller.clientWidth;
     const recent = samples.filter((p) => e.timeStamp - p.t < 100);
-    const velocity = recent.length > 1 ? (recent[recent.length - 1].x - recent[0].x) / Math.max(1, recent[recent.length - 1].t - recent[0].t) : 0;
+    const velocity =
+      recent.length > 1
+        ? (recent[recent.length - 1].x - recent[0].x) / Math.max(1, recent[recent.length - 1].t - recent[0].t)
+        : 0;
     // A flick turns the page the way it points; otherwise whichever page is more than half in view.
-    const dir: 1 | -1 | 0 = Math.abs(velocity) > FLICK_SPEED ? (velocity < 0 ? 1 : -1) : Math.abs(offset) > w / 2 ? (offset < 0 ? 1 : -1) : 0;
+    const dir: 1 | -1 | 0 =
+      Math.abs(velocity) > FLICK_SPEED ? (velocity < 0 ? 1 : -1) : Math.abs(offset) > w / 2 ? (offset < 0 ? 1 : -1) : 0;
     if (dir && canGo(dir)) {
-      const turn = animateSpring(el, [{ transform: `translateX(${offset}px)` }, { transform: `translateX(${-dir * w}px)` }], { duration: TURN_MS });
+      const turn = animateSpring(
+        el,
+        [{ transform: `translateX(${offset}px)` }, { transform: `translateX(${-dir * w}px)` }],
+        { duration: TURN_MS },
+      );
       running = turn;
       await finished(turn);
       if (running !== turn) return; // grabbed meanwhile: the new touch owns the strip

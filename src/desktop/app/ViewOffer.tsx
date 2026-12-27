@@ -17,8 +17,18 @@ export function ViewOffer() {
 function Bar({ offer, onSwitch }: { offer: OfferBar; onSwitch: () => void }) {
   const editing = useEditOpen();
   return (
-    <div ref={offer.bar} className="dd-view-offer" data-leaving={offer.leaving || undefined} inert={offer.leaving} role="status">
-      <Text className="dd-view-offer-words">{editing ? 'Finish what you are editing to switch to the phone view.' : 'This window is narrow. The phone view fits it better.'}</Text>
+    <div
+      ref={offer.bar}
+      className="dd-view-offer"
+      data-leaving={offer.leaving || undefined}
+      inert={offer.leaving}
+      role="status"
+    >
+      <Text className="dd-view-offer-words">
+        {editing
+          ? 'Finish what you are editing to switch to the phone view.'
+          : 'This window is narrow. The phone view fits it better.'}
+      </Text>
       <Button variant="primary" isDisabled={editing} onPress={onSwitch}>
         Phone view
       </Button>

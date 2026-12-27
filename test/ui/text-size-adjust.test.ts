@@ -7,11 +7,14 @@ import { parse, parseSelectors, readStyles } from '../support/css.mjs';
 const rules = parse(readStyles(new URL('../..', import.meta.url).pathname).css);
 
 describe('text size adjust', () => {
-  it.each(['-webkit-text-size-adjust', 'text-size-adjust'])('sets %s to 100%% on html, outside any media query', (prop) => {
-    const onHtml = rules.filter(
-      (r) => r.kind === 'style' && r.contexts.length === 0 && parseSelectors(r.selector).includes('html'),
-    );
-    const values = onHtml.flatMap((r) => (r.kind === 'style' ? r.declarations : [])).filter((d) => d.prop === prop);
-    expect(values.at(-1)?.value).toBe('100%');
-  });
+  it.each(['-webkit-text-size-adjust', 'text-size-adjust'])(
+    'sets %s to 100%% on html, outside any media query',
+    (prop) => {
+      const onHtml = rules.filter(
+        (r) => r.kind === 'style' && r.contexts.length === 0 && parseSelectors(r.selector).includes('html'),
+      );
+      const values = onHtml.flatMap((r) => (r.kind === 'style' ? r.declarations : [])).filter((d) => d.prop === prop);
+      expect(values.at(-1)?.value).toBe('100%');
+    },
+  );
 });

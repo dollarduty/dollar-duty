@@ -31,7 +31,8 @@ const DAY = /^\d{4}-\d{2}-\d{2}$/;
 function dated(v: unknown): Dated {
   const out: Dated = {};
   if (!v || typeof v !== 'object' || Array.isArray(v)) return out;
-  for (const [day, n] of Object.entries(v)) if (DAY.test(day) && typeof n === 'number' && Number.isFinite(n) && n >= 0) out[day] = n;
+  for (const [day, n] of Object.entries(v))
+    if (DAY.test(day) && typeof n === 'number' && Number.isFinite(n) && n >= 0) out[day] = n;
   return out;
 }
 
@@ -75,7 +76,16 @@ const LIMIT = 1200;
  * on top of that first payment. `balances`, when given, is filled with what is owed now and after each month (cut short
  * where the loan is found never to be paid off).
  */
-export function payoff(owed: number, rate: number, payment: number, escrow: number, extra: number, month: string, once = 0, balances?: number[]): Payoff {
+export function payoff(
+  owed: number,
+  rate: number,
+  payment: number,
+  escrow: number,
+  extra: number,
+  month: string,
+  once = 0,
+  balances?: number[],
+): Payoff {
   balances?.push(Math.max(0, owed));
   if (owed <= 0) return { months: 0, paidOff: month, interest: 0 };
   const toLoan = payment - escrow + extra;
@@ -156,7 +166,14 @@ const NEAR = 31;
  *   had the balance right by then;
  * - a payment whose interest is recorded near it, on whichever day the lender dates it.
  */
-export function missingCharges(terms: LoanTerms, rows: readonly LoanRow[], owedAfter: number, today: string, digits: number, more = false): MissingCharge[] {
+export function missingCharges(
+  terms: LoanTerms,
+  rows: readonly LoanRow[],
+  owedAfter: number,
+  today: string,
+  digits: number,
+  more = false,
+): MissingCharge[] {
   const scale = 10 ** digits;
   const starts = [...Object.keys(terms.rates), ...Object.keys(terms.escrow)].sort()[0];
   if (!starts) return [];
@@ -169,8 +186,10 @@ export function missingCharges(terms: LoanTerms, rows: readonly LoanRow[], owedA
   const chargedFor = new Map<string, number>();
   for (const c of charges) {
     let near: LoanRow | null = null;
-    for (const p of payments) if (!near || Math.abs(daysFrom(p.date, c.date)) < Math.abs(daysFrom(near.date, c.date))) near = p;
-    if (near && Math.abs(daysFrom(near.date, c.date)) <= NEAR) chargedFor.set(near.id, (chargedFor.get(near.id) ?? 0) - c.amount);
+    for (const p of payments)
+      if (!near || Math.abs(daysFrom(p.date, c.date)) < Math.abs(daysFrom(near.date, c.date))) near = p;
+    if (near && Math.abs(daysFrom(near.date, c.date)) <= NEAR)
+      chargedFor.set(near.id, (chargedFor.get(near.id) ?? 0) - c.amount);
   }
 
   const months = new Map<string, LoanRow[]>();
@@ -181,7 +200,12 @@ export function missingCharges(terms: LoanTerms, rows: readonly LoanRow[], owedA
     if (month === oldest) continue;
     const { date } = own[0];
     // What is owed as the month's first payment comes in: that day's new borrowing counts, its payments and charges don't.
-    const owed = owedAfter + sorted.reduce((n, r) => (r.date > date || (r.date === date && (r.kind !== 'other' || r.amount > 0)) ? n + r.amount : n), 0);
+    const owed =
+      owedAfter +
+      sorted.reduce(
+        (n, r) => (r.date > date || (r.date === date && (r.kind !== 'other' || r.amount > 0)) ? n + r.amount : n),
+        0,
+      );
     if (owed <= 0) continue;
     const due = Math.round((owed * onDay(terms.rates, date)) / 1200) + Math.round(onDay(terms.escrow, date) * scale);
     let taken = 0;
@@ -190,7 +214,8 @@ export function missingCharges(terms: LoanTerms, rows: readonly LoanRow[], owedA
       const amount = Math.min(p.amount, due - Math.max(taken, charged));
       taken += Math.min(p.amount, due - taken);
       charged += chargedFor.get(p.id) ?? 0;
-      if (amount > 0 && !chargedFor.has(p.id) && p.date > lastCharge && p.date >= starts && p.date <= today) missing.push({ payment: p.id, date: p.date, amount });
+      if (amount > 0 && !chargedFor.has(p.id) && p.date > lastCharge && p.date >= starts && p.date <= today)
+        missing.push({ payment: p.id, date: p.date, amount });
     }
   }
   return missing;

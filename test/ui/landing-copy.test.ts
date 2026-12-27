@@ -17,7 +17,11 @@ import promptPage from '../../public/setup-prompt.txt?raw';
 
 const store = () => {
   const m = new Map<string, string>();
-  return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v), removeItem: (k: string) => void m.delete(k) };
+  return {
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => void m.set(k, v),
+    removeItem: (k: string) => void m.delete(k),
+  };
 };
 
 let host: HTMLElement | undefined;
@@ -31,7 +35,9 @@ async function connectScreen() {
   const settings = createSettings(store() as never, { prefix: 't.', defaultAppKey: 'key' });
   const device = { settings, builtInAppKey: true, view: { get: () => 'phone' }, site: SITE } as unknown as Device;
   host = document.body.appendChild(document.createElement('div'));
-  await act(() => render(createElement(DeviceProvider, { value: device }, createElement(Connect, { onSignIn: () => {} })), host!));
+  await act(() =>
+    render(createElement(DeviceProvider, { value: device }, createElement(Connect, { onSignIn: () => {} })), host!),
+  );
   return host;
 }
 
@@ -39,12 +45,18 @@ describe('the landing and connect screen', () => {
   it('shows the one start that fits what the person has', async () => {
     const el = await connectScreen();
     const pick = async (name: string) => {
-      const button = [...el.querySelectorAll<HTMLButtonElement>('.landing-start .landing-have button')].find((b) => b.textContent === name);
+      const button = [...el.querySelectorAll<HTMLButtonElement>('.landing-start .landing-have button')].find(
+        (b) => b.textContent === name,
+      );
       await act(() => button!.click());
-      expect([...el.querySelectorAll('.landing-start .landing-have [aria-pressed="true"]')].map((b) => b.textContent)).toEqual([name]);
+      expect(
+        [...el.querySelectorAll('.landing-start .landing-have [aria-pressed="true"]')].map((b) => b.textContent),
+      ).toEqual([name]);
       return el.querySelector('.landing-begin')?.textContent ?? '';
     };
-    expect(el.querySelector('.landing-begin')?.textContent).toMatch(/Nothing to import.*in your Dropbox\? Just open it.*YNAB4 still opens it/);
+    expect(el.querySelector('.landing-begin')?.textContent).toMatch(
+      /Nothing to import.*in your Dropbox\? Just open it.*YNAB4 still opens it/,
+    );
     expect(await pick('nYNAB')).toMatch(/Copy your plan over.*YNAB stays as it was.*targets and schedules/);
     expect(await pick('Actual Budget')).toMatch(/\.zip it exports.*Nothing changes in Actual/);
     expect(await pick('nothing yet')).toMatch(/starter budget.*bank file/);
@@ -53,11 +65,17 @@ describe('the landing and connect screen', () => {
 
   it('picks an AI assistant from the AI assistants link, and answers what its page used to', async () => {
     const el = await connectScreen();
-    const link = [...el.querySelectorAll<HTMLAnchorElement>('.landing-links a')].find((a) => a.textContent === 'AI assistants')!;
-    expect(el.querySelector(`[id="${link.getAttribute('href')!.slice(1)}"]`)?.textContent).toBe('Start with the budget you have');
+    const link = [...el.querySelectorAll<HTMLAnchorElement>('.landing-links a')].find(
+      (a) => a.textContent === 'AI assistants',
+    )!;
+    expect(el.querySelector(`[id="${link.getAttribute('href')!.slice(1)}"]`)?.textContent).toBe(
+      'Start with the budget you have',
+    );
     await act(() => link.click());
     expect(el.querySelector('.landing-start .landing-have [aria-pressed="true"]')?.textContent).toBe('an AI assistant');
-    const answer = [...el.querySelectorAll('.landing-questions details')].find((d) => d.querySelector('h3')?.textContent === 'Can an AI assistant keep my budget?')?.querySelector('p');
+    const answer = [...el.querySelectorAll('.landing-questions details')]
+      .find((d) => d.querySelector('h3')?.textContent === 'Can an AI assistant keep my budget?')
+      ?.querySelector('p');
     expect(answer?.textContent).toMatch(/Claude Code, Codex, or Gemini in Task mode/);
     expect(answer?.querySelector('a')?.getAttribute('href')).toBe('/setup-prompt.txt');
     expect(promptPage.trimEnd(), 'the page has the prompt the button copies').toBe(SETUP_PROMPT);
@@ -67,28 +85,48 @@ describe('the landing and connect screen', () => {
   it('ends the starts with having nothing yet, under this app’s one icon for light and dark', async () => {
     const el = await connectScreen();
     const buttons = [...el.querySelectorAll('.landing-start .landing-have button')];
-    expect(buttons.map((b) => b.textContent)).toEqual(['YNAB4', 'nYNAB', 'Actual Budget', 'an AI assistant', 'nothing yet']);
-    const pictures = [...buttons[4].querySelectorAll('img')].map((i) => decodeURIComponent(i.getAttribute('src') ?? ''));
+    expect(buttons.map((b) => b.textContent)).toEqual([
+      'YNAB4',
+      'nYNAB',
+      'Actual Budget',
+      'an AI assistant',
+      'nothing yet',
+    ]);
+    const pictures = [...buttons[4].querySelectorAll('img')].map((i) =>
+      decodeURIComponent(i.getAttribute('src') ?? ''),
+    );
     expect(pictures).toEqual([expect.stringMatching(/brand\/icon\.svg$/)]);
   });
 
   it('shows a person’s own numbers, YNAB4’s, nYNAB’s or Actual’s, so none reads as the only way', async () => {
     const el = await connectScreen();
-    const row = [...el.querySelectorAll('.landing-row')].find((r) => r.textContent?.includes('Keep the numbers you know'))!;
-    const seen = () => [row.querySelector('.landing-numbers')?.textContent, ...[...row.querySelectorAll('img[alt]')].map((i) => i.getAttribute('alt'))].join(' ');
+    const row = [...el.querySelectorAll('.landing-row')].find((r) =>
+      r.textContent?.includes('Keep the numbers you know'),
+    )!;
+    const seen = () =>
+      [
+        row.querySelector('.landing-numbers')?.textContent,
+        ...[...row.querySelectorAll('img[alt]')].map((i) => i.getAttribute('alt')),
+      ].join(' ');
     expect(seen()).toMatch(/red arrow/);
     expect(seen()).not.toMatch(/Ready to Assign/);
-    await act(() => [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'nYNAB')!.click());
+    await act(() =>
+      [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'nYNAB')!.click(),
+    );
     expect(seen()).toMatch(/Ready to Assign.*Credit Card Payments/);
     expect(seen()).not.toMatch(/red arrow/);
-    await act(() => [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Actual Budget')!.click());
+    await act(() =>
+      [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Actual Budget')!.click(),
+    );
     expect(seen()).toMatch(/roll its overspending over.*arrow that keeps it in the category/);
     expect(seen()).not.toMatch(/Ready to Assign/);
   });
 
   it('shows the same two months in each app’s numbers, so the pictures differ only in the numbers', async () => {
     const el = await connectScreen();
-    const row = [...el.querySelectorAll('.landing-row')].find((r) => r.textContent?.includes('Keep the numbers you know'))!;
+    const row = [...el.querySelectorAll('.landing-row')].find((r) =>
+      r.textContent?.includes('Keep the numbers you know'),
+    )!;
     for (const button of row.querySelectorAll('button')) {
       await act(() => button.click());
       const alt = row.querySelector('.landing-shot-wide img')?.getAttribute('alt');
@@ -99,7 +137,8 @@ describe('the landing and connect screen', () => {
 
   it('draws each thing it has a drawing for once, from the sheet, and leaves the sections that need none without', async () => {
     const el = await connectScreen();
-    const seen = () => [...el.querySelectorAll('.landing-sketch use')].map((u) => u.getAttribute('href')!.split('#').at(-1)!);
+    const seen = () =>
+      [...el.querySelectorAll('.landing-sketch use')].map((u) => u.getAttribute('href')!.split('#').at(-1)!);
     const flows = [...el.querySelectorAll<HTMLButtonElement>('.landing-flows fieldset button')];
     const names = new Set(seen().slice(1));
     expect(names.size, 'four sections and six features').toBe(10);
@@ -123,7 +162,9 @@ describe('the landing and connect screen', () => {
 
   it('keeps the reassurance about YNAB4’s own files, where it asks for a copy first', async () => {
     const text = (await connectScreen()).textContent ?? '';
-    expect(text).toMatch(/only adds its own files, and YNAB4 keeps its own backups\. Try it on a copy of your budget first/);
+    expect(text).toMatch(
+      /only adds its own files, and YNAB4 keeps its own backups\. Try it on a copy of your budget first/,
+    );
     expect(text).not.toMatch(/Safe by design/i);
   });
 
@@ -155,28 +196,45 @@ describe('the landing and connect screen', () => {
   it('shows adding a purchase before it asks what budget a person has', async () => {
     const text = (await connectScreen()).textContent ?? '';
     expect(text).toContain('Add it before you leave the shop');
-    expect(text.indexOf('Add it before you leave the shop')).toBeLessThan(text.indexOf('Start with the budget you have'));
+    expect(text.indexOf('Add it before you leave the shop')).toBeLessThan(
+      text.indexOf('Start with the budget you have'),
+    );
   });
 
   it('answers what happens to a budget without Dollar Duty, and what a bank connection costs', async () => {
     const el = await connectScreen();
-    const answer = (q: string) => [...el.querySelectorAll('.landing-questions details')].find((d) => d.querySelector('h3')?.textContent === q)?.querySelector('p')?.textContent;
-    expect(answer('What if Dollar Duty goes away?')).toMatch(/stays in your Dropbox.*YNAB4 can still open it.*nYNAB’s numbers.*different.*export/);
-    expect(answer('Does it connect to my bank?')).toMatch(/US and Canada.*SimpleFIN.*fee.*CSV, QIF, OFX and QFX.*comfortable sharing.*bank statements/);
+    const answer = (q: string) =>
+      [...el.querySelectorAll('.landing-questions details')]
+        .find((d) => d.querySelector('h3')?.textContent === q)
+        ?.querySelector('p')?.textContent;
+    expect(answer('What if Dollar Duty goes away?')).toMatch(
+      /stays in your Dropbox.*YNAB4 can still open it.*nYNAB’s numbers.*different.*export/,
+    );
+    expect(answer('Does it connect to my bank?')).toMatch(
+      /US and Canada.*SimpleFIN.*fee.*CSV, QIF, OFX and QFX.*comfortable sharing.*bank statements/,
+    );
     expect(el.querySelectorAll('.landing-questions a[href="/setup-prompt.txt"]')).toHaveLength(2);
   });
 
   it('says it is free, and not open source yet, but for the command line', async () => {
     const el = await connectScreen();
     expect(el.textContent).toMatch(/free, with no Dollar Duty account/i);
-    const answer = [...el.querySelectorAll('.landing-questions details')].find((d) => d.querySelector('h3')?.textContent === 'Is it open source?')?.querySelector('p');
+    const answer = [...el.querySelectorAll('.landing-questions details')]
+      .find((d) => d.querySelector('h3')?.textContent === 'Is it open source?')
+      ?.querySelector('p');
     expect(answer?.textContent).toMatch(/^Not yet\..*if enough people use it and want the code.*command line.*MIT/);
     expect(answer?.querySelector('a')?.getAttribute('href')).toBe('https://www.npmjs.com/package/dollar-duty');
   });
 
   it('adds the questions before the footer and explains how simultaneous edits merge', async () => {
     const text = (await connectScreen()).textContent ?? '';
-    for (const q of ['Is it free?', 'What if YNAB4 and Dollar Duty edit at the same time?', 'Does it work with nYNAB?', 'Where does my data go?', 'Does it work offline?']) {
+    for (const q of [
+      'Is it free?',
+      'What if YNAB4 and Dollar Duty edit at the same time?',
+      'Does it work with nYNAB?',
+      'Where does my data go?',
+      'Does it work offline?',
+    ]) {
       expect(text).toContain(q);
     }
     expect(text).toMatch(/delete wins over an edit/i);
@@ -188,7 +246,8 @@ describe('the landing and connect screen', () => {
 
   it('leads to the docs from its bar and its footer', async () => {
     const el = await connectScreen();
-    for (const nav of ['.landing-links', '.landing-foot-links']) expect(el.querySelector(`${nav} a[href="/docs"]`)?.textContent).toBe('Docs');
+    for (const nav of ['.landing-links', '.landing-foot-links'])
+      expect(el.querySelector(`${nav} a[href="/docs"]`)?.textContent).toBe('Docs');
   });
 
   it('opens at the part another page’s link names', async () => {
@@ -201,7 +260,9 @@ describe('the landing and connect screen', () => {
     try {
       const el = await connectScreen();
       expect(shown.map((e) => e.textContent)).toEqual(['Start with the budget you have']);
-      expect(el.querySelector('.landing-start .landing-have [aria-pressed="true"]')?.textContent).toBe('an AI assistant');
+      expect(el.querySelector('.landing-start .landing-have [aria-pressed="true"]')?.textContent).toBe(
+        'an AI assistant',
+      );
     } finally {
       Element.prototype.scrollIntoView = real;
       history.replaceState(null, '', '/');

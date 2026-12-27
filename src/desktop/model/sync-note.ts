@@ -37,7 +37,8 @@ export function syncNote(s: SyncNoteInput, now = Date.now()): { line: string; to
   const stuck = s.waitingSince !== null && now - s.waitingSince >= STUCK_MS;
   const menu = s.syncing ? 'Syncing…' : since;
   if (s.problem) {
-    const line = s.problem.kind === 'still-waiting' ? `${s.waiting} waiting to upload` : `${problemShort(s.problem)}${tail}`;
+    const line =
+      s.problem.kind === 'still-waiting' ? `${s.waiting} waiting to upload` : `${problemShort(s.problem)}${tail}`;
     return { line, tone: needsYou(s.problem) ? 'error' : 'warning', menu };
   }
   if (!s.loaded) return { line: 'Reading…', tone: 'ok', menu };

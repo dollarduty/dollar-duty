@@ -28,16 +28,28 @@ describe('where a dragged category lands', () => {
   });
 
   it('goes to the end of a master category when it is past every row', () => {
-    expect(changeFor(groups, cat('a1'), dropFor(groups, cat('a1'), 320))).toEqual({ moveCategory: 'a1', masterId: 'B', before: null });
+    expect(changeFor(groups, cat('a1'), dropFor(groups, cat('a1'), 320))).toEqual({
+      moveCategory: 'a1',
+      masterId: 'B',
+      before: null,
+    });
   });
 
   it('goes first when it is above the first row, even over the header', () => {
-    expect(changeFor(groups, cat('b2'), dropFor(groups, cat('b2'), 200))).toEqual({ moveCategory: 'b2', masterId: 'B', before: 'b1' });
+    expect(changeFor(groups, cat('b2'), dropFor(groups, cat('b2'), 200))).toEqual({
+      moveCategory: 'b2',
+      masterId: 'B',
+      before: 'b1',
+    });
   });
 
   it('into a master category with no rows, whose header is all there is to drop on', () => {
     const empty: DragGroup[] = [groups[0], { id: 'E', debt: false, top: 190, headH: 40, rows: [] }];
-    expect(changeFor(empty, cat('a1'), dropFor(empty, cat('a1'), 210))).toEqual({ moveCategory: 'a1', masterId: 'E', before: null });
+    expect(changeFor(empty, cat('a1'), dropFor(empty, cat('a1'), 210))).toEqual({
+      moveCategory: 'a1',
+      masterId: 'E',
+      before: null,
+    });
   });
 
   it('keeps out of Pre-YNAB Debt, and a debt category keeps to it', () => {

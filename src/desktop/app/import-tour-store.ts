@@ -24,7 +24,9 @@ export function keptTour(path: string): KeptTour | null {
     const raw = localStorage.getItem(KEY + path);
     if (!raw) return null;
     const t = JSON.parse(raw) as Partial<KeptTour>;
-    return typeof t.accounts === 'number' && Array.isArray(t.walks) ? { ...(t.app === 'Actual' && { app: t.app }), accounts: t.accounts, walks: t.walks, seen: !!t.seen } : null;
+    return typeof t.accounts === 'number' && Array.isArray(t.walks)
+      ? { ...(t.app === 'Actual' && { app: t.app }), accounts: t.accounts, walks: t.walks, seen: !!t.seen }
+      : null;
   } catch {
     return null;
   }

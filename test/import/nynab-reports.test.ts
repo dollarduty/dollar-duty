@@ -13,9 +13,11 @@ const TODAY = '2026-11-21';
 const source = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));
 const made = nynabToBudget(source, { currencyLocale: 'en_US', dateLocale: 'en_US' }, TODAY, 'nynab');
 const november = { ...defaultFilter(reportChoices(made.entities, emptyLog(), TODAY)), from: '2026-11', to: '2026-11' };
-const report = (rules: 'ynab4' | 'nynab') => buildReport(made.entities, emptyLog(), 'spending-by-category', november, TODAY, rules);
+const report = (rules: 'ynab4' | 'nynab') =>
+  buildReport(made.entities, emptyLog(), 'spending-by-category', november, TODAY, rules);
 const total = (rules: 'ynab4' | 'nynab') => report(rules).rows.find((r) => r.kind === 'total')?.total ?? 0;
-const labels = (rules: 'ynab4' | 'nynab') => report(rules).rows.flatMap((r) => [r.label, ...r.children.map((c) => c.label)]);
+const labels = (rules: 'ynab4' | 'nynab') =>
+  report(rules).rows.flatMap((r) => [r.label, ...r.children.map((c) => c.label)]);
 
 // The live plan's November is $4,380.80 in YNAB's Spending Breakdown and in this report on new YNAB's rules (checked
 // side by side); this export is a little older, so the check here is the $500 the card's starting balance adds.
@@ -31,7 +33,9 @@ describe('Spending By Category on nYNAB’s rules', () => {
 
 describe('Income v. Expense on nYNAB’s rules', () => {
   const income = (rules: 'ynab4' | 'nynab') =>
-    buildReport(made.entities, emptyLog(), 'income-expense', november, TODAY, rules).rows.flatMap((r) => [r, ...r.children]).find((r) => r.label === 'Total Income')?.total;
+    buildReport(made.entities, emptyLog(), 'income-expense', november, TODAY, rules)
+      .rows.flatMap((r) => [r, ...r.children])
+      .find((r) => r.label === 'Total Income')?.total;
   // YNAB's own: Acme Corp 6,400 + Opening deposit 100 − a 12.50 reconciliation adjustment. The starting balances
   // (Checking 2,500, Savings 8,000, Cash 150) are not income.
   it('is YNAB’s November income, $6,487.50: starting balances are not income', () => {
@@ -55,7 +59,8 @@ describe('the months the reports open on', () => {
 });
 
 describe('hidden categories on nYNAB’s rules', () => {
-  const ie = (rules: 'ynab4' | 'nynab') => buildReport(made.entities, emptyLog(), 'income-expense', november, TODAY, rules).rows;
+  const ie = (rules: 'ynab4' | 'nynab') =>
+    buildReport(made.entities, emptyLog(), 'income-expense', november, TODAY, rules).rows;
   const all = (rules: 'ynab4' | 'nynab') => ie(rules).flatMap((r) => [r, ...r.children]);
   it('show under the group they were hidden from, by their own name, as nYNAB’s Income v. Expense lists them', () => {
     const tests = all('nynab').find((r) => r.label === 'DD Tests');

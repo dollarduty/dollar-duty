@@ -1,7 +1,13 @@
 // The new group's and new category's field: one is added only on purpose, a name typed is never lost, and a name the
 // budget won't take says why before anything is sent. The menu bar has Add group too.
 import { describe, expect, test } from 'vitest';
-import { addedOne, newNameAfterAdd, newNameCheck, newNameOnLeave, takesCategories } from '../../src/desktop/model/new-group';
+import {
+  addedOne,
+  newNameAfterAdd,
+  newNameCheck,
+  newNameOnLeave,
+  takesCategories,
+} from '../../src/desktop/model/new-group';
 import { budgetWords } from '../../src/desktop/model/menubar';
 
 const groups = ['Bills', 'Pre-YNAB Debt', 'Needs'];
@@ -24,7 +30,10 @@ describe('what Add lets through for a group', () => {
     expect(newNameCheck('group', '  ', groups)).toEqual({ ready: false, problem: null });
   });
   test('a name already used, in any case, says so', () => {
-    expect(newNameCheck('group', 'bills', groups)).toEqual({ ready: false, problem: 'There’s already a group called “bills”' });
+    expect(newNameCheck('group', 'bills', groups)).toEqual({
+      ready: false,
+      problem: 'There’s already a group called “bills”',
+    });
   });
   test('a name YNAB4 reserves or can’t store says why, in the word "group"', () => {
     expect(newNameCheck('group', 'Income', groups)).toEqual({ ready: false, problem: 'That name is reserved' });
@@ -34,7 +43,10 @@ describe('what Add lets through for a group', () => {
 
 describe('what Add lets through for a category', () => {
   test('a name its group already has says so, naming the group; another group’s name is fine', () => {
-    expect(newNameCheck('category', 'rent', ['Rent', 'Water'], 'Bills')).toEqual({ ready: false, problem: 'There’s already a category called “rent” in Bills' });
+    expect(newNameCheck('category', 'rent', ['Rent', 'Water'], 'Bills')).toEqual({
+      ready: false,
+      problem: 'There’s already a category called “rent” in Bills',
+    });
     expect(newNameCheck('category', 'Bills', ['Rent'], 'Bills')).toEqual({ ready: true, problem: null });
   });
   test('a category may be called Income: only groups have reserved names', () => {
@@ -65,7 +77,9 @@ describe('after Add or Enter', () => {
     expect(newNameAfterAdd('group', false)).toBe('keep');
   });
   test('a name just added is taken, so typing it again says so', () => {
-    expect(newNameCheck('category', 'Rent', ['Water', 'Rent'], 'Bills').problem).toBe('There’s already a category called “Rent” in Bills');
+    expect(newNameCheck('category', 'Rent', ['Water', 'Rent'], 'Bills').problem).toBe(
+      'There’s already a category called “Rent” in Bills',
+    );
   });
 });
 

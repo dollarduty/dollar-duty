@@ -8,7 +8,24 @@ import { currencyOf } from '../../src/engine/core/currency';
 import { act } from '../support/render';
 import { openEntry } from '../support/entry-sheet';
 
-const account = { id: 'CHK', name: 'Checking', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1043, toReconcile: [], transactions: [], more: false };
+const account = {
+  id: 'CHK',
+  name: 'Checking',
+  onBudget: true,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1043,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+};
 const lists = {
   accounts: [account],
   categories: [{ id: 'FOOD', name: 'Food', group: 'Everyday', income: false }],
@@ -18,7 +35,25 @@ const lists = {
   today: '2026-10-22',
   newTransactionAccount: 'CHK',
 };
-const check = { id: 'T1', accountId: 'CHK', accountName: 'Checking', state: 'synced', payeeId: null, categoryId: 'FOOD', transferAccountId: null, split: false, date: '2026-10-01', payee: '', category: 'Food', memo: null, amount: -5, cleared: false, reconciled: false, flag: null, checkNumber: '1042' } as Transaction;
+const check = {
+  id: 'T1',
+  accountId: 'CHK',
+  accountName: 'Checking',
+  state: 'synced',
+  payeeId: null,
+  categoryId: 'FOOD',
+  transferAccountId: null,
+  split: false,
+  date: '2026-10-01',
+  payee: '',
+  category: 'Food',
+  memo: null,
+  amount: -5,
+  cleared: false,
+  reconciled: false,
+  flag: null,
+  checkNumber: '1042',
+} as Transaction;
 
 const sheets: Awaited<ReturnType<typeof openEntry>>[] = [];
 afterEach(async () => {
@@ -26,7 +61,8 @@ afterEach(async () => {
 });
 const open = async (editing?: Transaction) => sheets[sheets.push(await openEntry(lists, { editing })) - 1].host;
 const field = (host: HTMLElement) => host.querySelector<HTMLInputElement>('input[aria-label="Check Number"]');
-const nextButton = (host: HTMLElement) => [...host.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Next:'));
+const nextButton = (host: HTMLElement) =>
+  [...host.querySelectorAll('button')].find((b) => b.textContent?.trim().startsWith('Next:'));
 
 it('a new entry on a checking account shows no check row', async () => {
   const host = await open();

@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import type { Entity } from '../../src/engine/core/entity';
 import { ledgerOf } from '../../src/engine/budget/view/ledger';
 
-const e = (entityType: string, entityId: string, rest: Record<string, unknown> = {}): [string, Entity] => [entityId, { entityType, entityId, entityVersion: 'A-1', ...rest }];
+const e = (entityType: string, entityId: string, rest: Record<string, unknown> = {}): [string, Entity] => [
+  entityId,
+  { entityType, entityId, entityVersion: 'A-1', ...rest },
+];
 
 const ENTITIES = new Map<string, Entity>([
   e('account', 'chq', { accountName: 'Checking', lastReconciledDate: '2025-10-31', lastReconciledBalance: 12.5 }),
@@ -17,8 +20,25 @@ const ENTITIES = new Map<string, Entity>([
   e('payee', 'gone', { name: 'Gone', isTombstone: true }),
   e('payee', 'Payee/Transfer:sav', { name: 'Transfer : Savings' }),
   e('monthlyCategoryBudget', 'MCB/2025-11/food', { categoryId: 'food', budgeted: 40 }),
-  e('transaction', 't1', { accountId: 'chq', date: '2025-11-02', amount: -10.004, payeeId: 'shop', categoryId: 'food', cleared: 'Reconciled', memo: ' milk ', source: 'Imported' }),
-  e('transaction', 't2', { accountId: 'chq', date: '2025-11-03', amount: -20, payeeId: 'Payee/Transfer:sav', targetAccountId: 'sav', transferTransactionId: 't2_T_0', cleared: 'Uncleared' }),
+  e('transaction', 't1', {
+    accountId: 'chq',
+    date: '2025-11-02',
+    amount: -10.004,
+    payeeId: 'shop',
+    categoryId: 'food',
+    cleared: 'Reconciled',
+    memo: ' milk ',
+    source: 'Imported',
+  }),
+  e('transaction', 't2', {
+    accountId: 'chq',
+    date: '2025-11-03',
+    amount: -20,
+    payeeId: 'Payee/Transfer:sav',
+    targetAccountId: 'sav',
+    transferTransactionId: 't2_T_0',
+    cleared: 'Uncleared',
+  }),
   e('transaction', 't3', {
     accountId: 'chq',
     date: '2025-11-03',
@@ -33,16 +53,42 @@ const ENTITIES = new Map<string, Entity>([
     ],
   }),
   e('transaction', 't4', { accountId: 'chq', date: '2025-11-09', amount: -1, categoryId: 'spare', isTombstone: true }),
-  e('scheduledTransaction', 'r1', { accountId: 'chq', date: '2025-12-01', frequency: 'Monthly', amount: -5, payeeId: 'Payee/Transfer:sav', targetAccountId: 'sav' }),
+  e('scheduledTransaction', 'r1', {
+    accountId: 'chq',
+    date: '2025-12-01',
+    frequency: 'Monthly',
+    amount: -5,
+    payeeId: 'Payee/Transfer:sav',
+    targetAccountId: 'sav',
+  }),
 ]);
-const LOOK = { currency: { digits: 2 }, rules: 'ynab4' as const, categories: [{ id: 'food', name: 'Food' }], hiddenCategories: [{ id: 'old', name: 'Home: Rent' }] };
+const LOOK = {
+  currency: { digits: 2 },
+  rules: 'ynab4' as const,
+  categories: [{ id: 'food', name: 'Food' }],
+  hiddenCategories: [{ id: 'old', name: 'Home: Rent' }],
+};
 const ledger = ledgerOf(ENTITIES, LOOK);
 
 describe('ledger', () => {
   it('lists transactions newest first, with names, and without the deleted ones', () => {
     expect(ledger.transactions.map((t) => t.id)).toEqual(['t2', 't3', 't1']);
-    expect(ledger.transaction('t1')).toMatchObject({ accountName: 'Checking', payee: 'Shop', category: 'Food', amount: -10, memo: 'milk', cleared: true, reconciled: true, enteredByHand: false });
-    expect(ledger.transaction('t2')).toMatchObject({ category: 'Transfer', transferAccountId: 'sav', transferAccountName: 'Savings', cleared: false });
+    expect(ledger.transaction('t1')).toMatchObject({
+      accountName: 'Checking',
+      payee: 'Shop',
+      category: 'Food',
+      amount: -10,
+      memo: 'milk',
+      cleared: true,
+      reconciled: true,
+      enteredByHand: false,
+    });
+    expect(ledger.transaction('t2')).toMatchObject({
+      category: 'Transfer',
+      transferAccountId: 'sav',
+      transferAccountName: 'Savings',
+      cleared: false,
+    });
     expect(ledger.transaction('t4')).toBeUndefined();
   });
 
@@ -64,11 +110,32 @@ describe('ledger', () => {
   });
 
   it('knows accounts, categories, payees and schedules', () => {
-    expect(ledger.account('chq')).toEqual({ id: 'chq', name: 'Checking', hidden: false, lastReconciled: { date: '2025-10-31', balance: 12.5 } });
+    expect(ledger.account('chq')).toEqual({
+      id: 'chq',
+      name: 'Checking',
+      hidden: false,
+      lastReconciled: { date: '2025-10-31', balance: 12.5 },
+    });
     expect(ledger.account('sav')).toMatchObject({ hidden: true, lastReconciled: { date: null, balance: 0 } });
-    expect(ledger.category('old')).toEqual({ id: 'old', name: 'Home: Rent', groupId: 'MasterCategory/__Hidden__', hidden: true });
-    expect(ledger.payees.map((p) => [p.id, p.transfer])).toEqual([['shop', false], ['Payee/Transfer:sav', true]]);
-    expect(ledger.schedules).toMatchObject([{ id: 'r1', payee: 'Transfer : Savings', categoryId: null, amount: -5, recurrence: { frequency: 'Monthly', date: '2025-12-01' } }]);
+    expect(ledger.category('old')).toEqual({
+      id: 'old',
+      name: 'Home: Rent',
+      groupId: 'MasterCategory/__Hidden__',
+      hidden: true,
+    });
+    expect(ledger.payees.map((p) => [p.id, p.transfer])).toEqual([
+      ['shop', false],
+      ['Payee/Transfer:sav', true],
+    ]);
+    expect(ledger.schedules).toMatchObject([
+      {
+        id: 'r1',
+        payee: 'Transfer : Savings',
+        categoryId: null,
+        amount: -5,
+        recurrence: { frequency: 'Monthly', date: '2025-12-01' },
+      },
+    ]);
     expect(ledger.payee('chq')).toBeUndefined();
   });
 
@@ -79,7 +146,14 @@ describe('ledger', () => {
   });
 
   it('holds the same for a record a sync wrote again with nothing in it changed', () => {
-    const again = new Map(ENTITIES).set('shop', { isTombstone: false, note: null, name: 'Shop', entityVersion: 'B-9', entityType: 'payee', entityId: 'shop' });
+    const again = new Map(ENTITIES).set('shop', {
+      isTombstone: false,
+      note: null,
+      name: 'Shop',
+      entityVersion: 'B-9',
+      entityType: 'payee',
+      entityId: 'shop',
+    });
     const before = ledger.records().get('shop');
     const after = ledgerOf(again, LOOK).records().get('shop');
     expect(after?.revision).not.toBe(before?.revision);

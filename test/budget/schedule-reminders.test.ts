@@ -29,21 +29,77 @@ const TODAY = '2026-12-22';
 const noon = (day: string) => new Date(`${day}T12:00:00`).getTime();
 
 const schedule = (id: string, more: Partial<ActualSchedule> = {}): ActualSchedule => ({
-  id, name: id, nextDate: TODAY, accountId: 'Bank', payeeId: id, transferAccountId: null, amount: -4000, amountKind: 'isbetween',
-  date: { frequency: 'monthly', start: TODAY }, dateExact: false, posts: false, categoryId: 'food', memo: '', hasSplits: false, ...more,
+  id,
+  name: id,
+  nextDate: TODAY,
+  accountId: 'Bank',
+  payeeId: id,
+  transferAccountId: null,
+  amount: -4000,
+  amountKind: 'isbetween',
+  date: { frequency: 'monthly', start: TODAY },
+  dateExact: false,
+  posts: false,
+  categoryId: 'food',
+  memo: '',
+  hasSplits: false,
+  ...more,
 });
 
 /** Bank holds 5,000.00. Hardware (40.00) only reminds, Rent (1,200.00) is entered by Actual itself; both are due today. */
-const actual = (schedules = [schedule('Hardware'), schedule('Rent', { posts: true, amount: -120000, amountKind: 'is' })]): ActualBudget => ({
-  name: 'Small',
-  preferences: { budgetType: 'envelope', currencyCode: 'USD', numberFormat: null, dateFormat: null, hideFraction: false },
-  accounts: [{ id: 'Bank', name: 'Bank', offBudget: false, closed: false, sortOrder: null, lastReconciled: null }],
-  categoryGroups: [{ id: 'g', name: 'Daily', isIncome: false, hidden: false, sortOrder: 1 }, { id: 'i', name: 'Income', isIncome: true, hidden: false, sortOrder: 1 }],
-  categories: [{ id: 'food', groupId: 'g', name: 'Food', isIncome: false, hidden: false, sortOrder: 1 }, { id: 'pay', groupId: 'i', name: 'Pay', isIncome: true, hidden: false, sortOrder: 1 }],
-  payees: [{ id: 'Hardware', name: 'Hardware' }, { id: 'Rent', name: 'Rent' }],
-  transactions: [{ id: 'p', accountId: 'Bank', amount: 500000, date: '2026-12-03', payeeId: null, categoryId: 'pay', memo: '', cleared: true, reconciled: false, startingBalance: false, transferId: null, transferAccountId: null, importedId: null, importedPayee: null, scheduleId: null, isSplit: false, splits: [] }],
-  budgeted: [], buffered: [], firstMonth: '2026-11', notes: {}, schedules, unread: { rules: 0, templates: 0, payeeLocations: 0 },
-} as ActualBudget);
+const actual = (
+  schedules = [schedule('Hardware'), schedule('Rent', { posts: true, amount: -120000, amountKind: 'is' })],
+): ActualBudget =>
+  ({
+    name: 'Small',
+    preferences: {
+      budgetType: 'envelope',
+      currencyCode: 'USD',
+      numberFormat: null,
+      dateFormat: null,
+      hideFraction: false,
+    },
+    accounts: [{ id: 'Bank', name: 'Bank', offBudget: false, closed: false, sortOrder: null, lastReconciled: null }],
+    categoryGroups: [
+      { id: 'g', name: 'Daily', isIncome: false, hidden: false, sortOrder: 1 },
+      { id: 'i', name: 'Income', isIncome: true, hidden: false, sortOrder: 1 },
+    ],
+    categories: [
+      { id: 'food', groupId: 'g', name: 'Food', isIncome: false, hidden: false, sortOrder: 1 },
+      { id: 'pay', groupId: 'i', name: 'Pay', isIncome: true, hidden: false, sortOrder: 1 },
+    ],
+    payees: [
+      { id: 'Hardware', name: 'Hardware' },
+      { id: 'Rent', name: 'Rent' },
+    ],
+    transactions: [
+      {
+        id: 'p',
+        accountId: 'Bank',
+        amount: 500000,
+        date: '2026-12-03',
+        payeeId: null,
+        categoryId: 'pay',
+        memo: '',
+        cleared: true,
+        reconciled: false,
+        startingBalance: false,
+        transferId: null,
+        transferAccountId: null,
+        importedId: null,
+        importedPayee: null,
+        scheduleId: null,
+        isSplit: false,
+        splits: [],
+      },
+    ],
+    budgeted: [],
+    buffered: [],
+    firstMonth: '2026-11',
+    notes: {},
+    schedules,
+    unread: { rules: 0, templates: 0, payeeLocations: 0 },
+  }) as ActualBudget;
 
 /** A folder whose schedules files can be made unreadable. */
 class Folder extends MemoryIO {
@@ -62,7 +118,9 @@ function device(store: MemoryIO, day = TODAY) {
 }
 async function imported(src = actual(), store = new Folder()) {
   const first = device(store);
-  const path = await first.budget.importBudget(importSource({ name: 'Small', budget: actualToNynab(src, TODAY), formats: FORMATS }));
+  const path = await first.budget.importBudget(
+    importSource({ name: 'Small', budget: actualToNynab(src, TODAY), formats: FORMATS }),
+  );
   await first.budget.open(path);
   return { store, path, ...first };
 }
@@ -72,7 +130,8 @@ const find = (b: Budget, payee: string) => {
   if (!s) throw new Error(`no schedule ${payee}`);
   return s;
 };
-const entered = (b: Budget) => [...b.view().unsent, ...b.view().activity].filter((t) => t.payee === 'Hardware').map((t) => [t.date, t.amount]);
+const entered = (b: Budget) =>
+  [...b.view().unsent, ...b.view().activity].filter((t) => t.payee === 'Hardware').map((t) => [t.date, t.amount]);
 
 describe('a budget from Actual', () => {
   it('leaves one that only reminds due, and enters one Actual enters by itself', async () => {
@@ -85,7 +144,12 @@ describe('a budget from Actual', () => {
   });
 
   it('keeps one missed due from the day it was missed, however long it waits', async () => {
-    const { budget, origin } = await imported(actual([schedule('Hardware', { nextDate: '2026-12-10', date: { frequency: 'monthly', start: '2026-01-10' } }), schedule('Rent', { nextDate: '2026-12-15', date: '2026-12-15' })]));
+    const { budget, origin } = await imported(
+      actual([
+        schedule('Hardware', { nextDate: '2026-12-10', date: { frequency: 'monthly', start: '2026-01-10' } }),
+        schedule('Rent', { nextDate: '2026-12-15', date: '2026-12-15' }),
+      ]),
+    );
     expect(find(budget, 'Hardware').date).toBe('2026-12-10');
     expect(find(budget, 'Rent')).toMatchObject({ date: '2026-12-15', frequency: 'Once' });
     origin.now = noon('2027-02-20');
@@ -137,15 +201,28 @@ describe('a budget from Actual', () => {
     expect(wrote).toHaveLength(1);
     expect(wrote[0]).toMatch(/\/dollar-duty\.schedules\.[^/]+\.json$/);
     const desktop = await openFolder(store, path, { as: 'desktop' });
-    const theirs = [...desktop.entities.values()].filter((e) => e.entityType === 'scheduledTransaction' && !e.isTombstone);
-    expect(theirs.map((e) => [e.date, e.frequency]).sort()).toEqual([['2026-12-22', 'Monthly'], ['2027-01-22', 'Monthly']]);
+    const theirs = [...desktop.entities.values()].filter(
+      (e) => e.entityType === 'scheduledTransaction' && !e.isTombstone,
+    );
+    expect(theirs.map((e) => [e.date, e.frequency]).sort()).toEqual([
+      ['2026-12-22', 'Monthly'],
+      ['2027-01-22', 'Monthly'],
+    ]);
     expect(JSON.stringify([...desktop.entities.values()])).not.toContain('remind');
   });
 
   it('is listed as still to pay in the command line’s upcoming bills, though its day is past', async () => {
-    const { budget } = await imported(actual([schedule('Hardware', { nextDate: '2026-12-10', date: { frequency: 'monthly', start: '2026-01-10' } }), schedule('Rent', { posts: true })]));
+    const { budget } = await imported(
+      actual([
+        schedule('Hardware', { nextDate: '2026-12-10', date: { frequency: 'monthly', start: '2026-01-10' } }),
+        schedule('Rent', { posts: true }),
+      ]),
+    );
     const { scheduled, summary } = upcoming({ budget: budget.opened() } as unknown as AgentContext);
-    expect(scheduled.map((s) => [s.payee, s.nextDate, s.remind ?? false])).toEqual([['Hardware', '2026-12-10', true], ['Rent', '2027-01-22', false]]);
+    expect(scheduled.map((s) => [s.payee, s.nextDate, s.remind ?? false])).toEqual([
+      ['Hardware', '2026-12-10', true],
+      ['Rent', '2027-01-22', false],
+    ]);
     expect(summary).toMatch(/2026-12-10 Hardware .*due, a reminder: not entered yet/);
   });
 
@@ -157,7 +234,12 @@ describe('a budget from Actual', () => {
 
 describe('when the schedules file can’t be read', () => {
   it('a device that never read it enters nothing until it has', async () => {
-    const { store, path, budget } = await imported(actual([schedule('Hardware'), schedule('Rent', { nextDate: '2026-12-23', date: { frequency: 'monthly', start: '2026-12-23' }, posts: true })]));
+    const { store, path, budget } = await imported(
+      actual([
+        schedule('Hardware'),
+        schedule('Rent', { nextDate: '2026-12-23', date: { frequency: 'monthly', start: '2026-12-23' }, posts: true }),
+      ]),
+    );
     await budget.sync();
     const other = device(store, '2026-12-23');
     store.unreadable = true;
@@ -181,7 +263,10 @@ describe('when the schedules file can’t be read', () => {
 
   it('one a later version wrote stops entering, and says why', async () => {
     const { store, path, budget, origin } = await imported();
-    await store.write(`${path}/${entriesFileName('schedules', 'LATER')}`, JSON.stringify({ version: 99, schedules: {} }));
+    await store.write(
+      `${path}/${entriesFileName('schedules', 'LATER')}`,
+      JSON.stringify({ version: 99, schedules: {} }),
+    );
     origin.now = noon('2027-01-22');
     await budget.sync();
     expect(balance(budget)).toBe(3800);
@@ -194,11 +279,25 @@ describe('a budget not from Actual', () => {
     const store = new Folder();
     const { budget } = device(store);
     const { from: _from, ...plan } = actualToNynab(actual([]), TODAY);
-    const path = await budget.importBudget(importSource({ name: 'Plain', budget: { ...plan, from: undefined }, formats: FORMATS }));
+    const path = await budget.importBudget(
+      importSource({ name: 'Plain', budget: { ...plan, from: undefined }, formats: FORMATS }),
+    );
     await budget.open(path);
     const accountId = budget.view().accounts[0].id;
     const start = balance(budget) ?? 0;
-    budget.change({ addSchedule: { accountId, transferAccountId: null, date: TODAY, amount: -40, payee: { id: null, name: 'Hardware' }, categoryId: null, memo: '', flag: null, frequency: 'Monthly' } });
+    budget.change({
+      addSchedule: {
+        accountId,
+        transferAccountId: null,
+        date: TODAY,
+        amount: -40,
+        payee: { id: null, name: 'Hardware' },
+        categoryId: null,
+        memo: '',
+        flag: null,
+        frequency: 'Monthly',
+      },
+    });
     await budget.sync();
     expect(balance(budget)).toBe(start - 40);
     expect(budget.view().scheduleReminders).toBe(false);
@@ -213,7 +312,14 @@ describe('on the screens', () => {
     host?.remove();
   });
   const show = async (view: 'desktop' | 'phone', { origin, budget }: { origin: Origin; budget: Budget }) => {
-    const device = { settings: origin.settings, builtInAppKey: false, storageKept: () => true, account: origin.account, view: origin.view, site: SITE } as unknown as Device;
+    const device = {
+      settings: origin.settings,
+      builtInAppKey: false,
+      storageKept: () => true,
+      account: origin.account,
+      view: origin.view,
+      site: SITE,
+    } as unknown as Device;
     const s = find(budget, 'Hardware');
     const at = document.body.appendChild(document.createElement('div'));
     host = at;
@@ -221,14 +327,36 @@ describe('on the screens', () => {
     await act(() =>
       render(
         view === 'desktop'
-          ? createElement(DesktopProvider, { budgets: budget, device } as never, createElement(ScheduleEditor, { schedule: s, onClose }))
-          : createElement(DeviceProvider, { value: device }, createElement(BudgetProvider, { value: budget }, createElement(OpenBudgetProvider, { value: budget.opened() }, createElement(TransactionSheet, { editing: s, onClose })))),
+          ? createElement(
+              DesktopProvider,
+              { budgets: budget, device } as never,
+              createElement(ScheduleEditor, { schedule: s, onClose }),
+            )
+          : createElement(
+              DeviceProvider,
+              { value: device },
+              createElement(
+                BudgetProvider,
+                { value: budget },
+                createElement(
+                  OpenBudgetProvider,
+                  { value: budget.opened() },
+                  createElement(TransactionSheet, { editing: s, onClose }),
+                ),
+              ),
+            ),
         at,
       ),
     );
   };
-  const toggle = () => [...document.querySelectorAll('label')].find((l) => l.textContent?.includes(REMINDER_WORDS.title))?.querySelector('input');
-  const press = (words: string) => act(async () => [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === words)?.click());
+  const toggle = () =>
+    [...document.querySelectorAll('label')]
+      .find((l) => l.textContent?.includes(REMINDER_WORDS.title))
+      ?.querySelector('input');
+  const press = (words: string) =>
+    act(async () =>
+      [...document.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent?.trim() === words)?.click(),
+    );
 
   it('desktop turns it on with Save, asking nothing about a category it never had', async () => {
     const made = await imported(actual([schedule('Hardware', { categoryId: null })]));

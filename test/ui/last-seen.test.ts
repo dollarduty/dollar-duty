@@ -62,7 +62,12 @@ describe('what this phone last showed', () => {
   });
 
   it('reads nothing a different version of the app kept', async () => {
-    localStorage.setItem('dollar-duty.last-seen', JSON.stringify({ budgets: { '/a': { v: 0, at: 1, currency: { locale: 'en_US', iso: null, dateLocale: 'en_US' }, budget: {} } } }));
+    localStorage.setItem(
+      'dollar-duty.last-seen',
+      JSON.stringify({
+        budgets: { '/a': { v: 0, at: 1, currency: { locale: 'en_US', iso: null, dateLocale: 'en_US' }, budget: {} } },
+      }),
+    );
     expect(lastSeenStore(phone()).budget('/a')).toBeNull();
   });
 });

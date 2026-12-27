@@ -6,7 +6,18 @@ import { overscroll, settled, swipe } from '../../fixtures/gestures';
 import { SYNC_STATES } from '../../fixtures/demo';
 import { CHANGES, changedLoader } from '../../fixtures/changes';
 import { GENERATED } from '../../fixtures/generated';
-import { adversarialLoader, demoLoader, emptyLoader, type Loaded, firstReadLoader, firstReadOutlineLoader, loadingLoader, onBudget, reopeningLoader, statusLoader } from '../../fixtures/screen';
+import {
+  adversarialLoader,
+  demoLoader,
+  emptyLoader,
+  type Loaded,
+  firstReadLoader,
+  firstReadOutlineLoader,
+  loadingLoader,
+  onBudget,
+  reopeningLoader,
+  statusLoader,
+} from '../../fixtures/screen';
 import { SETS } from '../../fixtures/adversarial';
 import { expectFiguresWhole, expectLabelsWhole, expectSignsOnTheLeft } from '../../fixtures/money-checks';
 import { BudgetTab } from './budget-tab';
@@ -28,13 +39,20 @@ const page = (root: HTMLElement) => {
 };
 const shownMonth = (root: HTMLElement) => root.querySelector('.budget-pager')?.getAttribute('data-month');
 /** A row's category name without the emoji the demo budget puts before it ("🛒 Groceries" is Groceries). */
-const nameOf = (r: HTMLElement) => r.querySelector('.cat-name')?.textContent?.trim().replace(/^[^\p{L}\p{N}]+/u, '');
+const nameOf = (r: HTMLElement) =>
+  r
+    .querySelector('.cat-name')
+    ?.textContent?.trim()
+    .replace(/^[^\p{L}\p{N}]+/u, '');
 const rowOf = (root: HTMLElement, name: string) => {
   const row = [...page(root).querySelectorAll<HTMLElement>('.cat-row')].find((r) => nameOf(r) === name);
   if (!row) throw new Error(`no row ${name}`);
   return row;
 };
-const toast = (root: HTMLElement) => waitFor(() => expect(root.querySelector('.toast')).not.toBeNull()).then(() => root.querySelector('.toast') as HTMLElement);
+const toast = (root: HTMLElement) =>
+  waitFor(() => expect(root.querySelector('.toast')).not.toBeNull()).then(
+    () => root.querySelector('.toast') as HTMLElement,
+  );
 
 export const ThisMonth: Story = {
   play: async ({ canvasElement }) => {
@@ -69,7 +87,8 @@ const swipeReady = (root: HTMLElement) =>
     const scroller = root.querySelector<HTMLElement>('.tab-scroller:not(.figures-pending)');
     const pager = scroller?.querySelector<HTMLElement>('.budget-pager');
     if (!scroller || !pager || scroller.closest('[inert]')) throw new Error('the list is not live yet');
-    if (pager.style.transform !== '' || pager.getAnimations().length > 0) throw new Error('a page turn is still settling');
+    if (pager.style.transform !== '' || pager.getAnimations().length > 0)
+      throw new Error('a page turn is still settling');
     return scroller;
   });
 
@@ -96,17 +115,25 @@ export const BudgetKeypad: Story = {
     await waitFor(() => page(canvasElement));
     await settled();
     await userEvent.click(rowOf(canvasElement, 'Groceries'));
-    const pad = await within(canvasElement.ownerDocument.body).findByRole('dialog', { name: /^Budget for .*Groceries$/ });
+    const pad = await within(canvasElement.ownerDocument.body).findByRole('dialog', {
+      name: /^Budget for .*Groceries$/,
+    });
     const keys = within(canvasElement.ownerDocument.body);
     // Fills from the right, as a till does: 1 2 3 4 5 is 123.45.
     for (const k of '12345') await userEvent.click(keys.getByRole('button', { name: k }));
     await expect(rowOf(canvasElement, 'Groceries').querySelector('.edit-value')).toHaveTextContent('123.45');
     await userEvent.click(within(pad.closest('.keypad') ?? pad).getByRole('button', { name: 'Done' }));
-    await waitFor(() => expect(rowOf(canvasElement, 'Groceries').querySelector('.cat-budgeted')).toHaveTextContent('$123.45'));
+    await waitFor(() =>
+      expect(rowOf(canvasElement, 'Groceries').querySelector('.cat-budgeted')).toHaveTextContent('$123.45'),
+    );
     // Budgeting is quiet (words/receipt.ts QUIET): the figure is the answer, with no toast.
     await expect(canvasElement.querySelector('.toast')).toBeNull();
     // And the pad is put away.
-    await waitFor(() => expect([...canvasElement.ownerDocument.querySelectorAll('.keypad-fill')].filter((f) => f.getClientRects().length > 0)).toEqual([]));
+    await waitFor(() =>
+      expect(
+        [...canvasElement.ownerDocument.querySelectorAll('.keypad-fill')].filter((f) => f.getClientRects().length > 0),
+      ).toEqual([]),
+    );
   },
 };
 
@@ -116,14 +143,20 @@ export const MoveMoney: Story = {
     await settled();
     const body = within(canvasElement.ownerDocument.body);
     // The first category with money in it: the slider starts at 0, and dragged to its end moves all of it.
-    const from = [...page(canvasElement).querySelectorAll<HTMLElement>('.cat-row')].find((r) => r.querySelector('.avail.pos'));
+    const from = [...page(canvasElement).querySelectorAll<HTMLElement>('.cat-row')].find((r) =>
+      r.querySelector('.avail.pos'),
+    );
     const name = from && nameOf(from);
     if (!from || !name) throw new Error('no category with money');
     await userEvent.click(within(from.closest('.cat-swipe') as HTMLElement).getByText('Move Money'));
     await body.findByText('Move From');
     // The list is open from the start.
     const picker = await body.findByRole('dialog', { name: 'Move to' });
-    await userEvent.click(within(picker).getAllByRole('button').find((b) => /Groceries/.test(b.textContent ?? '')) as HTMLElement);
+    await userEvent.click(
+      within(picker)
+        .getAllByRole('button')
+        .find((b) => /Groceries/.test(b.textContent ?? '')) as HTMLElement,
+    );
     const slider = await body.findByRole<HTMLInputElement>('slider', { name: /^Amount for/ });
     await expect(slider.value).toBe('0');
     await expect(body.getByRole('button', { name: 'Done' })).toBeDisabled();
@@ -151,9 +184,15 @@ export const CoverOverspending: Story = {
     await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.cover-sheet')).not.toBeNull());
     const row = canvasElement.ownerDocument.querySelector<HTMLElement>('.cover-row');
     if (!row) throw new Error('no overspent row');
-    const name = row.querySelector('.ios-row-label')?.textContent?.trim().replace(/^[^\p{L}\p{N}]+/u, '') ?? '';
+    const name =
+      row
+        .querySelector('.ios-row-label')
+        ?.textContent?.trim()
+        .replace(/^[^\p{L}\p{N}]+/u, '') ?? '';
     await userEvent.click(row);
-    await waitFor(() => expect(canvasElement.ownerDocument.querySelector('.move-hero-title')).toHaveTextContent('Cover Overspending In'));
+    await waitFor(() =>
+      expect(canvasElement.ownerDocument.querySelector('.move-hero-title')).toHaveTextContent('Cover Overspending In'),
+    );
     const picker = await body.findByRole('dialog', { name: 'Take from' });
     await userEvent.click(picker.querySelector<HTMLElement>('.ios-row') as HTMLElement);
     await userEvent.click(within(canvasElement.ownerDocument.body).getByRole('button', { name: 'Done' }));
@@ -278,7 +317,10 @@ export const RightToLeft: Story = {
     await settled();
     await expect(await expectSignsOnTheLeft(page(canvasElement))).toBeGreaterThan(1);
     // The Overbudgeted pill's arrow and a group's chevron point along the line, here to the left.
-    const icons = [page(canvasElement).querySelector('.atb-arrow'), page(canvasElement).querySelector('.cat-group .chevron')];
+    const icons = [
+      page(canvasElement).querySelector('.atb-arrow'),
+      page(canvasElement).querySelector('.cat-group .chevron'),
+    ];
     await expect(icons.map((i) => i && getComputedStyle(i).scale)).toEqual(['-1 1', '-1 1']);
   },
 };
@@ -326,7 +368,10 @@ export const IncreaseContrast: Story = {
       }
     });
     const standard = rules
-      .find((r): r is CSSStyleRule => r instanceof CSSStyleRule && r.selectorText === ':root' && r.style.getPropertyValue('--ios-red') !== '')
+      .find(
+        (r): r is CSSStyleRule =>
+          r instanceof CSSStyleRule && r.selectorText === ':root' && r.style.getPropertyValue('--ios-red') !== '',
+      )
       ?.style.getPropertyValue('--ios-red')
       .trim();
     await expect(standard).toMatch(/^#[0-9a-f]{6}$/);
@@ -423,7 +468,9 @@ export const Conflict: Story = {
   ...onBudget(statusLoader(SYNC_STATES.conflict)),
   play: async ({ canvasElement }) => {
     await waitFor(() => page(canvasElement));
-    await expect(await within(canvasElement).findByRole('alert')).toHaveTextContent(/already there.*saved on this device/);
+    await expect(await within(canvasElement).findByRole('alert')).toHaveTextContent(
+      /already there.*saved on this device/,
+    );
   },
 };
 
@@ -455,7 +502,9 @@ export const EditCategories: Story = {
     await settled();
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Edit' }));
     const body = within(canvasElement.ownerDocument.body);
-    await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('.el-group[data-debt="1"]')).not.toBeNull());
+    await waitFor(() =>
+      expect(canvasElement.ownerDocument.body.querySelector('.el-group[data-debt="1"]')).not.toBeNull(),
+    );
     await expect(body.getAllByText('Pre-YNAB Debt').length).toBeGreaterThan(0);
   },
 };
@@ -493,7 +542,8 @@ export const HiddenAtTheFoot: Story = {
       const edge = (root: HTMLElement) => (root.querySelector(part) as Element).getBoundingClientRect().right;
       await expect(Math.abs(edge(line) - edge(band))).toBeLessThanOrEqual(1);
     }
-    const rows = () => (page(canvasElement).querySelector('.cats-hidden .cat-rows') as HTMLElement).getBoundingClientRect().height;
+    const rows = () =>
+      (page(canvasElement).querySelector('.cats-hidden .cat-rows') as HTMLElement).getBoundingClientRect().height;
     const [was, tall] = [line.getAttribute('aria-expanded'), rows()];
     await userEvent.click(line);
     await expect(line.getAttribute('aria-expanded')).not.toBe(was);

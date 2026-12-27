@@ -11,12 +11,24 @@ export function rowOf(s: Scheduled, currency: Currency): NewRow {
   const amount = amountText(Math.abs(s.amount), currency);
   return {
     ...blankRow(s.accountId, s.date),
-    payee: s.transferAccountId ? { transferTo: s.transferAccountId } : s.payee ? { payee: { id: s.payeeId, name: s.payee } } : null,
+    payee: s.transferAccountId
+      ? { transferTo: s.transferAccountId }
+      : s.payee
+        ? { payee: { id: s.payeeId, name: s.payee } }
+        : null,
     memo: s.memo ?? '',
     categoryId: s.split ? null : s.categoryId,
     outflow: s.amount < 0 ? amount : '',
     inflow: s.amount > 0 ? amount : '',
-    lines: s.lines ? s.lines.map(({ id, categoryId, amount, memo, transferAccountId }) => ({ id, categoryId, amount, memo, transferAccountId: transferAccountId ?? null })) : null,
+    lines: s.lines
+      ? s.lines.map(({ id, categoryId, amount, memo, transferAccountId }) => ({
+          id,
+          categoryId,
+          amount,
+          memo,
+          transferAccountId: transferAccountId ?? null,
+        }))
+      : null,
   };
 }
 
@@ -24,7 +36,12 @@ export function rowOf(s: Scheduled, currency: Currency): NewRow {
  * The change the editor saves, or null while it can't (rowProblem says why). `uncategorized` as for a new transaction:
  * the budget needs a category and none is picked, which the editor asks about first.
  */
-export function scheduleChange(row: NewRow, frequency: Frequency, lists: RegisterLists, existing?: Scheduled): { change: Change; uncategorized: boolean } | null {
+export function scheduleChange(
+  row: NewRow,
+  frequency: Frequency,
+  lists: RegisterLists,
+  existing?: Scheduled,
+): { change: Change; uncategorized: boolean } | null {
   const made = addChange(row, lists);
   if (!made || !('add' in made.change)) return null;
   return { change: saveSchedule(made.change.add, frequency, existing), uncategorized: made.uncategorized };

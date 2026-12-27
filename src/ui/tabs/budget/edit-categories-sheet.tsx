@@ -7,13 +7,40 @@ import { useRef, useState } from 'react';
 import type { Category, CategoryGroup } from '../../../engine/budget/model';
 import { categoryNameProblem, type Change, HIDE_CATEGORY, HIDE_GROUP } from '../../../engine/budget/changes';
 import type { Saved } from '../../../engine/budget/session';
-import { ActionSheet, Check, type IosNavStack, type IosSheet, Section, useElementEvent, ConfirmButton } from '../../kit';
+import {
+  ActionSheet,
+  Check,
+  type IosNavStack,
+  type IosSheet,
+  Section,
+  useElementEvent,
+  ConfirmButton,
+} from '../../kit';
 import { askCategory, askGroup, type Confirm, EditList } from './edit-list';
 import { failureWords } from '../../../engine/words/problem';
 
-type Page = { kind: 'category'; id: string } | { kind: 'group'; id: string } | { kind: 'move'; id: string } | { kind: 'addCategory'; masterId: string } | { kind: 'addGroup' };
+type Page =
+  | { kind: 'category'; id: string }
+  | { kind: 'group'; id: string }
+  | { kind: 'move'; id: string }
+  | { kind: 'addCategory'; masterId: string }
+  | { kind: 'addGroup' };
 
-export function EditCategoriesSheet({ groups, hidden, asksHide, onChange, onClose, startAt }: { groups: CategoryGroup[]; hidden: Category[]; /** What to ask before a change that hides something still holding money (edit-list.tsx askHide); null asks nothing. */ asksHide: (change: Change) => Confirm | null; onChange: (change: Change) => Saved | undefined; onClose: () => void; /** Open on this category's page, the list behind it. */ startAt?: string }) {
+export function EditCategoriesSheet({
+  groups,
+  hidden,
+  asksHide,
+  onChange,
+  onClose,
+  startAt,
+}: {
+  groups: CategoryGroup[];
+  hidden: Category[] /** What to ask before a change that hides something still holding money (edit-list.tsx askHide); null asks nothing. */;
+  asksHide: (change: Change) => Confirm | null;
+  onChange: (change: Change) => Saved | undefined;
+  onClose: () => void /** Open on this category's page, the list behind it. */;
+  startAt?: string;
+}) {
   const sheet = useRef<IosSheet>(null);
   const nav = useRef<IosNavStack>(null);
   const [pages, setPages] = useState<Page[]>(startAt ? [{ kind: 'category', id: startAt }] : []);
@@ -58,7 +85,13 @@ export function EditCategoriesSheet({ groups, hidden, asksHide, onChange, onClos
                 {problem}
               </p>
             )}
-            <EditList groups={groups} entered onChange={apply} onAsk={setConfirm} onInfo={(kind, id) => push({ kind, id })} />
+            <EditList
+              groups={groups}
+              entered
+              onChange={apply}
+              onAsk={setConfirm}
+              onInfo={(kind, id) => push({ kind, id })}
+            />
             <div className="ios-group">
               <button type="button" className="ios-row tinted" onClick={() => push({ kind: 'addGroup' })}>
                 Add Group
@@ -67,7 +100,12 @@ export function EditCategoriesSheet({ groups, hidden, asksHide, onChange, onClos
             {hidden.length > 0 && (
               <Section title="Hidden Categories">
                 {hidden.map((c) => (
-                  <button type="button" key={c.id} className="ios-row" onClick={() => push({ kind: 'category', id: c.id })}>
+                  <button
+                    type="button"
+                    key={c.id}
+                    className="ios-row"
+                    onClick={() => push({ kind: 'category', id: c.id })}
+                  >
                     <span className="ios-row-label grow">{c.name}</span>
                     <Chevron />
                   </button>
@@ -78,28 +116,99 @@ export function EditCategoriesSheet({ groups, hidden, asksHide, onChange, onClos
         </ios-page>
         {pages.map((p, i) => {
           const key = `${i}-${p.kind}`;
-          if (p.kind === 'addGroup') return <NamePage key={key} heading="New Group" action="Add Group" initial="" master problem={problem} onSave={(name) => change({ addGroup: { name } })} />;
-          if (p.kind === 'addCategory') return <NamePage key={key} heading="New Category" action="Add Category" initial="" master={false} problem={problem} onSave={(name) => change({ addCategory: { name, masterId: p.masterId } })} />;
+          if (p.kind === 'addGroup')
+            return (
+              <NamePage
+                key={key}
+                heading="New Group"
+                action="Add Group"
+                initial=""
+                master
+                problem={problem}
+                onSave={(name) => change({ addGroup: { name } })}
+              />
+            );
+          if (p.kind === 'addCategory')
+            return (
+              <NamePage
+                key={key}
+                heading="New Category"
+                action="Add Category"
+                initial=""
+                master={false}
+                problem={problem}
+                onSave={(name) => change({ addCategory: { name, masterId: p.masterId } })}
+              />
+            );
           if (p.kind === 'group') {
             const g = groups.find((x) => x.id === p.id);
-            return g ? <GroupPage key={key} group={g} problem={problem} onChange={change} onConfirm={setConfirm} onAdd={() => push({ kind: 'addCategory', masterId: g.id })} /> : null;
+            return g ? (
+              <GroupPage
+                key={key}
+                group={g}
+                problem={problem}
+                onChange={change}
+                onConfirm={setConfirm}
+                onAdd={() => push({ kind: 'addCategory', masterId: g.id })}
+              />
+            ) : null;
           }
           if (p.kind === 'move') {
             const from = groupOf(p.id);
-            return from ? <MovePage key={key} groups={groups.filter((g) => g.debt === from.debt)} current={from.id} problem={problem} onPick={(masterId) => change({ moveCategory: p.id, masterId, before: null })} /> : null;
+            return from ? (
+              <MovePage
+                key={key}
+                groups={groups.filter((g) => g.debt === from.debt)}
+                current={from.id}
+                problem={problem}
+                onPick={(masterId) => change({ moveCategory: p.id, masterId, before: null })}
+              />
+            ) : null;
           }
           const shown = groupOf(p.id);
           const c = shown?.categories.find((x) => x.id === p.id) ?? hidden.find((x) => x.id === p.id);
-          return c ? <CategoryPage key={key} category={c} group={shown ?? null} problem={problem} onChange={change} onConfirm={setConfirm} onMove={() => push({ kind: 'move', id: c.id })} /> : null;
+          return c ? (
+            <CategoryPage
+              key={key}
+              category={c}
+              group={shown ?? null}
+              problem={problem}
+              onChange={change}
+              onConfirm={setConfirm}
+              onMove={() => push({ kind: 'move', id: c.id })}
+            />
+          ) : null;
         })}
       </ios-nav-stack>
-      <ActionSheet open={confirm !== null} title={confirm?.title} action={confirm?.action ?? ''} safe={confirm?.safe} other={confirm?.hide && { label: confirm.hide.label, run: () => confirm.hide && answer(confirm.hide.change) }} onAction={() => confirm && answer(confirm.change)} onCancel={() => setConfirm(null)} />
+      <ActionSheet
+        open={confirm !== null}
+        title={confirm?.title}
+        action={confirm?.action ?? ''}
+        safe={confirm?.safe}
+        other={confirm?.hide && { label: confirm.hide.label, run: () => confirm.hide && answer(confirm.hide.change) }}
+        onAction={() => confirm && answer(confirm.change)}
+        onCancel={() => setConfirm(null)}
+      />
     </ios-sheet>
   );
 }
 
 /** A name to give: a new category's or master category's, or a new name for one. */
-function NamePage({ heading, action, initial, master, problem: saveProblem, onSave }: { heading: string; action: string; initial: string; master: boolean; problem: string; onSave: (name: string) => void }) {
+function NamePage({
+  heading,
+  action,
+  initial,
+  master,
+  problem: saveProblem,
+  onSave,
+}: {
+  heading: string;
+  action: string;
+  initial: string;
+  master: boolean;
+  problem: string;
+  onSave: (name: string) => void;
+}) {
   const [name, setName] = useState(initial);
   const problem = categoryNameProblem(name, master);
   const unchanged = name.trim() === initial.trim();
@@ -107,7 +216,15 @@ function NamePage({ heading, action, initial, master, problem: saveProblem, onSa
     <ios-page heading={heading}>
       <div className="ios-page-body">
         <Section>
-          <input className="ios-row ios-field" value={name} placeholder={master ? 'Group Name' : 'Category Name'} aria-label="Name" autoComplete="off" enterKeyHint="done" onInput={(e) => setName(e.currentTarget.value)} />
+          <input
+            className="ios-row ios-field"
+            value={name}
+            placeholder={master ? 'Group Name' : 'Category Name'}
+            aria-label="Name"
+            autoComplete="off"
+            enterKeyHint="done"
+            onInput={(e) => setName(e.currentTarget.value)}
+          />
         </Section>
         {name.trim() && problem && <p className="ios-section-footer">{problem}</p>}
         {saveProblem && (
@@ -116,7 +233,12 @@ function NamePage({ heading, action, initial, master, problem: saveProblem, onSa
           </p>
         )}
         <Section>
-          <button type="button" className="ios-row tinted" disabled={Boolean(problem) || unchanged} onClick={() => onSave(name.trim())}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            disabled={Boolean(problem) || unchanged}
+            onClick={() => onSave(name.trim())}
+          >
             {action}
           </button>
         </Section>
@@ -125,7 +247,21 @@ function NamePage({ heading, action, initial, master, problem: saveProblem, onSa
   );
 }
 
-function CategoryPage({ category, group, problem: saveProblem, onChange, onConfirm, onMove }: { category: Category; group: CategoryGroup | null; problem: string; onChange: (change: Change) => void; onConfirm: (c: Confirm) => void; onMove: () => void }) {
+function CategoryPage({
+  category,
+  group,
+  problem: saveProblem,
+  onChange,
+  onConfirm,
+  onMove,
+}: {
+  category: Category;
+  group: CategoryGroup | null;
+  problem: string;
+  onChange: (change: Change) => void;
+  onConfirm: (c: Confirm) => void;
+  onMove: () => void;
+}) {
   const [name, setName] = useState(category.name);
   const hidden = group === null;
   const problem = categoryNameProblem(name, false);
@@ -135,7 +271,16 @@ function CategoryPage({ category, group, problem: saveProblem, onChange, onConfi
     <ios-page heading={category.name}>
       <div className="ios-page-body">
         <Section>
-          <input className="ios-row ios-field" value={name} disabled={fixed} placeholder="Category Name" aria-label="Category Name" autoComplete="off" enterKeyHint="done" onInput={(e) => setName(e.currentTarget.value)} />
+          <input
+            className="ios-row ios-field"
+            value={name}
+            disabled={fixed}
+            placeholder="Category Name"
+            aria-label="Category Name"
+            autoComplete="off"
+            enterKeyHint="done"
+            onInput={(e) => setName(e.currentTarget.value)}
+          />
           {!hidden && (
             <button type="button" className="ios-row" onClick={onMove}>
               <span className="ios-row-label grow">Group</span>
@@ -151,13 +296,22 @@ function CategoryPage({ category, group, problem: saveProblem, onChange, onConfi
         )}
         {!fixed && (
           <Section>
-            <button type="button" className="ios-row tinted" disabled={Boolean(problem) || name.trim() === category.name} onClick={() => onChange({ editCategory: category.id, set: { name: name.trim() } })}>
+            <button
+              type="button"
+              className="ios-row tinted"
+              disabled={Boolean(problem) || name.trim() === category.name}
+              onClick={() => onChange({ editCategory: category.id, set: { name: name.trim() } })}
+            >
               Rename Category
             </button>
           </Section>
         )}
         <Section>
-          <button type="button" className="ios-row tinted" onClick={() => onChange({ editCategory: category.id, set: { hidden: !hidden } })}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            onClick={() => onChange({ editCategory: category.id, set: { hidden: !hidden } })}
+          >
             {hidden ? 'Show Category' : HIDE_CATEGORY}
           </button>
         </Section>
@@ -177,14 +331,35 @@ function CategoryPage({ category, group, problem: saveProblem, onChange, onConfi
   );
 }
 
-function GroupPage({ group, problem: saveProblem, onChange, onConfirm, onAdd }: { group: CategoryGroup; problem: string; onChange: (change: Change) => void; onConfirm: (c: Confirm) => void; onAdd: () => void }) {
+function GroupPage({
+  group,
+  problem: saveProblem,
+  onChange,
+  onConfirm,
+  onAdd,
+}: {
+  group: CategoryGroup;
+  problem: string;
+  onChange: (change: Change) => void;
+  onConfirm: (c: Confirm) => void;
+  onAdd: () => void;
+}) {
   const [name, setName] = useState(group.name);
   const problem = categoryNameProblem(name, true);
   return (
     <ios-page heading={group.name}>
       <div className="ios-page-body">
         <Section>
-          <input className="ios-row ios-field" value={name} disabled={group.debt} placeholder="Group Name" aria-label="Group Name" autoComplete="off" enterKeyHint="done" onInput={(e) => setName(e.currentTarget.value)} />
+          <input
+            className="ios-row ios-field"
+            value={name}
+            disabled={group.debt}
+            placeholder="Group Name"
+            aria-label="Group Name"
+            autoComplete="off"
+            enterKeyHint="done"
+            onInput={(e) => setName(e.currentTarget.value)}
+          />
         </Section>
         {name.trim() && problem && !group.debt && <p className="ios-section-footer">{problem}</p>}
         {saveProblem && (
@@ -194,7 +369,12 @@ function GroupPage({ group, problem: saveProblem, onChange, onConfirm, onAdd }: 
         )}
         {!group.debt && (
           <Section>
-            <button type="button" className="ios-row tinted" disabled={Boolean(problem) || name.trim() === group.name} onClick={() => onChange({ editGroup: group.id, set: { name: name.trim() } })}>
+            <button
+              type="button"
+              className="ios-row tinted"
+              disabled={Boolean(problem) || name.trim() === group.name}
+              onClick={() => onChange({ editGroup: group.id, set: { name: name.trim() } })}
+            >
               Rename Group
             </button>
           </Section>
@@ -207,17 +387,17 @@ function GroupPage({ group, problem: saveProblem, onChange, onConfirm, onAdd }: 
           </Section>
         )}
         <Section>
-          <button type="button" className="ios-row tinted" onClick={() => onChange({ editGroup: group.id, set: { hidden: true } })}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            onClick={() => onChange({ editGroup: group.id, set: { hidden: true } })}
+          >
             {HIDE_GROUP}
           </button>
         </Section>
         {!group.debt && (
           <Section>
-            <button
-              type="button"
-              className="ios-row destructive"
-              onClick={() => onConfirm(askGroup(group))}
-            >
+            <button type="button" className="ios-row destructive" onClick={() => onConfirm(askGroup(group))}>
               Delete Group
             </button>
           </Section>
@@ -228,7 +408,17 @@ function GroupPage({ group, problem: saveProblem, onChange, onConfirm, onAdd }: 
 }
 
 /** The master categories a category can move to; it goes to the end of the one picked. */
-function MovePage({ groups, current, problem, onPick }: { groups: CategoryGroup[]; current: string; problem: string; onPick: (masterId: string) => void }) {
+function MovePage({
+  groups,
+  current,
+  problem,
+  onPick,
+}: {
+  groups: CategoryGroup[];
+  current: string;
+  problem: string;
+  onPick: (masterId: string) => void;
+}) {
   return (
     <ios-page heading="Group">
       <div className="ios-page-body">
@@ -253,7 +443,14 @@ function MovePage({ groups, current, problem, onPick }: { groups: CategoryGroup[
 function Chevron() {
   return (
     <svg className="rtl-mirror ios-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path d="M9 4.5l7.5 7.5L9 19.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 4.5l7.5 7.5L9 19.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

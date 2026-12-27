@@ -22,7 +22,15 @@
 import type { Entity } from './entity';
 import type { ActivityTrace, BudgetNumbers, CategoryMonth, MonthNumbers } from './numbers';
 import { addMonths } from './months';
-import { categoryBudgetId, DEFERRED_INCOME, IMMEDIATE_INCOME, isCardType, preYnabDebtCategoryId, SPLIT, UNCATEGORIZED } from './schema';
+import {
+  categoryBudgetId,
+  DEFERRED_INCOME,
+  IMMEDIATE_INCOME,
+  isCardType,
+  preYnabDebtCategoryId,
+  SPLIT,
+  UNCATEGORIZED,
+} from './schema';
 
 const monthOf = (date: string) => date.slice(0, 7);
 
@@ -48,7 +56,14 @@ const add = (map: Map<string, number>, key: string, v: number) => map.set(key, (
  * months have assigned (as YNAB's API gives each month); `laterAssigned` is what YNAB's screen takes from it
  * for them: never more than the month has, so its Ready to Assign stops at zero.
  */
-export function computeNynab(entities: Iterable<Entity>, _digits: number, through: string | undefined, base: BudgetNumbers, paise: (x: unknown, where: string) => number, trace?: ActivityTrace): BudgetNumbers {
+export function computeNynab(
+  entities: Iterable<Entity>,
+  _digits: number,
+  through: string | undefined,
+  base: BudgetNumbers,
+  paise: (x: unknown, where: string) => number,
+  trace?: ActivityTrace,
+): BudgetNumbers {
   const live = [...entities].filter((e) => !e.isTombstone);
   const byType = (t: string) => live.filter((e) => e.entityType === t);
   const accounts = new Map(byType('account').map((a) => [a.entityId, a]));
@@ -58,8 +73,16 @@ export function computeNynab(entities: Iterable<Entity>, _digits: number, throug
   const paymentOf = new Map(cards.map((a) => [a, preYnabDebtCategoryId(a)]));
   const payments = new Set(paymentOf.values());
 
-  const masters = new Set(byType('masterCategory').filter((m) => (m.type ?? 'OUTFLOW') === 'OUTFLOW').map((m) => m.entityId));
-  const outflow = new Set(byType('category').filter((c) => masters.has(String(c.masterCategoryId)) && c.type !== 'INFLOW').map((c) => c.entityId));
+  const masters = new Set(
+    byType('masterCategory')
+      .filter((m) => (m.type ?? 'OUTFLOW') === 'OUTFLOW')
+      .map((m) => m.entityId),
+  );
+  const outflow = new Set(
+    byType('category')
+      .filter((c) => masters.has(String(c.masterCategoryId)) && c.type !== 'INFLOW')
+      .map((c) => c.entityId),
+  );
   // Every card has a payment row, made in the file or not, so its money is always counted somewhere.
   const rows = [...new Set([...outflow, ...payments, UNCATEGORIZED])];
 
@@ -75,7 +98,15 @@ export function computeNynab(entities: Iterable<Entity>, _digits: number, throug
   const movesOf = (m: string) => moves.get(m) ?? (moves.set(m, emptyMoves()).get(m) as Moves);
   /** Money not in the budget's accounts (off-budget, or none) counts as leaving or entering the budget. */
   /** `cash`: the part of a card's outflow that came out of money the card held (see the top). */
-  const line = (transaction: string, month: string, accountId: string, amount: number, categoryId: string | null, target: unknown, cash = 0) => {
+  const line = (
+    transaction: string,
+    month: string,
+    accountId: string,
+    amount: number,
+    categoryId: string | null,
+    target: unknown,
+    cash = 0,
+  ) => {
     const mv = movesOf(month);
     const card = isCard(accountId);
     const transfer = target != null && onBudget(target);
@@ -125,7 +156,13 @@ export function computeNynab(entities: Iterable<Entity>, _digits: number, throug
     const accountId = String(t.accountId);
     const lines: Line[] =
       t.categoryId === SPLIT
-        ? ((t.subTransactions as Entity[] | undefined) ?? []).filter((s) => !s.isTombstone).map((s) => [paise(s.amount, `sub-transaction ${s.entityId}`), s.categoryId == null ? null : String(s.categoryId), s.targetAccountId])
+        ? ((t.subTransactions as Entity[] | undefined) ?? [])
+            .filter((s) => !s.isTombstone)
+            .map((s) => [
+              paise(s.amount, `sub-transaction ${s.entityId}`),
+              s.categoryId == null ? null : String(s.categoryId),
+              s.targetAccountId,
+            ])
         : [[amount, t.categoryId == null ? null : String(t.categoryId), t.targetAccountId]];
     if (isCard(accountId)) {
       onCards.push({ id: t.entityId, date, accountId, amount, lines });
@@ -140,7 +177,9 @@ export function computeNynab(entities: Iterable<Entity>, _digits: number, throug
   /** Month → card → its net change that month, for the money cards hold at each month's end. */
   const cardNet = new Map<string, Map<string, number>>();
   for (const t of onCards) {
-    const net = cardNet.get(monthOf(t.date)) ?? (cardNet.set(monthOf(t.date), new Map()).get(monthOf(t.date)) as Map<string, number>);
+    const net =
+      cardNet.get(monthOf(t.date)) ??
+      (cardNet.set(monthOf(t.date), new Map()).get(monthOf(t.date)) as Map<string, number>);
     add(net, t.accountId, t.amount);
     for (const [a, c, target] of t.lines) {
       const before = cardBalance.get(t.accountId) ?? 0;
@@ -202,7 +241,8 @@ export function computeNynab(entities: Iterable<Entity>, _digits: number, throug
         add(cardFunded, c, funded);
         if (funded) trace?.(m, pay, { from: c, amount: funded });
         add(creditOverspent, c, -net - funded);
-        if (-net - funded > 0) add(creditOn.get(c) ?? (creditOn.set(c, new Map()).get(c) as Map<string, number>), card, -net - funded);
+        if (-net - funded > 0)
+          add(creditOn.get(c) ?? (creditOn.set(c, new Map()).get(c) as Map<string, number>), card, -net - funded);
       }
     }
 
@@ -225,7 +265,15 @@ export function computeNynab(entities: Iterable<Entity>, _digits: number, throug
         if (part > 0) cards[card] = part;
         left -= part;
       }
-      categories.set(c, { budgeted: bud, spent: priorBalance + bud - b, priorBalance, balance: b, handling: 'AffectsBuffer', ...(credit ? { creditOverspent: credit, creditCards: cards } : {}), ...(cardFunded.get(c) ? { cardFunded: cardFunded.get(c) } : {}) });
+      categories.set(c, {
+        budgeted: bud,
+        spent: priorBalance + bud - b,
+        priorBalance,
+        balance: b,
+        handling: 'AffectsBuffer',
+        ...(credit ? { creditOverspent: credit, creditCards: cards } : {}),
+        ...(cardFunded.get(c) ? { cardFunded: cardFunded.get(c) } : {}),
+      });
       totalBudgeted += bud;
       totalSpent += priorBalance + bud - b;
       totalCategoryBalance += b;

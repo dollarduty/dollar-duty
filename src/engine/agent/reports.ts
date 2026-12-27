@@ -1,4 +1,3 @@
-
 import type { ReportRow } from '../budget/reports';
 import { SPLIT, type UNCATEGORIZED, addMonths, roundAmount } from '../budget/model';
 import { describeTarget } from '../budget/plan';
@@ -54,8 +53,15 @@ export function spending(ctx: AgentContext, input: SpendingInput = {}): Spending
   let from = addMonths(thisMonth, -(count - 1));
   if (choices.months.length && from < choices.months[0]) from = choices.months[0];
   let to = thisMonth;
-  if (choices.months.length && to > choices.months[choices.months.length - 1]) to = choices.months[choices.months.length - 1];
-  const report = ctx.budget.report('spending-by-category', { from, to, accounts: null, categories: null, payees: null });
+  if (choices.months.length && to > choices.months[choices.months.length - 1])
+    to = choices.months[choices.months.length - 1];
+  const report = ctx.budget.report('spending-by-category', {
+    from,
+    to,
+    accounts: null,
+    categories: null,
+    payees: null,
+  });
   if (!report) throw new Error('The spending report could not be read.');
   const monthRows = new Map(view.months.map((m) => [m.month, m]));
   const hiddenIds = view.hiddenCategories.map((c) => c.id);
@@ -95,7 +101,9 @@ export function spending(ctx: AgentContext, input: SpendingInput = {}): Spending
       }
     : null;
   const f = view.currency.format;
-  const lines = [`Spending by category, ${report.months[0] ?? from} to ${report.months[report.months.length - 1] ?? to}`];
+  const lines = [
+    `Spending by category, ${report.months[0] ?? from} to ${report.months[report.months.length - 1] ?? to}`,
+  ];
   const ranked = [...categories].sort((a, b) => b.total - a.total);
   for (const c of ranked.slice(0, 20)) {
     const over = c.overspent ? `  overspent: ${c.overspentMonths.join(', ')}` : '';
@@ -145,20 +153,38 @@ export function runway(ctx: AgentContext): RunwayResult {
     .slice(-12)
     .map((m) => ({ month: m.month, spend: roundAmount(-m.outflows, digits) }));
   const spends = spendMonths.map((m) => m.spend);
-  const averageMonthlySpend = spends.length ? roundAmount(spends.reduce((s, n) => s + n, 0) / spends.length, digits) : null;
+  const averageMonthlySpend = spends.length
+    ? roundAmount(spends.reduce((s, n) => s + n, 0) / spends.length, digits)
+    : null;
   const minimumMonthlySpend = spends.length ? Math.min(...spends) : null;
-  const runwayMonthsAtAverage = averageMonthlySpend && averageMonthlySpend > 0 ? Number((cashOnBudget / averageMonthlySpend).toFixed(1)) : null;
-  const runwayMonthsAtMinimum = minimumMonthlySpend && minimumMonthlySpend > 0 ? Number((cashOnBudget / minimumMonthlySpend).toFixed(1)) : null;
+  const runwayMonthsAtAverage =
+    averageMonthlySpend && averageMonthlySpend > 0 ? Number((cashOnBudget / averageMonthlySpend).toFixed(1)) : null;
+  const runwayMonthsAtMinimum =
+    minimumMonthlySpend && minimumMonthlySpend > 0 ? Number((cashOnBudget / minimumMonthlySpend).toFixed(1)) : null;
   const current = view.months.find((m) => m.month === thisMonth);
-  const engineDays = days ?? { balance: cashOnBudget, averageDailyOutflow: 0, days: null, spendingDays: 0, daysOfBudgeting: 0 };
+  const engineDays = days ?? {
+    balance: cashOnBudget,
+    averageDailyOutflow: 0,
+    days: null,
+    spendingDays: 0,
+    daysOfBudgeting: 0,
+  };
   const lines = [`Cash on budget: ${f(cashOnBudget)}`];
   if (averageMonthlySpend === null) lines.push('No monthly spending history yet.');
   else {
-    lines.push(`Average monthly spend: ${f(averageMonthlySpend)}${runwayMonthsAtAverage === null ? '' : ` — about ${runwayMonthsAtAverage} month${runwayMonthsAtAverage === 1 ? '' : 's'}`}`);
-    lines.push(`Minimum monthly spend: ${f(minimumMonthlySpend ?? 0)}${runwayMonthsAtMinimum === null ? '' : ` — about ${runwayMonthsAtMinimum} month${runwayMonthsAtMinimum === 1 ? '' : 's'}`}`);
+    lines.push(
+      `Average monthly spend: ${f(averageMonthlySpend)}${runwayMonthsAtAverage === null ? '' : ` — about ${runwayMonthsAtAverage} month${runwayMonthsAtAverage === 1 ? '' : 's'}`}`,
+    );
+    lines.push(
+      `Minimum monthly spend: ${f(minimumMonthlySpend ?? 0)}${runwayMonthsAtMinimum === null ? '' : ` — about ${runwayMonthsAtMinimum} month${runwayMonthsAtMinimum === 1 ? '' : 's'}`}`,
+    );
   }
-  lines.push(`Days of Buffering: ${engineDays.days === null ? '— (needs at least 15 days of spending history)' : `${engineDays.days} days`}`);
-  lines.push(`Age of Money: ${current?.ageOfMoney === null || current?.ageOfMoney === undefined ? '—' : `${current.ageOfMoney} days`}`);
+  lines.push(
+    `Days of Buffering: ${engineDays.days === null ? '— (needs at least 15 days of spending history)' : `${engineDays.days} days`}`,
+  );
+  lines.push(
+    `Age of Money: ${current?.ageOfMoney === null || current?.ageOfMoney === undefined ? '—' : `${current.ageOfMoney} days`}`,
+  );
   return {
     summary: lines.join('\n'),
     today: view.today,
@@ -221,7 +247,8 @@ export function upcoming(ctx: AgentContext): UpcomingResult {
   const end = lastDayOfMonth(months[months.length - 1]);
   const currentMonth = view.months.find((m) => m.month === thisMonth);
   const catName = new Map(allCategories(view).map((c) => [c.id, c.name]));
-  const setAside = (categoryId: string | null): number | null => (categoryId ? (currentMonth?.categories[categoryId]?.[2] ?? 0) : null);
+  const setAside = (categoryId: string | null): number | null =>
+    categoryId ? (currentMonth?.categories[categoryId]?.[2] ?? 0) : null;
   const reminders = new Set(view.scheduled.filter((s) => s.remind).map((s) => s.id));
   const scheduled: UpcomingItem[] = [];
   for (const s of ledger.schedules) {
@@ -367,7 +394,14 @@ export function goals(ctx: AgentContext): GoalsResult {
   });
   const lines = list.length ? [`Targets for ${thisMonth}: ${list.length}`] : [`No targets are set in this budget.`];
   for (const g of list) {
-    const p = g.progress as { state?: string; asks?: number; underfunded?: number; funded?: number; left?: number; percent?: number } | null;
+    const p = g.progress as {
+      state?: string;
+      asks?: number;
+      underfunded?: number;
+      funded?: number;
+      left?: number;
+      percent?: number;
+    } | null;
     if (!p) {
       lines.push(`  ${g.group ? `${g.group}: ` : ''}${g.category} — ${g.target}`);
       continue;

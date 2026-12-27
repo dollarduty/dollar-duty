@@ -18,31 +18,64 @@ const base = {
   waitingElsewhere: [],
 };
 
-const record = (over: Partial<PhoneRecord> = {}): PhoneRecord => ({ log: emptyLog(), told: [], toldLosses: [], lastAccountId: null, lastSyncAt: null, devices: null, ...over });
+const record = (over: Partial<PhoneRecord> = {}): PhoneRecord => ({
+  log: emptyLog(),
+  told: [],
+  toldLosses: [],
+  lastAccountId: null,
+  lastSyncAt: null,
+  devices: null,
+  ...over,
+});
 
 describe('viewOf', () => {
   it('shows nothing, not loaded, when no budget is open', () => {
-    expect(viewOf(base)).toMatchObject({ path: '', name: '', loaded: false, accounts: [], waiting: 0, earlierChanges: 0, device: '', waitingElsewhere: [] });
+    expect(viewOf(base)).toMatchObject({
+      path: '',
+      name: '',
+      loaded: false,
+      accounts: [],
+      waiting: 0,
+      earlierChanges: 0,
+      device: '',
+      waitingElsewhere: [],
+    });
     expect(viewOf(base).devices).toEqual({ used: 0, limit: 26, level: 'ok', devices: [] });
   });
 
   it('shows the open budget as loaded once its entities are there', () => {
     const synced = new Map<string, Entity>();
-    expect(viewOf({ ...base, path: '/YNAB/Two.ynab4', name: 'Two', synced })).toMatchObject({ path: '/YNAB/Two.ynab4', name: 'Two', loaded: true });
+    expect(viewOf({ ...base, path: '/YNAB/Two.ynab4', name: 'Two', synced })).toMatchObject({
+      path: '/YNAB/Two.ynab4',
+      name: 'Two',
+      loaded: true,
+    });
   });
 
   it('gives the status with the last sync time from the phone record', () => {
-    const v = viewOf({ ...base, path: '/YNAB/Two.ynab4', status: { kind: 'error', problem: { kind: 'offline' } }, rec: record({ lastSyncAt: 42 }) });
+    const v = viewOf({
+      ...base,
+      path: '/YNAB/Two.ynab4',
+      status: { kind: 'error', problem: { kind: 'offline' } },
+      rec: record({ lastSyncAt: 42 }),
+    });
     expect(v.status).toEqual({ kind: 'error', problem: { kind: 'offline' }, lastSync: 42 });
   });
 
   it('passes the device, the migration count and the other budgets through as given', () => {
     const others = [{ name: 'One', waiting: 2 }];
-    expect(viewOf({ ...base, path: '/YNAB/Two.ynab4', device: 'B', earlier: 3, waitingElsewhere: others })).toMatchObject({ device: 'B', earlierChanges: 3, waitingElsewhere: others });
+    expect(
+      viewOf({ ...base, path: '/YNAB/Two.ynab4', device: 'B', earlier: 3, waitingElsewhere: others }),
+    ).toMatchObject({ device: 'B', earlierChanges: 3, waitingElsewhere: others });
   });
 
   it('takes the devices from the phone record, as the sync last reported them', () => {
-    const devices = { used: 1, limit: 26, level: 'ok' as const, devices: [{ letter: 'A', name: 'Mac', kind: 'desktop' as const, thisBrowser: false }] };
+    const devices = {
+      used: 1,
+      limit: 26,
+      level: 'ok' as const,
+      devices: [{ letter: 'A', name: 'Mac', kind: 'desktop' as const, thisBrowser: false }],
+    };
     expect(viewOf({ ...base, path: '/YNAB/Two.ynab4', rec: record({ devices }) }).devices).toEqual(devices);
   });
 });

@@ -4,13 +4,27 @@ import { addMonths, type BudgetNumbers, hasRealData } from '../../core/math';
 import type { Month } from '../model';
 
 export type QuickBudget =
-  | 'budgeted-last-month' | 'outflows-last-month' | 'average' | 'average-year' | 'scheduled' | 'balance-to-zero' | 'zero';
+  | 'budgeted-last-month'
+  | 'outflows-last-month'
+  | 'average'
+  | 'average-year'
+  | 'scheduled'
+  | 'balance-to-zero'
+  | 'zero';
 
 /** `months`, on averages only: how many the average is over. */
-export interface Suggestion { kind: QuickBudget; amount: number; months?: number }
+export interface Suggestion {
+  kind: QuickBudget;
+  amount: number;
+  months?: number;
+}
 
 /** In currency units; `spent` is positive when money went out. */
-export interface QuickCell { budgeted: number; spent: number; balance: number }
+export interface QuickCell {
+  budgeted: number;
+  spent: number;
+  balance: number;
+}
 
 /** Months are yyyy-mm. */
 export interface QuickSource {
@@ -97,7 +111,13 @@ export function cellSuggestions(s: QuickSource, month: string, categoryId: strin
 }
 
 /** The budget amounts to change in a month, by category. Only `zero` touches one that already has an amount. */
-export function monthFill(s: QuickSource, kind: QuickBudget, month: string, categoryIds: string[], today: string): [string, number][] {
+export function monthFill(
+  s: QuickSource,
+  kind: QuickBudget,
+  month: string,
+  categoryIds: string[],
+  today: string,
+): [string, number][] {
   const isEmpty = (id: string) => cellOf(s, month, id).budgeted === 0;
   if (kind === 'zero') return categoryIds.filter((id) => !isEmpty(id)).map((id) => [id, 0]);
   const amountOf = amountsOf(s, kind, month, today);
@@ -125,7 +145,11 @@ export function fromMonths(months: Month[], digits: number): QuickSource {
  * The budget's numbers (in minor units, as src/engine/core/math.ts works them out) as quick budgeting reads them, with
  * the schedules' outflows of a month by category (src/engine/budget/changes/schedules.ts).
  */
-export function fromNumbers({ months }: BudgetNumbers, digits: number, scheduled: (month: string) => ReadonlyMap<string, number>): QuickSource {
+export function fromNumbers(
+  { months }: BudgetNumbers,
+  digits: number,
+  scheduled: (month: string) => ReadonlyMap<string, number>,
+): QuickSource {
   const byMonth = new Map(months.map((m) => [m.month, m]));
   const unit = (n: number) => n / 10 ** digits || 0;
   return {

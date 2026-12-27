@@ -4,9 +4,28 @@
 export { accountsByKind } from './account-kinds';
 export { AGE_OF_MONEY_WORDS, ageMeasuredOn, dateOfMoney } from './age-of-money';
 export { type CategoryGuess, guessCategory, guessReason } from './category-guess';
-export { categoryMatches, escapeStep, matchPieces, narrowedWords, type NarrowedWords, searchTerms } from './category-search';
+export {
+  categoryMatches,
+  escapeStep,
+  matchPieces,
+  narrowedWords,
+  type NarrowedWords,
+  searchTerms,
+} from './category-search';
 export { DAYS_OF_BUFFERING_WORDS, daysOfBufferingText } from './days-of-buffering';
-export { chipWords, type ChipWords, CLEARED, hasTerm, joinTerms, RECONCILED, sameTerm, splitTerms, toggleTerm, UNCLEARED, withoutTerm } from './filter-terms';
+export {
+  chipWords,
+  type ChipWords,
+  CLEARED,
+  hasTerm,
+  joinTerms,
+  RECONCILED,
+  sameTerm,
+  splitTerms,
+  toggleTerm,
+  UNCLEARED,
+  withoutTerm,
+} from './filter-terms';
 export { foldAllShuts } from './fold-all';
 export { type Ledger, ledgerOf, type LedgerTransaction, type RecordState } from './ledger';
 export { type Figures, figuresOf, type Moved, whatMoved } from './moved';
@@ -15,4 +34,19 @@ export { guessPayee } from './payee-prefill';
 export { importedReminders, liveReminders, REMINDER_WORDS, reminderEntry } from './reminders';
 export { categoryDisplayName, parseSearch, runSearch, type Searchable, searchables, searchContext } from './search';
 export { type SearchSuggestion, searchSuggestions, withSuggestion } from './suggest';
-export { activityOrder, activityParts, type ActivityParts, categorySearch, type MonthRange, notSentIn, olderRows, type Page, readBudget, registerMonths, type Results, runningBalances, searchRows, waitingIn } from './view';
+export {
+  activityOrder,
+  activityParts,
+  type ActivityParts,
+  categorySearch,
+  type MonthRange,
+  notSentIn,
+  olderRows,
+  type Page,
+  readBudget,
+  registerMonths,
+  type Results,
+  runningBalances,
+  searchRows,
+  waitingIn,
+} from './view';

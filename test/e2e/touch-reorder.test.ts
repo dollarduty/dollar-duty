@@ -13,7 +13,11 @@ let page: Page;
 let cdp: CDPSession;
 
 beforeAll(async () => {
-  server = await createServer({ configFile: 'vite.config.ts', server: { port: 0, host: '127.0.0.1' }, logLevel: 'error' });
+  server = await createServer({
+    configFile: 'vite.config.ts',
+    server: { port: 0, host: '127.0.0.1' },
+    logLevel: 'error',
+  });
   await server.listen();
   const address = server.httpServer?.address() as { port: number } | undefined;
   base = `http://127.0.0.1:${address?.port}`;
@@ -41,11 +45,16 @@ beforeEach(async () => {
   cdp = await context.newCDPSession(page);
 }, 60_000);
 
-const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) =>
+  cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
 const sideways = () => page.evaluate(() => (document.querySelector('.dd-budget-page') as HTMLElement).scrollLeft);
 /** The first master category's categories, in order. */
 const firstGroup = () =>
-  page.evaluate(() => [...(document.querySelector('tbody:has(tr.dd-cat)') as HTMLElement).querySelectorAll('tr.dd-cat')].map((r) => r.getAttribute('data-category-row')));
+  page.evaluate(() =>
+    [...(document.querySelector('tbody:has(tr.dd-cat)') as HTMLElement).querySelectorAll('tr.dd-cat')].map((r) =>
+      r.getAttribute('data-category-row'),
+    ),
+  );
 
 /** A finger on the first category's name: held `hold` ms, then moved by (dx, dy) in small steps, and lifted. */
 async function fingerDrag(hold: number, dx: number, dy: number) {
@@ -89,7 +98,9 @@ it('a held category taken to the bottom edge scrolls the budget down, and drops 
   const name = await page.locator('tr.dd-cat [data-name-row]').first().boundingBox();
   if (!name) throw new Error('no category name');
   const [x, y] = [name.x + name.width / 2, name.y + name.height / 2];
-  const bottom = await page.evaluate(() => (document.querySelector('.dd-budget-page') as HTMLElement).getBoundingClientRect().bottom - 10);
+  const bottom = await page.evaluate(
+    () => (document.querySelector('.dd-budget-page') as HTMLElement).getBoundingClientRect().bottom - 10,
+  );
   await touch('touchStart', x, y);
   await page.waitForTimeout(700);
   for (let i = 1; i <= 10; i++) {

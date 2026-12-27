@@ -37,12 +37,16 @@ describe('Date of Money on the phone', () => {
     });
     open.push(plan);
     await tap(plan.root.querySelector('.budget-page:not([inert]) .atb'));
-    const row = [...document.querySelectorAll('.assign-summary button.ios-row')].find((r) => r.textContent?.includes('Age of Money')) as HTMLButtonElement;
+    const row = [...document.querySelectorAll('.assign-summary button.ios-row')].find((r) =>
+      r.textContent?.includes('Age of Money'),
+    ) as HTMLButtonElement;
     expect(row.getAttribute('aria-expanded')).toBe('false');
     expect(document.querySelector('.assign-summary')!.textContent).not.toContain('Date of Money');
     await tap(row);
     expect(row.getAttribute('aria-expanded')).toBe('true');
-    const dateRow = [...document.querySelectorAll('.assign-summary .summary-row')].find((r) => r.textContent?.includes('Date of Money'));
+    const dateRow = [...document.querySelectorAll('.assign-summary .summary-row')].find((r) =>
+      r.textContent?.includes('Date of Money'),
+    );
     expect(dateRow?.textContent).toBe('Date of Money10/01/2026');
     await tap(row);
     expect(document.querySelector('.assign-summary')!.textContent).not.toContain('Date of Money');

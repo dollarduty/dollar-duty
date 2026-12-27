@@ -12,7 +12,17 @@ const middle = (el: Element) => {
   return r.left + r.width / 2;
 };
 
-const Round = ({ label, onPress, disabled, children }: { label: string; onPress: () => void; disabled?: boolean; children: ReactNode }) => (
+const Round = ({
+  label,
+  onPress,
+  disabled,
+  children,
+}: {
+  label: string;
+  onPress: () => void;
+  disabled?: boolean;
+  children: ReactNode;
+}) => (
   <button type="button" className="landing-round" aria-label={label} disabled={disabled} onClick={onPress}>
     <svg viewBox="0 0 24 24" aria-hidden="true">
       {children}

@@ -16,10 +16,27 @@ import { type TransactionChanges, transactionChanges } from './transactions';
 type Of<Kinds> = Kinds[keyof Kinds];
 
 /** One change made on the screens. Transactions go by id, so a change always applies to the budget as it is now. */
-export type Change = Of<TransactionChanges> | Of<MatchingChanges> | Of<BudgetingChanges> | Of<AccountChanges> | CategoryChange | PayeeChange | ReconcileChange | ScheduleChange;
+export type Change =
+  | Of<TransactionChanges>
+  | Of<MatchingChanges>
+  | Of<BudgetingChanges>
+  | Of<AccountChanges>
+  | CategoryChange
+  | PayeeChange
+  | ReconcileChange
+  | ScheduleChange;
 
 /** Every kind of change, by the key that names it. */
-const HANDLERS = { ...transactionChanges, ...matchingChanges, ...budgetingChanges, ...accountChanges, ...categoryChanges, ...payeeChanges, ...reconcileChanges, ...scheduleChanges };
+const HANDLERS = {
+  ...transactionChanges,
+  ...matchingChanges,
+  ...budgetingChanges,
+  ...accountChanges,
+  ...categoryChanges,
+  ...payeeChanges,
+  ...reconcileChanges,
+  ...scheduleChanges,
+};
 
 /** Keys that name one kind of change and are only a part of another: the other is looked for first. */
 const ALSO_PARTS: readonly string[] = ['move', 'moveTo', 'note'];
@@ -41,7 +58,10 @@ const lastIndex = <T>(xs: T[], test: (x: T) => boolean) => {
 };
 
 /** The entities a step touches, to tell whether an undo can simply cancel the step before it. */
-const keysOf = (log: Log, step: Step) => [...(log.acts.find((a) => a.id === step.act)?.facts.map((f) => f.key) ?? []), ...(step.id ? [step.id] : [])];
+const keysOf = (log: Log, step: Step) => [
+  ...(log.acts.find((a) => a.id === step.act)?.facts.map((f) => f.key) ?? []),
+  ...(step.id ? [step.id] : []),
+];
 
 export interface Recorded {
   log: Log;
@@ -55,11 +75,20 @@ export interface Recorded {
 }
 
 /** Records a change made on the screens, against the budget as the screens show it. `modes` is how payees fill in an import's categories. */
-export function record(log: Log, change: Change, synced: ReadonlyMap<string, Entity>, ids: Ids, modes: PayeeModes = {}, formats?: Entries): Recorded {
+export function record(
+  log: Log,
+  change: Change,
+  synced: ReadonlyMap<string, Entity>,
+  ids: Ids,
+  modes: PayeeModes = {},
+  formats?: Entries,
+): Recorded {
   const out = workOut(workOn(synced, log, ids, modes, formats), change);
   if ('takesBack' in out) {
     const undone = toggle(log, out.takesBack, synced, ids);
-    return undone && !undone.refused ? { log: undone.log, done: out.done, entry: out.takesBack } : { log, done: null, entry: '' };
+    return undone && !undone.refused
+      ? { log: undone.log, done: out.done, entry: out.takesBack }
+      : { log, done: null, entry: '' };
   }
   const { done, imported } = out;
   if (!('facts' in out)) return { log, done, entry: '', imported };
@@ -72,7 +101,13 @@ export function record(log: Log, change: Change, synced: ReadonlyMap<string, Ent
     if (a.label) listed++;
     return needed.has(a.id) || (a.label !== '' && listed <= HISTORY);
   });
-  return { log: { ...log, acts, steps: [...log.steps, { act: act.id, dir: 'do' }] }, done, entry: act.id, accountId: out.accountId, imported };
+  return {
+    log: { ...log, acts, steps: [...log.steps, { act: act.id, dir: 'do' }] },
+    done,
+    entry: act.id,
+    accountId: out.accountId,
+    imported,
+  };
 }
 
 /**
@@ -80,21 +115,36 @@ export function record(log: Log, change: Change, synced: ReadonlyMap<string, Ent
  * holds what it would replace, the same check the upload makes against what desktop has. Null when there is
  * no such act.
  */
-export function toggle(log: Log, actId: string, synced: ReadonlyMap<string, Entity>, ids: Ids): { log: Log; refused?: true; undone: boolean } | null {
+export function toggle(
+  log: Log,
+  actId: string,
+  synced: ReadonlyMap<string, Entity>,
+  ids: Ids,
+): { log: Log; refused?: true; undone: boolean } | null {
   const act = log.acts.find((a) => a.id === actId);
   if (!act) return null;
   const dir = act.undone ? 'redo' : 'undo';
-  const step: Step = { act: actId, dir, ...(act.facts.some((f) => f.field === 'tx' && sides(f, dir).want !== null) && { id: ids.entityId() }) };
+  const step: Step = {
+    act: actId,
+    dir,
+    ...(act.facts.some((f) => f.field === 'tx' && sides(f, dir).want !== null) && { id: ids.entityId() }),
+  };
   const mark = (changes: Partial<Act>) => log.acts.map((a) => (a.id === actId ? { ...a, ...changes } : a));
-  if (apply(new Replica({ device: 'phone' }, synced as Map<string, Entity>), { ...log, steps: [...log.steps, step] }).at(-1) === 'refused') {
+  if (
+    apply(new Replica({ device: 'phone' }, synced as Map<string, Entity>), { ...log, steps: [...log.steps, step] }).at(
+      -1,
+    ) === 'refused'
+  ) {
     return { log: { ...log, acts: mark({ blocked: 'Changed since' }) }, refused: true, undone: act.undone };
   }
   // Straight after the step it reverses, with nothing since touching the same things, the two cancel out.
   const flying = log.flight?.outcomes.length ?? 0;
   const last = lastIndex(log.steps, (s) => s.act === actId);
   const keys = new Set(last < 0 ? [] : keysOf(log, log.steps[last]));
-  const cancels = last >= flying && (log.steps[last].dir === 'undo') !== (dir === 'undo') && log.steps.slice(last + 1).every((s) => !keysOf(log, s).some((k) => keys.has(k)));
+  const cancels =
+    last >= flying &&
+    (log.steps[last].dir === 'undo') !== (dir === 'undo') &&
+    log.steps.slice(last + 1).every((s) => !keysOf(log, s).some((k) => keys.has(k)));
   const steps = cancels ? log.steps.filter((_, i) => i !== last) : [...log.steps, step];
   return { log: { ...log, steps, acts: mark({ undone: !act.undone, blocked: undefined }) }, undone: !act.undone };
 }
-

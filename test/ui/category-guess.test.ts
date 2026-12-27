@@ -10,7 +10,15 @@ import { entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry
 import { blankRow, pickPayee } from '../../src/desktop/model/register';
 
 const cat = (id: string, name: string, group = 'Everyday', income = false): Category => ({ id, name, group, income });
-const payee = (id: string, name: string, autoFillCategoryId: string | null, rules: Payee['rules'] = []): Payee => ({ id, name, autoFillCategoryId, autoFillMemo: '', autoFillAmount: 0, rules, used: true });
+const payee = (id: string, name: string, autoFillCategoryId: string | null, rules: Payee['rules'] = []): Payee => ({
+  id,
+  name,
+  autoFillCategoryId,
+  autoFillMemo: '',
+  autoFillAmount: 0,
+  rules,
+  used: true,
+});
 
 const categories = [
   cat('GROC', 'Groceries'),
@@ -39,11 +47,19 @@ describe('guessCategory', () => {
   });
 
   it('takes the category of a payee whose rename rule matches', () => {
-    expect(guessCategory('STARBUCKS STORE 00123', lists)).toMatchObject({ categoryId: 'DINE', why: 'rule', like: 'Starbucks' });
+    expect(guessCategory('STARBUCKS STORE 00123', lists)).toMatchObject({
+      categoryId: 'DINE',
+      why: 'rule',
+      like: 'Starbucks',
+    });
   });
 
   it('takes the category of a payee with a like name', () => {
-    expect(guessCategory('TRADER JOES #552 PORTLAND', lists)).toMatchObject({ categoryId: 'GROC', why: 'similar', like: "Trader Joe's" });
+    expect(guessCategory('TRADER JOES #552 PORTLAND', lists)).toMatchObject({
+      categoryId: 'GROC',
+      why: 'similar',
+      like: "Trader Joe's",
+    });
   });
 
   it('does not call payees alike on one general word, nor when they disagree', () => {
@@ -76,13 +92,37 @@ describe('guessCategory', () => {
   });
 
   it('leaves the payee itself out', () => {
-    expect(guessCategory('Starbucks', { ...lists, payees: [payee('SB', 'Starbucks', 'DINE')] }, 'SB')).toMatchObject({ why: 'keyword' });
+    expect(guessCategory('Starbucks', { ...lists, payees: [payee('SB', 'Starbucks', 'DINE')] }, 'SB')).toMatchObject({
+      why: 'keyword',
+    });
   });
 });
 
-const account = (id: string, onBudget: boolean) => ({ id, name: id, onBudget, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false });
-const view = { ...lists, accounts: [account('CHK', true), account('HOUSE', false)], currency: currencyOf('en_US', null, 'en_US') } as unknown as Lists;
-const phonePick = (form: ReturnType<typeof initialForm>, name: string, id: string | null = null) => entryReducer(form, { type: 'pickPayee', payee: { id, name }, lists: view, autofill: DESKTOP_AUTOFILL, fresh: true });
+const account = (id: string, onBudget: boolean) => ({
+  id,
+  name: id,
+  onBudget,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+});
+const view = {
+  ...lists,
+  accounts: [account('CHK', true), account('HOUSE', false)],
+  currency: currencyOf('en_US', null, 'en_US'),
+} as unknown as Lists;
+const phonePick = (form: ReturnType<typeof initialForm>, name: string, id: string | null = null) =>
+  entryReducer(form, { type: 'pickPayee', payee: { id, name }, lists: view, autofill: DESKTOP_AUTOFILL, fresh: true });
 
 describe('the phone fills in a guess, marked Suggested', () => {
   const blank = () => initialForm(null, 'CHK', '2026-12-11');
@@ -98,7 +138,11 @@ describe('the phone fills in a guess, marked Suggested', () => {
   });
 
   it('drops the mark once a category is picked, and keeps that pick over the next payee', () => {
-    const picked = entryReducer(phonePick(blank(), 'Kroger 0412'), { type: 'pickCategory', categoryId: 'DINE', income: false });
+    const picked = entryReducer(phonePick(blank(), 'Kroger 0412'), {
+      type: 'pickCategory',
+      categoryId: 'DINE',
+      income: false,
+    });
     expect([picked.categoryId, picked.categoryGuess]).toEqual(['DINE', null]);
     expect(phonePick(picked, 'Shell Oil').categoryId).toBe('DINE');
   });
@@ -113,24 +157,40 @@ describe('the phone fills in a guess, marked Suggested', () => {
   it('guesses nothing off budget, for a transfer, or with the category box off', () => {
     expect(phonePick(initialForm(null, 'HOUSE', '2026-12-11'), 'Kroger').categoryId).toBe('');
     expect(phonePick({ ...blank(), kind: 'transfer' }, 'Kroger').categoryId).toBe('');
-    const off = entryReducer(blank(), { type: 'pickPayee', payee: { id: null, name: 'Kroger' }, lists: view, autofill: { ...DESKTOP_AUTOFILL, category: false }, fresh: true });
+    const off = entryReducer(blank(), {
+      type: 'pickPayee',
+      payee: { id: null, name: 'Kroger' },
+      lists: view,
+      autofill: { ...DESKTOP_AUTOFILL, category: false },
+      fresh: true,
+    });
     expect(off.categoryId).toBe('');
   });
 });
 
 describe('the desktop row fills in the same guess', () => {
-  const pick = (name: string, id: string | null = null, row = blankRow('CHK', '2026-12-11')) => pickPayee(row, { payee: { id, name } }, view, DESKTOP_AUTOFILL);
+  const pick = (name: string, id: string | null = null, row = blankRow('CHK', '2026-12-11')) =>
+    pickPayee(row, { payee: { id, name } }, view, DESKTOP_AUTOFILL);
 
   it('fills and marks a new payee’s guess, and leaves a payee’s own unmarked', () => {
     expect([pick('Kroger 0412').categoryId, pick('Kroger 0412').categoryGuess?.why]).toEqual(['GROC', 'keyword']);
-    expect([pick("Trader Joe's", 'TJ').categoryId, pick("Trader Joe's", 'TJ').categoryGuess ?? null]).toEqual(['GROC', null]);
+    expect([pick("Trader Joe's", 'TJ').categoryId, pick("Trader Joe's", 'TJ').categoryGuess ?? null]).toEqual([
+      'GROC',
+      null,
+    ]);
   });
 
   it('keeps its guess for the next payee unless that payee has its own, and never replaces a category the person chose', () => {
-    expect(pick('Barber Shop', null, pick('Kroger 0412'))).toMatchObject({ categoryId: 'GROC', categoryGuess: { why: 'keyword' } });
+    expect(pick('Barber Shop', null, pick('Kroger 0412'))).toMatchObject({
+      categoryId: 'GROC',
+      categoryGuess: { why: 'keyword' },
+    });
     expect(pick('Shell Oil', null, pick('Kroger 0412')).categoryId).toBe('GROC');
     expect(pick('Shop 2', 'S2', pick('Kroger 0412'))).toMatchObject({ categoryId: 'RENT', categoryGuess: null });
-    expect(pickPayee(pick('Kroger 0412'), { transferTo: 'HOUSE' } as never, view, DESKTOP_AUTOFILL)).toMatchObject({ categoryId: null, categoryGuess: null });
+    expect(pickPayee(pick('Kroger 0412'), { transferTo: 'HOUSE' } as never, view, DESKTOP_AUTOFILL)).toMatchObject({
+      categoryId: null,
+      categoryGuess: null,
+    });
     expect(pick('Kroger', null, { ...blankRow('CHK', '2026-12-11'), categoryId: 'RENT' }).categoryId).toBe('RENT');
     expect(pick('Kroger', null, blankRow('HOUSE', '2026-12-11')).categoryId).toBeNull();
   });

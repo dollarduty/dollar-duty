@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { currencyOf } from '../../src/engine/core/currency';
 import { typedSum } from '../../src/engine/edit';
 import { applyTillKey } from '../../src/ui/kit/keys';
-import { type EntryAction, type EntryForm, entryReducer, initialForm, settlePad } from '../../src/ui/sheets/entry/entry-form';
+import {
+  type EntryAction,
+  type EntryForm,
+  entryReducer,
+  initialForm,
+  settlePad,
+} from '../../src/ui/sheets/entry/entry-form';
 
 const TODAY = '2026-12-07';
 const money = currencyOf('en_US', null, 'en_US');

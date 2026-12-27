@@ -6,7 +6,9 @@ const browser = (width: number, height: number) => ({
   headless: true,
   provider: 'playwright',
   viewport: { width, height },
-  instances: [{ browser: 'chromium', context: { locale: 'en-US', timezoneId: 'Asia/Calcutta', reducedMotion: 'reduce' } }],
+  instances: [
+    { browser: 'chromium', context: { locale: 'en-US', timezoneId: 'Asia/Calcutta', reducedMotion: 'reduce' } },
+  ],
 });
 
 // `npm test` runs the unit tests. `npm run test:stories` plays every story in Chromium, with the money and accessibility
@@ -21,7 +23,11 @@ export default defineConfig({
           name: 'unit',
           include: ['test/**/*.test.ts'],
           // The production build takes most of a minute: CI runs it, and CI=1 npm test does.
-          exclude: ['**/node_modules/**', 'test/e2e/**', ...(process.env.CI ? [] : ['test/tooling/one-build.test.ts', 'test/desktop/dev-server.test.ts'])],
+          exclude: [
+            '**/node_modules/**',
+            'test/e2e/**',
+            ...(process.env.CI ? [] : ['test/tooling/one-build.test.ts', 'test/desktop/dev-server.test.ts']),
+          ],
           // Node 25 and later has a localStorage of its own; the tests bring theirs.
           poolOptions: { forks: { execArgv: ['--no-experimental-webstorage'] } },
         },
@@ -35,7 +41,12 @@ export default defineConfig({
         extends: './vite.config.ts',
         plugins: [storybookTest({ configDir: '.storybook-desktop' })],
         // Each story is checked again at three widths; the biggest budget needs more than 15 s for it.
-        test: { name: 'storybook-desktop', setupFiles: ['.storybook-desktop/vitest.setup.ts'], testTimeout: process.env.CI ? 90_000 : 30_000, browser: browser(1440, 900) },
+        test: {
+          name: 'storybook-desktop',
+          setupFiles: ['.storybook-desktop/vitest.setup.ts'],
+          testTimeout: process.env.CI ? 90_000 : 30_000,
+          browser: browser(1440, 900),
+        },
       },
     ],
   },

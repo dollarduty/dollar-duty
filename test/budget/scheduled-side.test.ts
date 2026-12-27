@@ -4,7 +4,13 @@ import { describe, expect, it } from 'vitest';
 import { scheduledSide } from '../../src/engine/budget/model';
 import { registerSchedules } from '../../src/desktop/model/scheduled';
 
-const transfer = { accountId: 'SAV', accountName: 'Savings', transferAccountId: 'CHK', payee: 'Transfer : Checking', amount: -200 };
+const transfer = {
+  accountId: 'SAV',
+  accountName: 'Savings',
+  transferAccountId: 'CHK',
+  payee: 'Transfer : Checking',
+  amount: -200,
+};
 const plain = { accountId: 'CHK', accountName: 'Checking', transferAccountId: null, payee: 'Acme Corp', amount: 3200 };
 
 describe('scheduledSide', () => {

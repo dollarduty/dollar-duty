@@ -17,7 +17,9 @@ describe('the first read of a budget lists its categories', () => {
       if (p) seen.push(p);
     });
     const opened = await budgets.open(BUDGET);
-    const outlined = seen.filter((p): p is Extract<SyncProgress, { step: 'changes' }> => p.step === 'changes' && !!p.outline);
+    const outlined = seen.filter(
+      (p): p is Extract<SyncProgress, { step: 'changes' }> => p.step === 'changes' && !!p.outline,
+    );
     expect(outlined.length).toBeGreaterThan(0);
     const { outline } = outlined[0];
     const view = opened.view();
@@ -29,7 +31,10 @@ describe('the first read of a budget lists its categories', () => {
 });
 
 describe('outlineOf', () => {
-  const e = (entityId: string, entityType: string, more: Record<string, unknown>): [string, Entity] => [entityId, { entityId, entityType, ...more }];
+  const e = (entityId: string, entityType: string, more: Record<string, unknown>): [string, Entity] => [
+    entityId,
+    { entityId, entityType, ...more },
+  ];
   const file = new Map([
     e('M-2', 'masterCategory', { name: 'Fun', sortableIndex: 20 }),
     e('M-1', 'masterCategory', { name: 'Bills', sortableIndex: 10 }),
@@ -42,7 +47,11 @@ describe('outlineOf', () => {
 
   it('lists groups and categories in desktop order, without deleted ones, the hidden apart', () => {
     const { categories, hiddenCategories } = outlineOf(file, 'ynab4');
-    expect(categories.filter((c) => !c.income).map((c) => `${c.group}/${c.name}`)).toEqual(['Bills/Rent', 'Bills/Water', 'Fun/Movies']);
+    expect(categories.filter((c) => !c.income).map((c) => `${c.group}/${c.name}`)).toEqual([
+      'Bills/Rent',
+      'Bills/Water',
+      'Fun/Movies',
+    ]);
     expect(hiddenCategories.map((c) => c.id)).toEqual(['C-5']);
   });
 

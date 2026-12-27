@@ -66,14 +66,22 @@ export const BUDGET_SIZES_KEY = 'dd.desktop.budgetSizes';
 export type BudgetSizes = { chips: number; actions: number; dates: string; more: boolean };
 
 const LOCALE = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{1,8}){0,6}$/;
-const sized = (n: unknown, most: number): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= most;
+const sized = (n: unknown, most: number): n is number =>
+  typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= most;
 
 /** A stored record, or null if it is missing, damaged or out of range: a stored value is never drawn as it is. */
 export function parseBudgetSizes(stored: string | null): BudgetSizes | null {
   if (!stored) return null;
   try {
     const raw = JSON.parse(stored) as Partial<Record<keyof BudgetSizes, unknown>> | null;
-    if (!raw || !sized(raw.chips, 2000) || !sized(raw.actions, 2000) || typeof raw.dates !== 'string' || !LOCALE.test(raw.dates)) return null;
+    if (
+      !raw ||
+      !sized(raw.chips, 2000) ||
+      !sized(raw.actions, 2000) ||
+      typeof raw.dates !== 'string' ||
+      !LOCALE.test(raw.dates)
+    )
+      return null;
     return { chips: raw.chips, actions: raw.actions, dates: raw.dates, more: raw.more === true };
   } catch {
     return null;
@@ -100,7 +108,14 @@ export function parseSidebarShape(stored: string | null): SidebarShape | null {
     for (const g of raw) {
       const title = (g as { title?: unknown })?.title;
       const rows = (g as { rows?: unknown })?.rows;
-      if (typeof title !== 'string' || !GROUP_TITLES.includes(title) || typeof rows !== 'number' || !Number.isInteger(rows) || rows < 0) return null;
+      if (
+        typeof title !== 'string' ||
+        !GROUP_TITLES.includes(title) ||
+        typeof rows !== 'number' ||
+        !Number.isInteger(rows) ||
+        rows < 0
+      )
+        return null;
       shape.push({ title, rows: Math.min(rows, MOST_ROWS) });
     }
     return shape;

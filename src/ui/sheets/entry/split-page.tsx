@@ -53,7 +53,11 @@ export function SplitPage({
               <Chevron />
             </button>
             {needsCategory && (
-              <button type="button" className="ios-row" onClick={() => dispatch({ type: 'editLineCategory', index: i })}>
+              <button
+                type="button"
+                className="ios-row"
+                onClick={() => dispatch({ type: 'editLineCategory', index: i })}
+              >
                 <span className="ios-row-label">Category</span>
                 <span className="ios-row-value">{nameOf(l.categoryId) ?? 'None'}</span>
                 <Chevron />
@@ -64,9 +68,23 @@ export function SplitPage({
               <span className="split-sign">
                 {l.inflow ? 'Inflow' : 'Outflow'}
                 <svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                  <path d="M8 9l4-4 4 4M8 15l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                  <path
+                    d="M8 9l4-4 4 4M8 15l4 4 4-4"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
                 </svg>
-                <select className="ios-overlay-select" aria-label={`${label} direction`} value={l.inflow ? 'in' : 'out'} onChange={(e) => dispatch({ type: 'line', index: i, set: { inflow: e.currentTarget.value === 'in' } })}>
+                <select
+                  className="ios-overlay-select"
+                  aria-label={`${label} direction`}
+                  value={l.inflow ? 'in' : 'out'}
+                  onChange={(e) =>
+                    dispatch({ type: 'line', index: i, set: { inflow: e.currentTarget.value === 'in' } })
+                  }
+                >
                   <option value="out">Outflow</option>
                   <option value="in">Inflow</option>
                 </select>
@@ -81,10 +99,21 @@ export function SplitPage({
               />
             </div>
             <label className="ios-row">
-              <input className="ios-field" value={l.memo} placeholder="Memo" aria-label={`${label} memo`} enterKeyHint="done" onInput={(e) => dispatch({ type: 'line', index: i, set: { memo: e.currentTarget.value } })} />
+              <input
+                className="ios-field"
+                value={l.memo}
+                placeholder="Memo"
+                aria-label={`${label} memo`}
+                enterKeyHint="done"
+                onInput={(e) => dispatch({ type: 'line', index: i, set: { memo: e.currentTarget.value } })}
+              />
             </label>
             {lines.length > 1 && (
-              <button type="button" className="ios-row destructive" onClick={() => dispatch({ type: 'removeLine', index: i })}>
+              <button
+                type="button"
+                className="ios-row destructive"
+                onClick={() => dispatch({ type: 'removeLine', index: i })}
+              >
                 Remove {label}
               </button>
             )}
@@ -97,7 +126,11 @@ export function SplitPage({
         </button>
       </Section>
       <p className="ios-section-footer" role="status">
-        {!Number.isFinite(remaining) ? 'Enter the amount first.' : remaining === 0 ? 'All of the amount is assigned.' : `${money(Math.abs(remaining))} ${Math.sign(remaining) === Math.sign(total) ? 'left to assign' : 'more than the amount'}.`}
+        {!Number.isFinite(remaining)
+          ? 'Enter the amount first.'
+          : remaining === 0
+            ? 'All of the amount is assigned.'
+            : `${money(Math.abs(remaining))} ${Math.sign(remaining) === Math.sign(total) ? 'left to assign' : 'more than the amount'}.`}
       </p>
       <Section>
         <button type="button" className="ios-row tinted" onClick={onUnsplit}>
@@ -111,7 +144,14 @@ export function SplitPage({
 function Chevron() {
   return (
     <svg className="rtl-mirror ios-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path d="M9 4.5l7.5 7.5L9 19.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 4.5l7.5 7.5L9 19.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

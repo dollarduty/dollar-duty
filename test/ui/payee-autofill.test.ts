@@ -7,8 +7,33 @@ import type { Payee } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry/entry-form';
 
-const account = (id: string, onBudget: boolean) => ({ id, name: id, onBudget, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false });
-const shop: Payee = { id: 'P1', name: 'Shop', autoFillCategoryId: 'FOOD', autoFillMemo: 'weekly', autoFillAmount: -42.5, rules: [], used: true };
+const account = (id: string, onBudget: boolean) => ({
+  id,
+  name: id,
+  onBudget,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+});
+const shop: Payee = {
+  id: 'P1',
+  name: 'Shop',
+  autoFillCategoryId: 'FOOD',
+  autoFillMemo: 'weekly',
+  autoFillAmount: -42.5,
+  rules: [],
+  used: true,
+};
 const lists = {
   accounts: [account('CHK', true), account('HOUSE', false)],
   categories: [{ id: 'FOOD', name: 'Groceries', group: 'Everyday', income: false }],
@@ -16,7 +41,8 @@ const lists = {
   currency: currencyOf('en_US', null, 'en_US'),
 } as unknown as Lists;
 const ALL = { category: true, memo: true, amount: true };
-const pick = (form: ReturnType<typeof initialForm>, autofill = ALL, fresh = true) => entryReducer(form, { type: 'pickPayee', payee: { id: 'P1', name: 'Shop' }, lists, autofill, fresh });
+const pick = (form: ReturnType<typeof initialForm>, autofill = ALL, fresh = true) =>
+  entryReducer(form, { type: 'pickPayee', payee: { id: 'P1', name: 'Shop' }, lists, autofill, fresh });
 
 describe('payee autofill', () => {
   it('fills in only the category by default, as desktop does', () => {

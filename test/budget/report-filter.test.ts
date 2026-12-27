@@ -2,18 +2,65 @@
 // total leaves out is named with its amount, and a category added later still counts (made-up figures).
 import { describe, expect, it } from 'vitest';
 import { emptyLog } from '../../src/engine/budget/changes/log';
-import { excludedFrom, excludeRow, includeAll, includeRow, isRowExcluded, listLabel, payeeItems, toggleAll, toggleShown } from '../../src/engine/budget/reports/report-filter';
-import { buildReport, type ReportFilter, type ReportKind, reportChoices, reportItems } from '../../src/engine/budget/reports/reports';
+import {
+  excludedFrom,
+  excludeRow,
+  includeAll,
+  includeRow,
+  isRowExcluded,
+  listLabel,
+  payeeItems,
+  toggleAll,
+  toggleShown,
+} from '../../src/engine/budget/reports/report-filter';
+import {
+  buildReport,
+  type ReportFilter,
+  type ReportKind,
+  reportChoices,
+  reportItems,
+} from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
 
-const tx = (entityId: string, amount: number, e: Partial<Entity>): Entity => ({ entityType: 'transaction', entityId, accountId: 'ACC', date: '2026-10-05', amount, cleared: 'Uncleared', accepted: true, ...e }) as Entity;
-const category = (entityId: string, name: string, masterCategoryId: string, sortableIndex: number) => ({ entityType: 'category', entityId, name, type: 'OUTFLOW', masterCategoryId, sortableIndex });
+const tx = (entityId: string, amount: number, e: Partial<Entity>): Entity =>
+  ({
+    entityType: 'transaction',
+    entityId,
+    accountId: 'ACC',
+    date: '2026-10-05',
+    amount,
+    cleared: 'Uncleared',
+    accepted: true,
+    ...e,
+  }) as Entity;
+const category = (entityId: string, name: string, masterCategoryId: string, sortableIndex: number) => ({
+  entityType: 'category',
+  entityId,
+  name,
+  type: 'OUTFLOW',
+  masterCategoryId,
+  sortableIndex,
+});
 const budget = (more: object[] = []): Map<string, Entity> =>
   new Map(
     [
       { entityType: 'budgetMetaData', entityId: 'META', currencyLocale: 'en_US', dateLocale: 'en_US' },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
-      { entityType: 'account', entityId: 'SAV', accountName: 'Savings', accountType: 'Savings', onBudget: false, sortableIndex: 2 },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Bank',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
+      {
+        entityType: 'account',
+        entityId: 'SAV',
+        accountName: 'Savings',
+        accountType: 'Savings',
+        onBudget: false,
+        sortableIndex: 2,
+      },
       { entityType: 'masterCategory', entityId: 'BIG', name: 'Big things', type: 'OUTFLOW', sortableIndex: 1 },
       { entityType: 'masterCategory', entityId: 'DAILY', name: 'Daily', type: 'OUTFLOW', sortableIndex: 2 },
       category('ROOF', 'New roof', 'BIG', 1),
@@ -46,7 +93,8 @@ const TODAY = '2026-10-26';
 const ALL: ReportFilter = { from: '2026-10', to: '2026-10', accounts: null, categories: null, payees: null };
 const choices = reportChoices(budget(), emptyLog(), TODAY);
 const read = (kind: ReportKind, f: ReportFilter, m = budget()) => buildReport(m, emptyLog(), kind, f, TODAY);
-const total = (kind: ReportKind, f: ReportFilter, label = 'TOTAL', m = budget()) => read(kind, f, m).rows.find((r) => r.kind === 'total' && r.label === label)?.total;
+const total = (kind: ReportKind, f: ReportFilter, label = 'TOTAL', m = budget()) =>
+  read(kind, f, m).rows.find((r) => r.kind === 'total' && r.label === label)?.total;
 const roof = excludeRow(ALL, { key: 'ROOF', isGroup: false }, 'category', choices);
 const words = { all: 'All categories', one: 'category', many: 'categories' };
 const categories = choices.groups.flatMap((g) => g.categories);
@@ -54,10 +102,12 @@ const categories = choices.groups.flatMap((g) => g.categories);
 describe('excluding a row', () => {
   it('takes a category out of every report, its split lines too, and leaves income alone', () => {
     expect(total('spending-by-category', ALL)).toBe(9747);
-    for (const kind of ['spending-by-category', 'spending-by-payee', 'spending-trends'] as const) expect(total(kind, roof)).toBe(687);
+    for (const kind of ['spending-by-category', 'spending-by-payee', 'spending-trends'] as const)
+      expect(total(kind, roof)).toBe(687);
     expect(total('income-expense', roof, 'Total Income')).toBe(3000);
     expect(total('income-expense', roof, 'Net Income')).toBe(3000 - 687);
-    for (const kind of ['spending-by-category', 'spending-by-payee'] as const) expect(reportItems(budget(), emptyLog(), kind, roof, TODAY).reduce((s, i) => s + i.amount, 0)).toBe(687);
+    for (const kind of ['spending-by-category', 'spending-by-payee'] as const)
+      expect(reportItems(budget(), emptyLog(), kind, roof, TODAY).reduce((s, i) => s + i.amount, 0)).toBe(687);
   });
 
   it('still counts a category added later', () => {
@@ -88,7 +138,10 @@ describe('including one row again', () => {
     const two = excludeRow(roof, food, 'category', choices);
     expect(includeRow(two, food, 'category', choices)).toEqual(roof);
     const big = { key: 'BIG', isGroup: true };
-    expect(includeRow(excludeRow(roof, big, 'group', choices), big, 'group', choices)).toEqual({ ...ALL, without: undefined });
+    expect(includeRow(excludeRow(roof, big, 'group', choices), big, 'group', choices)).toEqual({
+      ...ALL,
+      without: undefined,
+    });
     for (const key of ['Shop', 'Transfer : Savings', '']) {
       const row = { key, isGroup: false };
       expect(includeRow(excludeRow(roof, row, 'payee', choices), row, 'payee', choices)).toEqual(roof);
@@ -101,18 +154,37 @@ describe('including one row again', () => {
     expect(isRowExcluded(roof, big, 'group', choices)).toBe(false);
     expect(isRowExcluded(excludeRow(ALL, big, 'group', choices), big, 'group', choices)).toBe(true);
     // Every purchase in Car was the shop's: the row is empty, but it is the payee that is excluded.
-    expect(isRowExcluded(excludeRow(ALL, { key: 'Shop', isGroup: false }, 'payee', choices), { key: 'CAR', isGroup: false }, 'category', choices)).toBe(false);
+    expect(
+      isRowExcluded(
+        excludeRow(ALL, { key: 'Shop', isGroup: false }, 'payee', choices),
+        { key: 'CAR', isGroup: false },
+        'category',
+        choices,
+      ),
+    ).toBe(false);
   });
 });
 
 describe('what the total leaves out', () => {
-  const said = (f: ReportFilter, within: string | null = null) => excludedFrom(f, choices, read('spending-by-category', f), (x) => read('spending-by-category', x), (n) => Math.round(n * 100) / 100, within);
+  const said = (f: ReportFilter, within: string | null = null) =>
+    excludedFrom(
+      f,
+      choices,
+      read('spending-by-category', f),
+      (x) => read('spending-by-category', x),
+      (n) => Math.round(n * 100) / 100,
+      within,
+    );
   it('is named with its amount, and includes again', () => {
     expect(said(ALL)).toBeNull();
     expect(said(roof)).toEqual({ names: 'New roof', count: 1, amount: 9060 });
     const two = excludeRow(roof, { key: 'FOOD', isGroup: false }, 'category', choices);
     expect(said(two)).toEqual({ names: 'New roof and Groceries', count: 2, amount: 9247 });
-    expect(said(excludeRow(two, { key: 'Shop', isGroup: false }, 'payee', choices))).toEqual({ names: 'New roof and 2 more', count: 3, amount: 9747 });
+    expect(said(excludeRow(two, { key: 'Shop', isGroup: false }, 'payee', choices))).toEqual({
+      names: 'New roof and 2 more',
+      count: 3,
+      amount: 9747,
+    });
     expect(includeAll(two)).toEqual({ ...ALL, without: undefined });
   });
   it('inside a group is only what that group leaves out', () => {
@@ -141,7 +213,12 @@ describe('a list filter', () => {
     for (const id of every) f = toggleShown(f, 'categories', id, every);
     expect(f.categories).toBeNull();
     // A row excluded from a chosen few comes back with one tap.
-    const few = excludeRow({ ...ALL, categories: ['FOOD', 'CAR'] }, { key: 'CAR', isGroup: false }, 'category', choices);
+    const few = excludeRow(
+      { ...ALL, categories: ['FOOD', 'CAR'] },
+      { key: 'CAR', isGroup: false },
+      'category',
+      choices,
+    );
     expect(label(few)).toBe('Groceries');
     expect(label(toggleShown(few, 'categories', 'CAR', every))).toBe('2 categories');
   });

@@ -83,12 +83,26 @@ export function kindOf(d: Pick<DeviceFile, 'YNABVersion' | 'deviceType' | 'clien
 }
 
 export function letterUsage(
-  devices: Pick<DeviceFile, 'shortDeviceId' | 'deviceGUID' | 'friendlyName' | 'YNABVersion' | 'deviceType' | 'clientId'>[],
+  devices: Pick<
+    DeviceFile,
+    'shortDeviceId' | 'deviceGUID' | 'friendlyName' | 'YNABVersion' | 'deviceType' | 'clientId'
+  >[],
   myDeviceGUID: string | null,
 ): LetterUsage {
   const rows = devices
-    .map((d) => ({ letter: d.shortDeviceId, name: d.friendlyName ?? '', kind: kindOf(d), thisBrowser: d.deviceGUID === myDeviceGUID, usesLetter: isYnabLetter(d.shortDeviceId) }))
+    .map((d) => ({
+      letter: d.shortDeviceId,
+      name: d.friendlyName ?? '',
+      kind: kindOf(d),
+      thisBrowser: d.deviceGUID === myDeviceGUID,
+      usesLetter: isYnabLetter(d.shortDeviceId),
+    }))
     .sort((a, b) => a.letter.localeCompare(b.letter));
   const used = rows.filter((r) => r.usesLetter).length;
-  return { used, limit: LETTER_LIMIT, level: used >= LETTER_LIMIT ? 'full' : used >= WARN_FROM ? 'warn' : 'ok', devices: rows };
+  return {
+    used,
+    limit: LETTER_LIMIT,
+    level: used >= LETTER_LIMIT ? 'full' : used >= WARN_FROM ? 'warn' : 'ok',
+    devices: rows,
+  };
 }

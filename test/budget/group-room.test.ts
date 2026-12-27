@@ -14,13 +14,20 @@ const budget = (...groups: [string, number][]) =>
   new Map<string, Entity>(
     [
       { entityType: 'masterCategory', entityId: HIDDEN, name: 'Hidden Categories', sortableIndex: -1073741824 },
-      ...groups.map(([entityId, sortableIndex]) => ({ entityType: 'masterCategory', entityId, name: entityId, type: 'OUTFLOW', sortableIndex })),
+      ...groups.map(([entityId, sortableIndex]) => ({
+        entityType: 'masterCategory',
+        entityId,
+        name: entityId,
+        type: 'OUTFLOW',
+        sortableIndex,
+      })),
       { entityType: 'monthlyBudget', entityId: 'MB/2026-01', month: '2026-01-01' },
     ].map((e) => [e.entityId, e as unknown as Entity]),
   );
 let n = 0;
 const ids: Ids = { entityId: () => `ID${++n}`, actId: () => `ACT${++n}`, now: () => 0 };
-const names = (entities: Map<string, Entity>) => readBudget(entities, undefined, {}, ORIGIN_MONTH).groups.map((g) => g.name);
+const names = (entities: Map<string, Entity>) =>
+  readBudget(entities, undefined, {}, ORIGIN_MONTH).groups.map((g) => g.name);
 
 describe('room for a group', () => {
   // Budgets imported before 22 December 2026 have their first group right after desktop's last built-in one (1610612735).
@@ -56,7 +63,12 @@ describe('room for a group', () => {
   });
 
   it('keeps the list in order and leaves a gap, wherever it is made', () => {
-    for (const list of [[-1073741824, 0, 1073741823, 1610612735, 1610612736], [-5, -4, -3, 0, 1, 2, 3], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10], [2147483640, 2147483641, 2147483642]])
+    for (const list of [
+      [-1073741824, 0, 1073741823, 1610612735, 1610612736],
+      [-5, -4, -3, 0, 1, 2, 3],
+      [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10],
+      [2147483640, 2147483641, 2147483642],
+    ])
       for (let at = 0; at < list.length - 1; at++) {
         if (list[at] + 1 !== list[at + 1]) continue;
         const out = makeRoom(list, at);

@@ -3,7 +3,10 @@
 import { describe, expect, test } from 'vitest';
 import { budgetViewKey, shortcuts } from '../../src/desktop/model/menubar';
 
-const key = (code: string, mods: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }>) => ({ code, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods });
+const key = (
+  code: string,
+  mods: Partial<{ metaKey: boolean; ctrlKey: boolean; altKey: boolean; shiftKey: boolean }>,
+) => ({ code, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false, ...mods });
 
 describe("the budget's view keys", () => {
   test('keys: ⌥⌘1 to 3 and ⇧⌘. on a Mac, Ctrl+Alt and Ctrl+Shift elsewhere, by key place so ⌥ needn’t type a digit', () => {

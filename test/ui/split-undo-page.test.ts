@@ -5,7 +5,24 @@ import { expect, it, vi } from 'vitest';
 import { currencyOf } from '../../src/engine/core/currency';
 import { openEntry } from '../support/entry-sheet';
 
-const account = { id: 'CHK', name: 'Checking', onBudget: true, type: 'Checking', note: '', hidden: false, deletable: false, cleared: 0, uncleared: 0, balance: 0, reconciled: 0, lastReconciled: null, nextCheckNumber: 1, toReconcile: [], transactions: [], more: false };
+const account = {
+  id: 'CHK',
+  name: 'Checking',
+  onBudget: true,
+  type: 'Checking',
+  note: '',
+  hidden: false,
+  deletable: false,
+  cleared: 0,
+  uncleared: 0,
+  balance: 0,
+  reconciled: 0,
+  lastReconciled: null,
+  nextCheckNumber: 1,
+  toReconcile: [],
+  transactions: [],
+  more: false,
+};
 const lists = {
   accounts: [account],
   categories: [{ id: 'FOOD', name: 'Food', group: 'Everyday', income: false }],

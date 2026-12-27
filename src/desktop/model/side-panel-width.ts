@@ -47,12 +47,27 @@ export function storedPanelWidth(text: string | null): number | null {
 }
 
 /** Where a drag leaves it: started at `startX` with it `start` wide, now at `x`. */
-export function dragPanel(start: number, startX: number, x: number, rtl: boolean, room: number, page = 0, most = SIDE_PANEL_MAX): number {
+export function dragPanel(
+  start: number,
+  startX: number,
+  x: number,
+  rtl: boolean,
+  room: number,
+  page = 0,
+  most = SIDE_PANEL_MAX,
+): number {
   return clampPanel(start + (rtl ? x - startX : startX - x), room, page, most);
 }
 
 /** What a key on the edge does: a new width, 'reset' to the default, or null when the key isn't the edge's. */
-export function keyPanel(width: number, key: string, rtl: boolean, room: number, page = 0, most = SIDE_PANEL_MAX): number | 'reset' | null {
+export function keyPanel(
+  width: number,
+  key: string,
+  rtl: boolean,
+  room: number,
+  page = 0,
+  most = SIDE_PANEL_MAX,
+): number | 'reset' | null {
   const wider = rtl ? 'ArrowRight' : 'ArrowLeft';
   const narrower = rtl ? 'ArrowLeft' : 'ArrowRight';
   if (key === wider) return clampPanel(width + SIDE_PANEL_STEP, room, page, most);

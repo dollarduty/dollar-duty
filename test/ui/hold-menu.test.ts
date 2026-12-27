@@ -28,7 +28,17 @@ function MenuRow({ id, onTap }: { id: string; onTap: () => void }) {
   return h('button', { type: 'button', ref, id, onClick: onTap }, id, held);
 }
 
-const point = (type: string, x = 10, y = 10) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true, button: type === 'pointermove' ? -1 : 0, clientX: x, clientY: y });
+const point = (type: string, x = 10, y = 10) =>
+  new PointerEvent(type, {
+    bubbles: true,
+    cancelable: true,
+    pointerId: 3,
+    pointerType: 'touch',
+    isPrimary: true,
+    button: type === 'pointermove' ? -1 : 0,
+    clientX: x,
+    clientY: y,
+  });
 const el = (id: string) => document.getElementById(id) as HTMLElement;
 const menu = () => document.querySelector('.hold-menu');
 
@@ -141,7 +151,7 @@ describe('touch and hold', () => {
     expect(onSelect).toHaveBeenCalledOnce();
   });
 
-  it('still opens after the row is drawn again inside a wrapper, as a month\'s rows are when their month comes on show', async () => {
+  it("still opens after the row is drawn again inside a wrapper, as a month's rows are when their month comes on show", async () => {
     // Seen on the Budget tab: after any change of month no row opened its menu. The neighbouring months' rows are drawn
     // without the swipe wrapper, and gaining it swaps the row's element for a new one.
     function Wrapped({ wrap }: { wrap: boolean }) {
@@ -162,7 +172,9 @@ describe('touch and hold', () => {
   it('picks nothing when the menu opened under a finger that never slid, and picks once it slides', async () => {
     const onSelect = vi.fn();
     render(h(Row, { onTap: () => {}, groups: items(onSelect) }), host);
-    const at = vi.spyOn(document, 'elementFromPoint').mockImplementation(() => document.querySelector('.hold-menu .bar-menu-item'));
+    const at = vi
+      .spyOn(document, 'elementFromPoint')
+      .mockImplementation(() => document.querySelector('.hold-menu .bar-menu-item'));
     const open = async () => {
       await act(() => el('row').dispatchEvent(point('pointerdown')));
       await act(() => vi.advanceTimersByTime(HOLD_MENU_MS + 20));
@@ -226,12 +238,16 @@ describe('a list that reorders', () => {
 });
 
 describe("a transaction's menu", () => {
-  const tx = (over: Partial<Transaction>) => ({ id: 't1', cleared: false, reconciled: false, state: 'synced', ...over }) as Transaction;
+  const tx = (over: Partial<Transaction>) =>
+    ({ id: 't1', cleared: false, reconciled: false, state: 'synced', ...over }) as Transaction;
   const labels = (t: Transaction) => transactionMenu(t, '2026-12-18', () => {})?.map((g) => g.map((i) => i.label));
 
   it('turns Cleared round, offers Approve only for review, and ends with Delete', () => {
     expect(labels(tx({}))).toEqual([['Mark as Cleared', 'Duplicate'], ['Delete Transaction']]);
-    expect(labels(tx({ cleared: true, review: 'imported' }))).toEqual([['Mark as Uncleared', 'Approve', 'Duplicate'], ['Delete Transaction']]);
+    expect(labels(tx({ cleared: true, review: 'imported' }))).toEqual([
+      ['Mark as Uncleared', 'Approve', 'Duplicate'],
+      ['Delete Transaction'],
+    ]);
   });
 
   it('leaves Cleared to the sheet for a reconciled one, and has no menu while it waits', () => {
@@ -243,6 +259,11 @@ describe("a transaction's menu", () => {
     const sent: unknown[] = [];
     const groups = transactionMenu(tx({ review: 'scheduled' }), '2026-12-18', (c) => sent.push(c)) ?? [];
     for (const item of groups.flat()) item.onSelect();
-    expect(sent).toEqual([{ edit: 't1', set: { cleared: true } }, { approve: 't1' }, { duplicate: ['t1'], today: '2026-12-18' }, { remove: 't1' }]);
+    expect(sent).toEqual([
+      { edit: 't1', set: { cleared: true } },
+      { approve: 't1' },
+      { duplicate: ['t1'], today: '2026-12-18' },
+      { remove: 't1' },
+    ]);
   });
 });

@@ -109,7 +109,8 @@ function Open() {
     };
   }, [needsStart, starts]);
 
-  const signIn = (appKey: string) => void account.signIn(appKey).catch((e) => setFailure(String((e as Error)?.message ?? e)));
+  const signIn = (appKey: string) =>
+    void account.signIn(appKey).catch((e) => setFailure(String((e as Error)?.message ?? e)));
   // Leaves Dropbox, drops what waits on this phone for the budget, then everything else the app kept in this browser.
   const signOut = () => {
     account.signOut();
@@ -119,13 +120,28 @@ function Open() {
 
   const noBudget = startProblem?.kind === 'no-budget';
   const startAgain = () => setStarts((n) => n + 1);
-  const launch = useLaunch({ view, settings, signedIn, startProblem, retry: () => (view.path ? void open.sync() : startAgain()) });
+  const launch = useLaunch({
+    view,
+    settings,
+    signedIn,
+    startProblem,
+    retry: () => (view.path ? void open.sync() : startAgain()),
+  });
   const [offlineClosed, setOfflineClosed] = useState(false);
   const offline = launch.offline && !offlineClosed ? { close: () => setOfflineClosed(true) } : null;
 
   let screen: JSX.Element;
   if (!signedIn) screen = <Connect onSignIn={signIn} />;
-  else if (!view.path) screen = <StartingScreen problem={noBudget ? '' : listingWords(startProblem)} empty={noBudget} email={email} onRetry={startAgain} onSignOut={signOut} />;
+  else if (!view.path)
+    screen = (
+      <StartingScreen
+        problem={noBudget ? '' : listingWords(startProblem)}
+        empty={noBudget}
+        email={email}
+        onRetry={startAgain}
+        onSignOut={signOut}
+      />
+    );
   else
     screen = (
       <OpenBudgetProvider value={open}>
@@ -139,7 +155,9 @@ function Open() {
   }, [banner]);
   return (
     <div className={signedIn ? 'app' : 'app app-landing'} inert={launch.covering}>
-      {!signedIn && banner && bannerClosed !== banner && <ErrorBanner onDismiss={() => setBannerClosed(banner)}>{banner}</ErrorBanner>}
+      {!signedIn && banner && bannerClosed !== banner && (
+        <ErrorBanner onDismiss={() => setBannerClosed(banner)}>{banner}</ErrorBanner>
+      )}
       {screen}
       {signedIn && <ViewOfferBar />}
       {view.earlierChanges > 0 && <EarlierWarning count={view.earlierChanges} onDiscard={budgets.discardEarlier} />}

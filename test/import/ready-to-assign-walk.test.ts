@@ -72,9 +72,17 @@ describe('Ready to Assign walked to Available to Budget', () => {
     const { report } = nynabToBudget(plan, { currencyLocale: 'en_US', dateLocale: 'en_US' }, '2026-12-22');
     expect(report.problems).toEqual([]);
     // YNAB's screen for December, seen on 2026-12-22: January's 3,938.00 and February's 200.00 are off.
-    expect(report.walks.map((w) => [w.month, w.source])).toEqual([['2026-12', 92.52], ['2027-01', 52.52]]);
+    expect(report.walks.map((w) => [w.month, w.source])).toEqual([
+      ['2026-12', 92.52],
+      ['2027-01', 52.52],
+    ]);
     // October and November have less left than later months have assigned: YNAB's screen stops at zero.
-    expect(report.months.slice(0, 4).map((m) => [m.month, m.source])).toEqual([['2026-09', 0], ['2026-10', 0], ['2026-11', 0], ['2026-12', 92.52]]);
+    expect(report.months.slice(0, 4).map((m) => [m.month, m.source])).toEqual([
+      ['2026-09', 0],
+      ['2026-10', 0],
+      ['2026-11', 0],
+      ['2026-12', 92.52],
+    ]);
     for (const w of report.walks) expect(total(w)).toBeCloseTo(w.ours, 9);
   });
 

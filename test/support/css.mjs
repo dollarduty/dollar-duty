@@ -106,7 +106,10 @@ export function parse(css) {
         continue;
       }
       if (c === ';') {
-        const statement = text.slice(preludeStart, i).replace(/\/\*[\s\S]*?\*\//g, ' ').trim();
+        const statement = text
+          .slice(preludeStart, i)
+          .replace(/\/\*[\s\S]*?\*\//g, ' ')
+          .trim();
         if (/^@layer\b/i.test(statement)) {
           const names = statement
             .replace(/^@layer\s+/i, '')
@@ -121,15 +124,31 @@ export function parse(css) {
       }
       if (c === '{') {
         const close = matchBrace(text, i);
-        const prelude = text.slice(preludeStart, i).replace(/\/\*[\s\S]*?\*\//g, ' ').trim();
+        const prelude = text
+          .slice(preludeStart, i)
+          .replace(/\/\*[\s\S]*?\*\//g, ' ')
+          .trim();
         const body = text.slice(i + 1, close);
         if (GROUP_AT_RULES.test(prelude)) {
           const name = prelude.replace(/\s+/g, ' ');
-          scan(body, [...contexts, prelude.startsWith('@layer') && /^@layer\s*\{/.test(prelude) ? '@layer (anonymous)' : name]);
+          scan(body, [
+            ...contexts,
+            prelude.startsWith('@layer') && /^@layer\s*\{/.test(prelude) ? '@layer (anonymous)' : name,
+          ]);
         } else if (/^@(keyframes|-webkit-keyframes|property|font-face|page|counter-style)\b/i.test(prelude)) {
-          rules.push({ kind: 'keyframes', prelude: prelude.replace(/\s+/g, ' '), body: body.replace(/\s+/g, ' ').trim(), contexts: [...contexts] });
+          rules.push({
+            kind: 'keyframes',
+            prelude: prelude.replace(/\s+/g, ' '),
+            body: body.replace(/\s+/g, ' ').trim(),
+            contexts: [...contexts],
+          });
         } else {
-          rules.push({ kind: 'style', selector: prelude.replace(/\s+/g, ' '), declarations: parseDeclarations(body), contexts: [...contexts] });
+          rules.push({
+            kind: 'style',
+            selector: prelude.replace(/\s+/g, ' '),
+            declarations: parseDeclarations(body),
+            contexts: [...contexts],
+          });
         }
         preludeStart = close + 1;
         i = close + 1;
@@ -157,7 +176,8 @@ export function readStyles(root, sheet = 'src/styles.css') {
   const seen = new Set();
   const read = (path, importer) => {
     if (seen.has(path)) return '';
-    if (!existsSync(path)) throw new Error(`stylesheet not found: ${path}${importer ? ` (imported by ${importer})` : ''}`);
+    if (!existsSync(path))
+      throw new Error(`stylesheet not found: ${path}${importer ? ` (imported by ${importer})` : ''}`);
     seen.add(path);
     const text = readFileSync(path, 'utf8');
     files.push(path);

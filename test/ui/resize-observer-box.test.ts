@@ -24,7 +24,11 @@ const calls = sources(root).flatMap((file) => {
   const names = [...text.matchAll(/(\w+)\s*(?:=|\?\?=)\s*new ResizeObserver\b/g)].map((m) => m[1]);
   return text
     .split('\n')
-    .flatMap((line, i) => names.filter((n) => new RegExp(`\\b${n}\\.observe\\(`).test(line)).map(() => ({ where: `${file.slice(root.length + 1)}:${i + 1}`, line })));
+    .flatMap((line, i) =>
+      names
+        .filter((n) => new RegExp(`\\b${n}\\.observe\\(`).test(line))
+        .map(() => ({ where: `${file.slice(root.length + 1)}:${i + 1}`, line })),
+    );
 });
 
 describe('ResizeObserver boxes', () => {

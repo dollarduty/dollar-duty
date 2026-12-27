@@ -17,9 +17,22 @@ function Harness() {
         groups={[
           [
             { label: 'Edit Categories', icon: menuIcon('M4 6h16M4 12h16M4 18h16'), onSelect: run('Edit Categories') },
-            { label: 'Show Hidden', icon: menuIcon('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'), checked: !hidden, onSelect: () => setHidden(!hidden) },
+            {
+              label: 'Show Hidden',
+              icon: menuIcon('M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z'),
+              checked: !hidden,
+              onSelect: () => setHidden(!hidden),
+            },
           ],
-          [{ label: 'Export', detail: 'Connect a budget first', icon: menuIcon('M12 4v12M6 10l6 6 6-6'), disabled: true, onSelect: run('Export') }],
+          [
+            {
+              label: 'Export',
+              detail: 'Connect a budget first',
+              icon: menuIcon('M12 4v12M6 10l6 6 6-6'),
+              disabled: true,
+              onSelect: run('Export'),
+            },
+          ],
         ]}
       />
     </main>
@@ -48,11 +61,17 @@ export const ASwitch: Story = {
   play: async ({ canvasElement }) => {
     const more = within(canvasElement).getByRole('button', { name: 'More' });
     await userEvent.click(more);
-    await expect(await body(canvasElement).findByRole('button', { name: 'Show Hidden' })).toHaveAttribute('aria-pressed', 'false');
+    await expect(await body(canvasElement).findByRole('button', { name: 'Show Hidden' })).toHaveAttribute(
+      'aria-pressed',
+      'false',
+    );
     await userEvent.click(body(canvasElement).getByRole('button', { name: 'Show Hidden' }));
     await waitFor(() => expect(body(canvasElement).queryByRole('dialog', { name: 'More' })).toBeNull());
     await userEvent.click(more);
-    await expect(await body(canvasElement).findByRole('button', { name: 'Show Hidden' })).toHaveAttribute('aria-pressed', 'true');
+    await expect(await body(canvasElement).findByRole('button', { name: 'Show Hidden' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     // The menu is drawn on the body, outside the story: closed here, so the next story finds only its own.
     await settled();
     await userEvent.keyboard('{Escape}');

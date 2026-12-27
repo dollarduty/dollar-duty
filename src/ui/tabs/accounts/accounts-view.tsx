@@ -2,16 +2,60 @@
 // grouped with their balances under the total, as Budget lists its categories; tapping one pushes its register, which swipes back.
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useHideAmounts } from '../../context/hide-amounts';
-import { BarActions, byMonth, hideAmountsItem, MorePages, monthHeading, type IosNavStack, type MenuItem, menuIcon, SearchBox, settingsItem, rowDay, SummaryPill, tap, useElementEvent, useHoldMenu, useKeptScroll, usePages, useReorder } from '../../kit';
-import { type Account, balanceKind, type BudgetData, type Currency, type Scheduled, type Transaction } from '../../../engine/budget/model';
+import {
+  BarActions,
+  byMonth,
+  hideAmountsItem,
+  MorePages,
+  monthHeading,
+  type IosNavStack,
+  type MenuItem,
+  menuIcon,
+  SearchBox,
+  settingsItem,
+  rowDay,
+  SummaryPill,
+  tap,
+  useElementEvent,
+  useHoldMenu,
+  useKeptScroll,
+  usePages,
+  useReorder,
+} from '../../kit';
+import {
+  type Account,
+  balanceKind,
+  type BudgetData,
+  type Currency,
+  type Scheduled,
+  type Transaction,
+} from '../../../engine/budget/model';
 import { type CardPayment, cardPayment, isLoanAccount, LOAN_WORDS } from '../../../engine/budget/plan';
 import type { BudgetView, Saved, OpenBudget } from '../../../engine/budget/session';
 import type { Change } from '../../../engine/budget/changes';
-import { chipWords, CLEARED, hasTerm, joinTerms, RECONCILED, splitTerms, toggleTerm, UNCLEARED } from '../../../engine/budget/view';
+import {
+  chipWords,
+  CLEARED,
+  hasTerm,
+  joinTerms,
+  RECONCILED,
+  splitTerms,
+  toggleTerm,
+  UNCLEARED,
+} from '../../../engine/budget/view';
 import { CappedMoney, Collapse, FLAG_COLORS, LockGlyph, PendingRows } from '../../kit';
 import { AddTransaction, TransactionSheet } from '../../sheets/entry/add-transaction';
 import { ScheduledSection } from '../../sheets/entry/scheduled-section';
-import { DatesButton, RegisterDatesSheet, SearchSuggestions, SearchSummary, type Searcher, useRegisterDates, useRegisterSearch, useSearchSuggestions } from '../../sheets/entry/register-search';
+import {
+  DatesButton,
+  RegisterDatesSheet,
+  SearchSuggestions,
+  SearchSummary,
+  type Searcher,
+  useRegisterDates,
+  useRegisterSearch,
+  useSearchSuggestions,
+} from '../../sheets/entry/register-search';
 import { useDevice, useOpenBudget, useUiMemory } from '../../context';
 import { BANK_WORDS, type FileAccount, importFromBank, readFiles } from '../../../engine/edit';
 import { ImportSheet } from './import-sheet';
@@ -51,7 +95,23 @@ export function AccountsTab({
   onSettings,
   installItem,
 }: {
-  view: Pick<BudgetView, 'accounts' | 'hiddenAccounts' | 'accountTotals' | 'currency' | 'loaded' | 'path' | 'today' | 'scheduled' | 'status' | 'waiting' | 'notSent' | 'loans' | 'months' | 'rules'>;
+  view: Pick<
+    BudgetView,
+    | 'accounts'
+    | 'hiddenAccounts'
+    | 'accountTotals'
+    | 'currency'
+    | 'loaded'
+    | 'path'
+    | 'today'
+    | 'scheduled'
+    | 'status'
+    | 'waiting'
+    | 'notSent'
+    | 'loans'
+    | 'months'
+    | 'rules'
+  >;
   /** Reads a register's older transactions, a page at a time. */
   olderRows: OpenBudget['olderRows'];
   /** Desktop's search over a register's transactions, its drop-down and its Dates. */
@@ -80,13 +140,24 @@ export function AccountsTab({
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [balancing, setBalancing] = useState<{ kind: 'reconcile' | 'adjust' | 'loan'; account: Account } | null>(null);
   /** An account's Loan item, for a loan account only (engine/budget/plan/loans.ts). */
-  const loanItem = (account: Account): MenuItem[] => (isLoanAccount(account, view.loans) ? [{ label: LOAN_WORDS.title, icon: icons.loan, onSelect: () => setBalancing({ kind: 'loan', account }) }] : []);
+  const loanItem = (account: Account): MenuItem[] =>
+    isLoanAccount(account, view.loans)
+      ? [{ label: LOAN_WORDS.title, icon: icons.loan, onSelect: () => setBalancing({ kind: 'loan', account }) }]
+      : [];
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [paying, setPaying] = useState<CardPayment | null>(null);
   /** A card's Record Payment item (engine/budget/plan/card-payment.ts). */
   const paymentItem = (account: Account): MenuItem[] => {
     const payment = cardPayment(view, account.id);
-    return payment ? [{ label: 'Record Payment', icon: menuIcon('M3 5.5h18v13H3zM3 10h18M7 15h4'), onSelect: () => setPaying(payment) }] : [];
+    return payment
+      ? [
+          {
+            label: 'Record Payment',
+            icon: menuIcon('M3 5.5h18v13H3zM3 10h18M7 15h4'),
+            onSelect: () => setPaying(payment),
+          },
+        ]
+      : [];
   };
   const budget = useOpenBudget();
   const picker = useRef<HTMLInputElement>(null);
@@ -112,7 +183,11 @@ export function AccountsTab({
     [
       { label: 'Add Transaction', icon: icons.add, onSelect: () => setAddingTo(account.id) },
       ...paymentItem(account),
-      { label: 'Reconcile Account', icon: icons.reconcile, onSelect: () => setBalancing({ kind: 'reconcile', account }) },
+      {
+        label: 'Reconcile Account',
+        icon: icons.reconcile,
+        onSelect: () => setBalancing({ kind: 'reconcile', account }),
+      },
       { label: 'Adjust Balance', icon: icons.adjust, onSelect: () => setBalancing({ kind: 'adjust', account }) },
       ...loanItem(account),
     ],
@@ -147,7 +222,16 @@ export function AccountsTab({
             <>
               {/* The list this phone showed last, its amounts hidden; the bars are pending.css's. */}
               <div className="figures-pending" inert aria-hidden="true">
-                <AccountsView accounts={kept.accounts} hiddenAccounts={kept.hiddenAccounts} totals={NO_TOTALS} currency={kept.currency} hideAmounts onOpen={() => {}} onAdd={() => {}} onMove={() => {}} />
+                <AccountsView
+                  accounts={kept.accounts}
+                  hiddenAccounts={kept.hiddenAccounts}
+                  totals={NO_TOTALS}
+                  currency={kept.currency}
+                  hideAmounts
+                  onOpen={() => {}}
+                  onAdd={() => {}}
+                  onMove={() => {}}
+                />
               </div>
               <p className="pending-said" role="status">
                 Loading your budget…
@@ -161,7 +245,11 @@ export function AccountsTab({
         </ios-page>
       </ios-nav-stack>
     );
-  const addAccountItem: MenuItem = { label: 'Add Account', icon: menuIcon('M12 5v14M5 12h14'), onSelect: () => setAdding(true) };
+  const addAccountItem: MenuItem = {
+    label: 'Add Account',
+    icon: menuIcon('M12 5v14M5 12h14'),
+    onSelect: () => setAdding(true),
+  };
   const rootMenu: MenuItem[][] = installItem
     ? [[addAccountItem], [installItem], [hideAmountsItem(hideAmounts), settingsItem(onSettings)]]
     : [[addAccountItem, hideAmountsItem(hideAmounts), settingsItem(onSettings)]];
@@ -185,28 +273,41 @@ export function AccountsTab({
                 ...(open.hidden
                   ? [[{ label: 'Edit Account', icon: icons.edit, onSelect: () => setEditingAccount(open) }]]
                   : [
-                    [
-                      ...paymentItem(open),
-                      { label: 'Reconcile Account', icon: icons.reconcile, onSelect: () => setBalancing({ kind: 'reconcile', account: open }) },
-                      { label: 'Adjust Balance', icon: icons.adjust, onSelect: () => setBalancing({ kind: 'adjust', account: open }) },
-                      ...loanItem(open),
-                      { label: 'Edit Account', icon: icons.edit, onSelect: () => setEditingAccount(open) },
-                    ],
-                    [
-                      { label: 'Import Transactions', detail: 'QIF, OFX, QFX or CSV', icon: menuIcon('M12 4v11M7 10l5 5 5-5M5 20h14'), onSelect: () => picker.current?.click() },
-                      {
-                        label: pulling ? BANK_WORDS.pulling : BANK_WORDS.pull,
-                        icon: menuIcon('M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18'),
-                        disabled: pulling,
-                        // Import from Bank (docs/bank-import.md): the linked bank accounts pulled, then the same Import Transactions as a file's.
-                        onSelect: async () => {
-                          setPulling(true);
-                          const got = await importFromBank(budget.path, currency, open.id);
-                          setPulling(false);
-                          setImporting(got);
+                      [
+                        ...paymentItem(open),
+                        {
+                          label: 'Reconcile Account',
+                          icon: icons.reconcile,
+                          onSelect: () => setBalancing({ kind: 'reconcile', account: open }),
                         },
-                      },
-                    ],
+                        {
+                          label: 'Adjust Balance',
+                          icon: icons.adjust,
+                          onSelect: () => setBalancing({ kind: 'adjust', account: open }),
+                        },
+                        ...loanItem(open),
+                        { label: 'Edit Account', icon: icons.edit, onSelect: () => setEditingAccount(open) },
+                      ],
+                      [
+                        {
+                          label: 'Import Transactions',
+                          detail: 'QIF, OFX, QFX or CSV',
+                          icon: menuIcon('M12 4v11M7 10l5 5 5-5M5 20h14'),
+                          onSelect: () => picker.current?.click(),
+                        },
+                        {
+                          label: pulling ? BANK_WORDS.pulling : BANK_WORDS.pull,
+                          icon: menuIcon('M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 20h18'),
+                          disabled: pulling,
+                          // Import from Bank (docs/bank-import.md): the linked bank accounts pulled, then the same Import Transactions as a file's.
+                          onSelect: async () => {
+                            setPulling(true);
+                            const got = await importFromBank(budget.path, currency, open.id);
+                            setPulling(false);
+                            setImporting(got);
+                          },
+                        },
+                      ],
                     ]),
                 ...(installItem ? [[installItem]] : []),
                 [hideAmountsItem(hideAmounts), settingsItem(onSettings)],
@@ -215,7 +316,17 @@ export function AccountsTab({
           </div>
         )}
         <ios-page ref={listPage} heading="Accounts">
-          <AccountsView accounts={accounts} hiddenAccounts={view.hiddenAccounts} totals={view.accountTotals} currency={currency} onOpen={show} onAdd={() => setAdding(true)} onMove={(id, before) => onChange({ moveAccount: id, before })} menuFor={menuFor} haptic={haptic} />
+          <AccountsView
+            accounts={accounts}
+            hiddenAccounts={view.hiddenAccounts}
+            totals={view.accountTotals}
+            currency={currency}
+            onOpen={show}
+            onAdd={() => setAdding(true)}
+            onMove={(id, before) => onChange({ moveAccount: id, before })}
+            menuFor={menuFor}
+            haptic={haptic}
+          />
         </ios-page>
         {open && (
           <ios-page ref={registerPage} key={open.id} heading={open.name}>
@@ -226,7 +337,11 @@ export function AccountsTab({
               search={search}
               currency={currency}
               // None for a closed account, as on the desktop (registerSchedules).
-              scheduled={open.hidden ? [] : view.scheduled.filter((s) => s.accountId === open.id || s.transferAccountId === open.id)}
+              scheduled={
+                open.hidden
+                  ? []
+                  : view.scheduled.filter((s) => s.accountId === open.id || s.transferAccountId === open.id)
+              }
               today={view.today}
               onOpenSchedule={setEditing}
               // A split with a transfer line can only be changed on the desktop; trying to edit one says so.
@@ -243,10 +358,45 @@ export function AccountsTab({
       {editing && <TransactionSheet editing={editing} onClose={() => setEditing(null)} />}
       {addingTo && <TransactionSheet accountId={addingTo} onClose={() => setAddingTo(null)} />}
       {paying && <TransactionSheet payment={paying} onClose={() => setPaying(null)} />}
-      {adding && <AddAccountSheet currency={currency} taken={taken} onAdd={onChange} onClose={() => setAdding(false)} rules={view.rules} />}
-      {balancing?.kind === 'reconcile' && <ReconcileSheet account={view.accounts.find((a) => a.id === balancing.account.id) ?? balancing.account} today={view.today} currency={currency} uncleared={() => budget.search(balancing.account.id, UNCLEARED).rows} onChange={onChange} onClose={() => setBalancing(null)} />}
-      {balancing?.kind === 'loan' && <LoanSheet account={view.accounts.find((a) => a.id === balancing.account.id) ?? balancing.account} loans={view.loans} today={view.today} currency={currency} onSave={(id, t) => budget.setLoan(id, t)} onCharge={onChange} onClose={() => setBalancing(null)} />}
-      {balancing?.kind === 'adjust' && <AdjustBalanceSheet account={balancing.account} today={view.today} currency={currency} onAdjust={onChange} onClose={() => setBalancing(null)} />}
+      {adding && (
+        <AddAccountSheet
+          currency={currency}
+          taken={taken}
+          onAdd={onChange}
+          onClose={() => setAdding(false)}
+          rules={view.rules}
+        />
+      )}
+      {balancing?.kind === 'reconcile' && (
+        <ReconcileSheet
+          account={view.accounts.find((a) => a.id === balancing.account.id) ?? balancing.account}
+          today={view.today}
+          currency={currency}
+          uncleared={() => budget.search(balancing.account.id, UNCLEARED).rows}
+          onChange={onChange}
+          onClose={() => setBalancing(null)}
+        />
+      )}
+      {balancing?.kind === 'loan' && (
+        <LoanSheet
+          account={view.accounts.find((a) => a.id === balancing.account.id) ?? balancing.account}
+          loans={view.loans}
+          today={view.today}
+          currency={currency}
+          onSave={(id, t) => budget.setLoan(id, t)}
+          onCharge={onChange}
+          onClose={() => setBalancing(null)}
+        />
+      )}
+      {balancing?.kind === 'adjust' && (
+        <AdjustBalanceSheet
+          account={balancing.account}
+          today={view.today}
+          currency={currency}
+          onAdjust={onChange}
+          onClose={() => setBalancing(null)}
+        />
+      )}
       {/* Desktop's Import: QIF, OFX, QFX and CSV files, several at once. */}
       <input
         ref={picker}
@@ -259,13 +409,32 @@ export function AccountsTab({
           const chosen = [...(e.currentTarget.files ?? [])];
           e.currentTarget.value = '';
           if (!chosen.length) return;
-          const files = await Promise.all(chosen.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })));
+          const files = await Promise.all(
+            chosen.map(async (f) => ({ name: f.name, bytes: new Uint8Array(await f.arrayBuffer()) })),
+          );
           const read = readFiles(files, currency.digits);
           setImporting({ files: read.accounts, problems: read.problems });
         }}
       />
-      {open && importing && <ImportSheet files={importing.files} problems={importing.problems} accounts={accounts} accountId={open.id} currency={currency} budget={budget} onClose={() => setImporting(null)} />}
-      {editingAccount && <EditAccountSheet account={editingAccount} taken={taken} onSave={onChange} onClose={() => setEditingAccount(null)} />}
+      {open && importing && (
+        <ImportSheet
+          files={importing.files}
+          problems={importing.problems}
+          accounts={accounts}
+          accountId={open.id}
+          currency={currency}
+          budget={budget}
+          onClose={() => setImporting(null)}
+        />
+      )}
+      {editingAccount && (
+        <EditAccountSheet
+          account={editingAccount}
+          taken={taken}
+          onSave={onChange}
+          onClose={() => setEditingAccount(null)}
+        />
+      )}
     </>
   );
 }
@@ -318,13 +487,28 @@ export function AccountsView({
         const { sum } = g;
         return (
           <section key={g.name} className="ios-section">
-            <button type="button"
-              className="acct-group" data-press
+            <button
+              type="button"
+              className="acct-group"
+              data-press
               aria-expanded={!closed}
               onClick={() => toggle(g.name)}
             >
-              <svg className={`rtl-mirror chevron ${closed ? 'closed' : ''}`} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              <svg
+                className={`rtl-mirror chevron ${closed ? 'closed' : ''}`}
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                aria-hidden="true"
+              >
+                <path
+                  d="M6 9l6 6 6-6"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.6"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
               <span className="acct-group-name">{g.name}</span>
               <span className={`acct-group-sum ${currency.sign(sum) < 0 ? 'neg' : ''}`}>
@@ -332,44 +516,77 @@ export function AccountsView({
               </span>
             </button>
             <Collapse open={!closed}>
-              <AccountGroup accounts={g.accounts} currency={currency} money={cash} onOpen={onOpen} onMove={onMove} menuFor={menuFor} haptic={haptic} />
+              <AccountGroup
+                accounts={g.accounts}
+                currency={currency}
+                money={cash}
+                onOpen={onOpen}
+                onMove={onMove}
+                menuFor={menuFor}
+                haptic={haptic}
+              />
             </Collapse>
           </section>
         );
       })}
-      {hiddenAccounts.length > 0 && (() => {
-        const closed = collapsed.has('Hidden Accounts');
-        return (
-          <section className="ios-section">
-            <button type="button" className="acct-group" data-press aria-expanded={!closed} onClick={() => toggle('Hidden Accounts')}>
-              <svg className={`rtl-mirror chevron ${closed ? 'closed' : ''}`} viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
-                <path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-              <span className="acct-group-name">Closed</span>
-              <span className={`acct-group-sum ${currency.sign(totals.hidden) < 0 ? 'neg' : ''}`}>
-                <CappedMoney text={cash(totals.hidden)} />
-              </span>
-            </button>
-            <Collapse open={!closed}>
-              <div className="ios-group with-account-icons">
-                {hiddenAccounts.map((account) => {
-                  const b = account.balance;
-                  return (
-                    <button type="button" key={account.id} className="ios-row acct" onClick={() => onOpen(account.id)}>
-                      <AccountIcon type={account.type} />
-                      <span className="ios-row-label grow">{account.name}</span>
-                      <span className={`acct-balance ${balanceKind(currency, b)}`}>
-                        <CappedMoney text={cash(b)} />
-                      </span>
-                      <Chevron />
-                    </button>
-                  );
-                })}
-              </div>
-            </Collapse>
-          </section>
-        );
-      })()}
+      {hiddenAccounts.length > 0 &&
+        (() => {
+          const closed = collapsed.has('Hidden Accounts');
+          return (
+            <section className="ios-section">
+              <button
+                type="button"
+                className="acct-group"
+                data-press
+                aria-expanded={!closed}
+                onClick={() => toggle('Hidden Accounts')}
+              >
+                <svg
+                  className={`rtl-mirror chevron ${closed ? 'closed' : ''}`}
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="M6 9l6 6 6-6"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                <span className="acct-group-name">Closed</span>
+                <span className={`acct-group-sum ${currency.sign(totals.hidden) < 0 ? 'neg' : ''}`}>
+                  <CappedMoney text={cash(totals.hidden)} />
+                </span>
+              </button>
+              <Collapse open={!closed}>
+                <div className="ios-group with-account-icons">
+                  {hiddenAccounts.map((account) => {
+                    const b = account.balance;
+                    return (
+                      <button
+                        type="button"
+                        key={account.id}
+                        className="ios-row acct"
+                        onClick={() => onOpen(account.id)}
+                      >
+                        <AccountIcon type={account.type} />
+                        <span className="ios-row-label grow">{account.name}</span>
+                        <span className={`acct-balance ${balanceKind(currency, b)}`}>
+                          <CappedMoney text={cash(b)} />
+                        </span>
+                        <Chevron />
+                      </button>
+                    );
+                  })}
+                </div>
+              </Collapse>
+            </section>
+          );
+        })()}
       <div className="ios-group">
         <button type="button" className="ios-row tinted" onClick={onAdd}>
           Add Account
@@ -380,7 +597,23 @@ export function AccountsView({
 }
 
 /** A group's accounts; touch and hold one for its menu, and drag it from there to another place in the group. */
-function AccountGroup({ accounts, currency, money, onOpen, onMove, menuFor, haptic }: { accounts: Account[]; currency: Currency; money: (n: number) => string; onOpen: (accountId: string) => void; onMove: (accountId: string, before: string | null) => void; menuFor?: (account: Account) => MenuItem[][]; haptic?: () => void }) {
+function AccountGroup({
+  accounts,
+  currency,
+  money,
+  onOpen,
+  onMove,
+  menuFor,
+  haptic,
+}: {
+  accounts: Account[];
+  currency: Currency;
+  money: (n: number) => string;
+  onOpen: (accountId: string) => void;
+  onMove: (accountId: string, before: string | null) => void;
+  menuFor?: (account: Account) => MenuItem[][];
+  haptic?: () => void;
+}) {
   const list = useRef<HTMLDivElement>(null);
   const { settings } = useDevice();
   useReorder(
@@ -396,20 +629,48 @@ function AccountGroup({ accounts, currency, money, onOpen, onMove, menuFor, hapt
   return (
     <div ref={list} className="ios-group with-account-icons">
       {accounts.map((account) => (
-        <AccountRow key={account.id} account={account} currency={currency} money={money} onOpen={onOpen} menu={menuFor?.(account) ?? null} haptic={haptic} />
+        <AccountRow
+          key={account.id}
+          account={account}
+          currency={currency}
+          money={money}
+          onOpen={onOpen}
+          menu={menuFor?.(account) ?? null}
+          haptic={haptic}
+        />
       ))}
     </div>
   );
 }
 
-function AccountRow({ account, currency, money, onOpen, menu, haptic }: { account: Account; currency: Currency; money: (n: number) => string; onOpen: (accountId: string) => void; menu: MenuItem[][] | null; haptic?: () => void }) {
+function AccountRow({
+  account,
+  currency,
+  money,
+  onOpen,
+  menu,
+  haptic,
+}: {
+  account: Account;
+  currency: Currency;
+  money: (n: number) => string;
+  onOpen: (accountId: string) => void;
+  menu: MenuItem[][] | null;
+  haptic?: () => void;
+}) {
   const ref = useRef<HTMLButtonElement>(null);
   const held = useHoldMenu(ref, menu, { label: account.name, haptic });
   const b = account.balance;
   // The menu is a sibling, not a child: a tap on its items mustn't bubble (through the portal) to the row's own tap.
   return (
     <>
-      <button type="button" ref={ref} className="ios-row acct" aria-haspopup={menu ? 'dialog' : undefined} onClick={() => onOpen(account.id)}>
+      <button
+        type="button"
+        ref={ref}
+        className="ios-row acct"
+        aria-haspopup={menu ? 'dialog' : undefined}
+        onClick={() => onOpen(account.id)}
+      >
         <AccountIcon type={account.type} />
         <span className="ios-row-label grow">{account.name}</span>
         <span className={`acct-balance ${balanceKind(currency, b)}`}>
@@ -511,7 +772,8 @@ export function AccountRegisterView({
                   setQuery(toggleTerm(query, term, decimalComma));
                   setLimit(RESULTS_PAGE);
                   // Turned on: the list it filters comes into view, under the schedules.
-                  if (!on) requestAnimationFrame(() => tools.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+                  if (!on)
+                    requestAnimationFrame(() => tools.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
                 }}
               >
                 <span className="ios-caption">{caption}</span>
@@ -521,7 +783,16 @@ export function AccountRegisterView({
           })}
         </div>
       </div>
-      {onOpenSchedule && <ScheduledSection items={scheduled} currency={currency} money={cash} today={today} accountId={account.id} onOpen={onOpenSchedule} />}
+      {onOpenSchedule && (
+        <ScheduledSection
+          items={scheduled}
+          currency={currency}
+          money={cash}
+          today={today}
+          accountId={account.id}
+          onOpen={onOpenSchedule}
+        />
+      )}
 
       <div className="spend-tools" ref={tools}>
         <SearchBox
@@ -534,17 +805,41 @@ export function AccountRegisterView({
           onFocus={suggest.focus}
           onBlur={suggest.blur}
         />
-        {(suggest.focused || query.trim() || dates.range) && <DatesButton dates={dates} onOpen={() => setChoosingDates(true)} />}
+        {(suggest.focused || query.trim() || dates.range) && (
+          <DatesButton dates={dates} onOpen={() => setChoosingDates(true)} />
+        )}
         {/* Each filter on, in the desktop's words, × to take it off. */}
         {terms.map((t) => (
-          <button key={t} type="button" className="spend-filter on filter-chip" aria-label={`Remove the filter: ${words(t)}`} onClick={() => setQuery(joinTerms(terms.filter((x) => x !== t), typed))}>
+          <button
+            key={t}
+            type="button"
+            className="spend-filter on filter-chip"
+            aria-label={`Remove the filter: ${words(t)}`}
+            onClick={() =>
+              setQuery(
+                joinTerms(
+                  terms.filter((x) => x !== t),
+                  typed,
+                ),
+              )
+            }
+          >
             <bdi>{words(t)}</bdi>
             <span aria-hidden="true">×</span>
           </button>
         ))}
       </div>
-      <SearchSuggestions suggestions={suggest.suggestions} onPick={(text) => setQuery(joinTerms(terms, suggest.pick(text)))} />
-      {found && <SearchSummary found={found} query={[...terms.map(words), typed.trim()].filter(Boolean).join(', ')} money={cash} />}
+      <SearchSuggestions
+        suggestions={suggest.suggestions}
+        onPick={(text) => setQuery(joinTerms(terms, suggest.pick(text)))}
+      />
+      {found && (
+        <SearchSummary
+          found={found}
+          query={[...terms.map(words), typed.trim()].filter(Boolean).join(', ')}
+          money={cash}
+        />
+      )}
 
       {months.map((m) => (
         <section key={m.month} className="ios-section month-section">
@@ -567,7 +862,9 @@ export function AccountRegisterView({
           </div>
         </section>
       ))}
-      {!entries.length && <div className="ios-empty">{found ? 'No transactions match.' : 'No transactions in this account yet.'}</div>}
+      {!entries.length && (
+        <div className="ios-empty">{found ? 'No transactions match.' : 'No transactions in this account yet.'}</div>
+      )}
       {entries.length > 0 && (
         <MorePages
           more={found ? found.rows.length > limit : older.more}
@@ -576,7 +873,9 @@ export function AccountRegisterView({
           end={found ? 'No more matches' : 'No older transactions'}
         />
       )}
-      {choosingDates && <RegisterDatesSheet dates={dates} dateLocale={currency.dates} onClose={() => setChoosingDates(false)} />}
+      {choosingDates && (
+        <RegisterDatesSheet dates={dates} dateLocale={currency.dates} onClose={() => setChoosingDates(false)} />
+      )}
     </div>
   );
 }
@@ -592,7 +891,15 @@ function MemoLinks({ memo }: { memo: string }) {
         const key = at;
         at += p.text.length;
         return p.kind === 'link' ? (
-          <a key={key} href={p.href} target="_blank" rel="noopener noreferrer" title={p.href} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+          <a
+            key={key}
+            href={p.href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={p.href}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
+          >
             {p.text}
           </a>
         ) : (
@@ -618,7 +925,17 @@ export const regDetail = (t: Transaction) =>
  * A register's transaction: a tap edits it, its dot clears it, a swipe shows Clear and Delete, and touch and hold opens
  * its menu (kit/hold-menu.tsx), in the words of the desktop's menu for selected transactions.
  */
-function RegisterRow({ t, currency, when, detail, onEditEntry, onToggleCleared, onDelete, menu, haptic }: {
+function RegisterRow({
+  t,
+  currency,
+  when,
+  detail,
+  onEditEntry,
+  onToggleCleared,
+  onDelete,
+  menu,
+  haptic,
+}: {
   t: Transaction;
   currency: Currency;
   when: string;
@@ -641,27 +958,34 @@ function RegisterRow({ t, currency, when, detail, onEditEntry, onToggleCleared, 
         disabled={waiting}
         actions={[
           // A reconciled transaction is locked: it is unlocked in its sheet, which warns first, as the desktop does.
-          ...(t.reconciled ? [] : [{ label: t.cleared ? 'Unclear' : 'Clear', kind: 'tint' as const, run: () => onToggleCleared(t) }]),
+          ...(t.reconciled
+            ? []
+            : [{ label: t.cleared ? 'Unclear' : 'Clear', kind: 'tint' as const, run: () => onToggleCleared(t) }]),
           { label: 'Delete', kind: 'destructive', run: () => onDelete(t) },
         ]}
       >
-        <div ref={ref} aria-haspopup={menu ? 'dialog' : undefined} className={`ios-row reg-row ${t.state === 'waiting' ? 'waiting' : ''}`}>
+        <div
+          ref={ref}
+          aria-haspopup={menu ? 'dialog' : undefined}
+          className={`ios-row reg-row ${t.state === 'waiting' ? 'waiting' : ''}`}
+        >
           {t.reconciled ? (
             <span className="cleared-dot locked" role="img" aria-label="Reconciled">
               <LockGlyph />
             </span>
           ) : (
-          <button type="button"
-            className={`cleared-dot ${t.cleared ? 'on' : ''}`}
-            aria-label={t.cleared ? 'Cleared. Tap to mark uncleared' : 'Uncleared. Tap to mark cleared'}
-            disabled={t.state === 'waiting'}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleCleared(t);
-            }}
-          >
-            C
-          </button>
+            <button
+              type="button"
+              className={`cleared-dot ${t.cleared ? 'on' : ''}`}
+              aria-label={t.cleared ? 'Cleared. Tap to mark uncleared' : 'Uncleared. Tap to mark cleared'}
+              disabled={t.state === 'waiting'}
+              onClick={(e) => {
+                e.stopPropagation();
+                onToggleCleared(t);
+              }}
+            >
+              C
+            </button>
           )}
           {/* The row's tap: a button over the whole row, after the dot, as Tab and VoiceOver reach them, and not around it (UI-15), named by what the row shows, payee first. */}
           <button
@@ -706,7 +1030,15 @@ type SwipeAction = { label: string; kind: 'tint' | 'destructive'; run: () => voi
  * small horizontal scroll-snap container, so it follows the finger natively and settles open or
  * shut; a swipe right on a closed row goes on to the page's swipe back. One row is open at a time.
  */
-function SwipeRow({ actions, disabled, children }: { actions: SwipeAction[]; disabled?: boolean; children: ReactNode }) {
+function SwipeRow({
+  actions,
+  disabled,
+  children,
+}: {
+  actions: SwipeAction[];
+  disabled?: boolean;
+  children: ReactNode;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const memory = useUiMemory();
   const close = () => ref.current?.scrollTo({ left: 0, behavior: 'smooth' });
@@ -735,7 +1067,8 @@ function SwipeRow({ actions, disabled, children }: { actions: SwipeAction[]; dis
       {children}
       <div className="swipe-actions">
         {actions.map((a) => (
-          <button type="button"
+          <button
+            type="button"
             key={a.label}
             className={`swipe-action ${a.kind}`}
             onClick={() => {
@@ -754,7 +1087,14 @@ function SwipeRow({ actions, disabled, children }: { actions: SwipeAction[]; dis
 function Chevron() {
   return (
     <svg className="rtl-mirror ios-chevron" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true">
-      <path d="M9 4.5l7.5 7.5L9 19.5" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d="M9 4.5l7.5 7.5L9 19.5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

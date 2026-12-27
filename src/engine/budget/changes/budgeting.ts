@@ -44,33 +44,59 @@ const QUICK_LABELS: Record<QuickBudget, string> = {
 };
 
 /** The record that holds a category's month, or with no category the month's own. */
-const cellOf = (month: string, categoryId: string | null) => (categoryId ? categoryBudgetId(month, categoryId) : monthBudgetId(month));
+const cellOf = (month: string, categoryId: string | null) =>
+  categoryId ? categoryBudgetId(month, categoryId) : monthBudgetId(month);
 
 // biome-ignore lint/style/noNonNullAssertion: a budgeted amount always reads (0 when the cell is missing)
 const budgetedIn = (c: Ctx, cell: string): number => FIELDS.budgeted.read(c, cell)! as number;
 
 /** `rows` budgeted, unless one isn't a number or none differs from what is there. */
-function budgeting({ c }: Work, month: string, rows: [categoryId: string, after: number][], moved: boolean): Fact[] | null {
+function budgeting(
+  { c }: Work,
+  month: string,
+  rows: [categoryId: string, after: number][],
+  moved: boolean,
+): Fact[] | null {
   const facts: Fact[] = rows.map(([categoryId, after]) => {
     const key = cellOf(month, categoryId);
     return { key, field: 'budgeted', before: budgetedIn(c, key), after, ...(moved && { relative: true as const }) };
   });
-  return !facts.length || facts.some((f) => !Number.isFinite(f.after)) || facts.every((f) => sameAmount(f.before as number, f.after as number, c)) ? null : facts;
+  return !facts.length ||
+    facts.some((f) => !Number.isFinite(f.after)) ||
+    facts.every((f) => sameAmount(f.before as number, f.after as number, c))
+    ? null
+    : facts;
 }
 
 export const budgetingChanges: Handlers<BudgetingChanges> = {
   budget(work, { budget, month, categoryId }) {
     const facts = isMonth(month) && budgeting(work, month, [[categoryId, budget]], false);
     if (!facts) return unchanged();
-    return noted(`${work.name(categoryId, 'a category')}: ${work.money(facts[0].before as number)} to ${work.money(budget)}`, facts, 'budgeted-changed');
+    return noted(
+      `${work.name(categoryId, 'a category')}: ${work.money(facts[0].before as number)} to ${work.money(budget)}`,
+      facts,
+      'budgeted-changed',
+    );
   },
 
   move(work, { move, month, from, to }) {
     if (!isMonth(month) || from === to || !(move > 0)) return unchanged();
     const budgeted = (id: string) => budgetedIn(work.c, cellOf(month, id));
-    const facts = budgeting(work, month, [[from, budgeted(from) - move], [to, budgeted(to) + move]], true);
+    const facts = budgeting(
+      work,
+      month,
+      [
+        [from, budgeted(from) - move],
+        [to, budgeted(to) + move],
+      ],
+      true,
+    );
     if (!facts) return unchanged();
-    return noted(`Moved ${work.money(move)} from ${work.name(from, 'a category')} to ${work.name(to, 'a category')}`, facts, 'money-moved');
+    return noted(
+      `Moved ${work.money(move)} from ${work.name(from, 'a category')} to ${work.name(to, 'a category')}`,
+      facts,
+      'money-moved',
+    );
   },
 
   note({ c, name }, { note: typed, month, categoryId }) {
@@ -79,36 +105,77 @@ export const budgetingChanges: Handlers<BudgetingChanges> = {
     const key = cellOf(month, categoryId);
     // biome-ignore lint/style/noNonNullAssertion: a note always reads ('' when the cell is missing)
     const fact: Fact = { key, field: 'note', before: FIELDS.note.read(c, key)!, after: note };
-    return noted(`${note ? 'Note on' : 'Removed note on'} ${categoryId ? name(categoryId, 'a category') : month}`, [fact], note ? 'note-saved' : 'note-removed');
+    return noted(
+      `${note ? 'Note on' : 'Removed note on'} ${categoryId ? name(categoryId, 'a category') : month}`,
+      [fact],
+      note ? 'note-saved' : 'note-removed',
+    );
   },
 
   overspending({ c, currency, name }, change) {
     if (!isMonth(change.month)) return unchanged();
     const { overspending, categoryId } = change;
-    if ((overspending !== 'AffectsBuffer' && overspending !== 'Confined') || c.live(categoryId)?.entityType !== 'category') return unchanged();
+    if (
+      (overspending !== 'AffectsBuffer' && overspending !== 'Confined') ||
+      c.live(categoryId)?.entityType !== 'category'
+    )
+      return unchanged();
     // Only a change of what the month does is written.
-    const month = computeBudget(c.replica.entities.values(), currency.digits, change.month).months.find((m) => m.month === change.month);
+    const month = computeBudget(c.replica.entities.values(), currency.digits, change.month).months.find(
+      (m) => m.month === change.month,
+    );
     if ((month?.categories.get(categoryId)?.handling ?? 'AffectsBuffer') === overspending) return unchanged();
     const key = cellOf(change.month, categoryId);
     // biome-ignore lint/style/noNonNullAssertion: a handling always reads (null when the cell is missing)
     const fact: Fact = { key, field: 'overspending', before: FIELDS.overspending.read(c, key)!, after: overspending };
-    return noted(`${name(categoryId, 'a category')}: overspending ${overspending === 'Confined' ? 'kept in the category' : 'taken from Available to Budget'}`, [fact], 'overspending-changed');
+    return noted(
+      `${name(categoryId, 'a category')}: overspending ${overspending === 'Confined' ? 'kept in the category' : 'taken from Available to Budget'}`,
+      [fact],
+      'overspending-changed',
+    );
   },
 
   quickBudget({ c, currency }, change) {
     if (!isMonth(change.month)) return unchanged();
     if (!isDate(change.today)) return unchanged();
     // Every category of the outflow master categories, Uncategorized and Hidden aside.
-    const masters = new Set([...c.replica.entities.values()].filter((e) => e.entityType === 'masterCategory' && !e.isTombstone && e.entityId !== HIDDEN_MASTER && (e.type ?? 'OUTFLOW') === 'OUTFLOW').map((e) => e.entityId));
+    const masters = new Set(
+      [...c.replica.entities.values()]
+        .filter(
+          (e) =>
+            e.entityType === 'masterCategory' &&
+            !e.isTombstone &&
+            e.entityId !== HIDDEN_MASTER &&
+            (e.type ?? 'OUTFLOW') === 'OUTFLOW',
+        )
+        .map((e) => e.entityId),
+    );
     const picked = change.categoryIds && new Set(change.categoryIds);
-    const categories = [...c.replica.entities.values()].filter((e) => e.entityType === 'category' && !e.isTombstone && e.type !== 'INFLOW' && masters.has(String(e.masterCategoryId)) && (!picked || picked.has(e.entityId))).map((e) => e.entityId);
-    const schedules = [...c.replica.entities.values()].filter((e) => e.entityType === 'scheduledTransaction' && !e.isTombstone);
+    const categories = [...c.replica.entities.values()]
+      .filter(
+        (e) =>
+          e.entityType === 'category' &&
+          !e.isTombstone &&
+          e.type !== 'INFLOW' &&
+          masters.has(String(e.masterCategoryId)) &&
+          (!picked || picked.has(e.entityId)),
+      )
+      .map((e) => e.entityId);
+    const schedules = [...c.replica.entities.values()].filter(
+      (e) => e.entityType === 'scheduledTransaction' && !e.isTombstone,
+    );
     const through = [change.month, addMonths(change.today.slice(0, 7), 1)].sort()[1];
-    const source = fromNumbers(computeBudget(c.replica.entities.values(), currency.digits, through), currency.digits, (m) => scheduledOutflows(schedules, m, currency.digits));
-    const facts: Fact[] = monthFill(source, change.quickBudget, change.month, categories, change.today).map(([categoryId, after]) => {
-      const key = cellOf(change.month, categoryId);
-      return { key, field: 'budgeted', before: budgetedIn(c, key), after };
-    });
+    const source = fromNumbers(
+      computeBudget(c.replica.entities.values(), currency.digits, through),
+      currency.digits,
+      (m) => scheduledOutflows(schedules, m, currency.digits),
+    );
+    const facts: Fact[] = monthFill(source, change.quickBudget, change.month, categories, change.today).map(
+      ([categoryId, after]) => {
+        const key = cellOf(change.month, categoryId);
+        return { key, field: 'budgeted', before: budgetedIn(c, key), after };
+      },
+    );
     if (!facts.length) return unchanged('nothing-to-fill');
     const among = picked ? ` (${picked.size === 1 ? '1 category' : `${picked.size} categories`})` : '';
     const what = picked && change.quickBudget === 'zero' ? 'budgets set to 0' : QUICK_LABELS[change.quickBudget];
@@ -118,11 +185,22 @@ export const budgetingChanges: Handlers<BudgetingChanges> = {
   coverAmong({ c, currency, name }, change) {
     if (!isMonth(change.month)) return unchanged();
     const d = currency.digits;
-    const legs = Object.entries(change.coverAmong).map(([categoryId, amount]) => [categoryId, roundAmount(amount, d)] as const).filter(([, amount]) => amount !== 0);
+    const legs = Object.entries(change.coverAmong)
+      .map(([categoryId, amount]) => [categoryId, roundAmount(amount, d)] as const)
+      .filter(([, amount]) => amount !== 0);
     // Only categories money is budgeted in (never Uncategorized's or Income's cell), and money only moved: what leaves
     // some arrives in the others, so Available to Budget is as it was.
     const units = legs.reduce((n, [, amount]) => n + Math.round(amount * 10 ** d), 0);
-    const ok = legs.length > 1 && units === 0 && legs.every(([id, amount]) => Number.isFinite(amount) && id !== UNCATEGORIZED && c.live(id)?.entityType === 'category' && c.live(id)?.type !== 'INFLOW');
+    const ok =
+      legs.length > 1 &&
+      units === 0 &&
+      legs.every(
+        ([id, amount]) =>
+          Number.isFinite(amount) &&
+          id !== UNCATEGORIZED &&
+          c.live(id)?.entityType === 'category' &&
+          c.live(id)?.type !== 'INFLOW',
+      );
     if (!ok) return unchanged();
     const facts: Fact[] = legs.map(([categoryId, amount]) => {
       const key = cellOf(change.month, categoryId);
@@ -130,7 +208,11 @@ export const budgetingChanges: Handlers<BudgetingChanges> = {
       return { key, field: 'budgeted', before, after: roundAmount(before + amount, d), relative: true as const };
     });
     const covered = legs.filter(([, amount]) => amount > 0).map(([id]) => id);
-    return noted(`Covered overspending in ${covered.length === 1 ? name(covered[0], 'a category') : `${covered.length} categories`} for ${change.month}`, facts, 'money-moved');
+    return noted(
+      `Covered overspending in ${covered.length === 1 ? name(covered[0], 'a category') : `${covered.length} categories`} for ${change.month}`,
+      facts,
+      'money-moved',
+    );
   },
 
   underfunded({ c, currency }, change) {
@@ -156,6 +238,10 @@ export const budgetingChanges: Handlers<BudgetingChanges> = {
       return sameAmount(before, after, c) ? [] : [{ key, field: 'budgeted', before, after }];
     });
     if (!facts.length) return unchanged('nothing-to-fill');
-    return noted(`Auto-Assign for ${change.month}: ${AUTO_ASSIGN_WORDS[change.autoAssign] ?? change.autoAssign}`, facts, 'budget-filled');
+    return noted(
+      `Auto-Assign for ${change.month}: ${AUTO_ASSIGN_WORDS[change.autoAssign] ?? change.autoAssign}`,
+      facts,
+      'budget-filled',
+    );
   },
 };

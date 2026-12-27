@@ -47,10 +47,25 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
   };
   return (
     <>
-      <Popover triggerRef={anchors.categorize} isOpen={popup === 'categorize'} onOpenChange={(o) => !o && close()} placement="bottom start">
+      <Popover
+        triggerRef={anchors.categorize}
+        isOpen={popup === 'categorize'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
         {kept > 0 && (
-          <Text style={{ display: 'block', padding: '8px 12px 0', maxWidth: 260, color: 'var(--d-text-2)', fontSize: 'var(--fs-caption)' }}>
-            {kept === 1 ? '1 split or transfer keeps its category.' : `${kept} splits or transfers keep their categories.`}
+          <Text
+            style={{
+              display: 'block',
+              padding: '8px 12px 0',
+              maxWidth: 260,
+              color: 'var(--d-text-2)',
+              fontSize: 'var(--fs-caption)',
+            }}
+          >
+            {kept === 1
+              ? '1 split or transfer keeps its category.'
+              : `${kept} splits or transfers keep their categories.`}
           </Text>
         )}
         <Menu
@@ -62,7 +77,12 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
           }}
         />
       </Popover>
-      <Popover triggerRef={anchors.flag} isOpen={popup === 'flag'} onOpenChange={(o) => !o && close()} placement="bottom start">
+      <Popover
+        triggerRef={anchors.flag}
+        isOpen={popup === 'flag'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
         <FlagChoices
           onPick={(f) => {
             close();
@@ -70,7 +90,12 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
           }}
         />
       </Popover>
-      <Popover triggerRef={anchors.more} isOpen={popup === 'account'} onOpenChange={(o) => !o && close()} placement="bottom start">
+      <Popover
+        triggerRef={anchors.more}
+        isOpen={popup === 'account'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
         <Menu
           label="Move to account"
           items={targets}
@@ -96,7 +121,13 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
           onCancel={close}
         />
       )}
-      <Popover modal triggerRef={anchors.more} isOpen={popup === 'memo'} onOpenChange={(o) => !o && close()} placement="bottom start">
+      <Popover
+        modal
+        triggerRef={anchors.more}
+        isOpen={popup === 'memo'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
         <MemoForm
           chosen={chosen}
           onSave={(memo) => {
@@ -106,7 +137,13 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
           onClose={close}
         />
       </Popover>
-      <Popover modal triggerRef={anchors.more} isOpen={popup === 'rename'} onOpenChange={(o) => !o && close()} placement="bottom start">
+      <Popover
+        modal
+        triggerRef={anchors.more}
+        isOpen={popup === 'rename'}
+        onOpenChange={(o) => !o && close()}
+        placement="bottom start"
+      >
         {payee && (
           <RenameForm
             payee={payee}
@@ -140,8 +177,23 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
           }}
         />
       )}
-      {popup === 'delete' && <Confirm triggerRef={anchors.remove} message={`Delete ${chosen.length} transaction${chosen.length === 1 ? '' : 's'}?`} onConfirm={() => remove(chosen)} onCancel={close} />}
-      {popup === 'reject' && <Confirm triggerRef={anchors.more} message={`Reject ${rejects.length} transaction${rejects.length === 1 ? '' : 's'}? Rejecting deletes them.`} okText="Reject" onConfirm={() => remove(rejects)} onCancel={close} />}
+      {popup === 'delete' && (
+        <Confirm
+          triggerRef={anchors.remove}
+          message={`Delete ${chosen.length} transaction${chosen.length === 1 ? '' : 's'}?`}
+          onConfirm={() => remove(chosen)}
+          onCancel={close}
+        />
+      )}
+      {popup === 'reject' && (
+        <Confirm
+          triggerRef={anchors.more}
+          message={`Reject ${rejects.length} transaction${rejects.length === 1 ? '' : 's'}? Rejecting deletes them.`}
+          okText="Reject"
+          onConfirm={() => remove(rejects)}
+          onCancel={close}
+        />
+      )}
     </>
   );
 }

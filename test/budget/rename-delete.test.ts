@@ -14,7 +14,9 @@ const OTHER = '/YNAB/Other~11111111.ynab4';
 const HOME = '/YNAB/Home~D293CE43.ynab4';
 const under = (io: MemoryIO, path: string) => [...io.files.keys()].filter((k) => k.startsWith(`${path}/`));
 const memos = async (io: MemoryIO, at: string) =>
-  [...(await openFolder(io, at, { as: 'desktop' })).entities.values()].filter((e) => e.entityType === 'transaction' && !e.isTombstone).map((e) => e.memo);
+  [...(await openFolder(io, at, { as: 'desktop' })).entities.values()]
+    .filter((e) => e.entityType === 'transaction' && !e.isTombstone)
+    .map((e) => e.memo);
 
 async function phone() {
   const io = sampleBudget();

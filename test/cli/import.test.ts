@@ -1,6 +1,15 @@
 // `duty import`: a whole budget from Actual Budget's export, a new-YNAB plan file, or new YNAB itself with a token (its
 // network stood in for here). A local folder stands in for Dropbox. Balances are the ones the other app gives.
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -20,10 +29,14 @@ function setUp(deps: CliDeps = {}) {
   mkdirSync(join(root, 'YNAB'), { recursive: true });
   const run = async (...args: string[]) => {
     const lines: string[] = [];
-    await runCli([...args, '--state', join(work, 'state.json'), '--folder', root], { ...deps, out: (text) => lines.push(text) });
+    await runCli([...args, '--state', join(work, 'state.json'), '--folder', root], {
+      ...deps,
+      out: (text) => lines.push(text),
+    });
     return lines.join('\n');
   };
-  const json = async <T = ImportPreview & { path: string }>(...args: string[]) => JSON.parse(await run(...args, '--json')) as T;
+  const json = async <T = ImportPreview & { path: string }>(...args: string[]) =>
+    JSON.parse(await run(...args, '--json')) as T;
   const file = (name: string, text: string) => {
     writeFileSync(join(work, name), text);
     return join(work, name);
@@ -49,7 +62,11 @@ describe('with a budget already in use', () => {
     expect(await run('import', PLAN, '--name', 'Second')).toMatch(/^Imported to /);
     await run('accounts');
     await run('create-budget', 'Third');
-    expect(budgets().map((n) => n.split('~')[0]).sort()).toEqual(['First', 'Second', 'Third']);
+    expect(
+      budgets()
+        .map((n) => n.split('~')[0])
+        .sort(),
+    ).toEqual(['First', 'Second', 'Third']);
   });
 });
 
@@ -66,14 +83,18 @@ describe('the budget in use is no longer there', () => {
 });
 
 describe('import from Actual Budget', () => {
-  const theirs = JSON.parse(readFileSync(join(FIXTURES, 'actual', 'envelope.json'), 'utf8')) as { accounts: Record<string, number> };
+  const theirs = JSON.parse(readFileSync(join(FIXTURES, 'actual', 'envelope.json'), 'utf8')) as {
+    accounts: Record<string, number>;
+  };
 
   it('a dry run shows what it would make and writes nothing', async () => {
     const { run, json, budgets } = setUp();
     const made = await json('import', ZIP, '--dry-run');
     expect(made).toMatchObject({ ok: true, from: 'Actual', currency: 'USD', currencyGuessed: false });
     expect(made.accounts.every((a) => a.typeGuessed)).toBe(true);
-    expect(await run('import', ZIP, '--dry-run')).toMatch(/^Dry run, no budget made\.[\s\S]*are guesses[\s\S]*wait for their yes/);
+    expect(await run('import', ZIP, '--dry-run')).toMatch(
+      /^Dry run, no budget made\.[\s\S]*are guesses[\s\S]*wait for their yes/,
+    );
     expect(budgets()).toEqual([]);
   });
 
@@ -81,7 +102,10 @@ describe('import from Actual Budget', () => {
     const { json, file, budgets } = setUp();
     const { accounts } = await json('import', ZIP, '--dry-run');
     const [first, second] = accounts;
-    const types = file('types.json', JSON.stringify({ [first.name.toUpperCase()]: 'savings', [second.id as string]: 'credit-card' }));
+    const types = file(
+      'types.json',
+      JSON.stringify({ [first.name.toUpperCase()]: 'savings', [second.id as string]: 'credit-card' }),
+    );
     const made = await json('import', ZIP, '--name', 'From Actual', '--types', types);
     expect(made.accounts[0]).toMatchObject({ type: 'Savings', typeGuessed: false });
     expect(made.accounts[1]).toMatchObject({ type: 'CreditCard', typeGuessed: false });
@@ -89,14 +113,17 @@ describe('import from Actual Budget', () => {
     expect(budgets()).toHaveLength(1);
     // No budget argument: the import is the one commands use now.
     const after = await json<{ accounts: { name: string; working: number }[] }>('accounts');
-    for (const a of after.accounts) expect(a.working, a.name).toBeCloseTo(made.accounts.find((b) => b.name === a.name)?.balance ?? Number.NaN, 2);
+    for (const a of after.accounts)
+      expect(a.working, a.name).toBeCloseTo(made.accounts.find((b) => b.name === a.name)?.balance ?? Number.NaN, 2);
   });
 
   it('refuses a type for no account, an unknown kind, and an unknown currency, writing nothing', async () => {
     const { run, budgets } = setUp();
     await expect(run('import', ZIP, '--types', '{"Nope": "cash"}')).rejects.toThrow(/No account “Nope”/);
     const { accounts } = await setUp().json('import', ZIP, '--dry-run');
-    await expect(run('import', ZIP, '--types', JSON.stringify({ [accounts[0].name]: 'piggy bank' }))).rejects.toThrow(/Unknown account type/);
+    await expect(run('import', ZIP, '--types', JSON.stringify({ [accounts[0].name]: 'piggy bank' }))).rejects.toThrow(
+      /Unknown account type/,
+    );
     await expect(run('import', ZIP, '--currency', 'XXX')).rejects.toThrow(/no currency XXX/);
     await expect(run('import', ZIP, '--rules', 'new-ynab')).rejects.toThrow(/nYNAB/);
     expect(budgets()).toEqual([]);
@@ -113,17 +140,23 @@ describe('import from nYNAB', () => {
   });
 
   it('straight from YNAB, sending the token only to YNAB and never printing it', async () => {
-    const api = ynab([{ id: 'p1', name: 'Home' }, { id: 'p2', name: 'Work' }]);
+    const api = ynab([
+      { id: 'p1', name: 'Home' },
+      { id: 'p2', name: 'Work' },
+    ]);
     const { run, file, work } = setUp({ fetch: api.fetch });
     const token = file('token', `${TOKEN}\n`);
     await expect(run('import', '--ynab', '--token-file', token)).rejects.toThrow(/Home \(p1\), Work \(p2\)/);
-    await expect(run('import', '--ynab', '--token-file', token, '--plan', 'Nope')).rejects.toThrow(/No YNAB plan “Nope”/);
+    await expect(run('import', '--ynab', '--token-file', token, '--plan', 'Nope')).rejects.toThrow(
+      /No YNAB plan “Nope”/,
+    );
     const text = await run('import', '--ynab', '--token-file', token, '--plan', 'work');
     expect(text).toContain('Imported to /YNAB/');
     expect(text).not.toContain(TOKEN);
     expect(api.asked.at(-1)).toEqual({ url: 'https://api.ynab.com/v1/plans/p2', auth: `Bearer ${TOKEN}` });
     expect(api.asked.every((a) => a.url.startsWith('https://api.ynab.com/'))).toBe(true);
-    for (const kept of ['state.json', 'settings.json']) if (existsSync(join(work, kept))) expect(readFileSync(join(work, kept), 'utf8')).not.toContain(TOKEN);
+    for (const kept of ['state.json', 'settings.json'])
+      if (existsSync(join(work, kept))) expect(readFileSync(join(work, kept), 'utf8')).not.toContain(TOKEN);
   });
 });
 
@@ -133,7 +166,14 @@ describe('the token from the clipboard', () => {
     const api = ynab([{ id: 'p1', name: 'Home' }]);
     let clipboard = copied;
     const { run, json, budgets, work } = setUp({ fetch: api.fetch, clipboard: () => clipboard });
-    const shown = await json<ImportPreview & { savedPlan: string }>('import', '--ynab', '--token-clipboard', '--rules', 'new-ynab', '--dry-run');
+    const shown = await json<ImportPreview & { savedPlan: string }>(
+      'import',
+      '--ynab',
+      '--token-clipboard',
+      '--rules',
+      'new-ynab',
+      '--dry-run',
+    );
     expect(shown.savedPlan).toBe(join(work, 'ynab-plan.json'));
     expect(statSync(shown.savedPlan).mode & 0o777).toBe(0o600);
     expect(readFileSync(shown.savedPlan, 'utf8')).not.toContain(copied);
@@ -150,7 +190,12 @@ describe('the token from the clipboard', () => {
   });
   it('reads the plan with it, and never prints it', async () => {
     const api = ynab([{ id: 'p1', name: 'Home' }]);
-    const text = await setUp({ fetch: api.fetch, clipboard: () => `${copied}\n` }).run('import', '--ynab', '--token-clipboard', '--dry-run');
+    const text = await setUp({ fetch: api.fetch, clipboard: () => `${copied}\n` }).run(
+      'import',
+      '--ynab',
+      '--token-clipboard',
+      '--dry-run',
+    );
     expect(text).toContain('Dry run');
     expect(text).not.toContain(copied);
     expect(api.asked[0].auth).toBe(`Bearer ${copied}`);
@@ -194,9 +239,19 @@ describe('what can’t be imported says what to do instead', () => {
 });
 
 it('the guide and the skill cover every way to start', () => {
-  for (const way of ['YNAB4 budget', 'From nYNAB', 'From Actual Budget', 'screenshots', 'QFX', '--token-clipboard', 'https://app.ynab.com/settings/developer']) expect(GUIDE).toContain(way);
+  for (const way of [
+    'YNAB4 budget',
+    'From nYNAB',
+    'From Actual Budget',
+    'screenshots',
+    'QFX',
+    '--token-clipboard',
+    'https://app.ynab.com/settings/developer',
+  ])
+    expect(GUIDE).toContain(way);
   const actual = GUIDE.slice(GUIDE.indexOf('From Actual Budget:'), GUIDE.indexOf('From nothing ('));
-  for (const step of ['Click Settings', 'click Export data', 'Downloads', 'metadata.json']) expect(actual).toContain(step);
+  for (const step of ['Click Settings', 'click Export data', 'Downloads', 'metadata.json'])
+    expect(actual).toContain(step);
   expect(skillText()).toContain('import --ynab');
   expect(skillText()).toContain('Actual Budget export');
 });

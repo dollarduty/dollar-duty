@@ -2,7 +2,17 @@
 // search here does: first what is typed, then the dialog it is in.
 import { Icon } from './icons';
 
-export function SearchField({ label, placeholder = label, value, onChange }: { label: string; placeholder?: string; value: string; onChange: (value: string) => void }) {
+export function SearchField({
+  label,
+  placeholder = label,
+  value,
+  onChange,
+}: {
+  label: string;
+  placeholder?: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
   return (
     <div className="k-search">
       <Icon name="search" size={14} />

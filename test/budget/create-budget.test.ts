@@ -21,16 +21,32 @@ describe('creating a budget', () => {
     const { store, io, budget } = setup();
     const opened = await budget.open(await budget.create(PERSONAL));
     expect(opened.path).toMatch(/^\/YNAB\/Home~[0-9A-F]{8}\.ynab4$/);
-    expect(budget.view()).toMatchObject({ path: opened.path, name: 'Home', loaded: true, device: 'A', waiting: 0, status: { kind: 'ok' } });
-    expect(budget.view().groups.map((g) => g.name)).toEqual(expect.arrayContaining(['Bills', 'Daily Life', 'Not Every Month', 'Saving Up', 'Paying Off', 'Giving']));
+    expect(budget.view()).toMatchObject({
+      path: opened.path,
+      name: 'Home',
+      loaded: true,
+      device: 'A',
+      waiting: 0,
+      status: { kind: 'ok' },
+    });
+    expect(budget.view().groups.map((g) => g.name)).toEqual(
+      expect.arrayContaining(['Bills', 'Daily Life', 'Not Every Month', 'Saving Up', 'Paying Off', 'Giving']),
+    );
     const month = budget.view().today.slice(0, 7);
     budget.change({ budget: 1234, month, categoryId: 'A16' });
     await budget.sync();
     expect(budget.view().waiting).toBe(0);
     const desktop = await openFolder(store, opened.path, { as: 'desktop' });
-    const cell = [...desktop.entities.values()].find((e) => e.entityType === 'monthlyCategoryBudget' && e.categoryId === 'A16' && !e.isTombstone);
+    const cell = [...desktop.entities.values()].find(
+      (e) => e.entityType === 'monthlyCategoryBudget' && e.categoryId === 'A16' && !e.isTombstone,
+    );
     expect(cell?.budgeted).toBe(1234);
-    expect(io.writes.slice(0, 4).map((w) => w.path.split('/').at(-1))).toEqual(['A.ydevice', 'Budget.yfull', 'readme.txt', 'Budget.ymeta']);
+    expect(io.writes.slice(0, 4).map((w) => w.path.split('/').at(-1))).toEqual([
+      'A.ydevice',
+      'Budget.yfull',
+      'readme.txt',
+      'Budget.ymeta',
+    ]);
     expect(io.writes.every((w) => w.op !== 'write' || w.path.endsWith('A.ydevice'))).toBe(true);
   });
 
@@ -56,7 +72,9 @@ describe('creating a budget', () => {
 
   it('is refused by the validator without may.create', async () => {
     const store = new MemoryIO();
-    const budget = createBudget(new Origin(store).tab(new ValidatingIO(store, { shapes: null, unverified: 'collect' })));
+    const budget = createBudget(
+      new Origin(store).tab(new ValidatingIO(store, { shapes: null, unverified: 'collect' })),
+    );
     await expect(budget.create(PERSONAL)).rejects.toBeInstanceOf(ProtocolViolation);
     expect([...store.files.keys()].some((p) => p.endsWith('Budget.ymeta'))).toBe(false);
   });

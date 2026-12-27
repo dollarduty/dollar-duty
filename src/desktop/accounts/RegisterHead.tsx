@@ -80,7 +80,15 @@ export function RegisterHead({ all, columns, sort, onSort, selection, count, amo
         <SortHead id="outflow" sort={sortOf} onSort={sortBy} className="num" style={{ width: amountWidth }}>
           Outflow
         </SortHead>
-        <SortHead id="inflow" sort={sortOf} onSort={sortBy} className="num" style={{ width: columns.balance || columns.cleared ? amountWidth : `calc(${amountWidth} + var(--dd-edge, 0px))` }}>
+        <SortHead
+          id="inflow"
+          sort={sortOf}
+          onSort={sortBy}
+          className="num"
+          style={{
+            width: columns.balance || columns.cleared ? amountWidth : `calc(${amountWidth} + var(--dd-edge, 0px))`,
+          }}
+        >
           Inflow
         </SortHead>
         {columns.balance && (
@@ -89,7 +97,12 @@ export function RegisterHead({ all, columns, sort, onSort, selection, count, amo
           </th>
         )}
         {columns.cleared && (
-          <SortHead id="cleared" sort={sortOf} onSort={sortBy} style={{ width: 'calc(44px + var(--dd-edge, 0px))', textAlign: 'center' }}>
+          <SortHead
+            id="cleared"
+            sort={sortOf}
+            onSort={sortBy}
+            style={{ width: 'calc(44px + var(--dd-edge, 0px))', textAlign: 'center' }}
+          >
             <ClearedMark cleared={false} heading />
           </SortHead>
         )}

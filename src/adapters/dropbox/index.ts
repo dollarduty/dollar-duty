@@ -16,7 +16,8 @@ const ACCESS_ENDED = 'access-ended';
 /** A person-facing sentence for a sign-in Dropbox sent back with an error code, never the raw OAuth string. */
 export function signInErrorWords(error: string | null | undefined): string {
   if (error === 'access_denied') return 'Dropbox sign-in was cancelled. Try again to connect.';
-  if (error === 'temporarily_unavailable' || error === 'server_error') return 'Dropbox sign-in is unavailable right now. Please try again.';
+  if (error === 'temporarily_unavailable' || error === 'server_error')
+    return 'Dropbox sign-in is unavailable right now. Please try again.';
   return 'Dropbox sign-in didn’t finish. Please try again.';
 }
 
@@ -65,7 +66,10 @@ export interface Dropbox {
 }
 
 function base64Url(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 /** The token as `tokens` keeps it, and the one refresh in flight. */
@@ -87,7 +91,12 @@ interface Session {
  * (users/get_current_account). Token refresh and revoke need no scope. A new endpoint must fit these, or sign-in asks
  * for more and the App Console's Permissions tab must allow it too.
  */
-export const DROPBOX_SCOPES = ['files.metadata.read', 'files.content.read', 'files.content.write', 'account_info.read'] as const;
+export const DROPBOX_SCOPES = [
+  'files.metadata.read',
+  'files.content.read',
+  'files.content.write',
+  'account_info.read',
+] as const;
 
 export function createDropbox(tokens: KeyValue): Dropbox {
   // Everything the open folders have kept, to be forgotten when the account goes.
@@ -113,7 +122,13 @@ export function createDropbox(tokens: KeyValue): Dropbox {
     },
     accessEnded(used) {
       const token = session.load();
-      if (token && used && ((used.accessToken !== undefined && token.accessToken !== used.accessToken) || (used.refreshToken !== undefined && token.refreshToken !== used.refreshToken))) return;
+      if (
+        token &&
+        used &&
+        ((used.accessToken !== undefined && token.accessToken !== used.accessToken) ||
+          (used.refreshToken !== undefined && token.refreshToken !== used.refreshToken))
+      )
+        return;
       tokens.removeItem(TOKEN_KEY);
       tokens.setItem(ACCESS_ENDED_KEY, ACCESS_ENDED);
       forgetDownloads();
@@ -134,11 +149,21 @@ export function createDropbox(tokens: KeyValue): Dropbox {
     signedIn: () => session.load() !== null,
     accessEnded: () => tokens.getItem(ACCESS_ENDED_KEY) === ACCESS_ENDED,
 
-    email: async () => (await rpc<{ email: string }>(retrying(within(globalThis.fetch, REQUEST_TIMEOUT)), session, 'users/get_current_account', null)).email,
+    email: async () =>
+      (
+        await rpc<{ email: string }>(
+          retrying(within(globalThis.fetch, REQUEST_TIMEOUT)),
+          session,
+          'users/get_current_account',
+          null,
+        )
+      ).email,
 
     async beginSignIn(appKey, redirectUri, state) {
       const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
-      const challenge = base64Url(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+      const challenge = base64Url(
+        new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))),
+      );
       const params = new URLSearchParams({
         client_id: appKey,
         response_type: 'code',
@@ -198,7 +223,11 @@ async function refresh(session: Session, token: Token): Promise<string> {
   // Inside a sync too, so it may not hang either.
   const res = await within(globalThis.fetch, REQUEST_TIMEOUT)('https://api.dropboxapi.com/oauth2/token', {
     method: 'POST',
-    body: new URLSearchParams({ grant_type: 'refresh_token', refresh_token: token.refreshToken, client_id: token.appKey }),
+    body: new URLSearchParams({
+      grant_type: 'refresh_token',
+      refresh_token: token.refreshToken,
+      client_id: token.appKey,
+    }),
   });
   if (!res.ok) {
     if (res.status === 400 || res.status === 401) {
@@ -239,7 +268,8 @@ function within(fetch: Fetch, timeoutMs: number): Fetch {
       timer = setTimeout(() => abort.abort(), timeoutMs);
     };
     // A request that never reached Dropbox, or got no answer in time (Safari says only "Load failed").
-    const timedOut = (e: unknown) => new StoreFailure('transport', abort.signal.aborted ? TIMED_OUT : String((e as Error)?.message ?? e));
+    const timedOut = (e: unknown) =>
+      new StoreFailure('transport', abort.signal.aborted ? TIMED_OUT : String((e as Error)?.message ?? e));
     let res: Response;
     try {
       res = await fetch(input, { ...init, signal: abort.signal });
@@ -253,7 +283,9 @@ function within(fetch: Fetch, timeoutMs: number): Fetch {
     }
     const reader = res.body.getReader();
     // The fetch's own body only fails on abort if the network layer honours it; racing this makes sure.
-    const aborted = new Promise<never>((_, reject) => abort.signal.addEventListener('abort', () => reject(new StoreFailure('transport', TIMED_OUT)), { once: true }));
+    const aborted = new Promise<never>((_, reject) =>
+      abort.signal.addEventListener('abort', () => reject(new StoreFailure('transport', TIMED_OUT)), { once: true }),
+    );
     aborted.catch(() => undefined);
     const body = new ReadableStream<Uint8Array>({
       async pull(controller) {
@@ -298,7 +330,10 @@ function retryAfter(res: Response): number | null {
  * `Retry-After` it gives (else 1, 2, 4 s). Only for requests that did nothing when refused: a refused upload in "add"
  * mode is not retried, so a conflict (409) still surfaces and the publish fails loudly.
  */
-function retrying(fetch: Fetch, wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms))): Fetch {
+function retrying(
+  fetch: Fetch,
+  wait: (ms: number) => Promise<void> = (ms) => new Promise((r) => setTimeout(r, ms)),
+): Fetch {
   return async (input, init) => {
     for (let attempt = 0; ; attempt++) {
       const res = await fetch(input, init);
@@ -357,8 +392,16 @@ function refused(session: Session, status: number, body: string, usedToken?: str
 }
 
 class DropboxError extends Error {
-  constructor(public status: number, public body: string, summary = '') {
-    super(status === 429 || status >= 500 ? `Dropbox didn’t respond (${status}). Try again in a moment.` : `Dropbox refused the request (${status}${summary ? `: ${summary}` : ''}).`);
+  constructor(
+    public status: number,
+    public body: string,
+    summary = '',
+  ) {
+    super(
+      status === 429 || status >= 500
+        ? `Dropbox didn’t respond (${status}). Try again in a moment.`
+        : `Dropbox refused the request (${status}${summary ? `: ${summary}` : ''}).`,
+    );
   }
   get notFound() {
     return this.status === 409 && this.body.includes('not_found');
@@ -376,14 +419,24 @@ interface FolderEntry {
 }
 
 async function listFolder(fetch: Fetch, session: Session, path: string): Promise<FolderEntry[]> {
-  type Page = { entries: { '.tag': string; name: string; path_display: string; server_modified?: string; rev?: string }[]; cursor: string; has_more: boolean };
+  type Page = {
+    entries: { '.tag': string; name: string; path_display: string; server_modified?: string; rev?: string }[];
+    cursor: string;
+    has_more: boolean;
+  };
   let page = await rpc<Page>(fetch, session, 'files/list_folder', { path: path === '/' ? '' : path, limit: 2000 });
   const entries = [...page.entries];
   while (page.has_more) {
     page = await rpc<Page>(fetch, session, 'files/list_folder/continue', { cursor: page.cursor });
     entries.push(...page.entries);
   }
-  return entries.map((e) => ({ name: e.name, path: e.path_display, isFolder: e['.tag'] === 'folder', modified: e.server_modified, rev: e.rev }));
+  return entries.map((e) => ({
+    name: e.name,
+    path: e.path_display,
+    isFolder: e['.tag'] === 'folder',
+    modified: e.server_modified,
+    rev: e.rev,
+  }));
 }
 
 /** A downloaded file as kept between launches: the revision it is, and its text. */
@@ -438,7 +491,11 @@ async function moveKept(store: KeptStore, from: string, to: string): Promise<voi
 }
 
 /** The signed-in Dropbox as a budget folder store. What it downloads is forgotten through `keeping` when the account goes. */
-function dropboxFolder(session: Session, keeping: Set<{ clear(): Promise<void> }>, o: { fetch?: Fetch; timeoutMs?: number; store: KeptStore }): BrowseIO {
+function dropboxFolder(
+  session: Session,
+  keeping: Set<{ clear(): Promise<void> }>,
+  o: { fetch?: Fetch; timeoutMs?: number; store: KeptStore },
+): BrowseIO {
   const timed = within(o.fetch ?? ((input, init) => globalThis.fetch(input, init)), o.timeoutMs ?? REQUEST_TIMEOUT);
   const fetch = retrying(timed);
   const reads = onceMore(fetch);
@@ -499,11 +556,14 @@ function dropboxFolder(session: Session, keeping: Set<{ clear(): Promise<void> }
       try {
         const found = await listFolder(reads, session, path);
         const inFolder = `${key(path).replace(/\/+$/, '')}/`;
-        for (const k of [...listed.keys()]) if (k.startsWith(inFolder) && !k.slice(inFolder.length).includes('/')) listed.delete(k);
+        for (const k of [...listed.keys()])
+          if (k.startsWith(inFolder) && !k.slice(inFolder.length).includes('/')) listed.delete(k);
         for (const e of found) if (e.rev) listed.set(key(e.path), e.rev);
         // Files no longer in this folder are not kept.
         const here = new Set(found.map((e) => key(e.path)));
-        const gone = (await safe((a) => store.paths(a)))?.filter((p) => p.startsWith(inFolder) && !p.slice(inFolder.length).includes('/') && !here.has(p));
+        const gone = (await safe((a) => store.paths(a)))?.filter(
+          (p) => p.startsWith(inFolder) && !p.slice(inFolder.length).includes('/') && !here.has(p),
+        );
         for (const p of gone ?? []) kept.delete(p);
         if (gone?.length) await safe((a) => store.drop(a, gone));
         return found.map((e) => ({ name: e.name, folder: e.isFolder, ...(e.modified && { modified: e.modified }) }));
@@ -584,7 +644,12 @@ function dropboxFolder(session: Session, keeping: Set<{ clear(): Promise<void> }
     /** Dropbox's move without renaming: refused when `to` is taken. Nothing kept of the old paths is read again. */
     async moveFolder(from, to) {
       await forgetUnder(from);
-      await rpc(timed, session, 'files/move_v2', { from_path: from, to_path: to, autorename: false, allow_ownership_transfer: false });
+      await rpc(timed, session, 'files/move_v2', {
+        from_path: from,
+        to_path: to,
+        autorename: false,
+        allow_ownership_transfer: false,
+      });
     },
 
     async removeFolder(path) {
@@ -633,7 +698,8 @@ async function upload(fetch: Fetch, session: Session, path: string, content: Uin
 export function memoryKept(): KeptStore {
   const files = new Map<string, KeptFile & { at: number }>();
   const id = (account: string, path: string) => `${account}\n${path}`;
-  const paths = async (account: string) => [...files.keys()].filter((k) => k.startsWith(`${account}\n`)).map((k) => k.slice(account.length + 1));
+  const paths = async (account: string) =>
+    [...files.keys()].filter((k) => k.startsWith(`${account}\n`)).map((k) => k.slice(account.length + 1));
   let at = 0;
   return {
     get: async (account, path) => {

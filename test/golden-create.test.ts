@@ -20,7 +20,7 @@ describe('create goldens', () => {
   }
 });
 
-describe('Dollar Duty\'s own starting categories and readme.txt', () => {
+describe("Dollar Duty's own starting categories and readme.txt", () => {
   for (const c of golden) {
     it(`${c.name}: are not copies of YNAB4's`, async () => {
       const desktop = goldenBudget(c);
@@ -29,7 +29,11 @@ describe('Dollar Duty\'s own starting categories and readme.txt', () => {
       expect(groups.length).toBeGreaterThan(0);
       const theirs = new Set(categoriesOf(desktop).map(([name]) => name));
       expect(groups.filter(([name]) => theirs.has(name) && name !== 'Giving')).toEqual([]);
-      const lines = (b: { files: Map<string, string> }) => (b.files.get('readme.txt') ?? '').split('\r\n').map((l) => l.trim()).filter(Boolean);
+      const lines = (b: { files: Map<string, string> }) =>
+        (b.files.get('readme.txt') ?? '')
+          .split('\r\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
       expect(lines(ours).length).toBeGreaterThan(0);
       expect(lines(ours).filter((l) => lines(desktop).includes(l))).toEqual([]);
     });
@@ -48,21 +52,48 @@ describe('the create comparer can fail', () => {
   const full = (files: Map<string, string>) => [...files.keys()].find((p) => p.endsWith('Budget.yfull')) ?? '';
 
   it('a renamed category', async () => {
-    expect(await edit((f) => f.set(full(f), (f.get(full(f)) ?? '').replace('"Groceries"', '"Grocery"')))).not.toEqual([]);
+    expect(await edit((f) => f.set(full(f), (f.get(full(f)) ?? '').replace('"Groceries"', '"Grocery"')))).not.toEqual(
+      [],
+    );
   });
   it('two swapped category ids', async () => {
-    expect(await edit((f) => f.set(full(f), (f.get(full(f)) ?? '').replaceAll('"A16"', '"X"').replaceAll('"A17"', '"A16"').replaceAll('"X"', '"A17"')))).not.toEqual([]);
+    expect(
+      await edit((f) =>
+        f.set(
+          full(f),
+          (f.get(full(f)) ?? '').replaceAll('"A16"', '"X"').replaceAll('"A17"', '"A16"').replaceAll('"X"', '"A17"'),
+        ),
+      ),
+    ).not.toEqual([]);
   });
   it('a month dropped', async () => {
-    expect(await edit((f) => f.set(full(f), JSON.stringify({ ...JSON.parse(f.get(full(f)) ?? ''), monthlyBudgets: JSON.parse(f.get(full(f)) ?? '').monthlyBudgets.slice(1) })))).not.toEqual([]);
+    expect(
+      await edit((f) =>
+        f.set(
+          full(f),
+          JSON.stringify({
+            ...JSON.parse(f.get(full(f)) ?? ''),
+            monthlyBudgets: JSON.parse(f.get(full(f)) ?? '').monthlyBudgets.slice(1),
+          }),
+        ),
+      ),
+    ).not.toEqual([]);
   });
   it('a device claiming other knowledge', async () => {
-    expect(await edit((f, d) => f.set(`${d}/devices/A.ydevice`, (f.get(`${d}/devices/A.ydevice`) ?? '').replaceAll('A-63', 'A-62')))).not.toEqual([]);
+    expect(
+      await edit((f, d) =>
+        f.set(`${d}/devices/A.ydevice`, (f.get(`${d}/devices/A.ydevice`) ?? '').replaceAll('A-63', 'A-62')),
+      ),
+    ).not.toEqual([]);
   });
   it('a readme left out', async () => {
     expect(await edit((f) => f.delete('readme.txt'))).not.toEqual([]);
   });
   it('a meta pointing elsewhere', async () => {
-    expect(await edit((f) => f.set('Budget.ymeta', JSON.stringify({ TED: 0, formatVersion: '2', relativeDataFolderName: 'data1~FFFFFFFF' })))).not.toEqual([]);
+    expect(
+      await edit((f) =>
+        f.set('Budget.ymeta', JSON.stringify({ TED: 0, formatVersion: '2', relativeDataFolderName: 'data1~FFFFFFFF' })),
+      ),
+    ).not.toEqual([]);
   });
 });

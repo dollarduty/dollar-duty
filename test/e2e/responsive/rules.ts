@@ -72,7 +72,12 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     for (const a of ancestors(el)) {
       if (!clips(a)) continue;
       const ar = a.getBoundingClientRect();
-      [left, top, right, bottom] = [Math.max(left, ar.left), Math.max(top, ar.top), Math.min(right, ar.right), Math.min(bottom, ar.bottom)];
+      [left, top, right, bottom] = [
+        Math.max(left, ar.left),
+        Math.max(top, ar.top),
+        Math.min(right, ar.right),
+        Math.min(bottom, ar.bottom),
+      ];
     }
     if (right - left < 1 || bottom - top < 1) return false;
     // Wholly off to a side is another page of a navigation stack or the pager, not on screen.
@@ -88,7 +93,8 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     return /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight + 1;
   };
   /** Inside something that scrolls up and down: it can be moved out from under a bar, so it is judged at its scroll's end. */
-  const inScroller = (el: Element) => ancestors(el).some(scrollsY) || (document.scrollingElement?.scrollHeight ?? 0) > H + 1;
+  const inScroller = (el: Element) =>
+    ancestors(el).some(scrollsY) || (document.scrollingElement?.scrollHeight ?? 0) > H + 1;
   const deepHit = (x: number, y: number): Element | null => {
     let hit = document.elementFromPoint(x, y);
     while (hit?.shadowRoot) {
@@ -103,7 +109,10 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     const x = Math.min(Math.max(r.left + r.width / 2, 0), W - 1);
     const y = Math.min(Math.max(r.top + r.height / 2, 0), H - 1);
     const hit = deepHit(x, y);
-    return { ok: contains(el, hit) || (hit !== null && contains(hit, el) && getComputedStyle(el).pointerEvents === 'none'), hit };
+    return {
+      ok: contains(el, hit) || (hit !== null && contains(hit, el) && getComputedStyle(el).pointerEvents === 'none'),
+      hit,
+    };
   };
   const ownText = (el: Element) =>
     Array.from(el.childNodes)
@@ -112,7 +121,8 @@ export async function audit(insets: Insets): Promise<Violation[]> {
       .join('')
       .trim();
 
-  const CONTROL = 'button, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="tab"], [role="switch"], a[href], summary, input:not([type="hidden"]), select, textarea';
+  const CONTROL =
+    'button, [role="button"], [role="menuitem"], [role="menuitemradio"], [role="option"], [role="tab"], [role="switch"], a[href], summary, input:not([type="hidden"]), select, textarea';
   // While a sheet, menu, popover or the keypad is up, it is what a finger is meant to use: only it is judged. A layer in
   // a component's shadow root holds the component's slotted content, so the component is the layer.
   const layers = all
@@ -122,15 +132,19 @@ export async function audit(insets: Insets): Promise<Violation[]> {
       return root instanceof ShadowRoot ? root.host : el;
     });
   const inLayer = (el: Element) => !layers.length || layers.some((l) => contains(l, el));
-  const controls = all.filter((el) => el.matches(CONTROL) && shown(el) && inLayer(el) && getComputedStyle(el).pointerEvents !== 'none');
+  const controls = all.filter(
+    (el) => el.matches(CONTROL) && shown(el) && inLayer(el) && getComputedStyle(el).pointerEvents !== 'none',
+  );
   // A control inside another (a row that is a button holding a button) counts once, as the inner one.
   const leafControls = controls.filter((el) => !controls.some((o) => o !== el && contains(el, o)));
   const texts = all.filter((el) => ownText(el) && shown(el) && inLayer(el));
 
   // overflow
   const page = document.scrollingElement;
-  if (page && page.scrollWidth > W + 1) out.push({ rule: 'overflow', what: 'the page', detail: `scrolls sideways: ${page.scrollWidth} wide in ${W}` });
-  const clipsX = (a: Element) => a !== document.documentElement && a !== document.body && !/visible/.test(getComputedStyle(a).overflowX);
+  if (page && page.scrollWidth > W + 1)
+    out.push({ rule: 'overflow', what: 'the page', detail: `scrolls sideways: ${page.scrollWidth} wide in ${W}` });
+  const clipsX = (a: Element) =>
+    a !== document.documentElement && a !== document.body && !/visible/.test(getComputedStyle(a).overflowX);
   const sticking: Element[] = [];
   for (const el of all) {
     if (!shown(el)) continue;
@@ -140,7 +154,11 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     if (getComputedStyle(el).position === 'fixed' && r.width >= W) continue; // a full-bleed backdrop
     if (sticking.some((s) => contains(s, el))) continue;
     sticking.push(el);
-    out.push({ rule: 'overflow', what: name(el), detail: `spans ${Math.round(r.left)}…${Math.round(r.right)} in a ${W} screen` });
+    out.push({
+      rule: 'overflow',
+      what: name(el),
+      detail: `spans ${Math.round(r.left)}…${Math.round(r.right)} in a ${W} screen`,
+    });
   }
 
   /** The box a tap lands in: the element's, or wider where a positioned ::before or ::after stretches past it. */
@@ -149,7 +167,8 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     let { width, height } = r;
     for (const pseudo of ['::before', '::after']) {
       const s = getComputedStyle(el, pseudo);
-      if (s.content === 'none' || s.content === 'normal' || s.position !== 'absolute' || s.pointerEvents === 'none') continue;
+      if (s.content === 'none' || s.content === 'normal' || s.position !== 'absolute' || s.pointerEvents === 'none')
+        continue;
       const px = (v: string) => (v.endsWith('px') ? Number.parseFloat(v) : 0);
       width = Math.max(width, r.width - px(s.left) - px(s.right));
       height = Math.max(height, r.height - px(s.top) - px(s.bottom));
@@ -165,10 +184,16 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     // A switch is drawn at iOS's 51×31; its whole row takes the tap, as in Settings.
     const row = el.matches('input[type="checkbox"], [role="switch"]') ? el.closest('label, .ios-row') : null;
     if (row && row.getBoundingClientRect().height >= 43.5) continue;
-    if (r.width < 43.5 || r.height < 43.5) out.push({ rule: 'target', what: name(el), detail: `${Math.round(r.width)}×${Math.round(r.height)}` });
+    if (r.width < 43.5 || r.height < 43.5)
+      out.push({ rule: 'target', what: name(el), detail: `${Math.round(r.width)}×${Math.round(r.height)}` });
     if (!inScroller(el)) {
       const { ok, hit } = lands(el);
-      if (!ok) out.push({ rule: 'covered', what: name(el), detail: `a tap at its centre lands on ${hit ? name(hit) : 'nothing'}` });
+      if (!ok)
+        out.push({
+          rule: 'covered',
+          what: name(el),
+          detail: `a tap at its centre lands on ${hit ? name(hit) : 'nothing'}`,
+        });
     }
   }
 
@@ -177,11 +202,13 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     const r = el.getBoundingClientRect();
     const sides: string[] = [];
     if (insets.left && r.left < insets.left - 0.5) sides.push(`left (${Math.round(r.left)} < ${insets.left})`);
-    if (insets.right && r.right > W - insets.right + 0.5) sides.push(`right (${Math.round(W - r.right)} from the edge < ${insets.right})`);
+    if (insets.right && r.right > W - insets.right + 0.5)
+      sides.push(`right (${Math.round(W - r.right)} from the edge < ${insets.right})`);
     if (!inScroller(el)) {
       if (insets.top && r.top < insets.top - 0.5) sides.push(`top (${Math.round(r.top)} < ${insets.top})`);
       const swipe = Math.round(insets.bottom * 0.6);
-      if (swipe && el.matches(CONTROL) && r.bottom > H - swipe + 0.5) sides.push(`bottom (${Math.round(H - r.bottom)} from the edge < ${swipe})`);
+      if (swipe && el.matches(CONTROL) && r.bottom > H - swipe + 0.5)
+        sides.push(`bottom (${Math.round(H - r.bottom)} from the edge < ${swipe})`);
     }
     if (sides.length) out.push({ rule: 'safe-area', what: name(el), detail: `in the ${sides.join(', ')} band` });
   }
@@ -193,7 +220,9 @@ export async function audit(insets: Insets): Promise<Violation[]> {
     if (!FIGURE.test(text)) continue;
     const r = el.getBoundingClientRect();
     const chain = [el, ...ancestors(el).slice(0, 5)];
-    const titled = chain.some((a) => /\d/.test(a.getAttribute('title') ?? '') || /\d/.test(a.getAttribute('aria-label') ?? ''));
+    const titled = chain.some(
+      (a) => /\d/.test(a.getAttribute('title') ?? '') || /\d/.test(a.getAttribute('aria-label') ?? ''),
+    );
     const cut = chain.find((a) => {
       if (!clipsX(a)) return false;
       const ar = a.getBoundingClientRect();
@@ -227,8 +256,18 @@ export async function audit(insets: Insets): Promise<Violation[]> {
         await frame();
         ({ ok, hit } = lands(last));
       }
-      if (!ok) out.push({ rule: 'scroll-end', what: name(last), detail: `last in ${name(s)}; a tap lands on ${hit ? name(hit) : 'nothing'}` });
-      else if (insets.bottom && r.bottom > H - insets.bottom * 0.6 + 0.5) out.push({ rule: 'scroll-end', what: name(last), detail: `last in ${name(s)}; ends in the home indicator's swipe zone` });
+      if (!ok)
+        out.push({
+          rule: 'scroll-end',
+          what: name(last),
+          detail: `last in ${name(s)}; a tap lands on ${hit ? name(hit) : 'nothing'}`,
+        });
+      else if (insets.bottom && r.bottom > H - insets.bottom * 0.6 + 0.5)
+        out.push({
+          rule: 'scroll-end',
+          what: name(last),
+          detail: `last in ${name(s)}; ends in the home indicator's swipe zone`,
+        });
     }
     s.scrollTop = before;
     await frame();

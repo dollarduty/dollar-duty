@@ -31,6 +31,7 @@ The demo needs no account and touches no files. [README.md](README.md#work-on-it
 ## Before you send it
 
 ```sh
+npm run format
 npm run types
 npm run lint
 npm test

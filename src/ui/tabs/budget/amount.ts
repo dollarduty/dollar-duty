@@ -9,6 +9,10 @@ export interface Amount {
 }
 
 /** Formats an amount for the list; pass `whole` null when amounts are hidden. */
-export function amountFormatter(full: (n: number) => string, whole: ((n: number) => string) | null, currency: Currency): (n: number) => Amount {
+export function amountFormatter(
+  full: (n: number) => string,
+  whole: ((n: number) => string) | null,
+  currency: Currency,
+): (n: number) => Amount {
   return (n) => ({ full: full(n), whole: whole && currency.isWhole(n) ? whole(n) : null });
 }

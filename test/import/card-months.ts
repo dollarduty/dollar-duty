@@ -10,8 +10,26 @@
 // Amounts in milliunits; INR, two decimals.
 import type { NynabBudget } from '../../src/engine/import';
 
-const cat = (id: string, group: string, name: string, more: Record<string, unknown> = {}) => ({ id, category_group_id: group, name, hidden: false, deleted: false, budgeted: 0, balance: 0, ...more });
-const tx = (id: string, account: string, date: string, amount: number, more: Record<string, unknown> = {}) => ({ id, account_id: account, date, amount, cleared: 'cleared', approved: true, deleted: false, ...more });
+const cat = (id: string, group: string, name: string, more: Record<string, unknown> = {}) => ({
+  id,
+  category_group_id: group,
+  name,
+  hidden: false,
+  deleted: false,
+  budgeted: 0,
+  balance: 0,
+  ...more,
+});
+const tx = (id: string, account: string, date: string, amount: number, more: Record<string, unknown> = {}) => ({
+  id,
+  account_id: account,
+  date,
+  amount,
+  cleared: 'cleared',
+  approved: true,
+  deleted: false,
+  ...more,
+});
 const k = (n: number) => n * 1000;
 
 export function cardMonths(): NynabBudget {
@@ -21,8 +39,28 @@ export function cardMonths(): NynabBudget {
     currency_format: { iso_code: 'INR', decimal_digits: 2 },
     date_format: { format: 'DD/MM/YYYY' },
     accounts: [
-      { id: 'checking', name: 'Checking', type: 'checking', on_budget: true, closed: false, deleted: false, cleared_balance: k(2150), uncleared_balance: 0, balance: k(2150) },
-      { id: 'card', name: 'Rewards Card', type: 'creditCard', on_budget: true, closed: false, deleted: false, cleared_balance: k(-2050), uncleared_balance: 0, balance: k(-2050) },
+      {
+        id: 'checking',
+        name: 'Checking',
+        type: 'checking',
+        on_budget: true,
+        closed: false,
+        deleted: false,
+        cleared_balance: k(2150),
+        uncleared_balance: 0,
+        balance: k(2150),
+      },
+      {
+        id: 'card',
+        name: 'Rewards Card',
+        type: 'creditCard',
+        on_budget: true,
+        closed: false,
+        deleted: false,
+        cleared_balance: k(-2050),
+        uncleared_balance: 0,
+        balance: k(-2050),
+      },
     ],
     payees: [
       { id: 'p-start', name: 'Starting Balance', deleted: false },
@@ -36,7 +74,12 @@ export function cardMonths(): NynabBudget {
       { id: 'g-cc', name: 'Credit Card Payments', hidden: false, deleted: false },
       { id: 'g-needs', name: 'Needs', hidden: false, deleted: false },
     ],
-    categories: [cat('c-rta', 'g-internal', 'Inflow: Ready to Assign'), cat('c-uncat', 'g-internal', 'Uncategorized'), cat('c-card', 'g-cc', 'Rewards Card'), cat('c-fuel', 'g-needs', 'Fuel')] as NynabBudget['categories'],
+    categories: [
+      cat('c-rta', 'g-internal', 'Inflow: Ready to Assign'),
+      cat('c-uncat', 'g-internal', 'Uncategorized'),
+      cat('c-card', 'g-cc', 'Rewards Card'),
+      cat('c-fuel', 'g-needs', 'Fuel'),
+    ] as NynabBudget['categories'],
     months: [
       {
         month: '2026-11-01',
@@ -63,8 +106,16 @@ export function cardMonths(): NynabBudget {
       tx('t1', 'checking', '2026-11-01', k(10000), { payee_id: 'p-start', category_id: 'c-rta' }),
       tx('t2', 'card', '2026-11-01', k(-8450), { payee_id: 'p-start' }),
       tx('t3', 'card', '2026-11-12', k(-2600), { payee_id: 'p-fuel', category_id: 'c-fuel' }),
-      tx('t4a', 'checking', '2026-11-15', k(-9000), { payee_id: 'p-t-card', transfer_account_id: 'card', transfer_transaction_id: 't4b' }),
-      tx('t4b', 'card', '2026-11-15', k(9000), { payee_id: 'p-t-checking', transfer_account_id: 'checking', transfer_transaction_id: 't4a' }),
+      tx('t4a', 'checking', '2026-11-15', k(-9000), {
+        payee_id: 'p-t-card',
+        transfer_account_id: 'card',
+        transfer_transaction_id: 't4b',
+      }),
+      tx('t4b', 'card', '2026-11-15', k(9000), {
+        payee_id: 'p-t-checking',
+        transfer_account_id: 'checking',
+        transfer_transaction_id: 't4a',
+      }),
       tx('t5', 'checking', '2026-11-16', k(1150), { payee_id: 'p-bank' }),
     ] as NynabBudget['transactions'],
     subtransactions: [],

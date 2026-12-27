@@ -10,7 +10,14 @@
 import { BUDGETED_WORD_KEY } from '../model/reading-skeleton';
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { css } from '@emotion/css';
-import { type Category, type CategoryGroup, type Month, MONEY_WORDS, type Rules, UNCATEGORIZED } from '../../engine/budget/model';
+import {
+  type Category,
+  type CategoryGroup,
+  type Month,
+  MONEY_WORDS,
+  type Rules,
+  UNCATEGORIZED,
+} from '../../engine/budget/model';
 import { columnWidths, monthTense, pastShown, tableMinWidth } from '../model/budget-grid';
 import { NewNameField } from './CategoryNames';
 import { markCellOf, watchCutFigures } from './cut-figure';
@@ -133,7 +140,16 @@ export function CategoryTable({
     requestAnimationFrame(() => markCellOf(at));
   };
   return (
-    <table ref={table} className={`dd-register dd-budget${past ? ` ${pastInk(past)}` : ''}`} data-months={months.length} style={{ minWidth: tableMinWidth(months.length, figure, names) } as CSSProperties} onPointerOver={remark} onPointerOut={remark} onFocus={remark} onBlur={remark}>
+    <table
+      ref={table}
+      className={`dd-register dd-budget${past ? ` ${pastInk(past)}` : ''}`}
+      data-months={months.length}
+      style={{ minWidth: tableMinWidth(months.length, figure, names) } as CSSProperties}
+      onPointerOver={remark}
+      onPointerOut={remark}
+      onFocus={remark}
+      onBlur={remark}
+    >
       {/* The names take the room the figures leave. Each month is a column group, so a screen reader knows its columns. */}
       <colgroup>
         <col />
@@ -156,7 +172,13 @@ export function CategoryTable({
             {corner}
           </td>
           {months.map((m) => (
-            <td key={m.month} colSpan={MONEY} className="dd-month-head" data-month={m.month} data-tense={months.length > 1 ? monthTense(m.month, thisMonth) : undefined}>
+            <td
+              key={m.month}
+              colSpan={MONEY}
+              className="dd-month-head"
+              data-month={m.month}
+              data-tense={months.length > 1 ? monthTense(m.month, thisMonth) : undefined}
+            >
               {monthHead(m)}
             </td>
           ))}
@@ -169,7 +191,12 @@ export function CategoryTable({
               {cornerActions}
               <span className="dd-pick-slot">
                 {/* Uncategorized Transactions too, when it is listed, as YNAB's box ticks it. */}
-                <AllPick ids={[...(uncategorized ? [UNCATEGORIZED] : []), ...groups.flatMap((g) => g.categories.map((c) => c.id))]} />
+                <AllPick
+                  ids={[
+                    ...(uncategorized ? [UNCATEGORIZED] : []),
+                    ...groups.flatMap((g) => g.categories.map((c) => c.id)),
+                  ]}
+                />
               </span>
               <span className="dd-col-label">Category</span>
               {rowsControl}
@@ -204,16 +231,20 @@ export function CategoryTable({
         </tbody>
       )}
       {groups.map((g) => (
-        <GroupBody key={g.id} group={g} months={months} bars={bars} fresh={g.id === fresh} onReveal={onReveal} collapsed={collapsed.has(g.id)} onToggle={(every) => onToggle(g.id, every)} />
+        <GroupBody
+          key={g.id}
+          group={g}
+          months={months}
+          bars={bars}
+          fresh={g.id === fresh}
+          onReveal={onReveal}
+          collapsed={collapsed.has(g.id)}
+          onToggle={(every) => onToggle(g.id, every)}
+        />
       ))}
       {/* As YNAB lists it: always last with its totals, so the groups add up to the header; opened, its categories. */}
       {hidden.length > 0 && (
-        <HiddenBody
-          categories={hidden}
-          months={months}
-          collapsed={!hiddenOpen}
-          onToggle={onToggleHidden}
-        />
+        <HiddenBody categories={hidden} months={months} collapsed={!hiddenOpen} onToggle={onToggleHidden} />
       )}
     </table>
   );

@@ -46,7 +46,15 @@ const currentSheet = () => topSheet(document);
  * saved transaction, and for an Undo or Redo, it shows what changed instead of saying so: each category's Available (or
  * Available to Budget) as one figure counting to its new value.
  */
-export function Toast({ budgets, open, onReopen }: { budgets: Pick<Budgets, 'watch'>; open: Pick<OpenBudget, 'path' | 'undoOrRedo' | 'view' | 'change'>; onReopen?: (reopen: ReopenEntry) => void }) {
+export function Toast({
+  budgets,
+  open,
+  onReopen,
+}: {
+  budgets: Pick<Budgets, 'watch'>;
+  open: Pick<OpenBudget, 'path' | 'undoOrRedo' | 'view' | 'change'>;
+  onReopen?: (reopen: ReopenEntry) => void;
+}) {
   const [shown, setShown] = useState<{ receipt: Receipt; moved: Moved[]; at: number; ahead?: string } | null>(null);
   // Payments to a loan that came in with no interest recorded, each offered its charge once no receipt is showing.
   const [charges, setCharges] = useState<LoanOffer[]>([]);
@@ -98,7 +106,8 @@ export function Toast({ budgets, open, onReopen }: { budgets: Pick<Budgets, 'wat
           reopen.current?.({ ...saved, entry: r.entry });
         }
         // A save shows what it changed; so do its Undo and Redo, the figure counting back to where it was.
-        const shows = (r.kind === 'recorded' && r.done === 'transaction-saved') || r.kind === 'undone' || r.kind === 'redone';
+        const shows =
+          (r.kind === 'recorded' && r.done === 'transaction-saved') || r.kind === 'undone' || r.kind === 'redone';
         // An edit that dated a transaction ahead: it counts now, and can wait for its day instead.
         const ahead = r.kind === 'recorded' && r.ahead && scheduleOffer(view, r.ahead) ? r.ahead : undefined;
         setShown({ receipt: r, moved: shows && was ? whatMoved(was, view) : [], at: Date.now(), ahead });
@@ -139,71 +148,76 @@ export function Toast({ budgets, open, onReopen }: { budgets: Pick<Budgets, 'wat
         />
       )}
       {shown && (
-    // biome-ignore lint/a11y/noStaticElementInteractions: not a control; a pointer over it or focus inside it (its Undo) holds the toast up
-    <div
-      key={shown.at}
-      className={`toast ${moved.length ? 'has-figures' : ahead ? 'has-two' : ''}`}
-      onPointerEnter={() => hold(true)}
-      onPointerLeave={() => hold(false)}
-      onFocus={() => hold(true)}
-      onBlur={() => hold(false)}
-    >
-      {currency ? (
-        <span className="toast-figures">
-          {/* Read once, as it ends: a screen reader would otherwise hear every step of the count. */}
-          <span className="toast-said">{`${receiptWords(shown.receipt)}. ${moved.map((m) => `${m.name} ${currency.format(m.to)}`).join(', ')}`}</span>
-          {moved.slice(0, moved.length > MOST ? MOST - 1 : MOST).map((m) => (
-            <span key={m.id ?? ''} className="toast-figure" aria-hidden>
-              <span className="toast-name">{m.name}</span>
-              <CountingPill from={m.from} to={m.to} currency={currency} />
+        // biome-ignore lint/a11y/noStaticElementInteractions: not a control; a pointer over it or focus inside it (its Undo) holds the toast up
+        <div
+          key={shown.at}
+          className={`toast ${moved.length ? 'has-figures' : ahead ? 'has-two' : ''}`}
+          onPointerEnter={() => hold(true)}
+          onPointerLeave={() => hold(false)}
+          onFocus={() => hold(true)}
+          onBlur={() => hold(false)}
+        >
+          {currency ? (
+            <span className="toast-figures">
+              {/* Read once, as it ends: a screen reader would otherwise hear every step of the count. */}
+              <span className="toast-said">{`${receiptWords(shown.receipt)}. ${moved.map((m) => `${m.name} ${currency.format(m.to)}`).join(', ')}`}</span>
+              {moved.slice(0, moved.length > MOST ? MOST - 1 : MOST).map((m) => (
+                <span key={m.id ?? ''} className="toast-figure" aria-hidden>
+                  <span className="toast-name">{m.name}</span>
+                  <CountingPill from={m.from} to={m.to} currency={currency} />
+                </span>
+              ))}
+              {moved.length > MOST && (
+                <span className="toast-more" aria-hidden>{`and ${moved.length - (MOST - 1)} more`}</span>
+              )}
             </span>
-          ))}
-          {moved.length > MOST && <span className="toast-more" aria-hidden>{`and ${moved.length - (MOST - 1)} more`}</span>}
-        </span>
-      ) : (
-        <span className="toast-words">{ahead ? DATED_AHEAD.words(ahead.losesCheck) : receiptWords(shown.receipt)}</span>
-      )}
-      <span className="toast-buttons">
-        {ahead && (
-          <button
-            type="button"
-            className="toast-action"
-            onClick={() => {
-              if (acted.current === shown) return;
-              acted.current = shown;
-              dismiss();
-              open.change(ahead.change);
-            }}
-          >
-            {DATED_AHEAD.schedule}
-          </button>
-        )}
-        {offer && (
-          <button type="button"
-            className="toast-action"
-            onClick={() => {
-              if (acted.current === shown) return;
-              const now = Date.now();
-              if (lastTap.current?.entry === offer.entry && now - lastTap.current.at < TAP_GUARD_MS) return;
-              acted.current = shown;
-              lastTap.current = { entry: offer.entry, at: now };
-              const saved = draftForUndo(memory.savedEntryDrafts, offer);
-              dismiss();
-              if (saved && reopen.current) {
-                pendingUndo.current = { entry: offer.entry, saved };
-                open.undoOrRedo(offer.entry);
-                if (pendingUndo.current?.entry === offer.entry) pendingUndo.current = null;
-              } else {
-                open.undoOrRedo(offer.entry);
-              }
-            }}
-          >
-            {offer.label}
-          </button>
-        )}
-        <ToastClose onClose={dismiss} />
-      </span>
-    </div>
+          ) : (
+            <span className="toast-words">
+              {ahead ? DATED_AHEAD.words(ahead.losesCheck) : receiptWords(shown.receipt)}
+            </span>
+          )}
+          <span className="toast-buttons">
+            {ahead && (
+              <button
+                type="button"
+                className="toast-action"
+                onClick={() => {
+                  if (acted.current === shown) return;
+                  acted.current = shown;
+                  dismiss();
+                  open.change(ahead.change);
+                }}
+              >
+                {DATED_AHEAD.schedule}
+              </button>
+            )}
+            {offer && (
+              <button
+                type="button"
+                className="toast-action"
+                onClick={() => {
+                  if (acted.current === shown) return;
+                  const now = Date.now();
+                  if (lastTap.current?.entry === offer.entry && now - lastTap.current.at < TAP_GUARD_MS) return;
+                  acted.current = shown;
+                  lastTap.current = { entry: offer.entry, at: now };
+                  const saved = draftForUndo(memory.savedEntryDrafts, offer);
+                  dismiss();
+                  if (saved && reopen.current) {
+                    pendingUndo.current = { entry: offer.entry, saved };
+                    open.undoOrRedo(offer.entry);
+                    if (pendingUndo.current?.entry === offer.entry) pendingUndo.current = null;
+                  } else {
+                    open.undoOrRedo(offer.entry);
+                  }
+                }}
+              >
+                {offer.label}
+              </button>
+            )}
+            <ToastClose onClose={dismiss} />
+          </span>
+        </div>
       )}
     </div>
   );
@@ -211,7 +225,17 @@ export function Toast({ budgets, open, onReopen }: { budgets: Pick<Budgets, 'wat
 }
 
 /** A loan payment's interest and escrow, offered with the amount it would add; only Add writes it. */
-function ChargeToast({ offer, currency, onAdd, onDone }: { offer: LoanOffer; currency: Currency; onAdd: () => void; onDone: () => void }) {
+function ChargeToast({
+  offer,
+  currency,
+  onAdd,
+  onDone,
+}: {
+  offer: LoanOffer;
+  currency: Currency;
+  onAdd: () => void;
+  onDone: () => void;
+}) {
   const [held, setHeld] = useState(false);
   const done = useRef(onDone);
   done.current = onDone;
@@ -222,9 +246,16 @@ function ChargeToast({ offer, currency, onAdd, onDone }: { offer: LoanOffer; cur
   }, [held]);
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: not a control; a pointer over it or focus inside it holds the toast up
-    <div className="toast" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+    <div
+      className="toast"
+      onPointerEnter={() => setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={() => setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
       <span className="toast-words">
-        {LOAN_WORDS.offerCharge(offer.escrow, offer.accountName)} <span className="money">{currency.format(offer.amount)}</span>
+        {LOAN_WORDS.offerCharge(offer.escrow, offer.accountName)}{' '}
+        <span className="money">{currency.format(offer.amount)}</span>
       </span>
       <button
         type="button"

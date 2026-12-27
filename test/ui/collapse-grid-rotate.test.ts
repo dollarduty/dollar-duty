@@ -24,7 +24,12 @@ const collapseTracks = cssFiles(root).flatMap((file) =>
   parse(readFileSync(file, 'utf8')).flatMap((r) =>
     r.kind === 'style'
       ? r.declarations
-          .filter((d) => d.prop === 'grid-template-rows' && /^(minmax\([^)]*\)|[\d.]+fr)$/.test(d.value.trim()) && d.value.includes('fr'))
+          .filter(
+            (d) =>
+              d.prop === 'grid-template-rows' &&
+              /^(minmax\([^)]*\)|[\d.]+fr)$/.test(d.value.trim()) &&
+              d.value.includes('fr'),
+          )
           .map((d) => ({ where: `${file.slice(root.length + 1)} ${r.selector}`, value: d.value.trim() }))
       : [],
   ),
@@ -35,7 +40,10 @@ describe('open/close grids after a rotation', () => {
     expect(collapseTracks.length).toBeGreaterThanOrEqual(4);
   });
 
-  it.each(collapseTracks.map((t) => [t.where, t.value]))('%s uses a track with no content floor (%s)', (_where, value) => {
-    expect(value).toMatch(/^minmax\(0(px)?,\s*[\d.]+fr\)$/);
-  });
+  it.each(collapseTracks.map((t) => [t.where, t.value]))(
+    '%s uses a track with no content floor (%s)',
+    (_where, value) => {
+      expect(value).toMatch(/^minmax\(0(px)?,\s*[\d.]+fr\)$/);
+    },
+  );
 });

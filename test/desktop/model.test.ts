@@ -3,8 +3,29 @@
 import { describe, expect, test } from 'vitest';
 import type { CategoryGroup, Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
-import { budgetChange as budgetCell, budgetTo, cellFills, coverOverbudget, editText, fromAvailable, moveChange, overspendingChange as overspending, toAvailable } from '../../src/engine/edit';
-import { cellOf, clampFirstMonth, FIGURE_MIN, figureWidth, groupTotals, inspectedMonth, keptFirstMonth, shownMonths, tableMinWidth, visibleMonths } from '../../src/desktop/model/budget-grid';
+import {
+  budgetChange as budgetCell,
+  budgetTo,
+  cellFills,
+  coverOverbudget,
+  editText,
+  fromAvailable,
+  moveChange,
+  overspendingChange as overspending,
+  toAvailable,
+} from '../../src/engine/edit';
+import {
+  cellOf,
+  clampFirstMonth,
+  FIGURE_MIN,
+  figureWidth,
+  groupTotals,
+  inspectedMonth,
+  keptFirstMonth,
+  shownMonths,
+  tableMinWidth,
+  visibleMonths,
+} from '../../src/desktop/model/budget-grid';
 import { quickBudgetFills } from '../../src/desktop/model/quick-budget';
 import { DESKTOP_PAGES, hrefOf, isDesktopPath, parseRoute } from '../../src/desktop/model/routes';
 import { redoTarget, undoTarget } from '../../src/desktop/model/undo';
@@ -34,7 +55,11 @@ const month = (m: string, categories: Month['categories'] = {}): Month => ({
 describe('a budgeted cell typed in', () => {
   test('sets the amount, as the calculator works it out', () => {
     expect(budgetCell('120', 0, '2026-11', 'c', usd)).toEqual({ budget: 120, month: '2026-11', categoryId: 'c' });
-    expect(budgetCell('100+20.5', 0, '2026-11', 'c', usd)).toEqual({ budget: 120.5, month: '2026-11', categoryId: 'c' });
+    expect(budgetCell('100+20.5', 0, '2026-11', 'c', usd)).toEqual({
+      budget: 120.5,
+      month: '2026-11',
+      categoryId: 'c',
+    });
     expect(budgetCell('30*4', 0, '2026-11', 'c', usd)).toEqual({ budget: 120, month: '2026-11', categoryId: 'c' });
     expect(budgetCell('100/3', 0, '2026-11', 'c', usd)).toEqual({ budget: 33.33, month: '2026-11', categoryId: 'c' });
     expect(budgetCell('1,200', 0, '2026-11', 'c', usd)).toEqual({ budget: 1200, month: '2026-11', categoryId: 'c' });
@@ -58,7 +83,12 @@ describe('a budgeted cell typed in', () => {
   });
 
   test("the editor's text reads back as the same amount", () => {
-    for (const [amount, currency] of [[1234.5, usd], [-0.01, usd], [1500, yen], [2.125, dinar]] as const) {
+    for (const [amount, currency] of [
+      [1234.5, usd],
+      [-0.01, usd],
+      [1500, yen],
+      [2.125, dinar],
+    ] as const) {
       expect(budgetCell(editText(amount, currency), amount, 'm', 'c', currency)).toBeNull();
     }
     expect(editText(0, usd)).toBe('');
@@ -82,7 +112,11 @@ describe('the balance menu', () => {
   test("Available to Budget's menu: move to a category adds to its budgeted; cover overbudgeting takes exactly the overbudgeted off one", () => {
     expect(fromAvailable(0.2, [0.1, 0, 0.1], 'm', 'c', usd)).toEqual({ budget: 0.3, month: 'm', categoryId: 'c' });
     expect(fromAvailable(0, [10, 0, 10], 'm', 'c', usd)).toBeNull();
-    expect(coverOverbudget(-12.34, [100, 0, 100], 'm', 'c', usd)).toEqual({ budget: 87.66, month: 'm', categoryId: 'c' });
+    expect(coverOverbudget(-12.34, [100, 0, 100], 'm', 'c', usd)).toEqual({
+      budget: 87.66,
+      month: 'm',
+      categoryId: 'c',
+    });
     expect(coverOverbudget(0, [100, 0, 100], 'm', 'c', usd)).toBeNull();
   });
 
@@ -112,14 +146,24 @@ describe("the budgeted cell's menu", () => {
 
   test('leaves out what the cell already holds; a fill sets the budgeted', () => {
     const nov = [...months.slice(0, 3), month('2026-11', { c: [120, -20, 169.99] })];
-    expect(cellFills(nov, '2026-11', 'c', '2026-11-05', usd).map((f) => f.kind)).toEqual(['outflows-last-month', 'average', 'balance-to-zero', 'zero']);
+    expect(cellFills(nov, '2026-11', 'c', '2026-11-05', usd).map((f) => f.kind)).toEqual([
+      'outflows-last-month',
+      'average',
+      'balance-to-zero',
+      'zero',
+    ]);
     expect(cellFills([month('2026-11')], '2026-11', 'c', '2026-11-05', usd)).toEqual([]);
     expect(budgetTo(80.004, 0, '2026-11', 'c', usd)).toEqual({ budget: 80, month: '2026-11', categoryId: 'c' });
   });
 });
 
 describe('the budget grid', () => {
-  const group: CategoryGroup = { id: 'g', name: 'Bills', debt: false, categories: ['a', 'b', 'c'].map((id) => ({ id, name: id, group: 'Bills', income: false })) };
+  const group: CategoryGroup = {
+    id: 'g',
+    name: 'Bills',
+    debt: false,
+    categories: ['a', 'b', 'c'].map((id) => ({ id, name: id, group: 'Bills', income: false })),
+  };
 
   test("a master category's totals add its categories without float drift", () => {
     const m = month('2026-11', { a: [0.1, -0.2, 0.3], b: [0.2, -0.1, 0.6] });
@@ -165,7 +209,7 @@ describe('the budget grid', () => {
     expect(shownMonths(7)).toBe(3);
   });
 
-  test('a figure column never goes under the narrowest whole figure: where the months don\'t fit, the table is wider than the page and scrolls', () => {
+  test("a figure column never goes under the narrowest whole figure: where the months don't fit, the table is wider than the page and scrolls", () => {
     for (const width of [768, 1100, 1440, 1920])
       for (let n = 1; n <= 3; n++) {
         const figure = figureWidth(width, n);
@@ -177,14 +221,18 @@ describe('the budget grid', () => {
     expect(figureWidth(1920, 1)).toBe(288);
   });
 
-  test("Quick Budget offers the averages only with the months to work them out", () => {
+  test('Quick Budget offers the averages only with the months to work them out', () => {
     const kinds = quickBudgetFills([month('2026-11')], '2026-11', '2026-11-05', usd).map((f) => f.kind);
     expect(kinds).toEqual(['budgeted-last-month', 'outflows-last-month', 'scheduled', 'balance-to-zero', 'zero']);
   });
 });
 
 describe('undo and redo', () => {
-  const row = (id: string, undone = false, blocked = false) => ({ id, undone, ...(blocked && { blocked: 'desktop changed it' }) });
+  const row = (id: string, undone = false, blocked = false) => ({
+    id,
+    undone,
+    ...(blocked && { blocked: 'desktop changed it' }),
+  });
 
   test('undo takes the newest change in effect; redo the change undone last', () => {
     const history = [row('c', true), row('b', true), row('a')];
@@ -214,10 +262,22 @@ describe('the pages in the URL', () => {
   };
 
   test('read back what they write', () => {
-    for (const route of [{ page: 'budget' }, { page: 'accounts', accountId: 'all' }, { page: 'accounts', accountId: 'A1/x y' }, { page: 'reports' }, { page: 'settings' }, { page: 'settings', section: 'export' }] as const) {
+    for (const route of [
+      { page: 'budget' },
+      { page: 'accounts', accountId: 'all' },
+      { page: 'accounts', accountId: 'A1/x y' },
+      { page: 'reports' },
+      { page: 'settings' },
+      { page: 'settings', section: 'export' },
+    ] as const) {
       expect(at(hrefOf(route))).toEqual(route);
     }
-    const filtered = { page: 'accounts', accountId: 'all', search: 'Category: Bills: Rent, ', months: { from: '2026-10', to: '2026-11' } } as const;
+    const filtered = {
+      page: 'accounts',
+      accountId: 'all',
+      search: 'Category: Bills: Rent, ',
+      months: { from: '2026-10', to: '2026-11' },
+    } as const;
     expect(at(hrefOf(filtered))).toEqual(filtered);
     expect(at('/accounts?from=2026-13&to=2026-11')).toEqual({ page: 'accounts', accountId: 'all' });
     expect(at('/accounts?from=2026-11&to=2026-10')).toEqual({ page: 'accounts', accountId: 'all' });
@@ -230,14 +290,18 @@ describe('the pages in the URL', () => {
     expect(hrefOf({ page: 'budget' })).toBe('/budget');
     expect(hrefOf({ page: 'accounts', accountId: 'all' })).toBe('/accounts');
     expect(hrefOf({ page: 'accounts', accountId: 'A1/x y' })).toBe('/accounts/A1%2Fx%20y');
-    expect(hrefOf({ page: 'accounts', accountId: 'all', search: 'x', months: { from: '2026-10', to: '2026-11' } })).toBe('/accounts?q=x&from=2026-10&to=2026-11');
+    expect(
+      hrefOf({ page: 'accounts', accountId: 'all', search: 'x', months: { from: '2026-10', to: '2026-11' } }),
+    ).toBe('/accounts?q=x&from=2026-10&to=2026-11');
   });
 
   test("carry the page's own query (the demo) to every page, and drop the last page's filter", () => {
     expect(hrefOf({ page: 'reports' }, '?demo')).toBe('/reports?demo=');
     expect(hrefOf({ page: 'reports' }, '?demo=local&rows=100')).toBe('/reports?demo=local&rows=100');
     expect(hrefOf({ page: 'budget' }, '?demo&q=Rent&from=2026-10&to=2026-10')).toBe('/budget?demo=');
-    expect(hrefOf({ page: 'accounts', accountId: 'A1', search: 'new' }, '?demo&q=old')).toBe('/accounts/A1?demo=&q=new');
+    expect(hrefOf({ page: 'accounts', accountId: 'A1', search: 'new' }, '?demo&q=old')).toBe(
+      '/accounts/A1?demo=&q=new',
+    );
     // ?demo= still reads as the demo (src/adapters/browser/config.ts reads it with has('demo')).
     expect(new URLSearchParams('demo=').has('demo')).toBe(true);
   });
@@ -247,7 +311,8 @@ describe('the pages in the URL', () => {
       expect(isDesktopPath(`/${page}`)).toBe(true);
       expect(isDesktopPath(`/${page}/x`)).toBe(true);
     }
-    for (const path of ['/', '/index.html', '/budgets', '/desktop/', '/assets/budget.js', '/feedback', '']) expect(isDesktopPath(path)).toBe(false);
+    for (const path of ['/', '/index.html', '/budgets', '/desktop/', '/assets/budget.js', '/feedback', ''])
+      expect(isDesktopPath(path)).toBe(false);
   });
 
   test("in the demo are the same pages under /demo; /demo alone is the phone's demo", () => {
@@ -288,7 +353,7 @@ describe('register dates', () => {
     expect(numericDate('2026-11-05', 'en_GB')).toBe('05/11/2026');
   });
 
-  test('a typed day is read in the budget\'s locale, the order the register shows it in', async () => {
+  test("a typed day is read in the budget's locale, the order the register shows it in", async () => {
     const { typedDay, dayPlaceholder } = await import('../../src/desktop/model/months');
     // The bug: the date box was the browser's own (dd/mm in en-IN), so 11/10 meant 11 Oct there but 10 Nov in the register.
     expect(typedDay('11/05/2026', 'en_US')).toBe('2026-11-05');

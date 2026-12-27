@@ -3,7 +3,13 @@
 // without asking (engine/edit/new-budget.ts, Budgets.newBudgetRules). The last choices are kept on this phone; the first time, the phone's own language and region pick them.
 import { useState } from 'react';
 import { budgetNameProblem } from '../../../engine/budget/changes';
-import { FORMAT_WORDS, NEW_BUDGET_CHOICES, type NewBudgetChoices, newBudget, newBudgetChoices } from '../../../engine/edit';
+import {
+  FORMAT_WORDS,
+  NEW_BUDGET_CHOICES,
+  type NewBudgetChoices,
+  newBudget,
+  newBudgetChoices,
+} from '../../../engine/edit';
 import { useBudget, useDevice } from '../../context';
 import { failureWords } from '../../../engine/words/problem';
 import { FormatRows } from './format-rows';
@@ -44,10 +50,17 @@ export function NewBudgetForm({ onCreated }: { onCreated: (path: string) => void
         <h3 className="ios-section-header">Name</h3>
         <div className="ios-group">
           <label className="ios-row">
-            <input className="ios-field" value={name} aria-label="Budget name" enterKeyHint="done" autoComplete="off" onInput={(e) => {
+            <input
+              className="ios-field"
+              value={name}
+              aria-label="Budget name"
+              enterKeyHint="done"
+              autoComplete="off"
+              onInput={(e) => {
                 setFailure('');
                 setName(e.currentTarget.value);
-              }} />
+              }}
+            />
           </label>
         </div>
         {problem && name !== '' && (
@@ -61,12 +74,18 @@ export function NewBudgetForm({ onCreated }: { onCreated: (path: string) => void
 
       <section className="ios-section">
         <div className="ios-group">
-          <button type="button" className="ios-row tinted" disabled={busy || problem !== null} onClick={() => void create()}>
+          <button
+            type="button"
+            className="ios-row tinted"
+            disabled={busy || problem !== null}
+            onClick={() => void create()}
+          >
             <span className="ios-row-label grow">{busy ? 'Creating…' : 'Create Budget'}</span>
           </button>
         </div>
         <p className="ios-section-footer" role={failure ? 'alert' : undefined}>
-          {failure || 'Made in the YNAB folder of your Dropbox, as YNAB4 makes a budget, with this phone as its first device.'}
+          {failure ||
+            'Made in the YNAB folder of your Dropbox, as YNAB4 makes a budget, with this phone as its first device.'}
         </p>
       </section>
     </>

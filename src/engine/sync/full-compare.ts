@@ -22,7 +22,9 @@ const sorted = (x: unknown): unknown =>
 
 const nestSorted = (e: Entity): Entity => {
   const out: Entity = { ...e };
-  for (const [k, v] of Object.entries(out)) if (Array.isArray(v) && v.every(isEntity)) out[k] = [...(v as Entity[])].sort((a, b) => (a.entityId < b.entityId ? -1 : 1)).map(nestSorted);
+  for (const [k, v] of Object.entries(out))
+    if (Array.isArray(v) && v.every(isEntity))
+      out[k] = [...(v as Entity[])].sort((a, b) => (a.entityId < b.entityId ? -1 : 1)).map(nestSorted);
   return out;
 };
 
@@ -59,7 +61,13 @@ const asWritten = (x: unknown): unknown =>
   Array.isArray(x)
     ? x.map(asWritten)
     : x && typeof x === 'object'
-      ? sorted(Object.fromEntries(Object.entries(x).filter(([k, v]) => v !== undefined && !(NOT_WRITTEN_IF_FALSY.has(k) && !v)).map(([k, v]) => [k, asWritten(v)])))
+      ? sorted(
+          Object.fromEntries(
+            Object.entries(x)
+              .filter(([k, v]) => v !== undefined && !(NOT_WRITTEN_IF_FALSY.has(k) && !v))
+              .map(([k, v]) => [k, asWritten(v)]),
+          ),
+        )
       : x;
 
 /**

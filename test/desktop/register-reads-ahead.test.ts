@@ -1,4 +1,3 @@
-
 import { describe, expect, test } from 'vitest';
 import { withinReach } from '../../src/desktop/ui/read-ahead';
 

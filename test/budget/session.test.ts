@@ -32,9 +32,24 @@ async function opened(io?: MemoryIO, fullFiles?: boolean) {
   return s;
 }
 
-const draft = (over: object = {}) => ({ accountId: 'CHK', transferAccountId: null, date: '2026-10-20', amount: -25, payee: { id: null, name: 'Corner Shop' }, categoryId: GROCERIES, memo: 'milk', cleared: false, flag: null, ...over });
-const phoneItems = (io: MemoryIO) => [...io.files].filter(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP)).flatMap(([, c]) => JSON.parse(c).items as Record<string, unknown>[]);
-const desktopLoads = async (io: MemoryIO) => [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()].filter((e) => !e.isTombstone);
+const draft = (over: object = {}) => ({
+  accountId: 'CHK',
+  transferAccountId: null,
+  date: '2026-10-20',
+  amount: -25,
+  payee: { id: null, name: 'Corner Shop' },
+  categoryId: GROCERIES,
+  memo: 'milk',
+  cleared: false,
+  flag: null,
+  ...over,
+});
+const phoneItems = (io: MemoryIO) =>
+  [...io.files]
+    .filter(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP))
+    .flatMap(([, c]) => JSON.parse(c).items as Record<string, unknown>[]);
+const desktopLoads = async (io: MemoryIO) =>
+  [...(await openFolder(io, BUDGET, { as: 'desktop' })).entities.values()].filter((e) => !e.isTombstone);
 /** What the screens say while offline, and while another tab syncs. */
 
 describe('opening a budget', () => {
@@ -49,7 +64,13 @@ describe('opening a budget', () => {
     expect(v.accounts.map((a) => a.name)).toContain('Checking');
     expect(v.device).toBe('0');
     expect(v.status).toEqual({ kind: 'ok', problem: null, lastSync: 1_700_000_000_000 });
-    expect(v.devices).toMatchObject({ used: 1, devices: [{ letter: '0', kind: 'ours', thisBrowser: true }, { letter: 'A', kind: 'desktop' }] });
+    expect(v.devices).toMatchObject({
+      used: 1,
+      devices: [
+        { letter: '0', kind: 'ours', thisBrowser: true },
+        { letter: 'A', kind: 'desktop' },
+      ],
+    });
   });
 
   it('shows the budget kept from the last launch before it syncs, also offline', async () => {
@@ -59,7 +80,11 @@ describe('opening a budget', () => {
     await vi.waitFor(() => expect(later.view().loaded).toBe(true));
     expect(later.view()).toMatchObject({ path: BUDGET, device: '0' });
     await later.sync();
-    expect(later.view().status).toMatchObject({ kind: 'error', problem: { kind: 'offline' }, lastSync: 1_700_000_000_000 });
+    expect(later.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'offline' },
+      lastSync: 1_700_000_000_000,
+    });
   });
 
   it('knows no devices before the first sync', () => {
@@ -108,18 +133,46 @@ describe('changes', () => {
 
   it('says what each change did, with Undo', async () => {
     const { budget } = await opened();
-    const t2 = () => budget.view().accounts.find((a) => a.id === 'CHK')!.transactions.find((t) => t.id === 'T2')!;
+    const t2 = () =>
+      budget
+        .view()
+        .accounts.find((a) => a.id === 'CHK')!
+        .transactions.find((t) => t.id === 'T2')!;
     const receipts = listen(budget);
     const said = (c: Change) => {
       budget.change(c);
       return receipts.last();
     };
-    expect(said({ edit: t2().id, set: { cleared: true } })).toEqual({ kind: 'recorded', done: 'marked-cleared', entry: expect.any(String) });
-    expect(said({ edit: t2().id, set: { memo: 'weekly shop' } })).toEqual({ kind: 'recorded', done: 'changes-saved', entry: expect.any(String) });
-    expect(said({ budget: 80, month: '2026-10', categoryId: GROCERIES })).toEqual({ kind: 'recorded', done: 'budgeted-changed', entry: expect.any(String) });
-    expect(said({ move: 20, month: '2026-10', from: GROCERIES, to: DINING })).toEqual({ kind: 'recorded', done: 'money-moved', entry: expect.any(String) });
-    expect(said({ note: 'Diwali month', month: '2026-10', categoryId: null })).toEqual({ kind: 'recorded', done: 'note-saved', entry: expect.any(String) });
-    expect(said({ remove: t2().id })).toEqual({ kind: 'recorded', done: 'transaction-deleted', entry: expect.any(String) });
+    expect(said({ edit: t2().id, set: { cleared: true } })).toEqual({
+      kind: 'recorded',
+      done: 'marked-cleared',
+      entry: expect.any(String),
+    });
+    expect(said({ edit: t2().id, set: { memo: 'weekly shop' } })).toEqual({
+      kind: 'recorded',
+      done: 'changes-saved',
+      entry: expect.any(String),
+    });
+    expect(said({ budget: 80, month: '2026-10', categoryId: GROCERIES })).toEqual({
+      kind: 'recorded',
+      done: 'budgeted-changed',
+      entry: expect.any(String),
+    });
+    expect(said({ move: 20, month: '2026-10', from: GROCERIES, to: DINING })).toEqual({
+      kind: 'recorded',
+      done: 'money-moved',
+      entry: expect.any(String),
+    });
+    expect(said({ note: 'Diwali month', month: '2026-10', categoryId: null })).toEqual({
+      kind: 'recorded',
+      done: 'note-saved',
+      entry: expect.any(String),
+    });
+    expect(said({ remove: t2().id })).toEqual({
+      kind: 'recorded',
+      done: 'transaction-deleted',
+      entry: expect.any(String),
+    });
     expect(budget.view().history.map((h) => h.label)).toEqual([
       'Deleted transaction −$350.00',
       'Note on 2026-10',
@@ -184,10 +237,22 @@ describe('undo and redo', () => {
     await budget.sync();
 
     // Desktop changes the amount; the phone's undo, made offline, must not overwrite it.
-    const mcb = phoneItems(io).filter((i) => i.entityId === `MCB/2026-10/${GROCERIES}`).at(-1)!;
-    const top = (await openFolder(io, BUDGET, { as: 'phone' })).devices.find((d) => d.letter === '0')!.knowledge!.toString();
+    const mcb = phoneItems(io)
+      .filter((i) => i.entityId === `MCB/2026-10/${GROCERIES}`)
+      .at(-1)!;
+    const top = (await openFolder(io, BUDGET, { as: 'phone' })).devices
+      .find((d) => d.letter === '0')!
+      .knowledge!.toString();
     const b = /0-(\d+)/.exec(top)![1];
-    io.files.set(`${DESKTOP}/0-${b},A-${desktopVersion()}_A-${desktopVersion() + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: `0-${b},A-${desktopVersion()}`, endVersion: `0-${b},A-${desktopVersion() + 1}`, items: [{ ...mcb, entityVersion: `A-${desktopVersion() + 1}`, budgeted: 7000 }] }));
+    io.files.set(
+      `${DESKTOP}/0-${b},A-${desktopVersion()}_A-${desktopVersion() + 1}.ydiff`,
+      JSON.stringify({
+        shortDeviceId: 'A',
+        startVersion: `0-${b},A-${desktopVersion()}`,
+        endVersion: `0-${b},A-${desktopVersion() + 1}`,
+        items: [{ ...mcb, entityVersion: `A-${desktopVersion() + 1}`, budgeted: 7000 }],
+      }),
+    );
     const seen = receipts.all.length;
     budget.undoOrRedo(entry);
     await budget.sync();
@@ -285,7 +350,7 @@ describe('syncing', () => {
   });
 
   // A queued transaction carries its own id. Sent again after desktop edited it, it must leave the edit alone.
-  it("resent after a cut-off, a transaction keeps what desktop changed in it meanwhile", async () => {
+  it('resent after a cut-off, a transaction keeps what desktop changed in it meanwhile', async () => {
     const io = sampleBudget();
     const flaky = new FlakyIO(io);
     const { budget } = setup(flaky as unknown as MemoryIO);
@@ -297,13 +362,28 @@ describe('syncing', () => {
     const [sent] = phoneItems(io).filter((i) => i.memo === 'phone');
     // Desktop picks up the phone's diff and changes the memo.
     const phoneDiff = [...io.files].find(([k]) => k.endsWith('.ydiff') && !k.startsWith(DESKTOP))!;
-    const phoneTop = String(JSON.parse(phoneDiff[1]).endVersion).split(',').find((x: string) => x.startsWith('0-'));
-    io.files.set(`${DESKTOP}/A-${desktopVersion()}_A-${desktopVersion() + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: `${phoneTop},A-${desktopVersion()}`, endVersion: `${phoneTop},A-${desktopVersion() + 1}`, items: [{ ...sent, entityVersion: `A-${desktopVersion() + 1}`, memo: 'desktop' }] }));
+    const phoneTop = String(JSON.parse(phoneDiff[1]).endVersion)
+      .split(',')
+      .find((x: string) => x.startsWith('0-'));
+    io.files.set(
+      `${DESKTOP}/A-${desktopVersion()}_A-${desktopVersion() + 1}.ydiff`,
+      JSON.stringify({
+        shortDeviceId: 'A',
+        startVersion: `${phoneTop},A-${desktopVersion()}`,
+        endVersion: `${phoneTop},A-${desktopVersion() + 1}`,
+        items: [{ ...sent, entityVersion: `A-${desktopVersion() + 1}`, memo: 'desktop' }],
+      }),
+    );
     expect(budget.view().waiting).toBe(1);
     await budget.sync();
     expect(budget.view().waiting).toBe(0);
     expect(phoneItems(io).filter((i) => i.entityId === sent.entityId)).toHaveLength(1);
-    expect(budget.view().accounts.find((a) => a.id === 'CHK')!.transactions.find((t) => t.id === sent.entityId)!.memo).toBe('desktop');
+    expect(
+      budget
+        .view()
+        .accounts.find((a) => a.id === 'CHK')!
+        .transactions.find((t) => t.id === sent.entityId)!.memo,
+    ).toBe('desktop');
   });
 
   it('starts by itself shortly after a change, and when the phone wakes with something waiting', async () => {
@@ -330,11 +410,29 @@ describe('syncing', () => {
     budget.change({ add: draft() });
     // Before it goes up, desktop deletes the card account.
     const v = desktopVersion();
-    io.files.set(`${DESKTOP}/A-${v}_A-${v + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: `A-${v}`, endVersion: `A-${v + 1}`, items: [{ entityType: 'account', entityId: 'VISA', entityVersion: `A-${v + 1}`, accountName: 'Visa', isTombstone: true }] }));
+    io.files.set(
+      `${DESKTOP}/A-${v}_A-${v + 1}.ydiff`,
+      JSON.stringify({
+        shortDeviceId: 'A',
+        startVersion: `A-${v}`,
+        endVersion: `A-${v + 1}`,
+        items: [
+          {
+            entityType: 'account',
+            entityId: 'VISA',
+            entityVersion: `A-${v + 1}`,
+            accountName: 'Visa',
+            isTombstone: true,
+          },
+        ],
+      }),
+    );
     const receipts = listen(budget);
     await budget.sync();
     await budget.sync();
-    expect(receipts.all).toEqual([{ kind: 'not-sent', label: 'Added transaction: Corner Shop −$25.00', reason: 'Account not found in the budget' }]);
+    expect(receipts.all).toEqual([
+      { kind: 'not-sent', label: 'Added transaction: Corner Shop −$25.00', reason: 'Account not found in the budget' },
+    ]);
     expect(budget.view()).toMatchObject({ waiting: 1, unsent: [{ memo: 'on the card' }], status: { kind: 'ok' } });
     expect(phoneItems(io).filter((i) => i.memo === 'milk')).toHaveLength(1);
   });
@@ -342,9 +440,30 @@ describe('syncing', () => {
   it('never sends an item from an earlier version: it is counted, for the person to discard, and nothing reaches YNAB4', async () => {
     const io = sampleBudget();
     const origin = new Origin(io);
-    const old = (localId: string, date: string, memo: string) => ({ localId, createdAt: 0, accountId: 'CHK', date, amount: -5, memo, payeeLabel: 'Old app', categoryLabel: '', accountLabel: 'Checking' });
+    const old = (localId: string, date: string, memo: string) => ({
+      localId,
+      createdAt: 0,
+      accountId: 'CHK',
+      date,
+      amount: -5,
+      memo,
+      payeeLabel: 'Old app',
+      categoryLabel: '',
+      accountLabel: 'Checking',
+    });
     origin.data.set('dollar-duty.open', BUDGET);
-    origin.data.set(`dollar-duty.phone:${BUDGET}`, JSON.stringify({ queue: { transactions: [old('BAD', '20/10/2026', 'bad date'), old('OK', '2026-10-20', 'fine')], budgets: [], edits: [], notes: [] }, history: { seq: 1, entries: [] } }));
+    origin.data.set(
+      `dollar-duty.phone:${BUDGET}`,
+      JSON.stringify({
+        queue: {
+          transactions: [old('BAD', '20/10/2026', 'bad date'), old('OK', '2026-10-20', 'fine')],
+          budgets: [],
+          edits: [],
+          notes: [],
+        },
+        history: { seq: 1, entries: [] },
+      }),
+    );
     const budget = createBudget(origin.tab());
     await budget.sync();
     expect(budget.view()).toMatchObject({ waiting: 0, earlierChanges: 2 });
@@ -358,7 +477,9 @@ describe('syncing', () => {
     // Another tab is syncing when this one opens (and so syncs).
     void origin.locks.tab().request('dollar-duty-sync', () => held);
     const tab = createBudget(origin.tab());
-    await vi.waitFor(() => expect(tab.view().status).toMatchObject({ kind: 'waiting', problem: { kind: 'other-tab' } }));
+    await vi.waitFor(() =>
+      expect(tab.view().status).toMatchObject({ kind: 'waiting', problem: { kind: 'other-tab' } }),
+    );
     release();
     await tab.sync();
     expect(tab.view().status.kind).toBe('ok');
@@ -367,11 +488,17 @@ describe('syncing', () => {
   it('refuses without the Web Locks API and writes nothing', async () => {
     const io = sampleBudget();
     const origin = new Origin(io);
-    const budget = createBudget({ ...origin.tab(), exclusive: (fn, onWaiting) => withSyncLock('dollar-duty-sync', fn, { locks: undefined, onWaiting }) });
+    const budget = createBudget({
+      ...origin.tab(),
+      exclusive: (fn, onWaiting) => withSyncLock('dollar-duty-sync', fn, { locks: undefined, onWaiting }),
+    });
     budget.open(BUDGET);
     const before = io.snapshot();
     await budget.sync();
-    expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'unsupported-browser', reason: expect.stringContaining('Web Locks') } });
+    expect(budget.view().status).toMatchObject({
+      kind: 'error',
+      problem: { kind: 'unsupported-browser', reason: expect.stringContaining('Web Locks') },
+    });
     expect(io.snapshot()).toEqual(before);
   });
 });
@@ -396,7 +523,10 @@ describe('two tabs', () => {
     tab1.change({ add: draft({ memo: 'coffee' }) });
     tab2.change({ add: draft({ memo: 'tea' }) });
     await Promise.all([tab1.sync(), tab2.sync()]);
-    const memos = (await desktopLoads(io)).filter((e) => e.entityType === 'transaction' && (e.memo === 'coffee' || e.memo === 'tea')).map((e) => e.memo).sort();
+    const memos = (await desktopLoads(io))
+      .filter((e) => e.entityType === 'transaction' && (e.memo === 'coffee' || e.memo === 'tea'))
+      .map((e) => e.memo)
+      .sort();
     expect(memos).toEqual(['coffee', 'tea']);
     expect(tab1.view().waiting).toBe(0);
     expect(tab2.view().waiting).toBe(0);
@@ -426,7 +556,17 @@ describe('the keys the budget keeps', () => {
     const after = JSON.parse(origin.data.get(at)!);
     expect(after.later).toEqual({ receipt: 'R' });
     // The fields this version writes keep their order, so a record reads the same to every version.
-    expect(Object.keys(after)).toEqual(['log', 'told', 'toldLosses', 'lastAccountId', 'lastSyncAt', 'devices', 'fullFile', 'schedules', 'later']);
+    expect(Object.keys(after)).toEqual([
+      'log',
+      'told',
+      'toldLosses',
+      'lastAccountId',
+      'lastSyncAt',
+      'devices',
+      'fullFile',
+      'schedules',
+      'later',
+    ]);
   });
 
   it('removes what an earlier version left under its own names, and leaves every other key alone', () => {
@@ -434,7 +574,9 @@ describe('the keys the budget keeps', () => {
     for (const k of ['queue', 'history', 'notes']) origin.data.set(`dollar-duty.${k}`, '[]');
     origin.data.set('dollar-duty.collapsed', '1');
     createBudget(origin.tab());
-    expect([...origin.data.keys()]).not.toEqual(expect.arrayContaining(['dollar-duty.queue', 'dollar-duty.history', 'dollar-duty.notes']));
+    expect([...origin.data.keys()]).not.toEqual(
+      expect.arrayContaining(['dollar-duty.queue', 'dollar-duty.history', 'dollar-duty.notes']),
+    );
     expect(origin.data.get('dollar-duty.collapsed')).toBe('1');
   });
 });
@@ -445,7 +587,8 @@ describe('budgets and devices', () => {
     loadFixture(io, OTHER);
     return io;
   };
-  const letters = async (io: MemoryIO, path: string) => (await openFolder(io, path, { as: 'phone' })).devices.map((d) => d.letter).sort();
+  const letters = async (io: MemoryIO, path: string) =>
+    (await openFolder(io, path, { as: 'phone' })).devices.map((d) => d.letter).sort();
 
   it('keeps one device per budget, so switching away and back never takes another letter (E1, E2)', async () => {
     const { budget, io } = setup(two());
@@ -490,7 +633,8 @@ describe('budgets and devices', () => {
     const meta = JSON.parse(io.files.get(`${BUDGET}/Budget.ymeta`)!);
     const from = `${BUDGET}/${meta.relativeDataFolderName}`;
     const to = `${BUDGET}/data2~22222222`;
-    for (const [k, v] of [...io.files]) if (k.startsWith(`${DESKTOP}/`) || k === `${DATA}/devices/A.ydevice`) io.files.set(k.replace(from, to), v);
+    for (const [k, v] of [...io.files])
+      if (k.startsWith(`${DESKTOP}/`) || k === `${DATA}/devices/A.ydevice`) io.files.set(k.replace(from, to), v);
     io.files.set(`${BUDGET}/Budget.ymeta`, JSON.stringify({ ...meta, relativeDataFolderName: 'data2~22222222' }));
     const oldFolder = [...io.files].filter(([k]) => k.startsWith(from));
     await budget.sync();
@@ -506,13 +650,31 @@ describe('budgets and devices', () => {
     const cases = [
       { times: 3, cut: () => isDiff, when: 'before' },
       { times: 1, cut: () => isDiff, when: 'after' },
-      { times: 1, cut: () => ((n) => (p: string) => p.includes('/devices/') && ++n === 2)(0), when: 'before' },
+      {
+        times: 1,
+        cut: () =>
+          (
+            (n) => (p: string) =>
+              p.includes('/devices/') && ++n === 2
+          )(0),
+        when: 'before',
+      },
     ] as const;
     for (const { times, cut, when } of cases) {
       const io = sampleBudget();
       const flaky = new FlakyIO(io);
       const { budget, origin } = setup(flaky);
-      origin.cache.set(BUDGET, [...(await exchange(sampleBudget(), BUDGET, { deviceGUID: null, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'elsewhere' }, () => undefined, Date.now)).entities.values()]);
+      origin.cache.set(BUDGET, [
+        ...(
+          await exchange(
+            sampleBudget(),
+            BUDGET,
+            { deviceGUID: null, newDeviceGUID: crypto.randomUUID().toUpperCase(), friendlyName: 'elsewhere' },
+            () => undefined,
+            Date.now,
+          )
+        ).entities.values(),
+      ]);
       origin.online = false;
       budget.open(BUDGET);
       await vi.waitFor(() => expect(budget.view().loaded).toBe(true));
@@ -545,10 +707,38 @@ describe('budgets and devices', () => {
     const meta = JSON.parse(io.files.get(`${BUDGET}/Budget.ymeta`)!);
     const from = `${BUDGET}/${meta.relativeDataFolderName}`;
     const to = `${BUDGET}/data2~22222222`;
-    for (const [k, v] of [...io.files]) if (k.startsWith(`${DESKTOP}/`) || k === `${DATA}/devices/A.ydevice`) io.files.set(k.replace(from, to), v);
+    for (const [k, v] of [...io.files])
+      if (k.startsWith(`${DESKTOP}/`) || k === `${DATA}/devices/A.ydevice`) io.files.set(k.replace(from, to), v);
     io.files.set(`${BUDGET}/Budget.ymeta`, JSON.stringify({ ...meta, relativeDataFolderName: 'data2~22222222' }));
-    io.files.set(`${to}/devices/0.ydevice`, JSON.stringify({ formatVersion: '1.2', deviceGUID: 'OTHER-PHONE', shortDeviceId: '0', hasFullKnowledge: false, knowledge: '0-9,A-67', knowledgeInFullBudgetFile: null }));
-    io.files.set(`${to}/OTHER-PHONE/0-0,A-67_0-9.ydiff`, JSON.stringify({ shortDeviceId: '0', deviceGUID: 'OTHER-PHONE', startVersion: '0-0,A-67', endVersion: '0-9,A-67', items: [{ entityType: 'payee', entityId: 'P-OTHER', entityVersion: '0-9', name: 'Other phone payee', isTombstone: false }] }));
+    io.files.set(
+      `${to}/devices/0.ydevice`,
+      JSON.stringify({
+        formatVersion: '1.2',
+        deviceGUID: 'OTHER-PHONE',
+        shortDeviceId: '0',
+        hasFullKnowledge: false,
+        knowledge: '0-9,A-67',
+        knowledgeInFullBudgetFile: null,
+      }),
+    );
+    io.files.set(
+      `${to}/OTHER-PHONE/0-0,A-67_0-9.ydiff`,
+      JSON.stringify({
+        shortDeviceId: '0',
+        deviceGUID: 'OTHER-PHONE',
+        startVersion: '0-0,A-67',
+        endVersion: '0-9,A-67',
+        items: [
+          {
+            entityType: 'payee',
+            entityId: 'P-OTHER',
+            entityVersion: '0-9',
+            name: 'Other phone payee',
+            isTombstone: false,
+          },
+        ],
+      }),
+    );
     await budget.sync();
     expect(budget.view()).toMatchObject({ device: '1', waiting: 0, status: { kind: 'ok' } });
     expect((await desktopLoads(io)).filter((e) => e.memo === 'milk')).toHaveLength(1);
@@ -619,16 +809,45 @@ describe('budgets and devices', () => {
     const { budget, io } = await opened();
     budget.change({ add: draft({ accountId: 'VISA', memo: 'on the card' }) });
     const v = desktopVersion();
-    io.files.set(`${DESKTOP}/A-${v}_A-${v + 1}.ydiff`, JSON.stringify({ shortDeviceId: 'A', startVersion: `A-${v}`, endVersion: `A-${v + 1}`, items: [{ entityType: 'account', entityId: 'VISA', entityVersion: `A-${v + 1}`, accountName: 'Visa', isTombstone: true }] }));
+    io.files.set(
+      `${DESKTOP}/A-${v}_A-${v + 1}.ydiff`,
+      JSON.stringify({
+        shortDeviceId: 'A',
+        startVersion: `A-${v}`,
+        endVersion: `A-${v + 1}`,
+        items: [
+          {
+            entityType: 'account',
+            entityId: 'VISA',
+            entityVersion: `A-${v + 1}`,
+            accountName: 'Visa',
+            isTombstone: true,
+          },
+        ],
+      }),
+    );
     expect(await budget.syncAll()).toEqual({ kind: 'unsendable' });
     expect(budget.view().waiting).toBe(1);
   });
 
   it('finds the budgets in Dropbox, or says why it could not', async () => {
     const { budget } = setup(two());
-    expect(await budget.find()).toEqual({ choices: [expect.objectContaining({ name: 'Other' }), expect.objectContaining({ name: 'Test' })], problem: null });
-    const broken = setup({ ...new MemoryIO(), entries: () => Promise.reject(new Error('Dropbox didn’t respond.')), list: () => Promise.resolve([]), read: () => Promise.reject(new Error('x')), write: async () => {}, create: async () => {} } as never);
-    expect(await broken.budget.find('/Elsewhere')).toEqual({ choices: [], problem: { kind: 'failed', reason: 'Dropbox didn’t respond.' } });
+    expect(await budget.find()).toEqual({
+      choices: [expect.objectContaining({ name: 'Other' }), expect.objectContaining({ name: 'Test' })],
+      problem: null,
+    });
+    const broken = setup({
+      ...new MemoryIO(),
+      entries: () => Promise.reject(new Error('Dropbox didn’t respond.')),
+      list: () => Promise.resolve([]),
+      read: () => Promise.reject(new Error('x')),
+      write: async () => {},
+      create: async () => {},
+    } as never);
+    expect(await broken.budget.find('/Elsewhere')).toEqual({
+      choices: [],
+      problem: { kind: 'failed', reason: 'Dropbox didn’t respond.' },
+    });
     broken.origin.online = false;
     expect((await broken.budget.find()).problem).toEqual({ kind: 'offline' });
   });
@@ -637,19 +856,30 @@ describe('budgets and devices', () => {
 // The waiting changes as one value: whatever is changed, the count is what waits and each thing waits once.
 describe('what waits', () => {
   // Many generated runs: about 2 s alone, more on a loaded machine (TLC, the oracle), so it has room of its own.
-  it('whatever is changed, in whatever order, each thing waits once and the count says how many', { timeout: 60_000 }, async () => {
+  it('whatever is changed, in whatever order, each thing waits once and the count says how many', {
+    timeout: 60_000,
+  }, async () => {
     const { budget } = await opened();
     const ops = fc.array(
       fc.oneof(
         fc.record({ add: fc.integer({ min: 1, max: 9999 }) }),
-        fc.record({ budget: fc.integer({ min: 0, max: 5000 }), month: fc.constantFrom('2026-09', '2026-10'), categoryId: fc.constantFrom(GROCERIES, DINING) }),
+        fc.record({
+          budget: fc.integer({ min: 0, max: 5000 }),
+          month: fc.constantFrom('2026-09', '2026-10'),
+          categoryId: fc.constantFrom(GROCERIES, DINING),
+        }),
         fc.record({ edit: fc.constantFrom('T2', 'T3', 'T5'), memo: fc.constantFrom('a', 'b') }),
         fc.record({ remove: fc.constantFrom('T2', 'T3', 'T5', 'unsent') }),
-        fc.record({ note: fc.constantFrom('', 'x', 'y'), month: fc.constantFrom('2026-09', '2026-10'), categoryId: fc.constantFrom(null, GROCERIES) }),
+        fc.record({
+          note: fc.constantFrom('', 'x', 'y'),
+          month: fc.constantFrom('2026-09', '2026-10'),
+          categoryId: fc.constantFrom(null, GROCERIES),
+        }),
       ),
       { maxLength: 20 },
     );
-    const row = (id: string) => (id === 'unsent' ? budget.view().unsent[0] : budget.view().activity.find((t) => t.id === id));
+    const row = (id: string) =>
+      id === 'unsent' ? budget.view().unsent[0] : budget.view().activity.find((t) => t.id === id);
     fc.assert(
       fc.property(ops, (list) => {
         for (const op of list) {
@@ -659,7 +889,10 @@ describe('what waits', () => {
           else if ('remove' in op) row(op.remove) && budget.change({ remove: row(op.remove)!.id });
           else budget.change(op);
           const v = budget.view();
-          const keys = [...v.unsent.map((t) => t.id), ...v.months.flatMap((m) => m.waiting.map((c) => `${m.month}/${c}`))];
+          const keys = [
+            ...v.unsent.map((t) => t.id),
+            ...v.months.flatMap((m) => m.waiting.map((c) => `${m.month}/${c}`)),
+          ];
           expect(new Set(keys).size).toBe(keys.length);
           expect(v.waiting).toBeGreaterThanOrEqual(keys.length);
         }
@@ -680,7 +913,6 @@ describe('what waits', () => {
     expect(budget.view().waiting).toBe(4);
   });
 });
-
 
 // The hourly backup, with full files off: with them on, the first sync backs up before the first full file
 // (full-file-switch.test.ts), and a budget whose desktop file is broken loads from this phone's own.

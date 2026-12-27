@@ -39,7 +39,9 @@ describe('the words under a cut-down list', () => {
   });
   it('an empty search result names only the search, and says the truth: no figure changes', () => {
     const w = narrowedWords(0, 'zzq');
-    expect(w.why).toBe('Nothing in the budget matches “zzq”. The search only chooses which categories are listed; no figure changes.');
+    expect(w.why).toBe(
+      'Nothing in the budget matches “zzq”. The search only chooses which categories are listed; no figure changes.',
+    );
     expect(w.clear).toBe('Clear search');
     expect(w.say).toBe('No categories match');
   });
@@ -47,10 +49,18 @@ describe('the words under a cut-down list', () => {
 
 describe('what matched is lit', () => {
   it('cuts the name where a term finds it, ignoring case', () => {
-    expect(matchPieces('g1', 'G11 DD Loan')).toEqual([['G1', true], ['1 DD Loan', false]]);
+    expect(matchPieces('g1', 'G11 DD Loan')).toEqual([
+      ['G1', true],
+      ['1 DD Loan', false],
+    ]);
   });
   it('lights every term', () => {
-    expect(matchPieces('dd, loan', 'G11 DD Loan')).toEqual([['G11 ', false], ['DD', true], [' ', false], ['Loan', true]]);
+    expect(matchPieces('dd, loan', 'G11 DD Loan')).toEqual([
+      ['G11 ', false],
+      ['DD', true],
+      [' ', false],
+      ['Loan', true],
+    ]);
   });
   it('a "Category:" pick lights nothing', () => {
     expect(matchPieces('Category: DD Targets: G11 DD Loan', 'G11 DD Loan')).toEqual([['G11 DD Loan', false]]);

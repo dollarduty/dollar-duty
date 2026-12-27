@@ -6,17 +6,59 @@ import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
 import { record, toggle } from '../../src/engine/budget/changes/record';
 import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
-import { currencyOfFormats, roundingWarning, usualFormats, withCurrency, withDates, withNumbers, ynab4Note } from '../../src/engine/edit';
+import {
+  currencyOfFormats,
+  roundingWarning,
+  usualFormats,
+  withCurrency,
+  withDates,
+  withNumbers,
+  ynab4Note,
+} from '../../src/engine/edit';
 
 const base = (meta: Partial<Entity> = {}): Map<string, Entity> =>
   new Map(
     [
-      { entityType: 'budgetMetaData', entityId: 'A2', entityVersion: 'A-1', currencyLocale: 'en_US', dateLocale: 'en_US', currencyISOSymbol: null, budgetType: 'Personal', strictBudget: 'TRUE', ...meta },
-      { entityType: 'account', entityId: 'ACC', accountName: 'Bank', accountType: 'Checking', onBudget: true, sortableIndex: 1 },
+      {
+        entityType: 'budgetMetaData',
+        entityId: 'A2',
+        entityVersion: 'A-1',
+        currencyLocale: 'en_US',
+        dateLocale: 'en_US',
+        currencyISOSymbol: null,
+        budgetType: 'Personal',
+        strictBudget: 'TRUE',
+        ...meta,
+      },
+      {
+        entityType: 'account',
+        entityId: 'ACC',
+        accountName: 'Bank',
+        accountType: 'Checking',
+        onBudget: true,
+        sortableIndex: 1,
+      },
       { entityType: 'masterCategory', entityId: 'BILLS', name: 'Bills', type: 'OUTFLOW', sortableIndex: 1 },
-      { entityType: 'category', entityId: 'FOOD', name: 'Food', type: 'OUTFLOW', masterCategoryId: 'BILLS', sortableIndex: 1 },
+      {
+        entityType: 'category',
+        entityId: 'FOOD',
+        name: 'Food',
+        type: 'OUTFLOW',
+        masterCategoryId: 'BILLS',
+        sortableIndex: 1,
+      },
       { entityType: 'payee', entityId: 'SHOP', name: 'Shop', enabled: true },
-      { entityType: 'transaction', entityId: 'T', accountId: 'ACC', date: '2026-10-01', amount: -1234.56, payeeId: 'SHOP', categoryId: 'FOOD', cleared: 'Cleared', accepted: true },
+      {
+        entityType: 'transaction',
+        entityId: 'T',
+        accountId: 'ACC',
+        date: '2026-10-01',
+        amount: -1234.56,
+        payeeId: 'SHOP',
+        categoryId: 'FOOD',
+        cleared: 'Cleared',
+        accepted: true,
+      },
     ].map((e) => [e.entityId, e as Entity]),
   );
 
@@ -33,7 +75,12 @@ describe('changing the budget’s formats', () => {
     expect(out.log.acts).toHaveLength(1);
     const after = fold(synced, out.log);
     const meta = after.entities.get('A2');
-    expect([meta?.currencyLocale, meta?.dateLocale, meta?.budgetType, meta?.strictBudget]).toEqual(['hi_IN', 'en_GB', 'Personal', 'TRUE']);
+    expect([meta?.currencyLocale, meta?.dateLocale, meta?.budgetType, meta?.strictBudget]).toEqual([
+      'hi_IN',
+      'en_GB',
+      'Personal',
+      'TRUE',
+    ]);
     // Nothing else is touched, and no metadata entity is added.
     expect([...after.changed.keys()]).toEqual(['A2']);
     expect([...after.entities.values()].filter((e) => e.entityType === 'budgetMetaData')).toHaveLength(1);
@@ -67,12 +114,17 @@ describe('changing the budget’s formats', () => {
   });
 
   it('writes nothing when the formats are already these', () => {
-    expect(record(emptyLog(), { budgetFormats: { currencyLocale: 'en_US', dateLocale: 'en_US' } }, base(), ids()).done).toBe(null);
+    expect(
+      record(emptyLog(), { budgetFormats: { currencyLocale: 'en_US', dateLocale: 'en_US' } }, base(), ids()).done,
+    ).toBe(null);
   });
 
   it('keeps desktop’s legacy currency code while it names the currency, and drops it with a change of currency', () => {
     const synced = base({ currencyISOSymbol: 'USD' });
-    const dates = fold(synced, record(emptyLog(), { budgetFormats: { currencyLocale: 'en_US', dateLocale: 'en_GB' } }, synced, ids()).log).entities.get('A2');
+    const dates = fold(
+      synced,
+      record(emptyLog(), { budgetFormats: { currencyLocale: 'en_US', dateLocale: 'en_GB' } }, synced, ids()).log,
+    ).entities.get('A2');
     expect(dates?.currencyISOSymbol).toBe('USD');
     const out = record(emptyLog(), { budgetFormats: { currencyLocale: 'en_GB', dateLocale: 'en_US' } }, synced, ids());
     expect(fold(synced, out.log).entities.get('A2')?.currencyISOSymbol).toBe(null);
@@ -99,9 +151,21 @@ describe('the choices both views offer', () => {
   const saved = (f: { currencyLocale: string; dateLocale: string }) => [f.currencyLocale, f.dateLocale];
 
   it('a new currency takes its usual format: the device’s own, then its date format’s, else its main one', () => {
-    expect(withCurrency(us, 'GBP', 'en-US')).toEqual({ currencyLocale: 'en_GB', dateLocale: 'en_GB', look: { number: '123,456.78', placement: 'before' } });
-    expect(withCurrency(us, 'EUR', 'fr-FR')).toEqual({ currencyLocale: 'fr_FR', dateLocale: 'en_GB', look: { number: '123 456,78', placement: 'after' } });
-    expect(withCurrency(us, 'EUR', 'en-US')).toEqual({ currencyLocale: 'de_DE', dateLocale: 'en_GB', look: { number: '123.456,78', placement: 'after' } });
+    expect(withCurrency(us, 'GBP', 'en-US')).toEqual({
+      currencyLocale: 'en_GB',
+      dateLocale: 'en_GB',
+      look: { number: '123,456.78', placement: 'before' },
+    });
+    expect(withCurrency(us, 'EUR', 'fr-FR')).toEqual({
+      currencyLocale: 'fr_FR',
+      dateLocale: 'en_GB',
+      look: { number: '123 456,78', placement: 'after' },
+    });
+    expect(withCurrency(us, 'EUR', 'en-US')).toEqual({
+      currencyLocale: 'de_DE',
+      dateLocale: 'en_GB',
+      look: { number: '123.456,78', placement: 'after' },
+    });
     expect(withCurrency(us, 'INR', 'en-IN').look).toEqual({ number: '1,23,456.78', placement: 'before' });
     expect(withCurrency(us, 'XXX', 'en-US')).toBe(us);
     expect(currencyOfFormats({ currencyLocale: 'hi_IN' })).toBe('INR');
@@ -112,7 +176,10 @@ describe('the choices both views offer', () => {
     expect(saved(withNumbers(us, { placement: 'after' }, 'en-US'))).toEqual(['en_US', 'en_GB']);
     expect(saved(withNumbers(us, { placement: 'hidden' }, 'en-US'))).toEqual(['en_US', 'en_GB']);
     const inr = usualFormats({ currencyLocale: 'hi_IN', dateLocale: 'hi_IN' });
-    expect(withNumbers(inr, { number: '123.456,78' }, 'en-IN')).toEqual({ ...inr, look: { number: '123.456,78', placement: 'before' } });
+    expect(withNumbers(inr, { number: '123.456,78' }, 'en-IN')).toEqual({
+      ...inr,
+      look: { number: '123.456,78', placement: 'before' },
+    });
   });
 
   it('a date format keeps the culture that writes it already, else takes one near', () => {
@@ -130,7 +197,9 @@ describe('the choices both views offer', () => {
   });
 
   it('asks first only when the new currency has fewer decimal places', () => {
-    expect(roundingWarning(us, withCurrency(us, 'JPY', 'en-US'))).toBe('Japanese Yen has no decimal places. Amounts aren’t converted, and YNAB4 on your computer rounds each one to a whole number.');
+    expect(roundingWarning(us, withCurrency(us, 'JPY', 'en-US'))).toBe(
+      'Japanese Yen has no decimal places. Amounts aren’t converted, and YNAB4 on your computer rounds each one to a whole number.',
+    );
     expect(roundingWarning(us, withCurrency(us, 'EUR', 'en-US'))).toBe(null);
     expect(roundingWarning(withCurrency(us, 'JPY', 'en-US'), us)).toBe(null);
   });

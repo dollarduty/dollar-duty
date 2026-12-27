@@ -5,7 +5,13 @@ import { expect } from 'storybook/test';
 import type { BudgetView } from '../../engine/budget/session';
 import { progress } from '../../engine/budget/plan';
 import { roundAmount } from '../../engine/budget/model';
-import { groupCategories, hiddenGroup, hiddenWords, UNCATEGORIZED_CATEGORY, visibleGroups } from '../tabs/budget/budget-view';
+import {
+  groupCategories,
+  hiddenGroup,
+  hiddenWords,
+  UNCATEGORIZED_CATEGORY,
+  visibleGroups,
+} from '../tabs/budget/budget-view';
 import { expectFiguresWhole, expectSignsOnTheLeft } from './money-checks';
 
 /** The stories the audit runs on: the screens that show a budget's money. */
@@ -53,7 +59,16 @@ export function engineFigures(view: BudgetView): Set<string> {
     for (const n of Object.values(m.scheduled)) add(n);
     // New YNAB's targets (Inspector.tsx): each one's figures, and the month's totals of them.
     const targets = Object.values(m.targets ?? {});
-    for (const t of targets) for (const n of [t.need, t.asks, t.underfunded, t.funded, t.left, ...(t.balance === undefined ? [] : [t.balance])]) add(n);
+    for (const t of targets)
+      for (const n of [
+        t.need,
+        t.asks,
+        t.underfunded,
+        t.funded,
+        t.left,
+        ...(t.balance === undefined ? [] : [t.balance]),
+      ])
+        add(n);
     add(targets.reduce((n, t) => n + t.need, 0));
     add(targets.reduce((n, t) => n + t.asks, 0));
     add(targets.filter((t) => t.state === 'underfunded').reduce((n, t) => n + t.underfunded, 0));
@@ -64,10 +79,25 @@ export function engineFigures(view: BudgetView): Set<string> {
     ];
     for (const g of rows) if (g) for (const n of [g.budgeted, g.outflows, g.available]) add(n);
   }
-  const sum = (pick: (a: BudgetView['accounts'][number]) => number, which: (a: BudgetView['accounts'][number]) => boolean) =>
-    roundAmount(view.accounts.filter(which).reduce((s, a) => s + pick(a), 0), c.digits);
-  for (const which of [() => true, (a: { onBudget: boolean }) => a.onBudget, (a: { onBudget: boolean }) => !a.onBudget]) {
-    for (const pick of [(a: { balance: number }) => a.balance, (a: { cleared: number }) => a.cleared, (a: { uncleared: number }) => a.uncleared]) add(sum(pick, which));
+  const sum = (
+    pick: (a: BudgetView['accounts'][number]) => number,
+    which: (a: BudgetView['accounts'][number]) => boolean,
+  ) =>
+    roundAmount(
+      view.accounts.filter(which).reduce((s, a) => s + pick(a), 0),
+      c.digits,
+    );
+  for (const which of [
+    () => true,
+    (a: { onBudget: boolean }) => a.onBudget,
+    (a: { onBudget: boolean }) => !a.onBudget,
+  ]) {
+    for (const pick of [
+      (a: { balance: number }) => a.balance,
+      (a: { cleared: number }) => a.cleared,
+      (a: { uncleared: number }) => a.uncleared,
+    ])
+      add(sum(pick, which));
   }
   for (const a of view.accounts) {
     for (const n of [a.balance, a.cleared, a.uncleared, a.reconciled]) add(n);
@@ -93,9 +123,13 @@ function drawnFigures(root: HTMLElement): { el: HTMLElement; text: string }[] {
     .filter((el) => el.getClientRects().length > 0 && !el.querySelector('.money') && !el.closest('[data-derived]'))
     .map((el) => {
       // A figure fitted to its column (kit/fit-text-box.tsx) may drop zero decimals to fit; its box carries the full one.
-      const fitted = el.classList.contains('fit-text') ? el.parentElement?.getAttribute('aria-label')?.split(', ')[0] : null;
+      const fitted = el.classList.contains('fit-text')
+        ? el.parentElement?.getAttribute('aria-label')?.split(', ')[0]
+        : null;
       // The transaction sheet's amount (sheets/entry/entry.tsx) has its currency sign in an element of its own before it.
-      const symbol = el.parentElement?.classList.contains('big-amount') ? (el.parentElement.querySelector('.currency')?.textContent ?? '') : '';
+      const symbol = el.parentElement?.classList.contains('big-amount')
+        ? (el.parentElement.querySelector('.currency')?.textContent ?? '')
+        : '';
       return { el, text: `${symbol}${fitted ?? el.textContent ?? ''}`.replace(/\s+/g, ' ').trim() };
     })
     .filter(({ text }) => /\d/.test(text));
@@ -105,7 +139,9 @@ function drawnFigures(root: HTMLElement): { el: HTMLElement; text: string }[] {
 export async function expectFiguresFromEngine(root: HTMLElement, view: BudgetView): Promise<number> {
   const known = engineFigures(view);
   const drawn = drawnFigures(root);
-  const strangers = drawn.filter(({ text }) => !known.has(text)).map(({ el, text }) => `"${text}" in ${el.parentElement?.className || el.parentElement?.tagName}`);
+  const strangers = drawn
+    .filter(({ text }) => !known.has(text))
+    .map(({ el, text }) => `"${text}" in ${el.parentElement?.className || el.parentElement?.tagName}`);
   await expect(strangers).toEqual([]);
   return drawn.length;
 }
@@ -114,16 +150,20 @@ export async function expectFiguresFromEngine(root: HTMLElement, view: BudgetVie
 export async function expectEngineIdentities(view: BudgetView): Promise<void> {
   const c = view.currency;
   const wrong: string[] = [];
-  const eq = (a: number, b: number) => c.format(roundAmount(a, c.digits) || 0) === c.format(roundAmount(b, c.digits) || 0);
+  const eq = (a: number, b: number) =>
+    c.format(roundAmount(a, c.digits) || 0) === c.format(roundAmount(b, c.digits) || 0);
   for (const m of view.months) {
     // Available to Budget is the sum of its summary lines, as the assign sheet and the desktop's summary write them.
     const lines = m.notBudgetedLastMonth - m.overspentLastMonth + m.income - m.budgeted;
-    if (!eq(lines, m.availableToBudget)) wrong.push(`${m.month}: the summary lines add to ${lines}, Available to Budget is ${m.availableToBudget}`);
+    if (!eq(lines, m.availableToBudget))
+      wrong.push(`${m.month}: the summary lines add to ${lines}, Available to Budget is ${m.availableToBudget}`);
     const remaining = Object.values(m.categories).reduce((s, v) => s + v[2], 0);
-    if (!eq(remaining, m.remaining)) wrong.push(`${m.month}: the categories hold ${remaining}, Remaining is ${m.remaining}`);
+    if (!eq(remaining, m.remaining))
+      wrong.push(`${m.month}: the categories hold ${remaining}, Remaining is ${m.remaining}`);
   }
   for (const a of view.accounts) {
-    if (!eq(a.cleared + a.uncleared, a.balance)) wrong.push(`${a.name}: cleared ${a.cleared} + uncleared ${a.uncleared} is not working ${a.balance}`);
+    if (!eq(a.cleared + a.uncleared, a.balance))
+      wrong.push(`${a.name}: cleared ${a.cleared} + uncleared ${a.uncleared} is not working ${a.balance}`);
   }
   await expect(wrong).toEqual([]);
 }
@@ -166,14 +206,19 @@ async function expectPhoneMonth(root: HTMLElement, view: BudgetView): Promise<vo
     if (figures.some((f) => !/\d/.test(f))) continue;
     const [budgeted, available] = figures;
     if (budgeted !== c.format(g.budgeted || 0) || available !== c.format(g.available || 0))
-      wrong.push(`"${name}" says ${budgeted} / ${available}, the engine ${c.format(g.budgeted || 0)} / ${c.format(g.available || 0)}`);
+      wrong.push(
+        `"${name}" says ${budgeted} / ${available}, the engine ${c.format(g.budgeted || 0)} / ${c.format(g.available || 0)}`,
+      );
     if (header.getAttribute('aria-expanded') !== 'true') continue;
     const rows = [...(header.closest('section')?.querySelectorAll<HTMLElement>('.cat-row') ?? [])];
     const filtered = root.querySelector('[data-filter]:not([data-filter="all"])[aria-pressed="true"]');
     if (filtered) continue;
     const drawn = rows.map((r) => r.querySelector('.cat-name')?.textContent?.trim() ?? '');
     const expected = g.rows.map((r) => r.c.name);
-    if (drawn.join('|') !== expected.join('|')) wrong.push(`"${name}" draws ${drawn.length} rows [${drawn.join(', ')}], the engine has ${expected.length} [${expected.join(', ')}]`);
+    if (drawn.join('|') !== expected.join('|'))
+      wrong.push(
+        `"${name}" draws ${drawn.length} rows [${drawn.join(', ')}], the engine has ${expected.length} [${expected.join(', ')}]`,
+      );
   }
   await expect(wrong).toEqual([]);
 }
@@ -188,11 +233,16 @@ async function expectDesktopMonth(root: HTMLElement, view: BudgetView): Promise<
   const close = () => {
     if (!group) return;
     for (const col of ['budgeted', 'activity', 'available']) {
-      const cells = (tr: HTMLElement) => [...tr.querySelectorAll(`[data-col="${col}"]`)].map((td) => read(td.textContent ?? '0', view));
+      const cells = (tr: HTMLElement) =>
+        [...tr.querySelectorAll(`[data-col="${col}"]`)].map((td) => read(td.textContent ?? '0', view));
       const head = cells(group);
       head.forEach((h, i) => {
-        const sum = roundAmount(rows.reduce((s, r) => s + cells(r)[i], 0), view.currency.digits);
-        if (view.currency.format(sum || 0) !== view.currency.format(h || 0)) wrong.push(`${group?.textContent?.trim().slice(0, 30)}: ${col} rows add to ${sum}, the group says ${h}`);
+        const sum = roundAmount(
+          rows.reduce((s, r) => s + cells(r)[i], 0),
+          view.currency.digits,
+        );
+        if (view.currency.format(sum || 0) !== view.currency.format(h || 0))
+          wrong.push(`${group?.textContent?.trim().slice(0, 30)}: ${col} rows add to ${sum}, the group says ${h}`);
       });
     }
   };
@@ -211,8 +261,12 @@ async function expectDesktopMonth(root: HTMLElement, view: BudgetView): Promise<
 async function expectRegisterHead(root: HTMLElement, view: BudgetView): Promise<void> {
   const head = root.querySelector('.dd-balances');
   if (!head) return;
-  const [cleared, uncleared, working] = [...head.querySelectorAll('.fig:not(.reconciled):not(.selected) > strong.money')].map((el) => read(el.textContent ?? '', view));
-  await expect(view.currency.format(roundAmount(cleared + uncleared, view.currency.digits) || 0)).toBe(view.currency.format(working || 0));
+  const [cleared, uncleared, working] = [
+    ...head.querySelectorAll('.fig:not(.reconciled):not(.selected) > strong.money'),
+  ].map((el) => read(el.textContent ?? '', view));
+  await expect(view.currency.format(roundAmount(cleared + uncleared, view.currency.digits) || 0)).toBe(
+    view.currency.format(working || 0),
+  );
 }
 
 /** A register's header on the phone: Cleared + Uncleared = Working, as drawn. Reconciled Balance comes first and is not a term. */
@@ -220,10 +274,14 @@ async function expectPhoneRegisterHead(root: HTMLElement, view: BudgetView): Pro
   const head = root.querySelector('.register-balance');
   if (!head) return;
   const working = head.querySelector('.total-amount .money')?.textContent ?? '';
-  const [cleared, uncleared] = [...head.querySelectorAll('.balance-split .money')].slice(-2).map((el) => el.textContent ?? '');
+  const [cleared, uncleared] = [...head.querySelectorAll('.balance-split .money')]
+    .slice(-2)
+    .map((el) => el.textContent ?? '');
   if (![working, cleared, uncleared].every((t) => /\d/.test(t))) return;
   const c = view.currency;
-  await expect(c.format(roundAmount(read(cleared, view) + read(uncleared, view), c.digits) || 0)).toBe(c.format(read(working, view) || 0));
+  await expect(c.format(roundAmount(read(cleared, view) + read(uncleared, view), c.digits) || 0)).toBe(
+    c.format(read(working, view) || 0),
+  );
 }
 
 /** The whole audit, for a story's afterEach. */
@@ -237,4 +295,3 @@ export async function auditMoney(root: HTMLElement, view: BudgetView): Promise<v
   await expectSignsOnTheLeft(root.ownerDocument.body);
   await expectFiguresWhole(root.ownerDocument.body);
 }
-

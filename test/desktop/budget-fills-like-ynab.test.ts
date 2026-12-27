@@ -1,7 +1,14 @@
 // One month stopped at 1200px, leaving the rest of a wide window empty. YNAB's table always reaches its inspector, and
 // its three figure columns stay about 45% of the table at every width (measured 2026-11-27: 149px of 990, 239px of 1590).
 import { describe, expect, test } from 'vitest';
-import { CATEGORY_WIDTH, FIGURE_MIN, figureWidth, MONTHS_SHARE, STRIP_MIN, tableMinWidth } from '../../src/desktop/model/budget-grid';
+import {
+  CATEGORY_WIDTH,
+  FIGURE_MIN,
+  figureWidth,
+  MONTHS_SHARE,
+  STRIP_MIN,
+  tableMinWidth,
+} from '../../src/desktop/model/budget-grid';
 
 describe('one month fills a wide page as YNAB does', () => {
   test("the figure columns are YNAB's share of the table", () => {
@@ -21,7 +28,8 @@ describe('one month fills a wide page as YNAB does', () => {
       for (const count of [2, 3]) {
         const figure = figureWidth(width, count);
         expect(figure).toBeGreaterThanOrEqual(FIGURE_MIN);
-        if (width >= CATEGORY_WIDTH + count * 3 * FIGURE_MIN) expect(CATEGORY_WIDTH + count * 3 * figure).toBeLessThanOrEqual(width);
+        if (width >= CATEGORY_WIDTH + count * 3 * FIGURE_MIN)
+          expect(CATEGORY_WIDTH + count * 3 * figure).toBeLessThanOrEqual(width);
       }
   });
   // 2026-11-29: at 692px the columns were 152px each and the names 236px, cutting "G11 DD Loan" to "G11 DD L…".

@@ -45,7 +45,8 @@ export function dropFor(groups: DragGroup[], item: DragItem, center: number): Dr
   const from = groupOfRow(groups, item.id);
   if (!from) return { groupId: '', index: 0 };
   const allowed = groups.filter((g) => g.debt === from.debt);
-  const distance = (g: DragGroup) => (center < g.top ? g.top - center : center > g.top + zoneH(g) ? center - (g.top + zoneH(g)) : 0);
+  const distance = (g: DragGroup) =>
+    center < g.top ? g.top - center : center > g.top + zoneH(g) ? center - (g.top + zoneH(g)) : 0;
   const target = allowed.reduce((best, g) => (distance(g) < distance(best) ? g : best), allowed[0]);
   let at = target.top + target.headH;
   let index = 0;

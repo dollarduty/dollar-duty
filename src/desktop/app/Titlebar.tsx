@@ -8,7 +8,14 @@
 import { useEffect } from 'react';
 import { useOpenBudget, useView } from '../data/context';
 import { redoTarget, undoTarget } from '../model/undo';
-import { find, foldSidebar, TITLEBAR_PAGE_SLOT, toggleInspector, useInspectorShown, useSidebarFolded } from '../ui/commands';
+import {
+  find,
+  foldSidebar,
+  TITLEBAR_PAGE_SLOT,
+  toggleInspector,
+  useInspectorShown,
+  useSidebarFolded,
+} from '../ui/commands';
 import { useOwnWindow } from '../ui/installed';
 import { goBack, goForward, type Route } from '../ui/router';
 import { hideAmounts, useAmountsHidden } from '../ui/amounts';
@@ -100,7 +107,10 @@ export function Titlebar({ route, budget }: { route: Route; budget: BudgetAction
     return () => window.removeEventListener('keydown', onKey);
   }, [open, undo, redo]);
 
-  const title = titleOf(route, (id) => [...view.accounts, ...view.hiddenAccounts].find((a) => a.id === id)?.name ?? 'Account');
+  const title = titleOf(
+    route,
+    (id) => [...view.accounts, ...view.hiddenAccounts].find((a) => a.id === id)?.name ?? 'Account',
+  );
   // The page's name, which Actual's pages show in their own headers, names the browser tab.
   useEffect(() => {
     document.title = `${title} · Dollar Duty`;
@@ -109,33 +119,51 @@ export function Titlebar({ route, budget }: { route: Route; budget: BudgetAction
   return (
     <div className="dd-titlebar">
       <div className="dd-titlebar-start">
-      {/* Back and Forward first, as a browser's, at a place the sidebar never moves (PageNav.tsx). */}
-      <PageNav />
-      {/* The sidebar's button: here in the installed window, right after them; in a tab it is over the window's corner
+        {/* Back and Forward first, as a browser's, at a place the sidebar never moves (PageNav.tsx). */}
+        <PageNav />
+        {/* The sidebar's button: here in the installed window, right after them; in a tab it is over the window's corner
           (App.tsx), above the sidebar. */}
-      {own && <SidebarToggle folded={folded} />}
-      {/* The open budget's name, as a document's is in an editor's title bar; its path stays in the tooltip (BudgetName). */}
-      {view.name && <BudgetName name={view.name} path={view.path} {...budget} />}
+        {own && <SidebarToggle folded={folded} />}
+        {/* The open budget's name, as a document's is in an editor's title bar; its path stays in the tooltip (BudgetName). */}
+        {view.name && <BudgetName name={view.name} path={view.path} {...budget} />}
       </div>
       {/* A page's own controls, drawn into it by the page: the budget's month strip, in the middle, over its months. */}
       <div id={TITLEBAR_PAGE_SLOT} className="dd-titlebar-page" />
       <div className="dd-titlebar-end">
-      {/* The budget's inspector, shown and hidden from here, drawn as the panel it opens at this end (BudgetPage). */}
-      {/* Light or dark: the icon is the look a press turns to (a moon in light, a sun in dark), as on most sites' bars. */}
-      <Tooltip text={appearance === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance'}>
-        <IconButton icon={appearance === 'dark' ? 'sun' : 'moon'} size={16} label="Dark appearance" aria-pressed={appearance === 'dark'} onPress={toggleAppearance} />
-      </Tooltip>
-      <Tooltip text={amountsHidden ? 'Show amounts' : 'Hide amounts'}>
-        <IconButton icon={amountsHidden ? 'eye-off' : 'eye'} size={16} label="Hide amounts" aria-pressed={amountsHidden} onPress={() => hideAmounts(!amountsHidden)} />
-      </Tooltip>
-      <MonthsButton />
-      {inspector !== null && (
-        <Tooltip text={`${inspector ? 'Hide inspector' : 'Show inspector'}  ${inspectorKeyLabel(MAC)}`}>
-          <IconButton icon="inspector" size={16} label={inspector ? 'Hide inspector' : 'Show inspector'} aria-keyshortcuts={MAC ? 'Meta+.' : 'Control+.'} onPress={toggleInspector} />
+        {/* The budget's inspector, shown and hidden from here, drawn as the panel it opens at this end (BudgetPage). */}
+        {/* Light or dark: the icon is the look a press turns to (a moon in light, a sun in dark), as on most sites' bars. */}
+        <Tooltip text={appearance === 'dark' ? 'Switch to light appearance' : 'Switch to dark appearance'}>
+          <IconButton
+            icon={appearance === 'dark' ? 'sun' : 'moon'}
+            size={16}
+            label="Dark appearance"
+            aria-pressed={appearance === 'dark'}
+            onPress={toggleAppearance}
+          />
         </Tooltip>
-      )}
-      {/* Last, so it stays in the corner whichever of the others the page has. */}
-      <HelpMenu page={route.page} />
+        <Tooltip text={amountsHidden ? 'Show amounts' : 'Hide amounts'}>
+          <IconButton
+            icon={amountsHidden ? 'eye-off' : 'eye'}
+            size={16}
+            label="Hide amounts"
+            aria-pressed={amountsHidden}
+            onPress={() => hideAmounts(!amountsHidden)}
+          />
+        </Tooltip>
+        <MonthsButton />
+        {inspector !== null && (
+          <Tooltip text={`${inspector ? 'Hide inspector' : 'Show inspector'}  ${inspectorKeyLabel(MAC)}`}>
+            <IconButton
+              icon="inspector"
+              size={16}
+              label={inspector ? 'Hide inspector' : 'Show inspector'}
+              aria-keyshortcuts={MAC ? 'Meta+.' : 'Control+.'}
+              onPress={toggleInspector}
+            />
+          </Tooltip>
+        )}
+        {/* Last, so it stays in the corner whichever of the others the page has. */}
+        <HelpMenu page={route.page} />
       </div>
     </div>
   );

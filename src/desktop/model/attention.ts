@@ -30,7 +30,10 @@ export function countByAccount(rows: Pick<Transaction, 'id' | 'accountId'>[]): M
 }
 
 /** The transactions an account's register asks the person about: to approve or to categorize, each counted once. */
-export function attentionByAccount(toApprove: Pick<Transaction, 'id' | 'accountId'>[], needsCategory: Pick<Transaction, 'id' | 'accountId'>[]): Map<string, number> {
+export function attentionByAccount(
+  toApprove: Pick<Transaction, 'id' | 'accountId'>[],
+  needsCategory: Pick<Transaction, 'id' | 'accountId'>[],
+): Map<string, number> {
   return countByAccount([...toApprove, ...needsCategory]);
 }
 

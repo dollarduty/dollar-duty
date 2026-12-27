@@ -43,7 +43,8 @@ describe('no type literal outside the token file', () => {
         .split('\n')
         .forEach((line, i) => {
           if (/^\s*(\/\/|\/?\*)/.test(line)) return;
-          for (const m of line.matchAll(DECL)) if (!allowed(m[1], m[2])) found.push(`${name}:${i + 1} ${m[1]}: ${m[2].trim()}`);
+          for (const m of line.matchAll(DECL))
+            if (!allowed(m[1], m[2])) found.push(`${name}:${i + 1} ${m[1]}: ${m[2].trim()}`);
         });
     }
     expect(found).toEqual([]);
@@ -61,7 +62,8 @@ describe('no type literal outside the token file', () => {
           if (/^\s*(\/\/|\/?\*)/.test(line)) return;
           for (const m of line.matchAll(SPACING)) {
             const v = m[2].trim().replace(/^['"]|['"]$/g, '');
-            if (!/^(normal|inherit)$/.test(v) && !/^var\(--ls-[a-z]+\)$/.test(v) && !/^(type|t)\./.test(v)) found.push(`${name}:${i + 1} ${m[1]}: ${v}`);
+            if (!/^(normal|inherit)$/.test(v) && !/^var\(--ls-[a-z]+\)$/.test(v) && !/^(type|t)\./.test(v))
+              found.push(`${name}:${i + 1} ${m[1]}: ${v}`);
           }
         });
     }
@@ -70,7 +72,10 @@ describe('no type literal outside the token file', () => {
 
   it('every size on the scale is at least 12px and set in rem, so a reader’s text size setting scales it', () => {
     const css = readFileSync(join(ROOT, TOKENS), 'utf8');
-    const sizes = [...css.matchAll(/--fs-([a-z]+):\s*([\d.]+)rem/g)].map((m) => ({ role: m[1], px: Number(m[2]) * 16 }));
+    const sizes = [...css.matchAll(/--fs-([a-z]+):\s*([\d.]+)rem/g)].map((m) => ({
+      role: m[1],
+      px: Number(m[2]) * 16,
+    }));
     expect(sizes.map((s) => s.role)).toEqual(['caption', 'small', 'body', 'heading', 'title', 'display']);
     for (const s of sizes) expect(s.px, s.role).toBeGreaterThanOrEqual(12);
   });

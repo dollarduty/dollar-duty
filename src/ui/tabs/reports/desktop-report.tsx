@@ -1,7 +1,19 @@
 // Desktop's five reports in the Reports tab: a report's filters, its table (a row per category, payee or account, a
 // column per month, then the average and total), and Export..., which hands on the CSV file desktop writes.
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import { type FilterList, listLabel, payeeItems, type Report, type ReportChoices, type ReportFilter, type ReportKind, type ReportRow, shows, toggleAll, toggleShown } from '../../../engine/budget/reports';
+import {
+  type FilterList,
+  listLabel,
+  payeeItems,
+  type Report,
+  type ReportChoices,
+  type ReportFilter,
+  type ReportKind,
+  type ReportRow,
+  shows,
+  toggleAll,
+  toggleShown,
+} from '../../../engine/budget/reports';
 import { Check, Section } from '../../kit';
 import type { DatePreset } from '../../sheets/entry/month-range';
 import { formatShortMonth } from '../../sheets/entry/month-range';
@@ -55,14 +67,27 @@ export function ReportPage({
       <Section title={head ? 'Filters' : undefined}>
         {filterRow('dates', 'Dates', datesLabel(filter, presets, dates))}
         {filterRow('accounts', 'Accounts', filterLabel('accounts', filter, choices, kind))}
-        {kind !== 'net-worth' && filterRow('categories', 'Categories', filterLabel('categories', filter, choices, kind))}
+        {kind !== 'net-worth' &&
+          filterRow('categories', 'Categories', filterLabel('categories', filter, choices, kind))}
         {kind !== 'net-worth' && filterRow('payees', 'Payees', filterLabel('payees', filter, choices, kind))}
       </Section>
-      {report.months.length === 0 ? <p className="ios-footnote">No months are chosen.</p> : <ReportTable report={report} dates={dates} money={money} />}
+      {report.months.length === 0 ? (
+        <p className="ios-footnote">No months are chosen.</p>
+      ) : (
+        <ReportTable report={report} dates={dates} money={money} />
+      )}
       {report.months.length > 0 &&
         reportNotes(report).map((note, i) => (
           <p key={i} className="ios-footnote report-note">
-            {note.map((part, k) => (typeof part === 'string' ? part : <span key={k} className="money">{money(part.amount)}</span>))}
+            {note.map((part, k) =>
+              typeof part === 'string' ? (
+                part
+              ) : (
+                <span key={k} className="money">
+                  {money(part.amount)}
+                </span>
+              ),
+            )}
           </p>
         ))}
       <Section>
@@ -86,7 +111,17 @@ function ReportTable({ report, dates, money }: { report: Report; dates: string; 
   const totals = report.columns.includes('Total');
   const rows: ReportRow[] = report.rows.flatMap((r) => [r, ...r.children]);
   if (report.kind === 'net-worth' && report.assets && report.liabilities) {
-    const sum = (label: string, values: number[]): ReportRow => ({ label, master: null, values, average: 0, total: 0, kind: 'summary', exported: false, labelOnly: false, children: [] });
+    const sum = (label: string, values: number[]): ReportRow => ({
+      label,
+      master: null,
+      values,
+      average: 0,
+      total: 0,
+      kind: 'summary',
+      exported: false,
+      labelOnly: false,
+      children: [],
+    });
     rows.unshift(sum('Total Assets', report.assets), sum('Total Liabilities', report.liabilities));
   }
   const first = report.kind === 'spending-by-payee' ? 'Payee' : report.kind === 'net-worth' ? 'Account' : 'Category';
@@ -144,7 +179,13 @@ export function ListFilterPage({
     <div className="ios-page-body">
       <Section>
         {/* biome-ignore lint/a11y/useSemanticElements: an iOS checkmark row, not a checkbox input */}
-        <button type="button" className="ios-row" role="checkbox" aria-checked={isAll} onClick={() => onFilter(toggleAll(filter, list, isAll))}>
+        <button
+          type="button"
+          className="ios-row"
+          role="checkbox"
+          aria-checked={isAll}
+          onClick={() => onFilter(toggleAll(filter, list, isAll))}
+        >
           <span className="ios-row-label grow">{all}</span>
           {isAll && <Check />}
         </button>
@@ -153,7 +194,14 @@ export function ListFilterPage({
         <Section key={g.name ?? ''} title={g.name}>
           {g.items.map((item) => (
             // biome-ignore lint/a11y/useSemanticElements: an iOS checkmark row, not a checkbox input
-            <button type="button" key={item.id} className="ios-row" role="checkbox" aria-checked={on(item.id)} onClick={() => onFilter(toggleShown(filter, list, item.id, every))}>
+            <button
+              type="button"
+              key={item.id}
+              className="ios-row"
+              role="checkbox"
+              aria-checked={on(item.id)}
+              onClick={() => onFilter(toggleShown(filter, list, item.id, every))}
+            >
               <span className="ios-row-label grow">{item.name}</span>
               {on(item.id) && <Check />}
             </button>
@@ -165,9 +213,19 @@ export function ListFilterPage({
 }
 
 /** The list filter page for `page`: its items, from the report's choices. */
-export function filterLists(page: FilterList, choices: ReportChoices, filter: ReportFilter, kind: ReportKind): { all: string; groups: { name?: string; items: { id: string; name: string }[] }[] } {
-  if (page === 'accounts') return { all: kind === 'net-worth' ? 'All Accounts' : 'Budget Accounts', groups: [{ items: reportAccounts(choices, kind) }] };
-  if (page === 'categories') return { all: 'All Categories', groups: choices.groups.map((g) => ({ name: g.name, items: g.categories })) };
+export function filterLists(
+  page: FilterList,
+  choices: ReportChoices,
+  filter: ReportFilter,
+  kind: ReportKind,
+): { all: string; groups: { name?: string; items: { id: string; name: string }[] }[] } {
+  if (page === 'accounts')
+    return {
+      all: kind === 'net-worth' ? 'All Accounts' : 'Budget Accounts',
+      groups: [{ items: reportAccounts(choices, kind) }],
+    };
+  if (page === 'categories')
+    return { all: 'All Categories', groups: choices.groups.map((g) => ({ name: g.name, items: g.categories })) };
   return { all: 'All Payees', groups: [{ items: payeeItems(choices, filter) }] };
 }
 
@@ -175,5 +233,11 @@ export function filterLists(page: FilterList, choices: ReportChoices, filter: Re
 export function filterLabel(page: FilterList, filter: ReportFilter, choices: ReportChoices, kind: ReportKind): string {
   const { all, groups } = filterLists(page, choices, filter, kind);
   const one = page === 'accounts' ? 'account' : page === 'categories' ? 'category' : 'payee';
-  return listLabel(filter, page, choices, groups.flatMap((g) => g.items), { all, one, many: page });
+  return listLabel(
+    filter,
+    page,
+    choices,
+    groups.flatMap((g) => g.items),
+    { all, one, many: page },
+  );
 }

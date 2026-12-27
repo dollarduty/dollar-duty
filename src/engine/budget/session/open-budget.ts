@@ -11,7 +11,17 @@ import type { Folders } from './folders';
 import { freshStart } from './fresh-start';
 import { withDefaultAccount } from './journal';
 import { liveSettings } from './kept-settings';
-import { activityParts, categorySearch, ledgerOf, olderRows, registerMonths, reminderEntry, runningBalances, searchRows, searchSuggestions } from '../view';
+import {
+  activityParts,
+  categorySearch,
+  ledgerOf,
+  olderRows,
+  registerMonths,
+  reminderEntry,
+  runningBalances,
+  searchRows,
+  searchSuggestions,
+} from '../view';
 import { makeView } from './make-view';
 import { livePayeeModes } from '../model';
 import { type MovesCache, newMovesCache, recentMoves } from './recent-moves';
@@ -58,7 +68,9 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     },
     olderRows(register, before, count, unreconciled) {
       const loaded = synced.entities(at);
-      return loaded ? olderRows(loaded, read(at).log, register, before, count, unreconciled, read(at).rules) : { rows: [], more: false };
+      return loaded
+        ? olderRows(loaded, read(at).log, register, before, count, unreconciled, read(at).rules)
+        : { rows: [], more: false };
     },
     runningBalances(register) {
       const loaded = synced.entities(at);
@@ -66,7 +78,9 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     },
     search(register, query, months) {
       const loaded = synced.entities(at);
-      return loaded ? searchRows(loaded, read(at).log, register, query, desk.today(), months, read(at).rules, read(at).formats) : { rows: [], amounts: {}, total: 0 };
+      return loaded
+        ? searchRows(loaded, read(at).log, register, query, desk.today(), months, read(at).rules, read(at).formats)
+        : { rows: [], amounts: {}, total: 0 };
     },
     searchSuggestions(register, text) {
       const loaded = synced.entities(at);
@@ -75,11 +89,15 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     registerMonths(register) {
       const loaded = synced.entities(at);
       const today = desk.today();
-      return loaded ? registerMonths(loaded, read(at).log, register, today) : { from: today.slice(0, 7), to: today.slice(0, 7) };
+      return loaded
+        ? registerMonths(loaded, read(at).log, register, today)
+        : { from: today.slice(0, 7), to: today.slice(0, 7) };
     },
     activity(categoryId, month) {
       const loaded = synced.entities(at);
-      return loaded ? activityParts(loaded, read(at).log, categoryId, month, read(at).rules) : { rows: [], amounts: {}, moved: [], total: 0 };
+      return loaded
+        ? activityParts(loaded, read(at).log, categoryId, month, read(at).rules)
+        : { rows: [], amounts: {}, moved: [], total: 0 };
     },
     recentMoves() {
       if (!at) return Promise.resolve({ moves: [], unreadable: 0, noSnapshot: false });
@@ -91,7 +109,18 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     },
     export(kind, view) {
       const loaded = synced.entities(at);
-      return loaded ? exportBudget(loaded, read(at).log, budgetName(at), kind, new Date(env.clock()), view, read(at).rules, read(at).formats) : [];
+      return loaded
+        ? exportBudget(
+            loaded,
+            read(at).log,
+            budgetName(at),
+            kind,
+            new Date(env.clock()),
+            view,
+            read(at).rules,
+            read(at).formats,
+          )
+        : [];
     },
     saveExports: (files) => folders.saveExports(at, files),
     freshStart() {
@@ -139,36 +168,61 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     async setTargets(changes) {
       const count = Object.keys(changes).length;
       if (!count) return;
-      const unkept = count === 1 ? 'The target was saved in Dropbox, but this phone couldn’t keep it; it shows at the next sync.' : 'The targets were saved in Dropbox, but this phone couldn’t keep them; they show at the next sync.';
+      const unkept =
+        count === 1
+          ? 'The target was saved in Dropbox, but this phone couldn’t keep it; it shows at the next sync.'
+          : 'The targets were saved in Dropbox, but this phone couldn’t keep them; they show at the next sync.';
       await sideFiles.set(at, 'targets', changes, { doing: 'Changing a target', unkept });
     },
     settings: () => (at ? { ...liveSettings(read(at).settings), ...read(at).settingsWaiting?.changed } : {}),
     keepSettings(changed, others) {
       if (!at) return;
       const rec = read(at);
-      if (!save(at, { ...rec, settingsWaiting: { changed: { ...rec.settingsWaiting?.changed, ...changed }, others } }).saved) return;
+      if (
+        !save(at, { ...rec, settingsWaiting: { changed: { ...rec.settingsWaiting?.changed, ...changed }, others } })
+          .saved
+      )
+        return;
       emit(at);
       edits.syncSoon(at);
     },
     setViews: ({ views = {}, order }) =>
-      sideFiles.set(at, 'views', { ...views, ...(order && { [ORDER_KEY]: order.filter((id) => id !== 'all') }) }, {
-        doing: 'Changing views',
-        unkept: 'The views were saved in Dropbox, but this browser couldn’t keep them; they show at the next sync.',
-      }),
+      sideFiles.set(
+        at,
+        'views',
+        { ...views, ...(order && { [ORDER_KEY]: order.filter((id) => id !== 'all') }) },
+        {
+          doing: 'Changing views',
+          unkept: 'The views were saved in Dropbox, but this browser couldn’t keep them; they show at the next sync.',
+        },
+      ),
     setLoan: (accountId, terms) =>
-      sideFiles.set(at, 'loans', { [accountId]: terms }, {
-        doing: 'Changing loan details',
-        unkept: 'The loan details were saved in Dropbox, but this browser couldn’t keep them; they show at the next sync.',
-      }),
+      sideFiles.set(
+        at,
+        'loans',
+        { [accountId]: terms },
+        {
+          doing: 'Changing loan details',
+          unkept:
+            'The loan details were saved in Dropbox, but this browser couldn’t keep them; they show at the next sync.',
+        },
+      ),
     setPayeeMode: (payeeId, mode) =>
-      sideFiles.set(at, 'payees', { [payeeId]: mode }, {
-        doing: 'Changing how a payee fills in its category',
-        unkept: 'The payee’s setting was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.',
-      }),
+      sideFiles.set(
+        at,
+        'payees',
+        { [payeeId]: mode },
+        {
+          doing: 'Changing how a payee fills in its category',
+          unkept:
+            'The payee’s setting was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.',
+        },
+      ),
     setScheduleReminder: (scheduleId, remind) =>
       sideFiles.set(at, 'schedules', reminderEntry(scheduleId, remind), {
         doing: 'Changing whether a schedule is entered automatically',
-        unkept: 'The schedule’s setting was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.',
+        unkept:
+          'The schedule’s setting was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.',
       }),
     async setFormats({ look, ...formats }) {
       if (!at) return { saved: true };

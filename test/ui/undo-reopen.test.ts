@@ -10,7 +10,13 @@ import type { Transaction } from '../../src/engine/budget/model';
 import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { installIos } from '../../src/ui/kit';
-import { BudgetProvider, createUiMemory, DeviceProvider, OpenBudgetProvider, UiMemoryProvider } from '../../src/ui/context';
+import {
+  BudgetProvider,
+  createUiMemory,
+  DeviceProvider,
+  OpenBudgetProvider,
+  UiMemoryProvider,
+} from '../../src/ui/context';
 import { Main } from '../../src/ui/shell/screen';
 import type { Budget } from '../support/one-budget';
 import { desktopBudget, offlinePhone } from '../support/phone';
@@ -18,14 +24,39 @@ import { desktopBudget, offlinePhone } from '../support/phone';
 installIos();
 
 const ENTITIES: Record<string, unknown>[] = [
-  { entityType: 'account', entityId: 'CHK', accountName: 'Checking', accountType: 'Checking', onBudget: true, sortableIndex: 0 },
-  { entityType: 'account', entityId: 'CASH', accountName: 'Cash', accountType: 'Cash', onBudget: true, sortableIndex: 1 },
+  {
+    entityType: 'account',
+    entityId: 'CHK',
+    accountName: 'Checking',
+    accountType: 'Checking',
+    onBudget: true,
+    sortableIndex: 0,
+  },
+  {
+    entityType: 'account',
+    entityId: 'CASH',
+    accountName: 'Cash',
+    accountType: 'Cash',
+    onBudget: true,
+    sortableIndex: 1,
+  },
   { entityType: 'masterCategory', entityId: 'M1', name: 'Everyday', sortableIndex: 0 },
   { entityType: 'category', entityId: 'FOOD', masterCategoryId: 'M1', name: 'Food', sortableIndex: 0 },
   { entityType: 'category', entityId: 'FUN', masterCategoryId: 'M1', name: 'Fun', sortableIndex: 1 },
   { entityType: 'payee', entityId: 'P1', name: 'Shop', enabled: true },
   { entityType: 'payee', entityId: 'P2', name: 'Cafe', enabled: true },
-  { entityType: 'transaction', entityId: 'T1', accountId: 'CHK', date: '2026-10-01', amount: -25, payeeId: 'P1', categoryId: 'FOOD', memo: 'old memo', cleared: 'Uncleared', accepted: true },
+  {
+    entityType: 'transaction',
+    entityId: 'T1',
+    accountId: 'CHK',
+    date: '2026-10-01',
+    amount: -25,
+    payeeId: 'P1',
+    categoryId: 'FOOD',
+    memo: 'old memo',
+    cleared: 'Uncleared',
+    accepted: true,
+  },
 ];
 
 const NOW = new Date(2026, 11, 20, 12).getTime();
@@ -70,7 +101,14 @@ function Phone({ budget, device }: { budget: Budget; device: Device }) {
 async function mount() {
   const phone = await offlinePhone(desktopBudget(ENTITIES));
   phone.origin.now = NOW;
-  const device = { settings: phone.origin.settings, builtInAppKey: false, storageKept: () => phone.origin.kept, account: phone.origin.account, view: phone.origin.view, site: SITE } as unknown as Device;
+  const device = {
+    settings: phone.origin.settings,
+    builtInAppKey: false,
+    storageKept: () => phone.origin.kept,
+    account: phone.origin.account,
+    view: phone.origin.view,
+    site: SITE,
+  } as unknown as Device;
   await act(() => render(createElement(Phone, { budget: phone.budget, device }), host!));
   return phone;
 }
@@ -88,7 +126,13 @@ const rowWith = (text: string, root: Element = page()) => {
   if (!row) throw new Error(`no row starting "${text}" on ${root.getAttribute('heading')}`);
   return row;
 };
-const rows = () => Object.fromEntries([...sheet()!.querySelectorAll('.ios-group > button.ios-row, .ios-group > .ios-row')].map((r) => [r.querySelector('.ios-row-label')?.textContent ?? '', r.querySelector('.ios-row-value')?.textContent ?? '']));
+const rows = () =>
+  Object.fromEntries(
+    [...sheet()!.querySelectorAll('.ios-group > button.ios-row, .ios-group > .ios-row')].map((r) => [
+      r.querySelector('.ios-row-label')?.textContent ?? '',
+      r.querySelector('.ios-row-value')?.textContent ?? '',
+    ]),
+  );
 const choose = (select: HTMLSelectElement, value: string) =>
   act(() => {
     select.value = value;
@@ -105,7 +149,8 @@ async function pick(row: string, label: string) {
 
 async function typeAmount(digits: string) {
   if (!host!.querySelector('.keys')) await tap(one('.big-amount'));
-  for (let left = one('.big-amount').textContent?.length ?? 0; left > 0; left--) await tap(one('.keys button[aria-label="back"]'));
+  for (let left = one('.big-amount').textContent?.length ?? 0; left > 0; left--)
+    await tap(one('.keys button[aria-label="back"]'));
   for (const d of digits) await tap(one(`.keys button[aria-label="${d}"]`));
   await tap(one('.key.done'));
 }
@@ -129,14 +174,21 @@ async function setField(selector: string, text: string) {
 }
 
 function rowOf(budget: Budget, id: string): Transaction | undefined {
-  return budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.id === id);
+  return budget
+    .view()
+    .accounts.flatMap((a) => a.transactions)
+    .find((t) => t.id === id);
 }
 
 /** Opens Checking's register on the Accounts tab and taps the transaction row. */
 async function openRegister() {
-  const tab = [...host!.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) => b.textContent?.trim().startsWith('Accounts'));
+  const tab = [...host!.querySelectorAll<HTMLButtonElement>('.tabbar button')].find((b) =>
+    b.textContent?.trim().startsWith('Accounts'),
+  );
   await tap(tab!);
-  await tap([...host!.querySelectorAll<HTMLButtonElement>('button.acct')].find((b) => b.textContent?.includes('Checking'))!);
+  await tap(
+    [...host!.querySelectorAll<HTMLButtonElement>('button.acct')].find((b) => b.textContent?.includes('Checking'))!,
+  );
   await tap(one('button.reg-open[aria-label^="Shop, "]'));
 }
 
@@ -156,18 +208,40 @@ describe('Undo on a saved transaction toast', () => {
     expect(one<HTMLInputElement>('input[role="switch"]').checked).toBe(true);
 
     await tap(one('button[aria-label="Save"]'));
-    const made = budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.memo === 'lunch');
-    expect(made).toMatchObject({ accountId: 'CASH', amount: -45.67, payee: 'Shop', categoryId: 'FOOD', date: '2026-12-15', memo: 'lunch', cleared: true, flag: 'Red' });
+    const made = budget
+      .view()
+      .accounts.flatMap((a) => a.transactions)
+      .find((t) => t.memo === 'lunch');
+    expect(made).toMatchObject({
+      accountId: 'CASH',
+      amount: -45.67,
+      payee: 'Shop',
+      categoryId: 'FOOD',
+      date: '2026-12-15',
+      memo: 'lunch',
+      cleared: true,
+      flag: 'Red',
+    });
 
     await vi.waitFor(() => expect(host!.querySelector('.toast-action')?.textContent).toBe('Undo'));
     await tap(one('.toast-action'));
 
     // The save is undone, and the sheet has opened again with every value just entered.
-    expect(budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.memo === 'lunch')).toBeUndefined();
+    expect(
+      budget
+        .view()
+        .accounts.flatMap((a) => a.transactions)
+        .find((t) => t.memo === 'lunch'),
+    ).toBeUndefined();
     // A second quick tap where Undo was (now Redo) does not put it back: no double write.
     const again = host!.querySelector('.toast-action');
     if (again?.textContent === 'Redo') await tap(again);
-    expect(budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.memo === 'lunch')).toBeUndefined();
+    expect(
+      budget
+        .view()
+        .accounts.flatMap((a) => a.transactions)
+        .find((t) => t.memo === 'lunch'),
+    ).toBeUndefined();
     await vi.waitFor(() => expect(sheet()?.getAttribute('label')).toBe('New Transaction'));
     expect(one<HTMLSelectElement>('select[aria-label="Transaction type"]').value).toBe('out');
     expect(one('.big-amount .digits').textContent).toBe('45.67');
@@ -181,7 +255,12 @@ describe('Undo on a saved transaction toast', () => {
 
     await tap(one('ios-sheet button[aria-label="Close"]'));
     await vi.waitFor(() => expect(sheet()).toBeNull());
-    expect(budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.memo === 'lunch')).toBeUndefined();
+    expect(
+      budget
+        .view()
+        .accounts.flatMap((a) => a.transactions)
+        .find((t) => t.memo === 'lunch'),
+    ).toBeUndefined();
     expect(budget.view().waiting).toBe(0);
   });
 
@@ -202,13 +281,31 @@ describe('Undo on a saved transaction toast', () => {
     await tap(one('input[name="flag"][aria-label="Blue"]'));
 
     await tap(one('button[aria-label="Save"]'));
-    expect(rowOf(budget, 'T1')).toMatchObject({ accountId: 'CASH', amount: 40, payee: 'Cafe', categoryId: 'FUN', date: '2026-10-18', memo: 'new memo', cleared: true, flag: 'Blue' });
+    expect(rowOf(budget, 'T1')).toMatchObject({
+      accountId: 'CASH',
+      amount: 40,
+      payee: 'Cafe',
+      categoryId: 'FUN',
+      date: '2026-10-18',
+      memo: 'new memo',
+      cleared: true,
+      flag: 'Blue',
+    });
 
     await vi.waitFor(() => expect(host!.querySelector('.toast-action')?.textContent).toBe('Undo'));
     await tap(one('.toast-action'));
 
     // The edit is undone (the original is back), and the sheet edits that transaction with the edited values.
-    expect(rowOf(budget, 'T1')).toMatchObject({ accountId: original.accountId, amount: original.amount, payee: original.payee, categoryId: original.categoryId, date: original.date, memo: original.memo, cleared: original.cleared, flag: original.flag });
+    expect(rowOf(budget, 'T1')).toMatchObject({
+      accountId: original.accountId,
+      amount: original.amount,
+      payee: original.payee,
+      categoryId: original.categoryId,
+      date: original.date,
+      memo: original.memo,
+      cleared: original.cleared,
+      flag: original.flag,
+    });
     await vi.waitFor(() => expect(sheet()?.getAttribute('label')).toBe('Edit Transaction'));
     expect(one<HTMLSelectElement>('select[aria-label="Transaction type"]').value).toBe('in');
     expect(one('.big-amount .digits').textContent).toBe('40.00');
@@ -220,7 +317,16 @@ describe('Undo on a saved transaction toast', () => {
 
     await tap(one('ios-sheet button[aria-label="Close"]'));
     await vi.waitFor(() => expect(sheet()).toBeNull());
-    expect(rowOf(budget, 'T1')).toMatchObject({ accountId: original.accountId, amount: original.amount, payee: original.payee, categoryId: original.categoryId, date: original.date, memo: original.memo, cleared: original.cleared, flag: original.flag });
+    expect(rowOf(budget, 'T1')).toMatchObject({
+      accountId: original.accountId,
+      amount: original.amount,
+      payee: original.payee,
+      categoryId: original.categoryId,
+      date: original.date,
+      memo: original.memo,
+      cleared: original.cleared,
+      flag: original.flag,
+    });
     expect(budget.view().waiting).toBe(0);
   });
 
@@ -241,7 +347,13 @@ describe('Undo on a saved transaction toast', () => {
     await setMemo('fixed edit');
     await tap(one('button[aria-label="Save"]'));
     await vi.waitFor(() => expect(sheet()).toBeNull());
-    expect(rowOf(budget, 'T1')).toMatchObject({ id: 'T1', amount: -40, memo: 'fixed edit', payee: original.payee, categoryId: original.categoryId });
+    expect(rowOf(budget, 'T1')).toMatchObject({
+      id: 'T1',
+      amount: -40,
+      memo: 'fixed edit',
+      payee: original.payee,
+      categoryId: original.categoryId,
+    });
     expect(budget.view().waiting).toBe(1);
   });
 
@@ -260,7 +372,9 @@ describe('Undo on a saved transaction toast', () => {
     await setField('input[aria-label="Line 1 amount"]', '10.00');
     await setField('input[aria-label="Line 1 memo"]', 'part one');
 
-    const lineCategories = [...page().querySelectorAll<HTMLElement>('button.ios-row')].filter((b) => b.querySelector('.ios-row-label')?.textContent === 'Category');
+    const lineCategories = [...page().querySelectorAll<HTMLElement>('button.ios-row')].filter(
+      (b) => b.querySelector('.ios-row-label')?.textContent === 'Category',
+    );
     await tap(lineCategories[1]);
     await tap(rowWith('Fun'));
     await vi.waitFor(() => expect(sheet()!.querySelectorAll('ios-page').length).toBe(2));
@@ -270,7 +384,10 @@ describe('Undo on a saved transaction toast', () => {
     await act(() => (one('ios-nav-stack') as unknown as { pop(): void }).pop());
     await vi.waitFor(() => expect(sheet()!.querySelectorAll('ios-page').length).toBe(1));
     await tap(one('button[aria-label="Save"]'));
-    const made = budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.split);
+    const made = budget
+      .view()
+      .accounts.flatMap((a) => a.transactions)
+      .find((t) => t.split);
     expect(made).toMatchObject({
       amount: -30,
       payee: 'Shop',
@@ -282,7 +399,12 @@ describe('Undo on a saved transaction toast', () => {
 
     await vi.waitFor(() => expect(host!.querySelector('.toast-action')?.textContent).toBe('Undo'));
     await tap(one('.toast-action'));
-    expect(budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.split)).toBeUndefined();
+    expect(
+      budget
+        .view()
+        .accounts.flatMap((a) => a.transactions)
+        .find((t) => t.split),
+    ).toBeUndefined();
 
     await vi.waitFor(() => expect(sheet()?.getAttribute('label')).toBe('New Transaction'));
     expect(rows().Category).toBe('Split (2)');
@@ -299,7 +421,12 @@ describe('Undo on a saved transaction toast', () => {
 
     await tap(one('ios-sheet button[aria-label="Close"]'));
     await vi.waitFor(() => expect(sheet()).toBeNull());
-    expect(budget.view().accounts.flatMap((a) => a.transactions).find((t) => t.split)).toBeUndefined();
+    expect(
+      budget
+        .view()
+        .accounts.flatMap((a) => a.transactions)
+        .find((t) => t.split),
+    ).toBeUndefined();
     expect(budget.view().waiting).toBe(0);
   });
 });

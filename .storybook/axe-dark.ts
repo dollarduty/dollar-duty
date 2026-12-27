@@ -36,9 +36,22 @@ export async function expectAccessibleInDark(a11y: A11yParameters | undefined): 
     await nextFrame();
     axe.reset();
     axe.configure({ rules: [{ id: 'region', enabled: false }, ...(a11y?.config?.rules ?? [])] });
-    const result = await axe.run({ include: [document.body], exclude: [['.sb-wrapper'], ['#storybook-docs'], ['#storybook-highlights-root']] } as axe.ElementContext, a11y?.options ?? {});
-    const found = result.violations.flatMap((v) => v.nodes.filter((n) => !accepted(v.id, n)).map((n) => `dark: ${v.id} at ${n.target.join(' ')} (${n.html.slice(0, 100)}): ${n.failureSummary?.split('\n')[1]?.trim() ?? v.help}`));
-    await expect(found, found.join("\n")).toEqual([]);
+    const result = await axe.run(
+      {
+        include: [document.body],
+        exclude: [['.sb-wrapper'], ['#storybook-docs'], ['#storybook-highlights-root']],
+      } as axe.ElementContext,
+      a11y?.options ?? {},
+    );
+    const found = result.violations.flatMap((v) =>
+      v.nodes
+        .filter((n) => !accepted(v.id, n))
+        .map(
+          (n) =>
+            `dark: ${v.id} at ${n.target.join(' ')} (${n.html.slice(0, 100)}): ${n.failureSummary?.split('\n')[1]?.trim() ?? v.help}`,
+        ),
+    );
+    await expect(found, found.join('\n')).toEqual([]);
   } finally {
     axe.reset();
     root.dataset.theme = 'light';

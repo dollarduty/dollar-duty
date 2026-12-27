@@ -45,7 +45,9 @@ const categories = [
   category('A3', 'Fun', 'Movies'),
   category('A4', 'Fun', 'Books'),
 ];
-const rows = { A1: [0, 0, 0], A2: [0, 0, 0], A3: [0, 0, 0], A4: [0, 0, 0] } as { [id: string]: [number, number, number] };
+const rows = { A1: [0, 0, 0], A2: [0, 0, 0], A3: [0, 0, 0], A4: [0, 0, 0] } as {
+  [id: string]: [number, number, number];
+};
 const searchField = (root: HTMLElement) => root.querySelector<HTMLInputElement>('.budget-search input[type="search"]')!;
 
 describe('the phone Budget category filter', () => {
@@ -79,7 +81,9 @@ describe('the phone Budget category filter', () => {
     const input = searchField(plan.root);
     await type(input, 'rent');
     expect(plan.groups()).toEqual([['Bills', ['Rent']]]);
-    await act(() => void input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+    await act(
+      () => void input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })),
+    );
     expect(input.value).toBe('');
     expect(plan.groups()).toEqual([
       ['Bills', ['Rent', 'Power']],
@@ -107,7 +111,8 @@ describe('the phone Budget category filter', () => {
 
   it('never changes a group’s totals', async () => {
     const plan = mount({ categories, months: [monthOf('2026-10', rows)] });
-    const totals = () => [...plan.root.querySelectorAll('.budget-page:not([inert]) .cat-group')].map((h) => h.textContent);
+    const totals = () =>
+      [...plan.root.querySelectorAll('.budget-page:not([inert]) .cat-group')].map((h) => h.textContent);
     const before = totals();
     await type(searchField(plan.root), 'rent');
     expect(plan.groups()).toEqual([['Bills', ['Rent']]]);
@@ -120,7 +125,13 @@ describe('visibleGroups with a search', () => {
     const usd = currencyOf('en_US', 'USD', 'en_US');
     const shown = visibleGroups(
       [
-        ['Bills', [{ id: 'rent', name: 'Rent' }, { id: 'power', name: 'Power' }]],
+        [
+          'Bills',
+          [
+            { id: 'rent', name: 'Rent' },
+            { id: 'power', name: 'Power' },
+          ],
+        ],
         ['Fun', [{ id: 'games', name: 'Games' }]],
       ],
       { rent: [10, 0, 10], power: [20, 0, 20], games: [5, 0, 5] },

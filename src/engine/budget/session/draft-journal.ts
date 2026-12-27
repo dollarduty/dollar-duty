@@ -14,7 +14,8 @@ export interface DraftJournal {
 export function draftJournal(under: Journal): DraftJournal {
   /** What the open draft holds, null for a key removed; null when no draft is open. */
   let held: Map<string, string | null> | null = null;
-  const put = (key: string, value: string | null) => (value === null ? under.removeItem(key) : under.setItem(key, value));
+  const put = (key: string, value: string | null) =>
+    value === null ? under.removeItem(key) : under.setItem(key, value);
   return {
     journal: {
       getItem: (key) => (held?.has(key) ? (held.get(key) ?? null) : under.getItem(key)),

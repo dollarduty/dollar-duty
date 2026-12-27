@@ -16,7 +16,8 @@ describe('the navigation stack, right to left', () => {
     const stack = document.createElement('ios-nav-stack');
     document.body.append(stack);
     const css = stack.shadowRoot?.querySelector('style')?.textContent ?? '';
-    for (const frame of ['push', 'pop', 'reveal', 'cover']) expect(css).toMatch(new RegExp(`@keyframes ${frame} \\{[^}]*var\\(--flow\\)`));
+    for (const frame of ['push', 'pop', 'reveal', 'cover'])
+      expect(css).toMatch(new RegExp(`@keyframes ${frame} \\{[^}]*var\\(--flow\\)`));
     expect(css).toMatch(/:host\(:dir\(rtl\)\) \{ --flow: -1; \}/);
     expect(css).toMatch(/\.edge \{[^}]*inset-inline-start: 0/);
   });

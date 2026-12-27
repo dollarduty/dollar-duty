@@ -32,9 +32,44 @@ export interface ExportView {
   ids?: string[];
 }
 
-const REGISTER_COLUMNS = ['Account', 'Flag', 'Check Number', 'Date', 'Payee', 'Category', 'Master Category', 'Sub Category', 'Memo', 'Outflow', 'Inflow', 'Cleared', 'Running Balance'];
-const BUDGET_COLUMNS = ['Month', 'Category', 'Master Category', 'Sub Category', 'Budgeted', 'Outflows', 'Category Balance'];
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const REGISTER_COLUMNS = [
+  'Account',
+  'Flag',
+  'Check Number',
+  'Date',
+  'Payee',
+  'Category',
+  'Master Category',
+  'Sub Category',
+  'Memo',
+  'Outflow',
+  'Inflow',
+  'Cleared',
+  'Running Balance',
+];
+const BUDGET_COLUMNS = [
+  'Month',
+  'Category',
+  'Master Category',
+  'Sub Category',
+  'Budgeted',
+  'Outflows',
+  'Category Balance',
+];
+const MONTHS = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
 export const BOM = '﻿';
 
 /** In double quotes, quotes doubled; nothing for none. */
@@ -123,11 +158,21 @@ function registers(accounts: Entity[], items: Searchable[], digits: number) {
 }
 
 /** The transactions a register view shows: its account's (or every account's) in its Dates that its search finds. */
-function inView(items: Searchable[], view: ExportView, live: Entity[], dateLocale: string, decimalComma: boolean, today: string): Set<string> {
+function inView(
+  items: Searchable[],
+  view: ExportView,
+  live: Entity[],
+  dateLocale: string,
+  decimalComma: boolean,
+  today: string,
+): Set<string> {
   const { months } = view;
   const inMonths = (date: string) => !months || (date.slice(0, 7) >= months.from && date.slice(0, 7) <= months.to);
   const picked = view.ids ? new Set(view.ids) : null;
-  const shown = items.filter((t) => (view.register === 'all' || t.accountId === view.register) && inMonths(t.date) && (!picked || picked.has(t.id)));
+  const shown = items.filter(
+    (t) =>
+      (view.register === 'all' || t.accountId === view.register) && inMonths(t.date) && (!picked || picked.has(t.id)),
+  );
   const { amounts } = runSearch(parseSearch(view.query, searchContext(live, dateLocale, decimalComma, today)), shown);
   return new Set(amounts.keys());
 }
@@ -136,42 +181,86 @@ function inView(items: Searchable[], view: ExportView, live: Entity[], dateLocal
  * Desktop's export of the budget at `name`, as the files it writes: 'csv' the register and the budget, 'budget-csv'
  * the budget alone, 'qif' each account (or the view's) in its own file. `at` is the phone's clock, for the names.
  */
-export function exportBudget(synced: ReadonlyMap<string, Entity>, log: Log, name: string, kind: ExportKind, at: Date, view?: ExportView, rules: Rules = 'ynab4', formats?: Entries): ExportFile[] {
+export function exportBudget(
+  synced: ReadonlyMap<string, Entity>,
+  log: Log,
+  name: string,
+  kind: ExportKind,
+  at: Date,
+  view?: ExportView,
+  rules: Rules = 'ynab4',
+  formats?: Entries,
+): ExportFile[] {
   const r = readForExport(synced, log);
   const digits = decimalDigits(r.currencyLocale);
   const stamp = fileTimestamp(at);
   const today = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
   const { byAccount, running } = registers(r.accounts, r.items, digits);
-  const keep = view ? inView(r.items, view, r.live, r.dateLocale, separatorsOf((chosenLook(formats, r.currencyLocale) ?? lookOfCulture(r.currencyLocale)).number).decimal === ',', today) : null;
+  const keep = view
+    ? inView(
+        r.items,
+        view,
+        r.live,
+        r.dateLocale,
+        separatorsOf((chosenLook(formats, r.currencyLocale) ?? lookOfCulture(r.currencyLocale)).number).decimal === ',',
+        today,
+      )
+    : null;
   const accountRows = (id: string) => (byAccount.get(id) ?? []).filter((t) => !keep || keep.has(t.id));
 
   if (kind === 'qif') {
-    const write = (rows: Searchable[], account: string) => ({ name: `${name}-${cleanFilename(account)} as of ${stamp}.qif`, type: 'application/qif', text: qif(rows, r) });
+    const write = (rows: Searchable[], account: string) => ({
+      name: `${name}-${cleanFilename(account)} as of ${stamp}.qif`,
+      type: 'application/qif',
+      text: qif(rows, r),
+    });
     if (view) {
       const accounts = view.register === 'all' ? r.accounts : r.accounts.filter((a) => a.entityId === view.register);
-      return [write(accounts.flatMap((a) => accountRows(a.entityId)), view.name)];
+      return [
+        write(
+          accounts.flatMap((a) => accountRows(a.entityId)),
+          view.name,
+        ),
+      ];
     }
     return r.accounts.map((a) => write(accountRows(a.entityId), String(a.accountName ?? '')));
   }
 
   const { decimalSeparator, symbolRight } = desktopAmountFormat(r.currencyLocale);
-  const money = amountWriter(r.currencyLocale, desktopCurrencySymbol(r.currencyLocale, (r.meta?.currencyISOSymbol as string | null | undefined) ?? null), decimalSeparator, symbolRight);
+  const money = amountWriter(
+    r.currencyLocale,
+    desktopCurrencySymbol(r.currencyLocale, (r.meta?.currencyISOSymbol as string | null | undefined) ?? null),
+    decimalSeparator,
+    symbolRight,
+  );
   // A tab where the currency writes a decimal comma.
   const sep = decimalSeparator === ',' ? '\t' : ',';
   const files: ExportFile[] = [];
   if (kind === 'csv') {
     const lines = [REGISTER_COLUMNS.map(quote).join(sep)];
     const dateFormat = desktopDateFormat(r.dateLocale);
-    for (const a of r.accounts) for (const t of accountRows(a.entityId)) lines.push(...registerLines(t, String(a.accountName ?? ''), running.get(t.id) ?? 0, r.byId, dateFormat, money, sep));
+    for (const a of r.accounts)
+      for (const t of accountRows(a.entityId))
+        lines.push(
+          ...registerLines(t, String(a.accountName ?? ''), running.get(t.id) ?? 0, r.byId, dateFormat, money, sep),
+        );
     files.push({ name: `${name} as of ${stamp}-Register.csv`, type: 'text/csv', text: `${BOM}${lines.join('\n')}\n` });
   }
   // Selected rows go out as their register file alone.
-  if (!view?.ids) files.push({ name: `${name} as of ${stamp}-Budget.csv`, type: 'text/csv', text: `${BOM}${budgetCsv(r.live, r.byId, digits, money, sep, rules)}` });
+  if (!view?.ids)
+    files.push({
+      name: `${name} as of ${stamp}-Budget.csv`,
+      type: 'text/csv',
+      text: `${BOM}${budgetCsv(r.live, r.byId, digits, money, sep, rules)}`,
+    });
   return files;
 }
 
 /** ExporterCSV's Master Category and Sub Category for a category: its master's name and its own, quoted. */
-function categoryColumns(byId: ReadonlyMap<string, Entity>, id: string | null): { exportName: string; master: string; sub: string } {
+function categoryColumns(
+  byId: ReadonlyMap<string, Entity>,
+  id: string | null,
+): { exportName: string; master: string; sub: string } {
   const display = categoryDisplayName(byId, id);
   if (!display) return { exportName: '', master: '', sub: '' };
   // The displayName with its first ": " closed up.
@@ -181,14 +270,40 @@ function categoryColumns(byId: ReadonlyMap<string, Entity>, id: string | null): 
     return { exportName, master: quote(master), sub: quote(sub) };
   }
   const c = byId.get(String(id));
-  return { exportName, master: quote(String(byId.get(String(c?.masterCategoryId))?.name ?? '')), sub: quote(String(c?.name ?? '')) };
+  return {
+    exportName,
+    master: quote(String(byId.get(String(c?.masterCategoryId))?.name ?? '')),
+    sub: quote(String(c?.name ?? '')),
+  };
 }
 
 /** writeTransactionToFile: one line, or a split's lines, each "(Split 1/2)" in its memo and its account's running balance. */
-function registerLines(t: Searchable, account: string, runningBalance: number, byId: ReadonlyMap<string, Entity>, dateFormat: string, money: (n: number) => string, sep: string): string[] {
+function registerLines(
+  t: Searchable,
+  account: string,
+  runningBalance: number,
+  byId: ReadonlyMap<string, Entity>,
+  dateFormat: string,
+  money: (n: number) => string,
+  sep: string,
+): string[] {
   const row = (payee: string | null, categoryId: string | null, memo: string | null, amount: number) => {
     const { exportName, master, sub } = categoryColumns(byId, categoryId);
-    return [quote(account), t.flag ?? '', t.check ?? '', formatDate(t.date, dateFormat), quote(payee), exportName, master, sub, quote(memo), money(amount < 0 ? -amount : 0), money(amount > 0 ? amount : 0), t.cleared[0], money(runningBalance)].join(sep);
+    return [
+      quote(account),
+      t.flag ?? '',
+      t.check ?? '',
+      formatDate(t.date, dateFormat),
+      quote(payee),
+      exportName,
+      master,
+      sub,
+      quote(memo),
+      money(amount < 0 ? -amount : 0),
+      money(amount > 0 ? amount : 0),
+      t.cleared[0],
+      money(runningBalance),
+    ].join(sep);
   };
   const entity = byId.get(t.id);
   if (!t.lines) return [row(t.payee, (entity?.categoryId as string | null | undefined) || null, t.memo, t.amount)];
@@ -206,14 +321,27 @@ function registerLines(t: Searchable, account: string, runningBalance: number, b
  * parseMonthlyBudgetList: from the first month with data to the last, each master category's categories in order,
  * a blank line after each month. Desktop's master categories are the budget's own, the hidden one included.
  */
-function budgetCsv(live: Entity[], byId: ReadonlyMap<string, Entity>, digits: number, money: (n: number) => string, sep: string, rules: Rules): string {
+function budgetCsv(
+  live: Entity[],
+  byId: ReadonlyMap<string, Entity>,
+  digits: number,
+  money: (n: number) => string,
+  sep: string,
+  rules: Rules,
+): string {
   const { months } = computeBudget(live, digits, undefined, rules);
-  const hasData = (m: MonthNumbers) => m.deferredIncomeFromPreviousMonth !== 0 || m.supplementalIncome !== 0 || m.totalBudgeted !== 0 || m.totalSpent !== 0;
+  const hasData = (m: MonthNumbers) =>
+    m.deferredIncomeFromPreviousMonth !== 0 ||
+    m.supplementalIncome !== 0 ||
+    m.totalBudgeted !== 0 ||
+    m.totalSpent !== 0;
   const first = months.findIndex(hasData);
   const last = months.length - 1 - [...months].reverse().findIndex(hasData);
   const byIndex = (a: Entity, b: Entity) => Number(a.sortableIndex ?? 0) - Number(b.sortableIndex ?? 0);
   const masters = live.filter((e) => e.entityType === 'masterCategory').sort(byIndex);
-  const categories = masters.flatMap((m) => live.filter((c) => c.entityType === 'category' && c.masterCategoryId === m.entityId).sort(byIndex));
+  const categories = masters.flatMap((m) =>
+    live.filter((c) => c.entityType === 'category' && c.masterCategoryId === m.entityId).sort(byIndex),
+  );
   const unit = (n: number) => n / 10 ** digits;
   const lines = [BUDGET_COLUMNS.map(quote).join(sep)];
   if (first >= 0) {
@@ -222,7 +350,17 @@ function budgetCsv(live: Entity[], byId: ReadonlyMap<string, Entity>, digits: nu
       for (const c of categories) {
         const n = m.categories.get(c.entityId);
         const { exportName, master, sub } = categoryColumns(byId, c.entityId);
-        lines.push([quote(`${MONTHS[mm - 1]} ${y}`), exportName, master, sub, money(unit(n?.budgeted ?? 0)), money(unit(n?.spent ?? 0)), money(unit(n?.balance ?? 0))].join(sep));
+        lines.push(
+          [
+            quote(`${MONTHS[mm - 1]} ${y}`),
+            exportName,
+            master,
+            sub,
+            money(unit(n?.budgeted ?? 0)),
+            money(unit(n?.spent ?? 0)),
+            money(unit(n?.balance ?? 0)),
+          ].join(sep),
+        );
       }
       lines.push('');
     }
@@ -240,7 +378,13 @@ function qif(rows: Searchable[], r: ReturnType<typeof readForExport>): string {
   const out = ['!Type:Bank'];
   for (const t of rows) {
     const e = r.entityOf.get(t.id);
-    out.push(`D${formatDate(t.date, format)}`, `T${amount(t.amount)}`, `P${t.payee ?? ''}`, `M${t.memo ?? ''}`, `N${t.check ?? ''}`);
+    out.push(
+      `D${formatDate(t.date, format)}`,
+      `T${amount(t.amount)}`,
+      `P${t.payee ?? ''}`,
+      `M${t.memo ?? ''}`,
+      `N${t.check ?? ''}`,
+    );
     if (t.cleared === 'Cleared') out.push('Cc');
     if (t.cleared === 'Reconciled') out.push('CR');
     const categoryId = (e?.categoryId as string | null | undefined) || null;
@@ -255,7 +399,11 @@ function qif(rows: Searchable[], r: ReturnType<typeof readForExport>): string {
         const display = categoryDisplayName(r.byId, (parts[i]?.categoryId as string | null | undefined) || null);
         // A line takes its outflow's sign when the split is money out, its inflow when money in.
         const value = t.amount < 0 ? -(line.amount < 0 ? -line.amount : 0) : line.amount > 0 ? line.amount : 0;
-        out.push(`S${display ? display.replace(': ', ':') : ''}`, `E${line.memo ?? ''}`, `$${amount(roundAmount(value, digits))}`);
+        out.push(
+          `S${display ? display.replace(': ', ':') : ''}`,
+          `E${line.memo ?? ''}`,
+          `$${amount(roundAmount(value, digits))}`,
+        );
       });
     }
     out.push('^');

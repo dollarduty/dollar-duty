@@ -10,9 +10,14 @@ import { parse, parseSelectors, readStyles, resolveTokens, type Rule } from '../
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 type Style = Extract<Rule, { kind: 'style' }>;
-const sheet = (file: string) => parse(readStyles(ROOT, file).css).filter((r): r is Style => r.kind === 'style' && !r.contexts.length);
+const sheet = (file: string) =>
+  parse(readStyles(ROOT, file).css).filter((r): r is Style => r.kind === 'style' && !r.contexts.length);
 const DESKTOP = sheet('src/desktop/theme.css');
-const rootDecls = new Map(DESKTOP.filter((r) => parseSelectors(r.selector).includes(':root')).flatMap((r) => r.declarations.map((d) => [d.prop, d.value] as const)));
+const rootDecls = new Map(
+  DESKTOP.filter((r) => parseSelectors(r.selector).includes(':root')).flatMap((r) =>
+    r.declarations.map((d) => [d.prop, d.value] as const),
+  ),
+);
 /** A desktop role's light side, as the ramp step it names. */
 const lightSide = (role: string) => {
   const m = /^light-dark\(var\((--[\w-]+)\),/.exec(rootDecls.get(role) ?? '');

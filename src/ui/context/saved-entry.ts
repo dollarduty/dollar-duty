@@ -17,7 +17,10 @@ export interface ReopenEntry extends SavedEntryDraft {
 }
 
 /** The saved draft an Undo of `offer` should reopen with; none for a Redo, a delete, an edited schedule or anything else without one. */
-export function draftForUndo(saved: ReadonlyMap<string, SavedEntryDraft>, offer: { label: 'Undo' | 'Redo'; entry: string }): SavedEntryDraft | undefined {
+export function draftForUndo(
+  saved: ReadonlyMap<string, SavedEntryDraft>,
+  offer: { label: 'Undo' | 'Redo'; entry: string },
+): SavedEntryDraft | undefined {
   return offer.label === 'Undo' ? saved.get(offer.entry) : undefined;
 }
 

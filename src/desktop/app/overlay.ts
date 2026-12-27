@@ -15,7 +15,11 @@ export interface WindowControlsOverlay extends EventTarget {
   getTitlebarAreaRect(): Rect;
 }
 
-export function startOverlay(root: HTMLElement, wco: WindowControlsOverlay | undefined, windowWidth: () => number): void {
+export function startOverlay(
+  root: HTMLElement,
+  wco: WindowControlsOverlay | undefined,
+  windowWidth: () => number,
+): void {
   if (!wco) return;
   const paint = () => {
     const area = wco.getTitlebarAreaRect();
