@@ -7,10 +7,12 @@ import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import {
+  actualToNynab,
   NOT_YNAB_BUT_ACTUAL,
   looksLikeActualExport,
   NotActualError,
   NotNynabError,
+  nynabToBudget,
   parseActualExport,
   parseNynab,
   parseNynabFile,
@@ -30,7 +32,8 @@ function insert(db: DatabaseSync, table: string, row: Record<string, string | nu
   db.exec(`INSERT INTO ${table} (${keys.join(', ')}) VALUES (${keys.map((k) => sqlValue(row[k])).join(', ')})`);
 }
 
-function buildDatabase(tracking = false): Uint8Array {
+/** `change` is made to the finished database. */
+function buildDatabase(tracking = false, change?: (db: DatabaseSync) => void): Uint8Array {
   const dir = mkdtempSync(join(tmpdir(), 'dd-actual-'));
   const path = join(dir, 'db.sqlite');
   try {
@@ -513,6 +516,7 @@ function buildDatabase(tracking = false): Uint8Array {
       carryover: 0,
     });
     insert(db, 'zero_budget_months', { id: '2026-01', buffered: 5000 });
+    change?.(db);
     db.close();
     return new Uint8Array(readFileSync(path));
   } finally {
@@ -520,8 +524,10 @@ function buildDatabase(tracking = false): Uint8Array {
   }
 }
 
-async function buildZip(options: { tracking?: boolean; folder?: string } = {}): Promise<Uint8Array> {
-  const db = buildDatabase(options.tracking ?? false);
+async function buildZip(
+  options: { tracking?: boolean; folder?: string; change?: (db: DatabaseSync) => void } = {},
+): Promise<Uint8Array> {
+  const db = buildDatabase(options.tracking ?? false, options.change);
   const metadata = new TextEncoder().encode(JSON.stringify({ id: 'made-up', budgetName: '  Demo Actual Budget  ' }));
   const prefix = options.folder ? `${options.folder}/` : '';
   return writeZip([
@@ -805,5 +811,84 @@ describe('reading an Actual Budget export', () => {
     expect(spreadsheet).toBeInstanceOf(NotNynabError);
     expect(spreadsheet).toMatchObject({ spreadsheet: true, actual: false });
     expect((spreadsheet as Error).message).toMatch(/spreadsheet export/);
+  });
+});
+
+describe('an Actual export that repeats a transaction’s id', () => {
+  type Values = Record<string, string | number | null>;
+  /** The made-up export with `rows` added to its transactions, whose table doesn't hold ids to one each, as a damaged file's. */
+  const withRows = (...rows: Values[]) =>
+    buildZip({
+      change: (db) => {
+        db.exec(`CREATE TABLE loose AS SELECT * FROM transactions;
+          DROP TABLE transactions;
+          ALTER TABLE loose RENAME TO transactions;`);
+        for (const row of rows)
+          insert(db, 'transactions', { acct: 'acct-checking', date: 20260128, amount: -700, cleared: 1, ...row });
+      },
+    });
+  const DAMAGED = /export is damaged: .* same id.*Export it from Actual again/;
+  const refused = async (...rows: Values[]) => {
+    const failure = await parseActualExport(await withRows(...rows)).catch((e: unknown) => e);
+    expect(failure).toBeInstanceOf(NotActualError);
+    expect((failure as Error).message).toMatch(DAMAGED);
+  };
+  const idsRead = async (zip: Uint8Array) =>
+    (await parseActualExport(zip)).transactions.flatMap((t) => [t.id, ...t.splits.map((s) => s.id)]);
+
+  it('is refused when two transactions share one, or a transaction and a split line, or two lines', async () => {
+    await refused({ id: 't-rent' });
+    await refused({ id: 't-split-1' });
+    await refused({ id: 't-split-1', parent_id: 't-splitx', isChild: 1 });
+  });
+
+  it('is refused when only one of the two is deleted, since either may be the true one', async () => {
+    await refused({ id: 't-rent', tombstone: 1 });
+    await refused({ id: 't-split-1', tombstone: 1 });
+  });
+
+  it('is refused when a transfer’s other side is one of two deleted ones, in different accounts', async () => {
+    await refused(
+      { id: 't-lost', transferred_id: 't-twice' },
+      { id: 't-twice', acct: 'acct-savings', tombstone: 1 },
+      { id: 't-twice', acct: 'acct-card', tombstone: 1 },
+    );
+  });
+
+  it('is read when the repeated ones are all left out', async () => {
+    const sound = await idsRead(await buildZip());
+    const left = await withRows(
+      { id: 't-gone', tombstone: 1 },
+      { id: 't-orphan', parent_id: 'missing-parent', isChild: 1 },
+      { id: 't-away', acct: 'acct-gone' },
+      { id: 't-away', acct: 'acct-gone' },
+    );
+    expect(await idsRead(left)).toEqual(sound);
+  });
+
+  it('is not one with several rows that have no id, which SQLite allows: they are read, and link to nothing', async () => {
+    const zip = await buildZip({
+      change: (db) => {
+        const line = { id: null, acct: 'acct-checking', date: 20260120, parent_id: 't-split', isChild: 1, cleared: 1 };
+        insert(db, 'transactions', { ...line, amount: -40, category: 'cat-rent', notes: 'No id A' });
+        insert(db, 'transactions', { ...line, amount: 40, category: 'cat-groceries', notes: 'No id B' });
+      },
+    });
+    const parsed = await parseActualExport(zip);
+    const split = parsed.transactions.find((t) => t.id === 't-split');
+    expect(split?.splits.filter((s) => s.id === '').map((s) => [s.amount, s.memo, s.transferId])).toEqual([
+      [-40, 'No id A', null],
+      [40, 'No id B', null],
+    ]);
+    const today = '2026-02-10';
+    const formats = { currencyLocale: 'en_US', dateLocale: 'en_US' };
+    const { entities, report } = nynabToBudget(actualToNynab(parsed, today), formats, today);
+    expect(report.problems).toEqual([]);
+    const lines = [...entities.values()].flatMap(
+      (e) => (e.subTransactions ?? []) as { entityId: string; memo: string }[],
+    );
+    const added = lines.filter((l) => l.memo?.startsWith('No id'));
+    expect(added.map((l) => l.memo)).toEqual(['No id A', 'No id B']);
+    expect(new Set(added.map((l) => l.entityId)).size).toBe(2);
   });
 });

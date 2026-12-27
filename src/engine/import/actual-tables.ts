@@ -186,6 +186,9 @@ export interface Lookups {
   resolvePayee: ResolvePayee;
 }
 
+const REPEATED_ID =
+  'The Actual Budget export is damaged: two of its transactions or split lines have the same id, so they can’t be told apart. Export it from Actual again and choose the new file.';
+
 export function readTransactions(
   { need }: Tables,
   { accountIds, resolveCategory, resolvePayee }: Lookups,
@@ -193,10 +196,18 @@ export function readTransactions(
   const transactionRows = need('transactions');
   // Transactions: live rows, with splits nested under their live parent and both sides of transfers kept.
   const rawTransactions = new Map<string, Row>();
+  const repeated = new Set<string>();
   for (const row of transactionRows) {
     const id = str(row.id);
-    if (id) rawTransactions.set(id, row);
+    if (!id) continue;
+    if (rawTransactions.has(id)) repeated.add(id);
+    rawTransactions.set(id, row);
   }
+  // Only a damaged file repeats an id, and which row is the true one can't be told, even when one is deleted. Checked
+  // where an id is used, so rows left out may repeat; so may rows with no id, which SQLite allows and nothing links to.
+  const checkOnce = (id: string | null) => {
+    if (id && repeated.has(id)) throw new NotActualError(REPEATED_ID);
+  };
   const liveTransactions = transactionRows.filter((row) => {
     if (bool(row.tombstone)) return false;
     const account = str(row.acct);
@@ -218,10 +229,12 @@ export function readTransactions(
     const payee = resolvePayee(str(row.description));
     if (payee.transferAccountId) return payee.transferAccountId;
     const transferId = idOrNull(row.transferred_id);
+    checkOnce(transferId);
     const other = transferId ? rawTransactions.get(transferId) : undefined;
     return other ? str(other.acct) : null;
   };
   const splitOf = (row: Row): ActualSplit => {
+    checkOnce(str(row.id));
     const payee = resolvePayee(str(row.description));
     return {
       id: text(row.id),
@@ -239,6 +252,7 @@ export function readTransactions(
   for (const row of topRows) {
     const id = str(row.id);
     if (!id) continue;
+    checkOnce(id);
     const accountId = str(row.acct);
     if (!accountId) continue;
     const splitRows = [...(childrenByParent.get(id) ?? [])].sort((a, b) => {
