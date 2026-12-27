@@ -1,0 +1,2 @@
+# Commits that only reformat, for git blame to look past: git config blame.ignoreRevsFile .git-blame-ignore-revs
+ea4a60324756407a5939c1636ae3ed1dc0ce1eff
