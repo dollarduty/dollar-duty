@@ -2,6 +2,7 @@
 // progress bar.
 import type { ReactNode } from 'react';
 import { IMPORT_STAGE_LABEL, type ImportProgress, importProgressFraction } from '../../engine/import';
+import { importProgressCounts } from '../../engine/words/import-progress';
 import { NYNAB_IMPORT_WORDS as W } from '../../engine/words/nynab-import';
 import { failureWords } from '../../engine/words/problem';
 import { Button, Icon } from '../kit';
@@ -100,10 +101,11 @@ export function ImportProgressView({ progress, message }: { progress: ImportProg
 
 function ProgressWords({ progress }: { progress: ImportProgress }) {
   const label = IMPORT_STAGE_LABEL[progress.stage];
-  if (progress.stage === 'checking' || progress.total === 0) return <>{label}…</>;
+  const counts = importProgressCounts(progress);
+  if (!counts) return <>{label}…</>;
   return (
     <>
-      {label} <bdi>{progress.current.toLocaleString()}</bdi> of <bdi>{progress.total.toLocaleString()}</bdi>…
+      {label} <bdi>{counts.current}</bdi> of <bdi>{counts.total}</bdi>…
     </>
   );
 }

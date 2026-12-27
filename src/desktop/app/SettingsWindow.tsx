@@ -10,6 +10,7 @@ import type { ExportKind } from '../../engine/budget/reports';
 import { BANK_WORDS, BankProblem, type BankState } from '../../engine/bank';
 import { type Formats, formatsOf, roundingWarning } from '../../engine/edit';
 import type { Appearance, Prefs } from '../../engine/prefs';
+import { versionLabel } from '../../engine/words/dates';
 import { sourceApp } from '../../engine/words/import-tour';
 import { failureWords, problemWords } from '../../engine/words/problem';
 import { sinceLabel } from '../../engine/words/since';
@@ -90,16 +91,6 @@ const APPEARANCES: { value: Appearance; label: string }[] = [
   { value: 'light', label: 'Light' },
   { value: 'dark', label: 'Dark' },
 ];
-
-/** "Mar 3, 2026 at 6:40 PM", or today's or yesterday's, as the phone words a backup. */
-function versionLabel(at: Date, now = new Date()): string {
-  const time = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const day = new Date(now);
-  if (day.toDateString() === at.toDateString()) return `Today at ${time}`;
-  day.setDate(day.getDate() - 1);
-  if (day.toDateString() === at.toDateString()) return `Yesterday at ${time}`;
-  return `${at.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${time}`;
-}
 
 export function SettingsWindow({
   section = SETTINGS_SECTIONS[0].id,

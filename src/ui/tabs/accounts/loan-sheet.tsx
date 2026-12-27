@@ -15,6 +15,7 @@ import {
 } from '../../../engine/budget/plan';
 import type { OpenBudget } from '../../../engine/budget/session';
 import { editText, typedAmount } from '../../../engine/edit';
+import { monthAndYear } from '../../../engine/words/dates';
 import { failureWords } from '../../../engine/words/problem';
 import { CloseButton, ConfirmButton, type IosSheet, Section, useElementEvent } from '../../kit';
 
@@ -198,15 +199,11 @@ function Charge({
 function Payoff({ payoff, currency }: { payoff: PlanPayoff; currency: Currency }) {
   if (payoff.months === null || payoff.paidOff === null)
     return <p className="ios-section-footer entry-save-error">{LOAN_WORDS.never}</p>;
-  const [y, m] = payoff.paidOff.split('-').map(Number);
-  const month = new Intl.DateTimeFormat(currency.dates, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
-    Date.UTC(y, m - 1, 1),
-  );
   return (
     <Section>
       <div className="ios-row">
         <span className="ios-row-label grow">{LOAN_WORDS.paidOff}</span>
-        <span className="ios-row-value">{month}</span>
+        <span className="ios-row-value">{monthAndYear(payoff.paidOff, currency.dates)}</span>
       </div>
       <div className="ios-row">
         <span className="ios-row-label grow">{LOAN_WORDS.left}</span>

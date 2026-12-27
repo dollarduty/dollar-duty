@@ -19,6 +19,7 @@ import {
   typedRate,
 } from '../../engine/budget/plan';
 import { editText, typedAmount } from '../../engine/edit';
+import { monthAndYear } from '../../engine/words/dates';
 import { useOpenBudget, useView } from '../data/context';
 import { monthName } from '../model/months';
 import { failureWords } from '../model/sync-note';
@@ -282,7 +283,7 @@ function Payoff({ payoff }: { payoff: PlanPayoff }) {
       <div className="dd-insp-line">
         <span>{LOAN_WORDS.paidOff}</span>
         <strong style={{ fontWeight: 'var(--fw-semibold)', whiteSpace: 'nowrap' }}>
-          {monthName(payoff.paidOff, currency.dates)}
+          {monthAndYear(payoff.paidOff, currency.dates)}
         </strong>
       </div>
       <div className="dd-insp-line">

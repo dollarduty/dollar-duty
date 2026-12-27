@@ -3,17 +3,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Backup, OpenBudget } from '../../../engine/budget/session';
 import { ActionSheet, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
+import { versionLabel } from '../../../engine/words/dates';
 import { failureWords } from '../../../engine/words/problem';
-
-/** "Today at 2:05 PM", "Yesterday at 9:12 AM", or "Mar 3, 2026 at 6:40 PM": when a backup was made, in local time. */
-export function versionLabel(at: Date, now = new Date()): string {
-  const time = at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-  const day = new Date(now);
-  if (day.toDateString() === at.toDateString()) return `Today at ${time}`;
-  day.setDate(day.getDate() - 1);
-  if (day.toDateString() === at.toDateString()) return `Yesterday at ${time}`;
-  return `${at.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })} at ${time}`;
-}
 
 export function VersionsSheet({
   budget,

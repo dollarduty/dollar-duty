@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
-// How Load Another Version names a backup (src/ui/tabs/budget/versions-sheet.tsx): by day, in local time.
+// How Load Another Version names a backup (src/engine/words/dates.ts): by day, in local time.
 import { expect, it } from 'vitest';
-import { versionLabel } from '../../src/ui/tabs/budget/versions-sheet';
+import { versionLabel } from '../../src/engine/words/dates';
 
 it('names a backup Today, Yesterday, or by its date, with the time', () => {
   const now = new Date(2026, 9, 26, 15, 0);
