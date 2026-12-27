@@ -9,6 +9,7 @@ import { page } from '@vitest/browser/context';
 import { auditMoney, viewOfStory } from '../src/ui/fixtures/money-audit';
 import { expectDesktopFiguresWhole } from '../src/ui/fixtures/money-checks';
 import * as preview from './preview';
+import { beforeEach } from 'vitest';
 
 const WIDTHS = [1280, 1024, 768];
 const HEIGHT = 900;
@@ -39,3 +40,9 @@ const atEachWidth: Preview = {
 };
 
 setProjectAnnotations([a11y, preview, atEachWidth]);
+
+// Files played in one browser window share its storage: a choice one story keeps (the inspector open) is not the next one's.
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});

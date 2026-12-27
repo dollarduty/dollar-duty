@@ -3,5 +3,12 @@
 import * as a11y from '@storybook/addon-a11y/preview';
 import { setProjectAnnotations } from '@storybook/react-vite';
 import * as preview from './preview';
+import { beforeEach } from 'vitest';
 
 setProjectAnnotations([a11y, preview]);
+
+// Files played in one browser window share its storage: a choice one story keeps (the inspector open) is not the next one's.
+beforeEach(() => {
+  localStorage.clear();
+  sessionStorage.clear();
+});

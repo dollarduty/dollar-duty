@@ -164,7 +164,8 @@ export const WorkflowPicked: Story = {
     for (const dir of ['ltr', 'rtl']) {
       page.dir = dir;
       const rests = async (name: string) => {
-        await waitFor(() => expect(f.off(), `${dir} ${name}`).toBeLessThan(2), { timeout: 3000 });
+        // The name too: turning the page round scrolls the row, and on a slow machine that is told after the press.
+        await waitFor(() => expect([f.pressed(), f.off() < 2], dir).toEqual([name, true]), { timeout: 5000 });
         await wait(300);
         await expect(f.pressed(), dir).toBe(name);
       };

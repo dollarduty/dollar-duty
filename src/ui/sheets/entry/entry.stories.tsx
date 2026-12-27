@@ -69,8 +69,8 @@ export const SignAndSave: Story = {
     await meta.play(context);
     const root = context.canvasElement;
     const { budgets } = context.loaded.app as Loaded;
-    // Sent already or not: a slow machine syncs before this looks.
-    const cents = () => budgets.opened().view().activity.map((t) => t.amount).filter((n) => Math.abs(n) === 0.01);
+    // In their account, sent already or not: a slow machine syncs before this looks.
+    const cents = () => budgets.opened().view().accounts.flatMap((a) => a.transactions.map((t) => t.amount)).filter((n) => Math.abs(n) === 0.01);
 
     await type(root, '1');
     await save(root);
