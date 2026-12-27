@@ -6,7 +6,7 @@ import { act } from '../support/render';
 import { click, closePage, key, openPage, settle } from '../support/desktop-page';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { useView } from '../../src/desktop/data/context';
+import { useChange, useOpenBudget, useView } from '../../src/desktop/data/context';
 import { editOpen } from '../../src/views/view-offer';
 
 const { drawn } = vi.hoisted(() => {
@@ -22,6 +22,17 @@ vi.mock('../../src/desktop/accounts/ReviewMark', async (original) => {
     ReviewMark: (props: Parameters<typeof real.ReviewMark>[0]) => {
       drawn.push(props.t.id);
       return createElement(real.ReviewMark, props);
+    },
+  };
+});
+// And each memo drawn, a row's or a split line's, by its words.
+vi.mock('../../src/desktop/accounts/MemoText', async (original) => {
+  const real = await original<typeof import('../../src/desktop/accounts/MemoText')>();
+  return {
+    ...real,
+    MemoText: (props: Parameters<typeof real.MemoText>[0]) => {
+      if (props.memo) drawn.push(props.memo);
+      return createElement(real.MemoText, props);
     },
   };
 });
@@ -395,4 +406,94 @@ describe('ticking a row on the register’s page', () => {
     expect(selected()).toEqual(['T2', 'T3']);
     expect(new Set(drawn)).toEqual(new Set(['T3']));
   });
+});
+
+describe('an edit on the register’s page', () => {
+  const settings = (accountId: string, columns: object) =>
+    localStorage.setItem('dd.desktop.registerColumns', JSON.stringify({ [accountId]: columns }));
+  const clear = (id: string) => click(row(id).querySelector('button.dd-cleared'));
+  /** The rows drawn since last asked. */
+  const redrawn = () => [...new Set(drawn.splice(0))].sort();
+
+  it.each([
+    ['an account', 'CHK', {}],
+    ['an account with Running Balance on', 'CHK', { balance: true, check: true }],
+    ['All accounts', 'all', {}],
+  ])('draws that row again and no other: %s', async (_, accountId, columns) => {
+    settings(accountId, columns);
+    await open(accountId);
+    redrawn();
+    await clear('T2');
+    expect(row('T2').querySelector('.dd-cleared')?.getAttribute('aria-pressed')).toBe('true');
+    expect(redrawn()).toEqual(['T2']);
+    // T2 waits to sync, and is still not drawn for its neighbour's edit.
+    await clear('T3');
+    expect(redrawn()).toEqual(['T3']);
+    // A second edit to a row that already waits is shown.
+    await clear('T2');
+    expect(row('T2').querySelector('.dd-cleared')?.getAttribute('aria-pressed')).toBe('false');
+    expect(redrawn()).toEqual(['T2']);
+  });
+
+  it('draws again the rows whose running balance it moves', async () => {
+    settings('CHK', { balance: true });
+    await open();
+    redrawn();
+    const balance = (id: string) => row(id).querySelector('td:nth-last-child(2)')?.textContent;
+    expect(['T1', 'T2', 'T3'].map(balance)).toEqual(['−$10.00', '−$20.00', '−$30.00']);
+    await click(cell('T2', 'outflow'));
+    await type('15');
+    expect(['T1', 'T2', 'T3'].map(balance)).toEqual(['−$10.00', '−$25.00', '−$35.00']);
+    expect(redrawn()).toEqual(['R1', 'R2', 'S1', 'T2', 'T3']);
+  });
+
+  it('leaves a split’s lines as they are', async () => {
+    const lines = split('L1');
+    lines.subTransactions = lines.subTransactions.map((l, i) => ({ ...l, memo: `line ${i + 1}` }));
+    BUDGET.push(tx('L1', '2026-10-07', lines));
+    try {
+      await open();
+      expect(redrawn()).toEqual(expect.arrayContaining(['L1', 'line 1', 'line 2']));
+      await clear('T2');
+      expect(redrawn()).toEqual(['T2']);
+    } finally {
+      BUDGET.pop();
+    }
+  });
+});
+
+it('a name changed elsewhere shows at once in the rows and split lines that have it', async () => {
+  let change: ReturnType<typeof useChange> = () => ({ saved: true }) as never;
+  function Page() {
+    change = useChange();
+    return createElement(AccountPage, { accountId: 'CHK', loanChart: () => null, scheduleEditor: () => null });
+  }
+  (window as unknown as { happyDOM: { setViewport(v: object): void } }).happyDOM.setViewport({ width: 1600 });
+  host = await openPage(BUDGET, createElement(Page));
+  // The group's name too: no transaction holds it, so only the view says it changed.
+  await act(() => {
+    change({ editCategory: 'C1', set: { name: 'Home' } });
+    change({ editGroup: 'M1', set: { name: 'House' } });
+  });
+  await settle();
+  expect(cell('T1', 'category').textContent).toBe('House: Home');
+  expect(row('S1').nextElementSibling?.textContent).toContain('House: Home');
+  expect(row('S1').nextElementSibling?.textContent).not.toContain('Rent');
+});
+
+it('a sync draws again only the rows it sent or changed', async () => {
+  let sync: () => Promise<unknown> = async () => undefined;
+  function Page() {
+    const budget = useOpenBudget();
+    sync = () => budget.sync();
+    return createElement(AccountPage, { accountId: 'CHK', loanChart: () => null, scheduleEditor: () => null });
+  }
+  host = await openPage(BUDGET, createElement(Page));
+  await click(row('T2').querySelector('button.dd-cleared'));
+  expect(row('T2').classList.contains('waiting')).toBe(true);
+  drawn.length = 0;
+  await act(async () => void (await sync()));
+  await settle();
+  expect(row('T2').classList.contains('waiting')).toBe(false);
+  expect(new Set(drawn)).toEqual(new Set(['T2']));
 });

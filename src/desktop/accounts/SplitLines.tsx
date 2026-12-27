@@ -2,9 +2,10 @@
 // amount typed into in place, × to take a line away. While the lines don't add up to the transaction, Actual's
 // "Amount left" row offers Distribute and Add Split; the budget keeps the lines once they add up (model/register.ts).
 import { type HTMLAttributes, useEffect, useRef, useState } from 'react';
-import { useView } from '../data/context';
+import { useCurrency, useViewNow, useViewPart } from '../data/context';
+import type { Account } from '../../engine/budget/model';
 import { amountText, typedAmount } from '../../engine/edit';
-import { amountLeft, categoryLabel, type SplitDraft, type SplitLine } from '../model/register';
+import { amountLeft, categoryLabel, type RegisterLists, type SplitDraft, type SplitLine } from '../model/register';
 import { Money } from '../ui/Money';
 import { CategoryCell, TextCell } from '../ui/cell-editors';
 import { type Field, LineTransferCell, openBelow } from './cells';
@@ -76,6 +77,26 @@ export function SplitLines({
   );
 }
 
+const onBudget = (accounts: readonly Account[], id: string) => accounts.find((a) => a.id === id)?.onBudget !== false;
+
+/** What a line shows of the view: a part of it, as the row above reads it (TransactionRow), so a change elsewhere leaves the line as it is. */
+function shownOf(line: SplitLine, accountId: string, { accounts, categories, currency }: RegisterLists) {
+  const other = line.transferAccountId ? accounts.find((a) => a.id === line.transferAccountId) : undefined;
+  // A transfer line has a category only when its money leaves the budget, as a transfer does.
+  const needsCategory = !line.transferAccountId || (onBudget(accounts, accountId) && other?.onBudget === false);
+  const category = needsCategory ? (categories.find((c) => c.id === line.categoryId)?.name ?? '') : 'Transfer';
+  return {
+    currency,
+    /** The account it transfers to, as its payee cell says it. */
+    to: other ? `Transfer : ${other.name}` : '',
+    needsCategory,
+    category,
+    label: needsCategory
+      ? categoryLabel({ categoryId: line.categoryId, category, split: false, transferAccountId: null }, categories)
+      : category,
+  };
+}
+
 function LineRow({
   line,
   accountId,
@@ -98,15 +119,11 @@ function LineRow({
   onDown?: () => void;
   rowKeys?: RowKeys;
 }) {
-  const { categories, currency, accounts } = useView();
+  const viewNow = useViewNow();
+  const { currency, to, needsCategory, category, label } = useViewPart((view) => shownOf(line, accountId, view));
   const [editing, setEditing] = useState<Field | null>(opens ? 'payee' : null);
   const [invalid, setInvalid] = useState(false);
   const out = currency.sign(line.amount) < 0;
-  const to = line.transferAccountId ? accounts.find((a) => a.id === line.transferAccountId) : undefined;
-  const onBudget = accounts.find((a) => a.id === accountId)?.onBudget !== false;
-  // A transfer line has a category only when its money leaves the budget, as a transfer does.
-  const needsCategory = !line.transferAccountId || (onBudget && to?.onBudget === false);
-  const category = needsCategory ? (categories.find((c) => c.id === line.categoryId)?.name ?? '') : 'Transfer';
   const columns = useColumns();
   const { memo } = columns;
   const ORDER = orderOf(memo, needsCategory);
@@ -211,13 +228,14 @@ function LineRow({
       {all && <td />}
       <td />
       {columns.check && <td />}
-      {cell('payee', to ? `Transfer : ${to.name}` : '', (here) => (
+      {cell('payee', to, (here) => (
         <LineTransferCell
-          initial={to ? `Transfer : ${to.name}` : ''}
+          initial={to}
           accountId={accountId}
           onPick={(id, move) => {
+            const { accounts } = viewNow();
             const target = id ? accounts.find((a) => a.id === id) : undefined;
-            const keepsCategory = !id || (onBudget && target?.onBudget === false);
+            const keepsCategory = !id || (onBudget(accounts, accountId) && target?.onBudget === false);
             if (id !== (line.transferAccountId ?? null))
               onEdit({ transferAccountId: id, ...(!keepsCategory && { categoryId: null }) });
             go('payee', move, here());
@@ -227,9 +245,7 @@ function LineRow({
       ))}
       {cell(
         'category',
-        needsCategory
-          ? categoryLabel({ categoryId: line.categoryId, category, split: false, transferAccountId: null }, categories)
-          : category,
+        label,
         (here) => (
           <CategoryCell
             initial={category}
@@ -290,7 +306,7 @@ export function AmountLeft({
   onDiscard: () => void;
   rowKeys?: RowKeys;
 }) {
-  const { currency } = useView();
+  const currency = useCurrency();
   const left = amountLeft(draft, currency);
   const columns = useColumns();
   return (

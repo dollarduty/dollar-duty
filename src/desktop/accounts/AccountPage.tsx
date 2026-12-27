@@ -22,7 +22,7 @@ import { useNarrowWindow } from '../ui/narrow';
 import { table } from '../ui/page-table';
 import { ReadAhead } from '../ui/read-ahead';
 import { arrowKeys } from './cells';
-import { BalancesContext, ColumnsContext, drawn, useRegisterColumns } from './columns';
+import { ColumnsContext, drawn, useRegisterColumns } from './columns';
 import { EmptyRegister } from './EmptyRegister';
 import { type LoanChartType, LoanPanel } from './LoanPanel';
 import { NewTransaction } from './NewTransaction';
@@ -76,7 +76,7 @@ export function AccountPage({ accountId, search = '', months, txn, loanChart, sc
   const [problem, setProblem] = useState('');
   const [statement, setStatement] = useState<Statement | null>(null);
   const running = useMemo(
-    () => (columns.balance ? reads.runningBalances(accountId) : {}),
+    (): Record<string, number> => (columns.balance ? reads.runningBalances(accountId) : {}),
     [reads, accountId, columns.balance],
   );
   const schedules = registerSchedules(view, accountId, { filtering: Boolean(list.searched) });
@@ -203,40 +203,39 @@ export function AccountPage({ accountId, search = '', months, txn, loanChart, sc
                 amountWidth={amountWidth}
               />
               <ColumnsContext.Provider value={columns}>
-                <BalancesContext.Provider value={running}>
-                  <tbody
-                    ref={rowsBody}
-                    onKeyDown={(e) => !selection.extend(e) && arrowKeys(e)}
-                    onKeyUp={(e) => {
-                      if (e.key === 'Shift') selection.endRun();
-                    }}
-                  >
-                    {newRow.adding && (
-                      <NewTransaction
-                        key={newRow.reopened?.entry ?? ''}
-                        reopened={newRow.reopened ?? undefined}
-                        payment={newRow.payment ?? undefined}
-                        accountId={all ? view.newTransactionAccount : accountId}
-                        all={all}
-                        keep={keep}
-                        onClose={newRow.close}
-                      />
-                    )}
-                    <ScheduledRows items={scheduledInOrder(schedules, sort)} all={all} Editor={scheduleEditor} />
-                    {list.drawnRows.map((t) => (
-                      <TransactionRow
-                        key={t.id}
-                        t={t}
-                        all={all}
-                        keep={row.keep}
-                        selected={selection.selected.has(t.id)}
-                        onSelect={row.toggle}
-                        onOnly={row.only}
-                        left={list.searched?.left.has(t.id)}
-                      />
-                    ))}
-                  </tbody>
-                </BalancesContext.Provider>
+                <tbody
+                  ref={rowsBody}
+                  onKeyDown={(e) => !selection.extend(e) && arrowKeys(e)}
+                  onKeyUp={(e) => {
+                    if (e.key === 'Shift') selection.endRun();
+                  }}
+                >
+                  {newRow.adding && (
+                    <NewTransaction
+                      key={newRow.reopened?.entry ?? ''}
+                      reopened={newRow.reopened ?? undefined}
+                      payment={newRow.payment ?? undefined}
+                      accountId={all ? view.newTransactionAccount : accountId}
+                      all={all}
+                      keep={keep}
+                      onClose={newRow.close}
+                    />
+                  )}
+                  <ScheduledRows items={scheduledInOrder(schedules, sort)} all={all} Editor={scheduleEditor} />
+                  {list.drawnRows.map((t) => (
+                    <TransactionRow
+                      key={t.id}
+                      t={t}
+                      all={all}
+                      keep={row.keep}
+                      selected={selection.selected.has(t.id)}
+                      onSelect={row.toggle}
+                      onOnly={row.only}
+                      left={list.searched?.left.has(t.id)}
+                      balance={running[t.id]}
+                    />
+                  ))}
+                </tbody>
               </ColumnsContext.Provider>
             </table>
             {rows.length === 0 && !newRow.adding && (

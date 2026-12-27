@@ -8,10 +8,10 @@ const ROOT = join(__dirname, '..');
 const LIMIT = 200;
 /** The functions already longer, with their lines: each may only get shorter, and leaves the list once it is within the limit. */
 const LONGER: Record<string, number> = {
-  'src/desktop/accounts/AccountPage.tsx AccountPage': 216,
+  'src/desktop/accounts/AccountPage.tsx AccountPage': 215,
   'src/desktop/accounts/LoanPanel.tsx LoanPanel': 207,
   'src/desktop/accounts/NewTransactionCells.tsx NewTransactionCells': 229,
-  'src/desktop/accounts/TransactionRow.tsx TransactionRow': 239,
+  'src/desktop/accounts/TransactionRow.tsx TransactionRow': 228,
   'src/desktop/accounts/use-new-transaction.ts useNewTransaction': 214,
   'src/desktop/app/BudgetChooser.tsx BudgetChooser': 225,
   'src/desktop/app/ImportBudget.tsx ChooseSource': 242,

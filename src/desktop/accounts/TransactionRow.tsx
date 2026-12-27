@@ -1,10 +1,10 @@
 // A register row, as Actual's TransactionsTable row: click a cell to type into it, Tab across, Enter down a column,
 // Escape to leave it as it was (use-row-editing.ts). "Split Transaction" in the category list splits it; a split's lines
 // show beneath it, typed into like the row.
-import { memo as memoized, useContext } from 'react';
+import { type ComponentProps, memo as memoized } from 'react';
 import type { Change } from '../../engine/budget/changes';
 import type { Transaction } from '../../engine/budget/model';
-import { useView } from '../data/context';
+import { useView, useViewNow, useViewPart } from '../data/context';
 import { numericDate } from '../model/months';
 import { amountText, canSplit, cellChange, isDay, needsCategory } from '../../engine/edit';
 import { categoryLabel, NO_CATEGORY, signedAmount } from '../model/register';
@@ -16,7 +16,7 @@ import { MemoText } from './MemoText';
 import { CategoryCell, PayeeCell, TextCell } from '../ui/cell-editors';
 import type { Field } from './cells';
 import { AmountLeft, SplitLines } from './SplitLines';
-import { BalancesContext, useColumns } from './columns';
+import { useColumns } from './columns';
 import { ReviewMark } from './ReviewMark';
 import { Confirm, Icon } from '../kit';
 import { type RowCell, useRowEditing } from './use-row-editing';
@@ -24,16 +24,7 @@ import { useRowMenu } from './use-row-menu';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-/** Drawn again only when its own transaction, tick or columns change: its handlers take the row's id, so a register gives every row the same ones. */
-export const TransactionRow = memoized(function TransactionRow({
-  t,
-  all,
-  keep,
-  selected,
-  onSelect,
-  onOnly,
-  left = false,
-}: {
+interface RowProps {
   t: Transaction;
   all: boolean;
   keep: (c: Change) => boolean;
@@ -43,14 +34,48 @@ export const TransactionRow = memoized(function TransactionRow({
   onOnly: (id: string) => void;
   /** Changed so it no longer matches the register's filters: kept in place, dimmed, until they change (AccountPage). */
   left?: boolean;
-}) {
-  const view = useView();
-  const { currency } = view;
+  /** The account's balance once it is added, while the Running Balance column shows. */
+  balance?: number;
+}
+
+/**
+ * Whether a row would draw the same. A sync, and a change waiting for one, makes a transaction's object anew with
+ * nothing in it changed, so transactions are compared by what they hold.
+ */
+function sameRow(a: RowProps, b: RowProps): boolean {
+  return (
+    (Object.keys({ ...a, ...b }) as (keyof RowProps)[]).every((k) => k === 't' || Object.is(a[k], b[k])) &&
+    (a.t === b.t || JSON.stringify(a.t) === JSON.stringify(b.t))
+  );
+}
+
+/**
+ * Drawn again only when its own transaction, tick, balance or columns change, or a name it shows: its handlers take the
+ * row's id, so a register gives every row the same ones, and it reads the view a part at a time (useViewPart), so an
+ * edit to one row of a long register leaves the others as they are.
+ */
+export const TransactionRow = memoized(function TransactionRow({
+  t,
+  all,
+  keep,
+  selected,
+  onSelect,
+  onOnly,
+  left = false,
+  balance,
+}: RowProps) {
+  const viewNow = useViewNow();
+  const { currency, category, fullCategory, uncategorizable } = useViewPart((view) => ({
+    currency: view.currency,
+    // New YNAB's register names the category alone; the group shows on hover.
+    category: categoryLabel(t, view.categories, view.rules === 'nynab'),
+    fullCategory: categoryLabel(t, view.categories),
+    uncategorizable: !t.categoryId && !t.transferAccountId && !needsCategory(t.accountId, null, view),
+  }));
   // The register's columns (columns.ts). With no Memo column (turned off, or a narrow window) a memo
   // shows as a note beside the payee instead.
   const columns = useColumns();
   const { check, memo } = columns;
-  const balances = useContext(BalancesContext);
   const editing = useRowEditing(t, keep);
   const { total, lines } = editing;
   const out = currency.sign(total) < 0;
@@ -164,7 +189,7 @@ export const TransactionRow = memoized(function TransactionRow({
             <FlagMenu
               flag={t.flag || null}
               onFlag={(f) => {
-                const c = cellChange(t, { flag: f }, view);
+                const c = cellChange(t, { flag: f }, viewNow());
                 if (c && c !== 'confirm') keep(c);
               }}
             />
@@ -184,10 +209,8 @@ export const TransactionRow = memoized(function TransactionRow({
         ))}
         {check &&
           cell('checkNumber', t.checkNumber, (at) => (
-            <TextCell
-              label="Check number"
-              initial={t.checkNumber ?? ''}
-              nextCheck={view.accounts.find((a) => a.id === t.accountId)?.nextCheckNumber ?? 1}
+            <CheckNumberCell
+              t={t}
               onCommit={(text, move) => at.save({ checkNumber: text }, move)}
               onCancel={at.cancel}
             />
@@ -208,13 +231,10 @@ export const TransactionRow = memoized(function TransactionRow({
               <Icon name="chevron-down" size={8} style={{ marginRight: 4, verticalAlign: 0 }} />
               Split
             </>
-          ) : // New YNAB's register names the category alone; the group shows on hover.
-          !t.categoryId && !t.transferAccountId && !needsCategory(t.accountId, null, view) ? (
+          ) : uncategorizable ? (
             NO_CATEGORY
           ) : (
-            <span title={categoryLabel(t, view.categories)}>
-              {categoryLabel(t, view.categories, view.rules === 'nynab')}
-            </span>
+            <span title={fullCategory}>{category}</span>
           ),
           (at) => (
             <CategoryCell
@@ -242,16 +262,14 @@ export const TransactionRow = memoized(function TransactionRow({
           amountEditor('inflow'),
           'num inflow',
         )}
-        {columns.balance && (
-          <td className="num">{balances[t.id] !== undefined && <Money amount={balances[t.id]} symbol />}</td>
-        )}
+        {columns.balance && <td className="num">{balance !== undefined && <Money amount={balance} symbol />}</td>}
         {columns.cleared && (
           <td style={{ textAlign: 'center' }}>
             <ClearedMark
               cleared={t.cleared}
               reconciled={t.reconciled}
               onToggle={() => {
-                const c = cellChange(t, { cleared: !t.cleared }, view);
+                const c = cellChange(t, { cleared: !t.cleared }, viewNow());
                 if (c && c !== 'confirm') keep(c);
               }}
             />
@@ -263,7 +281,23 @@ export const TransactionRow = memoized(function TransactionRow({
       {editing.asking && <Confirm {...editing.asking} message="This transaction is reconciled. Change it anyway?" />}
     </>
   );
-});
+}, sameRow);
+
+/** The check number being typed: the account's next is read here, so a row reads it only while its cell is open. */
+function CheckNumberCell({
+  t,
+  ...cell
+}: { t: Transaction } & Pick<ComponentProps<typeof TextCell>, 'onCommit' | 'onCancel'>) {
+  const { accounts } = useView();
+  return (
+    <TextCell
+      label="Check number"
+      initial={t.checkNumber ?? ''}
+      nextCheck={accounts.find((a) => a.id === t.accountId)?.nextCheckNumber ?? 1}
+      {...cell}
+    />
+  );
+}
 
 /** The payee, and where the Memo column is dropped, a note that names the memo on hover and to a screen reader. */
 function PayeeText({ payee, memo }: { payee: string; memo: string }) {

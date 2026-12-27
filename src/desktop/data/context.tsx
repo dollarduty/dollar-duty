@@ -1,7 +1,7 @@
 // The only place the desktop UI meets the engine: the budgets and the device the entry made, the open budget's view
 // (re-read whenever the budgets change, here or in another tab), and the one way to change it. Components read numbers
 // from the view and send Changes; none of them works a number out itself.
-import { createContext, type ReactNode, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef, useSyncExternalStore } from 'react';
 import type { Budgets, BudgetView, OpenBudget, Saved } from '../../engine/budget/session';
 import type { Change } from '../../engine/budget/changes';
 import type { Device } from '../../engine/prefs/device';
@@ -40,6 +40,38 @@ export function useView(): BudgetView {
   const open = useOpenBudget();
   const { reader } = useDesktop();
   return useSyncExternalStore(reader.subscribe, () => reader.view(open));
+}
+
+const sameFields = (a: object, b: object) => {
+  const [x, y] = [a as Record<string, unknown>, b as Record<string, unknown>];
+  const keys = Object.keys(x);
+  return keys.length === Object.keys(y).length && keys.every((k) => k in y && Object.is(x[k], y[k]));
+};
+
+/**
+ * What `pick` takes from the view, the same object until one of its fields changes. For what a page draws many of: every
+ * change makes a new view, and a register's rows that each read it whole were all drawn again for an edit to one. So
+ * pick figures, words and the currency, never a list, which each view makes anew.
+ */
+export function useViewPart<T extends object>(pick: (view: BudgetView) => T): T {
+  const open = useOpenBudget();
+  const { reader } = useDesktop();
+  const last = useRef<T | null>(null);
+  return useSyncExternalStore(reader.subscribe, () => {
+    const next = pick(reader.view(open));
+    if (!last.current || !sameFields(last.current, next)) last.current = next;
+    return last.current;
+  });
+}
+
+/** The budget's currency, for what draws figures and needs nothing else of the view. */
+export const useCurrency = (): BudgetView['currency'] => useViewPart((view) => view.currency);
+
+/** Reads the view as it is when called: for a handler, in something not drawn again for every change (useViewPart). */
+export function useViewNow(): () => BudgetView {
+  const open = useOpenBudget();
+  const { reader } = useDesktop();
+  return useCallback(() => reader.view(open), [open, reader]);
 }
 
 /** What a page works out from the open budget beyond its view. */

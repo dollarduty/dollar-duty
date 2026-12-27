@@ -104,6 +104,3 @@ export function drawn(columns: Columns, all: boolean, narrow: boolean): Columns 
 export const ColumnsContext = createContext<Columns>(DEFAULT);
 /** The columns the register a row is in draws. */
 export const useColumns = () => useContext(ColumnsContext);
-
-/** The running balance of each transaction of the register, by id, while its Running Balance column shows. */
-export const BalancesContext = createContext<Record<string, number>>({});

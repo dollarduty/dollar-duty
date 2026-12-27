@@ -5,7 +5,7 @@ import type { Change } from '../../engine/budget/changes';
 import { SPLIT, type Transaction } from '../../engine/budget/model';
 import { type CellEdit, cellChange, editable } from '../../engine/edit';
 import { useHoldsEdit } from '../../views/view-offer';
-import { useView } from '../data/context';
+import { useViewNow, useViewPart } from '../data/context';
 import {
   addLine,
   balanced,
@@ -38,8 +38,8 @@ export interface RowCell {
 
 /** What a row draws while it is worked: its cells, and the amount and split lines as typed so far. */
 export function useRowEditing(t: Transaction, keep: (c: Change) => boolean) {
-  const view = useView();
-  const { currency } = view;
+  const viewNow = useViewNow();
+  const { currency, ...can } = useViewPart((view) => ({ currency: view.currency, ...editable(t, view) }));
   const { check, memo } = useColumns();
   const [editing, setEditing] = useState<Field | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -47,7 +47,6 @@ export function useRowEditing(t: Transaction, keep: (c: Change) => boolean) {
   const [draft, setDraft] = useState<SplitDraft | null>(null);
   // A split that doesn't add up yet is not saved: the phone view waits for it (views/view-offer.ts).
   useHoldsEdit(draft !== null);
-  const can = editable(t, view);
   // In the order the columns are drawn, YNAB's: Date, Check, Payee, Category, Memo, Outflow, Inflow.
   const order: Field[] = [
     ...(can.date ? ['date' as const] : []),
@@ -77,7 +76,7 @@ export function useRowEditing(t: Transaction, keep: (c: Change) => boolean) {
    * held with Actual's "Amount left" row. A reconciled transaction asks before its amount changes.
    */
   const keepLines = (next: SplitDraft, anyway = false) => {
-    const c = splitChange(t, next, view, anyway);
+    const c = splitChange(t, next, viewNow(), anyway);
     if (c === 'confirm') {
       const at = document.querySelector<HTMLElement>(`[data-split-of="${t.id}"]`);
       if (at) setAsking({ edit: { split: next }, at });
@@ -114,7 +113,7 @@ export function useRowEditing(t: Transaction, keep: (c: Change) => boolean) {
       return true;
     }
     if ('categoryId' in edit) setDraft(null);
-    const c = cellChange(t, edit, view);
+    const c = cellChange(t, edit, viewNow());
     if (c === 'confirm') {
       if (cell) setAsking({ edit, at: cell });
       setEditing(null);
@@ -183,7 +182,7 @@ export function useRowEditing(t: Transaction, keep: (c: Change) => boolean) {
       onConfirm: () => {
         if ('split' in asking.edit) keepLines(asking.edit.split, true);
         else {
-          const c = cellChange(t, asking.edit, view, true);
+          const c = cellChange(t, asking.edit, viewNow(), true);
           if (c && c !== 'confirm') keep(c);
         }
         setAsking(null);

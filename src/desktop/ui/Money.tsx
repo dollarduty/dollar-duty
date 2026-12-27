@@ -1,7 +1,7 @@
 // An amount as the budget's currency writes it (Currency.plain or .format), in tabular figures: Actual's CellValue
 // type="financial". The engine rounds; this only draws. `colored` draws a negative amount red, as Actual's tables do.
 import { type CSSProperties, memo } from 'react';
-import { useView } from '../data/context';
+import { useCurrency } from '../data/context';
 
 export const Money = memo(function Money({
   amount,
@@ -16,7 +16,7 @@ export const Money = memo(function Money({
   symbol?: boolean;
   zero?: 'subdued';
 }) {
-  const { currency } = useView();
+  const currency = useCurrency();
   const sign = currency.sign(amount);
   const faded = zero === 'subdued' && sign === 0;
   const red = colored && sign < 0;

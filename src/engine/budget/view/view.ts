@@ -686,6 +686,9 @@ export interface Results {
   total: number;
 }
 
+/** The transactions as the search sees them, by the read they are of: the sidebar's counts search twice for each change. */
+const searchablesOf = new WeakMap<Entity[], ReturnType<typeof searchables>>();
+
 /**
  * Desktop's register search over every transaction of a register ('all': every account's), not only the pages
  * shown: `query` in desktop's search language (src/engine/budget/view/search.ts), and `months` (yyyy-mm, first and last) as
@@ -714,7 +717,9 @@ export function searchRows(
       today,
     ),
   );
-  const items = searchables(live).filter(
+  const every = searchablesOf.get(live) ?? searchables(live);
+  searchablesOf.set(live, every);
+  const items = every.filter(
     (t) => shown.has(t.id) && (!months || (t.date.slice(0, 7) >= months.from && t.date.slice(0, 7) <= months.to)),
   );
   const { amounts, total } = runSearch(terms, items);
