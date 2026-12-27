@@ -26,11 +26,12 @@ import { useChanged } from '../ui/changed';
 import { ClearedMark } from './ClearedMark';
 import { FlagMenu } from './FlagMenu';
 import { MemoText } from './MemoText';
-import { CategoryCell, type Field, type Move, openBelow, PayeeCell, TextCell } from './cells';
+import { CategoryCell, PayeeCell, TextCell } from '../ui/cell-editors';
+import { type Field, openBelow } from './cells';
 import { AmountLeft, SplitLines } from './SplitLines';
 import { BalancesContext, useColumns } from './columns';
 import { ReviewMark } from './ReviewMark';
-import { Confirm, Icon } from '../kit';
+import { Confirm, Icon, type Move } from '../kit';
 import { useHoldsEdit } from '../../views/view-offer';
 import { openRowMenu } from './SelectionMenu';
 

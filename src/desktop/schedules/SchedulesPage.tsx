@@ -8,7 +8,7 @@ import { REMINDER_WORDS } from '../../engine/budget/view';
 import { useChange, useView } from '../data/context';
 import { numericDate } from '../model/months';
 import { Money } from '../ui/Money';
-import { table } from '../accounts/register-table';
+import { table } from '../ui/page-table';
 import { moveTargets } from '../model/move-targets';
 import { ScheduleEditor } from './ScheduleEditor';
 import { Button, Confirm, Icon, Menu, nextSort, Popover, type Sort, SortHead, sortRows, Stack } from '../kit';

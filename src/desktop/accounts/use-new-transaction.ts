@@ -9,7 +9,8 @@ import { clearsOnEntry, needsCategory, nextEntryDate, oneTime } from '../../engi
 import { paymentRow, addChange, blankRow, type NewRow, rowProblem, rowSplit, type SplitDraft } from '../model/register';
 import { scheduleChange } from '../model/schedules';
 import { enterBehavior } from '../model/register-options';
-import type { Field, Move } from './cells';
+import type { Move } from '../kit';
+import type { Field } from './cells';
 import { useColumns } from './columns';
 import { useHoldsEdit } from '../../views/view-offer';
 

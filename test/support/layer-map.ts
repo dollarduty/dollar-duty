@@ -273,7 +273,7 @@ export const LAYERS: Record<string, Rule> = {
     packages: ['react', 'react-aria-components', 'react-dom'],
   },
   'desktop/ui': {
-    may: ['engine/budget/model', 'engine/budget/view', 'desktop/data', 'desktop/kit', 'desktop/model'],
+    may: ['engine/budget/model', 'engine/budget/view', 'engine/edit', 'desktop/data', 'desktop/kit', 'desktop/model'],
     types: ['engine/budget/reports'],
     packages: ['@emotion/css', 'react', 'react-aria-components', 'react-dom'],
   },
@@ -292,7 +292,7 @@ export const LAYERS: Record<string, Rule> = {
     types: ['engine/budget/session'],
     packages: ['@emotion/css', 'react'],
   },
-  // The app hands the register the schedule editor its scheduled rows open: desktop/schedules reuses the register's cells.
+  // The app hands the register the schedule editor its scheduled rows open, so neither page imports the other.
   'desktop/accounts': {
     may: [
       'engine/budget/model',
@@ -314,7 +314,6 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/model',
       'engine/budget/view',
       'engine/edit',
-      'desktop/accounts',
       'desktop/data',
       'desktop/kit',
       'desktop/model',
@@ -328,7 +327,6 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/model',
       'engine/budget/changes',
       'engine/edit',
-      'desktop/accounts',
       'desktop/data',
       'desktop/kit',
       'desktop/model',
@@ -344,7 +342,6 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/reports',
       'engine/words',
       'views',
-      'desktop/accounts',
       'desktop/data',
       'desktop/kit',
       'desktop/model',

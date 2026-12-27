@@ -1,7 +1,8 @@
 /*
  * The desktop register in YNAB's layout, from the approved Phase 0 mock (since removed): Cleared +
  * Uncleared = Working over the table, light
- * row lines, and the "C" marker. Scoped to the register: the Payees, Schedules and Reports tables share its base table.
+ * row lines, and the "C" marker. Scoped to the register: the Payees, Schedules and Reports tables share its base table
+ * (ui/page-table.ts).
  * test/desktop/theme-contrast.test.ts holds its text to 4.5:1 in both themes.
  */
 

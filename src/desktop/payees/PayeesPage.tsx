@@ -7,8 +7,8 @@ import { type Categorization, type Payee, PAYEE_MODE_WORDS, type PayeeMode } fro
 import type { Change } from '../../engine/budget/changes';
 import { useChange, useOpenBudget, useView } from '../data/context';
 import { renameOf } from '../../engine/edit';
-import { CategoryCell, TextCell } from '../accounts/cells';
-import { table } from '../accounts/register-table';
+import { CategoryCell, TextCell } from '../ui/cell-editors';
+import { table } from '../ui/page-table';
 import { PayeeRules } from './PayeeRules';
 import { failureWords } from '../model/sync-note';
 import { Button, Confirm, Icon, Menu, nextSort, Popover, type Sort, SortHead, sortRows, Stack, Text } from '../kit';

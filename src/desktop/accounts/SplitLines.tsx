@@ -6,10 +6,11 @@ import { useView } from '../data/context';
 import { amountText, typedAmount } from '../../engine/edit';
 import { amountLeft, categoryLabel, type SplitDraft, type SplitLine } from '../model/register';
 import { Money } from '../ui/Money';
-import { CategoryCell, type Field, LineTransferCell, type Move, openBelow, TextCell } from './cells';
+import { CategoryCell, TextCell } from '../ui/cell-editors';
+import { type Field, LineTransferCell, openBelow } from './cells';
 import { type Columns, useColumns } from './columns';
 import { MemoText } from './MemoText';
-import { Button, Icon, Stack, Text } from '../kit';
+import { Button, Icon, type Move, Stack, Text } from '../kit';
 
 type LineSet = Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>;
 

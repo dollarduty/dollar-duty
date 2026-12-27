@@ -48,7 +48,7 @@ import { useOpenBudget, useReads, useView } from '../data/context';
 import { shortMonthName } from '../model/months';
 import { noTransactions, REPORTS_EMPTY, reportNotes } from '../../engine/words/reports';
 import { defaultFilter, monthly, RANKED, ranked } from '../model/reports';
-import { table } from '../accounts/register-table';
+import { table } from '../ui/page-table';
 import { Button, Icon, Popover, Stack, Text } from '../kit';
 import { type ReportEntrance, REPORT_ENTER_EASE, useReportEntrance } from './motion';
 

@@ -19,6 +19,7 @@ import { registerSchedules } from '../model/scheduled';
 import { Stack, Text } from '../kit';
 import { useFlip } from '../ui/flip';
 import { useNarrowWindow } from '../ui/narrow';
+import { table } from '../ui/page-table';
 import { ReadAhead } from '../ui/read-ahead';
 import { arrowKeys } from './cells';
 import { BalancesContext, ColumnsContext, drawn, useRegisterColumns } from './columns';
@@ -30,7 +31,6 @@ import { RegisterFilters } from './RegisterFilters';
 import { RegisterHead } from './RegisterHead';
 import { RegisterHeader } from './RegisterHeader';
 import { registerKeys } from './register-keys';
-import { table } from './register-table';
 import { RegisterTools } from './RegisterTools';
 import { useRegisterSort } from './saved-sort';
 import { ScheduledRows, scheduledInOrder } from './ScheduledRows';
@@ -43,7 +43,7 @@ import { useRegisterSelection } from './use-register-selection';
 interface AccountPageProps {
   accountId: string | 'all';
   loanChart: LoanChartType;
-  /** What a schedule's row opens (desktop/schedules, which itself uses the register's cells: the app hands it in). */
+  /** What a schedule's row opens (desktop/schedules' editor: the app hands it in, so neither page imports the other). */
   scheduleEditor: ComponentProps<typeof ScheduledRows>['Editor'];
   search?: string;
   months?: Months;

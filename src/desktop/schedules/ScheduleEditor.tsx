@@ -10,7 +10,7 @@ import { useChange, useDevice, useOpenBudget, useView } from '../data/context';
 import { isDay, needsCategory, oneTime } from '../../engine/edit';
 import { addChange, blankRow, NO_CATEGORY, type NewRow, pickPayee, rowProblem } from '../model/register';
 import { rowOf, scheduleChange } from '../model/schedules';
-import { CategoryCell, PayeeCell } from '../accounts/cells';
+import { CategoryCell, PayeeCell } from '../ui/cell-editors';
 import { Button, DayField, Dialog, MoneyField, Stack, Text } from '../kit';
 import { failureWords } from '../model/sync-note';
 
