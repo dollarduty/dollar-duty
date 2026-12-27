@@ -38,7 +38,8 @@ export function FieldSelect<V extends string>({
   onChange,
   disabled,
 }: {
-  id?: string /** Its name, where no label is drawn. */;
+  id?: string;
+  /** Its name, where no label is drawn. */
   label?: string;
   value: V;
   options: readonly { value: V; label: string }[];

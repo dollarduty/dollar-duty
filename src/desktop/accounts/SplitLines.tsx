@@ -89,7 +89,8 @@ function LineRow({
   line: SplitLine & { transfer?: boolean };
   accountId: string;
   all: boolean;
-  editable: boolean /** Opens at its first cell when it first shows. */;
+  editable: boolean;
+  /** Opens at its first cell when it first shows. */
   open: boolean;
   onEdit: (set: LineSet) => boolean | undefined;
   onRemove: () => void;

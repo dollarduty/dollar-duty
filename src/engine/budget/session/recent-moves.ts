@@ -16,8 +16,10 @@ import { monthOfCategoryBudget } from '../../core/schema';
 
 export type Move =
   | (MoveBase & {
-      kind: 'moved' /** Where the money came from. */;
-      from: string /** Moved, more than 0. */;
+      kind: 'moved';
+      /** Where the money came from. */
+      from: string;
+      /** Moved, more than 0. */
       amount: number;
     })
   /** A change whose amount before is known: `amount` is after − before, below 0 when money was taken out. */

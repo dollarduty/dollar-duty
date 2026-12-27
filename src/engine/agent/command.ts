@@ -9,8 +9,9 @@ import type { AgentContext } from './types';
 export type Input = {
   shown: string;
   need?: string;
-} /** `word`: the next word; `words`: all that are left, as one text; `list`: all that are left, each its own. */ & (
-  | { from: 'word' | 'words' | 'list' }
+} & (
+  | /** `word`: the next word; `words`: all that are left, as one text; `list`: all that are left, each its own. */
+  { from: 'word' | 'words' | 'list' }
   /** `--option value`. With `orWord`, the next word does when the option isn't given. */
   | { from: 'option'; option: string; orWord?: true }
   /** `--option` with JSON as its value. */

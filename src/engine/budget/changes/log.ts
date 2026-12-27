@@ -36,7 +36,8 @@ export interface Log {
   flight: {
     device: string;
     counter: number;
-    outcomes: Outcome[] /** The device it went up as; missing in logs kept before it was recorded. */;
+    outcomes: Outcome[];
+    /** The device it went up as; missing in logs kept before it was recorded. */
     deviceGUID?: string;
   } | null;
   /** A transaction created again under a new id, by the id it had. */

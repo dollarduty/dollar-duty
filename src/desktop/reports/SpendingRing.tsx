@@ -89,7 +89,8 @@ export function SpendingRing({
   total: number;
   lit: string | null;
   chosen: string | null;
-  noun: string /** What the total counts besides plain spending, behind the centre's info button. */;
+  noun: string;
+  /** What the total counts besides plain spending, behind the centre's info button. */
   notes: ReactNode | null;
   entrance: ReportEntrance;
   onHover: (k: string | null) => void;

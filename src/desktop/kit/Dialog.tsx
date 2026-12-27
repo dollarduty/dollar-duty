@@ -15,7 +15,8 @@ export function Dialog({
   children,
 }: {
   title: string;
-  width?: number /** For a dialog laid out by its own rules: a head that stays, a body that scrolls. */;
+  width?: number;
+  /** For a dialog laid out by its own rules: a head that stays, a body that scrolls. */
   className?: string;
   onClose: () => void;
   children: ReactNode;
@@ -75,7 +76,8 @@ export function Confirm({
 }: {
   triggerRef: RefObject<HTMLElement | null>;
   message: string;
-  okText?: string /** A safer way out, between Cancel and OK. */;
+  okText?: string;
+  /** A safer way out, between Cancel and OK. */
   other?: { text: string; onPress: () => void };
   onConfirm: () => void;
   onCancel: () => void;

@@ -32,7 +32,8 @@ export const CategoryRow = memo(function CategoryRow({
   fresh = false,
 }: {
   category: Category;
-  picked: boolean /** The month the inspector reads. */;
+  picked: boolean;
+  /** The month the inspector reads. */
   month?: string;
   debt?: boolean;
   hidden?: boolean;

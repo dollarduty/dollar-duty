@@ -22,8 +22,10 @@ import { changeFor, type DragGroup, type DragItem, dropFor, slides, stepChange, 
 export type Confirm = {
   title: string;
   action: string;
-  change: Change /** The action takes nothing away for good, so it isn't red. */;
-  safe?: true /** Hiding it, offered beside the action. */;
+  change: Change;
+  /** The action takes nothing away for good, so it isn't red. */
+  safe?: true;
+  /** Hiding it, offered beside the action. */
   hide?: { label: string; change: Change };
 };
 export const askCategory = ({ id, name }: Pick<Category, 'id' | 'name'>, hideable = true): Confirm => ({

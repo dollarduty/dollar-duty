@@ -12,7 +12,8 @@ export type Action =
         name: string;
         balance: number;
         date: string;
-        onBudget?: boolean /** An id a later action can name; a hash of this action by default. */;
+        onBudget?: boolean;
+        /** An id a later action can name; a hash of this action by default. */
         id?: string;
       };
     }

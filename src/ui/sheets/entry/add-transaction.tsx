@@ -27,7 +27,8 @@ export function TransactionSheet({
   categoryId?: string;
   editing?: Transaction | Scheduled | null;
   draft?: Draft | null;
-  repeat?: Frequency | null /** A payment to a card, to start with (Record Payment). */;
+  repeat?: Frequency | null;
+  /** A payment to a card, to start with (Record Payment). */
   payment?: CardPayment | null;
   onClose: () => void;
 }) {

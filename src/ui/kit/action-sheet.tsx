@@ -13,7 +13,8 @@ export function ActionSheet({
 }: {
   open: boolean;
   title?: string;
-  action: string /** The action takes nothing away for good, so it isn't red. */;
+  action: string;
+  /** The action takes nothing away for good, so it isn't red. */
   safe?: boolean;
   other?: { label: string; run: () => void };
   onAction: () => void;

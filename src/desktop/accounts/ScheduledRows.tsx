@@ -44,7 +44,8 @@ export function ScheduledRows({
   Editor,
 }: {
   items: { schedule: Scheduled; amount: number; payee: string }[];
-  all: boolean /** What a click on one opens. */;
+  all: boolean;
+  /** What a click on one opens. */
   Editor: ComponentType<{ schedule: Scheduled; onClose: () => void }>;
 }) {
   const view = useView();

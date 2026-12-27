@@ -35,10 +35,12 @@ export function EditCategoriesSheet({
   startAt,
 }: {
   groups: CategoryGroup[];
-  hidden: Category[] /** What to ask before a change that hides something still holding money (edit-list.tsx askHide); null asks nothing. */;
+  hidden: Category[];
+  /** What to ask before a change that hides something still holding money (edit-list.tsx askHide); null asks nothing. */
   asksHide: (change: Change) => Confirm | null;
   onChange: (change: Change) => Saved | undefined;
-  onClose: () => void /** Open on this category's page, the list behind it. */;
+  onClose: () => void;
+  /** Open on this category's page, the list behind it. */
   startAt?: string;
 }) {
   const sheet = useRef<IosSheet>(null);
