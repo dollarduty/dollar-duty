@@ -3,7 +3,7 @@
 // about, and its schedules. Drawn whole, over a budget made here.
 import { act } from '../support/render';
 import { click, closePage, key, openPage, settle } from '../support/desktop-page';
-import { createElement } from 'react';
+import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AccountPage } from '../../src/desktop/accounts/AccountPage';
 
@@ -273,5 +273,71 @@ describe('a change to the ticked rows', () => {
     await key({ key: 'c' });
     expect(row('T2').querySelector('.dd-cleared')?.getAttribute('aria-label')).toMatch(/^Cleared/);
     expect(ids('.selected')).toEqual(deselectOnSave ? [] : ['T2']);
+  });
+});
+
+describe('the register menu’s columns', () => {
+  const SAVINGS = [
+    { ...BUDGET[0], entityId: 'SAV', accountName: 'Savings', sortableIndex: 1 },
+    tx('V1', '2026-10-05', -3, { accountId: 'SAV', checkNumber: '77' }),
+  ];
+  let show: (accountId: string) => void;
+  /** One page kept while its register changes, so nothing is read afresh by a new page. */
+  function Registers() {
+    const [accountId, setAccountId] = useState('CHK');
+    show = setAccountId;
+    return createElement(AccountPage, { accountId, loanChart: () => null, scheduleEditor: () => null });
+  }
+  const openBoth = async () => {
+    host = await openPage([...FEW, ...SAVINGS], createElement(Registers));
+  };
+  const goTo = async (accountId: string) => {
+    await act(() => show(accountId));
+    await settle();
+  };
+  const choose = async (words: string) => {
+    await click(host.querySelector('button[aria-label="Account menu"]'));
+    await click([...document.querySelectorAll('[role="menuitem"]')].find((i) => i.textContent?.trim() === words));
+  };
+  /** The width of the table in columns, in its head and in each of its rows. */
+  const widths = () => [...host.querySelectorAll('thead tr, tr[data-split-of]')].map((tr) => tr.children.length);
+
+  it('come and go at once, in the head and in every row', async () => {
+    await openBoth();
+    const before = widths();
+    await choose('Show Running Balance column');
+    expect(head('Balance') ?? head('Running Balance')).toBeDefined();
+    expect(widths()).toEqual(before.map((n) => n + 1));
+    expect(row('T4').textContent).toContain('42.50');
+    await choose('Hide Running Balance column');
+    await choose('Hide Flag column');
+    expect(widths()).toEqual(before.map((n) => n - 1));
+  });
+
+  it('are each register’s own when the page goes from one to another', async () => {
+    await openBoth();
+    const before = widths()[0];
+    await choose('Hide Flag column');
+    await goTo('SAV');
+    expect(ids()).toEqual(['V1']);
+    expect(widths()).toEqual([before, before]);
+    await goTo('CHK');
+    expect(widths()).toEqual(Array(5).fill(before - 1));
+  });
+
+  it('are given to every account at once', async () => {
+    await openBoth();
+    // Savings has a choice of its own, which the other account's takes the place of.
+    await goTo('SAV');
+    await choose('Hide Cleared column');
+    await goTo('CHK');
+    await choose('Show Check Number column');
+    const chosen = widths()[0];
+    await choose('Use these columns in every account');
+    expect(widths()).toEqual(Array(5).fill(chosen));
+    await goTo('SAV');
+    expect(widths()).toEqual([chosen, chosen]);
+    expect(row('V1').textContent).toContain('77');
+    expect(row('V1').querySelector('.dd-cleared')).not.toBeNull();
   });
 });

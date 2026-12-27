@@ -70,12 +70,12 @@ const BUDGET: Record<string, unknown>[] = [
 ];
 
 let host: HTMLElement;
-const open = async () => {
+const open = async (accountId = 'CHK') => {
   // Wide enough for the Memo column.
   (window as unknown as { happyDOM: { setViewport(v: object): void } }).happyDOM.setViewport({ width: 1600 });
   host = await openPage(
     BUDGET,
-    createElement(AccountPage, { accountId: 'CHK', loanChart: () => null, scheduleEditor: () => null }),
+    createElement(AccountPage, { accountId, loanChart: () => null, scheduleEditor: () => null }),
   );
 };
 afterEach(async () => {
@@ -373,4 +373,26 @@ it('a row is drawn again for its own tick or edit, not for its neighbour’s', a
   drawn.length = 0;
   await click(cell('T3', 'date'));
   expect(new Set(drawn)).toEqual(new Set(['T3']));
+});
+
+describe('ticking a row on the register’s page', () => {
+  // As the page is opened: with the columns as they start, with every optional one on, and over every account.
+  it.each([
+    ['an account', 'CHK', {}],
+    ['an account with Running Balance on', 'CHK', { balance: true, check: true }],
+    ['All accounts', 'all', {}],
+  ])('draws that row again and no other: %s', async (_, accountId, columns) => {
+    localStorage.setItem('dd.desktop.registerColumns', JSON.stringify({ [accountId]: columns }));
+    await open(accountId);
+    expect(new Set(drawn)).toEqual(new Set(['R2', 'R1', 'S1', 'T3', 'T2', 'T1']));
+    drawn.length = 0;
+    await click(row('T2').querySelector('input[type="checkbox"]'));
+    expect(selected()).toEqual(['T2']);
+    expect(new Set(drawn)).toEqual(new Set(['T2']));
+    drawn.length = 0;
+    // A second tick, with the first row still ticked.
+    await click(row('T3').querySelector('input[type="checkbox"]'));
+    expect(selected()).toEqual(['T2', 'T3']);
+    expect(new Set(drawn)).toEqual(new Set(['T3']));
+  });
 });

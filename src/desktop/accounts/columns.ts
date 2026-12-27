@@ -3,7 +3,7 @@
 // Balance off), and whether reconciled transactions show (at first they do). On under new YNAB's rules too, though its own
 // register starts with them hidden: one that leaves rows out unasked looks like missing data. Kept in this
 // browser, not in the budget, as desktop keeps them on its computer.
-import { createContext, useContext, useState } from 'react';
+import { createContext, useContext, useMemo, useState } from 'react';
 
 export interface Columns {
   /** Each transaction's flag, and the menu that sets it. */
@@ -87,7 +87,8 @@ export function everyRegister(saved: Saved, columns: Columns): Saved {
 /** A register's settings; a way to change them; and one to give every register its choice of columns. This browser remembers them. */
 export function useRegisterColumns(register: string): [Columns, (next: Columns) => void, () => void] {
   const [saved, setSaved] = useState<Saved>(read);
-  const columns = columnsOf(saved, register);
+  // The same object until a setting or the register changes: every row reads the columns, and a new object draws them all again.
+  const columns = useMemo(() => columnsOf(saved, register), [saved, register]);
   const keep = (all: Saved) => {
     setSaved(all);
     write(all);
