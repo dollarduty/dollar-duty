@@ -9,35 +9,41 @@
 //   transactions, so no money changes place.
 import { addMonths } from '../core/months';
 import type { AccountType } from '../core/schema';
-import { idFromSeed } from '../budget/changes';
 import { type ActualMonthFigures, actualFirstMonth, actualMonths } from './actual-math';
 import { actualDatesRefused } from './import-dates';
+import {
+  type CategoryRules,
+  categoryRules,
+  guid,
+  INCOME,
+  milli,
+  NEXT_MONTH_INCOME,
+  type PayeeBook,
+  payeeBook,
+  plural,
+  transactionsOf,
+} from './actual-transactions';
 import { pairTransfers } from './actual-transfers';
-import type { ActualBudget, ActualRecurrence, ActualSchedule, ActualTransaction } from './actual-types';
+import type {
+  ActualBudget,
+  ActualCategory,
+  ActualCategoryGroup,
+  ActualRecurrence,
+  ActualSchedule,
+  ActualTransaction,
+} from './actual-types';
 import type {
   NynabAccount,
   NynabBudget,
   NynabCategory,
+  NynabCategoryGroup,
   NynabFrequency,
   NynabMonth,
-  NynabPayee,
   NynabScheduled,
-  NynabSubtransaction,
   NynabTransaction,
 } from '../core/nynab-types';
 
 const INTERNAL = 'actual/internal';
-const INCOME = 'actual/income';
-const NEXT_MONTH_INCOME = 'actual/income-next-month';
-
-/** Hundredths, as Actual keeps every currency's money, in milliunits. */
-const milli = (hundredths: number) => hundredths * 10;
-/** A memo with a category's name in front, as a bank file's unknown category goes (importing.ts). */
-const named = (name: string, memo: string) => (memo.trim() ? `${name} - ${memo.trim()}` : name);
-const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString('en')} ${n === 1 ? one : many}`;
-/** YNAB 4's ids are GUIDs, as Actual's nearly always are; one that isn't gets one made from it. */
-const guid = (id: string) =>
-  /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? id : idFromSeed(`actual/${id}`);
 
 const currencyOf = (src: ActualBudget): NynabBudget['currency_format'] =>
   src.preferences.currencyCode ? { iso_code: src.preferences.currencyCode, decimal_digits: 2 } : null;
@@ -102,15 +108,11 @@ export function actualToNynab(
 ): NynabBudget {
   const refused = actualDatesRefused(src, today);
   if (refused) return refusedBudget(src, refused);
-  const dropped: string[] = [];
-  const changed: string[] = [];
   const tracking = src.preferences.budgetType === 'tracking';
   const groupIds = new Set(src.categoryGroups.map((g) => g.id));
   const categories = src.categories.filter((c) => groupIds.has(c.groupId));
-  const incomeName = new Map(categories.filter((c) => c.isIncome).map((c) => [c.id, c.name.trim()]));
   const expense = new Set(categories.filter((c) => !c.isIncome).map((c) => c.id));
   const onBudget = new Map(src.accounts.map((a) => [a.id, !a.offBudget]));
-  const accountName = new Map(src.accounts.map((a) => [a.id, a.name.trim()]));
 
   // Actual's figures. A tracking budget has none of this kind: worked out as if nothing was budgeted, they still check
   // that every category's money comes out right.
@@ -124,148 +126,14 @@ export function actualToNynab(
   };
   const through = lastMonth(src, budgeted, tracking, today);
   const figures = actualMonths(counted, today, through);
-  const holds = new Map(figures.map((m) => [m.month, m.heldIncome]));
   const unbudgeted = budgetLeftOut(src, tracking, first, expense);
-  dropped.push(...unbudgeted.dropped);
-  changed.push(...unbudgeted.changed);
 
+  // The transactions come before the schedules: each adds the payees it needs, in that order.
+  const rules = categoryRules(categories, figures);
+  const payees = payeeBook(src);
   const transfers = pairTransfers(src.transactions, onBudget);
-
-  // Transactions. The income category's name goes where a bank file's unknown category does (importing.ts): "<name> - <memo>".
-  const noted = { income: 0 };
-  /** `month` is null for a schedule, whose income is this month's. */
-  const categoryOf = (id: string | null, month: string | null): string | null =>
-    id === null
-      ? null
-      : incomeName.has(id)
-        ? month && holds.get(month)?.has(id)
-          ? NEXT_MONTH_INCOME
-          : INCOME
-        : expense.has(id)
-          ? id
-          : null;
-  const memoOf = (memo: string, id: string | null, onBudgetHere: boolean): string => {
-    const name = id !== null && onBudgetHere ? incomeName.get(id) : undefined;
-    if (!name) return memo;
-    noted.income++;
-    return named(name, memo);
-  };
-
-  const payees: NynabPayee[] = src.payees.map((p) => ({ id: p.id, name: p.name, deleted: false }));
-  const payeeName = new Map(src.payees.map((p) => [p.id, p.name.trim()]));
-  const accountPayees = new Set<string>();
-  /** A plain transaction's payee; for a transfer that can't be one, the other account's name. */
-  const payeeOf = (x: { payeeId: string | null; transferAccountId: string | null }): string | null => {
-    const name = x.transferAccountId ? accountName.get(x.transferAccountId) : undefined;
-    if (!name) return x.payeeId;
-    const id = `actual/account/${x.transferAccountId}`;
-    if (!accountPayees.has(id)) {
-      accountPayees.add(id);
-      payees.push({ id, name, deleted: false });
-    }
-    return id;
-  };
-
-  const transactions: NynabTransaction[] = [];
-  const subtransactions: NynabSubtransaction[] = [];
-  const uncategorizedIn = new Map<string, number>();
-  let unevenSplits = 0;
-  let linePayees = 0;
-  let bankIds = 0;
-  for (const t of src.transactions) {
-    const date = transfers.dateOf(t);
-    const month = date.slice(0, 7);
-    const here = onBudget.get(t.accountId) ?? false;
-    if (t.importedId) bankIds++;
-    // Actual counts a split's lines, not its own amount, where the two differ.
-    const amount = t.isSplit ? t.splits.reduce((n, s) => n + s.amount, 0) : t.amount;
-    if (t.isSplit && amount !== t.amount) unevenSplits++;
-    // YNAB 4 keeps one memo for a transfer's two sides, so an income category on either side names itself on both.
-    const other = transfers.otherSide(t.id);
-    const fromOther =
-      other && !other.isLine && !(here && t.categoryId) && onBudget.get(other.accountId)
-        ? incomeName.get(other.categoryId ?? '')
-        : undefined;
-    // Splitting a transaction on Actual's screens moves its payee to the lines (loot-core/src/shared/transactions.ts,
-    // splitTransaction). YNAB 4's lines have none, so the split gets the first line's back, and a line paid to someone else says who.
-    const splitPayee = t.isSplit
-      ? (t.payeeId ?? t.splits.find((s) => s.payeeId && !s.transferAccountId)?.payeeId ?? null)
-      : null;
-    const none = (n: number) => here && uncategorizedIn.set(month, (uncategorizedIn.get(month) ?? 0) + n);
-    transactions.push({
-      id: guid(t.id),
-      date,
-      amount: milli(amount),
-      memo: fromOther
-        ? named(fromOther, other?.memo ?? '')
-        : t.startingBalance || t.isSplit
-          ? t.memo
-          : memoOf(t.memo, t.categoryId, here),
-      cleared: t.reconciled ? 'reconciled' : t.cleared ? 'cleared' : 'uncleared',
-      approved: true,
-      account_id: t.accountId,
-      payee_id: other ? null : payeeOf(t.isSplit ? { ...t, payeeId: splitPayee } : t),
-      category_id: t.isSplit ? null : categoryOf(t.categoryId, t.date.slice(0, 7)),
-      transfer_account_id: other?.accountId ?? null,
-      transfer_transaction_id: other ? guid(other.id) : null,
-      deleted: false,
-    });
-    if (!t.isSplit) {
-      if (categoryOf(t.categoryId, month) === null) none(t.amount);
-      continue;
-    }
-    for (const s of t.splits) {
-      const lineOther = transfers.otherSide(s.id);
-      const category = categoryOf(s.categoryId, month);
-      if (category === null) none(s.amount);
-      const paidTo =
-        s.payeeId && !s.transferAccountId && s.payeeId !== splitPayee ? payeeName.get(s.payeeId) : undefined;
-      if (paidTo) linePayees++;
-      subtransactions.push({
-        id: guid(s.id),
-        transaction_id: guid(t.id),
-        amount: milli(s.amount),
-        memo: memoOf(paidTo ? named(paidTo, s.memo) : s.memo, s.categoryId, here),
-        payee_id: null,
-        category_id: category,
-        transfer_account_id: lineOther?.accountId ?? null,
-        transfer_transaction_id: lineOther ? guid(lineOther.id) : null,
-        deleted: false,
-      });
-    }
-  }
-  if (noted.income && incomeName.size)
-    changed.push(
-      `Income categories are one in YNAB4, Income: the name of each is at the front of the memo on ${plural(noted.income, 'transaction or split line', 'transactions and split lines')}.`,
-    );
-  if (linePayees)
-    changed.push(
-      `YNAB4’s split lines have no payee of their own: where a line’s isn’t the split’s, its name is at the front of the memo, on ${plural(linePayees, 'line')}.`,
-    );
-  if (transfers.unlinked)
-    changed.push(
-      `${plural(transfers.unlinked, 'transfer side')} YNAB4 can’t link to the other (it is missing, or the two don’t match) came in as plain transactions, with the other account as payee.`,
-    );
-  if (transfers.redated)
-    changed.push(
-      `${plural(transfers.redated, 'transfer')} had a different date on each side; YNAB4 keeps one for both.`,
-    );
-  if (unevenSplits)
-    changed.push(
-      `${plural(unevenSplits, 'split')} whose lines don’t add up to its amount came in as the total of the lines, which is what Actual counts in the account.`,
-    );
-  if (bankIds) dropped.push(`The bank’s own ids on ${plural(bankIds, 'imported transaction')}.`);
-
-  // Categories, with Actual's income group replaced by YNAB's own (the writer makes that YNAB 4's income).
-  const note = (id: string) => noteOn(src.notes, id);
-  const incomeNotes =
-    src.categoryGroups.filter((g) => g.isIncome && note(g.id)).length +
-    [...incomeName.keys()].filter((id) => note(id)).length;
-  if (incomeNotes)
-    dropped.push(`Notes of ${plural(incomeNotes, 'income category or group', 'income categories and groups')}.`);
-  const own = src.categoryGroups.filter(
-    (g) => categories.some((c) => c.groupId === g.id && !c.isIncome) || !g.isIncome,
-  );
+  const entries = transactionsOf(src.transactions, transfers, onBudget, rules, payees);
+  const { transactions, subtransactions } = entries;
 
   // Months, from the first with anything in it: what was budgeted, and Actual's figures to check against.
   const used =
@@ -275,83 +143,22 @@ export function actualToNynab(
     ].sort()[0] ?? through;
   const { months, held, uncategorized } = monthsOf(
     figures.filter((m) => m.month >= used),
-    uncategorizedIn,
+    entries.uncategorizedIn,
     src.notes,
   );
-  const written = new Set(months.map((m) => m.month.slice(0, 7)));
-  const lostNotes = Object.keys(src.notes).filter(
-    (id) => /^budget-\d{4}-\d{2}$/.test(id) && !written.has(id.slice('budget-'.length)),
-  ).length;
-  if (lostNotes)
-    dropped.push(`Notes of ${plural(lostNotes, 'month')} with nothing else in ${lostNotes === 1 ? 'it' : 'them'}.`);
-  const handHeld = Object.values(held).filter(Boolean).length;
-  if (handHeld)
-    changed.push(
-      `Money you held for later in ${plural(handHeld, 'month')} is in that month’s Available to Budget, since YNAB4 can’t hold any. Later months are the same.`,
-    );
 
   const schedules = schedulesOf(src.schedules, src.transactions, today, onBudget);
-  dropped.push(...schedules.dropped);
-  changed.push(...schedules.changed);
-  const scheduled = schedules.kept.map(
-    ({ schedule: s, accountId, transferAccountId, date, frequency, remind }): NynabScheduled => ({
-      id: s.id,
-      date_first: date,
-      date_next: date,
-      frequency,
-      amount: milli(s.amount),
-      memo: memoOf(s.memo, s.hasSplits ? null : s.categoryId, onBudget.get(accountId) ?? false),
-      account_id: guid(accountId),
-      payee_id: transferAccountId ? null : payeeOf(s),
-      category_id: s.hasSplits ? null : categoryOf(s.categoryId, null),
-      transfer_account_id: transferAccountId ? guid(transferAccountId) : null,
-      deleted: false,
-      remind,
-    }),
-  );
-  if (src.unread.rules) dropped.push(`${plural(src.unread.rules, 'rule')} (for payees, categories and the like).`);
-  if (src.unread.templates)
-    dropped.push(
-      `Budget templates and goals of ${plural(src.unread.templates, 'category', 'categories')}. Those written in a category’s note are still in it.`,
-    );
-  if (src.unread.payeeLocations) dropped.push(`${plural(src.unread.payeeLocations, 'payee location')}.`);
+  const scheduled = scheduledOf(schedules.kept, onBudget, rules, payees);
 
   return {
     id: 'actual',
     name: src.name,
     currency_format: currencyOf(src),
     date_format: src.preferences.dateFormat ? { format: src.preferences.dateFormat.toUpperCase() } : null,
-    accounts: src.accounts.map((a): NynabAccount => {
-      const mine = transactions.filter((t) => t.account_id === a.id);
-      const sum = (cleared: boolean) =>
-        mine.reduce((n, t) => ((t.cleared !== 'uncleared') === cleared ? n + t.amount : n), 0);
-      const reconciled = Number(a.lastReconciled);
-      return {
-        id: guid(a.id),
-        name: a.name,
-        type: a.offBudget ? 'otherAsset' : 'checking',
-        ynab4Type: types[a.id] ?? actualAccountType(a.offBudget),
-        on_budget: !a.offBudget,
-        closed: a.closed,
-        note: note(`account-${a.id}`),
-        balance: sum(true) + sum(false),
-        cleared_balance: sum(true),
-        uncleared_balance: sum(false),
-        last_reconciled_at:
-          a.lastReconciled && Number.isFinite(reconciled) && reconciled > 0 ? new Date(reconciled).toISOString() : null,
-        deleted: false,
-      };
-    }),
-    payees,
-    category_groups: [
-      { id: INTERNAL, name: 'Internal Master Category', hidden: false, internal: true, deleted: false },
-      ...own.map((g) => ({ id: g.id, name: g.name, hidden: g.hidden, note: note(g.id), deleted: false })),
-    ],
-    categories: [
-      categoryIn(INTERNAL, INCOME, 'Inflow: Ready to Assign', note(INCOME)),
-      categoryIn(INTERNAL, NEXT_MONTH_INCOME, 'Next month', note(NEXT_MONTH_INCOME)),
-      ...categories.filter((c) => !c.isIncome).map((c) => categoryIn(c.groupId, c.id, c.name, note(c.id), c.hidden)),
-    ],
+    accounts: accountsOf(src, transactions, types),
+    payees: [...payees.payees],
+    category_groups: groupsOf(src.categoryGroups, categories, src.notes),
+    categories: categoriesOf(categories, src.notes),
     months,
     transactions: transactions.map((t) => ({
       ...t,
@@ -364,8 +171,119 @@ export function actualToNynab(
     })),
     scheduled_transactions: scheduled,
     scheduled_subtransactions: [],
-    from: { app: 'Actual', tracking, nextMonthIncome: NEXT_MONTH_INCOME, held, uncategorized, dropped, changed },
+    from: {
+      app: 'Actual',
+      tracking,
+      nextMonthIncome: NEXT_MONTH_INCOME,
+      held,
+      uncategorized,
+      dropped: [
+        ...unbudgeted.dropped,
+        ...entries.dropped,
+        ...notesLeftOut(src, categories, months),
+        ...schedules.dropped,
+        ...unreadLeftOut(src.unread),
+      ],
+      changed: [...unbudgeted.changed, ...entries.changed, ...heldWords(held), ...schedules.changed],
+    },
   };
+}
+
+/** The accounts, with the balances `transactions` give them, which are by Actual's account ids. */
+function accountsOf(
+  src: ActualBudget,
+  transactions: readonly NynabTransaction[],
+  types: Readonly<Record<string, AccountType>>,
+): NynabAccount[] {
+  return src.accounts.map((a) => {
+    const mine = transactions.filter((t) => t.account_id === a.id);
+    const sum = (cleared: boolean) =>
+      mine.reduce((n, t) => ((t.cleared !== 'uncleared') === cleared ? n + t.amount : n), 0);
+    // Invalid, its time NaN, for text that is no number or one past what a date holds.
+    const reconciled = new Date(Number(a.lastReconciled));
+    return {
+      id: guid(a.id),
+      name: a.name,
+      type: a.offBudget ? 'otherAsset' : 'checking',
+      ynab4Type: types[a.id] ?? actualAccountType(a.offBudget),
+      on_budget: !a.offBudget,
+      closed: a.closed,
+      note: noteOn(src.notes, `account-${a.id}`),
+      balance: sum(true) + sum(false),
+      cleared_balance: sum(true),
+      uncleared_balance: sum(false),
+      last_reconciled_at: reconciled.getTime() > 0 ? reconciled.toISOString() : null,
+      deleted: false,
+    };
+  });
+}
+
+/** The groups, with Actual's income group replaced by YNAB's own (the writer makes that YNAB 4's income). */
+function groupsOf(
+  groups: readonly ActualCategoryGroup[],
+  categories: readonly ActualCategory[],
+  notes: ActualBudget['notes'],
+): NynabCategoryGroup[] {
+  const own = groups.filter((g) => categories.some((c) => c.groupId === g.id && !c.isIncome) || !g.isIncome);
+  return [
+    { id: INTERNAL, name: 'Internal Master Category', hidden: false, internal: true, deleted: false },
+    ...own.map((g) => ({ id: g.id, name: g.name, hidden: g.hidden, note: noteOn(notes, g.id), deleted: false })),
+  ];
+}
+
+/** YNAB's two income categories, which every one of Actual's goes to, then the rest. */
+function categoriesOf(categories: readonly ActualCategory[], notes: ActualBudget['notes']): NynabCategory[] {
+  return [
+    categoryIn(INTERNAL, INCOME, 'Inflow: Ready to Assign', noteOn(notes, INCOME)),
+    categoryIn(INTERNAL, NEXT_MONTH_INCOME, 'Next month', noteOn(notes, NEXT_MONTH_INCOME)),
+    ...categories
+      .filter((c) => !c.isIncome)
+      .map((c) => categoryIn(c.groupId, c.id, c.name, noteOn(notes, c.id), c.hidden)),
+  ];
+}
+
+/** The notes with nowhere to go: those on income categories and groups, and on months that aren't brought over. */
+function notesLeftOut(
+  src: ActualBudget,
+  categories: readonly ActualCategory[],
+  months: readonly NynabMonth[],
+): string[] {
+  const left: string[] = [];
+  const income = new Set(categories.filter((c) => c.isIncome).map((c) => c.id));
+  const incomeNotes =
+    src.categoryGroups.filter((g) => g.isIncome && noteOn(src.notes, g.id)).length +
+    [...income].filter((id) => noteOn(src.notes, id)).length;
+  if (incomeNotes)
+    left.push(`Notes of ${plural(incomeNotes, 'income category or group', 'income categories and groups')}.`);
+  const written = new Set(months.map((m) => m.month.slice(0, 7)));
+  const lostNotes = Object.keys(src.notes).filter(
+    (id) => /^budget-\d{4}-\d{2}$/.test(id) && !written.has(id.slice('budget-'.length)),
+  ).length;
+  if (lostNotes)
+    left.push(`Notes of ${plural(lostNotes, 'month')} with nothing else in ${lostNotes === 1 ? 'it' : 'them'}.`);
+  return left;
+}
+
+/** What becomes of the money held by hand, for the report. */
+function heldWords(held: Readonly<Record<string, number>>): string[] {
+  const months = Object.values(held).filter(Boolean).length;
+  return months
+    ? [
+        `Money you held for later in ${plural(months, 'month')} is in that month’s Available to Budget, since YNAB4 can’t hold any. Later months are the same.`,
+      ]
+    : [];
+}
+
+/** What the export has that isn't read, for the report. */
+function unreadLeftOut(unread: ActualBudget['unread']): string[] {
+  const left: string[] = [];
+  if (unread.rules) left.push(`${plural(unread.rules, 'rule')} (for payees, categories and the like).`);
+  if (unread.templates)
+    left.push(
+      `Budget templates and goals of ${plural(unread.templates, 'category', 'categories')}. Those written in a category’s note are still in it.`,
+    );
+  if (unread.payeeLocations) left.push(`${plural(unread.payeeLocations, 'payee location')}.`);
+  return left;
 }
 
 /** What was budgeted that doesn't come over, for the report. */
@@ -467,6 +385,29 @@ type KeptSchedule = {
   /** It only reminds: Actual doesn't enter it by itself. */
   remind: boolean;
 };
+
+/** The schedules in new YNAB's shape. Those that need an account as payee have it added to the payee book. */
+function scheduledOf(
+  kept: readonly KeptSchedule[],
+  onBudget: ReadonlyMap<string, boolean>,
+  rules: CategoryRules,
+  { payeeOf }: PayeeBook,
+): NynabScheduled[] {
+  return kept.map(({ schedule: s, accountId, transferAccountId, date, frequency, remind }) => ({
+    id: s.id,
+    date_first: date,
+    date_next: date,
+    frequency,
+    amount: milli(s.amount),
+    memo: rules.memoOf(s.memo, s.hasSplits ? null : s.categoryId, onBudget.get(accountId) ?? false).text,
+    account_id: guid(accountId),
+    payee_id: transferAccountId ? null : payeeOf(s),
+    category_id: s.hasSplits ? null : rules.categoryOf(s.categoryId, null),
+    transfer_account_id: transferAccountId ? guid(transferAccountId) : null,
+    deleted: false,
+    remind,
+  }));
+}
 
 /** The schedules YNAB 4 can hold, and for the report, what is left out and what isn't exactly as it was. */
 function schedulesOf(
