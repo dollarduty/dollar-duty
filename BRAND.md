@@ -6,7 +6,7 @@ The artwork is:
 
 - `src/assets/brand`
 - the drawings in `src/assets/landing` (`.svg` files and `peek.json`)
-- the icons and launch pictures in `public` and `public/splash`
+- the icons and launch pictures in `public` and `public/splash`, and the picture a shared link shows, in `public/social`
 - the same drawings wherever else they appear in this repo
 
 You may:
