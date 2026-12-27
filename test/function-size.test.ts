@@ -9,7 +9,6 @@ const LIMIT = 200;
 /** The functions already longer, with their lines: each may only get shorter, and leaves the list once it is within the limit. */
 const LONGER: Record<string, number> = {
   'src/desktop/accounts/AccountPage.tsx AccountPage': 216,
-  'src/desktop/accounts/ImportDialog.tsx ImportDialog': 253,
   'src/desktop/accounts/LoanPanel.tsx LoanPanel': 207,
   'src/desktop/accounts/NewTransactionCells.tsx NewTransactionCells': 229,
   'src/desktop/accounts/TransactionRow.tsx TransactionRow': 239,
@@ -42,7 +41,7 @@ const LONGER: Record<string, number> = {
   'src/ui/shell/launch/mascot.ts drawCloseup': 221,
   'src/ui/shell/screen.tsx Main': 275,
   'src/ui/tabs/accounts/accounts-view.tsx AccountsTab': 300,
-  'src/ui/tabs/accounts/import-sheet.tsx ImportSheet': 287,
+  'src/ui/tabs/accounts/import-sheet.tsx ImportSheet': 205,
   'src/ui/tabs/activity/activity-view.tsx ActivityTab': 324,
   'src/ui/tabs/budget/assign-sheet.tsx AssignSheet': 308,
   'src/ui/tabs/budget/budget-sheets.tsx MoveMoneySheet': 295,

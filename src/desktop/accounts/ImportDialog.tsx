@@ -2,23 +2,17 @@
 // the account it goes into (or Skip), the date format when the file's dates allow more than one, Swap with Payees,
 // Import memos, and the transactions dated before the account's start; a preview of what each row will do; then
 // desktop's results. The rules, words and rows are the engine's (src/engine/edit/import.ts), the same as the phone's.
-import { useMemo, useState } from 'react';
-import { importCounts, type ImportPreview, transferCounts } from '../../engine/budget/changes';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
+import type { ImportPreview } from '../../engine/budget/changes';
 import {
+  createFileImport,
   DATE_ORDER_NAMES,
   type FileAccount,
-  type ImportChoices,
   importCategory,
-  importChange,
-  importPlan,
-  importResults,
   missingCategory,
   OUTCOME_NAMES,
-  rememberAccount,
-  rememberedAccount,
-  startingChoices,
 } from '../../engine/edit';
-import { useChange, useDevice, useOpenBudget, useReads, useView } from '../data/context';
+import { useBudgets, useDevice, useOpenBudget, useView } from '../data/context';
 import { Button, Dialog, Select, Stack, Text } from '../kit';
 import { Money } from '../ui/Money';
 import { failureWords } from '../../engine/words/problem';
@@ -39,24 +33,12 @@ function CategoryShown({
   return 'name' in c ? c.name : <Text style={{ color: 'var(--d-muted)' }}>{missingCategory(c.missing)}</Text>;
 }
 
-interface Result {
-  label: string;
-  into: string | null;
-  lines: string[];
-}
-
 function storage(): Storage | null {
   try {
     return window.localStorage;
   } catch {
     return null;
   }
-}
-
-/** The account a file went into, for the next one of its kind (a browser that refuses storage keeps none). */
-function remember(budget: string, file: FileAccount, accountId: string): void {
-  const store = storage();
-  if (store) rememberAccount(store, budget, file.account, accountId);
 }
 
 export function ImportDialog({
@@ -72,83 +54,24 @@ export function ImportDialog({
 }) {
   const view = useView();
   const open = useOpenBudget();
-  const reads = useReads();
-  const change = useChange();
+  const budgets = useBudgets();
   const { bank } = useDevice();
-  const accounts = view.accounts;
-  const [at, setAt] = useState(0);
-  const [results, setResults] = useState<Result[]>([]);
-  const [problem, setProblem] = useState('');
-  const file = files[at] as FileAccount | undefined;
-  const firstTarget = (f: FileAccount) => {
+  // Read as each file starts: the page's account going away underneath doesn't start the import over.
+  const pageAccount = useRef(accountId);
+  pageAccount.current = accountId;
+  const model = useMemo(() => {
     const store = storage();
-    return (
-      (store &&
-        rememberedAccount(
-          store,
-          open.path,
-          f.account,
-          accounts.map((a) => a.id),
-        )) ??
-      accountId ??
-      accounts[0]?.id ??
-      SKIP
-    );
-  };
-  const [target, setTarget] = useState(() => (file ? firstTarget(file) : SKIP));
-  const [choices, setChoices] = useState<ImportChoices | null>(() =>
-    file ? startingChoices(file, view.currency.dateLocale) : null,
-  );
-
-  const plan = useMemo(
-    () =>
-      file && choices && target
-        ? importPlan(file.account, file.kind, choices, target, view.currency.locale, view.currency.digits)
-        : null,
-    [file, choices, target, view.currency],
-  );
-  const preview = useMemo<ImportPreview | null>(() => (plan ? reads.importPreview(plan) : null), [reads, plan]);
-  // How many are before the start, whether or not they're included.
-  const beforeStart = useMemo(
-    () =>
-      plan
-        ? (reads
-            .importPreview({ ...plan, includeBeforeStart: false })
-            ?.rows.filter((r) => r.outcome.kind === 'before-start').length ?? 0)
-        : 0,
-    [reads, plan],
-  );
-
-  const next = (r: Result) => {
-    const done = [...results, r];
-    setResults(done);
-    setProblem('');
-    const n = at + 1;
-    setAt(n);
-    if (files[n]) {
-      setTarget(firstTarget(files[n]));
-      setChoices(startingChoices(files[n], view.currency.dateLocale));
-    }
-  };
-
-  const name = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
-
-  const doImport = () => {
-    if (!file || !plan || !preview) return;
-    const counts = importCounts(preview);
-    const saved = change(importChange(plan));
-    // Nothing new to import is no failure: desktop reports it as its results.
-    if (!saved.saved && counts.imported > 0) return setProblem(failureWords(saved.problem));
-    remember(open.path, file, plan.accountId);
-    bank.imported(open.path, file);
-    next({
-      label: file.label,
-      into: name(plan.accountId),
-      lines: importResults(counts, Boolean(preview.startingBalance), transferCounts(preview, name)),
+    return createFileImport(files, {
+      budget: open,
+      watch: budgets.watch,
+      store,
+      fallback: (accounts) => pageAccount.current ?? accounts[0]?.id ?? SKIP,
+      onImported: (file) => bank.imported(open.path, file),
     });
-  };
+  }, [files, open, budgets, bank]);
+  const { step, problem, results } = useSyncExternalStore(model.subscribe, model.get);
 
-  if (!file) {
+  if (!step) {
     return (
       <Dialog title="Import Results" width={520} onClose={onClose}>
         <Stack style={{ gap: 12 }}>
@@ -180,14 +103,12 @@ export function ImportDialog({
     );
   }
 
-  const rows = preview?.rows ?? [];
-  const count = rows.filter((r) => 'tx' in r.outcome).length;
-  const onBudget = accounts.find((a) => a.id === target)?.onBudget !== false;
+  const { file, target, choices, count, beforeStart } = step;
   return (
     <Dialog title="Import Transactions" width={760} onClose={onClose}>
       <Stack style={{ gap: 12 }}>
         <Text>
-          {files.length > 1 && `${at + 1} of ${files.length} · `}
+          {step.of > 1 && `${step.number} of ${step.of} · `}
           {target
             ? `${count} ${count === 1 ? 'transaction' : 'transactions'} will be imported from ${file.label} (${file.fileName}) into:`
             : `From ${file.label} (${file.fileName}):`}
@@ -196,60 +117,57 @@ export function ImportDialog({
           <Select
             aria-label="Import into"
             value={target}
-            onChange={setTarget}
-            options={[...accounts.map((a) => [a.id, a.name] as const), [SKIP, 'Skip this account'] as const]}
+            onChange={model.setTarget}
+            options={[...view.accounts.map((a) => [a.id, a.name] as const), [SKIP, 'Skip this account'] as const]}
           />
-          {file.account.orders.length > 1 && choices && (
+          {file.account.orders.length > 1 && (
             <Select
               aria-label="Date format"
               value={choices.order}
-              onChange={(order) => setChoices({ ...choices, order })}
+              onChange={(order) => model.setChoices({ order })}
               options={file.account.orders.map((o) => [o, DATE_ORDER_NAMES[o]] as const)}
             />
           )}
         </Stack>
-        {choices && (
-          <Stack row gap={16} style={{ flexWrap: 'wrap', fontSize: 'var(--fs-small)' }}>
+        <Stack row gap={16} style={{ flexWrap: 'wrap', fontSize: 'var(--fs-small)' }}>
+          <label>
+            <input
+              type="checkbox"
+              checked={choices.memos}
+              onChange={(e) => model.setChoices({ memos: e.target.checked })}
+            />{' '}
+            Import memos
+          </label>
+          <label title="Memos are imported into the payee field, and payees into the memo field.">
+            <input
+              type="checkbox"
+              checked={choices.swap}
+              onChange={(e) => model.setChoices({ swap: e.target.checked })}
+            />{' '}
+            Swap with Payees
+          </label>
+          {beforeStart > 0 && (
             <label>
               <input
                 type="checkbox"
-                checked={choices.memos}
-                onChange={(e) => setChoices({ ...choices, memos: e.target.checked })}
+                checked={choices.includeBeforeStart}
+                onChange={(e) => model.setChoices({ includeBeforeStart: e.target.checked })}
               />{' '}
-              Import memos
+              Include {beforeStart} {beforeStart === 1 ? 'transaction' : 'transactions'} dated before account start date
             </label>
-            <label title="Memos are imported into the payee field, and payees into the memo field.">
-              <input
-                type="checkbox"
-                checked={choices.swap}
-                onChange={(e) => setChoices({ ...choices, swap: e.target.checked })}
-              />{' '}
-              Swap with Payees
-            </label>
-            {preview?.canIncludeBeforeStart && beforeStart > 0 && (
-              <label>
-                <input
-                  type="checkbox"
-                  checked={choices.includeBeforeStart}
-                  onChange={(e) => setChoices({ ...choices, includeBeforeStart: e.target.checked })}
-                />{' '}
-                Include {beforeStart} {beforeStart === 1 ? 'transaction' : 'transactions'} dated before account start
-                date
-              </label>
-            )}
-          </Stack>
-        )}
-        {!onBudget && (
+          )}
+        </Stack>
+        {step.offBudget && (
           <Text style={{ fontSize: 'var(--fs-small)', color: 'var(--d-muted)' }}>
             Categories are left out: this account is off budget.
           </Text>
         )}
-        {target && !plan && (
+        {step.unreadable && (
           <Text style={{ color: 'var(--d-neg-fg)' }}>
-            Some dates in this file can't be read as {choices ? DATE_ORDER_NAMES[choices.order] : 'this format'}.
+            Some dates in this file can't be read as {DATE_ORDER_NAMES[choices.order]}.
           </Text>
         )}
-        {target && plan && (
+        {target && !step.unreadable && (
           <div style={{ maxHeight: 320, overflow: 'auto', border: '1px solid var(--d-line)', borderRadius: 6 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 'var(--fs-small)' }}>
               <thead>
@@ -271,7 +189,7 @@ export function ImportDialog({
                 </tr>
               </thead>
               <tbody>
-                {rows.map(({ row, outcome }) => (
+                {step.rows.map(({ row, outcome }) => (
                   <tr
                     key={row.ynabId}
                     style={{
@@ -295,15 +213,15 @@ export function ImportDialog({
             </table>
           </div>
         )}
-        {problem && <Text style={{ color: 'var(--d-neg-fg)' }}>{problem}</Text>}
+        {problem && <Text style={{ color: 'var(--d-neg-fg)' }}>{failureWords(problem)}</Text>}
         <Stack row justify="flex-end" gap={8}>
           <Button onPress={onClose}>Cancel</Button>
           {target ? (
-            <Button variant="primary" isDisabled={!plan || !preview} onPress={doImport}>
+            <Button variant="primary" isDisabled={!step.ready} onPress={model.importFile}>
               Import
             </Button>
           ) : (
-            <Button variant="primary" onPress={() => next({ label: file.label, into: null, lines: [] })}>
+            <Button variant="primary" onPress={model.skip}>
               Next
             </Button>
           )}

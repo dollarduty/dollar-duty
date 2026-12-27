@@ -216,7 +216,6 @@ export const LAYERS: Record<string, Rule> = {
     may: [
       'engine/budget/model',
       'engine/budget/plan',
-      'engine/budget/changes',
       'engine/budget/view',
       'engine/words',
       'engine/bank',
@@ -225,7 +224,7 @@ export const LAYERS: Record<string, Rule> = {
       'ui/kit',
       'ui/sheets/entry',
     ],
-    types: ['engine/budget/session'],
+    types: ['engine/budget/session', 'engine/budget/changes'],
     packages: ['react'],
   },
   // The landing page (the signed-out first screen): only its own pictures and the brand's mark.

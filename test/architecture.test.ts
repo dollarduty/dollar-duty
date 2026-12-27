@@ -163,7 +163,7 @@ test('the map has no circles, types included', () => {
 const MOST_FILES = 30;
 const MOST_NAMES = 80;
 /** Doors already wider, with how many names each lets out: that may only go down. */
-const WIDER: Record<string, number> = { 'engine/edit': 138 };
+const WIDER: Record<string, number> = { 'engine/edit': 124 };
 test('no engine folder holds too many files, or lets too many names out of its door', () => {
   const engine = Object.keys(LAYERS).filter((f) => f.startsWith('engine/'));
   const crowded = engine

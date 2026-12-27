@@ -2,35 +2,21 @@
 // turn, with the account it goes into (or Skip), the date format when the file's dates allow more than one, Import
 // Memos, Swap with Payees, and the transactions dated before the account's start; what each row will do; then desktop's
 // results. The rules, words and rows are the engine's (src/engine/edit/import.ts), the same as desktop's.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useSyncExternalStore } from 'react';
 import type { Account, Currency } from '../../../engine/budget/model';
-import { importCounts, transferCounts } from '../../../engine/budget/changes';
 import type { OpenBudget } from '../../../engine/budget/session';
 import {
+  createFileImport,
   DATE_ORDER_NAMES,
   type FileAccount,
   type ImportChoices,
   importCategory,
-  importChange,
-  importPlan,
-  importResults,
   missingCategory,
   OUTCOME_NAMES,
-  rememberAccount,
-  rememberedAccount,
-  startingChoices,
 } from '../../../engine/edit';
 import { CloseButton, ConfirmButton, type IosSheet, Section, SelectRow, useElementEvent } from '../../kit';
 import { useBudget, useDevice } from '../../context';
 import { failureWords } from '../../../engine/words/problem';
-
-interface Result {
-  label: string;
-  into: string | null;
-  lines: string[];
-  /** The import's Undo, while it is still the last thing done. The toast sits behind this sheet, so the results offer it. */
-  undo?: string;
-}
 
 function storage(): Storage | null {
   try {
@@ -38,12 +24,6 @@ function storage(): Storage | null {
   } catch {
     return null;
   }
-}
-
-/** The account a file went into, for the next one of its kind (a browser that refuses storage keeps none). */
-function remember(budget: string, file: FileAccount, accountId: string): void {
-  const store = storage();
-  if (store) rememberAccount(store, budget, file.account, accountId);
 }
 
 export function ImportSheet({
@@ -65,99 +45,29 @@ export function ImportSheet({
 }) {
   const sheet = useRef<IosSheet>(null);
   useElementEvent(sheet, 'closed', onClose);
-  const [at, setAt] = useState(0);
-  const [results, setResults] = useState<Result[]>([]);
-  const [problem, setProblem] = useState('');
-  const file = files[at] as FileAccount | undefined;
-  const firstTarget = (f: FileAccount) => {
-    const store = storage();
-    return (
-      (store &&
-        rememberedAccount(
-          store,
-          budget.path,
-          f.account,
-          accounts.map((a) => a.id),
-        )) ??
-      accountId
-    );
-  };
-  const [target, setTarget] = useState(() => (file ? firstTarget(file) : ''));
-  const [choices, setChoices] = useState<ImportChoices | null>(() =>
-    file ? startingChoices(file, currency.dateLocale) : null,
-  );
-  const view = budget.view();
-  // The receipt of each change this budget reports, so an import's Undo can be offered with its results.
   const budgets = useBudget();
   const { bank } = useDevice();
-  const lastUndo = useRef<string | null>(null);
-  useEffect(
-    () =>
-      budgets.watch((e) => {
-        if (e.budget !== budget.path) return;
-        for (const t of e.told)
-          lastUndo.current = t.kind === 'recorded' && t.done === 'transactions-imported' ? (t.entry ?? null) : null;
-      }),
-    [budgets, budget.path],
-  );
-
-  const plan = useMemo(
-    () =>
-      file && choices && target
-        ? importPlan(file.account, file.kind, choices, target, currency.locale, currency.digits)
-        : null,
-    [file, choices, target, currency],
-  );
-  // `view` is in the deps on purpose: a new view is a changed budget, previewed again.
-  const preview = useMemo(() => (plan ? budget.importPreview(plan) : null), [budget, view, plan]);
-  const beforeStart = useMemo(
-    () =>
-      plan
-        ? (budget
-            .importPreview({ ...plan, includeBeforeStart: false })
-            ?.rows.filter((r) => r.outcome.kind === 'before-start').length ?? 0)
-        : 0,
-    [budget, view, plan],
-  );
-
-  const name = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
-  const next = (r: Result) => {
-    setResults([...results, r]);
-    setProblem('');
-    const n = at + 1;
-    setAt(n);
-    if (files[n]) {
-      setTarget(firstTarget(files[n]));
-      setChoices(startingChoices(files[n], currency.dateLocale));
-    }
-  };
-  const doImport = () => {
-    if (!file || !plan || !preview) return;
-    const counts = importCounts(preview);
-    lastUndo.current = null;
-    const saved = budget.change(importChange(plan));
-    // Nothing new to import is no failure: desktop reports it as its results.
-    if (!saved.saved && counts.imported > 0) return setProblem(failureWords(saved.problem));
-    remember(budget.path, file, plan.accountId);
-    bank.imported(budget.path, file);
-    next({
-      label: file.label,
-      into: name(plan.accountId),
-      lines: importResults(counts, Boolean(preview.startingBalance), transferCounts(preview, name)),
-      undo: lastUndo.current ?? undefined,
+  const model = useMemo(() => {
+    const store = storage();
+    return createFileImport(files, {
+      budget,
+      watch: budgets.watch,
+      store,
+      fallback: () => accountId,
+      onImported: (file) => bank.imported(budget.path, file),
     });
-  };
-
-  const rows = preview?.rows ?? [];
-  const count = rows.filter((r) => 'tx' in r.outcome).length;
+  }, [files, budget, budgets, bank, accountId]);
+  const { step, problem, results } = useSyncExternalStore(model.subscribe, model.get);
+  const { categories } = budget.view();
+  const name = (id: string) => accounts.find((a) => a.id === id)?.name ?? '';
   return (
     <ios-sheet ref={sheet} label="Import Transactions">
       <ios-nav-stack>
         <CloseButton />
-        {file && target && <ConfirmButton label="Import" disabled={!plan || !preview} onClick={doImport} />}
-        <ios-page heading={file ? 'Import Transactions' : 'Import Results'}>
+        {step?.target && <ConfirmButton label="Import" disabled={!step.ready} onClick={model.importFile} />}
+        <ios-page heading={step ? 'Import Transactions' : 'Import Results'}>
           <div className="ios-page-body">
-            {!file && (
+            {!step && (
               <>
                 {problems.map((p) => (
                   <p key={p} className="ios-section-footer">
@@ -176,16 +86,8 @@ export function ImportSheet({
                       </div>
                     ))}
                     {r.undo && (
-                      <button
-                        type="button"
-                        className="ios-row tinted"
-                        onClick={() => {
-                          if (r.undo) budget.undoOrRedo(r.undo);
-                          setResults(
-                            results.map((x) => (x === r ? { ...x, undo: undefined, lines: ['Import undone.'] } : x)),
-                          );
-                        }}
-                      >
+                      // The toast sits behind this sheet, so the results offer it.
+                      <button type="button" className="ios-row tinted" onClick={() => model.undo(r)}>
                         Undo Import
                       </button>
                     )}
@@ -198,20 +100,20 @@ export function ImportSheet({
                 </Section>
               </>
             )}
-            {file && choices && (
+            {step && (
               <>
                 <p className="ios-section-footer">
-                  {files.length > 1 && `${at + 1} of ${files.length} · `}
-                  {target
-                    ? `${count} ${count === 1 ? 'transaction' : 'transactions'} will be imported from ${file.label} (${file.fileName}).`
-                    : `From ${file.label} (${file.fileName}).`}
+                  {step.of > 1 && `${step.number} of ${step.of} · `}
+                  {step.target
+                    ? `${step.count} ${step.count === 1 ? 'transaction' : 'transactions'} will be imported from ${step.file.label} (${step.file.fileName}).`
+                    : `From ${step.file.label} (${step.file.fileName}).`}
                 </p>
                 <Section>
                   <SelectRow
                     label="Import Into"
-                    value={target}
-                    shown={target ? name(target) : 'Skip this account'}
-                    onChange={setTarget}
+                    value={step.target}
+                    shown={step.target ? name(step.target) : 'Skip this account'}
+                    onChange={model.setTarget}
                   >
                     {accounts.map((a) => (
                       <option key={a.id} value={a.id}>
@@ -220,14 +122,14 @@ export function ImportSheet({
                     ))}
                     <option value="">Skip this account</option>
                   </SelectRow>
-                  {file.account.orders.length > 1 && (
+                  {step.file.account.orders.length > 1 && (
                     <SelectRow
                       label="Date Format"
-                      value={choices.order}
-                      shown={DATE_ORDER_NAMES[choices.order]}
-                      onChange={(v) => setChoices({ ...choices, order: v as ImportChoices['order'] })}
+                      value={step.choices.order}
+                      shown={DATE_ORDER_NAMES[step.choices.order]}
+                      onChange={(v) => model.setChoices({ order: v as ImportChoices['order'] })}
                     >
-                      {file.account.orders.map((o) => (
+                      {step.file.account.orders.map((o) => (
                         <option key={o} value={o}>
                           {DATE_ORDER_NAMES[o]}
                         </option>
@@ -240,9 +142,9 @@ export function ImportSheet({
                       type="checkbox"
                       {...{ switch: '' }}
                       role="switch"
-                      aria-checked={choices.memos}
-                      checked={choices.memos}
-                      onChange={(e) => setChoices({ ...choices, memos: e.currentTarget.checked })}
+                      aria-checked={step.choices.memos}
+                      checked={step.choices.memos}
+                      onChange={(e) => model.setChoices({ memos: e.currentTarget.checked })}
                     />
                   </label>
                   <label className="ios-row">
@@ -251,51 +153,47 @@ export function ImportSheet({
                       type="checkbox"
                       {...{ switch: '' }}
                       role="switch"
-                      aria-checked={choices.swap}
-                      checked={choices.swap}
-                      onChange={(e) => setChoices({ ...choices, swap: e.currentTarget.checked })}
+                      aria-checked={step.choices.swap}
+                      checked={step.choices.swap}
+                      onChange={(e) => model.setChoices({ swap: e.currentTarget.checked })}
                     />
                   </label>
-                  {preview?.canIncludeBeforeStart && beforeStart > 0 && (
+                  {step.beforeStart > 0 && (
                     <label className="ios-row">
                       <span className="ios-row-label grow">
-                        Include {beforeStart} {beforeStart === 1 ? 'transaction' : 'transactions'} dated before account
-                        start date
+                        Include {step.beforeStart} {step.beforeStart === 1 ? 'transaction' : 'transactions'} dated
+                        before account start date
                       </span>
                       <input
                         type="checkbox"
                         {...{ switch: '' }}
                         role="switch"
-                        aria-checked={choices.includeBeforeStart}
-                        checked={choices.includeBeforeStart}
-                        onChange={(e) => setChoices({ ...choices, includeBeforeStart: e.currentTarget.checked })}
+                        aria-checked={step.choices.includeBeforeStart}
+                        checked={step.choices.includeBeforeStart}
+                        onChange={(e) => model.setChoices({ includeBeforeStart: e.currentTarget.checked })}
                       />
                     </label>
                   )}
                 </Section>
-                {!target && (
+                {!step.target && (
                   <Section>
-                    <button
-                      type="button"
-                      className="ios-row tinted"
-                      onClick={() => next({ label: file.label, into: null, lines: [] })}
-                    >
+                    <button type="button" className="ios-row tinted" onClick={model.skip}>
                       Next
                     </button>
                   </Section>
                 )}
-                {target && accounts.find((a) => a.id === target)?.onBudget === false && (
+                {step.offBudget && (
                   <p className="ios-section-footer">Categories are left out: this account is off budget.</p>
                 )}
-                {target && !plan && (
+                {step.unreadable && (
                   <p className="ios-section-footer">
-                    Some dates in this file can't be read as {DATE_ORDER_NAMES[choices.order]}.
+                    Some dates in this file can't be read as {DATE_ORDER_NAMES[step.choices.order]}.
                   </p>
                 )}
-                {problem && <p className="ios-section-footer">{problem}</p>}
-                {target && plan && (
+                {problem && <p className="ios-section-footer">{failureWords(problem)}</p>}
+                {step.target && !step.unreadable && (
                   <Section title="Transactions">
-                    {rows.map(({ row, outcome }) => (
+                    {step.rows.map(({ row, outcome }) => (
                       <div
                         key={row.ynabId}
                         className="ios-row"
@@ -306,7 +204,7 @@ export function ImportSheet({
                           <span className="ios-row-subtitle">
                             {currency.date(row.date)} · {OUTCOME_NAMES[outcome.kind]}
                             {(() => {
-                              const c = importCategory(row, outcome, view.categories);
+                              const c = importCategory(row, outcome, categories);
                               return (
                                 c &&
                                 ('name' in c ? (

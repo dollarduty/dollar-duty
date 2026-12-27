@@ -43,7 +43,6 @@ export {
   coverOverbudget,
   editText,
   fromAvailable,
-  type MoveLeg,
   moveChange,
   moveChanges,
   overspendingChange,
@@ -63,7 +62,7 @@ export {
   statementBalance,
   typedBalance,
 } from './account';
-export { MATCH_WORDS, type Matches, reconcileMatches } from './reconcile-matches';
+export { MATCH_WORDS, reconcileMatches } from './reconcile-matches';
 export { renamedBy, renameOf } from './payee';
 export {
   currencyOfFormats,
@@ -82,7 +81,6 @@ export {
   ynab4Note,
 } from './formats';
 export {
-  budgetOrder,
   DATE_ORDER_NAMES,
   defaultChoices,
   type FileAccount,
@@ -92,30 +90,17 @@ export {
   startingChoices,
   type ImportChoices,
   importCategory,
-  importChange,
   importResults,
   missingCategory,
   OUTCOME_NAMES,
   importPlan,
   importRows,
   rememberKey,
-  swapsByItself,
   unmatchChange,
   ynabAmount,
 } from './import';
-export {
-  accountLabel,
-  DATE_ORDERS,
-  type DateOrder,
-  decodeImportFile,
-  defaultOrder,
-  type ImportFile,
-  type ImportKind,
-  importKind,
-  ImportProblem,
-  type RawAccount,
-  readImportFile,
-} from '../core/import-file';
+export { createFileImport } from './file-import';
+export { type DateOrder, importKind } from '../core/import-file';
 export { dayKey, dayPlaceholder, numericDate, typedDay } from './dates';
 export {
   NEW_BUDGET_CHOICES,
@@ -123,7 +108,6 @@ export {
   newBudget,
   newBudgetChoices,
   STARTER_CATEGORIES,
-  STARTER_NAME,
   starterBudget,
 } from './new-budget';
 export {
