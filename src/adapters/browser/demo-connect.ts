@@ -17,6 +17,7 @@ import { browserScreen, deviceView } from '../../engine/prefs/view';
 import { type KeyValue, memoryKeyValue, readJSON, scopedKeyValue } from '../../engine/kv';
 import { type BrowseIO, type Entity, grantingLocks, MemoryIO, StoreFailure, withSyncLock } from '../../engine/sync';
 import { createDropbox, signInErrorWords } from '../dropbox';
+import { browserBank } from './bank';
 import { builtInAppKey, DEFAULT_APP_KEY, SITE, STORAGE_PREFIX } from './config';
 import { VERIFIER_KEY } from './dropbox';
 import type { Phone } from './phone';
@@ -299,7 +300,7 @@ export function createConnectEnv(ports: { existingFolder: () => Promise<MemoryIO
 
   return {
     env,
-    device: { settings, builtInAppKey, storageKept: () => null, account, view, site: SITE },
+    device: { settings, builtInAppKey, storageKept: () => null, account, bank: browserBank(), view, site: SITE },
     storageBlocked: false,
   };
 }

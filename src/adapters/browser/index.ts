@@ -9,6 +9,7 @@ import { browserScreen, deviceView } from '../../engine/prefs/view';
 import { scopedKeyValue } from '../../engine/kv';
 import type { Phone } from './phone';
 import type { Env, Journal } from '../../engine/budget/session';
+import { browserBank } from './bank';
 import { DEFAULT_APP_KEY, DEMO, SITE, STORAGE_PREFIX, builtInAppKey } from './config';
 import { createDemoEnv } from './demo';
 import { accessEnded, accountEmail, completeSignIn, dropboxFolder, isSignedIn, signOut, startSignIn } from './dropbox';
@@ -111,7 +112,7 @@ export function createBrowserEnv(): Phone {
   const view = deviceView(phoneStorage, browserScreen);
   return {
     env,
-    device: { settings, builtInAppKey, storageKept: keptStorage, account, view, site: SITE },
+    device: { settings, builtInAppKey, storageKept: keptStorage, account, bank: browserBank(), view, site: SITE },
     get storageBlocked() {
       return phoneStorage.blocked;
     },

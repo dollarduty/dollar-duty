@@ -2,7 +2,8 @@
 import { useRef, useState } from 'react';
 import type { Account } from '../../engine/budget/model';
 import type { Change } from '../../engine/budget/changes';
-import { BANK_WORDS, reconcileChange, type Statement } from '../../engine/edit';
+import { BANK_WORDS } from '../../engine/bank';
+import { reconcileChange, type Statement } from '../../engine/edit';
 import { navigate } from '../ui/router';
 import { Button, Icon, Menu, Popover } from '../kit';
 import { EditAccount } from './AccountDialogs';

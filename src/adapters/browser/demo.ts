@@ -9,6 +9,7 @@ import { browserScreen, deviceView } from '../../engine/prefs/view';
 import { type KeyValue, memoryKeyValue, scopedKeyValue } from '../../engine/kv';
 import type { Phone } from './phone';
 import { type BrowseIO, type Entity, grantingLocks, MemoryIO, withSyncLock, writeEntries } from '../../engine/sync';
+import { browserBank } from './bank';
 import {
   builtInAppKey,
   DEMO_CONNECT,
@@ -91,7 +92,7 @@ export function createDemoEnv(): Phone {
   const view = deviceView(browserStorage, browserScreen);
   return {
     env,
-    device: { settings, builtInAppKey, storageKept: () => null, account, view, site: SITE },
+    device: { settings, builtInAppKey, storageKept: () => null, account, bank: browserBank(), view, site: SITE },
     storageBlocked: false,
   };
 }

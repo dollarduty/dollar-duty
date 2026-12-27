@@ -6,7 +6,9 @@ import { importCounts } from '../../src/engine/budget/changes/importing';
 import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
 import { previewImport } from '../../src/engine/budget/changes/matching';
 import { record } from '../../src/engine/budget/changes/record';
-import { type BankAccount, bankFileAccount, defaultChoices, importPlan, importRows } from '../../src/engine/edit';
+import { bankFileAccount } from '../../src/engine/bank/file-account';
+import type { BankAccount } from '../../src/engine/bank/simplefin';
+import { defaultChoices, importPlan, importRows } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 
 const base = (start = '2026-10-01'): Map<string, Entity> =>

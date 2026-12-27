@@ -58,7 +58,8 @@ import {
   useSearchSuggestions,
 } from '../../sheets/entry/register-search';
 import { useDevice, useOpenBudget, useUiMemory } from '../../context';
-import { BANK_WORDS, type FileAccount, importFromBank, readFiles } from '../../../engine/edit';
+import { BANK_WORDS } from '../../../engine/bank';
+import { type FileAccount, readFiles } from '../../../engine/edit';
 import { accountActions } from './account-actions';
 import { ImportSheet } from './import-sheet';
 import { AddAccountSheet } from '../../sheets/entry/add-account-sheet';
@@ -119,7 +120,7 @@ export function AccountsTab({
 }) {
   const nav = useRef<IosNavStack>(null);
   const memory = useUiMemory();
-  const { settings } = useDevice();
+  const { bank, settings } = useDevice();
   // Until the budget is read, the list this phone showed last, with a bar for each balance (last-seen.ts).
   const seenStore = useMemo(() => lastSeenStore(settings), [settings]);
   const kept = useMemo(() => (view.loaded ? null : seenStore.accounts(view.path)), [seenStore, view.loaded, view.path]);
@@ -244,7 +245,7 @@ export function AccountsTab({
                           // Import from Bank (docs/bank-import.md): the linked bank accounts pulled, then the same Import Transactions as a file's.
                           onSelect: async () => {
                             setPulling(true);
-                            const got = await importFromBank(budget.path, currency, open.id);
+                            const got = await bank.pull(budget.path, currency, open.id);
                             setPulling(false);
                             setImporting(got);
                           },

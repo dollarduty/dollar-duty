@@ -13,7 +13,7 @@ export const LAYERS: Record<string, Rule> = {
   'engine/core': { may: [] },
   'engine/kv': { may: [] },
   'engine/sync': { may: [] },
-  'engine/prefs': { may: ['engine/kv'] },
+  'engine/prefs': { may: ['engine/kv'], types: ['engine/bank'] },
   // A budget, in six parts. Each stands only on those above it here, so what a change writes can't come to depend on a
   // report, nor a report on the sync.
   // Its rows, figures and values: the shapes the other five are written in.
@@ -69,6 +69,13 @@ export const LAYERS: Record<string, Rule> = {
     may: ['engine/core', 'engine/budget/model', 'engine/budget/plan', 'engine/budget/changes'],
     types: ['engine/budget/session'],
   },
+  // Import from Bank: SimpleFIN asked for a bank's transactions, and what the device keeps for it. No platform: the host
+  // hands it the storage, the network and the clock, and the screens call the one the host made (Device.bank).
+  'engine/bank': {
+    door: true,
+    may: ['engine/budget/changes', 'engine/edit'],
+    types: ['engine/core', 'engine/kv'],
+  },
   // What an AI agent (or a person) can ask of a budget, as plain commands with JSON in and out: read, add, reconcile,
   // budget, undo. One set for every way in (the command line now, a local MCP server later), and the same editing rules
   // the screens use, so an agent's writes are a device's writes like any other. No platform: the host hands it the budget.
@@ -95,6 +102,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/prefs',
       'engine/budget/model',
       'engine/budget/session',
+      'engine/bank',
       'adapters/dropbox',
     ],
   },
@@ -157,6 +165,7 @@ export const LAYERS: Record<string, Rule> = {
     may: [
       'engine/prefs',
       'engine/words',
+      'engine/bank',
       'engine/edit',
       'feedback',
       'views',
@@ -210,6 +219,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/changes',
       'engine/budget/view',
       'engine/words',
+      'engine/bank',
       'engine/edit',
       'ui/context',
       'ui/kit',
@@ -300,6 +310,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/changes',
       'engine/budget/view',
       'engine/words',
+      'engine/bank',
       'engine/edit',
       'views',
       'desktop/data',
@@ -358,6 +369,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/view',
       'engine/import',
       'engine/words',
+      'engine/bank',
       'engine/edit',
       'feedback',
       'views',

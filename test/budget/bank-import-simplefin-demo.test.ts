@@ -7,13 +7,17 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
 import { record } from '../../src/engine/budget/changes/record';
-import { type BankAccount, bankFileAccount, defaultChoices, importPlan } from '../../src/engine/edit';
-import { readAccountSet } from '../../src/engine/edit/bank';
+import { bankFileAccount } from '../../src/engine/bank/file-account';
+import { type BankAccount, fetchAccounts } from '../../src/engine/bank/simplefin';
+import { defaultChoices, importPlan } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 
-const set = readAccountSet(
-  JSON.parse(readFileSync(join(__dirname, '../fixtures/simplefin/demo-accounts.json'), 'utf8')),
-);
+const answer = readFileSync(join(__dirname, '../fixtures/simplefin/demo-accounts.json'), 'utf8');
+const set = await fetchAccounts('https://user:pass@bridge.example.org/simplefin', {}, async () => ({
+  ok: true,
+  status: 200,
+  text: async () => answer,
+}));
 const account = (id: string) => {
   const a = set.accounts.find((x) => x.id === id);
   if (!a) throw new Error(`no ${id}`);

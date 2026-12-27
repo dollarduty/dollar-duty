@@ -2,7 +2,7 @@
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import icon from '../../../assets/brand/icon.svg';
 import type { BudgetView } from '../../../engine/budget/session';
-import { BANK_WORDS } from '../../../engine/edit';
+import { BANK_WORDS } from '../../../engine/bank';
 import type { Prefs } from '../../../engine/prefs';
 import { withPlace } from '../../../engine/prefs/place';
 import { viewHref } from '../../../engine/prefs/site';
@@ -67,6 +67,7 @@ export function SettingsHome({
 function BudgetSection({ view, push, onSync }: { view: BudgetView; push: Push; onSync: () => void }) {
   const { status: sync, path: budgetPath } = view;
   const email = useAccountEmail();
+  const { bank } = useDevice();
   return (
     <section className="ios-section">
       <div className="ios-group">
@@ -113,7 +114,7 @@ function BudgetSection({ view, push, onSync }: { view: BudgetView; push: Push; o
         </button>
         <button type="button" className="ios-row" onClick={() => push('bank')}>
           <span className="ios-row-label">{BANK_WORDS.setting}</span>
-          <span className="ios-row-value">{bankValue(budgetPath)}</span>
+          <span className="ios-row-value">{bankValue(bank.state(), budgetPath)}</span>
           <Chevron />
         </button>
       </div>

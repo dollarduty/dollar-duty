@@ -4,24 +4,11 @@ import { Check } from '../pickers/budget-picker';
 import { useState } from 'react';
 import type { Account, Currency } from '../../../engine/budget/model';
 import type { DeviceKind, LetterUsage, Saved } from '../../../engine/budget/session';
-import {
-  BANK_WORDS,
-  bankLabel,
-  BankProblem,
-  type BankState,
-  connectBank,
-  deviceStorage,
-  disconnectBank,
-  type Formats,
-  formatsOf,
-  linksOf,
-  readBank,
-  refreshBank,
-  roundingWarning,
-  setBankLink,
-} from '../../../engine/edit';
+import { BANK_WORDS, BankProblem, type BankState } from '../../../engine/bank';
+import { type Formats, formatsOf, roundingWarning } from '../../../engine/edit';
 import { ActionSheet, SelectRow } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
+import { useDevice } from '../../context';
 import { FormatRows } from '../pickers/format-rows';
 
 const APPEARANCE_LABEL: Record<Appearance, string> = { system: 'System', light: 'Light', dark: 'Dark' };
@@ -222,10 +209,9 @@ export function DevicesPage({ usage }: { usage: LetterUsage }) {
 }
 
 /** The Bank Import row's value: Off, or how many of this budget's accounts are linked. */
-export function bankValue(budget: string): string {
-  const state = readBank(deviceStorage());
-  if (!state.access) return BANK_WORDS.off;
-  const n = Object.keys(linksOf(state, budget)).length;
+export function bankValue(state: BankState, budget: string): string {
+  if (!state.connected) return BANK_WORDS.off;
+  const n = state.accounts(budget).filter((b) => b.linked).length;
   return n === 1 ? '1 Linked' : `${n} Linked`;
 }
 
@@ -234,11 +220,12 @@ export function bankValue(budget: string): string {
  * account linked to an account of this budget. Desktop's Settings → Bank import has the same.
  */
 export function BankPage({ path: budget, accounts }: { path: string; accounts: readonly Account[] }) {
-  const [state, setState] = useState<BankState>(() => readBank(deviceStorage()));
+  const { bank } = useDevice();
+  const [state, setState] = useState<BankState>(bank.state);
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const links = linksOf(state, budget);
+  const linkable = state.accounts(budget);
   const run = async (work: () => Promise<BankState>) => {
     setBusy(true);
     setProblem('');
@@ -249,7 +236,7 @@ export function BankPage({ path: budget, accounts }: { path: string; accounts: r
       setProblem(
         e instanceof BankProblem ? e.message : 'SimpleFIN couldn’t be reached. Check your connection and try again.',
       );
-      setState(readBank(deviceStorage()));
+      setState(bank.state());
     }
     setBusy(false);
   };
@@ -258,7 +245,7 @@ export function BankPage({ path: budget, accounts }: { path: string; accounts: r
     <>
       <section className="ios-section">
         <p className="ios-section-footer">{BANK_WORDS.about}</p>
-        {!state.access ? (
+        {!state.connected ? (
           <div className="ios-group">
             <label className="ios-row">
               <input
@@ -276,7 +263,7 @@ export function BankPage({ path: budget, accounts }: { path: string; accounts: r
               type="button"
               className="ios-row tinted"
               disabled={busy || !token.trim()}
-              onClick={() => void run(() => connectBank(token))}
+              onClick={() => void run(() => bank.connect(token))}
             >
               <span className="ios-row-label grow">{busy ? BANK_WORDS.connecting : BANK_WORDS.connect}</span>
             </button>
@@ -286,14 +273,14 @@ export function BankPage({ path: budget, accounts }: { path: string; accounts: r
             <div className="ios-row">
               <span className="ios-row-label grow">{BANK_WORDS.connected}</span>
             </div>
-            <button type="button" className="ios-row tinted" disabled={busy} onClick={() => void run(refreshBank)}>
+            <button type="button" className="ios-row tinted" disabled={busy} onClick={() => void run(bank.refresh)}>
               <span className="ios-row-label grow">{BANK_WORDS.refresh}</span>
             </button>
             <button
               type="button"
               className="ios-row destructive"
               disabled={busy}
-              onClick={() => setState(disconnectBank())}
+              onClick={() => setState(bank.disconnect())}
             >
               <span className="ios-row-label grow">{BANK_WORDS.disconnect}</span>
             </button>
@@ -305,37 +292,34 @@ export function BankPage({ path: budget, accounts }: { path: string; accounts: r
           </p>
         )}
       </section>
-      {state.access && (
+      {state.connected && (
         <section className="ios-section">
           <h3 className="ios-section-header">{BANK_WORDS.linked}</h3>
-          {state.accounts.length === 0 ? (
+          {linkable.length === 0 ? (
             <p className="ios-section-footer">{BANK_WORDS.noAccounts}</p>
           ) : (
             <>
               <div className="ios-group">
-                {state.accounts.map((b) => {
-                  const linked = Object.keys(links).find((id) => links[id] === b.id) ?? '';
-                  return (
-                    <SelectRow
-                      key={b.id}
-                      label={bankLabel(b)}
-                      value={linked}
-                      shown={linked ? name(linked) : BANK_WORDS.notLinked}
-                      onChange={(next) =>
-                        setState(
-                          next ? setBankLink(budget, next, b.id) : linked ? setBankLink(budget, linked, null) : state,
-                        )
-                      }
-                    >
-                      <option value="">{BANK_WORDS.notLinked}</option>
-                      {accounts.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          {a.name}
-                        </option>
-                      ))}
-                    </SelectRow>
-                  );
-                })}
+                {linkable.map((b) => (
+                  <SelectRow
+                    key={b.id}
+                    label={b.label}
+                    value={b.linked ?? ''}
+                    shown={b.linked ? name(b.linked) : BANK_WORDS.notLinked}
+                    onChange={(next) =>
+                      setState(
+                        next ? bank.link(budget, next, b.id) : b.linked ? bank.link(budget, b.linked, null) : state,
+                      )
+                    }
+                  >
+                    <option value="">{BANK_WORDS.notLinked}</option>
+                    {accounts.map((a) => (
+                      <option key={a.id} value={a.id}>
+                        {a.name}
+                      </option>
+                    ))}
+                  </SelectRow>
+                ))}
               </div>
               <p className="ios-section-footer">{BANK_WORDS.linkHelp}</p>
             </>

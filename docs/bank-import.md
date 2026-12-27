@@ -30,7 +30,7 @@ US/Canada only, about 24 requests a day, a 90-day window per request, no pending
   same browser. It is never written to the budget, to Dropbox, or into a URL: requests go to the access URL with its
   credentials stripped and sent as an `Authorization: Basic` header.
 - **Links are per device and per budget.** Each Dollar Duty account links to at most one bank account and each bank
-  account to at most one Dollar Duty account (`src/engine/edit/bank.ts`, `linkAccount`).
+  account to at most one Dollar Duty account (`src/engine/bank/bank-import.ts`, `linkAccount`).
 - **Nothing new writes entities.** A pull turns each linked bank account into a `FileAccount` (kind `ofx`, dates read
   as UTC days from `posted`, the bank's id as FITID `SimpleFIN:<id>`), and opens the same Import Transactions dialog
   (desktop) or sheet (phone) a file opens. The user sees the preview and presses Import; `{ import }` writes the rows

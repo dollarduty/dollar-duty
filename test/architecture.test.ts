@@ -163,7 +163,7 @@ test('the map has no circles, types included', () => {
 const MOST_FILES = 30;
 const MOST_NAMES = 80;
 /** Doors already wider, with how many names each lets out: that may only go down. */
-const WIDER: Record<string, number> = { 'engine/edit': 162 };
+const WIDER: Record<string, number> = { 'engine/edit': 138 };
 test('no engine folder holds too many files, or lets too many names out of its door', () => {
   const engine = Object.keys(LAYERS).filter((f) => f.startsWith('engine/'));
   const crowded = engine
@@ -221,6 +221,68 @@ test('the core, the sync and the budget are handed the time and every random id'
     .filter((f) => FIXED.some((d) => f.startsWith(d)))
     .flatMap((f) => unfixed(readFileSync(join(SRC, f), 'utf8')).map((line) => `${f}:${line}`));
   expect(found).toEqual([]);
+});
+
+// Biome refuses the platform's names in the engine (biome.json, deniedGlobals), but only bare: the same thing asked of the
+// global object is the same reach, so the one list is read here too.
+type BiomeRules = {
+  overrides: { linter?: { rules?: { style?: { noRestrictedGlobals?: { options: { deniedGlobals: object } } } } } }[];
+};
+const DENIED = (JSON.parse(readFileSync(join(__dirname, '../biome.json'), 'utf8')) as BiomeRules).overrides.flatMap(
+  (o) => Object.keys(o.linter?.rules?.style?.noRestrictedGlobals?.options.deniedGlobals ?? {}),
+);
+const GLOBAL_OBJECTS = ['globalThis', 'self', 'global'];
+/**
+ * Where a source reaches a denied name through the global object, by line. `globalThis` may only be asked for a name in
+ * the open: handed on, renamed or taken apart, or asked for a name worked out, it could give anything.
+ */
+function platformReached(source: string): number[] {
+  const parsed = ts.createSourceFile('source.ts', source, ts.ScriptTarget.Latest, true);
+  const lines: number[] = [];
+  const visit = (node: ts.Node) => {
+    if (ts.isIdentifier(node) && GLOBAL_OBJECTS.includes(node.text)) {
+      const { parent } = node;
+      const asked =
+        ts.isPropertyAccessExpression(parent) && parent.expression === node
+          ? parent.name.text
+          : ts.isElementAccessExpression(parent) &&
+              parent.expression === node &&
+              ts.isStringLiteralLike(parent.argumentExpression)
+            ? parent.argumentExpression.text
+            : null;
+      if (asked === null ? node.text === 'globalThis' : [...DENIED, ...GLOBAL_OBJECTS].includes(asked))
+        lines.push(parsed.getLineAndCharacterOfPosition(node.getStart()).line + 1);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(parsed);
+  return [...new Set(lines)];
+}
+test('the engine reaches no platform through the global object', () => {
+  expect(DENIED).toEqual(expect.arrayContaining(['fetch', 'localStorage', 'window', 'process']));
+  const found = files(join(SRC, 'engine')).flatMap((f) =>
+    platformReached(readFileSync(f, 'utf8')).map((line) => `${relative(SRC, f)}:${line}`),
+  );
+  expect(found).toEqual([]);
+});
+test.each([
+  ['a name asked of it', 'const get = (url) => globalThis.fetch(url);'],
+  ['a name asked of it carefully', 'const kept = globalThis?.localStorage ?? null;'],
+  ['a name in brackets', "globalThis['fetch'](url);"],
+  ['a name worked out', 'globalThis[name];'],
+  ['a name taken out of it', 'const { fetch } = globalThis;'],
+  ['the global object renamed', 'const g = globalThis;'],
+  ['the global object under another type', '(globalThis as unknown as { fetch: F }).fetch(url);'],
+  ['the global object asked for itself', 'globalThis.globalThis.fetch(url);'],
+  ['its other names', 'self.fetch(url);'],
+])('the platform check catches %s', (_, source) => {
+  expect(platformReached(source)).toEqual([1]);
+});
+test('the platform check allows what every host has, and what the host hands over', () => {
+  expect(platformReached('const id = globalThis.crypto?.randomUUID?.();')).toEqual([]);
+  expect(platformReached('const res = await host.fetch(url);\nhost.store.getItem(key);')).toEqual([]);
+  expect(platformReached("// globalThis.fetch\nconst words = 'globalThis.fetch';")).toEqual([]);
+  expect(platformReached('const self = accounts[0];\nself.balance;')).toEqual([]);
 });
 
 // If the checker goes blind, the map above stops meaning anything. These must always be caught.

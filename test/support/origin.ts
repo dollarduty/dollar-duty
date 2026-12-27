@@ -2,6 +2,7 @@
 // every tab, and each tab's own view of them, as src/adapters/browser wires the real ones.
 import type { Env, Wake } from '../../src/engine/budget/session';
 import { dayAt } from '../../src/engine/budget/model';
+import { type BankImport, createBankImport } from '../../src/engine/bank';
 import { createSettings, type Settings } from '../../src/engine/prefs';
 import type { Account } from '../../src/engine/prefs/device';
 import { type DeviceView, deviceView, type Screen } from '../../src/engine/prefs/view';
@@ -34,6 +35,8 @@ export class Origin {
   screen: Screen = { finePointer: false, width: 393, window: 393 };
   /** Which view this device gets, and the override, in the origin's storage. */
   readonly view: DeviceView;
+  /** Import from Bank, in the origin's storage; a request to a bank fails. */
+  readonly bank: BankImport;
   /** The choices the budget keeps on this phone (its device name and default accounts), in the origin's storage: every tab sees them. */
   readonly choices: ReturnType<typeof phoneChoices>;
   signedIn = true;
@@ -65,6 +68,11 @@ export class Origin {
   constructor(readonly folder: BrowseIO) {
     this.settings = createSettings(this.storageFor(0), { prefix: PREFIX, defaultAppKey: '' });
     this.view = deviceView(this.storageFor(0), () => this.screen);
+    this.bank = createBankImport({
+      store: this.storageFor(0),
+      fetch: () => Promise.reject(new Error('no bank in a test')),
+      clock: () => this.now,
+    });
     this.choices = phoneChoices(scopedKeyValue(this.storageFor(0), PREFIX), budgetKeys().choices);
   }
 

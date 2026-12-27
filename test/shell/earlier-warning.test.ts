@@ -31,6 +31,7 @@ async function mountApp(origin: Origin) {
     builtInAppKey: false,
     storageKept: () => origin.kept,
     account: origin.account,
+    bank: origin.bank,
     view: origin.view,
     site: SITE,
   };

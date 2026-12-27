@@ -1,6 +1,7 @@
 // The phone the app runs on, as the screens see it: its settings and look, whether the app ships its own Dropbox key, and
 // whether the browser keeps what this phone holds. The data only: the React bindings that hand it to the screens are in
 // src/ui/context.
+import type { BankImport } from '../bank';
 import type { Settings } from './index';
 import type { Site } from './site';
 import type { DeviceView } from './view';
@@ -27,6 +28,8 @@ export interface Device {
   settings: Settings;
   /** The Dropbox account the budget folders are in. */
   account: Account;
+  /** Import from Bank: its connection and links are kept on this device, never in the budget. */
+  bank: BankImport;
   /** Whether the app ships with its own Dropbox app key, so the sign-in screen doesn't ask for one. */
   builtInAppKey: boolean;
   /** Whether the browser keeps what this phone holds: true granted, false refused, null not asked. Read only; the browser asks. */

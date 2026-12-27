@@ -13,13 +13,12 @@ import {
   importPlan,
   importResults,
   missingCategory,
-  noteBankImport,
   OUTCOME_NAMES,
   rememberAccount,
   rememberedAccount,
   startingChoices,
 } from '../../engine/edit';
-import { useChange, useOpenBudget, useReads, useView } from '../data/context';
+import { useChange, useDevice, useOpenBudget, useReads, useView } from '../data/context';
 import { Button, Dialog, Select, Stack, Text } from '../kit';
 import { Money } from '../ui/Money';
 import { failureWords } from '../../engine/words/problem';
@@ -54,6 +53,12 @@ function storage(): Storage | null {
   }
 }
 
+/** The account a file went into, for the next one of its kind (a browser that refuses storage keeps none). */
+function remember(budget: string, file: FileAccount, accountId: string): void {
+  const store = storage();
+  if (store) rememberAccount(store, budget, file.account, accountId);
+}
+
 export function ImportDialog({
   files,
   problems,
@@ -69,6 +74,7 @@ export function ImportDialog({
   const open = useOpenBudget();
   const reads = useReads();
   const change = useChange();
+  const { bank } = useDevice();
   const accounts = view.accounts;
   const [at, setAt] = useState(0);
   const [results, setResults] = useState<Result[]>([]);
@@ -133,9 +139,8 @@ export function ImportDialog({
     const saved = change(importChange(plan));
     // Nothing new to import is no failure: desktop reports it as its results.
     if (!saved.saved && counts.imported > 0) return setProblem(failureWords(saved.problem));
-    const store = storage();
-    if (store) rememberAccount(store, open.path, file.account, plan.accountId);
-    noteBankImport(store, open.path, file);
+    remember(open.path, file, plan.accountId);
+    bank.imported(open.path, file);
     next({
       label: file.label,
       into: name(plan.accountId),

@@ -15,14 +15,13 @@ import {
   importPlan,
   importResults,
   missingCategory,
-  noteBankImport,
   OUTCOME_NAMES,
   rememberAccount,
   rememberedAccount,
   startingChoices,
 } from '../../../engine/edit';
 import { CloseButton, ConfirmButton, type IosSheet, Section, SelectRow, useElementEvent } from '../../kit';
-import { useBudget } from '../../context';
+import { useBudget, useDevice } from '../../context';
 import { failureWords } from '../../../engine/words/problem';
 
 interface Result {
@@ -39,6 +38,12 @@ function storage(): Storage | null {
   } catch {
     return null;
   }
+}
+
+/** The account a file went into, for the next one of its kind (a browser that refuses storage keeps none). */
+function remember(budget: string, file: FileAccount, accountId: string): void {
+  const store = storage();
+  if (store) rememberAccount(store, budget, file.account, accountId);
 }
 
 export function ImportSheet({
@@ -84,6 +89,7 @@ export function ImportSheet({
   const view = budget.view();
   // The receipt of each change this budget reports, so an import's Undo can be offered with its results.
   const budgets = useBudget();
+  const { bank } = useDevice();
   const lastUndo = useRef<string | null>(null);
   useEffect(
     () =>
@@ -132,9 +138,8 @@ export function ImportSheet({
     const saved = budget.change(importChange(plan));
     // Nothing new to import is no failure: desktop reports it as its results.
     if (!saved.saved && counts.imported > 0) return setProblem(failureWords(saved.problem));
-    const store = storage();
-    if (store) rememberAccount(store, budget.path, file.account, plan.accountId);
-    noteBankImport(store, budget.path, file);
+    remember(budget.path, file, plan.accountId);
+    bank.imported(budget.path, file);
     next({
       label: file.label,
       into: name(plan.accountId),

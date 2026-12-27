@@ -149,6 +149,7 @@ it('says so in the landing screen’s hero, whose buttons reconnect and never as
     builtInAppKey: true,
     storageKept: () => origin.kept,
     account: origin.account,
+    bank: origin.bank,
     view: origin.view,
     site: SITE,
   };

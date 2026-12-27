@@ -7,22 +7,8 @@
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
 import icon from '../../assets/brand/icon.svg';
 import type { ExportKind } from '../../engine/budget/reports';
-import {
-  BANK_WORDS,
-  bankLabel,
-  BankProblem,
-  type BankState,
-  connectBank,
-  deviceStorage,
-  disconnectBank,
-  type Formats,
-  formatsOf,
-  linksOf,
-  readBank,
-  refreshBank,
-  roundingWarning,
-  setBankLink,
-} from '../../engine/edit';
+import { BANK_WORDS, BankProblem, type BankState } from '../../engine/bank';
+import { type Formats, formatsOf, roundingWarning } from '../../engine/edit';
 import type { Appearance, Prefs } from '../../engine/prefs';
 import { sourceApp } from '../../engine/words/import-tour';
 import { failureWords, problemWords } from '../../engine/words/problem';
@@ -491,11 +477,12 @@ function PlanCard() {
 function BankCard() {
   const view = useView();
   const open = useOpenBudget();
-  const [state, setState] = useState<BankState>(() => readBank(deviceStorage()));
+  const { bank } = useDevice();
+  const [state, setState] = useState<BankState>(bank.state);
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const links = linksOf(state, open.path);
+  const linkable = state.accounts(open.path);
   const run = async (work: () => Promise<BankState>) => {
     setBusy(true);
     setProblem('');
@@ -506,14 +493,14 @@ function BankCard() {
       setProblem(
         e instanceof BankProblem ? e.message : 'SimpleFIN couldn’t be reached. Check your connection and try again.',
       );
-      setState(readBank(deviceStorage()));
+      setState(bank.state());
     }
     setBusy(false);
   };
   return (
     <Card title={sentence(BANK_WORDS.setting)}>
       <Text style={subdued}>{BANK_WORDS.about}</Text>
-      {!state.access ? (
+      {!state.connected ? (
         <div className="dd-settings-line">
           <input
             className="k-field"
@@ -528,7 +515,7 @@ function BankCard() {
           <Button
             variant="primary"
             isDisabled={busy || !token.trim()}
-            onPress={() => void run(() => connectBank(token))}
+            onPress={() => void run(() => bank.connect(token))}
           >
             {busy ? BANK_WORDS.connecting : BANK_WORDS.connect}
           </Button>
@@ -536,42 +523,39 @@ function BankCard() {
       ) : (
         <>
           <Line words={BANK_WORDS.connected} plain>
-            <Button isDisabled={busy} onPress={() => void run(refreshBank)}>
+            <Button isDisabled={busy} onPress={() => void run(bank.refresh)}>
               {sentence(BANK_WORDS.refresh)}
             </Button>
-            <Button isDisabled={busy} onPress={() => setState(disconnectBank())}>
+            <Button isDisabled={busy} onPress={() => setState(bank.disconnect())}>
               {BANK_WORDS.disconnect}
             </Button>
           </Line>
-          {state.accounts.length === 0 ? (
+          {linkable.length === 0 ? (
             <Text style={subdued}>{BANK_WORDS.noAccounts}</Text>
           ) : (
             <>
               <Text style={subdued}>{BANK_WORDS.linkHelp}</Text>
-              {state.accounts.map((b) => {
-                const linked = Object.keys(links).find((id) => links[id] === b.id) ?? '';
-                return (
-                  <Line key={b.id} words={<bdi>{bankLabel(b)}</bdi>} plain>
-                    <FieldSelect
-                      label={`${sentence(BANK_WORDS.linked)}: ${bankLabel(b)}`}
-                      value={linked}
-                      options={[
-                        { value: '', label: sentence(BANK_WORDS.notLinked) },
-                        ...view.accounts.map((a) => ({ value: a.id, label: a.name })),
-                      ]}
-                      onChange={(next) =>
-                        setState(
-                          next
-                            ? setBankLink(open.path, next, b.id)
-                            : linked
-                              ? setBankLink(open.path, linked, null)
-                              : state,
-                        )
-                      }
-                    />
-                  </Line>
-                );
-              })}
+              {linkable.map((b) => (
+                <Line key={b.id} words={<bdi>{b.label}</bdi>} plain>
+                  <FieldSelect
+                    label={`${sentence(BANK_WORDS.linked)}: ${b.label}`}
+                    value={b.linked ?? ''}
+                    options={[
+                      { value: '', label: sentence(BANK_WORDS.notLinked) },
+                      ...view.accounts.map((a) => ({ value: a.id, label: a.name })),
+                    ]}
+                    onChange={(next) =>
+                      setState(
+                        next
+                          ? bank.link(open.path, next, b.id)
+                          : b.linked
+                            ? bank.link(open.path, b.linked, null)
+                            : state,
+                      )
+                    }
+                  />
+                </Line>
+              ))}
             </>
           )}
         </>
