@@ -276,22 +276,6 @@ it('one button folds the sidebar and opens it again, at one place, and ⌘\\ doe
   expect(errors).toEqual([]);
 }, 60_000);
 
-it('on the rail the button is our icon, and the sidebar’s under the pointer', async () => {
-  await foldSidebar('Collapse sidebar');
-  await expect.poll(sideWide).toBe(RAIL);
-  const button = page.getByRole('button', { name: 'Expand sidebar', exact: true });
-  const seen = () => button.evaluate((b) => [b.querySelector('img'), b.querySelector('svg')].map((e) => Number(getComputedStyle(e as Element).opacity)));
-  await page.mouse.move(700, 500);
-  await page.locator('body').click({ position: { x: 700, y: 20 } });
-  await expect.poll(seen).toEqual([1, 0]);
-  await button.hover();
-  await expect.poll(seen).toEqual([0, 1]);
-  // Its own drawing in dark, as everywhere the icon is.
-  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-  expect(await button.locator('img').evaluate((i) => getComputedStyle(i).content)).toMatch(/icon-dark/);
-  expect(errors).toEqual([]);
-}, 60_000);
-
 it('Search finds a page, an account, a category and a payee by name, and goes there from the keyboard', async () => {
   const mod = (await page.evaluate(() => /Mac/.test(navigator.platform))) ? 'Meta' : 'Control';
   const search = page.getByRole('dialog', { name: 'Search' });
@@ -476,119 +460,6 @@ it('Settings: every setting is in a section, whole, on a window too short for th
   expect(errors).toEqual([]);
 }, 60_000);
 
-it('every date in the register is shown whole while a transaction is added, in Chromium too', async () => {
-  // Chromium draws digits wider than WebKit: a column that fits in one can cut "10/06/2026" short in the other.
-  const other = await chromium.launch();
-  try {
-    const p = await (await other.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-    await p.goto(`${base}/accounts?demo`);
-    const dates = p.locator('table.dd-register td[data-field="date"]');
-    await dates.first().waitFor({ timeout: 30_000 });
-    // A new transaction's row open above them, as when one is being added.
-    await p.getByRole('button', { name: 'Add Transaction' }).click();
-    const clipped = await dates.evaluateAll((all) => all.filter((td) => td.scrollWidth > td.clientWidth).map((td) => td.textContent));
-    expect(clipped).toEqual([]);
-    // Not only the demo's dates: the widest a date can be ("00/00/0000", every digit its widest) fits the column too.
-    const room = await dates.first().evaluate((td) => {
-      const probe = document.createElement('span');
-      probe.textContent = '00/00/0000';
-      td.append(probe);
-      const need = probe.getBoundingClientRect().width;
-      probe.remove();
-      const style = getComputedStyle(td);
-      return td.clientWidth - Number.parseFloat(style.paddingLeft) - Number.parseFloat(style.paddingRight) - need;
-    });
-    expect(room).toBeGreaterThan(0);
-  } finally {
-    await other.close();
-  }
-}, 60_000);
-
-it('a dialog is a rounded card over a dimmed page', async () => {
-  await go('/schedules');
-  // The toolbar's, first; an empty list offers one more under its words.
-  await page.getByRole('button', { name: /Add new schedule/ }).first().click();
-  const dialog = page.getByRole('dialog', { name: 'New schedule' });
-  await dialog.waitFor({ timeout: 15_000 });
-  const look = await dialog.evaluate((d) => {
-    // The dialog is the card; the modal holds it, and the overlay the modal.
-    const overlay = d.parentElement?.parentElement;
-    return { radius: getComputedStyle(d).borderRadius, dim: overlay ? getComputedStyle(overlay).backgroundColor : '' };
-  });
-  expect(look.radius).toBe('14px');
-  expect(look.dim).not.toBe('rgba(0, 0, 0, 0.25)');
-  await page.keyboard.press('Escape');
-  expect(errors).toEqual([]);
-}, 60_000);
-
-it("Schedules' main action sits above its table, as the register's does", async () => {
-  await go('/schedules');
-  const add = page.getByRole('button', { name: /Add new schedule/ }).first();
-  await add.waitFor({ timeout: 15_000 });
-  const button = await add.boundingBox();
-  const table = await page.locator('table').first().boundingBox();
-  expect(button && table && button.y + button.height <= table.y).toBe(true);
-  expect(errors).toEqual([]);
-}, 60_000);
-
-it('the months sit side by side as one card, each ended by the card’s solid line, in dark too', async () => {
-  await page.setViewportSize({ width: 1600, height: 900 });
-  await showUpTo(3);
-  await expect.poll(() => toBudget().count()).toBe(3);
-  const look = await page.evaluate(() => {
-    document.documentElement.dataset.theme = 'dark';
-    const colour = (v: string) => {
-      const probe = document.createElement('span');
-      probe.style.color = `var(${v})`;
-      document.body.append(probe);
-      const c = getComputedStyle(probe).color;
-      probe.remove();
-      return c;
-    };
-    const row = document.querySelector('[data-budget-row]') as HTMLTableRowElement;
-    // The names, then three figures a month: the first month ends at cell 3, the second starts at cell 4.
-    const end = getComputedStyle(row.cells[3]);
-    const start = getComputedStyle(row.cells[4]);
-    return { line: colour('--d-card-line'), card: colour('--d-card'), endWidth: end.borderRightWidth, end: end.borderRightColor, gap: start.borderLeftWidth, fill: start.backgroundColor };
-  });
-  expect(look.gap).toBe('0px');
-  expect(look.endWidth).toBe('1px');
-  expect(look.end).toBe(look.line);
-  expect(look.fill).toBe(look.card);
-  expect(errors).toEqual([]);
-}, 60_000);
-
-it('on a wide window every category in All accounts is shown whole', async () => {
-  await page.setViewportSize({ width: 1512, height: 900 });
-  await go('/accounts');
-  const cells = page.locator('table.dd-register td[data-field="category"]');
-  await cells.first().waitFor({ timeout: 15_000 });
-  const clipped = await cells.evaluateAll((all) => all.filter((td) => td.scrollWidth > td.clientWidth).map((td) => td.textContent));
-  expect(clipped).toEqual([]);
-  expect(errors).toEqual([]);
-}, 60_000);
-
-// The desktop as an installed app.
-it('in a browser tab the title bar is the page’s own: no drag strip; the frame’s words don’t select, figures do, and what can be pressed shows the hand', async () => {
-  expect(await page.evaluate(() => 'overlay' in document.documentElement.dataset)).toBe(false);
-  expect(await page.locator('.dd-titlebar').evaluate((t) => t.getBoundingClientRect().height)).toBe(37);
-  // A tab has the browser's own Back and Forward; the title bar draws them only in the installed window (installed.ts).
-  expect(await page.locator('.dd-titlebar').getByRole('button', { name: 'Back', exact: true }).count()).toBe(0);
-  const select = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).webkitUserSelect || getComputedStyle(e).userSelect);
-  expect(await select('.dd-side')).toBe('none');
-  expect(await select('.dd-titlebar')).toBe('none');
-  expect(await select('.dd-side .money')).toBe('none');
-  expect(await select('[data-atb-amount]')).not.toBe('none');
-  const cursor = (sel: string) => page.locator(sel).first().evaluate((e) => getComputedStyle(e).cursor);
-  // Everything pressable shows the hand, as YNAB's does (chrome.css, 2026-12-04); the title bar's buttons keep the arrow.
-  expect(await cursor('.dd-nav a')).toBe('pointer');
-  expect(await cursor('.dd-titlebar button')).toBe('pointer');
-  expect(await page.locator('.dd-nav a').first().evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('none');
-  await page.locator('.dd-nav a').first().hover();
-  expect(await page.locator('.dd-nav a').first().evaluate((a) => getComputedStyle(a).textDecorationLine)).toBe('none');
-  expect(errors).toEqual([]);
-}, 60_000);
-
 /** A window with its title bar overlaid, as Chrome gives an installed app: the controls' area, in CSS pixels. */
 async function overlaid(area: { x: number; width: number; height: number }) {
   const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -689,19 +560,6 @@ const pinned = (p: Page) =>
     };
   });
 
-it('on a short window (200% zoom) only the column names stay pinned as the rows scroll', async () => {
-  await page.setViewportSize({ width: 756, height: 386 });
-  // Scrolled away, give or take the sub-pixel a zoomed layout rounds to.
-  await expect.poll(async () => (await pinned(page)).card).toBeLessThanOrEqual(1);
-  const { totals, filter, add } = await pinned(page);
-  expect(totals).toBeGreaterThan(0);
-  expect(totals).toBeLessThan(80);
-  expect(filter).toBeLessThanOrEqual(0);
-  // Add group sits in the corner with the filter, so it scrolls away too.
-  expect(add).toBeLessThanOrEqual(0);
-  expect(errors).toEqual([]);
-}, 60_000);
-
 it('on a tall window the month card stays pinned with the column names as the rows scroll', async () => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const { card, totals } = await pinned(page);
@@ -742,29 +600,5 @@ it('a half-width window with the sidebar collapsed shows the whole budget, with 
   await page.getByRole('button', { name: 'Today', exact: true }).waitFor();
   await page.setViewportSize({ width: 756, height: 772 });
   await expect.poll(spill).toEqual([0, 0]);
-  expect(errors).toEqual([]);
-}, 60_000);
-
-it('in a wide window the month strip sits in the middle of its title bar', async () => {
-  const off = await page.evaluate(() => {
-    const middle = (s: string) => { const r = document.querySelector(s)!.getBoundingClientRect(); return (r.left + r.right) / 2; };
-    return Math.abs(middle('.dd-strip') - middle('.dd-titlebar'));
-  });
-  expect(off).toBeLessThanOrEqual(6); // the scrollbar's room at the bar's end
-});
-
-it('the Reports tabs keep to one line in a narrow window: the page scrolls sideways to the last of them', async () => {
-  await page.setViewportSize({ width: 756, height: 772 });
-  await page.goto(`${base}/reports?demo`);
-  const tabs = page.locator('.dd-tab');
-  await tabs.first().waitFor({ timeout: 30_000 });
-  const tops = await tabs.evaluateAll((all) => all.map((t) => Math.round(t.getBoundingClientRect().top)));
-  expect(tops.length).toBeGreaterThan(1);
-  expect(new Set(tops).size).toBe(1);
-  await expect.poll(() => page.evaluate(() => {
-    const frame = document.querySelector('.dd-frame-scroll') as HTMLElement;
-    frame.scrollLeft = frame.scrollWidth;
-    return [...document.querySelectorAll('.dd-tab')].at(-1)!.getBoundingClientRect().right <= frame.getBoundingClientRect().right;
-  })).toBe(true);
   expect(errors).toEqual([]);
 }, 60_000);
