@@ -31,7 +31,7 @@ import {
 import { linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';
 import { monthName, shortMonthName } from '../model/months';
 import {
@@ -49,6 +49,7 @@ import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
 import { type ReportEntrance, REPORT_ENTER_EASE, useReportEntrance } from './motion';
 import { ReportBar } from './SpendingReport';
+import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 import { SliceTransactions, useBroughtIntoView, useEscapeClears } from './SliceTransactions';
@@ -102,7 +103,7 @@ type ChartPoint = { month: string; label: string; total: number } & Record<strin
 const groupKey = (i: number) => `v${i}`;
 
 export function TrendsReport({ state, report, choices, filter, filters, exporter, go }: TrendsProps) {
-  const open = useOpenBudget();
+  const reads = useReads();
   const view = useView();
   const { currency } = view;
   const entrance = useReportEntrance(
@@ -124,22 +125,21 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
   );
   const anySpent = data.points.some((p) => p.total !== 0 || Object.values(p.values).some((v) => v !== 0));
   // The part of a bar pressed: a group in one month. The address may name one a filter has taken out: then nothing is.
-  const chosen = trendPart(data, state.selected);
+  const chosen = useMemo(() => trendPart(data, state.selected), [data, state.selected]);
   const select = (pick: string | null) => go({ selected: toggleReportSelection(state.selected, pick) }, 'replace');
   const pressRef = useRef(select);
   pressRef.current = select;
   useEscapeClears(state.selected, () => select(null));
   const chosenPick = chosen ? state.selected : undefined;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, whose items are read again; chosenPick stands for chosen, which is a new object every time
   const lines = useMemo(() => {
     if (!chosen) return [];
     const accounts = new Map(choices.accounts.map((a) => [a.id, a.name]));
     const categories = new Map(choices.groups.flatMap((g) => g.categories.map((c) => [c.id, c.name] as const)));
-    return linesOf(trendItems(chosen, open.reportItems('spending-by-category', filter)), {
+    return linesOf(trendItems(chosen, reads.reportItems('spending-by-category', filter)), {
       account: (id) => accounts.get(id) ?? id,
       category: (id) => (id && id !== UNCATEGORIZED ? (categories.get(id) ?? id) : 'Uncategorized'),
     });
-  }, [open, view, filter, chosenPick, data, choices]);
+  }, [reads, filter, chosen, choices]);
   const panel = useBroughtIntoView(chosenPick);
   // The part pointed at, or reached with Tab, and where its pop-up points.
   const [tip, setTip] = useState<PointedPart | null>(null);
@@ -227,23 +227,7 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
                 />
               )}
             </div>
-            {notes.length > 0 && (
-              <div className="dd-trends-notes">
-                {notes.map((note, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
-                  <p key={i} className="dd-report-note dd-trends-note">
-                    {note.map((part, k) =>
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? (
-                        <span key={k}>{part}</span>
-                      ) : (
-                        <Money key={k} amount={part.amount} symbol />
-                      ),
-                    )}
-                  </p>
-                ))}
-              </div>
-            )}
+            <ReportNotes notes={notes} />
           </section>
           {chosen && (
             <SliceTransactions

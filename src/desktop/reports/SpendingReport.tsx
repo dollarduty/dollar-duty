@@ -8,6 +8,7 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { EntranceFigure } from './EntranceFigure';
 import { type ReportEntrance, useFlip, useMotion, useReportEntrance } from './motion';
+import { NoteWords } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SliceTransactions, useEscapeClears } from './SliceTransactions';
 import { REST, REST_LABEL, type Slice, type SlotMemory, SLOTS, SpendingRing, slotsFor } from './SpendingRing';
@@ -41,7 +42,7 @@ import {
   stepRange,
 } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import { dateFormat, monthName } from '../model/months';
 import { toggleReportSelection } from '../model/reports';
 import type { ReportState } from '../model/routes';
@@ -67,7 +68,7 @@ export interface SpendingProps {
 }
 
 export function SpendingReport({ state, choices, filter, filters, exporter, go }: SpendingProps) {
-  const open = useOpenBudget();
+  const reads = useReads();
   const view = useView();
   const { currency } = view;
   const by: Lens = state.by ?? 'category';
@@ -95,14 +96,13 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
     const back = addMonths(filter.from, -12);
     return back < choices.months[0] ? choices.months[0] : back;
   })();
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, which the report reads again
   const data = useMemo(() => {
     const wide = { ...filter, from: histFrom };
-    const history = open.report(kind, wide);
-    const range = open.report(kind, filter);
-    const items = open.reportItems(kind, wide);
+    const history = reads.report(kind, wide);
+    const range = reads.report(kind, filter);
+    const items = reads.reportItems(kind, wide);
     return history && range ? { history, range, items } : null;
-  }, [open, view, kind, filter, histFrom]);
+  }, [reads, kind, filter, histFrom]);
 
   // The group opened, when the report still has it: its total leaves out only its own categories.
   const opened =
@@ -114,21 +114,20 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
         filter,
         choices,
         data.range,
-        (f) => open.report(kind, f),
+        (f) => reads.report(kind, f),
         (n) => roundAmount(n, currency.digits),
         opened,
       ),
-    [data, filter, choices, open, kind, currency.digits, opened],
+    [data, filter, choices, reads, kind, currency.digits, opened],
   );
 
   // The same months with nothing excluded, for the names and places of the rows that are.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, which the report reads again
   const whole = useMemo(
     () =>
       filter.without?.categories || filter.without?.payees
-        ? open.report(kind, includeAll({ ...filter, from: histFrom }))
+        ? reads.report(kind, includeAll({ ...filter, from: histFrom }))
         : null,
-    [open, view, kind, filter, histFrom],
+    [reads, kind, filter, histFrom],
   );
   // Set when the keyboard includes or excludes a row: the list is drawn anew, and takes the focus back.
   const refocus = useRef(false);
@@ -250,10 +249,7 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
   const notes = reportNotes(data.range).map((note, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
     <p key={i}>
-      {note.map((part, k) =>
-        // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-        typeof part === 'string' ? <span key={k}>{part}</span> : <Money key={k} amount={part.amount} symbol />,
-      )}
+      <NoteWords note={note} />
     </p>
   ));
 
@@ -886,9 +882,9 @@ function BarTable({
           />
         </nav>
       )}
-      {/* biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a grid of rows the arrow keys move through, one tab stop */}
       <table
         ref={grid}
+        // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: a grid of rows the arrow keys move through, one tab stop
         role="grid"
         tabIndex={0}
         aria-label="Spending"

@@ -16,10 +16,9 @@ import {
 import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { recalledOr, remember } from '../data/choices';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import { Button, Icon, Popover, Stack } from '../kit';
 import {
-  type BreakdownLink,
   type BreakdownNode,
   INCOME_BREAKDOWN_DEFAULTS,
   type IncomeBreakdownOptions,
@@ -32,7 +31,8 @@ import { percentWords, toggleReportSelection } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { useReportEntrance } from './motion';
+import { type ReportEntrance, useReportEntrance } from './motion';
+import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 import { SliceTransactions, useBroughtIntoView, useEscapeClears } from './SliceTransactions';
@@ -98,12 +98,10 @@ function useWidth(): [number, (el: HTMLDivElement | null) => void] {
   return [width, setEl];
 }
 
-export function IncomeBreakdownReport({ state, report, choices, filter, filters, exporter, go }: IncomeBreakdownProps) {
-  const open = useOpenBudget();
-  const view = useView();
-  const { currency } = view;
-  const rtl = useRtl();
-  const uid = sheenUid(useId());
+type Graph = ReturnType<typeof incomeBreakdown>;
+
+/** The Display menu's choices, kept in this browser. */
+function useDisplayChoices(): [IncomeBreakdownOptions, (patch: Partial<IncomeBreakdownOptions>) => void] {
   const [options, setOptions] = useState<IncomeBreakdownOptions>(() => ({
     showIncome: recalledOr(OPTION_KEYS.showIncome, INCOME_BREAKDOWN_DEFAULTS.showIncome),
     showExpense: recalledOr(OPTION_KEYS.showExpense, INCOME_BREAKDOWN_DEFAULTS.showExpense),
@@ -111,11 +109,255 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
     showNet: recalledOr(OPTION_KEYS.showNet, INCOME_BREAKDOWN_DEFAULTS.showNet),
     groupPositive: recalledOr(OPTION_KEYS.groupPositive, INCOME_BREAKDOWN_DEFAULTS.groupPositive),
   }));
-  const changeOptions = (patch: Partial<IncomeBreakdownOptions>) => {
+  const change = (patch: Partial<IncomeBreakdownOptions>) => {
     const next = { ...options, ...patch };
     setOptions(next);
     for (const k of Object.keys(patch) as (keyof IncomeBreakdownOptions)[]) remember(OPTION_KEYS[k], next[k]);
   };
+  return [options, change];
+}
+
+type Layout = NonNullable<ReturnType<typeof layoutIncomeBreakdown>>;
+type Focus = { type: 'node' | 'link'; id: string };
+type Hover = Focus & { x: number; y: number };
+
+/** What `focus` joins: a node with its flows and their other ends, a flow with both its ends. */
+function connectedTo(focus: Focus | null, layout: Layout): { links: Set<string>; nodes: Set<string> } | null {
+  if (!focus) return null;
+  if (focus.type === 'node') {
+    const links = layout.links.filter((l) => l.source === focus.id || l.target === focus.id);
+    return {
+      links: new Set(links.map((l) => l.id)),
+      nodes: new Set([focus.id, ...links.flatMap((l) => [l.source, l.target])]),
+    };
+  }
+  const link = layout.links.find((l) => l.id === focus.id);
+  return link ? { links: new Set([link.id]), nodes: new Set([link.source, link.target]) } : null;
+}
+
+/** What the pointer is on: a node's name and sum, or a flow's two ends, its sum and its share. */
+function Tip({ hover, layout }: { hover: Hover; layout: Layout }) {
+  const { currency } = useView();
+  const left = Math.max(100, Math.min(hover.x, Math.max(100, layout.width - 100)));
+  const place = { 'data-below': hover.y < 84 || undefined, style: { left, top: hover.y } };
+  if (hover.type === 'node') {
+    const node = layout.nodes.find((n) => n.id === hover.id);
+    if (!node) return null;
+    return (
+      <div className="dd-trends-tip dd-tip-over" {...place}>
+        <span className="dd-trends-tip-title">{node.name}</span>
+        <strong className="dd-trends-tip-figure">
+          <Money amount={node.value} symbol />
+        </strong>
+      </div>
+    );
+  }
+  const link = layout.links.find((l) => l.id === hover.id);
+  const source = layout.nodes.find((n) => n.id === link?.source);
+  const target = layout.nodes.find((n) => n.id === link?.target);
+  if (!link || !source || !target) return null;
+  return (
+    <div className="dd-trends-tip dd-tip-over" {...place}>
+      <span className="dd-trends-tip-title">
+        {source.name}{' '}
+        <span className="dd-ib-arrow dd-mirror" aria-hidden="true">
+          →
+        </span>{' '}
+        {target.name}
+      </span>
+      <strong className="dd-trends-tip-figure">
+        <Money amount={link.value} symbol />
+      </strong>
+      <em className="dd-trends-tip-share">
+        <span className="dd-pct">{percentWords(link.share * 100, currency.dates)}</span> of{' '}
+        {link.shareOf === 'income' ? 'income' : 'spending'}
+      </em>
+    </div>
+  );
+}
+
+/** The range's income, spending and net, over the chart. */
+function Totals({ graph, entrance }: { graph: Graph; entrance: ReportEntrance }) {
+  const stat = (label: string, value: number, colored = false) => (
+    <div className="dd-ib-stat">
+      <span className="dd-ib-stat-label">{label}</span>
+      <span className="dd-ib-stat-value">
+        <EntranceFigure
+          value={value}
+          entrance={entrance}
+          format={(n) => <Money amount={n} symbol colored={colored || undefined} />}
+        />
+      </span>
+    </div>
+  );
+  return (
+    <div className="dd-ib-head">
+      {stat('Income', graph.totalIncome)}
+      {stat('Spending', graph.totalExpense)}
+      {stat('Net', graph.net, true)}
+    </div>
+  );
+}
+
+function NoMonths({ go }: { go: IncomeBreakdownProps['go'] }) {
+  return (
+    <div className="dd-surface dd-empty dd-empty-small">
+      <p>No months in this report.</p>
+      <p className="why">
+        Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is reported;
+        no figure changes.
+      </p>
+      <Button
+        onPress={() =>
+          go({
+            months: undefined,
+            accounts: undefined,
+            categories: undefined,
+            payees: undefined,
+            without: undefined,
+            selected: undefined,
+            inside: undefined,
+          })
+        }
+      >
+        Reset the filters
+      </Button>
+    </div>
+  );
+}
+
+/** The Sankey. The pointer on a node or a flow lights what it joins; pressing one with transactions behind it lists them. */
+function Flows({
+  graph,
+  layout,
+  chosen,
+  slotFor,
+  onSelect,
+}: {
+  graph: Graph;
+  layout: Layout;
+  chosen: BreakdownNode | undefined;
+  slotFor: (key: string | undefined) => number | undefined;
+  onSelect: (pick: string | null) => void;
+}) {
+  const { currency } = useView();
+  const uid = sheenUid(useId());
+  const svgRef = useRef<SVGSVGElement>(null);
+  const [hover, setHover] = useState<Hover | null>(null);
+  const point = (e: React.MouseEvent) => {
+    const box = svgRef.current?.getBoundingClientRect();
+    return { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) };
+  };
+  const enter = (e: React.MouseEvent, type: 'node' | 'link', id: string) => setHover({ type, id, ...point(e) });
+  const move = (e: React.MouseEvent) => {
+    const p = point(e);
+    setHover((was) => (was ? { ...was, ...p } : was));
+  };
+  // What is lit: what the pointer is on, else what is pressed.
+  const focus: Focus | null = hover ?? (chosen ? { type: 'node', id: chosen.id } : null);
+  const connected = connectedTo(focus, layout);
+  const pickOf = (id: string) => graph.nodes.find((n) => n.id === id)?.pick;
+  const labelOf = (node: BreakdownNode, maxWidth: number) => trim(node.name, Math.max(4, Math.floor(maxWidth / 6.6)));
+  return (
+    <>
+      {/* biome-ignore lint/a11y/useSemanticElements: a drawing of buttons named together, not a form's fieldset */}
+      <svg
+        ref={svgRef}
+        width="100%"
+        height={layout.height}
+        role="group"
+        aria-label={`Income breakdown: ${currency.format(graph.totalIncome)} income, ${currency.format(graph.totalExpense)} spending, net ${currency.format(graph.net)}.`}
+        data-dim={focus ? '' : undefined}
+        onMouseLeave={() => setHover(null)}
+      >
+        <SheenDefs uid={uid} colors={IB_COLORS} />
+        <g className="dd-ib-links">
+          {layout.links.map((link) => (
+            // biome-ignore lint/a11y/noStaticElementInteractions: a flow is the mouse's larger target for its node, which is a button and takes the keyboard
+            <path
+              key={link.id}
+              className="dd-ib-link"
+              data-link={link.id}
+              data-kind={link.kind}
+              data-slot={slotFor(link.categoryKey)}
+              data-connected={connected?.links.has(link.id) || undefined}
+              data-lit={(hover?.type === 'link' && hover.id === link.id) || undefined}
+              data-keeps-selection={pickOf(nodeOfLink(link)) ? '' : undefined}
+              onClick={() => {
+                const pick = pickOf(nodeOfLink(link));
+                if (pick) onSelect(pick);
+              }}
+              fill={sheenFill(uid, ibColorKey(link.kind, slotFor(link.categoryKey)))}
+              d={link.d}
+              onMouseEnter={(e) => enter(e, 'link', link.id)}
+              onMouseMove={move}
+              onMouseLeave={() => setHover(null)}
+            />
+          ))}
+        </g>
+        <g className="dd-ib-nodes">
+          {layout.nodes.map((node) => (
+            // biome-ignore lint/a11y/noStaticElementInteractions: a button when there are transactions behind it
+            <g
+              key={node.id}
+              className="dd-ib-node"
+              data-node={node.id}
+              data-connected={connected?.nodes.has(node.id) || undefined}
+              data-lit={(focus?.type === 'node' && focus.id === node.id) || undefined}
+              {...(node.pick && {
+                role: 'button',
+                tabIndex: 0,
+                'aria-pressed': node.pick === chosen?.pick,
+                'aria-label': `${node.name} ${currency.format(node.value)}, show transactions`,
+                'data-keeps-selection': '',
+                onClick: () => onSelect(node.pick ?? null),
+                onKeyDown: (e: KeyboardEvent) => {
+                  if (e.key !== 'Enter' && e.key !== ' ') return;
+                  e.preventDefault();
+                  onSelect(node.pick ?? null);
+                },
+              })}
+              onMouseEnter={(e) => enter(e, 'node', node.id)}
+              onMouseMove={move}
+              onMouseLeave={() => setHover(null)}
+            >
+              <rect
+                className="dd-ib-node-bar"
+                data-kind={node.kind}
+                data-slot={slotFor(node.categoryKey)}
+                fill={sheenFill(uid, ibColorKey(node.kind, slotFor(node.categoryKey)))}
+                x={node.x}
+                y={node.y}
+                width={node.width}
+                height={node.height}
+                rx={3}
+              />
+              <text className="dd-ib-node-name" x={node.label.x} y={node.label.y1} textAnchor={node.label.anchor}>
+                {labelOf(node, node.label.maxWidth)}
+              </text>
+              <text
+                className="dd-ib-node-value money"
+                x={node.label.x}
+                y={node.label.y2}
+                textAnchor={node.label.anchor}
+              >
+                {`\u2066${currency.format(node.value)}\u2069`}
+              </text>
+            </g>
+          ))}
+        </g>
+      </svg>
+      {hover && <Tip hover={hover} layout={layout} />}
+    </>
+  );
+}
+
+export function IncomeBreakdownReport({ state, report, choices, filter, filters, exporter, go }: IncomeBreakdownProps) {
+  const reads = useReads();
+  const view = useView();
+  const { currency } = view;
+  const rtl = useRtl();
+  const [options, changeOptions] = useDisplayChoices();
   const entrance = useReportEntrance(
     'income-breakdown',
     [
@@ -146,28 +388,13 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
   const slotFor = (key: string | undefined): number | undefined =>
     key === undefined ? undefined : (slotOf.get(key) ?? 0);
 
-  const svgRef = useRef<SVGSVGElement>(null);
-  const [hover, setHover] = useState<{ type: 'node' | 'link'; id: string; x: number; y: number } | null>(null);
-  const point = (e: React.MouseEvent) => {
-    const box = svgRef.current?.getBoundingClientRect();
-    return { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) };
-  };
-  const enter = (e: React.MouseEvent, type: 'node' | 'link', id: string) => setHover({ type, id, ...point(e) });
-  const move = (e: React.MouseEvent) => {
-    const p = point(e);
-    setHover((was) => (was ? { ...was, ...p } : was));
-  };
   // What is pressed: a payee, a category or a group, by the rows it stands for. Budget and Net have no transactions of
   // their own. The address may name one the graph no longer has (a filter, a Display choice): then nothing is.
   const chosen = state.selected === undefined ? undefined : graph.nodes.find((n) => n.pick === state.selected);
   const select = (pick: string | null) => go({ selected: toggleReportSelection(state.selected, pick) }, 'replace');
   useEscapeClears(state.selected, () => select(null));
-  const pickOf = (id: string) => graph.nodes.find((n) => n.id === id)?.pick;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, whose items are read again
-  const items = useMemo(
-    () => (chosen ? open.reportItems('income-expense', filter) : []),
-    [open, view, filter, chosen === undefined],
-  );
+  const listing = chosen !== undefined;
+  const items = useMemo(() => (listing ? reads.reportItems('income-expense', filter) : []), [reads, filter, listing]);
   const lines = useMemo(() => {
     if (!chosen) return [];
     const accounts = new Map(choices.accounts.map((a) => [a.id, a.name]));
@@ -179,67 +406,8 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
   }, [chosen, items, choices]);
   const panel = useBroughtIntoView(chosen?.pick);
 
-  // What is lit: what the pointer is on, else what is pressed.
-  const focus = hover ?? (chosen ? { type: 'node' as const, id: chosen.id } : null);
-  const focusKey = focus && `${focus.type}:${focus.id}`;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: focusKey stands for focus, which is a new object every time
-  const connected = useMemo(() => {
-    if (!focus || !layout) return null;
-    if (focus.type === 'node') {
-      const links = layout.links.filter((l) => l.source === focus.id || l.target === focus.id);
-      return {
-        links: new Set(links.map((l) => l.id)),
-        nodes: new Set([focus.id, ...links.flatMap((l) => [l.source, l.target])]),
-      };
-    }
-    const link = layout.links.find((l) => l.id === focus.id);
-    return link ? { links: new Set([link.id]), nodes: new Set([link.source, link.target]) } : null;
-  }, [focusKey, layout]);
-
   const notes = reportNotes(report);
   const empty = report.months.length === 0;
-  const labelOf = (node: BreakdownNode, maxWidth: number) => trim(node.name, Math.max(4, Math.floor(maxWidth / 6.6)));
-
-  let tip: ReactNode = null;
-  if (hover && layout) {
-    const left = Math.max(100, Math.min(hover.x, Math.max(100, layout.width - 100)));
-    const below = hover.y < 84;
-    if (hover.type === 'node') {
-      const node = layout.nodes.find((n) => n.id === hover.id);
-      if (node)
-        tip = (
-          <div className="dd-trends-tip dd-tip-over" data-below={below || undefined} style={{ left, top: hover.y }}>
-            <span className="dd-trends-tip-title">{node.name}</span>
-            <strong className="dd-trends-tip-figure">
-              <Money amount={node.value} symbol />
-            </strong>
-          </div>
-        );
-    } else {
-      const link = layout.links.find((l: BreakdownLink) => l.id === hover.id);
-      const source = link ? layout.nodes.find((n) => n.id === link.source) : undefined;
-      const target = link ? layout.nodes.find((n) => n.id === link.target) : undefined;
-      if (link && source && target)
-        tip = (
-          <div className="dd-trends-tip dd-tip-over" data-below={below || undefined} style={{ left, top: hover.y }}>
-            <span className="dd-trends-tip-title">
-              {source.name}{' '}
-              <span className="dd-ib-arrow dd-mirror" aria-hidden="true">
-                →
-              </span>{' '}
-              {target.name}
-            </span>
-            <strong className="dd-trends-tip-figure">
-              <Money amount={link.value} symbol />
-            </strong>
-            <em className="dd-trends-tip-share">
-              <span className="dd-pct">{percentWords(link.share * 100, currency.dates)}</span> of{' '}
-              {link.shareOf === 'income' ? 'income' : 'spending'}
-            </em>
-          </div>
-        );
-    }
-  }
 
   return (
     <ReportShell
@@ -268,158 +436,21 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
       }
     >
       {empty ? (
-        <div className="dd-surface dd-empty dd-empty-small">
-          <p>No months in this report.</p>
-          <p className="why">
-            Nothing is recorded between the months chosen for the accounts chosen. The filters only choose what is
-            reported; no figure changes.
-          </p>
-          <Button
-            onPress={() =>
-              go({
-                months: undefined,
-                accounts: undefined,
-                categories: undefined,
-                payees: undefined,
-                without: undefined,
-                selected: undefined,
-                inside: undefined,
-              })
-            }
-          >
-            Reset the filters
-          </Button>
-        </div>
+        <NoMonths go={go} />
       ) : (
         <div className="dd-ib">
           <section className="dd-surface dd-ib-card" aria-label="Income breakdown chart">
-            <div className="dd-ib-head">
-              <div className="dd-ib-stat">
-                <span className="dd-ib-stat-label">Income</span>
-                <span className="dd-ib-stat-value">
-                  <EntranceFigure
-                    value={graph.totalIncome}
-                    entrance={entrance}
-                    format={(n) => <Money amount={n} symbol />}
-                  />
-                </span>
-              </div>
-              <div className="dd-ib-stat">
-                <span className="dd-ib-stat-label">Spending</span>
-                <span className="dd-ib-stat-value">
-                  <EntranceFigure
-                    value={graph.totalExpense}
-                    entrance={entrance}
-                    format={(n) => <Money amount={n} symbol />}
-                  />
-                </span>
-              </div>
-              <div className="dd-ib-stat">
-                <span className="dd-ib-stat-label">Net</span>
-                <span className="dd-ib-stat-value">
-                  <EntranceFigure
-                    value={graph.net}
-                    entrance={entrance}
-                    format={(n) => <Money amount={n} symbol colored />}
-                  />
-                </span>
-              </div>
-            </div>
+            <Totals graph={graph} entrance={entrance} />
             <div className="dd-ib-chart" ref={chartEl}>
               {layout && layout.links.length > 0 ? (
-                // biome-ignore lint/a11y/useSemanticElements: a drawing of buttons named together, not a form's fieldset
-                <svg
+                <Flows
                   key={entrance.run}
-                  ref={svgRef}
-                  width="100%"
-                  height={layout.height}
-                  role="group"
-                  aria-label={`Income breakdown: ${currency.format(graph.totalIncome)} income, ${currency.format(graph.totalExpense)} spending, net ${currency.format(graph.net)}.`}
-                  data-dim={focus ? '' : undefined}
-                  onMouseLeave={() => setHover(null)}
-                >
-                  <SheenDefs uid={uid} colors={IB_COLORS} />
-                  <g className="dd-ib-links">
-                    {layout.links.map((link) => (
-                      // biome-ignore lint/a11y/noStaticElementInteractions: a flow is the mouse's larger target for its node, which is a button and takes the keyboard
-                      <path
-                        key={link.id}
-                        className="dd-ib-link"
-                        data-link={link.id}
-                        data-kind={link.kind}
-                        data-slot={slotFor(link.categoryKey)}
-                        data-connected={connected?.links.has(link.id) || undefined}
-                        data-lit={(hover?.type === 'link' && hover.id === link.id) || undefined}
-                        data-keeps-selection={pickOf(nodeOfLink(link)) ? '' : undefined}
-                        onClick={() => {
-                          const pick = pickOf(nodeOfLink(link));
-                          if (pick) select(pick);
-                        }}
-                        fill={sheenFill(uid, ibColorKey(link.kind, slotFor(link.categoryKey)))}
-                        d={link.d}
-                        onMouseEnter={(e) => enter(e, 'link', link.id)}
-                        onMouseMove={move}
-                        onMouseLeave={() => setHover(null)}
-                      />
-                    ))}
-                  </g>
-                  <g className="dd-ib-nodes">
-                    {layout.nodes.map((node) => (
-                      // biome-ignore lint/a11y/noStaticElementInteractions: a button when there are transactions behind it
-                      <g
-                        key={node.id}
-                        className="dd-ib-node"
-                        data-node={node.id}
-                        data-connected={connected?.nodes.has(node.id) || undefined}
-                        data-lit={(focus?.type === 'node' && focus.id === node.id) || undefined}
-                        {...(node.pick && {
-                          role: 'button',
-                          tabIndex: 0,
-                          'aria-pressed': node.pick === state.selected,
-                          'aria-label': `${node.name} ${currency.format(node.value)}, show transactions`,
-                          'data-keeps-selection': '',
-                          onClick: () => select(node.pick ?? null),
-                          onKeyDown: (e: KeyboardEvent) => {
-                            if (e.key !== 'Enter' && e.key !== ' ') return;
-                            e.preventDefault();
-                            select(node.pick ?? null);
-                          },
-                        })}
-                        onMouseEnter={(e) => enter(e, 'node', node.id)}
-                        onMouseMove={move}
-                        onMouseLeave={() => setHover(null)}
-                      >
-                        <rect
-                          className="dd-ib-node-bar"
-                          data-kind={node.kind}
-                          data-slot={slotFor(node.categoryKey)}
-                          fill={sheenFill(uid, ibColorKey(node.kind, slotFor(node.categoryKey)))}
-                          x={node.x}
-                          y={node.y}
-                          width={node.width}
-                          height={node.height}
-                          rx={3}
-                        />
-                        <text
-                          className="dd-ib-node-name"
-                          x={node.label.x}
-                          y={node.label.y1}
-                          textAnchor={node.label.anchor}
-                        >
-                          {labelOf(node, node.label.maxWidth)}
-                        </text>
-                        <text
-                          className="dd-ib-node-value money"
-                          x={node.label.x}
-                          y={node.label.y2}
-                          textAnchor={node.label.anchor}
-                        >
-                          {`\u2066${currency.format(node.value)}\u2069`}
-                        </text>
-                      </g>
-                    ))}
-                  </g>
-                </svg>
+                  graph={graph}
+                  layout={layout}
+                  chosen={chosen}
+                  slotFor={slotFor}
+                  onSelect={select}
+                />
               ) : (
                 <div className="dd-empty dd-empty-small">
                   <p>No flows to show.</p>
@@ -429,25 +460,8 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
                   </p>
                 </div>
               )}
-              {tip}
             </div>
-            {notes.length > 0 && (
-              <div className="dd-trends-notes">
-                {notes.map((note, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
-                  <p key={i} className="dd-report-note dd-trends-note">
-                    {note.map((part, k) =>
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? (
-                        <span key={k}>{part}</span>
-                      ) : (
-                        <Money key={k} amount={part.amount} symbol />
-                      ),
-                    )}
-                  </p>
-                ))}
-              </div>
-            )}
+            <ReportNotes notes={notes} />
           </section>
           {chosen && (
             <SliceTransactions

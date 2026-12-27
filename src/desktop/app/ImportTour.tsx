@@ -116,8 +116,8 @@ function Words({ text, format }: { text: TourText; format: (n: number, signed: b
     typeof part === 'string' ? (
       part
     ) : (
-      // biome-ignore lint/suspicious/noArrayIndexKey: the parts never move
       <bdi
+        // biome-ignore lint/suspicious/noArrayIndexKey: the parts never move
         key={i}
         className="money"
         style={{ whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums', fontWeight: 'var(--fw-semibold)' }}

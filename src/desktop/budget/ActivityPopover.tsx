@@ -5,7 +5,7 @@
 // opens the category's search on the accounts page, as the figure did before; ⌘-click on the figure opens it in a new tab.
 import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import { useOpenBudget, useView } from '../data/context';
+import { useOpenBudget, useReads, useView } from '../data/context';
 import { newestFirst } from '../model/activity';
 import { dateFormat, monthName } from '../model/months';
 import { hrefFor, navigate } from '../ui/router';
@@ -112,11 +112,10 @@ function ActivityList({
   named: string;
   onShowAll: () => void;
 }) {
-  const open = useOpenBudget();
+  const reads = useReads();
   const view = useView();
   const { currency } = view;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: read again when the budget changes (view), as the register is
-  const found = useMemo(() => open.activity(categoryId, month), [open, view, categoryId, month]);
+  const found = useMemo(() => reads.activity(categoryId, month), [reads, categoryId, month]);
   const rows = newestFirst(found.rows);
   const count = rows.length + found.moved.length;
   return (

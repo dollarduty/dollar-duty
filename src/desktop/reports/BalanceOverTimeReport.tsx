@@ -26,6 +26,7 @@ import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
 import { REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { ReportBar } from './SpendingReport';
 import { useRtl } from './TrendsReport';
@@ -258,23 +259,7 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
                 ))}
               </ul>
             )}
-            {notes.length > 0 && (
-              <div className="dd-trends-notes">
-                {notes.map((note, i) => (
-                  // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
-                  <p key={i} className="dd-report-note dd-trends-note">
-                    {note.map((part, k) =>
-                      // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                      typeof part === 'string' ? (
-                        <span key={k}>{part}</span>
-                      ) : (
-                        <Money key={k} amount={part.amount} symbol />
-                      ),
-                    )}
-                  </p>
-                ))}
-              </div>
-            )}
+            <ReportNotes notes={notes} />
           </section>
         </div>
       )}

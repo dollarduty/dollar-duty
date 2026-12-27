@@ -39,14 +39,14 @@ import { BalanceOverTimeReport } from './BalanceOverTimeReport';
 import { IncomeBreakdownReport } from './IncomeBreakdownReport';
 import { NetWorthReport } from './NetWorthReport';
 import { OutflowOverTimeReport } from './OutflowOverTimeReport';
+import { NoteWords } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 import { ReportBar, SpendingReport } from './SpendingReport';
 import { TrendsReport } from './TrendsReport';
-import { useOpenBudget, useView } from '../data/context';
+import { useOpenBudget, useReads, useView } from '../data/context';
 import { shortMonthName } from '../model/months';
 import { noTransactions, REPORTS_EMPTY, reportNotes } from '../../engine/words/reports';
-import { Money } from '../ui/Money';
 import { defaultFilter, monthly, RANKED, ranked } from '../model/reports';
 import { table } from '../accounts/register-table';
 import { Button, Icon, Popover, Stack, Text } from '../kit';
@@ -69,10 +69,10 @@ const TABS: { id: Tab; label: string; kind?: ReportKind }[] = [
 export function ReportsPage() {
   const view = useView();
   const open = useOpenBudget();
+  const reads = useReads();
   const route = useRoute();
   const state: ReportState = route.page === 'reports' ? route : {};
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, whose choices are read again
-  const choices = useMemo(() => open.reportChoices(), [open, view]);
+  const choices = useMemo(() => reads.reportChoices(), [reads]);
   const tab: Tab = state.tab ?? 'spending';
   const kind: ReportKind =
     TABS.find((t) => t.id === tab)?.kind ?? (state.by === 'payee' ? 'spending-by-payee' : 'spending-by-category');
@@ -89,8 +89,7 @@ export function ReportsPage() {
     [choices, filterKey, tab, view.today],
   );
   const others = tab !== 'spending' && tab !== 'age-of-money' && tab !== 'outflow-over-time';
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, which the report reads again
-  const report = useMemo(() => (f && others ? open.report(kind, f) : null), [open, view, kind, f, others]);
+  const report = useMemo(() => (f && others ? reads.report(kind, f) : null), [reads, kind, f, others]);
   if (!choices || !f) return <Text style={{ padding: 20, color: 'var(--d-muted)' }}>Loading…</Text>;
   const allAccounts = kind === 'net-worth' || kind === 'balance-over-time';
   const accounts = choices.accounts.filter((a) => allAccounts || a.onBudget);
@@ -268,8 +267,8 @@ function IncomeExpenseReport({
           <Stack className="dd-surface" style={{ padding: '18px 14px 8px', marginBottom: 16, flexShrink: 0 }}>
             <Chart report={report} entrance={entrance} />
             {reportNotes(report).map((note, i) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
               <Text
+                // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
                 key={i}
                 className="dd-report-note"
                 style={{
@@ -279,14 +278,7 @@ function IncomeExpenseReport({
                   margin: '8px 6px 4px',
                 }}
               >
-                {note.map((part, k) =>
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a note's parts are in a fixed order
-                  typeof part === 'string' ? (
-                    <span key={k}>{part}</span>
-                  ) : (
-                    <Money key={k} amount={part.amount} symbol />
-                  ),
-                )}
+                <NoteWords note={note} />
               </Text>
             ))}
           </Stack>

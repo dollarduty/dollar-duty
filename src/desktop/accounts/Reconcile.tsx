@@ -9,7 +9,7 @@ import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react
 import type { Account } from '../../engine/budget/model';
 import type { Change } from '../../engine/budget/changes';
 import { UNCLEARED } from '../../engine/budget/view';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import {
   adjustBalanceChange,
   clearedThrough,
@@ -258,12 +258,11 @@ function MatchesCard({
   onClose: () => void;
 }) {
   const view = useView();
-  const open = useOpenBudget();
+  const reads = useReads();
   const { currency } = view;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
   const found = useMemo(
-    () => reconcileMatches(open.search(account.id, UNCLEARED).rows, statement.date, difference, currency.digits),
-    [open, view, account.id, statement.date, difference],
+    () => reconcileMatches(reads.search(account.id, UNCLEARED).rows, statement.date, difference, currency.digits),
+    [reads, account.id, statement.date, difference, currency.digits],
   );
   const [at, setAt] = useState(0);
   const place = Math.min(at, found.matches.length - 1);

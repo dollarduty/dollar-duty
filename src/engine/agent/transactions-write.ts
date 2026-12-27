@@ -1,6 +1,6 @@
 // Writing transactions through the same Change path the screens use: validated with engine/edit, applied as this device,
 // backed up before the first write, recorded in the sidecar undo log with reversing Changes.
-import { type Account, type Draft, SPLIT, UNCATEGORIZED, roundAmount } from '../budget/model';
+import { type Account, type Category, type Draft, SPLIT, UNCATEGORIZED, roundAmount } from '../budget/model';
 import type { BudgetView } from '../budget/session';
 import type { Change } from '../budget/changes';
 import type { Ledger, LedgerTransaction } from '../budget/view';
@@ -189,192 +189,268 @@ function parseSplits(splits: SplitInput[] | undefined, view: BudgetView): LineIn
   });
 }
 
-export async function addTransactions(ctx: AgentContext, input: AddTransactionsInput): Promise<AddTransactionsResult> {
-  const view = requireView(ctx);
-  const ledger = ctx.budget.ledger();
-  const accounts = accountList(view);
-  const categories = [...view.categories, ...view.hiddenCategories];
-  const lists = editLists(view, categories, accounts);
-  if (!Array.isArray(input.rows)) throw new Error('Expected an array of transaction rows.');
-  const sidecar = await readSidecar(ctx);
-  // What this app imported on any computer: each keeps its own sidecar, and every one is read so none imports twice.
-  const othersImports = await importsOfOtherDevices(ctx);
-  const occurrence = new Map<string, number>();
-  const existingRows = ledger.transactions;
-  const digits = view.currency.digits;
-  interface Planned {
-    rowIndex: number;
-    key: string;
-    change: Change;
-    draft: Draft;
-    report: AddedRowReport;
-    possible: PossibleDuplicate[];
-    /** Whether the other sides of its transfers are cleared. */
-    clearOthers: boolean;
-  }
-  const planned: Planned[] = [];
-  const skipped: SkippedRowReport[] = [];
+/** A row that will be added: the change that adds it, and what is said of it. */
+interface PlannedRow {
+  rowIndex: number;
+  key: string;
+  change: Change;
+  draft: Draft;
+  report: AddedRowReport;
+  possible: PossibleDuplicate[];
+  /** Whether the other sides of its transfers are cleared. */
+  clearOthers: boolean;
+}
 
-  for (let i = 0; i < input.rows.length; i++) {
-    const row = input.rows[i];
+/** What the rows are read against: the budget, and what was imported before. */
+interface RowsBook {
+  view: BudgetView;
+  ledger: Ledger;
+  categories: Category[];
+  lists: ReturnType<typeof editLists>;
+  imported: (key: string) => { transactionId?: string } | undefined;
+  /** How many rows of the same account, day and amount came before in this file. */
+  occurrence: Map<string, number>;
+  dryRun: boolean;
+}
+
+const said = (value: string | undefined) => value !== undefined && String(value).trim() !== '';
+const plural = (n: number) => (n === 1 ? '' : 's');
+
+/**
+ * What names a row, so no later import adds it again: the bank's own id, or else its account, day and amount. Without
+ * the bank's id, identical same-day rows are told apart by their order in the file, so a statement should cover whole
+ * days (as banks' exports do).
+ */
+function importKey(row: AddTransactionRow, accountId: string, date: string, amount: number, book: RowsBook): string {
+  const stem = `${accountId}|${date}|${unitsOf(amount, book.view.currency.digits)}`;
+  const n = (book.occurrence.get(stem) ?? 0) + 1;
+  book.occurrence.set(stem, n);
+  const bankId = row.importId === undefined ? '' : String(row.importId).trim();
+  return bankId ? `${accountId}|id|${bankId}` : `${stem}|${n}`;
+}
+
+/** The hand-entered transactions a new row may be the bank's copy of. */
+function possibleDuplicatesOf(draft: Draft, report: AddedRowReport, book: RowsBook): PossibleDuplicate[] {
+  const { digits } = book.view.currency;
+  const matches = book.ledger.transactions
+    .filter(
+      (t) =>
+        t.accountId === draft.accountId &&
+        t.enteredByHand &&
+        unitsOf(t.amount, digits) === unitsOf(draft.amount, digits) &&
+        Math.abs(daysBetween(t.date, draft.date)) <= 3,
+    )
+    .map((t) => ({ id: t.id, date: t.date, payee: t.payee, amount: t.amount, category: t.category }));
+  if (!matches.length) return [];
+  const found =
+    matches.length === 1 ? `hand-entered transaction ${matches[0].id}` : `${matches.length} hand-entered transactions`;
+  return [
+    {
+      row: report.row,
+      key: report.key,
+      date: draft.date,
+      payee: report.payee,
+      amount: draft.amount,
+      reason: `same account, amount and date within 3 days of ${found} (not skipped)`,
+      matches,
+    },
+  ];
+}
+
+/** One row read: what adds it, or why it is skipped. Throws when it can't be read. */
+function planRow(
+  row: AddTransactionRow,
+  rowNo: number,
+  book: RowsBook,
+): { add: PlannedRow } | { skip: SkippedRowReport } {
+  const { view, ledger, categories } = book;
+  knownFields(row, ROW_FIELDS, 'a transaction');
+  const account = resolveAccount(view, String(row.account ?? ''));
+  const date = parseDay(row.date, `row ${rowNo} date`);
+  const amount = parseSigned(row.amount, view.currency, `row ${rowNo} amount`);
+  const rounded = roundAmount(amount, view.currency.digits);
+  const key = importKey(row, account.id, date, rounded, book);
+  const existing = book.imported(key);
+  if (existing) {
+    return {
+      skip: {
+        row: rowNo,
+        key,
+        reason: `already imported as transaction ${existing.transactionId ?? '(unknown)'}`,
+        account: account.name,
+        date,
+        payee: said(row.transferTo) ? '' : (parsePayee(ledger, row.payee)?.name ?? ''),
+        amount: rounded,
+        ...(existing.transactionId && { existingTransactionId: existing.transactionId }),
+      },
+    };
+  }
+  const transferTo = said(row.transferTo) ? resolveAccount(view, String(row.transferTo)) : null;
+  const categoryId =
+    row.category !== null && said(row.category) ? resolveCategory(view, String(row.category)).id : null;
+  const splits = parseSplits(row.splits, view);
+  const input: TransactionInput = {
+    accountId: account.id,
+    transferTo: transferTo?.id ?? null,
+    date,
+    amount,
+    payee: transferTo ? null : parsePayee(ledger, row.payee),
+    categoryId,
+    memo: String(row.memo ?? ''),
+    cleared: row.cleared === undefined ? defaultCleared(account) : Boolean(row.cleared),
+    flag: null,
+    lines: splits,
+  };
+  const made = transactionDraft(input, book.lists);
+  if ('problem' in made) throw new Error(problemMessage(made.problem));
+  const { draft } = made;
+  const nameOf = (id: string) => categories.find((c) => c.id === id)?.name;
+  const report: AddedRowReport = {
+    row: rowNo,
+    key,
+    reason: 'new',
+    account: account.name,
+    date: draft.date,
+    payee: transferTo ? `Transfer : ${transferTo.name}` : (draft.payee?.name ?? ''),
+    amount: draft.amount,
+    category: splits?.length ? `Split (${splits.length})` : categoryId ? (nameOf(categoryId) ?? null) : null,
+    transferTo: transferTo?.name ?? null,
+    memo: draft.memo,
+    cleared: draft.cleared,
+    splits:
+      draft.lines?.map((l) => ({
+        category: l.categoryId ? (nameOf(l.categoryId) ?? l.categoryId) : null,
+        amount: l.amount,
+        memo: l.memo,
+      })) ?? [],
+    status: book.dryRun ? 'would-add' : 'added',
+  };
+  return {
+    add: {
+      rowIndex: rowNo,
+      key,
+      change: saveTransaction(draft, null),
+      draft,
+      report,
+      possible: possibleDuplicatesOf(draft, report, book),
+      clearOthers: row.transferCleared ?? draft.cleared,
+    },
+  };
+}
+
+/** Every row read before any is written, so one that can't be read leaves the budget as it was. */
+function planRows(rows: AddTransactionRow[], book: RowsBook): { planned: PlannedRow[]; skipped: SkippedRowReport[] } {
+  const planned: PlannedRow[] = [];
+  const skipped: SkippedRowReport[] = [];
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
     const rowNo = i + 1;
     if (!row || typeof row !== 'object') throw new Error(`Row ${rowNo}: expected an object`);
     try {
-      knownFields(row, ROW_FIELDS, 'a transaction');
-      const account = resolveAccount(view, String(row.account ?? ''));
-      const date = parseDay(row.date, `row ${rowNo} date`);
-      const amount = parseSigned(row.amount, view.currency, `row ${rowNo} amount`);
-      const rounded = roundAmount(amount, digits);
-      // Without the bank's id, identical same-day rows are told apart by their order in the file, so a statement
-      // should cover whole days (as banks' exports do).
-      const stem = `${account.id}|${date}|${unitsOf(rounded, digits)}`;
-      const n = (occurrence.get(stem) ?? 0) + 1;
-      occurrence.set(stem, n);
-      const bankId = row.importId === undefined ? '' : String(row.importId).trim();
-      const key = bankId ? `${account.id}|id|${bankId}` : `${stem}|${n}`;
-      const payeeText =
-        row.transferTo !== undefined && String(row.transferTo).trim()
-          ? ''
-          : (() => {
-              const p = parsePayee(ledger, row.payee);
-              return p ? p.name : '';
-            })();
-      const existing = sidecar.imports[key] ?? othersImports[key];
-      if (existing) {
-        skipped.push({
-          row: rowNo,
-          key,
-          reason: `already imported as transaction ${existing.transactionId ?? '(unknown)'}`,
-          account: account.name,
-          date,
-          payee: payeeText,
-          amount: rounded,
-          ...(existing.transactionId && { existingTransactionId: existing.transactionId }),
-        });
-        continue;
-      }
-      const transferTo =
-        row.transferTo !== undefined && String(row.transferTo).trim() !== ''
-          ? resolveAccount(view, String(row.transferTo))
-          : null;
-      const categoryId =
-        row.category !== undefined && row.category !== null && String(row.category).trim() !== ''
-          ? resolveCategory(view, String(row.category)).id
-          : null;
-      const splits = parseSplits(row.splits, view);
-      const cleared = row.cleared === undefined ? defaultCleared(account) : Boolean(row.cleared);
-      const transactionInput: TransactionInput = {
-        accountId: account.id,
-        transferTo: transferTo?.id ?? null,
-        date,
-        amount,
-        payee: transferTo ? null : parsePayee(ledger, row.payee),
-        categoryId,
-        memo: String(row.memo ?? ''),
-        cleared,
-        flag: null,
-        lines: splits,
-      };
-      const made = transactionDraft(transactionInput, lists);
-      if ('problem' in made) throw new Error(problemMessage(made.problem));
-      const draft = made.draft;
-      const change = saveTransaction(draft, null);
-      const transferName = transferTo?.name ?? null;
-      const categoryName = splits?.length
-        ? `Split (${splits.length})`
-        : categoryId
-          ? (categories.find((c) => c.id === categoryId)?.name ?? null)
-          : null;
-      const report: AddedRowReport = {
-        row: rowNo,
-        key,
-        reason: existing ? 'already imported' : 'new',
-        account: account.name,
-        date: draft.date,
-        payee: transferName ? `Transfer : ${transferName}` : (draft.payee?.name ?? ''),
-        amount: draft.amount,
-        category: categoryName,
-        transferTo: transferName,
-        memo: draft.memo,
-        cleared: draft.cleared,
-        splits:
-          draft.lines?.map((l) => ({
-            category: l.categoryId ? (categories.find((c) => c.id === l.categoryId)?.name ?? l.categoryId) : null,
-            amount: l.amount,
-            memo: l.memo,
-          })) ?? [],
-        status: input.dryRun ? 'would-add' : 'added',
-      };
-      const matches = existingRows
-        .filter(
-          (t) =>
-            t.accountId === account.id &&
-            t.enteredByHand &&
-            unitsOf(t.amount, digits) === unitsOf(draft.amount, digits) &&
-            Math.abs(daysBetween(t.date, draft.date)) <= 3,
-        )
-        .map((t) => ({ id: t.id, date: t.date, payee: t.payee, amount: t.amount, category: t.category }));
-      const possible: PossibleDuplicate[] =
-        matches.length > 0
-          ? [
-              {
-                row: rowNo,
-                key,
-                date: draft.date,
-                payee: report.payee,
-                amount: draft.amount,
-                reason:
-                  matches.length === 1
-                    ? `same account, amount and date within 3 days of hand-entered transaction ${matches[0].id} (not skipped)`
-                    : `same account, amount and date within 3 days of ${matches.length} hand-entered transactions (not skipped)`,
-                matches,
-              },
-            ]
-          : [];
-      planned.push({
-        rowIndex: rowNo,
-        key,
-        change,
-        draft,
-        report,
-        possible,
-        clearOthers: row.transferCleared ?? draft.cleared,
-      });
+      const plan = planRow(row, rowNo, book);
+      if ('skip' in plan) skipped.push(plan.skip);
+      else planned.push(plan.add);
     } catch (e) {
       const message = e instanceof Error ? e.message : String(e);
       throw new Error(message.startsWith(`Row ${rowNo}`) ? message : `Row ${rowNo}: ${message}`);
     }
   }
+  return { planned, skipped };
+}
 
+function dryRunSummary(
+  planned: PlannedRow[],
+  skipped: SkippedRowReport[],
+  possible: PossibleDuplicate[],
+  f: (n: number) => string,
+): string {
+  return [
+    `Dry run: would add ${planned.length}, skip ${skipped.length} already imported, flag ${possible.length} possible duplicate${plural(possible.length)}. Nothing written.`,
+    ...planned.map(
+      ({ report: r }) =>
+        `  add row ${r.row}: ${r.date} ${r.account} ${r.payee || '(no payee)'} ${f(r.amount)}${r.category ? ` [${r.category}]` : ''}`,
+    ),
+    ...skipped.map((s) => `  skip row ${s.row}: ${s.date} ${s.payee || '(no payee)'} ${f(s.amount)} — ${s.reason}`),
+    ...possible.flatMap((d) =>
+      d.matches.map(
+        (m) =>
+          `  possible duplicate row ${d.row}: ${d.date} ${d.payee} ${f(d.amount)} ≈ ${m.date} ${m.payee} ${f(m.amount)} [${m.id}] — ${d.reason}`,
+      ),
+    ),
+  ].join('\n');
+}
+
+function addedSummary(
+  added: AddedRowReport[],
+  skipped: SkippedRowReport[],
+  possible: PossibleDuplicate[],
+  f: (n: number) => string,
+): string[] {
+  return [
+    `Added ${added.length} transaction${plural(added.length)}; skipped ${skipped.length} already imported${possible.length ? `; ${possible.length} possible duplicate${plural(possible.length)} flagged` : ''}.`,
+    ...added.map(
+      (a) =>
+        `  added ${a.id}: ${a.date} ${a.account} ${a.payee || '(no payee)'} ${f(a.amount)}${a.category ? ` [${a.category}]` : ''}`,
+    ),
+    ...skipped.map((s) => `  skipped row ${s.row}: ${s.reason}`),
+    ...possible.flatMap((d) =>
+      d.matches.map(
+        (m) =>
+          `  possible duplicate row ${d.row}: matches hand-entered ${m.id} ${m.date} ${m.payee} ${f(m.amount)} (not skipped)`,
+      ),
+    ),
+  ];
+}
+
+/** Adds one planned row to the budget; returns the transaction's id. Throws when the budget did not take it. */
+function addPlanned(ctx: AgentContext, p: PlannedRow): string {
+  const before = ctx.budget.ledger();
+  const saved = ctx.budget.change(p.change);
+  if (!saved.saved) throw new Error(`Row ${p.rowIndex} was not saved.`);
+  const made = madeSince(ctx, before)
+    .map(ctx.budget.ledger().transaction)
+    .filter((t) => t !== undefined);
+  const created = made.find((t) => t.accountId === p.draft.accountId && t.amount === p.draft.amount);
+  if (!created) throw new Error(`Row ${p.rowIndex} was not added (the budget refused it).`);
+  // The other side of a transfer, or of a split's transfer line, is made uncleared, as desktop makes one.
+  const others = p.clearOthers ? made.filter((t) => t !== created && !t.cleared).map((t) => t.id) : [];
+  if (others.length && !ctx.budget.change({ selection: others, set: { cleared: true } }).saved)
+    throw new Error(`Row ${p.rowIndex}: the other side of its transfer was not cleared.`);
+  return created.id;
+}
+
+export async function addTransactions(ctx: AgentContext, input: AddTransactionsInput): Promise<AddTransactionsResult> {
+  const view = requireView(ctx);
+  const ledger = ctx.budget.ledger();
+  const categories = [...view.categories, ...view.hiddenCategories];
+  const lists = editLists(view, categories, accountList(view));
+  if (!Array.isArray(input.rows)) throw new Error('Expected an array of transaction rows.');
+  const sidecar = await readSidecar(ctx);
+  // What this app imported on any computer: each keeps its own sidecar, and every one is read so none imports twice.
+  const othersImports = await importsOfOtherDevices(ctx);
+  const { planned, skipped } = planRows(input.rows, {
+    view,
+    ledger,
+    categories,
+    lists,
+    imported: (key) => sidecar.imports[key] ?? othersImports[key],
+    occurrence: new Map(),
+    dryRun: Boolean(input.dryRun),
+  });
   const possibleDuplicates = planned.flatMap((p) => p.possible);
+  const { format } = view.currency;
   if (input.dryRun) {
-    const f = view.currency.format;
-    const lines = [
-      `Dry run: would add ${planned.length}, skip ${skipped.length} already imported, flag ${possibleDuplicates.length} possible duplicate${possibleDuplicates.length === 1 ? '' : 's'}. Nothing written.`,
-      ...planned.map(
-        (p) =>
-          `  add row ${p.report.row}: ${p.report.date} ${p.report.account} ${p.report.payee || '(no payee)'} ${f(p.report.amount)}${p.report.category ? ` [${p.report.category}]` : ''}`,
-      ),
-      ...skipped.map((s) => `  skip row ${s.row}: ${s.date} ${s.payee || '(no payee)'} ${f(s.amount)} — ${s.reason}`),
-      ...possibleDuplicates.flatMap((d) =>
-        d.matches.map(
-          (m) =>
-            `  possible duplicate row ${d.row}: ${d.date} ${d.payee} ${f(d.amount)} ≈ ${m.date} ${m.payee} ${f(m.amount)} [${m.id}] — ${d.reason}`,
-        ),
-      ),
-    ];
     return {
-      summary: lines.join('\n'),
+      summary: dryRunSummary(planned, skipped, possibleDuplicates, format),
       dryRun: true,
       added: planned.map((p) => p.report),
       skipped,
       possibleDuplicates,
     };
   }
-
   if (!planned.length) {
     return {
-      summary: `Added 0 rows; skipped ${skipped.length} already imported.${possibleDuplicates.length ? ` ${possibleDuplicates.length} possible duplicate(s) were flagged but not added.` : ''}`,
+      summary: `Added 0 rows; skipped ${skipped.length} already imported.`,
       dryRun: false,
       added: [],
       skipped,
@@ -386,59 +462,34 @@ export async function addTransactions(ctx: AgentContext, input: AddTransactionsI
   const added: AddedRowReport[] = [];
   const actions: UndoAction[] = [];
   for (const p of planned) {
-    const before = ctx.budget.ledger();
-    const saved = ctx.budget.change(p.change);
-    if (!saved.saved) throw new Error(`Row ${p.rowIndex} was not saved.`);
-    const made = madeSince(ctx, before)
-      .map(ctx.budget.ledger().transaction)
-      .filter((t) => t !== undefined);
-    const created = made.find((t) => t.accountId === p.draft.accountId && t.amount === p.draft.amount);
-    if (!created) throw new Error(`Row ${p.rowIndex} was not added (the budget refused it).`);
-    // The other side of a transfer, or of a split's transfer line, is made uncleared, as desktop makes one.
-    const others = p.clearOthers ? made.filter((t) => t !== created && !t.cleared).map((t) => t.id) : [];
-    if (others.length && !ctx.budget.change({ selection: others, set: { cleared: true } }).saved)
-      throw new Error(`Row ${p.rowIndex}: the other side of its transfer was not cleared.`);
-    const entry: AddedRowReport = { ...p.report, id: created.id, status: 'added' };
-    added.push(entry);
+    const id = addPlanned(ctx, p);
+    added.push({ ...p.report, id, status: 'added' });
     actions.push({
       kind: 'change',
-      change: { remove: created.id },
-      description: `Remove added transaction ${created.id} (${p.report.date} ${p.report.payee || '(no payee)'} ${view.currency.format(p.report.amount)})`,
+      change: { remove: id },
+      description: `Remove added transaction ${id} (${p.report.date} ${p.report.payee || '(no payee)'} ${format(p.report.amount)})`,
     });
   }
-  const summaryLines = [
-    `Added ${added.length} transaction${added.length === 1 ? '' : 's'}; skipped ${skipped.length} already imported${possibleDuplicates.length ? `; ${possibleDuplicates.length} possible duplicate${possibleDuplicates.length === 1 ? '' : 's'} flagged` : ''}.`,
-    ...added.map(
-      (a) =>
-        `  added ${a.id}: ${a.date} ${a.account} ${a.payee || '(no payee)'} ${view.currency.format(a.amount)}${a.category ? ` [${a.category}]` : ''}`,
-    ),
-    ...skipped.map((s) => `  skipped row ${s.row}: ${s.reason}`),
-    ...possibleDuplicates.flatMap((d) =>
-      d.matches.map(
-        (m) =>
-          `  possible duplicate row ${d.row}: matches hand-entered ${m.id} ${m.date} ${m.payee} ${view.currency.format(m.amount)} (not skipped)`,
-      ),
-    ),
+  const summary = [
+    ...addedSummary(added, skipped, possibleDuplicates, format),
     `Backup: ${backup.file} in ${backup.folder}`,
   ];
-  const batch = makeBatch(ctx, 'add-transactions', summaryLines[0], actions);
-  const batchId = batch.id;
+  const batch = makeBatch(ctx, 'add-transactions', summary[0], actions);
   const at = ctx.now?.() ?? new Date().toISOString();
-  for (let i = 0; i < planned.length; i++) {
-    const p = planned[i];
-    sidecar.imports[p.key] = { batch: batchId, at, transactionId: added[i].id };
-  }
+  planned.forEach((p, i) => {
+    sidecar.imports[p.key] = { batch: batch.id, at, transactionId: added[i].id };
+  });
   sidecar.undo = [batch, ...sidecar.undo.filter((b) => b.id !== batch.id)];
   await syncAfterWrite(ctx, batch);
   await writeSidecar(ctx, sidecar);
   return {
-    summary: summaryLines.join('\n'),
+    summary: summary.join('\n'),
     dryRun: false,
     added,
     skipped,
     possibleDuplicates,
-    batch: batchId,
-    ...writeReport(false, backup, batchId),
+    batch: batch.id,
+    ...writeReport(false, backup, batch.id),
   };
 }
 

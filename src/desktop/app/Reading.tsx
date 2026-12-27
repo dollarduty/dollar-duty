@@ -601,8 +601,8 @@ function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
         )}
         <div className="dd-skel-heads dd-skel-tablehead">
           {t.flex.map((w, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
             <span
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
               key={`${t.heads[i]}${i}`}
               className="dd-skel-cell"
               data-end={t.end.includes(i) || undefined}
@@ -617,8 +617,8 @@ function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
             // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing
             <div key={i} className="dd-skel-row dd-skel-tablerow">
               {t.flex.map((w, c) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
                 <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
                   key={`${t.heads[c]}${c}`}
                   className="dd-skel-cell"
                   data-end={t.end.includes(c) || undefined}

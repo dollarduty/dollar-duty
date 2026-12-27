@@ -164,13 +164,13 @@ export function SettingsWindow({
             </div>
           ))}
         </nav>
-        {/* biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so the keyboard must reach it */}
         {/* biome-ignore lint/a11y/useSemanticElements: a fieldset brings a form's look and name; this is only the part that scrolls */}
         <div
           ref={body}
           role="group"
           className="dd-settings-body"
           aria-label={found ? 'Settings found' : SETTINGS_SECTIONS.find((s) => s.id === section)?.name}
+          // biome-ignore lint/a11y/noNoninteractiveTabindex: it scrolls, so the keyboard must reach it
           tabIndex={0}
         >
           <Shown value={found ?? SETTINGS_SECTIONS.find((s) => s.id === section)?.cards ?? []}>

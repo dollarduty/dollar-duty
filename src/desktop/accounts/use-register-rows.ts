@@ -2,7 +2,7 @@
 // of them are drawn.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Account, Transaction } from '../../engine/budget/model';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import { isNewestFirst, registerOrder, type RegisterSort } from '../model/register-sort';
 import type { RegisterFilter } from './use-register-filter';
 
@@ -11,6 +11,8 @@ const PAGE = 100;
 const DRAWN = 50;
 /** Every row: a sorted register reads the whole register before it orders it. */
 const EVERY = Number.MAX_SAFE_INTEGER;
+
+const NO_ROWS: Transaction[] = [];
 
 /** `reconciled`: whether the reconciled transactions are listed. `txn`: a transaction to bring into view. */
 export function useRegisterRows(
@@ -22,14 +24,13 @@ export function useRegisterRows(
   txn: string | undefined,
 ) {
   const view = useView();
-  const open = useOpenBudget();
+  const reads = useReads();
   const all = accountId === 'all';
   /** How many rows past the first page have been asked for (readMore). */
   const [depth, setDepth] = useState(0);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, which the search reads again
   const found = useMemo(
-    () => (applied.trim() || months ? open.search(accountId, applied.trim(), months ?? undefined) : null),
-    [open, view, accountId, applied, months],
+    () => (applied.trim() || months ? reads.search(accountId, applied.trim(), months ?? undefined) : null),
+    [reads, accountId, applied, months],
   );
   // A row changed so it no longer matches (cleared under Uncleared, given a category under Needs a category) stays where
   // it is, dimmed, until the filter changes, as Gmail keeps a read message in Unread: a row never jumps from under the
@@ -41,12 +42,12 @@ export function useRegisterRows(
     const matching = new Set(found.rows.map((r) => r.id));
     if (!earlier.some((r) => !matching.has(r.id)))
       return { ...found, matched: found.rows.length, left: new Set<string>() };
-    const now = new Map(open.search(accountId, '', months ?? undefined).rows.map((r) => [r.id, r]));
+    const now = new Map(reads.search(accountId, '', months ?? undefined).rows.map((r) => [r.id, r]));
     const left = new Set(earlier.filter((r) => !matching.has(r.id) && now.has(r.id)).map((r) => r.id));
     // The order is the register's: newest first, as both lists are.
     const rows = [...now.values()].filter((r) => matching.has(r.id) || left.has(r.id));
     return { ...found, rows, matched: found.rows.length, left };
-  }, [found, seen, filterKey, open, accountId, months]);
+  }, [found, seen, filterKey, reads, accountId, months]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: the rows shown are remembered for the filter they were shown under
   useEffect(() => {
     if (
@@ -57,29 +58,25 @@ export function useRegisterRows(
   }, [searched, filterKey]);
   // Reconciled transactions hidden, as desktop hides them: never while searching or filtering by date.
   const hiding = !reconciled && !searched;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
   const unreconciled = useMemo(
-    () => (hiding ? open.olderRows(accountId, null, PAGE, true) : null),
-    [open, view, accountId, hiding],
+    () => (hiding ? reads.olderRows(accountId, null, PAGE, true) : null),
+    [reads, accountId, hiding],
   );
   // The first page is the view's (current with every change), or with reconciled hidden the first of the rest; further
   // pages are read on demand, as far down again when the view changes, so an edit leaves the register where it is scrolled.
-  const first = unreconciled ? unreconciled.rows : all ? view.activity : (account?.transactions ?? []);
+  const first = unreconciled ? unreconciled.rows : all ? view.activity : (account?.transactions ?? NO_ROWS);
   const firstMore = unreconciled ? unreconciled.more : all ? view.activityMore : (account?.more ?? false);
   const lastOfFirst = first.at(-1)?.id ?? null;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
   const older = useMemo(
-    () => (depth ? open.olderRows(accountId, lastOfFirst, depth, hiding) : null),
-    [open, view, accountId, lastOfFirst, depth, hiding],
+    () => (depth ? reads.olderRows(accountId, lastOfFirst, depth, hiding) : null),
+    [reads, accountId, lastOfFirst, depth, hiding],
   );
   const sorted = !isNewestFirst(sort);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
+  const allSorted = sorted && !searched;
   const every = useMemo(
     () =>
-      sorted && !searched
-        ? [...(unreconciled ? [] : first), ...open.olderRows(accountId, null, EVERY, hiding).rows]
-        : null,
-    [open, view, accountId, sorted, Boolean(searched), hiding],
+      allSorted ? [...(unreconciled ? [] : first), ...reads.olderRows(accountId, null, EVERY, hiding).rows] : null,
+    [reads, accountId, allSorted, unreconciled, first, hiding],
   );
   const ordered = useMemo(
     () => (sorted ? registerOrder(searched ? searched.rows : (every ?? []), sort) : null),

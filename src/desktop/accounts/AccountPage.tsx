@@ -10,7 +10,7 @@ import type { Change } from '../../engine/budget/changes';
 import { isLoanAccount } from '../../engine/budget/plan';
 import { reconcileChange, type Statement } from '../../engine/edit';
 import { failureWords } from '../../engine/words/problem';
-import { useChange, useDevice, useOpenBudget, useView } from '../data/context';
+import { useChange, useDevice, useReads, useView } from '../data/context';
 import { amountColumnWidth } from '../model/register';
 import type { RegisterCommand } from '../model/register-keys';
 import { clearsSelectionOnSave } from '../model/register-options';
@@ -55,7 +55,7 @@ export function AccountPage({ accountId, search = '', months, txn, loanChart, sc
   // A narrow window drops Memo before Payee or Category lose room.
   const narrow = useNarrowWindow();
   const view = useView();
-  const open = useOpenBudget();
+  const reads = useReads();
   const change = useChange();
   const device = useDevice();
   const all = accountId === 'all';
@@ -75,10 +75,9 @@ export function AccountPage({ accountId, search = '', months, txn, loanChart, sc
   const { chosen } = selection;
   const [problem, setProblem] = useState('');
   const [statement, setStatement] = useState<Statement | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
   const running = useMemo(
-    () => (columns.balance ? open.runningBalances(accountId) : {}),
-    [open, view, accountId, columns.balance],
+    () => (columns.balance ? reads.runningBalances(accountId) : {}),
+    [reads, accountId, columns.balance],
   );
   const schedules = registerSchedules(view, accountId, { filtering: Boolean(list.searched) });
   // Outflow and Inflow one width, as wide as the longest figure in either (a split's lines are never longer than its

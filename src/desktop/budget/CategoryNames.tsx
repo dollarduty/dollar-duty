@@ -2,7 +2,7 @@
 // opens its menu (rename in place, hide or show, delete; a master category also adds a category), and the field a new
 // name is typed into. What each sends is the engine's CategoryChange; a name the budget won't take comes back as a
 // notification. Pre-YNAB Debt's names are its accounts', so they are not renamed here.
-import { memo, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, memo, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
 import type { Category, CategoryGroup } from '../../engine/budget/model';
 import {
@@ -252,20 +252,10 @@ export function NameNote({ id, name, note = '' }: { id: string; name: string; no
 function Found({ name }: { name: string }) {
   const search = useContext(SearchFind);
   if (!search.trim()) return <>{name}</>;
-  // biome-ignore lint/suspicious/noArrayIndexKey: the pieces are the name's, in order, and change only with it
-  return (
-    <>
-      {matchPieces(search, name).map(([text, hit], i) =>
-        hit ? (
-          <mark key={i} className="dd-found">
-            {text}
-          </mark>
-        ) : (
-          text
-        ),
-      )}
-    </>
-  );
+  return matchPieces(search, name).map(([text, hit], i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the pieces are the name's, in order, and change only with it
+    <Fragment key={i}>{hit ? <mark className="dd-found">{text}</mark> : text}</Fragment>
+  ));
 }
 
 /** A hide that waits for an answer about its money, and what it was asked from. */

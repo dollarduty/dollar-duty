@@ -105,14 +105,11 @@ export const CategoryRow = memo(function CategoryRow({
       </th>
       {/* By place, not by month: a step to another month redraws the cells' figures, where taking every one down and putting
           it up again was most of the step. What is open or being typed in a cell is its month's alone (CategoryMonthCells, BalanceMenu). */}
-      {months.map((m, i) =>
+      {months.map((m, i) => {
+        const Cells = hidden ? HiddenMonthCells : CategoryMonthCells;
         // biome-ignore lint/suspicious/noArrayIndexKey: a column's place in the row is who it is
-        hidden ? (
-          <HiddenMonthCells key={i} month={m} category={category} />
-        ) : (
-          <CategoryMonthCells key={i} month={m} category={category} />
-        ),
-      )}
+        return <Cells key={i} month={m} category={category} />;
+      })}
     </tr>
   );
 });

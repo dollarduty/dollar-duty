@@ -113,11 +113,9 @@ export function apply(replica: Editing, log: Log): Outcome[] {
       // cells still hold what the move left, so they never undo what desktop budgeted since.
       if (f.relative && f.field === 'budgeted' && step.dir === 'do') {
         const by = f.after - f.before;
-        // biome-ignore lint/style/noNonNullAssertion: a budgeted amount always reads (0 when the cell is missing)
-        return {
-          refused: false,
-          write: c.round(by) !== 0 && (() => FIELDS.budgeted.write(c, id, FIELDS.budgeted.read(c, id)! + by)),
-        };
+        // A budgeted amount always reads: 0 when the cell is missing.
+        const add = () => FIELDS.budgeted.write(c, id, (FIELDS.budgeted.read(c, id) ?? 0) + by);
+        return { refused: false, write: c.round(by) !== 0 && add };
       }
       const { want, was } = sides(f, step.dir);
       const now = field.read(c, id);
@@ -184,9 +182,9 @@ export function settle(log: Log, now: number): Log {
     // biome-ignore lint/style/noNonNullAssertion: act came from this map, which only ever replaces entries
     acts.set(act.id, { ...acts.get(act.id)!, sent: { at: now, id: created.id } });
   });
-  // biome-ignore lint/style/noNonNullAssertion: the map was built from log.acts and only replaces entries
   return {
-    acts: log.acts.map((a) => acts.get(a.id)!),
+    // The map was built from log.acts, and only replaces entries.
+    acts: log.acts.map((a) => acts.get(a.id) ?? a),
     steps: [...flown.filter((_, i) => typeof outcomes[i] === 'object'), ...later],
     flight: null,
     moved: ids.moved(),

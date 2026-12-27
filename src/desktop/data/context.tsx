@@ -42,6 +42,34 @@ export function useView(): BudgetView {
   return useSyncExternalStore(reader.subscribe, () => reader.view(open));
 }
 
+/** What a page works out from the open budget beyond its view. */
+type Reads = Pick<
+  OpenBudget,
+  'activity' | 'importPreview' | 'olderRows' | 'report' | 'reportChoices' | 'reportItems' | 'runningBalances' | 'search'
+>;
+
+const readsOf = (open: OpenBudget, view: BudgetView): Reads & { view: BudgetView } => ({
+  view,
+  activity: (...a) => open.activity(...a),
+  importPreview: (...a) => open.importPreview(...a),
+  olderRows: (...a) => open.olderRows(...a),
+  report: (...a) => open.report(...a),
+  reportChoices: (...a) => open.reportChoices(...a),
+  reportItems: (...a) => open.reportItems(...a),
+  runningBalances: (...a) => open.runningBalances(...a),
+  search: (...a) => open.search(...a),
+});
+
+/**
+ * The open budget's reads, for a useMemo that lists them: a new object whenever the budget changes, so what was read is
+ * read again. The open budget itself stays the same object through every change, so a useMemo on it alone goes stale.
+ */
+export function useReads(): Reads {
+  const open = useOpenBudget();
+  const view = useView();
+  return useMemo(() => readsOf(open, view), [open, view]);
+}
+
 /** Sends a change to the open budget: the engine applies it, records it for undo, and the next sync uploads it. */
 export function useChange(): (change: Change) => Saved {
   const open = useOpenBudget();

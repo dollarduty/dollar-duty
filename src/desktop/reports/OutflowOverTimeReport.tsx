@@ -9,7 +9,7 @@ import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip as ChartTo
 import type { TooltipContentProps } from 'recharts';
 import { addMonths } from '../../engine/budget/model';
 import { listKey, outflowOverTime, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import { Button, Select } from '../kit';
 import { monthName, shortMonthName } from '../model/months';
 import { niceAxis } from '../model/reports';
@@ -49,7 +49,7 @@ const LINE_COLOURS = [
 const colorOf = (slot: number) => LINE_COLOURS[(slot - 1) % LINE_COLOURS.length];
 
 export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowOverTimeProps) {
-  const open = useOpenBudget();
+  const reads = useReads();
   const view = useView();
   const { currency } = view;
   const rtl = useRtl();
@@ -74,10 +74,9 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
   const averageTo = addMonths(todayMonth, -1);
   const wideFrom = averageOn && averageFrom < filter.from ? averageFrom : filter.from;
   const wideTo = averageOn && averageTo > filter.to ? averageTo : filter.to;
-  // biome-ignore lint/correctness/useExhaustiveDependencies: view is a changed budget, which the items are read from again
   const items = useMemo(
-    () => open.reportItems('spending-by-category', { ...filter, from: wideFrom, to: wideTo }),
-    [open, view, filter, averageOn, averageMonths, wideFrom, wideTo],
+    () => reads.reportItems('spending-by-category', { ...filter, from: wideFrom, to: wideTo }),
+    [reads, filter, wideFrom, wideTo],
   );
   const data = useMemo(
     () =>

@@ -44,8 +44,8 @@ if (missing.length > 0) {
   const toLanding = !location.search && !device.account.signedIn();
   if (toLanding) location.replace('/');
 
-  // biome-ignore lint/style/noNonNullAssertion: desktop/index.html has #root
   if (!toLanding)
+    // biome-ignore lint/style/noNonNullAssertion: desktop/index.html has #root
     createRoot(document.getElementById('root')!).render(
       <StrictMode>
         <ErrorBoundary>

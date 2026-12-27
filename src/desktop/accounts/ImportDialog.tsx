@@ -19,7 +19,7 @@ import {
   rememberedAccount,
   startingChoices,
 } from '../../engine/edit';
-import { useChange, useOpenBudget, useView } from '../data/context';
+import { useChange, useOpenBudget, useReads, useView } from '../data/context';
 import { Button, Dialog, Select, Stack, Text } from '../kit';
 import { Money } from '../ui/Money';
 import { failureWords } from '../../engine/words/problem';
@@ -67,6 +67,7 @@ export function ImportDialog({
 }) {
   const view = useView();
   const open = useOpenBudget();
+  const reads = useReads();
   const change = useChange();
   const accounts = view.accounts;
   const [at, setAt] = useState(0);
@@ -100,18 +101,16 @@ export function ImportDialog({
         : null,
     [file, choices, target, view.currency],
   );
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, previewed again
-  const preview = useMemo<ImportPreview | null>(() => (plan ? open.importPreview(plan) : null), [open, view, plan]);
+  const preview = useMemo<ImportPreview | null>(() => (plan ? reads.importPreview(plan) : null), [reads, plan]);
   // How many are before the start, whether or not they're included.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: as above
   const beforeStart = useMemo(
     () =>
       plan
-        ? (open
+        ? (reads
             .importPreview({ ...plan, includeBeforeStart: false })
             ?.rows.filter((r) => r.outcome.kind === 'before-start').length ?? 0)
         : 0,
-    [open, view, plan],
+    [reads, plan],
   );
 
   const next = (r: Result) => {

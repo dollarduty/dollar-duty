@@ -6,7 +6,7 @@ import { cardPayment } from '../../engine/budget/plan';
 import type { Change } from '../../engine/budget/changes';
 import { joinTerms } from '../../engine/budget/view';
 import type { Statement } from '../../engine/edit';
-import { useOpenBudget, useView } from '../data/context';
+import { useReads, useView } from '../data/context';
 import { attentionLabel, NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';
 import { SearchBox } from '../ui/SearchBox';
 import { Button, Icon, Stack, Text } from '../kit';
@@ -121,16 +121,14 @@ export function RegisterTools({
 
 /** Each a count on the button that lists them; pressed again, the search is cleared. */
 function Asks({ accountId, filter }: { accountId: string; filter: RegisterFilter }) {
-  const view = useView();
-  const open = useOpenBudget();
+  const reads = useReads();
   // What the register asks about, counted on the buttons that find it (desktop's own search terms), over the whole register.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: a new view is a changed budget, read again
   const asks = useMemo(
     () => ({
-      approve: open.search(accountId, TO_APPROVE).rows.length,
-      category: open.search(accountId, NEEDS_CATEGORY).rows.length,
+      approve: reads.search(accountId, TO_APPROVE).rows.length,
+      category: reads.search(accountId, NEEDS_CATEGORY).rows.length,
     }),
-    [open, view, accountId],
+    [reads, accountId],
   );
   return (
     <>
