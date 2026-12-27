@@ -221,7 +221,7 @@ export function goodbyeFor(open: number): Goodbye {
 export const waitFor = (open: number): Wait => (['doze', 'count', 'puff'] as const)[open % 3] ?? 'doze';
 
 const SIZES = { eyeGap: 40, eyeSize: 372, foot: 625, gradient: 0.37, low: 0.34, noteWidth: 1040 } as const;
-/** The launch image's colours (tools/launch, tools/icon draw from the same): artwork, so shades of the palette's bases, not the page's tokens. */
+/** The launch image's colours, and the icon's: artwork, so shades of the palette's bases, not the page's tokens. */
 const { light, dark } = FIXED.launch;
 export const PAINT = {
   light: { ...light, guy: { ...SIZES, colours: light.guy, shading: 1, sun: 0.52 } },

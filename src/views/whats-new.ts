@@ -1,6 +1,6 @@
 // What's New, for both views: what each release changed, in the words of the people who use the app. The words live in
-// changelog.json beside this file: a change worth telling goes under "next" as it is made, and `npm run release:name`
-// (scripts/release.mjs) moves those under the version going out. A release that changed nothing a person would notice
+// changelog.json beside this file: a change worth telling goes under "next" as it is made, and a
+// release moves those under the version going out. A release that changed nothing a person would notice
 // has no entry.
 import changelog from './changelog.json';
 

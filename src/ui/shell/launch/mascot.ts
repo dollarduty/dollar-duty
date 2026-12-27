@@ -1,5 +1,5 @@
 // Him, drawn: the mascot of the app icon and the iPhone's launch image, with a face and a light that move. The still
-// drawing is tools/icon/closeup.ts, which src may not import; test/shell/launch.test.ts holds the two to one look.
+// drawing is the app's icon.
 import { FIXED } from '../../../theme/palette';
 
 const { shine } = FIXED;

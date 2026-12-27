@@ -1,7 +1,7 @@
 // The phone view, offered when this window is squeezed narrower than the desktop has room for (src/views/view-offer.ts):
 // a bar at the top of the window that the page makes room for, never a swap. Its Switch waits while an edit is open, so
 // nothing typed is lost; its close button puts it away until the window widens and narrows again. Switching keeps the
-// person's place (ui/place.ts) and no choice: once the window is wide again, the main page opens the desktop as before.
+// person's place (model/place.ts) and no choice: once the window is wide again, the main page opens the desktop as before.
 import { type OfferBar, useEditOpen, useOfferBar, useViewOffer } from '../../views/view-offer';
 import { useDevice } from '../data/context';
 import { Button, IconButton, Text } from '../kit';

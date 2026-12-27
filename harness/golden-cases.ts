@@ -1,5 +1,5 @@
-// A golden case on disk, shared by the Mac-side maker/re-verifier (harness/golden.ts) and the replay that runs in
-// ordinary Vitest (test/golden.test.ts). Nothing here imports harness/oracle.ts, so the replay needs no AIR, Java or Mac.
+// A golden case on disk, shared by the tool that makes them (CONTRIBUTING.md) and the replay that runs in
+// ordinary Vitest (test/golden.test.ts). Nothing here runs YNAB 4, so the replay needs no AIR, Java or Mac.
 //
 // A case is a folder under test/fixtures/golden/<name>/:
 //   case.json              what made it: the input, desktop's actions, Dollar Duty's writes, the month it is judged at,
@@ -73,7 +73,7 @@ export interface GoldenCase {
   /** The month Dollar Duty is judged at, "yyyy-mm", so nothing depends on today. */
   month: string;
   /**
-   * The day both clocks are set to, "yyyy-mm-dd": desktop's (harness/oracle.ts, oracle/tools/clock.c) and the phone's.
+   * The day both clocks are set to, "yyyy-mm-dd": desktop's and the phone's.
    * Desktop makes months and enters due schedules by today's date each time it opens a budget, so a case run on the real
    * date would come out differently as the calendar moves.
    */
@@ -207,7 +207,7 @@ export interface PhoneRun {
  * Dollar Duty makes the case's writes in `folder`, one diff per change, through the same app API the screens use. Throws
  * when the sync fails, when anything but the phone's own device file and diffs changed, or when a published diff fails
  * the protocol validator. The device file of this first registration is not judged here: with no newer diff in the
- * folder desktop's import rule for it cannot be exercised; `npm run oracle`'s desktop judge does judge it.
+ * folder desktop's import rule for it cannot be exercised; YNAB 4 itself judges it when the goldens are made.
  */
 export async function runPhoneWrites(folder: string, pw: PhoneWrites, o: { today?: string } = {}): Promise<PhoneRun> {
   const shapes = (await deriveShapesFromBudgets(nodeIO, [folder])).shapes;

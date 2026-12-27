@@ -1,6 +1,6 @@
 // The goldens of desktop's File → Create New Budget (test/fixtures/golden/create): the folder YNAB 4 desktop made, and
 // the comparer that holds Dollar Duty's own create to it. Shared by the replay (test/golden-create.test.ts, any machine) and
-// the maker (harness/golden-create.ts, a Mac with the oracle). Nothing here starts AIR.
+// the maker, which runs YNAB 4 (CONTRIBUTING.md). Nothing here starts AIR.
 //
 // A case is case.json (what was asked for, the month desktop made it in, and which desktop made it) and after/, desktop's
 // budget folder as it wrote it, less its first backup (Backup_*.y4backup) and budgetSettings.ybsettings, which hold this

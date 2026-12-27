@@ -1,6 +1,6 @@
 /*
- * The launch screen (ui/shell/launch). He and the name sit exactly where the iPhone's launch image has them
- * (tools/launch): the name's middle 26% down the screen, 82% of its width; him on the bottom edge. index.html holds these
+ * The launch screen (ui/shell/launch). He and the name sit exactly where the iPhone's launch image has
+ * them: the name's middle 26% down the screen, 82% of its width; him on the bottom edge. index.html holds these
  * rules too, for the still it draws before the app loads (vite.first-paint.ts). The colours are the picture's own.
  *   --launch-screen  the whole screen's height: more than the page's where iOS keeps the status bar out of it
  *   --launch-room    what is free between the name and the painter's brush

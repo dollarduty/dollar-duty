@@ -4,7 +4,7 @@
 import type { BudgetView } from '../../../engine/budget/session';
 import { type Goodbye, goodbyeFor, type Mood, waitFor } from './faces';
 
-/** The mascot launch screen is off for now (see TODO.md); flip this on to bring it back. */
+/** The mascot launch screen is off for now; flip this on to bring it back. */
 export const LAUNCH_SCREEN_ENABLED = false;
 
 /** Up: he is on the screen. */

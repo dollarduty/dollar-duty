@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// Schedules that only remind (budget/reminders.ts), through the budgets the screens use: brought over from Actual, kept in
+// Schedules that only remind (budget/view/reminders.ts), through the budgets the screens use: brought over from Actual, kept in
 // each device's own schedules file and never in YNAB 4's, left due on their day, and entered or skipped by the person.
 // A budget with no such file enters its schedules as before.
 import { importSource } from '../../src/engine/import';

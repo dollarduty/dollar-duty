@@ -1,6 +1,6 @@
 // "Start with the budget you have": what you have now picks the one start shown, the app's own screen for it beside what
-// comes across. From Dia's page for people leaving Arc: the real import screen, then what arrived. The screens are made
-// by `npm run landing` (tools/landing/workflows.mjs) on made-up budgets; an AI assistant's start is a chat, with the
+// comes across. From Dia's page for people leaving Arc: the real import screen, then what arrived. The screens are the
+// app's own, on made-up budgets; an AI assistant's start is a chat, with the
 // prompt to copy.
 import { useId } from 'react';
 import actual from '../../assets/apps/actual.png';

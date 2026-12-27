@@ -1,5 +1,5 @@
 // Splits with a transfer line, written as YNAB 4 desktop writes them. Desktop's own diffs
-// (harness/probe-split-transfer.ts, the oracle saving its split editor) show the shapes asserted here:
+// (YNAB 4 saving its split editor) show the shapes asserted here:
 // - a transfer line has targetAccountId and transferTransactionId "<line>_T_0"; its other side is the transaction
 //   "<line>_T_0" in the target account, paid to "Payee/Transfer:<split's account>", with the line's memo, the negated
 //   amount and the split's date, uncleared and approved;

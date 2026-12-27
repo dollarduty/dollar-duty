@@ -29,17 +29,17 @@ export type ReadEntries = { entries: Entries } | { unknown: number };
 export const KINDS = {
   /** New YNAB's targets, by category (core/targets.ts). */
   targets: { version: 1, noun: 'targets' },
-  /** New YNAB's Views, named sets of categories to list, by view (budget/custom-views.ts). */
+  /** New YNAB's Views, named sets of categories to list, by view (budget/plan/custom-views.ts). */
   views: { version: 1, noun: 'views' },
   /** A loan's interest rate, minimum payment and escrow, by account (core/loans.ts). */
   loans: { version: 1, noun: 'loan details' },
-  /** How a payee's category is filled in, by payee, where it isn't the category last used (budget/payee-modes.ts). */
+  /** How a payee's category is filled in, by payee, where it isn't the category last used (budget/model/payee-modes.ts). */
   payees: { version: 1, noun: 'payee settings' },
   /** How the budget writes money, where YNAB 4 can't, by the currencyLocale it was chosen with (core/number-look.ts). */
   formats: { version: 1, noun: 'number formats' },
-  /** Which schedules only remind, by schedule (budget/reminders.ts). */
+  /** Which schedules only remind, by schedule (budget/view/reminders.ts). */
   schedules: { version: 1, noun: 'schedule settings' },
-  /** How a person works with the budget, by setting (budget/kept-settings.ts). */
+  /** How a person works with the budget, by setting (budget/session/kept-settings.ts). */
   settings: { version: 1, noun: 'settings' },
 } as const satisfies Record<string, { version: number; noun: string }>;
 

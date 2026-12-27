@@ -1,5 +1,5 @@
 /*
- * A screen drawn from what this phone showed last (src/ui/last-seen.ts) while its budget is read: the real rows, with
+ * A screen drawn from what this phone showed last (src/ui/context/last-seen.ts) while its budget is read: the real rows, with
  * Hide Amounts on, and a bar where each figure goes. Nothing shows for the first 300 ms, so a quick open goes straight
  * to the budget; then the bars fade in and shimmer. Colours that say how a figure stands (a pill's, a bar's) are grey.
  *   --pending-bone   a bar's fill

@@ -12,7 +12,7 @@ const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
 const TODAY = '2026-11-21';
 const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 const expected = JSON.parse(readFileSync(join(DIR, 'expected-conversion.json'), 'utf8')) as Record<string, Record<'ynab4' | 'nynab', { name: string; formats: unknown; knowledge: string; fullSha256: string; fullLength: number; targetsSha256: string; report: unknown }>>;
-/** The plans with an output on record. dd-eval-plan.json has none: its loans' balances don't come out as YNAB's yet, so it is refused (TODO.md 5). */
+/** The plans with an output on record. dd-eval-plan.json has none: its loans' balances don't come out as YNAB's yet, so it is refused. */
 const fixtures = Object.keys(expected).sort();
 const sourceOf = (file: string) => parseNynab(readFileSync(join(DIR, file), 'utf8'));
 

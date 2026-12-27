@@ -107,7 +107,7 @@ const LAYERS: Record<string, Rule> = {
     types: ['engine/budget/session'],
     packages: ['react'],
   },
-  // The landing page (the signed-out first screen): only the pictures npm run landing makes and the brand's mark.
+  // The landing page (the signed-out first screen): only its own pictures and the brand's mark.
   'ui/landing': { may: [], packages: ['react'] },
   'ui/shell': {
     may: ['engine/prefs', 'engine/budget/model', 'engine/budget/plan', 'engine/budget/changes', 'engine/budget/view', 'engine/words', 'theme', 'views', 'ui/context', 'ui/kit', 'ui/landing', 'ui/sheets/entry', 'ui/sheets/pickers', 'ui/sheets/settings', 'ui/tabs/accounts', 'ui/tabs/activity', 'ui/tabs/budget', 'ui/tabs/reports'],

@@ -63,7 +63,7 @@ const register = (lists: BudgetData, id: string) => lists.accounts.find((a) => a
 /**
  * What the protocol validator cannot judge from the in-repo fixture (a single desktop device, which
  * never wrote a monthlyCategoryBudget and whose Budget.yfull omits falsy fields). Each entry is a gap
- * in the oracle, not an approval: run `npm run validate -- shapes <real copies>` to close them, then
+ * in the oracle, not an approval: once the oracle writes the field,
  * the entry has to go.
  */
 const UNVERIFIED_IN_FIXTURE = ['monthlyBudget.note', 'monthlyCategoryBudget'];

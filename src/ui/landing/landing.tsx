@@ -2,14 +2,14 @@
 // screen: it reflows on its own width (container queries in src/styles/landing/landing.css), so the same markup is the
 // phone page at 390 and the desktop page at 1440.
 //
-// Its pictures are made, never drawn by hand: `npm run landing` (tools/landing) photographs the real app on the demo
-// budget, in light and dark, into src/assets/landing. The other apps' icons (src/assets/apps) are their own, there to
+// Its pictures are made, never drawn by hand: they are photographs of the real app on the demo
+// budget, in light and dark (src/assets/landing; CONTRIBUTING.md, "What isn't here"). The other apps' icons (src/assets/apps) are their own, there to
 // say which app is meant and nothing more. Run it again after the app's look changes and the page shows the app as it is.
 //
 //   1. Sticky nav: mark + name, links, theme switch. Under 900px: hamburger, name, theme switch.
 //   2. Hero: headline, lead, Open or create a budget and Try the demo, what it costs, the setup prompt for
 //      an AI assistant, then the app on a desktop and a phone, with an agent looking over the top (peek.tsx). Behind it
-//      all, dollars at work: a background made by `npm run hero` (tools/hero), one for a desktop's width and one for a phone's.
+//      all, dollars at work: a background, one for a desktop's width and one for a phone's.
 //   Below the hero, one rule: words are on paper, the app is on a panel of the hero's navy (`.landing-stage`), and a
 //   small drawing stands only where it says what the words beside it say (sketch.tsx). The page ends on the navy it began on, with the crew walking home.
 //   3. What you'll do with it: four workflows in a sideways row, each played in the app's own screens (workflows.tsx).
@@ -48,7 +48,7 @@ interface Pic {
 
 const file = (name: string) => {
   const url = FILES[`../../assets/landing/${name}`];
-  if (!url) throw new Error(`landing: src/assets/landing/${name} is missing; run npm run landing`);
+  if (!url) throw new Error(`landing: src/assets/landing/${name} is missing`);
   return url;
 };
 const shot = (name: keyof typeof sizes, alt: string): Pic => ({ light: file(`${name}-light.png`), dark: file(`${name}-dark.png`), ...sizes[name], alt });

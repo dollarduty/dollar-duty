@@ -393,7 +393,7 @@
   background: color-mix(in srgb, currentColor 14%, transparent);
 }
 
-/* Changing a budgeted amount (the row's own colours: src/ui/tabs/budget/plan-rows.css) */
+/* Changing a budgeted amount (the row's own colours: plan-rows.css) */
 .edit-value {
   color: var(--ios-tint);
   display: inline-flex;

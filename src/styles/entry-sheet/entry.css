@@ -1,4 +1,4 @@
-/* The Add / Edit Transaction sheet. Lists and bar buttons come from src/ui/kit/components.css. */
+/* The Add / Edit Transaction sheet. Lists and bar buttons come from src/styles/ios/components.css. */
 
 ios-sheet .entry-amount {
   display: flex;

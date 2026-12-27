@@ -8,7 +8,7 @@
 //   it navy stepped up in lightness. Pressed, band and line colours are a fixed step from them.
 // - A text or figure colour starts at a fixed step from its anchor (the tint from the navy `accent`, or dark's coral, red from `negative`,
 //   inflow from `positive`, …) and is then moved, darker in light and lighter in dark, until it reads on every surface
-//   it is drawn on (pairs.ts names them): 4.5:1, or 7:1 under Increase Contrast. If it cannot, derive throws and
+//   it is drawn on (look-rules.ts names them): 4.5:1, or 7:1 under Increase Contrast. If it cannot, derive throws and
 //   names the pair, so a palette never ships an unreadable figure.
 // - The desktop's ramps keep their names and lightness ladder (look.css's roles pick steps by name); each ramp takes
 //   its hue from its anchor and its chroma as a share of the anchor's, clipped into sRGB.

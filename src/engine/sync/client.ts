@@ -1,5 +1,5 @@
 // Which device files this app wrote. A device file says who it is with `clientId`, never with the app's name, so the
-// app can be renamed without losing its own devices (docs: TODO.md, "Write down the YNAB 4 format").
+// app can be renamed without losing its own devices.
 
 import type { DeviceFile } from './formats';
 

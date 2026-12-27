@@ -5,7 +5,7 @@
  * light, a coral in dark (picked 2026-12-07 over a saturated blue, itself in place of a navy tint, which lightened to
  * read was a pale lavender that passed for text). Duty Orange for warnings in light, amber in dark; dark's red figures
  * sit on their pill, apart from the coral. What is chosen (a picked row, a selected one, a chip that is on) is lavender
- * in light and Note Sage in dark, as each theme's sidebar marks its chosen page (brand/palette/palette.md).
+ * in light and Note Sage in dark, as each theme's sidebar marks its chosen page.
  * test/desktop/theme-roles.test.ts holds these apart, and the Desktop/Theme roles story shows them. Desktop
  * only: the phone keeps its tokens (src/styles/tokens-shared.css); the words stay the same in both.
  *

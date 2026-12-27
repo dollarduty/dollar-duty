@@ -1,6 +1,6 @@
 // Scheduled transactions as desktop makes, enters and counts them (src/engine/core/schedule.ts,
-// src/engine/budget/changes/scheduling.ts and schedules.ts). The dates are checked against desktop's own code by
-// `npm run oracle:schedule`; these pin the cases that matter and the entities the phone writes, which follow what
+// src/engine/budget/changes/scheduling.ts and schedules.ts). The dates are checked against desktop itself
+// when the goldens are made; these pin the cases that matter and the entities the phone writes, which follow what
 // desktop's oracle saved for the same schedules.
 import { describe, expect, it } from 'vitest';
 import { enteredId, nextOccurrence, occurrencesInRange, previousOccurrence, startDayOf, upcoming } from '../../src/engine/core/schedule';

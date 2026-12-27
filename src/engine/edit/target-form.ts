@@ -2,7 +2,7 @@
 // month or year, every few months, once by a month, a balance, a monthly savings builder, a loan's payment), how much,
 // "Set aside another" or "Refill up to", and when it is due. A form reads a target in and makes one, in the shape the
 // import reads from YNAB's goal_* fields (core/targets.ts), so the maths checked against YNAB's figures applies to both.
-// test/desktop/target-form.test.ts
+// test/budget/target-form.test.ts
 import { type Currency, isPayoff, type Target } from '../budget/model';
 import { ordinal } from '../budget/plan';
 import { typedAmount } from './amount';

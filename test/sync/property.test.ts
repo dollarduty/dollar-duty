@@ -63,7 +63,7 @@ describe('random multi-device histories', { timeout: 120_000 }, () => {
   });
 
   // Desktop's rules break this with three: a delete meeting concurrent edits and resolved conflicts can leave one device
-  // apart for good (TLC's challenge 3b in tla-trace.test.ts). Each device reads the files it has in desktop's order.
+  // apart for good (a model checker found it). Each device reads the files it has in desktop's order.
   // The witness must find its counterexample, which a short run can miss, so it keeps the full count; then that history
   // is replayed and must show this divergence and no other, so a crash or an unrelated regression fails the test.
   it('three replicas can diverge, only by one device keeping a delete the others lost', async () => {
@@ -82,7 +82,7 @@ describe('random multi-device histories', { timeout: 120_000 }, () => {
     expect(sim.ghosts.some((g) => g.kind === 'delete' && g.entityId === 't2')).toBe(true);
   });
 
-  // Desktop's both-resolved rule can undo a delete (TLC found it; see tla-trace.test.ts). Same witness-then-replay shape.
+  // Desktop's both-resolved rule can undo a delete (a model checker found it). Same witness-then-replay shape.
   it('a delete can be undone by an edit that had not seen it, the same way on every device', async () => {
     const actions = await witness((sim) => undoneDeletes(sim).length === 0, { numRuns: 5000, seed: 7 });
     const sim = await run(actions);

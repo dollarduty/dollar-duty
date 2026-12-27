@@ -9,8 +9,8 @@
  *   ≥ 900px   desktop: inline nav links, desktop + phone screenshot pair, features three-up
  *
  * Every colour is an app token (src/styles/tokens-shared.css), so the page follows the theme and Increase Contrast with
- * the rest of the app, and a new palette reaches it with no edit here. `npm run landing` retakes its
- * screenshots. Duty Orange is for shapes only. Layout uses logical properties so a right-to-left
+ * the rest of the app, and a new palette reaches it with no edit here. Its
+ * screenshots are retaken for one. Duty Orange is for shapes only. Layout uses logical properties so a right-to-left
  * page mirrors; money is isolated.
  */
 .landing {
@@ -449,7 +449,7 @@
 
 /* ------------------------------------------------ hero */
 /*
- * Navy, deeper in dark, under a sheet of dollars at work (npm run hero). From 900px the sheet hangs from the hero's top
+ * Navy, deeper in dark, under a sheet of dollars at work. From 900px the sheet hangs from the hero's top
  * centre and leaves room for the words and the app's window; a wider screen shows more of it. Below that it hangs from
  * the phone's picture instead, so however tall the words get, the row of agents stands right on top of it.
  * The veil is the hero's own colour laid thinly over the sheet: in dark it quiets the pale lines and the orange hats.
@@ -786,7 +786,7 @@
 }
 .landing-hero-shot {
   position: relative;
-  /* The room over the phone is the sheet's own (BAND in tools/hero/sheets.ts). */
+  /* The room over the phone is the sheet's own. */
   padding-block: 148px 48px;
   background:
     var(--landing-veil),
@@ -1544,7 +1544,7 @@
 }
 
 /* ------------------------------------------------ the buttons once more */
-/* The page ends on the navy it began on. The crew walks home along the top of the footer (npm run hero). */
+/* The page ends on the navy it began on. The crew walks home along the top of the footer. */
 .landing-close {
   padding-block: var(--landing-between) 168px;
   background:

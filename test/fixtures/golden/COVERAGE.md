@@ -1,7 +1,7 @@
 # What a golden case judges
 
-Every kind of write Budget 4 makes, in both directions: desktop's own code making the change (`actions` in `case.json`,
-judged by desktop's numbers) and Budget 4 making it (the `phoneWrites` sync direction, judged by desktop importing the
+Every kind of write Dollar Duty makes, in both directions: desktop's own code making the change (`actions` in `case.json`,
+judged by desktop's numbers) and Dollar Duty making it (the `phoneWrites` sync direction, judged by desktop importing the
 diff to the same state). The cases themselves are in this folder; how they were made is in `README.md`.
 
 `missing — why` is a gap, not a pass. `knownBad` is a case the replay expects to keep failing: a bug found, not a test
@@ -37,7 +37,7 @@ switched off.
 | A split with a transfer line deleted (its other side goes) | `desktop-split-transfer` | `sync-split-transfer` |
 | A transfer line to an off-budget account, with and without a category | `desktop-split-transfer` | `sync-split-transfer` |
 | The split's date changed (its other sides follow) | missing — no oracle action edits a split's date | `sync-split-transfer` |
-| The other side edited from its own register (date to the split, memo to the line) | missing — the probe (`harness/probe-split-transfer.ts`) only | `sync-split-transfer` |
+| The other side edited from its own register (date to the split, memo to the line) | missing — only probed with the oracle | `sync-split-transfer` |
 | A scheduled split with a transfer line, entered now and entered when due | `desktop-split-transfer` | `sync-split-transfer` |
 | Moving a split with a transfer line to another account | missing — refused in Dollar Duty (`split-on-desktop`) | missing — refused |
 
@@ -145,12 +145,12 @@ The expected result of every conflict is what desktop wrote after the merge, nev
 
 | Kind | Why it has no case |
 |---|---|
-| Undo and redo | Not a new kind of write: each re-sends a change kind already covered above. `npm run oracle`'s app rounds replay a change/undo/redo chain. |
-| `budgetMetaData` and settings | Not a budget change; `harness/desktop-judge.ts` (`JUDGE_META`) probes them and the settings tests judge them. |
+| Undo and redo | Not a new kind of write: each re-sends a change kind already covered above. The oracle's app rounds replay a change/undo/redo chain. |
+| `budgetMetaData` and settings | Not a budget change; the oracle probes them and the settings tests judge them. |
 
 ## A bug found by these cases
 
-`sync-split-new-payee` and `sync-split-existing-payee` found that when the phone entered a split, Budget 4 wrote the
+`sync-split-new-payee` and `sync-split-existing-payee` found that when the phone entered a split, Dollar Duty wrote the
 payee with `autoFillCategoryId: "Category/__Split__"`, new payee or not. Desktop never stores a split's category on a
 payee (`Payee.as` keeps the one it had), so it cleared it and resolved a conflict on the payee. The numbers were the same,
 which is why the bug survived the number judges; the sync state is where it showed. Fixed in `learnAutofill`

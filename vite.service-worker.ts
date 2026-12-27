@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { DESKTOP_PAGES } from './src/desktop/model/routes';
 
-/** A picture `npm run landing` makes (src/assets/landing), as the bundle emits it. */
+/** A picture of the landing page (src/assets/landing), as the bundle emits it. */
 export const isLandingPicture = (file: { type: string; originalFileNames?: readonly string[] }) =>
   file.type === 'asset' && !!file.originalFileNames?.some((name) => name.replaceAll('\\', '/').includes('src/assets/landing/'));
 

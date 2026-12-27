@@ -20,7 +20,7 @@ import { SignOutDialog } from './SignOut';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
-/** The phone view, on this site, at the same place (ui/place.ts); the demo's from the demo. */
+/** The phone view, on this site, at the same place (model/place.ts); the demo's from the demo. */
 export const phoneHref = (site: Site) => {
   const { pathname, search } = window.location;
   return withPlace(viewHref(site, 'phone', pathname, search), placeHere(pathname, search));

@@ -65,6 +65,8 @@ A plugin is one `.mjs` file in `~/.dollar-duty/plugins` that adds a command. `np
 
 What each folder may import is one map, in `test/architecture.test.ts`. The parts of `src/engine/budget` stand each on those listed above it, and are imported by their index only. Fix code to fit the map, rather than the map to fit code.
 
+[CONTRIBUTING.md](CONTRIBUTING.md) says how to send one. Report security problems privately, as [SECURITY.md](SECURITY.md) says.
+
 YNAB 4 must always be able to open what this writes. Before changing anything in `src/engine/sync` or `src/engine/core/math.ts`, read `docs/`, and run the golden tests (`test/golden.test.ts`): their expected results were made by YNAB 4 itself. Never edit them by hand, and never copy YNAB 4's code.
 
 Copyright (C) 2026 Dollar Duty contributors. Licensed under the [GNU Affero General Public License](LICENSE), version 3 or later: you may use, change and share this, and if you share a changed version, or let people use one over a network, you must offer them its source under the same license.

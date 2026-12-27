@@ -1,4 +1,4 @@
-// The interest and escrow offered for a loan's payments (core/loans.ts missingCharges, budget/loans.ts). The amounts are
+// The interest and escrow offered for a loan's payments (core/loans.ts missingCharges, budget/plan/loans.ts). The amounts are
 // checked against YNAB's own balances: the DD Eval plan's loans, whose charges YNAB counts and its export leaves out.
 import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';

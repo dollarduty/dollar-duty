@@ -1,6 +1,6 @@
 // The landing page, the first screen with no budget open. One responsive component: Desktop and Phone show it in
-// the toolbar's viewport. Its pictures come from
-// `npm run landing`. Appearance, Contrast and Direction in the toolbar apply to every story.
+// the toolbar's viewport. Its pictures are
+// src/assets/landing. Appearance, Contrast and Direction in the toolbar apply to every story.
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import places from '../../assets/landing/purchase/purchase.json';

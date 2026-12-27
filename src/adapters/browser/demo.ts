@@ -108,7 +108,7 @@ export function lazyIO(fill: () => Promise<MemoryIO>): BrowseIO {
 /** The copy of a real budget the dev server hands over, in memory, so nothing reaches the copy. */
 async function loadLocal(): Promise<MemoryIO> {
   const response = await fetch('/__local-budget.json', { cache: 'no-store' });
-  const body = (await response.json().catch(() => ({ error: `The dev server answered ${response.status}; ?demo=local needs \`npm run dev:local\`.` }))) as
+  const body = (await response.json().catch(() => ({ error: `The dev server answered ${response.status}; ?demo=local needs a server that gives it a budget at /__local-budget.json.` }))) as
     | { name: string; files: Record<string, string> }
     | { error: string };
   if ('error' in body) throw new Error(body.error);

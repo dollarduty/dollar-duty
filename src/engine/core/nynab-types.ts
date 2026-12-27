@@ -114,7 +114,7 @@ export interface NynabCategoryGroup {
   id: string;
   name: string;
   hidden: boolean;
-  /** Never in YNAB's API, whose groups have no note: a fresh start's (budget/fresh-start.ts), whose groups may have one. */
+  /** Never in YNAB's API, whose groups have no note: a fresh start's (budget/session/fresh-start.ts), whose groups may have one. */
   note?: string | null;
   /** YNAB's own groups (Internal Master Category, Credit Card Payments, Hidden Categories). */
   internal?: boolean;

@@ -122,7 +122,7 @@ interface Report {
 }
 
 /**
- * A writer process for the race: `test/support/local-create-child.ts` through vite-node, the way `npm run cli` runs the
+ * A writer process for the race: `test/support/local-create-child.ts` through vite-node, the way `npm run duty` runs the
  * app. Plain node could not import it, because the app's imports have no file extensions, which only a bundler resolves.
  */
 function writerChild(root: string, writer: string, result: string): ChildProcess {

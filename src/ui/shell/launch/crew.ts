@@ -1,4 +1,4 @@
-// The five workers on his hat, as the launch screen has them (drawn by tools/launch and tools/hero): where each stands,
+// The five workers on his hat, as the launch screen has them: where each stands,
 // from the middle of his face, and the pen's lines in a box from -50 to 50.
 export const CREW = [
   {

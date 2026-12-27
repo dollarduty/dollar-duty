@@ -3,8 +3,7 @@
 // browser would resolve them (test/support/css.mjs), and a translucent colour is laid over what is under it, so
 // a changed token cannot slip past. A pair that fails today is listed in KNOWN_FAILURES under its
 // finding; fixing it means deleting it there, and this test then holds it. A pair that fails by choice is in
-// ACCEPTED, held at the ratio it has. This replaces
-// plan-rows-contrast.test.ts, whose pairs are here with the tolerances it gave them.
+// ACCEPTED, held at the ratio it has.
 import { describe, expect, it } from 'vitest';
 import { definitions, parse, parseSelectors, readStyles, resolveTokens } from '../support/css.mjs';
 import { over, ratio, rgba } from '../support/contrast';
@@ -49,7 +48,7 @@ function drawn(selectors: string | string[], prop: string): string {
 /**
  * A colour drawn on a stack of others: `on` is listed bottom first, and the bottom one must be opaque. `min` is 4.5 for
  * text, 3 for large text and a control's edges; the Budget list's bands keep the tolerances
- * plan-rows-contrast.test.ts gave them.
+ * they were accepted with.
  */
 interface Pair {
   name: string;

@@ -1,4 +1,4 @@
-// The showcase budget ("?demo&budget=showcase"): a made-up household for the landing page's pictures (tools/landing),
+// The showcase budget ("?demo&budget=showcase"): a made-up household for the landing page's pictures,
 // with something of everything the Budget tab draws: money left (green), overspent (red), a target still short (amber),
 // spent to zero (grey), savings built up over months, a card, cash and an account off budget. Four months ending this
 // one, so reports and savings have a past. Like the demo it dates itself from today and nothing in it is real.

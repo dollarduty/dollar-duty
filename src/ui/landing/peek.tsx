@@ -1,6 +1,6 @@
 // The agent looking over the top of the app's picture in the hero. He is not part of the background: he hangs on the
 // picture itself (landing.css), so he stays on its edge at any width, whatever the words above do to the page. His shapes
-// come from the background's own generator (npm run hero); his fingers are here, as they reach over the edge at y = 0.
+// come from the background's own drawing; his fingers are here, as they reach over the edge at y = 0.
 import { useId } from 'react';
 import shapes from '../../assets/landing/peek.json';
 

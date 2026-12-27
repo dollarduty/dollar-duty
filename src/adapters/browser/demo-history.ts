@@ -1,5 +1,5 @@
 // Years of made-up history for the demo budget ("?demo&rows=100000"), so a long register can be felt on a phone and
-// measured (harness/activity-bench.ts). Seeded, so the same count always gives the same budget. The rows are shaped as
+// measured. Seeded, so the same count always gives the same budget. The rows are shaped as
 // desktop writes them: transfers in pairs, splits with their lines, older ones reconciled, a few uncleared ones left
 // behind long ago as people do.
 import { SPLIT, transferPartnerId, transferPayeeId } from '../../engine/budget/model';

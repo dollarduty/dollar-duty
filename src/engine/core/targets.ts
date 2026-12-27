@@ -36,7 +36,7 @@ export interface Target {
   snoozed: string | null;
   /**
    * Imported from a credit card's payment category. That category is the card's Pre-YNAB Debt one, which on YNAB 4's rules
-   * holds the old debt instead, so there the target is kept but not in effect (budget/targets.ts).
+   * holds the old debt instead, so there the target is kept but not in effect (budget/plan/targets.ts).
    */
   cardPayment?: true;
 }

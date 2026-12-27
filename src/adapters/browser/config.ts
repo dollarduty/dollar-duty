@@ -16,7 +16,7 @@ export const DEMO_LOCAL = import.meta.env.DEV && DEMO && new URLSearchParams(loc
 export const DEMO_CONNECT = import.meta.env.DEV && DEMO && new URLSearchParams(location.search).get('demo') === 'connect';
 /** "?demo&rows=100000" gives the demo budget that many transactions of made-up history, to feel and measure a long register. */
 export const DEMO_ROWS = (DEMO && Number(new URLSearchParams(location.search).get('rows'))) || 0;
-/** "?demo&rules=nynab" puts the demo budget on nYNAB's rules, for the landing page's screenshots (tools/landing). Dev only, so no build has it. */
+/** "?demo&rules=nynab" puts the demo budget on nYNAB's rules, for the landing page's screenshots. Dev only, so no build has it. */
 export const DEMO_NYNAB = import.meta.env.DEV && DEMO && new URLSearchParams(location.search).get('rules') === 'nynab';
 /** "?demo&budget=showcase" opens the showcase budget (demo-showcase.ts), for the landing page's pictures. Dev only, so no build has it. */
 export const DEMO_SHOWCASE = import.meta.env.DEV && DEMO && new URLSearchParams(location.search).get('budget') === 'showcase';

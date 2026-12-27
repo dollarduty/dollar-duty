@@ -3,7 +3,7 @@
 // is what that device has done. This device's own letter is left out: the agent's own writes don't make its read stale.
 import type { AgentContext } from './types';
 
-/** What this device's own changes carry until a sync gives them its letter (budget/log.ts). */
+/** What this device's own changes carry until a sync gives them its letter (budget/changes/log.ts). */
 const UNSYNCED = 'phone';
 
 function counters(ctx: AgentContext): Map<string, number> {

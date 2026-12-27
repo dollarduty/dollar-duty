@@ -1,5 +1,5 @@
 // Balance Over Time, after Toolkit's report of the same name (Toolkit for YNAB's
-// src/extension/features/toolkit-reports/pages/balance-over-time/BalanceOverTime.tsx and RunningBalanceGraph.tsx): each
+// github.com/toolkit-for-ynab/toolkit-for-ynab/src/extension/features/toolkit-reports/pages/balance-over-time/BalanceOverTime.tsx and RunningBalanceGraph.tsx): each
 // account's balance month by month as a step or line, selectable accounts in one line when grouped, hover for each
 // account's balance and its change from the month before, and the shared date and account filters with Export. The
 // figures are the engine's month-end account balances from the Net Worth report (engine/budget/reports/reports.ts); this only

@@ -1,4 +1,4 @@
-// The replay of the create goldens YNAB 4 desktop made (test/fixtures/golden/create, harness/golden-create.ts). Plain
+// The replay of the create goldens YNAB 4 desktop made (test/fixtures/golden/create). Plain
 // Vitest, on any machine: Dollar Duty creates each budget in the month desktop made it in, and a device must read the two
 // the same: the folder's layout, Budget.ymeta, the device file's knowledge and every entity of the full file. The starting
 // categories are desktop's here, given to Dollar Duty's create; its own, and its readme.txt, must not be YNAB's.
@@ -38,7 +38,7 @@ describe('Dollar Duty\'s own starting categories and readme.txt', () => {
 
 describe('the create comparer can fail', () => {
   const c = golden.find((x) => x.name === 'create-personal');
-  if (!c) throw new Error('the golden create-personal is missing; run npm run golden:create -- make');
+  if (!c) throw new Error('the golden create-personal is missing: restore test/fixtures/golden/create from git');
   const edit = async (change: (files: Map<string, string>, data: string) => void) => {
     const phone = await phoneCreate(c, goldenBudget(c));
     const data = JSON.parse(phone.files.get('Budget.ymeta') ?? '{}').relativeDataFolderName;

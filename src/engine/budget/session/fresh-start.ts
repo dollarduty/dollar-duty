@@ -9,7 +9,7 @@
 // balance: income for this month, or, for a debt account's debt, that account's Pre-YNAB Debt category (on new YNAB's
 // rules the card's payment category), as YNAB 4 does.
 //
-// The rule and what YNAB itself does are written down in the side-session notes (fresh-start-rule.md); in short, it is
+// The rule is
 // YNAB 4's dated fresh start, dated today, without carrying category balances, as new YNAB's Fresh Start carries none.
 import { computeBudget, type Rules } from '../../core/math';
 import { decimalDigits } from '../../core/currency';

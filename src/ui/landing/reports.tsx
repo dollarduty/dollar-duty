@@ -1,5 +1,5 @@
 // "See where the money went": the desktop's reports, one after another in one window. A pointer presses each report's tab
-// and the report draws itself, as it does in the app: these are films of the real one (tools/landing/reports.mjs), with a
+// and the report draws itself, as it does in the app: these are films of the real one, with a
 // picture of it at rest for reduced motion and for a browser that won't play. Pressing a name goes there.
 import { useEffect, useRef, useState } from 'react';
 import places from '../../assets/landing/reports/reports.json';

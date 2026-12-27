@@ -18,7 +18,7 @@ if (missing.length > 0) {
   renderUnsupportedBrowser(document.getElementById('root'), missing);
 } else {
   const { env, device } = createEnv();
-  // A place the phone view sent (?at=…) becomes this view's own page and month (ui/place.ts), before anything reads the route.
+  // A place the phone view sent (?at=…) becomes this view's own page and month (model/place.ts), before anything reads the route.
   arrive(window.location, (href) => history.replaceState(null, '', href));
   startAppearance(device.settings);
   startOverlay(document.documentElement, (navigator as { windowControlsOverlay?: WindowControlsOverlay }).windowControlsOverlay, () => window.innerWidth);

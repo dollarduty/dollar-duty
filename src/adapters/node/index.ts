@@ -1,5 +1,5 @@
 // What the command line gives the app: the budget's environment wired to a state file, a lock file and Dropbox, with no
-// browser. It is the second host of the app, beside src/adapters/browser, and the composition root (src/adapters/node/cli.ts) makes the
+// browser. It is the second host of the app, beside src/adapters/browser, and the composition root (src/cli/main.ts) makes the
 // budget from it through createBudgets. The budget is reached through the same Dropbox client the phone uses (src/adapters/dropbox),
 // so the two are refused alike by Dropbox when they would overwrite each other, or, when the caller gives a folder, through the
 // local folder storage (src/adapters/local) with no Dropbox at all. The state file keeps the phone's keys and the Dropbox token

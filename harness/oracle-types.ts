@@ -1,5 +1,5 @@
 // What the oracle reports and what it is asked to do, in a module with no Mac in it: the golden replay
-// (test/golden.test.ts) and the comparison judges import these shapes without importing harness/oracle.ts, which
+// (test/golden.test.ts) and the comparison judges import these shapes without the program that
 // builds and launches Adobe AIR. `Action` is the vocabulary a golden case records for the desktop-made changes.
 //
 // Amounts are in currency units, outflows negative; dates are yyyy-mm-dd; categories are "Master/Sub"; `type` is an

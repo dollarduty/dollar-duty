@@ -1,6 +1,6 @@
 // One workflow, played in the app's own screens: a screen, where the camera looks, and where the finger lands before the
-// next one. The screens and the places a finger lands are made together by `npm run landing` (tools/landing/workflows.mjs,
-// and purchase/ by shoot.mjs), so a film follows the app's look. Sizes are shares of the stage, so it fills any card.
+// next one. The screens and the places a finger lands are made together,
+// from the real app, so a film follows the app's look. Sizes are shares of the stage, so it fills any card.
 import { type CSSProperties, useEffect, useState } from 'react';
 import bought from '../../assets/landing/purchase/purchase.json';
 import type { SketchName } from './sketch';
@@ -13,7 +13,7 @@ export const Screen = ({ path, alt = '', w, h }: { path: string; alt?: string; w
   <>
     {(['light', 'dark'] as const).map((k) => {
       const src = FILES[`../../assets/landing/${path}-${k}.webp`];
-      if (!src) throw new Error(`landing: src/assets/landing/${path}-${k}.webp is missing; run npm run landing`);
+      if (!src) throw new Error(`landing: src/assets/landing/${path}-${k}.webp is missing`);
       return <img key={k} className={`landing-pic-${k}`} src={src} alt={alt} width={w} height={h} loading="lazy" decoding="async" draggable={false} />;
     })}
   </>

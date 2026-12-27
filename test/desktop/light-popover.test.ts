@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// The Move card's category list and outside presses (2026-12-10, TODO.md): the list flipped above its field whenever it
+// The Move card's category list and outside presses: the list flipped above its field whenever it
 // was taller than the room below, covering the card's own amount; a press outside closed one card per press; and that
 // press was swallowed, so selecting a row took three clicks. Now the list stays below while a few rows fit there, one
 // press closes every card it lands outside of and still reaches what it landed on, and a closing card gives focus back

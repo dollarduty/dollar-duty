@@ -36,7 +36,7 @@ export function useShownMonths(view: BudgetView, page: RefObject<HTMLDivElement 
     }
   };
   const thisMonth = monthOf(view.today);
-  // The month the phone view was on, when the person came from it (ui/place.ts); else the one last used; else this month.
+  // The month the phone view was on, when the person came from it (model/place.ts); else the one last used; else this month.
   const [keptMonth, keepMonth] = useKeptMonth(view.path, thisMonth);
   const [wanted, setWanted] = useState(() => arrivedMonth() ?? keptMonth ?? thisMonth);
   useEffect(() => keepMonth(wanted), [keepMonth, wanted]);

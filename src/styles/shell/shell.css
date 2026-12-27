@@ -364,7 +364,7 @@ h3 {
   --dock-lift: calc(var(--dock-plus) + var(--dock-gap));
 }
 
-/* The Budget list's groups, rows and pills: src/ui/tabs/budget/plan-rows.css. */
+/* The Budget list's groups, rows and pills: src/styles/budget-tab/plan-rows.css. */
 .chevron {
   flex: 0 0 auto;
   /* Turns with its section's fold (.ios-collapse), on the same spring; reduced motion cuts the spring to 1 ms. */

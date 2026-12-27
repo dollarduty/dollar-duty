@@ -3,7 +3,7 @@
 // from them by src/theme/derive.ts. So one edit to a base changes its whole family everywhere: a red pill, its ink, the
 // overspent bar, a red figure and a debts chart all follow MONEY.negative. After an edit, run `npm run theme`: it rewrites
 // src/styles/tokens-shared.css, src/styles/ios/contrast.css and the generated block in src/desktop/look.css. The icon, the
-// launch pictures and the landing page's are drawn from here too: `npm run icon`, `launch`, `hero` and `landing`.
+// launch pictures and the landing page's are drawn from here too.
 //
 // Text colours are never taken as written: derive.ts moves each one's lightness until it reads (WCAG 2 AA, 7:1 under
 // Increase Contrast) on every surface it is drawn on, and throws, naming the pair, if a palette leaves no way to.
@@ -11,7 +11,7 @@
 // test/theme/one-place.test.ts changes each base in turn and holds the app to follow it.
 import { clip, css, oklchToRgba, parseColour, rgbaToOklch } from './colour';
 
-/** The brand (brand/palette/palette.md). */
+/** The brand. */
 export const BRAND = {
   /** Paper Cream: text in dark, and the brand pictures (the light page is MORE.mist). */
   cream: '#f1e6cf',
@@ -241,11 +241,11 @@ function shades(brand: Brand, money: Money, more: More) {
       cardLine: shade(stone, 0.836, 0.301, -4.1), // #e6e4e1
       scheduledHead: shade(stone, 0.9, 1.1, 6), // #f3eee2
     },
-    /** The pen lines on the landing page's navy hero (tools/hero): a pale tint of the navy itself, so they sit in it. Never text. */
+    /** The pen lines on the landing page's navy hero: a pale tint of the navy itself, so they sit in it. Never text. */
     landingSketch: shade(accent, 0.583, 0.452, 2.6), // #aeb6f2
     /** That hero in dark: the same navy at night, deep enough not to glow on the Ink Black page, blue enough to stand apart from it. */
     landingNight: shade(accent, -0.556, 0.361, 1.1), // #14163a
-    /** The icon's and the launch screen's drawing (tools/icon, tools/launch, src/ui/shell/launch): the sheet behind, the
+    /** The icon's and the launch screen's drawing (src/ui/shell/launch): the sheet behind, the
      *  name's two words and the crew, and the mascot. In dark he is the same drawing in lower light: no white, no cream. */
     launch: {
       light: {

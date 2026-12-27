@@ -1,9 +1,9 @@
-// The replay of the goldens YNAB 4 desktop made (test/fixtures/golden, harness/golden.ts). Plain Vitest, on any machine:
-// nothing here imports harness/oracle.ts, starts AIR or reads a Mac-only path.
+// The replay of the goldens YNAB 4 desktop made (test/fixtures/golden). Plain Vitest, on any machine:
+// nothing here runs YNAB 4, starts AIR or reads a Mac-only path.
 //
 // For each case:
 //   1. desktop's numbers: Dollar Duty's screens for the input (+ after/, what desktop wrote) against expected.json, through
-//      the same comparer npm run oracle uses (compareResult), judged at the month the case fixes;
+//      the comparer the goldens were made with (compareResult), judged at the month the case fixes;
 //   2. desktop's CSV export: the same folder against expected.csv and expected-register.csv, through math-judge's own
 //      parser and comparisons (judgeMathText);
 //   3. the sync direction, for cases with phoneWrites: Dollar Duty makes the writes through its own app API, the protocol
@@ -35,7 +35,7 @@ import { compareResult } from '../harness/oracle-compare';
 const golden = cases();
 const byName = (name: string): GoldenCase => {
   const c = cases().find((x) => x.name === name);
-  if (!c) throw new Error(`the golden ${name} is missing; run npm run golden:make`);
+  if (!c) throw new Error(`the golden ${name} is missing: restore test/fixtures/golden from git`);
   return c;
 };
 
