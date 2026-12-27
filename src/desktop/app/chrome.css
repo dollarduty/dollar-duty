@@ -1437,5 +1437,6 @@ button.dd-side-add:focus-visible {
 :root[data-theme-switching] *,
 :root[data-theme-switching] *::before,
 :root[data-theme-switching] *::after {
+  /* biome-ignore lint/complexity/noImportantStyles: it must beat every control's own transition */
   transition: none !important;
 }

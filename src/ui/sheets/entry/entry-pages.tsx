@@ -178,7 +178,7 @@ function MoveChoice({ entry }: { entry: Entry }) {
 
 function AccountChoice({ entry, page }: { entry: Entry; page: Page }) {
   const { lists, dispatch, back } = entry;
-  const { kind, accountId, toAccountId } = entry.form;
+  const { accountId, toAccountId } = entry.form;
   const target = page === 'to';
   const selected = target ? toAccountId : accountId;
   const choices = lists.accounts.filter((a) => !target || a.id !== accountId);

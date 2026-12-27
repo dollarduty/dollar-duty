@@ -130,7 +130,7 @@ const Way = ({ both }: { both?: boolean }) => (
   </span>
 );
 
-// Whose numbers a budget follows is chosen once, as it is made or imported (engine/budget/rules.ts), so neither is sold as
+// Whose numbers a budget follows is chosen once, as it is made or imported (engine/budget/model/rules.ts), so neither is sold as
 // the only way.
 const CARRY = 'Dining out, overspent in October, with an arrow that keeps it in the category';
 const carry = {
@@ -458,7 +458,6 @@ export function Landing({ onOpen, onReconnect, canConnect = true, keyField, home
   const overHero = useOverNavy(bar, [hero, close, foot]);
   const feedbackState = useFeedback(feedback);
   // Another page's link to a part of this one (the docs' bar: /#features). Its ids are this copy's own, so the page goes there itself.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: once, as the page opens
   useEffect(() => {
     const name = { '#features': 'features', '#how': 'how', '#assistants': 'start' }[location.hash];
     if (!name) return;

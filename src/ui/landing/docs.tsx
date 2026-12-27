@@ -301,7 +301,6 @@ export function Docs({ place, onGo, dark, onToggleTheme }: DocsProps) {
             />
           )}
           {page.parts.map((p, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a page's parts never change order
             <section key={`${page.id}-${i}`}>
               {p.heading && (
                 <h2 id={partId(p)} tabIndex={-1}>

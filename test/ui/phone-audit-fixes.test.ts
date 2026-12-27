@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
 // Small faults the phone audit of December 2026 found.
 import '../support/dom';
-import { join } from 'node:path';
 import { createElement } from 'react';
 import { expect, it } from 'vitest';
-import { currencyOf, type Report } from '../../src/engine/budget';
-import { datesLabel, reportPresets } from '../../src/engine/budget/date-presets';
+import { currencyOf } from '../../src/engine/budget/model';
+import type { Report } from '../../src/engine/budget/reports';
+import { datesLabel, reportPresets } from '../../src/engine/budget/reports/date-presets';
 import { reportTakeaway } from '../../src/engine/words/reports';
 import { RangeBar } from '../../src/ui/tabs/reports/spending-page';
 import { act, render } from '../support/render';

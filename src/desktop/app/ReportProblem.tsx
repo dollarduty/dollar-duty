@@ -31,7 +31,6 @@ function MessageDialog({ title, placeholder, about, sendLabel, context, onClose 
       <Stack style={{ gap: 12 }}>
         <textarea
           className="dd-report-text"
-          // biome-ignore lint/a11y/noAutofocus: the dialog was opened to write in it
           autoFocus
           rows={5}
           maxLength={MAX_FEEDBACK_LENGTH}

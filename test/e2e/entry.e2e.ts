@@ -465,4 +465,4 @@ async function main() {
   await run(label);
 }
 
-if (firstLoad) main();
+if (firstLoad) void main();

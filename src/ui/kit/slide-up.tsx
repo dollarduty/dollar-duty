@@ -31,7 +31,7 @@ export function SlideUp({
     }
     const a = animateSpring(el, [{ transform: 'none' }, { transform: 'translateY(105%)' }]);
     let cancelled = false;
-    finished(a).then(() => !cancelled && setShown(false));
+    void finished(a).then(() => !cancelled && setShown(false));
     return () => {
       cancelled = true;
       a.cancel();

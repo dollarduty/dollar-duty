@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
-import type { ImportSource } from '../../src/engine/budget';
+import type { ImportSource } from '../../src/engine/budget/session';
 import { createImportReview, parseNynab } from '../../src/engine/import';
 import { budget } from './household';
 
@@ -11,7 +11,10 @@ const plan = () => parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/ex
 const settled = (review: ReturnType<typeof createImportReview>) => vi.waitFor(() => expect(review.get().made).not.toBeNull());
 const host = (write: (source: ImportSource) => Promise<string>) => {
   const log: string[] = [];
-  return { log, write: (s: ImportSource) => (log.push('write'), write(s)), onWriting: (on: boolean) => void log.push(`writing ${on}`), open: (path: string) => void log.push(`open ${path}`) };
+  return { log, write: (s: ImportSource) => {
+    log.push('write');
+    return write(s);
+  }, onWriting: (on: boolean) => void log.push(`writing ${on}`), open: (path: string) => void log.push(`open ${path}`) };
 };
 
 describe('an import’s review', () => {

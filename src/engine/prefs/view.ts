@@ -81,6 +81,8 @@ export function deviceView(storage: KeyValue, screen: () => Screen): DeviceView 
 
 /** This browser's screen, as deviceView reads it; none outside a browser (a phone's, so nothing reads as a computer). */
 export function browserScreen(): Screen {
+  // biome-ignore lint/style/noRestrictedGlobals: asks whether there is a browser at all, and answers without one
   if (typeof window === 'undefined' || typeof matchMedia !== 'function') return { finePointer: false, width: 0, window: 0 };
+  // biome-ignore lint/style/noRestrictedGlobals: only in a browser, by the line above
   return { finePointer: matchMedia('(pointer: fine)').matches, width: screen.width, window: window.innerWidth };
 }

@@ -102,7 +102,8 @@ export function SpendingRing({ slices, total, lit, chosen, noun, notes, entrance
   // Off the ring (its hole, the names, the corners) nothing is lit. By the ring's own band, not by leaving the slice: a lit
   // slice moves out from under a pointer at its inner edge, and would go back and forth there.
   const onBand = (e: React.MouseEvent) => {
-    const box = e.currentTarget.querySelector('svg')!.getBoundingClientRect();
+    const box = e.currentTarget.querySelector('svg')?.getBoundingClientRect();
+    if (!box) return false;
     const unit = box.width / WIDE;
     const from = Math.hypot(e.clientX - box.left - (c + PAD) * unit, e.clientY - box.top - c * unit) / unit;
     return from >= inner && from <= r;

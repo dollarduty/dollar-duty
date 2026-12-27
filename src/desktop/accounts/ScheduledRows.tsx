@@ -4,7 +4,7 @@
 // before the transactions. They are not transactions yet, so never selected and left out of running balances; clicking
 // one opens it in the schedule editor. The phone's register names the group alike (scheduled-section.tsx).
 import { type ComponentType, useState } from 'react';
-import { FREQUENCY_NAMES, type Scheduled } from '../../engine/budget';
+import { FREQUENCY_NAMES, type Scheduled } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { numericDate } from '../model/months';
 import type { RegisterSort } from '../model/register-sort';
@@ -60,7 +60,10 @@ export function ScheduledRows({ items, all, Editor }: { items: { schedule: Sched
       <tr className="dd-scheduled-head" onClick={fold}>
         <td />
         <td colSpan={span - 1}>
-          <button type="button" aria-expanded={!folded} onClick={(e) => (e.stopPropagation(), fold())}>
+          <button type="button" aria-expanded={!folded} onClick={(e) => {
+              e.stopPropagation();
+              fold();
+            }}>
             <Icon name="calendar-band" size={16} />
             <span>Scheduled Transactions</span>
             <Icon name={folded ? 'chevron-right' : 'chevron-down'} size={10} />

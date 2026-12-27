@@ -1,6 +1,7 @@
 // The lists the entry sheet pushes pages for: categories (with their balances) and plain choices like accounts.
 import { useMemo, useState } from 'react';
-import { balanceKind, type BudgetView, type Category, type CategoryMonth } from '../../../engine/budget';
+import { balanceKind, type Category, type CategoryMonth } from '../../../engine/budget/model';
+import type { BudgetView } from '../../../engine/budget/session';
 import { findCategories } from '../../../engine/words/find';
 import { Check, SearchField, Section } from '../../kit';
 
@@ -35,7 +36,7 @@ export function CategoryList({
 }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
-  const shownToBudget = toBudget !== undefined && toBudget.name.toLowerCase().includes(q);
+  const shownToBudget = !!toBudget?.name.toLowerCase().includes(q);
   const skip = ([] as string[]).concat(exclude ?? []);
   const skipKey = skip.join('\n');
   const groups = useMemo(() => {

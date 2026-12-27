@@ -4,11 +4,25 @@
   "files": { "includes": ["**", "!test/fixtures"] },
   "formatter": { "enabled": false },
   "assist": { "enabled": false },
-  "linter": { "enabled": true, "domains": { "react": "none" }, "rules": { "preset": "recommended", "suspicious": { "noImportCycles": "error" } } },
+  "linter": {
+    "enabled": true,
+    "domains": { "react": "none" },
+    "rules": {
+      "preset": "recommended",
+      "suspicious": { "noImportCycles": { "level": "error", "options": { "ignoreTypes": false } } },
+      "correctness": { "noUnusedImports": "error", "noUnusedVariables": "error", "noUndeclaredDependencies": "error" },
+      "nursery": { "noFloatingPromises": "error" },
+      "style": { "useImportType": "error", "useThrowOnlyError": "error" }
+    }
+  },
   "overrides": [
     { "includes": ["src/desktop/**"], "linter": { "domains": { "react": "recommended" } } },
     { "includes": ["src/styles.css", "src/styles/**"], "linter": { "rules": { "a11y": { "useGenericFontNames": "off" }, "suspicious": { "noDuplicateProperties": "off" } } } },
     { "includes": ["**/*.css"], "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } } },
-    { "includes": ["harness/**", "test/**"], "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } } }
+    { "includes": ["harness/**", "test/**"], "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } } },
+    { "includes": ["src/engine/**"], "linter": { "rules": { "style": { "noRestrictedGlobals": { "level": "error", "options": { "deniedGlobals": { "window": "The engine runs with no screen: the host hands it what it needs (Env).", "document": "The engine runs with no screen: the host hands it what it needs (Env).", "navigator": "The engine runs with no screen: the host hands it what it needs (Env).", "location": "The engine runs with no screen: the host hands it what it needs (Env).", "localStorage": "The engine runs with no screen: the host hands it what it needs (Env).", "sessionStorage": "The engine runs with no screen: the host hands it what it needs (Env).", "indexedDB": "The engine runs with no screen: the host hands it what it needs (Env).", "caches": "The engine runs with no screen: the host hands it what it needs (Env).", "fetch": "The engine runs with no screen: the host hands it what it needs (Env).", "process": "The engine runs with no screen: the host hands it what it needs (Env).", "Buffer": "The engine runs with no screen: the host hands it what it needs (Env)." } } } } } } },
+    { "includes": ["src/**", "!src/cli/**"], "linter": { "rules": { "suspicious": { "noConsole": "error" } } } },
+    { "includes": ["**/*.stories.tsx"], "linter": { "rules": { "style": { "noNonNullAssertion": "off" } } } },
+    { "includes": ["src/styles/shell/pending.css"], "linter": { "rules": { "complexity": { "noImportantStyles": "off" } } } }
   ]
 }

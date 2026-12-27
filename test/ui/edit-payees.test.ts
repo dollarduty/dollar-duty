@@ -5,7 +5,8 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Change, Payee, PayeeMode } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
+import type { Payee, PayeeMode } from '../../src/engine/budget/model';
 import { EditPayeesSheet } from '../../src/ui/tabs/activity/edit-payees-sheet';
 
 /** Types into a field and leaves it, which is when a rule's text is kept. */
@@ -30,7 +31,10 @@ async function shown(payees = PAYEES) {
   const onAutofill = vi.fn();
   await act(async () =>
     render(
-      createElement(EditPayeesSheet, { payees, hidden: [], categories: [{ id: 'FOOD', name: 'Groceries', group: 'Everyday', income: false }], autofill: { category: true, memo: false, amount: false }, onAutofill, onChange: (c) => changes.push(c), onMode: async (id, mode) => (modes.push([id, mode]), ''), onClose: () => undefined }),
+      createElement(EditPayeesSheet, { payees, hidden: [], categories: [{ id: 'FOOD', name: 'Groceries', group: 'Everyday', income: false }], autofill: { category: true, memo: false, amount: false }, onAutofill, onChange: (c) => changes.push(c), onMode: async (id, mode) => {
+        modes.push([id, mode]);
+        return '';
+      }, onClose: () => undefined }),
       root,
     ),
   );

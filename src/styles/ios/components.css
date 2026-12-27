@@ -1120,6 +1120,7 @@ ios-page.with-save {
 }
 /* Over the copy's baked-in style (hold-menu.tsx), so !important. */
 .hold-menu-lift .cat-line {
+  /* biome-ignore lint/complexity/noImportantStyles: the copy carries its own inline style */
   border-bottom: 0 !important;
 }
 .hold-menu-lift .cat-row::after {

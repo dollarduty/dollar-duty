@@ -26,8 +26,9 @@ class Prefetcher<T> {
     private limit = DIFF_READ_CONCURRENCY,
   ) {}
 
+  /** Begins reading; `get` hands each one over. A read that fails is its answer (Fetched), so none is left unheard. */
   start(refs: T[]) {
-    for (const ref of refs) this.get(ref);
+    for (const ref of refs) void this.get(ref);
   }
 
   get(ref: T): Promise<Fetched> {

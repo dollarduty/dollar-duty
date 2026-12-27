@@ -41,7 +41,7 @@ export function useMonthStep(first: string, shown: number, page: RefObject<HTMLE
     playing.current = started;
     // The column words leave their own cells while they slide (budget.css).
     el.toggleAttribute('data-step-slide', true);
-    Promise.allSettled(started.map((a) => a.finished)).then(() => {
+    void Promise.allSettled(started.map((a) => a.finished)).then(() => {
       if (playing.current === started) el.removeAttribute('data-step-slide');
     });
   }, [first, shown, page]);

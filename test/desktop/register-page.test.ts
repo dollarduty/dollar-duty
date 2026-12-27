@@ -131,7 +131,10 @@ describe('what can be done to them', () => {
   });
   it('exports those rows alone', async () => {
     const saved: Blob[] = [];
-    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => (saved.push(b as Blob), 'blob:x'));
+    vi.spyOn(URL, 'createObjectURL').mockImplementation((b) => {
+      saved.push(b as Blob);
+      return 'blob:x';
+    });
     await open(FEW);
     await click(box('T2'));
     await more();

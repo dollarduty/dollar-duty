@@ -181,7 +181,7 @@ test('the Activity badge counts what is waiting on the phone, whichever screen m
 
 if (!sessionStorage.getItem('e2e:budget')) {
   sessionStorage.setItem('e2e:budget', '1');
-  (async () => {
+  void (async () => {
     await waitFor(() => findButton(/Transaction$/), 'the app to load', 20000);
     // Nothing says "Synced" any more (9b740c26): the first sync is done when Budget shows its list and Available to
     // Budget, with no loading card, no sync line under the month and no refresh spinner.

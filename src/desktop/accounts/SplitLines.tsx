@@ -36,7 +36,7 @@ export function SplitLines({
   all: boolean;
   editable: boolean;
   /** True when the edit added a line beneath (model/register.ts lineEdit): the typing goes on there. */
-  onEdit: (index: number, set: LineSet) => boolean | void;
+  onEdit: (index: number, set: LineSet) => boolean | undefined;
   onRemove: (index: number) => void;
   /** Enter in a line: the new-transaction row adds itself, as Actual's does. Else Enter moves down a column. */
   onDown?: () => void;
@@ -58,7 +58,7 @@ export function SplitLines({
   );
 }
 
-function LineRow({ line, accountId, all, editable: editableLine, open: opens, onEdit, onRemove, onDown, rowKeys }: { line: SplitLine & { transfer?: boolean }; accountId: string; all: boolean; editable: boolean; /** Opens at its first cell when it first shows. */ open: boolean; onEdit: (set: LineSet) => boolean | void; onRemove: () => void; onDown?: () => void; rowKeys?: RowKeys }) {
+function LineRow({ line, accountId, all, editable: editableLine, open: opens, onEdit, onRemove, onDown, rowKeys }: { line: SplitLine & { transfer?: boolean }; accountId: string; all: boolean; editable: boolean; /** Opens at its first cell when it first shows. */ open: boolean; onEdit: (set: LineSet) => boolean | undefined; onRemove: () => void; onDown?: () => void; rowKeys?: RowKeys }) {
   const { categories, currency, accounts } = useView();
   const [editing, setEditing] = useState<Field | null>(opens ? 'payee' : null);
   const [invalid, setInvalid] = useState(false);
