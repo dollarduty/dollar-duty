@@ -1937,7 +1937,7 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
 }
 /* The clock shows when the cell is under the pointer or holds the keyboard's focus, as YNAB's. Not on mouse focus
    (:focus-within): a clicked clock keeps focus once its popover shuts, and stayed lit on that row while the pointer
-   went on down the table. Its glyph has room of its own (ASSIGNED_LEAD): a figure that reaches it ends in "…" (below).
+   went on down the table. Its glyph has room of its own (RecentMoves.tsx): a figure that reaches it ends in "…" (below).
    Still in the tab order and read by a screen reader. */
 [data-budgeted] > .dd-moves-mark {
   opacity: 0;
@@ -1966,7 +1966,7 @@ table.dd-budget .dd-atb-figure > .money[data-cut] {
   mask: linear-gradient(to right, black calc(100% - 14px), transparent) content-box;
 }
 /* While the chevron shows (and the clock, where the month had moves), the Assigned figure keeps clear of them and ends
-   in "…" if it reaches them (budget-grid ASSIGNED_LEAD, ASSIGNED_LEAD_CHEVRON, plus the figure's own 4px padding). At
+   in "…" if it reaches them (the glyph's place, plus the figure's own 4px padding). At
    rest it has the cell's whole width. test/desktop/fixed-figure-columns.test.ts */
 [data-budgeted]:is(:hover, :has([aria-expanded='true'])) > [data-budget-cell],
 td.num:has(:focus-visible) [data-budgeted] > [data-budget-cell] {

@@ -67,10 +67,6 @@ export function browserInstallEnvironment(): InstallEnvironment {
   };
 }
 
-export function needsHomeScreenHintNow(): boolean {
-  return needsHomeScreenHint(browserInstallEnvironment());
-}
-
 export function installPlatformNow(): InstallPlatform | null {
   return installPlatform(browserInstallEnvironment());
 }

@@ -72,10 +72,6 @@ export function liveViews(entries: Entries | undefined): CustomViews {
   return { views, order };
 }
 
-/** Whether a view lists a category: it takes the category, or the whole group the category is in. */
-export const inCustomView = (view: Pick<CustomView, 'groups' | 'categories'>, categoryId: string, groupId: string | undefined): boolean =>
-  view.categories.includes(categoryId) || (groupId !== undefined && view.groups.includes(groupId));
-
 /** The categories a view lists, by id: those it takes, and every category of the groups it takes whole. */
 export function viewCategories(view: Pick<CustomView, 'groups' | 'categories'>, groups: { id: string; categories: { id: string }[] }[]): Set<string> {
   const ids = new Set(view.categories);

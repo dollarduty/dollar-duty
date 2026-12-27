@@ -1,72 +1,11 @@
 // The Budget page's month strip (every month of the shown year, the shown ones lit, between the arrows, the year before them),
-// and the rows' mode control (YNAB's segmented control). MonthNav, MonthStep and MonthTitle are the old header's, kept only for the design boards in stories/ until they go.
+// and the rows' mode control (YNAB's segmented control).
 import { type CSSProperties, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { addMonths } from '../../engine/budget/model';
 import { heldWidth } from '../ui/bar-least';
 import { STRIP_MONTH_PADDING, STRIP_NARROW_PADDING, STRIP_TIGHT_PADDING, STRIP_TIGHT_SAVES, stripForm, stripAnchor, stripMinWidth, stripMonths, stripTight } from '../model/budget-grid';
 import { monthName, narrowMonthName, shortMonthName } from '../model/months';
 import { Button, Icon, Popover, Stack } from '../kit';
-
-/**
- * One month: its name between previous and next, as YNAB heads its budget, with Today before them. The name opens a
- * compact month picker: the year with its arrows, and the year's twelve months, the shown one marked. Picking one shows it.
- */
-export function MonthNav({ month, current, dates, onSelect }: { month: string; current: string; dates: string; onSelect: (month: string) => void }) {
-  return (
-    <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 0 }}>
-      <MonthStep month={month} dir="back" onSelect={onSelect} />
-      <MonthTitle month={month} current={current} dates={dates} onSelect={onSelect} />
-      <MonthStep month={month} dir="forward" onSelect={onSelect} />
-      {month !== current && (
-        <Button variant="bare" style={{ marginInlineStart: 6, padding: '4px 8px' }} onPress={() => onSelect(current)}>
-          Today
-        </Button>
-      )}
-    </Stack>
-  );
-}
-
-/** The chevron that steps the month back or forward. Its own element, so a header can place it apart from the month's name. */
-export function MonthStep({ month, dir, onSelect }: { month: string; dir: 'back' | 'forward'; onSelect: (month: string) => void }) {
-  const back = dir === 'back';
-  return (
-    <Button variant="bare" aria-label={back ? 'Previous month' : 'Next month'} style={{ padding: 4 }} onPress={() => onSelect(addMonths(month, back ? -1 : 1))}>
-      <Icon name={back ? 'chevron-left-circle' : 'chevron-right-circle'} size={22} />
-    </Button>
-  );
-}
-
-/** The month's name, which opens the month picker: the year with its arrows, and the year's twelve months. */
-export function MonthTitle({ month, current, dates, onSelect }: { month: string; current: string; dates: string; onSelect: (month: string) => void }) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  const [year, setYear] = useState(month.slice(0, 4));
-  return (
-    <>
-      <h1 style={{ margin: '0 4px', fontSize: 'var(--fs-display)', fontWeight: 'var(--fw-bold)', whiteSpace: 'nowrap' }}>
-        <Button
-          ref={trigger}
-          variant="bare"
-          aria-label={`${monthName(month, dates)}: choose a month`}
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          onPress={() => {
-            setYear(month.slice(0, 4));
-            setOpen(!open);
-          }}
-          style={{ font: 'inherit', color: 'inherit', padding: '2px 6px', borderRadius: 6 }}
-        >
-          {monthName(month, dates)}
-          <Icon name="caret" size={8} style={{ marginInlineStart: 6, verticalAlign: 2 }} />
-        </Button>
-      </h1>
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom" shouldCloseOnInteractOutside={(el) => !trigger.current?.contains(el)}>
-        <MonthGrid month={month} current={current} dates={dates} year={year} onYear={setYear} onPick={(m) => { setOpen(false); onSelect(m); }} />
-      </Popover>
-
-    </>
-  );
-}
 
 /**
  * The month picker's face: the year with its arrows, and the year's twelve months, marked as the strip marks them

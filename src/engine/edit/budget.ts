@@ -86,13 +86,6 @@ export function coverOverbudget(availableToBudget: number, cell: CategoryMonth, 
   return currency.sign(availableToBudget) < 0 ? toAvailable(roundAmount(-availableToBudget, currency.digits), cell, month, categoryId, currency) : null;
 }
 
-/** "Cover overspending": the overspent amount moved from `from` into the overspent category, whatever `from` holds. */
-export function coverChange(overspent: CategoryMonth, month: string, from: string, to: string, currency: Pick<Currency, 'digits' | 'sign'>): Change | null {
-  const available = overspent[2];
-  if (currency.sign(available) >= 0) return null;
-  return moveChanges([{ categoryId: from, amount: roundAmount(-available, currency.digits) }], month, to, 0, true, currency)?.[0] ?? null;
-}
-
 /** The pickers' choice for the month's Available to Budget (Ready to Assign), beside the categories. */
 export const TO_BUDGET = '__available__';
 

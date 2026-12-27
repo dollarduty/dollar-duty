@@ -6,7 +6,7 @@
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
 import { useStateOf } from '../ui/state-of';
-import { type Category, type CategoryMonth, type Currency, type Month, RULES_WORDS, toBudgetWord } from '../../engine/budget/model';
+import { type Category, type CategoryMonth, type Month, RULES_WORDS, toBudgetWord } from '../../engine/budget/model';
 import { useChange, useView } from '../data/context';
 import { coverDefault, coverFrom, editText, moveChange, overspendingChange, TO_BUDGET, toAvailable, typedAmount } from '../../engine/edit';
 import { NoteEditor } from '../ui/NoteEditor';
@@ -14,12 +14,6 @@ import { useInspect } from './Inspector';
 import { CategoryPick } from '../ui/CategoryPick';
 import { Button, MoneyField, PlainButton, Popover, Stack, Tooltip } from '../kit';
 import { focusBack } from '../ui/focus-back';
-
-/**
- * A choice in the pickers: its name, then what it holds this month, isolated so a right-to-left page keeps the amount's
- * minus sign beside it (FSI…PDI; an <option> can't hold a <bdi>).
- */
-export const pickLabel = (name: string, amount: number, currency: Pick<Currency, 'format' | 'sign'>) => `${name} \u2014 \u2068${currency.format(currency.sign(amount) === 0 ? 0 : amount)}\u2069`;
 
 /** The kit's tooltip when there is something to say; the button alone when there isn't. */
 const Tip = ({ text, children }: { text: string; children: ReactElement }) => (text ? <Tooltip text={text} placement="top">{children}</Tooltip> : children);

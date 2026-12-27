@@ -71,7 +71,7 @@ const markStyle = css({
   all: 'unset',
   position: 'absolute',
   // Just past the Assigned menu's chevron (BudgetedMenu, 24px from -1), and 24px wide itself (WCAG 2.5.8 target size).
-  // Its glyph's place is what an Assigned column keeps clear of its figure (budget-grid ASSIGNED_LEAD).
+  // Its glyph's place is what an Assigned column keeps clear of its figure (budget.css [data-budget-cell]).
   insetInlineStart: MOVES_MARK_START,
   top: 0,
   bottom: 0,

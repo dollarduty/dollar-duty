@@ -1,7 +1,7 @@
 // The register's filters are its search text (filter-terms.ts): the header's balances, the Filter menu and the chips all
 // add and remove its terms, so they never disagree with the rows.
 import { describe, expect, it } from 'vitest';
-import { chipWords, CLEARED, hasTerm, joinTerms, splitTerms, statusTerm, toggleTerm, UNCLEARED, withoutStatus, withoutTerm, withTerm } from '../../src/engine/budget/view/filter-terms';
+import { chipWords, CLEARED, hasTerm, joinTerms, splitTerms, statusTerm, toggleTerm, UNCLEARED, withoutTerm, withTerm } from '../../src/engine/budget/view/filter-terms';
 
 describe('splitTerms', () => {
   it('keeps the terms ended with a comma as chips, the rest as what is typed', () => {
@@ -34,11 +34,6 @@ describe('the header balances', () => {
   });
   it('finds a typed term however it is spaced or cased', () => {
     expect(hasTerm('is: uncleared', UNCLEARED)).toBe(true);
-    expect(withoutStatus('is:uncleared, Flag: Red, ')).toBe('Flag: Red, ');
-  });
-  it('Working Balance takes the cleared state off and nothing else', () => {
-    expect(withoutStatus('Flag: Red, Is:Uncleared, memo')).toBe('Flag: Red, memo');
-    expect(withoutStatus('Flag: Red, ')).toBe('Flag: Red, ');
   });
 });
 

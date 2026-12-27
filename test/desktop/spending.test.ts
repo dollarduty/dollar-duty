@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Report, ReportItem } from '../../src/engine/budget/reports';
 import { currencyOf } from '../../src/engine/core/currency';
-import { arrange, baseOf, budgetedFor, changeOf, lensRows, isOverBudget, movedBy, byDay, creeping, daysCounted, figures, type LensRow, type Period, payeesOf, rangeMonths, totalFigure, transactionsOf, typical } from '../../src/engine/budget/reports/spending';
+import { arrange, baseOf, budgetedFor, changeOf, lensRows, isOverBudget, movedBy, byDay, daysCounted, figures, type LensRow, type Period, payeesOf, rangeMonths, totalFigure, transactionsOf, typical } from '../../src/engine/budget/reports/spending';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 // Dec 2025 … Nov 2026: 12 months, the range is Nov 2026.
@@ -152,16 +152,6 @@ describe('the drill-down', () => {
       { payee: 'Garage', amount: 300, count: 1 },
       { payee: 'Shop', amount: 40, count: 2 },
     ]);
-  });
-});
-
-describe('creeping', () => {
-  const months = Array.from({ length: 12 }, (_, i) => `2026-${String(i + 1).padStart(2, '0')}`);
-  test('3 full months above the 6 before them, by 15% or more: budget their median', () => {
-    //          Jan Feb Mar Apr May Jun Jul Aug Sep  Oct  Nov  Dec
-    const v = [0, 0, 470, 460, 480, 470, 470, 470, 552, 590, 612, 50];
-    expect(creeping(v, months, '2026-12-05')).toEqual({ usual: 470, recent: [552, 590, 612], suggest: 590 });
-    expect(creeping([0, 0, 470, 460, 480, 470, 470, 470, 480, 475, 490, 50], months, '2026-12-05')).toBeNull();
   });
 });
 

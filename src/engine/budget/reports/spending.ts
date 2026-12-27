@@ -234,9 +234,6 @@ export function figures(rows: LensRow[], p: Period, compare: Compare, upToDay: (
   };
 }
 
-/** Whether the rows' changes add up to the TOTAL's: the months before and the year before are sums; typical and budget are not. */
-export const changesAddUp = (compare: Compare) => compare === 'prev' || compare === 'year';
-
 /** The rows' changes added up; null when any has none. */
 export function changeOf(figs: readonly Figure[], digits: number): number | null {
   if (!figs.length || figs.some((f) => f.delta === null)) return null;
@@ -368,22 +365,6 @@ export function payeesOf(list: readonly ReportItem[], digits: number): { payee: 
     by.set(name, p);
   }
   return [...by.values()].sort((a, b) => b.amount - a.amount);
-}
-
-/**
- * A category that has run above its typical: each of the last 3 full months above the median of the 6 before them,
- * and those 3 together at least 15% above it. What to budget is their median, rounded up to a whole unit.
- */
-export function creeping(values: number[], months: string[], today: string): { usual: number; recent: number[]; suggest: number } | null {
-  const now = today.slice(0, 7);
-  const at = new Map(months.map((m, i) => [m, values[i]]));
-  const recent = [-3, -2, -1].map((k) => addMonths(now, k));
-  const before = [-9, -8, -7, -6, -5, -4].map((k) => addMonths(now, k));
-  if (![...recent, ...before].every((m) => at.has(m))) return null;
-  const usual = median(before.map((m) => at.get(m) ?? 0));
-  const last = recent.map((m) => at.get(m) ?? 0);
-  if (usual <= 0 || !last.every((v) => v > usual) || median(last) < usual * 1.15) return null;
-  return { usual, recent: last, suggest: Math.ceil(median(last)) };
 }
 
 /**

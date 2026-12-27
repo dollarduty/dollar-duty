@@ -1,7 +1,7 @@
 // The desktop Budget page in YNAB 4's layout: up to three months side by side unless fewer were chosen, and the month
 // summary in the phone's own words and signs.
 import { describe, expect, test } from 'vitest';
-import { CATEGORY_WIDTH, FIGURE_MAX, FIGURE_MIN, figureWidth, monthCount, STRIP_MIN, stripWidth, tableMinWidth } from '../../src/desktop/model/budget-grid';
+import { CATEGORY_WIDTH, FIGURE_MIN, figureWidth, monthCount, STRIP_MIN, tableMinWidth } from '../../src/desktop/model/budget-grid';
 import { summaryLines, summaryPart } from '../../src/engine/budget/plan';
 import { currencyOf } from '../../src/engine/core/currency';
 
@@ -32,7 +32,7 @@ describe('the budget table never squeezes below its least width', () => {
   // The strip runs over the whole table, the names too, so the twelve months need the table, not the figure columns,
   // to be STRIP_MIN wide.
   test('the table is never narrower than the strip', () => {
-    for (const count of [1, 2, 3]) for (const figure of [FIGURE_MIN, FIGURE_MAX]) expect(tableMinWidth(count, figure)).toBeGreaterThanOrEqual(STRIP_MIN);
+    for (const count of [1, 2, 3]) for (const figure of [FIGURE_MIN, 152]) expect(tableMinWidth(count, figure)).toBeGreaterThanOrEqual(STRIP_MIN);
   });
   // One month at a small window used to hold each figure column at 212px for the strip's sake, while a ₹ figure needed
   // about 140px and the names beside them were cut short. The figure columns are now only as wide as their figures.
@@ -45,10 +45,6 @@ describe('the budget table never squeezes below its least width', () => {
 // The months sat apart with page-coloured gaps, which looked broken up. Now the names and every month are one card: a
 // month's edge is one solid line, the same as the names' own, and the room the gaps took goes to the figures.
 describe('no gaps between months', () => {
-  test('the months take only their figure columns', () => {
-    expect(stripWidth(1, FIGURE_MAX)).toBe(Math.max(STRIP_MIN, 3 * FIGURE_MAX));
-    expect(stripWidth(2, FIGURE_MAX)).toBe(2 * 3 * FIGURE_MAX);
-  });
   test("one month's figure columns never take more than the room the names leave", () => {
     expect(figureWidth(CATEGORY_WIDTH + 3 * 130, 1)).toBeLessThanOrEqual(130);
   });

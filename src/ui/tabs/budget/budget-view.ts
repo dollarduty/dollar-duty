@@ -16,8 +16,6 @@ export interface BudgetPrefs {
   filter: ViewChoice;
 }
 
-export const DEFAULT_PREFS: BudgetPrefs = { bars: false, hideAmounts: false, filter: 'all' };
-
 /** The Budget tab's choices as the settings kept them; anything unknown or missing falls back to the default. */
 export function readPrefs(saved: Omit<TabChoices, 'collapsed'>): BudgetPrefs {
   return {

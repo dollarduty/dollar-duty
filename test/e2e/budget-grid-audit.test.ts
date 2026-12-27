@@ -283,7 +283,7 @@ it('P2-7: a wide Assigned figure widens its column rather than sit under its cel
         const text = money ? range.getBoundingClientRect() : undefined;
         const figure = text && money ? { left: money.hasAttribute('data-cut') ? Math.max(text.left, money.getBoundingClientRect().left) : text.left } : undefined;
         // The chevron's and clock's own glyphs, not their buttons: since 2026-12-16 the figure keeps clear of what they
-        // draw (budget-grid ASSIGNED_LEAD), and their buttons' room runs on under it.
+        // draw (budget.css [data-budget-cell]), and their buttons' room runs on under it.
         const lead = Math.max(...[...wrap.querySelectorAll(':scope > button:not([data-budget-cell]) svg')].filter((b) => getComputedStyle(b.parentElement!).opacity !== '0').map((b) => b.getBoundingClientRect().right + 2), wrap.getBoundingClientRect().left + 25);
         return figure && figure.left < lead ? `${wrap.textContent?.trim()} starts ${Math.round(lead - figure.left)}px under` : '';
       })

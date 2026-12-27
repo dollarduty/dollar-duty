@@ -24,12 +24,6 @@ export const IMPORT_STAGE_LABEL: Record<ImportStage, string> = {
   checking: 'Setting up',
 };
 
-/** The stage's sentence as one string, for tests and screen readers. */
-export function importProgressText(progress: ImportProgress): string {
-  const label = IMPORT_STAGE_LABEL[progress.stage];
-  return progress.stage === 'checking' || progress.total === 0 ? `${label}…` : `${label} ${progress.current.toLocaleString()} of ${progress.total.toLocaleString()}…`;
-}
-
 /** How far the whole conversion is, 0 to 1. Never goes backwards. */
 export function importProgressFraction(progress: ImportProgress): number {
   if (progress.overallTotal <= 0) return 0;

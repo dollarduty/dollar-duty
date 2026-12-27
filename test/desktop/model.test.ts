@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import type { CategoryGroup, Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
-import { budgetChange as budgetCell, budgetTo, cellFills, coverChange as cover, coverOverbudget, editText, fromAvailable, moveChange, overspendingChange as overspending, toAvailable } from '../../src/engine/edit';
+import { budgetChange as budgetCell, budgetTo, cellFills, coverOverbudget, editText, fromAvailable, moveChange, overspendingChange as overspending, toAvailable } from '../../src/engine/edit';
 import { cellOf, clampFirstMonth, FIGURE_MIN, figureWidth, groupTotals, inspectedMonth, keptFirstMonth, shownMonths, tableMinWidth, visibleMonths } from '../../src/desktop/model/budget-grid';
 import { quickBudgetFills } from '../../src/desktop/model/quick-budget';
 import { DESKTOP_PAGES, hrefOf, isDesktopPath, parseRoute } from '../../src/desktop/model/routes';
@@ -84,12 +84,6 @@ describe('the balance menu', () => {
     expect(fromAvailable(0, [10, 0, 10], 'm', 'c', usd)).toBeNull();
     expect(coverOverbudget(-12.34, [100, 0, 100], 'm', 'c', usd)).toEqual({ budget: 87.66, month: 'm', categoryId: 'c' });
     expect(coverOverbudget(0, [100, 0, 100], 'm', 'c', usd)).toBeNull();
-  });
-
-  test('cover moves exactly the overspending in', () => {
-    expect(cover([10, -12.34, -2.34], 'm', 'from', 'to', usd)).toEqual({ move: 2.34, month: 'm', from: 'from', to: 'to' });
-    expect(cover([10, -10, 0], 'm', 'from', 'to', usd)).toBeNull();
-    expect(cover([10, -10.004, -0.004], 'm', 'from', 'to', usd)).toBeNull();
   });
 
   test("overspending is desktop's choice for the category", () => {

@@ -20,6 +20,6 @@ export { type ImportFile, readImportFile } from './import-file';
 export type { ImportFormats, NynabBudget } from '../core/nynab-types';
 export type { AccountCheck, Converted, ImportReport, ReadyToAssignWalk, WalkLine } from './nynab-report';
 export { importSource, isYnab4Zip, NotNynabError, type StagedImportOptions, nynabFormats, nynabName, nynabToBudget, nynabToBudgetStaged, parseNynab, parseNynabFile, YNAB4_GUIDANCE } from './nynab';
-export { IMPORT_STAGE_LABEL, type ImportProgress, type ImportStage, ImportCancelledError, importProgressFraction, importProgressText } from './progress';
+export { IMPORT_STAGE_LABEL, type ImportProgress, type ImportStage, ImportCancelledError, importProgressFraction } from './progress';
 export { type FetchLike, getPlan, listPlans, YnabApiError, type YnabPlan } from './ynab-api';
 export { createImportReview, type ImportReview, type ReviewState } from './review';

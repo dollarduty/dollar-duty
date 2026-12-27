@@ -13,9 +13,6 @@ export function find(): void {
   field?.select();
 }
 
-/** Whether the page has somewhere Find can go. */
-export const canFind = (page: string): boolean => page === 'budget' || page === 'accounts' || page === 'payees' || page === 'schedules';
-
 /** Answers Find on a page with its own search; returns the unsubscribe. */
 export function onFind(open: () => void): () => void {
   const handle = (e: Event) => {

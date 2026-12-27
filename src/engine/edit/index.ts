@@ -29,7 +29,7 @@ export {
   unsplitChange,
 } from './transaction';
 export { type HideOffer, hideOffer } from './hide';
-export { autoAssignChange, autoAssignFills, budgetChange, categoryFills, budgetTo, type CellFill, cellFills, coverAmong, coverChange, coverDefault, coverFrom, coverOverbudget, editText, fromAvailable, type MoveLeg, moveChange, moveChanges, overspendingChange, quickBudgetChange, TO_BUDGET, toAvailable, underfundedChange } from './budget';
+export { autoAssignChange, autoAssignFills, budgetChange, categoryFills, budgetTo, type CellFill, cellFills, coverAmong, coverDefault, coverFrom, coverOverbudget, editText, fromAvailable, type MoveLeg, moveChange, moveChanges, overspendingChange, quickBudgetChange, TO_BUDGET, toAvailable, underfundedChange } from './budget';
 export { addAccountChange, adjustBalanceChange, clearedThrough, isLiability, reconcileChange, reconcileDifference, type Statement, statementBalance, typedBalance } from './account';
 export { MATCH_WORDS, type Matches, reconcileMatches } from './reconcile-matches';
 export { renamedBy, renameOf } from './payee';

@@ -8,7 +8,6 @@
 // - every source in the list shows what it holds, the amount isolated so a right-to-left page keeps its minus sign.
 import { describe, expect, it } from 'vitest';
 import { coverDefault, coverFrom, TO_BUDGET } from '../../src/engine/edit';
-import { pickLabel } from '../../src/desktop/budget/BalanceMenu';
 import { currencyOf } from '../../src/engine/core/currency';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
@@ -44,9 +43,3 @@ describe('covering from a category', () => {
   });
 });
 
-describe("a source's name in the list", () => {
-  it('shows what it holds, isolated', () => {
-    expect(pickLabel('Pet Care', 0, usd)).toBe('Pet Care — ⁨$0.00⁩');
-    expect(pickLabel('T-E1-X', -100, usd)).toBe('T-E1-X — ⁨−$100.00⁩');
-  });
-});

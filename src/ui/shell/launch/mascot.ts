@@ -127,28 +127,6 @@ const hatOf = (s: CloseupSettings) => {
 const domeHalf = (t: number) => (1 - t) ** 3 + 3 * (1 - t) ** 2 * t + 3 * (1 - t) * t ** 2 * 0.58;
 const domeHeight = (t: number) => 3 * (1 - t) ** 2 * t * 0.72 + 3 * (1 - t) * t ** 2 + t ** 3;
 
-/** The hat's outline from above: its height at any x across the dome, ridge included, and the dome's half width. */
-export function hatOutline(s: CloseupSettings): { half: number; top: (x: number) => number } {
-  const { base, crown, d, ridge } = hatOf(s);
-  return {
-    half: d,
-    top: (x) => {
-      const reach = Math.min(1, Math.abs(x) / d);
-      let [low, high] = [0, 1];
-      for (let i = 0; i < 24; i++) {
-        const t = (low + high) / 2;
-        if (domeHalf(t) > reach) low = t;
-        else high = t;
-      }
-      const dome = base - domeHeight(low) * crown;
-      if (Math.abs(x) >= ridge) return dome;
-      // The ridge's corners are round.
-      const into = Math.max(0, Math.abs(x) - (ridge - 52));
-      return Math.min(dome, base - crown - 26 + 52 - Math.sqrt(52 ** 2 - into ** 2));
-    },
-  };
-}
-
 /** Everything from back to front, on an icon centred on 0,0. */
 export function drawCloseup(s: CloseupSettings, progress = 0): Shape[] {
   const sun = sunAt(progress);

@@ -3,8 +3,7 @@
 import type { BudgetView, Receipt } from '../budget/session';
 import type { Ledger, RecordState } from '../budget/view';
 import { problemWords } from '../words/problem';
-import type { AgentContext, AgentSidecar, UndoBatch, WriteReport } from './types';
-import { writeSidecar } from './sidecar';
+import type { AgentContext, UndoBatch, WriteReport } from './types';
 import { newBatchId, nowIso } from './util';
 
 /** Each command's records as they stood before its first write, to tell which of them its batch wrote. */
@@ -75,8 +74,3 @@ export function makeBatch(ctx: AgentContext, command: string, summary: string, a
   return batch;
 }
 
-export async function saveBatch(ctx: AgentContext, sidecar: AgentSidecar, batch: UndoBatch): Promise<string> {
-  sidecar.undo = [batch, ...sidecar.undo.filter((b) => b.id !== batch.id)];
-  await writeSidecar(ctx, sidecar);
-  return batch.id;
-}

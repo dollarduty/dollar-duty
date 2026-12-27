@@ -186,19 +186,6 @@ export const MOVES_GLYPH = 11;
 /** The least gap between the clock and the figure beside it. */
 export const MOVES_GAP = 3;
 
-/** What an Assigned figure keeps clear at its cell's start while the chevron and the clock's glyph show (on hover or
- *  keyboard focus), and a gap, less the figure's own 5px box (CategoryTable budgetBox: 4px and its border). A figure
- *  that reaches into it then ends in "…" (budget.css [data-budget-cell]), so the clock never lies over its digits
- *  (2026-12-04: it lay over the "₹" of an Assigned figure as wide as its column). Only the clock's glyph, not its whole
- *  24px target: the rest of that is room to hit. */
-export const ASSIGNED_LEAD = MOVES_MARK_START + MOVES_GLYPH_PAD + MOVES_GLYPH + MOVES_GAP - 5;
-/** The same, with the chevron alone (no recent moves, so no clock): its 24px target from -1, and the gap. */
-export const ASSIGNED_LEAD_CHEVRON = MOVES_MARK_START + MOVES_GAP - 5;
-
-/** A figure column's width on a page of about 990px, where YNAB's are 149px: a sample width the strip's tests use.
- *  The columns no longer stop at it on a narrow page; they take MONTHS_SHARE there too (figureWidth). */
-export const FIGURE_MAX = 152;
-
 /** The share of the table the months' figure columns take together once the page is wide, as YNAB lays its one month
  *  out at every width (its three columns are 45% of the table, the names the rest, measured 2026-11-27): the table
  *  fills the window and its columns grow with it, so the names never sit a screen away from their figures. */
@@ -215,7 +202,7 @@ export function monthsShare(count: number): number {
 
 /**
  * The strip's least width: Today, two arrows and a few months' short names either side of one (about 330px in English),
- * with a little to spare. The strip sits over the months only (stripWidth), and one month at its narrowest (3 ×
+ * with a little to spare. The strip sits over the months only , and one month at its narrowest (3 ×
  * FIGURE_MIN) is wider than this, so the strip never needs the names' room: where it is short, it lists fewer months.
  */
 export const STRIP_MIN = 360;
@@ -232,14 +219,6 @@ export function tableMinWidth(count: number, figure: number, names = CATEGORY_WI
 /** What the budget page takes beside the table: no padding, the table runs edge to edge as YNAB's does (2026-11-29),
  *  only its scrollbar's stable gutter, 11px (budget.css .dd-budget-page). */
 export const PAGE_PADDING = 11;
-
-/**
- * The month strip's width: over the months only, from the first month's panel to the last's, so it reads as theirs and
- * the names' corner keeps its place, at every width.
- */
-export function stripWidth(count: number, figure: number): number {
-  return Math.max(STRIP_MIN, count * 3 * figure);
-}
 
 /** A strip month's padding, both sides together (budget.css .dd-strip-month), with its short name and with one letter. */
 export const STRIP_MONTH_PADDING = 8;

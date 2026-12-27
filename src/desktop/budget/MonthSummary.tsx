@@ -255,30 +255,6 @@ function AgeOfMoneyRow({ age, month }: { age: number; month: string }) {
   );
 }
 
-/** The sums Available to Budget is made of, then (`total`) Available to Budget itself, as a list of terms and figures. */
-export function SummaryList({ month, total = false }: { month: Month; total?: boolean }) {
-  const { currency, rules } = useView();
-  const kind = balanceKind(currency, month.availableToBudget);
-  return (
-    <dl>
-      {summaryLines(month, currency).flatMap((line) => [
-        <dt key={`${line.label}-t`}>{line.label}</dt>,
-        <dd key={`${line.label}-d`}>
-          <span className="money">{summaryPart(line.amount, currency)}</span>
-        </dd>,
-      ])}
-      {total && (
-        <>
-          <dt className="total">{toBudgetWord(rules, kind === 'neg')}</dt>
-          <dd className={`total ${kind}`}>
-            <span className="money">{currency.format(kind === 'zero' ? 0 : month.availableToBudget)}</span>
-          </dd>
-        </>
-      )}
-    </dl>
-  );
-}
-
 /**
  * The month's note, as YNAB shows it on the month: a line under the card's top, its text (one line, trimmed) or "Enter a
  * note…" while it has none. A click opens the note's editor.

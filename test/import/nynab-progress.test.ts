@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { IMPORT_STAGE_LABEL, ImportCancelledError, importProgressText, type ImportProgress, nynabToBudget, nynabToBudgetStaged, parseNynab } from '../../src/engine/import';
+import { IMPORT_STAGE_LABEL, ImportCancelledError, type ImportProgress, nynabToBudget, nynabToBudgetStaged, parseNynab } from '../../src/engine/import';
 import { serializeFull } from '../../src/engine/sync/model';
 
 const DIR = join(__dirname, '../fixtures/nynab');
@@ -66,7 +66,7 @@ describe('nYNAB import progress', () => {
     }
     expect(events.at(-1)?.overallCurrent).toBe(events.at(-1)?.overallTotal);
     const tx = [...events].reverse().find((e) => e.stage === 'transactions') as ImportProgress;
-    expect(importProgressText(tx)).toBe(`Importing transactions ${tx.current.toLocaleString()} of ${tx.total.toLocaleString()}…`);
+    expect(tx.current).toBe(tx.total);
     expect(Object.values(IMPORT_STAGE_LABEL)).toContain('Importing monthly budgets');
   });
 

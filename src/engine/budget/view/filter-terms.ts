@@ -72,12 +72,6 @@ export function statusTerm(query: string, decimalComma = false): string | null {
   return [...terms, text].find((t) => STATUS.includes(norm(t))) ?? null;
 }
 
-/** The search without any cleared-state term: Working Balance's press, every transaction again. */
-export function withoutStatus(query: string, decimalComma = false): string {
-  const status = statusTerm(query, decimalComma);
-  return status ? withoutTerm(query, status, decimalComma) : query;
-}
-
 /** How a chip reads: a term's kind in quiet words, then its value, or a flag's colour. Never the search syntax. */
 export interface ChipWords {
   /** "Payee", "Memo has", "On or before"; none for a state that names itself ("Uncleared"). */
