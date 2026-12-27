@@ -1,4 +1,4 @@
-// A sync problem on the desktop (the "Toast + chip" design, stories/problem-playground): a toast says it (Notifications.tsx)
+// A sync problem on the desktop (the "Toast + chip" design): a toast says it (Notifications.tsx)
 // and, while it holds, a mark beside Sync names it in a word or two (Titlebar.tsx); clicking the mark brings the toast
 // back. The two share the problem as it stands here and one event on the window, so they never hold each other.
 import { useRef } from 'react';

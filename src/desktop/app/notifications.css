@@ -1,4 +1,4 @@
-/* The desktop's notifications (Notifications.tsx): the "Quiet" design from the toast playground (stories/toast-playground).
+/* The desktop's notifications (Notifications.tsx): the "Quiet" design.
    A plain card like every other card, the status only in a small badge, an outlined Undo, close always shown.
    Every colour is a look.css role. They rise in from the bottom edge and leave faster than they came. */
 

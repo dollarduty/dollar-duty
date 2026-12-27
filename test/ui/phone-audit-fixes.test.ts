@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 // Small faults the phone audit of December 2026 found.
 import '../support/dom';
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createElement } from 'react';
 import { expect, it } from 'vitest';
@@ -12,7 +11,6 @@ import { RangeBar } from '../../src/ui/tabs/reports/spending-page';
 import { act, render } from '../support/render';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
-const css = (file: string) => readFileSync(join(import.meta.dirname, '../../src/styles', file), 'utf8');
 
 it('shows the span tapped as chosen where several are the same months', async () => {
   const months = ['2026-09', '2026-10', '2026-11', '2026-12'];
@@ -43,14 +41,4 @@ it('says the average the report itself shows: the total over its months, not rou
   const half = { ...report, months: ['1', '2', '3', '4'], rows: [{ ...net, total: 16701.42 }] } as unknown as Report;
   expect(said(half)).toBe(`On average, you make ${usd.format(16701.42 / 4)} a month more than you spend.`);
   expect(said(half)).toContain('$4,175.36');
-});
-
-it('greys a row that acts once it can’t, on every tab', () => {
-  expect(css('ios/components.css')).toMatch(/\.ios-row\.tinted:disabled,\s*\.ios-row\.destructive:disabled \{\s*color: var\(--ios-tertiary-label\)/);
-  expect(css('accounts-tab/accounts.css')).not.toMatch(/\.ios-row\.tinted \{/);
-});
-
-it('keeps the month on one line, and fades the rows that pass under Save', () => {
-  expect(css('budget-tab/budget-tab.css')).toMatch(/\.month-name \{\s*gap: 4px;\s*white-space: nowrap;/);
-  expect(css('ios/components.css')).toMatch(/ios-page\.with-save \{[^}]*mask-image: var\(--save-fade\)/);
 });

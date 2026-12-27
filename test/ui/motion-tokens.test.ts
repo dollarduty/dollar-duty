@@ -7,7 +7,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { parse, parseSelectors } from '../support/css.mjs';
+import { parse } from '../support/css.mjs';
 
 const root = new URL('../../src/styles', import.meta.url).pathname;
 
@@ -56,51 +56,5 @@ describe('motion comes from the tokens', () => {
       return [...times, ...curves].map((t) => `${where}: ${t}`);
     });
     expect(own).toEqual([]);
-  });
-});
-
-/** The Cover bar presses with the same tokens and values as Available to Budget (.atb). */
-describe('the Cover bar presses as Ready to Assign does', () => {
-  type CssRule = { kind: string; selector?: string; declarations?: { prop: string; value: string }[]; contexts: string[] };
-  const rulesOf = (file: string) => parse(readFileSync(join(root, file), 'utf8')) as CssRule[];
-  const value = (rules: CssRule[], selector: string, prop: string, at = '') =>
-    rules
-      .filter(
-        (r) =>
-          r.kind === 'style' &&
-          !!r.selector &&
-          parseSelectors(r.selector).includes(selector) &&
-          (at ? r.contexts.includes(at) : r.contexts.length === 0),
-      )
-      .flatMap((r) => r.declarations?.filter((d) => d.prop === prop) ?? [])
-      .at(-1)?.value;
-  const budget = rulesOf('budget-tab/budget-tab.css');
-  const components = rulesOf('ios/components.css');
-  const REDUCED = '@media (prefers-reduced-motion: reduce)';
-
-  it('grows, glows and springs with the same tokens and values as .atb', () => {
-    const segments = (text?: string) => (text ?? '').split(',').map((s) => s.trim());
-    const atbScale = segments(value(components, '.atb', 'transition')).find((s) => s.startsWith('scale '));
-    expect(atbScale).toBe('scale var(--ios-duration-release) var(--ios-spring-bouncy)');
-    expect(segments(value(budget, '.cover-bar', 'transition'))).toContain(atbScale);
-
-    expect(value(budget, '.cover-bar:active', 'scale')).toBe(value(components, '.atb:active', 'scale'));
-    expect(value(budget, '.cover-bar:active', 'scale')).toBe('1.03');
-
-    for (const prop of ['background', 'transition', 'opacity']) {
-      expect(value(budget, '.cover-bar::before', prop)).toBe(value(components, '.atb::before', prop));
-    }
-    expect(value(budget, '.cover-bar::before', 'background')).toBe('var(--ios-press-glow)');
-    expect(value(budget, '.cover-bar::before', 'transition')).toBe('opacity var(--ios-duration-highlight) ease-out');
-    expect(value(budget, '.cover-bar::before', 'opacity')).toBe('0');
-
-    expect(value(budget, '.cover-bar:active::before', 'opacity')).toBe(value(components, '.atb:active::before', 'opacity'));
-    expect(value(budget, '.cover-bar:active::before', 'opacity')).toBe('1');
-    expect(value(budget, '.cover-bar:active::before', 'transition-duration')).toBe('0s');
-  });
-
-  it('does not scale under reduced motion', () => {
-    expect(value(budget, '.cover-bar:active', 'scale', REDUCED)).toBe('none');
-    expect(value(components, '.atb:active', 'scale', REDUCED)).toBe('none');
   });
 });

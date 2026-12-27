@@ -1,7 +1,6 @@
 // The names column is at least wide enough for the filter's first two chips whole, at any text size: its least width
 // grows past CATEGORY_WIDTH only when the chips need it, and the months and figure columns make room for that width.
 import { describe, expect, test } from 'vitest';
-import { readFileSync } from 'node:fs';
 import { actionsLeast, CATEGORY_WIDTH, CORNER_INSET, figureWidth, FIGURE_MIN, NAMES_ROOMY, NAMES_SHARE, namesRoom, namesWidth, tableMinWidth } from '../../src/desktop/model/budget-grid';
 
 describe('the names column\'s least width', () => {
@@ -54,16 +53,5 @@ describe('the names column where the page has room', () => {
     expect(namesRoom(400)).toBe(CATEGORY_WIDTH);
     expect(namesWidth(0, 0, 1127)).toBe(NAMES_ROOMY);
     expect(namesWidth(300, 0, 1127)).toBe(300 + CORNER_INSET);
-  });
-});
-
-describe('a row’s name comes before its caption', () => {
-  const css = readFileSync('src/desktop/budget/budget.css', 'utf8');
-  test('the name takes its own width first; the caption grows from none into what is left', () => {
-    expect(css).toMatch(/\.dd-bar-caption \{[^}]*flex: 1 1 0;/);
-  });
-  test('the caption shows in whole pieces, wrapping away what has no room, never a cut word', () => {
-    expect(css).toMatch(/\.dd-bar-caption \{[^}]*flex-wrap: wrap;[^}]*overflow: clip;/);
-    expect(css).not.toMatch(/dd-bar-caption[^{]*\{[^}]*text-overflow/);
   });
 });

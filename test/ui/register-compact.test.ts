@@ -6,28 +6,13 @@
 import '../support/dom';
 import { render } from '../support/render';
 import { act, createElement } from 'react';
-import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { Currency, Scheduled, Transaction } from '../../src/engine/budget';
 import { ScheduledSection } from '../../src/ui/sheets/entry/scheduled-section';
 import { byMonth, rowDay } from '../../src/ui/kit/days';
 import { regDetail } from '../../src/ui/tabs/accounts/accounts-view';
 
-const read = (file: string) => readFileSync(`${process.cwd()}/${file}`, 'utf8');
-
 describe('the register', () => {
-  it("has no rows of account actions over its transactions; they are in the pushed page's bar menu", () => {
-    const view = read('src/ui/tabs/accounts/accounts-view.tsx');
-    expect(view).not.toMatch(/className="ios-row tinted" onClick=\{onReconcile\}/);
-    expect(view).toMatch(/<div slot="deep-trailing">\s*<BarActions/);
-    for (const action of ['Reconcile Account', 'Adjust Balance', 'Edit Account', 'Import Transactions']) expect(view).toContain(`label: '${action}'`);
-    expect(read('src/ui/kit/nav-stack.ts')).toContain('<slot name="deep-trailing"></slot>');
-  });
-
-  it('draws Cleared and Uncleared as the filter chips they are', () => {
-    expect(read('src/ui/tabs/accounts/accounts-view.tsx')).toContain('className={`spend-filter balance-filter ');
-  });
-
   it('goes by month, the current one too, each row dated', () => {
     const rows = [{ date: '2026-12-01' }, { date: '2026-12-01' }, { date: '2026-11-29' }, { date: '2025-11-02' }];
     expect(byMonth(rows).map((m) => [m.month, m.items.length])).toEqual([

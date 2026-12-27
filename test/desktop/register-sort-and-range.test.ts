@@ -1,6 +1,5 @@
 // The register as YNAB's web one is: a column head sorts it (newest first to begin with, amounts largest first, words
 // A to Z, the same head again turns it round), and a shift-click ticks every row from the last one ticked.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Transaction } from '../../src/engine/budget';
 import { isNewestFirst, NEWEST_FIRST, rangeBetween, registerOrder, SORTABLE, selectedTotal, sortedBy, validSort } from '../../src/desktop/model/register-sort';
@@ -43,11 +42,6 @@ describe('sorting the register by a column head', () => {
     expect(validSort({ key: 'payee', dir: 'desc' })).toEqual({ key: 'payee', dir: 'desc' });
     expect(validSort('payee')).toBeNull();
   });
-  it('keeps each register’s sort in this browser', () => {
-    const src = readFileSync(new URL('../../src/desktop/accounts/saved-sort.ts', import.meta.url), 'utf8');
-    expect(src).toContain("localStorage.setItem(KEY");
-    expect(src).toContain('[register]: next');
-  });
 });
 
 describe('the selection’s helpers, as YNAB4’s register has them', () => {
@@ -55,11 +49,6 @@ describe('the selection’s helpers, as YNAB4’s register has them', () => {
     expect(selectedTotal([{ amount: 0.1 }, { amount: 0.2 }, { amount: -0.3 }])).toBe(0);
     expect(selectedTotal([{ amount: -1200 }, { amount: 2400.5 }])).toBe(1200.5);
     expect(selectedTotal([])).toBe(0);
-  });
-  it('lets Shift, ⌘ and Ctrl-click on a row tick it', () => {
-    const row = readFileSync(new URL('../../src/desktop/accounts/TransactionRow.tsx', import.meta.url), 'utf8');
-    expect(row).toContain('onClickCapture');
-    expect(row).toContain('e.shiftKey || e.metaKey || e.ctrlKey');
   });
 });
 

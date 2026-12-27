@@ -1,6 +1,6 @@
 // Actual's notifications (desktop-client/src/components/Notifications): what the budget reports doing, at the bottom
 // of the reading end, newest in front, with the phone's words and its Undo or Redo (engine/words/receipt.ts). The look
-// is the "Quiet" design from the toast playground (stories/toast-playground): a plain card, the status in a small
+// is the "Quiet" design: a plain card, the status in a small
 // badge, an outlined Undo. Several fold into a deck that fans out under the pointer or focus, which also holds every
 // timer; each is closed by its
 // X, always shown (no swiping here: that is a finger's gesture). Each goes after a while, except a problem, which stays until closed.

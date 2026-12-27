@@ -1,5 +1,5 @@
 // The landing page's feedback: the footer's Feedback button and the form it opens.
-import { type RefObject, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 /** The footer's feedback form, handed in by the app so this page sends nothing itself (test/architecture.test.ts). */
 export interface LandingFeedback {

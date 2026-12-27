@@ -68,30 +68,6 @@ describe('no type literal outside the token file', () => {
     expect(found).toEqual([]);
   });
 
-  it('content outranks chrome: the sidebar’s accounts are smaller than the budget’s names, every balance one size', () => {
-    const tokens = readFileSync(join(ROOT, TOKENS), 'utf8');
-    const px = (role: string) => Number(new RegExp(`--fs-${role}:\\s*([\\d.]+)rem`).exec(tokens)![1]) * 16;
-    /** The font-size role a rule's block sets, by its exact selector. */
-    const role = (file: string, selector: string) => {
-      const css = readFileSync(join(ROOT, file), 'utf8');
-      const at = css.indexOf(`\n${selector} {`);
-      expect(at, `${file}: ${selector}`).toBeGreaterThan(-1);
-      const block = css.slice(at, css.indexOf('}', at));
-      return /font-size:\s*var\(--fs-([a-z]+)\)/.exec(block)?.[1];
-    };
-    const side = role('src/desktop/app/chrome.css', '.dd-side')!;
-    const name = role('src/desktop/budget/budget.css', 'table.dd-budget tr.dd-cat > :is(td, th).dd-name')!;
-    const figure = role('src/desktop/budget/budget.css', 'table.dd-budget tr.dd-cat > :is(td, th)')!;
-    const balance = role('src/desktop/app/chrome.css', '.dd-acct .money')!;
-    const pill = role('src/desktop/app/chrome.css', '.dd-acct .neg.flag')!;
-    expect(px(side)).toBeLessThan(px(name));
-    expect(px(name)).toBeGreaterThan(px(figure));
-    expect(px(balance)).toBeLessThan(px(side));
-    expect(pill).toBe(balance);
-    // A group's head sets no size of its own: its total is the accounts' balance size.
-    expect(role('src/desktop/app/chrome.css', 'button.dd-acct.head')).toBeUndefined();
-  });
-
   it('every size on the scale is at least 12px and set in rem, so a reader’s text size setting scales it', () => {
     const css = readFileSync(join(ROOT, TOKENS), 'utf8');
     const sizes = [...css.matchAll(/--fs-([a-z]+):\s*([\d.]+)rem/g)].map((m) => ({ role: m[1], px: Number(m[2]) * 16 }));

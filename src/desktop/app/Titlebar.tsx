@@ -17,7 +17,7 @@ import { HelpMenu } from './HelpMenu';
 import { MonthsButton } from './MonthsButton';
 import { type BudgetActions, BudgetName } from './BudgetMenu';
 import { SidebarToggle } from './SidebarToggle';
-import { inspectorKeyLabel, isInspectorKey, keyLabel } from '../model/menubar';
+import { inspectorKeyLabel, isInspectorKey } from '../model/menubar';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 import { PageNav } from './PageNav';

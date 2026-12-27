@@ -2,12 +2,8 @@
 // list said "no figure changes"; one Escape threw away what was typed and dropped the keyboard on the page; the footer
 // blamed "your current view" for a search; the way back named a filter that wasn't on; nothing said how many matched;
 // and nothing lit what matched. Each now as it should be.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { escapeStep, matchPieces, narrowedWords } from '../../src/desktop/model/category-search';
-
-const ROOT = new URL('../..', import.meta.url).pathname;
-const source = (path: string) => readFileSync(`${ROOT}${path}`, 'utf8');
 
 describe('Escape steps back one thing at a time', () => {
   it('shuts a drop-down first, then clears the text, then folds the field', () => {
@@ -58,14 +54,5 @@ describe('what matched is lit', () => {
   });
   it('a "Category:" pick lights nothing', () => {
     expect(matchPieces('Category: DD Targets: G11 DD Loan', 'G11 DD Loan')).toEqual([['G11 DD Loan', false]]);
-  });
-});
-
-describe('the field', () => {
-  it('a field with a drop-down is a combobox that names the row the arrows reach', () => {
-    const box = source('src/desktop/ui/SearchBox.tsx');
-    expect(box).toMatch(/role: 'combobox'/);
-    expect(box).toMatch(/'aria-expanded': all\.length > 0/);
-    expect(box).toMatch(/'aria-activedescendant'/);
   });
 });

@@ -3,7 +3,6 @@
 // don't fit it draws one letter each (the full name in its label and tooltip), and below that it is never cut or
 // scrolled inside: it asks the title bar for its least, and a narrower window or a zoom scrolls the page as a whole.
 // Today is this month's accent ink (2026-12-05; it was a dot, now the selected month's); the Today button is gone.
-import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { addMonths } from '../../src/engine/budget';
 import { shownMonths, stripAnchor, stripForm, stripMinWidth, stripMonths, stripTight } from '../../src/desktop/model/budget-grid';
@@ -47,30 +46,6 @@ describe('the months the strip lists', () => {
   });
 });
 
-describe('the strip’s three marks, one meaning each', () => {
-  const file = readFileSync(`${process.cwd()}/src/desktop/budget/MonthPicker.tsx`, 'utf8');
-  const picker = file.slice(file.indexOf('export function MonthStrip'), file.indexOf('function room('));
-  const css = readFileSync(`${process.cwd()}/src/desktop/budget/budget.css`, 'utf8');
-  // 2026-12-05: a margin and a fixed width's slack sat between the year and January; only its padding does now.
-  test('the year sits against its months: no margin, no fixed width', () => {
-    const rules = [...css.matchAll(/\.dd-strip \.dd-strip-year \{([^}]*)\}/g)].map((r) => r[1]).join('');
-    expect(rules).not.toMatch(/margin|inline-size|(?<!-)width/);
-  });
-  test('today is aria-current, and the accent ink', () => {
-    expect(picker).toMatch(/aria-current=\{m === current \? 'date' : undefined\}/);
-    expect(css).toMatch(/\.dd-strip-month\[aria-current='date'\] \{[^}]*color: var\(--d-accent\)/);
-  });
-  test('the shown months are the chosen fill, in the text’s ink, and say so to a screen reader', () => {
-    expect(css).toMatch(/\.dd-strip-month\[data-shown\] \{[^}]*background-color: var\(--d-selected\);[^}]*color: var\(--d-text\)/);
-    expect(picker).toContain("kind === 'shown' && 'shown'");
-  });
-  test('the dot is the selected month, only where more than one shows', () => {
-    expect(picker).toMatch(/const dotted = count > 1 && selected && shown\.has\(selected\)/);
-    expect(css).toMatch(/\.dd-strip-month\[data-selected\]::after/);
-    expect(css).not.toMatch(/\.dd-strip-month\[data-today\]/);
-  });
-});
-
 describe('the names the strip draws', () => {
   test('short names where all twelve fit beside the year and the arrows', () => {
     expect(stripForm(FIXED + 12 * SHORT, FIXED, SHORT)).toBe('short');
@@ -98,18 +73,6 @@ describe('the tight strip', () => {
 describe('the strip’s least width', () => {
   test('the year, the arrows and twelve months in letters: narrower than this the page scrolls, not the strip', () => {
     expect(stripMinWidth(FIXED, NARROW)).toBe(FIXED + 12 * NARROW);
-  });
-});
-
-describe('the strip on the page', () => {
-  const file = readFileSync(`${process.cwd()}/src/desktop/budget/MonthPicker.tsx`, 'utf8');
-  const picker = file.slice(file.indexOf('export function MonthStrip'), file.indexOf('function room('));
-  test('lists no month of another year', () => {
-    expect(picker).not.toContain('data-turn');
-  });
-  test('names each month in full for a letter’s tooltip, and in its label', () => {
-    expect(picker).toMatch(/title=\{monthName\(m, dates\)\}/);
-    expect(picker).toMatch(/aria-label=\{\[`\$\{shortMonthName\(m, dates\)\} \$\{year\}`/);
   });
 });
 

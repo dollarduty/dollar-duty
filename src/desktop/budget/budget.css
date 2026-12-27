@@ -1938,7 +1938,7 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
 /* The clock shows when the cell is under the pointer or holds the keyboard's focus, as YNAB's. Not on mouse focus
    (:focus-within): a clicked clock keeps focus once its popover shuts, and stayed lit on that row while the pointer
    went on down the table. Its glyph has room of its own (ASSIGNED_LEAD): a figure that reaches it ends in "…" (below).
-   Still in the tab order and read by a screen reader. test/desktop/moves-mark-hover.test.ts */
+   Still in the tab order and read by a screen reader. */
 [data-budgeted] > .dd-moves-mark {
   opacity: 0;
 }

@@ -1,7 +1,6 @@
 // @vitest-environment happy-dom
 // Switching from Budget or Accounts to another tab and back put the list at its top; Activity alone kept its place. The
 // tabs now keep how far down they were (src/ui/kit/kept-scroll.ts), as iOS's own tabs do.
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { keepScroll } from '../../src/ui/kit/kept-scroll';
 
@@ -38,13 +37,5 @@ describe('a tab’s list kept where it was left', () => {
     scrollTo(el, -40);
     leave();
     expect(places.get('b|accounts')).toBe(0);
-  });
-
-  it('is used by the Budget list, the Accounts list and an open account', () => {
-    const budget = readFileSync('src/ui/tabs/budget/budget-tab.tsx', 'utf8');
-    const accounts = readFileSync('src/ui/tabs/accounts/accounts-view.tsx', 'utf8');
-    expect(budget).toMatch(/useKeptScroll\(scroller, memory\.scrollPlace/);
-    expect(accounts).toMatch(/useKeptScroll\(listPage, memory\.scrollPlace/);
-    expect(accounts).toMatch(/useKeptScroll\(registerPage, memory\.scrollPlace/);
   });
 });

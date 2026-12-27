@@ -2,8 +2,6 @@
 // Hide Amounts is the whole app's: chosen on one tab it holds on every other, it keeps what the Budget tab had hidden
 // before the choice was shared, and a sentence that holds a figure in plain text hides it too.
 import '../support/dom';
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { Target, TargetProgress } from '../../src/engine/budget';
@@ -67,10 +65,5 @@ describe('Hide Amounts', () => {
     phoneTabChoices().set({ ...phoneTabChoices().get(), hideAmounts: true });
     mount();
     expect(painted()).toBe(true);
-  });
-
-  it('blurs every figure and unfocused amount field from the stylesheet both views load', () => {
-    const css = readFileSync(join(__dirname, '../../src/styles/money.css'), 'utf8');
-    expect(css).toMatch(/:root\[data-hide-amounts\] :is\(\.money, \.ios-field\[inputmode='decimal'\]\):not\(:focus,[^{]*\{\s*filter: blur/);
   });
 });

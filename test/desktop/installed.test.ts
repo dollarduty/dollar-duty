@@ -43,7 +43,7 @@ test('the phone keeps its own manifest and words', () => {
 
 // 2026-12-04: everything you can press shows the hand, as YNAB's does (until then controls kept the Mac's arrow).
 test('no desktop control takes the arrow back: only a control that is off shows it', () => {
-  // The hand is given at no specificity (chrome.css, held by link-cursor.test.ts); an arrow anywhere else would win.
+  // The hand is given at no specificity (chrome.css); an arrow anywhere else would win.
   const arrows = files(join(ROOT, 'src/desktop'))
     .filter((f) => !f.includes('/stories/'))
     .flatMap((f) =>
