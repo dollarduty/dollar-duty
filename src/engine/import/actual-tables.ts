@@ -189,6 +189,10 @@ export interface Lookups {
 const REPEATED_ID =
   'The Actual Budget export is damaged: two of its transactions or split lines have the same id, so they can’t be told apart. Export it from Actual again and choose the new file.';
 
+/** Actual counts one in its account and its budget all the same, so leaving it out would lose its money unseen. */
+const noId = (date: string) =>
+  `The Actual Budget export is damaged: a transaction on ${date} has no id, so it can’t be brought in. Export it from Actual again and choose the new file.`;
+
 export function readTransactions(
   { need }: Tables,
   { accountIds, resolveCategory, resolvePayee }: Lookups,
@@ -251,7 +255,7 @@ export function readTransactions(
   const transactions: ActualTransaction[] = [];
   for (const row of topRows) {
     const id = str(row.id);
-    if (!id) continue;
+    if (!id) throw new NotActualError(noId(dateOf(row.date)));
     checkOnce(id);
     const accountId = str(row.acct);
     if (!accountId) continue;

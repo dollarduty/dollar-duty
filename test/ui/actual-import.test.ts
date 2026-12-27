@@ -72,8 +72,8 @@ async function pickExport() {
   await vi.waitFor(() => expect(host.textContent).toContain(P.match(6)));
 }
 
-/** The export with one of its transactions in it twice, as only a damaged file has. */
-async function damagedExport(): Promise<Uint8Array> {
+/** The export with `change` made to its database. */
+async function changedExport(change: (db: DatabaseSync) => void): Promise<Uint8Array> {
   const dir = mkdtempSync(join(tmpdir(), 'dd-actual-'));
   const path = join(dir, 'db.sqlite');
   try {
@@ -82,13 +82,7 @@ async function damagedExport(): Promise<Uint8Array> {
       if (!entry.name.endsWith('db.sqlite')) return entry;
       writeFileSync(path, entry.data);
       const db = new DatabaseSync(path);
-      db.exec(`CREATE TABLE loose AS SELECT * FROM transactions;
-        INSERT INTO loose SELECT * FROM transactions WHERE tombstone = 0 AND isChild = 0 LIMIT 1;`);
-      // Views and triggers name the table, so it is changed where the file lists its tables.
-      db.enableDefensive?.(false);
-      db.exec(`PRAGMA writable_schema = ON;
-        DELETE FROM sqlite_master WHERE type = 'table' AND name = 'transactions';
-        UPDATE sqlite_master SET name = 'transactions', tbl_name = 'transactions' WHERE name = 'loose';`);
+      change(db);
       db.close();
       return { ...entry, data: new Uint8Array(readFileSync(path)) };
     });
@@ -97,6 +91,17 @@ async function damagedExport(): Promise<Uint8Array> {
     rmSync(dir, { recursive: true, force: true });
   }
 }
+/** The export with one of its transactions in it twice, as only a damaged file has. */
+const damagedExport = () =>
+  changedExport((db) => {
+    db.exec(`CREATE TABLE loose AS SELECT * FROM transactions;
+      INSERT INTO loose SELECT * FROM transactions WHERE tombstone = 0 AND isChild = 0 LIMIT 1;`);
+    // Views and triggers name the table, so it is changed where the file lists its tables.
+    db.enableDefensive?.(false);
+    db.exec(`PRAGMA writable_schema = ON;
+      DELETE FROM sqlite_master WHERE type = 'table' AND name = 'transactions';
+      UPDATE sqlite_master SET name = 'transactions', tbl_name = 'transactions' WHERE name = 'loose';`);
+  });
 const DAMAGED =
   'The Actual Budget export is damaged: two of its transactions or split lines have the same id, so they can’t be told apart. Export it from Actual again and choose the new file.';
 
@@ -168,8 +173,16 @@ describe('importing from Actual Budget', () => {
     expect(importTourStore(origin.settings).kept(path)).toMatchObject({ app: 'Actual', accounts: 6 });
   });
 
-  it('says on both views that an export repeating an id is damaged, and imports nothing', async () => {
-    const damaged = await damagedExport();
+  it('says on both views why an export with a repeated id or a mistyped year is refused, and imports nothing', async () => {
+    const mistyped = await changedExport((db) =>
+      db.exec(`UPDATE transactions SET date = 22061205 WHERE id = (
+        SELECT t.id FROM transactions t JOIN accounts a ON a.id = t.acct
+        WHERE a.name = 'Visa' AND t.tombstone = 0 AND t.isChild = 0 AND t.isParent = 0 AND t.transferred_id IS NULL LIMIT 1)`),
+    );
+    const files: [Uint8Array, string][] = [
+      [await damagedExport(), DAMAGED],
+      [mistyped, 'the transaction of 2206-12-05 in Visa'],
+    ];
     const { budget, device } = setup();
     const made = vi.spyOn(budget, 'importBudget');
     const desktop = createElement(
@@ -186,13 +199,14 @@ describe('importing from Actual Budget', () => {
         createElement(ImportBudgetPages, { onOpenYnab4: () => {}, onImported: () => {} }),
       ),
     );
-    for (const view of [desktop, phone]) {
-      await act(() => render(null, host));
-      await act(() => render(view, host));
-      await pickFile(damaged);
-      await vi.waitFor(() => expect(host.textContent).toContain(DAMAGED));
-      expect(button(W.preview.importButton)).toBeUndefined();
-    }
+    for (const view of [desktop, phone])
+      for (const [file, why] of files) {
+        await act(() => render(null, host));
+        await act(() => render(view, host));
+        await pickFile(file);
+        await vi.waitFor(() => expect(host.textContent).toContain(why));
+        expect(button(W.preview.importButton)).toBeUndefined();
+      }
     expect(made).not.toHaveBeenCalled();
   });
 });

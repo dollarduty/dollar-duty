@@ -16,6 +16,7 @@ export type {
 export { looksLikeActualExport, looksLikeActualZipText, NOT_YNAB_BUT_ACTUAL, parseActualExport } from './actual';
 export { NotActualError } from './actual-values';
 export { actualAccountType, actualToNynab } from './actual-convert';
+export { ImportDateError } from './import-dates';
 export { type ImportFile, readImportFile } from './import-file';
 export type { ImportFormats, NynabBudget } from '../core/nynab-types';
 export type { AccountCheck, Converted, ImportReport, ReadyToAssignWalk, WalkLine } from './nynab-report';

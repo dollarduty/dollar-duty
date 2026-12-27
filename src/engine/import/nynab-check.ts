@@ -102,6 +102,29 @@ function checkMonths(
   return { months: monthDiffs, categories: categoryDiffs };
 }
 
+/**
+ * Whether what was budgeted is there: the checks of figures are of the months both have, so a month the budget lacks, or
+ * another app's budget with no months worked out, would pass them unseen.
+ */
+function checkBudgeted(w: Conversion, ours: OurMonths): void {
+  const { src, months, categoryId, paymentCategory, units, problems } = w;
+  if (src.from && !months.length) problems.push(`None of the budget’s months would come out of ${src.from.app}.`);
+  const lost = months.filter((m) => {
+    const mine = ours.get(monthOf(m.month));
+    return (
+      !mine ||
+      m.categories.some((k) => {
+        const id = categoryId.get(k.id) ?? paymentCategory.get(k.id);
+        return !!id && units(k.budgeted) !== (mine.categories.get(id)?.budgeted ?? 0);
+      })
+    );
+  });
+  if (lost.length)
+    problems.push(
+      `What was budgeted wouldn’t come across in ${plural(lost.length, 'month')} (${lost.map((m) => monthOf(m.month)).join(', ')}).`,
+    );
+}
+
 /** One month walked. `gap`: what the budget's own figures leave unaccounted for; `unlike`: another app's figures aren't this budget's. */
 type Walked = { walk: ReadyToAssignWalk; gap: number; unlike: boolean };
 
@@ -229,6 +252,7 @@ export function checkConversion(w: Conversion): Pick<ImportReport, 'accounts' | 
   const accounts = checkAccounts(w, numbers);
   const ours: OurMonths = new Map(numbers.months.map((m) => [m.month, m]));
   const last = [...months].reverse().find((m) => monthOf(m.month) <= thisMonth);
+  checkBudgeted(w, ours);
   const differ = checkMonths(w, ours, last);
   const walks = checkWalks(w, ours, last);
   // A tracking budget has no such figures to set beside these.

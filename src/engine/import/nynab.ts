@@ -17,6 +17,7 @@ import { cultureForLook, lookOfCulture, NUMBER_FORMATS, type NumberLook, separat
 import type { ImportFormats, NynabBudget } from '../core/nynab-types';
 import { zipNames } from '../sync/zip';
 import { looksLikeActualExport, looksLikeActualZipText, NOT_YNAB_BUT_ACTUAL } from './actual';
+import { checkDates } from './import-dates';
 import { checkConversion } from './nynab-check';
 import type { Converted } from './nynab-report';
 import { startConversion } from './nynab-source';
@@ -326,6 +327,7 @@ function* nynabToBudgetSteps(
   today: string,
   rules: Rules,
 ): Generator<ImportProgress, Converted, void> {
+  checkDates(src, today);
   const w = startConversion(src, formats, today, rules);
   writeMonths(w);
   yield* writeAccounts(w);

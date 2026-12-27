@@ -814,6 +814,35 @@ describe('reading an Actual Budget export', () => {
   });
 });
 
+describe('an Actual export with a transaction that has no id', () => {
+  const withRow = (row: Record<string, string | number | null>) =>
+    buildZip({
+      change: (db) =>
+        insert(db, 'transactions', {
+          id: null,
+          acct: 'acct-checking',
+          date: 20260128,
+          amount: -700,
+          cleared: 1,
+          ...row,
+        }),
+    });
+
+  it('is refused, since Actual counts its money', async () => {
+    for (const id of [null, '']) {
+      const failure = await parseActualExport(await withRow({ id })).catch((e: unknown) => e);
+      expect(failure).toBeInstanceOf(NotActualError);
+      expect((failure as Error).message).toMatch(/a transaction on 2026-01-28 has no id.*Export it from Actual again/);
+    }
+  });
+
+  it('is read when Actual doesn’t count it either: deleted, or in a deleted account', async () => {
+    const sound = (await parseActualExport(await buildZip())).transactions.length;
+    const left: Record<string, string | number>[] = [{ tombstone: 1 }, { acct: 'acct-gone' }];
+    for (const row of left) expect((await parseActualExport(await withRow(row))).transactions).toHaveLength(sound);
+  });
+});
+
 describe('an Actual export that repeats a transaction’s id', () => {
   type Values = Record<string, string | number | null>;
   /** The made-up export with `rows` added to its transactions, whose table doesn't hold ids to one each, as a damaged file's. */

@@ -11,6 +11,7 @@
 // Tested against the figures Actual itself gives (test/import/actual-math.test.ts). Amounts are hundredths, as the export's.
 import { addMonths } from '../core/months';
 import type { ActualBudget } from './actual-types';
+import { EARLIEST_MONTH } from './import-dates';
 
 export interface ActualCategoryFigures {
   budgeted: number;
@@ -33,10 +34,14 @@ export interface ActualMonthFigures {
   categories: Map<string, ActualCategoryFigures>;
 }
 
-/** Actual's first budget month: three before its first transaction's, or before `today`'s when that is earlier or there is none. */
+/**
+ * Actual's first budget month: three before its first transaction's, or before `today`'s when that is earlier or there is
+ * none. A deleted transaction counts, which can be of any year, so none is taken from before the first an import takes.
+ */
 export function actualFirstMonth(src: ActualBudget, today: string): string {
   const now = today.slice(0, 7);
-  return addMonths(src.firstMonth && src.firstMonth < now ? src.firstMonth : now, -3);
+  const first = src.firstMonth && src.firstMonth < now ? src.firstMonth : now;
+  return addMonths(first < EARLIEST_MONTH ? EARLIEST_MONTH : first, -3);
 }
 
 /** Every month from Actual's first to `through`. */

@@ -32,7 +32,7 @@ const LONGER: Record<string, number> = {
   'src/engine/budget/session/session.ts createBudgets': 221,
   'src/engine/budget/view/view.ts readBudget': 229,
   'src/engine/core/math-nynab.ts computeNynab': 255,
-  'src/engine/import/actual-convert.ts actualToNynab': 285,
+  'src/engine/import/actual-convert.ts actualToNynab': 272,
   'src/theme/derive.ts phoneTheme': 339,
   'src/ui/kit/hold-menu.tsx HoldMenuPanel': 205,
   'src/ui/kit/hold-menu.tsx useHoldMenu': 213,

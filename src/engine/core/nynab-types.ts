@@ -49,6 +49,8 @@ export interface ConvertedFrom {
   /** For the report, as ImportReport.dropped and .changed. */
   dropped: string[];
   changed: string[];
+  /** Why it can't be imported at all: the rest of the budget is then empty. */
+  refused?: string;
 }
 
 export interface NynabCurrencyFormat {

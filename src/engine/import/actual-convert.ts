@@ -11,6 +11,7 @@ import { addMonths } from '../core/months';
 import type { AccountType } from '../core/schema';
 import { idFromSeed } from '../budget/changes';
 import { type ActualMonthFigures, actualFirstMonth, actualMonths } from './actual-math';
+import { actualDatesRefused } from './import-dates';
 import { pairTransfers } from './actual-transfers';
 import type { ActualBudget, ActualRecurrence, ActualSchedule, ActualTransaction } from './actual-types';
 import type {
@@ -37,6 +38,36 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString
 /** YNAB 4's ids are GUIDs, as Actual's nearly always are; one that isn't gets one made from it. */
 const guid = (id: string) =>
   /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id) ? id : idFromSeed(`actual/${id}`);
+
+const currencyOf = (src: ActualBudget): NynabBudget['currency_format'] =>
+  src.preferences.currencyCode ? { iso_code: src.preferences.currencyCode, decimal_digits: 2 } : null;
+
+/** A budget that can't be imported, with why: its name and currency, for the screens, and nothing else worked out. */
+const refusedBudget = (src: ActualBudget, refused: string): NynabBudget => ({
+  id: 'actual',
+  name: src.name,
+  currency_format: currencyOf(src),
+  date_format: null,
+  accounts: [],
+  payees: [],
+  category_groups: [],
+  categories: [],
+  months: [],
+  transactions: [],
+  subtransactions: [],
+  scheduled_transactions: [],
+  scheduled_subtransactions: [],
+  from: {
+    app: 'Actual',
+    tracking: src.preferences.budgetType === 'tracking',
+    nextMonthIncome: NEXT_MONTH_INCOME,
+    held: {},
+    uncategorized: {},
+    dropped: [],
+    changed: [],
+    refused,
+  },
+});
 
 /** What Actual has noted on `id` (ActualBudget.notes). */
 const noteOn = (notes: ActualBudget['notes'], id: string) => notes[id]?.trim() || null;
@@ -69,6 +100,8 @@ export function actualToNynab(
   today: string,
   types: Readonly<Record<string, AccountType>> = {},
 ): NynabBudget {
+  const refused = actualDatesRefused(src, today);
+  if (refused) return refusedBudget(src, refused);
   const dropped: string[] = [];
   const changed: string[] = [];
   const tracking = src.preferences.budgetType === 'tracking';
@@ -92,22 +125,9 @@ export function actualToNynab(
   const through = lastMonth(src, budgeted, tracking, today);
   const figures = actualMonths(counted, today, through);
   const holds = new Map(figures.map((m) => [m.month, m.heldIncome]));
-  if (tracking) {
-    const n = src.budgeted.filter((b) => b.amount && expense.has(b.categoryId)).length;
-    changed.push(
-      'This is a tracking budget in Actual, which YNAB4 doesn’t have: its accounts, categories and transactions come in, with nothing budgeted.',
-    );
-    if (n)
-      dropped.push(
-        `Amounts budgeted in ${plural(n, 'category-month')}: a tracking budget plans spending, and YNAB4 budgets the money you have.`,
-      );
-  } else {
-    const early = src.budgeted.filter((b) => b.month < first && b.amount && expense.has(b.categoryId)).length;
-    if (early)
-      dropped.push(
-        `Amounts budgeted in ${plural(early, 'category-month')} before ${first}, which Actual doesn’t count either.`,
-      );
-  }
+  const unbudgeted = budgetLeftOut(src, tracking, first, expense);
+  dropped.push(...unbudgeted.dropped);
+  changed.push(...unbudgeted.changed);
 
   const transfers = pairTransfers(src.transactions, onBudget);
 
@@ -299,9 +319,7 @@ export function actualToNynab(
   return {
     id: 'actual',
     name: src.name,
-    currency_format: src.preferences.currencyCode
-      ? { iso_code: src.preferences.currencyCode, decimal_digits: 2 }
-      : null,
+    currency_format: currencyOf(src),
     date_format: src.preferences.dateFormat ? { format: src.preferences.dateFormat.toUpperCase() } : null,
     accounts: src.accounts.map((a): NynabAccount => {
       const mine = transactions.filter((t) => t.account_id === a.id);
@@ -347,6 +365,34 @@ export function actualToNynab(
     scheduled_transactions: scheduled,
     scheduled_subtransactions: [],
     from: { app: 'Actual', tracking, nextMonthIncome: NEXT_MONTH_INCOME, held, uncategorized, dropped, changed },
+  };
+}
+
+/** What was budgeted that doesn't come over, for the report. */
+function budgetLeftOut(
+  src: ActualBudget,
+  tracking: boolean,
+  first: string,
+  expense: ReadonlySet<string>,
+): { dropped: string[]; changed: string[] } {
+  const amounts = src.budgeted.filter((b) => b.amount && expense.has(b.categoryId));
+  if (tracking)
+    return {
+      changed: [
+        'This is a tracking budget in Actual, which YNAB4 doesn’t have: its accounts, categories and transactions come in, with nothing budgeted.',
+      ],
+      dropped: amounts.length
+        ? [
+            `Amounts budgeted in ${plural(amounts.length, 'category-month')}: a tracking budget plans spending, and YNAB4 budgets the money you have.`,
+          ]
+        : [],
+    };
+  const early = amounts.filter((b) => b.month < first).length;
+  return {
+    changed: [],
+    dropped: early
+      ? [`Amounts budgeted in ${plural(early, 'category-month')} before ${first}, which Actual doesn’t count either.`]
+      : [],
   };
 }
 
