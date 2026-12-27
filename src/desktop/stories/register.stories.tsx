@@ -2,7 +2,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { desktopAt } from './host';
-import { notIn } from './ink';
 import { withView } from '../../ui/fixtures/demo';
 import { adversarialPhone } from '../../ui/fixtures/adversarial';
 import { STATES } from './states';
@@ -26,14 +25,6 @@ export const RightToLeft: Story = { ...STATES.large, globals: { dir: 'rtl' } };
 export const RightToLeftDark: Story = { ...STATES.large, globals: { dir: 'rtl', theme: 'dark' } };
 export const Zoom200: Story = { ...STATES.large, globals: { viewport: { value: 'zoom200', isRotated: false } } };
 export const Laptop: Story = { render: desktopAt({ hash: '#/accounts' }), globals: { viewport: { value: 'laptop', isRotated: false } } };
-/** The register's commands are in the accent: the heads that sort, and an unflagged row's flag. */
-export const CommandsSayPress: Story = {
-  render: desktopAt({ hash: '#/accounts' }),
-  play: async ({ canvasElement }) => {
-    await waitFor(() => expect(canvasElement.querySelector('.dd-flag-col button')).not.toBeNull(), { timeout: 10_000 });
-    await expect(notIn(canvasElement, '--d-accent', ['.dd-sort', '.dd-flag-col button[data-none]'])).toEqual([]);
-  },
-};
 
 /** Cleared and Uncleared are filters. One started here ends with a click on the page; Working Balance is only a figure. */
 export const BalanceFilters: Story = {

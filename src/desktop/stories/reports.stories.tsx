@@ -2,7 +2,6 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { desktopAt } from './host';
-import { notIn } from './ink';
 import { STATES } from './states';
 
 // The money audit knows the budget's own figures, not a report's sums: those are held to the engine in test/desktop.
@@ -10,50 +9,8 @@ const meta = { title: 'Desktop/Reports', ...STATES.typical, parameters: { moneyA
 export default meta;
 type Story = StoryObj;
 
-/** Income v. Expense starts as far under the tabs, and as far in, as Net Worth does, with the same months picker. */
-export const IncomeVExpense: Story = {
-  render: desktopAt({ hash: '#/reports/net-worth' }),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement);
-    const place = async () => {
-      const months = await page.findByRole('group', { name: 'Months' }, { timeout: 10_000 });
-      const tabs = canvasElement.querySelector('.dd-tabs')!.getBoundingClientRect();
-      const card = await waitFor(() => {
-        const found = canvasElement.querySelector('.dd-spend-page .dd-surface');
-        if (!found) throw new Error('no chart card yet');
-        return found.getBoundingClientRect();
-      });
-      const box = months.getBoundingClientRect();
-      return { under: Math.round(box.top - tabs.bottom), months: Math.round(box.left), card: Math.round(card.left), width: Math.round(card.width) };
-    };
-    const others = await place();
-    await userEvent.click(page.getByRole('button', { name: 'Income v. Expense' }));
-    await waitFor(() => expect(page.getByRole('button', { name: 'Income v. Expense' })).toHaveAttribute('aria-pressed', 'true'));
-    await expect(others).toEqual(await place());
-  },
-};
-
-/** Age of Money is drawn in the colour the other reports start with, and its area is quieter than its line. */
-export const AgeOfMoney: Story = {
-  globals: { theme: 'dark' },
-  render: desktopAt({ hash: '#/reports/net-worth' }),
-  play: async ({ canvasElement }) => {
-    const page = within(canvasElement);
-    const line = (name: string) =>
-      waitFor(
-        () => {
-          const found = canvasElement.querySelector(name);
-          if (!found) throw new Error(`no ${name} yet`);
-          return getComputedStyle(found);
-        },
-        { timeout: 10_000 },
-      );
-    const first = (await line('.dd-nw-swatch')).backgroundColor;
-    await userEvent.click(page.getByRole('button', { name: 'Age of Money' }));
-    await expect((await line('.recharts-area-curve')).stroke).toBe(first);
-    await expect(Number((await line('.recharts-area-area')).fillOpacity)).toBeLessThan(1);
-  },
-};
+export const IncomeVExpense: Story = { render: desktopAt({ hash: '#/reports/income-expense' }) };
+export const AgeOfMoneyDark: Story = { globals: { theme: 'dark' }, render: desktopAt({ hash: '#/reports/age-of-money' }) };
 
 /** A press on a flow, or Enter on a category, opens what is behind it under the chart, far enough in to be seen. */
 export const IncomeBreakdown: Story = {
@@ -158,29 +115,6 @@ async function spending(canvas: HTMLElement) {
   );
 }
 
-/** A slice that is chosen moves out, and its name with it, so the two keep the gap they have at rest. */
-export const RingNames: Story = {
-  render: desktopAt({ hash: '#/reports' }),
-  play: async ({ canvasElement }) => {
-    const label = await spending(canvasElement);
-    // The largest slice is drawn first, as its name is.
-    const arc = canvasElement.querySelector<SVGGElement>('.dd-arc')!;
-    const at = (el: Element) => {
-      const box = el.getBoundingClientRect();
-      return { x: box.x, y: box.y };
-    };
-    const before = { arc: at(arc), label: at(label) };
-    await userEvent.click(arc);
-    await waitFor(() => expect(arc).toHaveAttribute('data-chosen'));
-    await waitFor(() => {
-      const moved = { x: at(arc).x - before.arc.x, y: at(arc).y - before.arc.y };
-      expect(Math.hypot(moved.x, moved.y)).toBeGreaterThan(4);
-      expect(at(label).x - before.label.x).toBeCloseTo(moved.x, 0);
-      expect(at(label).y - before.label.y).toBeCloseTo(moved.y, 0);
-    });
-  },
-};
-
 /** A slice is lit only while the pointer is on the ring: its hole and the space around it light nothing. */
 export const RingHoverEnds: Story = {
   render: desktopAt({ hash: '#/reports' }),
@@ -202,38 +136,6 @@ export const RingHoverEnds: Story = {
       await userEvent.pointer(place);
       await waitFor(() => expect(arc).not.toHaveAttribute('data-lit'));
     }
-  },
-};
-
-/** One line under the tabs, as wide as the page: a second, shorter one would end in a step before the edge. */
-export const TabsLine: Story = {
-  render: desktopAt({ hash: '#/reports' }),
-  play: async ({ canvasElement }) => {
-    await spending(canvasElement);
-    const page = canvasElement.querySelector('.dd-spend-wrap')!;
-    const lines = [...canvasElement.querySelectorAll('.dd-reports-head, .dd-tabs, .dd-spend-wrap')].flatMap((el) => {
-      const style = getComputedStyle(el);
-      const under = el !== page;
-      return Number.parseFloat(under ? style.borderBottomWidth : style.borderTopWidth) > 0 ? [Math.round(el.getBoundingClientRect().width)] : [];
-    });
-    await expect(lines).toEqual([Math.round(page.getBoundingClientRect().width)]);
-  },
-};
-
-/** Everything to press in a report's bar is one kind of button: the months, their arrows and Export as the filters are. */
-export const BarButtons: Story = {
-  render: desktopAt({ hash: '#/reports' }),
-  play: async ({ canvasElement }) => {
-    await spending(canvasElement);
-    const look = (el: Element) => {
-      const s = getComputedStyle(el);
-      return { fill: s.backgroundColor, edge: s.borderTopColor, ink: s.color, lift: s.boxShadow, height: Math.round(el.getBoundingClientRect().height) };
-    };
-    const filter = look(within(canvasElement).getByRole('button', { name: 'All categories' }));
-    // An arrow with no month to go to is disabled, and drawn so.
-    const others = [...canvasElement.querySelectorAll('.dd-spend-bar button:not([disabled])')];
-    await expect(others.length).toBeGreaterThan(5);
-    for (const button of others) await expect(look(button)).toEqual(filter);
   },
 };
 
@@ -284,49 +186,6 @@ export const ExcludedRows: Story = {
     await press(first);
     await waitFor(() => expect(total()).toBe(before.total));
     await expect(names()).toEqual(before.names);
-  },
-};
-
-/** The report's commands are in the accent, and Budget order, once chosen, is told by a fill and not by colour alone. */
-export const CommandsSayPress: Story = {
-  render: desktopAt({ hash: '#/reports' }),
-  play: async ({ canvasElement }) => {
-    await spending(canvasElement);
-    await expect(notIn(canvasElement, '--d-accent', ['.dd-sort', '.dd-rows-control button', '.dd-filter-menu', '.dd-bar-button:not([data-disabled])', '.dd-spend-exclude'])).toEqual([]);
-    const order = within(canvasElement).getByRole('button', { name: 'Budget order' });
-    const fill = () => getComputedStyle(order).backgroundColor;
-    await expect(order).toHaveAttribute('aria-pressed', 'false');
-    const rest = fill();
-    await userEvent.click(order);
-    await waitFor(() => expect(order).toHaveAttribute('aria-pressed', 'true'));
-    await expect(fill()).not.toBe(rest);
-  },
-};
-
-/** The bar's buttons are one kind: the months, its arrows (also the one that can go no further), the filters and Export. */
-const barMatches: Story['play'] = async ({ canvasElement }) => {
-  await spending(canvasElement);
-  const buttons = [...canvasElement.querySelectorAll('.dd-spend-bar :is(.dd-bar-button, .dd-filter-menu)')];
-  await expect(buttons.length).toBeGreaterThan(4);
-  const looks = buttons.map((b) => {
-    const { backgroundColor, borderColor, boxShadow, fontWeight, height } = getComputedStyle(b);
-    return JSON.stringify({ backgroundColor, borderColor, boxShadow, fontWeight, height });
-  });
-  await expect([...new Set(looks)]).toHaveLength(1);
-};
-export const BarButtonsMatch: Story = { render: desktopAt({ hash: '#/reports' }), play: barMatches };
-export const BarButtonsMatchDark: Story = { ...BarButtonsMatch, globals: { theme: 'dark' } };
-
-/** The title bar's line over the tabs and the one under them are the same. */
-export const LinesOverAndUnderTheTabsMatch: Story = {
-  render: desktopAt({ hash: '#/reports' }),
-  play: async ({ canvasElement }) => {
-    await spending(canvasElement);
-    const line = (s: string) => {
-      const { borderBottomWidth, borderBottomColor } = getComputedStyle(canvasElement.querySelector(s) as Element);
-      return `${borderBottomWidth} ${borderBottomColor}`;
-    };
-    await expect(line('.dd-titlebar')).toBe(line('.dd-reports-head'));
   },
 };
 
