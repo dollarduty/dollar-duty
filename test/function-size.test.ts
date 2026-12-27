@@ -12,7 +12,7 @@ const LONGER: Record<string, number> = {
   'src/desktop/accounts/ImportDialog.tsx ImportDialog': 253,
   'src/desktop/accounts/LoanPanel.tsx LoanPanel': 207,
   'src/desktop/accounts/NewTransactionCells.tsx NewTransactionCells': 229,
-  'src/desktop/accounts/TransactionRow.tsx TransactionRow': 416,
+  'src/desktop/accounts/TransactionRow.tsx TransactionRow': 239,
   'src/desktop/accounts/use-new-transaction.ts useNewTransaction': 214,
   'src/desktop/app/BudgetChooser.tsx BudgetChooser': 225,
   'src/desktop/app/ImportBudget.tsx ChooseSource': 242,
