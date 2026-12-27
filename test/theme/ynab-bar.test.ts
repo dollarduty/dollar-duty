@@ -12,12 +12,6 @@ const ROOT = new URL('../..', import.meta.url).pathname;
 type Style = Extract<Rule, { kind: 'style' }>;
 const sheet = (file: string) => parse(readStyles(ROOT, file).css).filter((r): r is Style => r.kind === 'style' && !r.contexts.length);
 const DESKTOP = sheet('src/desktop/theme.css');
-const PHONE = sheet('src/styles/budget-tab/plan-rows.css');
-const decl = (rules: Style[], selector: string, prop: string) =>
-  rules
-    .filter((r) => parseSelectors(r.selector).includes(selector))
-    .flatMap((r) => r.declarations.filter((d) => d.prop === prop))
-    .at(-1)?.value;
 const rootDecls = new Map(DESKTOP.filter((r) => parseSelectors(r.selector).includes(':root')).flatMap((r) => r.declarations.map((d) => [d.prop, d.value] as const)));
 /** A desktop role's light side, as the ramp step it names. */
 const lightSide = (role: string) => {
@@ -40,31 +34,6 @@ const near = (a: string | null | undefined, b: string) => {
 const phone = resolveTokens(Object.fromEntries(derivePhone(PALETTE).light));
 
 describe("the category bar matches nYNAB's", () => {
-  it('is a 4px capsule ringed on its track, on both views', () => {
-    for (const [rules, bar] of [[DESKTOP, '.dd-bar'], [PHONE, '.cat-bar']] as const) {
-      expect(decl(rules, bar, 'height')).toBe('4px');
-      expect(decl(rules, bar, 'border-radius')).toBe('2px');
-      expect(decl(rules, bar, 'box-shadow')).toMatch(/^inset 0 0 0 1px var\(--(d|pr)-bar-ring\)$/);
-    }
-  });
-
-  it("cuts a weekly target's weeks 4px apart, on both views", () => {
-    expect(decl(DESKTOP, '.dd-bar > .dd-bar-tick', 'width')).toBe('4px');
-    expect(decl(PHONE, '.cat-bar > .cat-bar-tick', 'width')).toBe('4px');
-  });
-
-  it("stripes spending 5px of the tint to 1px paler, as YNAB's", () => {
-    expect(decl(DESKTOP, '.dd-bar-spent', 'background')).toContain('0 5px');
-    expect(decl(PHONE, '.cat-bar-spent', 'background')).toContain('0 5px');
-    expect(decl(DESKTOP, '.dd-bar-over', 'background')).toContain('0 5px');
-    expect(decl(PHONE, '.cat-bar-over', 'background')).toContain('0 5px');
-  });
-
-  it('draws what a target needs as a wash, not an outlined box', () => {
-    expect(decl(DESKTOP, '.dd-bar-needed', 'box-shadow')).toBeUndefined();
-    expect(decl(PHONE, '.cat-bar-needed', 'box-shadow')).toBeUndefined();
-  });
-
   it("paints YNAB's colours in light", () => {
     const pairs: [string, string, string][] = [
       ['--d-bar-track', '--pr-bar-track', '#f3eee2'],

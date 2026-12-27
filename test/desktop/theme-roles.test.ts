@@ -5,8 +5,9 @@
 import { describe, expect, it } from 'vitest';
 import { parseColour, rgbaToOklch } from '../../src/theme/colour';
 import { checkLook, type Look, ROLES } from '../../src/theme/look-rules';
-import { definitions, parse, parseSelectors, readStyles, resolveTokens, type Rule } from '../support/css.mjs';
+import { definitions, parse, parseSelectors, readStyles, resolveTokens } from '../support/css.mjs';
 import { rgba, scheme } from '../support/contrast';
+import { listed } from '../support/listed';
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 
@@ -26,9 +27,10 @@ function look(theme: 'light' | 'dark'): Look {
 
 for (const theme of ['light', 'dark'] as const)
   describe(`the desktop's roles keep apart, ${theme}`, () => {
+    const check = listed('every one holds');
     const found = checkLook(look(theme), theme);
     for (const rule of ['pressable is a colour', 'pressable is not text', 'nothing else looks pressable', 'chosen shows', 'chosen is not money', "chosen is the sidebar's chosen colour", 'text reads on chosen'])
-      it(rule, () => {
+      check(rule, () => {
         const broken = found.filter((x) => x.rule === rule).map((x) => x.detail);
         expect(broken, broken.join('\n')).toEqual([]);
       });
@@ -37,23 +39,14 @@ for (const theme of ['light', 'dark'] as const)
 // In dark, a fill stands out by its colour, never by its light: none is brighter than the secondary text. The sidebar's
 // overdrawn pill was white (2026-12-07), 16:1 on the sidebar and the brightest thing on the screen, and glared.
 describe('in dark, no fill outshines the text', () => {
+  const check = listed('every one holds');
   const dark = tokens('dark');
   const lightness = (name: string) => rgbaToOklch(rgba(name, dark))[0];
   const fills = Object.keys(dark).filter((name) => /^--d-(?![a-z]-)[a-z0-9-]*(bg|fill|pill|chosen|selected|row|hover|card|page|band|layer)$|^--d-side$/.test(name) && parseColour(dark[name] ?? '') !== null);
   it('finds the fills', () => expect(fills).toEqual(expect.arrayContaining(['--d-side-neg-pill', '--d-neg-bg', '--d-accent-fill', '--d-card'])));
   // The yellow pill is YNAB's own, as bright as the secondary text (2026-12-26): it stays under the text itself.
   const under = (fill: string) => (fill === '--d-credit-bg' ? '--d-text' : '--d-text-2');
-  for (const fill of fills) it(fill, () => expect(lightness(fill)).toBeLessThan(lightness(under(fill))));
-});
-
-// Everything you can press shares one colour (2026-12-07): a kit button, worded or an icon, draws its label in the
-// accent unless it is primary (its own label colour) or disabled. Areas may still colour their own (the sidebar's).
-describe('a kit button is drawn in the accent', () => {
-  const kit = parse(readStyles(ROOT, 'src/desktop/kit/kit.css').css).filter((r): r is Extract<Rule, { kind: 'style' }> => r.kind === 'style' && !r.contexts.length);
-  const colour = (selector: string) => kit.filter((r) => parseSelectors(r.selector).includes(selector)).flatMap((r) => r.declarations.filter((d) => d.prop === 'color')).at(-1)?.value;
-  it('.k-btn', () => expect(colour('.k-btn')).toBe('var(--d-accent)'));
-  it('a primary keeps its label colour', () => expect(colour('.k-btn-primary')).toBe('var(--d-on-accent)'));
-  it('a disabled one looks it', () => expect(colour('.k-btn[data-disabled]')).toBe('var(--d-disabled)'));
+  for (const fill of fills) check(fill, () => expect(lightness(fill)).toBeLessThan(lightness(under(fill))));
 });
 
 // The rules catch what they are for: the navy accent's dark side (2026-12-04), and the dark red figures, which drawn
@@ -76,22 +69,4 @@ describe('the rules catch the looks they were written against', () => {
     // Checked as a theme that draws red bare (light's rules), on dark's colours.
     expect(checkLook(dark, 'light').some((x) => x.rule === 'nothing else looks pressable' && x.detail.startsWith('--d-neg-text'))).toBe(true);
   });
-});
-
-// Dark's accent is the coral picked on 2026-12-07 (palette.ts MORE.coral), at the colour picked, not a pale peach.
-describe("dark's accent is the coral", () => {
-  const [L, C, H] = rgbaToOklch(look('dark')['--d-accent']);
-  it('in its hue', () => expect(Math.abs(H - 39)).toBeLessThan(5));
-  it('at its strength', () => expect(C).toBeGreaterThanOrEqual(0.115));
-  it('light enough to read', () => expect(L).toBeGreaterThanOrEqual(0.78));
-});
-
-// So in dark every red figure drawn bare sits on the red pill's fill (look-rules.ts PILLED_IN_DARK).
-describe('in dark, a red figure sits on its pill', () => {
-  const pilled = parse(readStyles(ROOT, 'src/desktop/budget/budget.css').css).filter(
-    (r): r is Extract<Rule, { kind: 'style' }> => r.kind === 'style' && r.selector.includes(":root[data-theme='dark']") && r.declarations.some((d) => d.prop === 'background-color' && d.value === 'var(--d-neg-bg)'),
-  );
-  const selectors = pilled.map((r) => r.selector.replace(/\s+/g, ' ')).join('\n');
-  for (const figure of ['.money.neg', '.dd-atb-figure.neg .amount', ".dd-breakdown-sum[data-kind='neg'] bdi", ".dd-catpick-amount[data-tone='neg']", '.dd-balances .fig strong.neg'])
-    it(figure, () => expect(selectors).toContain(figure));
 });

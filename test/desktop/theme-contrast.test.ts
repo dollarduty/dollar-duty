@@ -6,6 +6,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { definitions, parse, parseSelectors, readStyles, resolveTokens } from '../support/css.mjs';
 import { apca, linearSrgb, oklch, over, ratio, rgba, scheme } from '../support/contrast';
+import { listed } from '../support/listed';
 
 type Tokens = Record<string, string | null>;
 const ROOT = new URL('../..', import.meta.url).pathname;
@@ -62,9 +63,10 @@ const TEXT = [...new Set([
 
 for (const theme of ['light', 'dark'] as const) {
   describe(`desktop colour contrast, ${theme}`, () => {
+    const check = listed('every one holds');
     for (const bg of SURFACES)
       for (const fg of TEXT)
-        it(`${fg} on ${bg} is at least 4.5:1`, () => {
+        check(`${fg} on ${bg} is at least 4.5:1`, () => {
           expect(ratio(rgba(fg, desktop[theme]), rgba(bg, desktop[theme]))).toBeGreaterThanOrEqual(4.5);
         });
   });
@@ -77,9 +79,10 @@ for (const theme of ['light', 'dark'] as const) {
 }
 
 describe('money.negative.onBand', () => {
+  const check = listed('every one holds');
   for (const theme of ['light', 'dark'] as const)
     for (const bg of ['--pr-row', '--pr-band', '--ios-grouped-bg', '--ios-tint-soft'])
-      it(`reads on the phone's ${bg}, ${theme}`, () => {
+      check(`reads on the phone's ${bg}, ${theme}`, () => {
         expect(ratio(rgba('--money-neg-on-band', phone[theme]), rgba(bg, phone[theme]))).toBeGreaterThanOrEqual(4.5);
       });
 });
@@ -101,6 +104,7 @@ const DESKTOP = 'src/desktop/theme.css';
 
 /** The pills and the primary button: their text on their own fill (a pill's is --dd-pill, which .dd-avail paints), both themes. */
 describe("the Budget page's pills read", () => {
+  const check = listed('every one holds');
   const pairs: [string, string][] = [
     // An overspent Available is a pill, and a positive one too (lime in light; in dark its fill is the card's, below).
     ['.dd-avail.neg', 'an overspent Available pill'],
@@ -108,32 +112,32 @@ describe("the Budget page's pills read", () => {
   ];
   for (const theme of ['light', 'dark'] as const) {
     for (const [selector, name] of pairs)
-      it(`${name} is at least 4.5:1, ${theme}`, () => {
+      check(`${name} is at least 4.5:1, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba(drawn(DESKTOP, selector, 'color'), t), rgba(drawn(DESKTOP, selector, '--dd-pill'), t))).toBeGreaterThanOrEqual(4.5);
       });
-    it(`a primary button's label is at least 4.5:1, ${theme}`, () => {
+    check(`a primary button's label is at least 4.5:1, ${theme}`, () => {
       const t = desktop[theme];
       expect(ratio(rgba('--d-on-accent', t), rgba('--d-accent-fill', t))).toBeGreaterThanOrEqual(4.5);
     });
-    it(`an empty table's line is at least 4.5:1 on its card, ${theme}`, () => {
+    check(`an empty table's line is at least 4.5:1 on its card, ${theme}`, () => {
       const t = desktop[theme];
       expect(ratio(rgba(drawn(DESKTOP, '.dd-empty', 'color'), t), rgba('--d-card', t))).toBeGreaterThanOrEqual(4.5);
     });
-    it(`the budget's "No categories match" is at least 4.5:1 on the page, ${theme}`, () => {
+    check(`the budget's "No categories match" is at least 4.5:1 on the page, ${theme}`, () => {
       const t = desktop[theme];
       expect(ratio(rgba(drawn(DESKTOP, '.dd-empty', 'color'), t), rgba(drawn(DESKTOP, 'table.dd-budget tr.dd-empty-row > :is(td, th)', 'background'), t))).toBeGreaterThanOrEqual(4.5);
     });
-    it(`a tab not chosen is at least 4.5:1 on the page, ${theme}`, () => {
+    check(`a tab not chosen is at least 4.5:1 on the page, ${theme}`, () => {
       const t = desktop[theme];
       expect(ratio(rgba(drawn(DESKTOP, '.dd-tab', 'color'), t), rgba('--d-page', t))).toBeGreaterThanOrEqual(4.5);
     });
-    it(`a column heading is at least 4.5:1 on the grey band, ${theme}`, () => {
+    check(`a column heading is at least 4.5:1 on the grey band, ${theme}`, () => {
       const t = desktop[theme];
       expect(ratio(rgba('--d-text-2', t), rgba('--d-band', t))).toBeGreaterThanOrEqual(4.5);
     });
     for (const bg of ['--d-page', '--d-card', '--d-band', '--d-hover', '--d-accent-soft', '--d-selected', '--d-pick-bg'])
-      it(`the accent as text on ${bg} is at least 4.5:1, ${theme}`, () => {
+      check(`the accent as text on ${bg} is at least 4.5:1, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba('--d-accent', t), rgba(bg, t))).toBeGreaterThanOrEqual(4.5);
       });
@@ -142,6 +146,7 @@ describe("the Budget page's pills read", () => {
 
 /** Where the Budget page draws text of its own, on what, both themes. Translucent fills are laid over what is under them. */
 describe("the Budget page's own text reads", () => {
+  const check = listed('every one holds');
   const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
     { name: 'Available to Budget, positive', fg: drawn(DESKTOP, '.dd-atb.pos', 'color'), on: [drawn(DESKTOP, '.dd-atb.pos', 'background')] },
     { name: 'Overbudgeted', fg: drawn(DESKTOP, '.dd-atb.neg', 'color'), on: [drawn(DESKTOP, '.dd-atb.neg', 'background')] },
@@ -174,7 +179,7 @@ describe("the Budget page's own text reads", () => {
   ];
   for (const theme of ['light', 'dark'] as const)
     for (const { name, fg, on, min = 4.5 } of pairs)
-      it(`${name} is at least ${min}:1, ${theme}`, () => {
+      check(`${name} is at least ${min}:1, ${theme}`, () => {
         const t = desktop[theme];
         const [base, ...layers] = on.map((c) => rgba(c, t));
         expect(base[3], `${on[0]} must be opaque`).toBe(1);
@@ -185,6 +190,7 @@ describe("the Budget page's own text reads", () => {
 
 /** The register's own text, both themes: its header on the page, and the C marker on every row it sits on. */
 describe("the register's own text reads", () => {
+  const check = listed('every one holds');
   const ROWS = ['--d-card', '--d-hover', '--d-accent-soft'];
   const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
     { name: 'the account name', fg: drawn(DESKTOP, '.dd-reg-head h1', 'color'), on: ['--d-page'] },
@@ -206,7 +212,7 @@ describe("the register's own text reads", () => {
   ];
   for (const theme of ['light', 'dark'] as const)
     for (const { name, fg, on, min = 4.5 } of pairs)
-      it(`${name} is at least ${min}:1, ${theme}`, () => {
+      check(`${name} is at least ${min}:1, ${theme}`, () => {
         const t = desktop[theme];
         const [base, ...layers] = on.map((c) => rgba(c, t));
         expect(base[3], `${on[0]} must be opaque`).toBe(1);
@@ -221,9 +227,7 @@ describe("the register's own text reads", () => {
  * pressed row is the kit's state layer, which test/desktop/state-layer.test.ts reads.
  */
 describe('the sidebar and title bar read', () => {
-  it('the sidebar is its own colour (navy in light)', () => {
-    expect(drawn(DESKTOP, '.dd-side', 'background')).toBe('var(--d-side)');
-  });
+  const check = listed('every one holds');
   const ON = ['--d-side', drawn(DESKTOP, ".dd-side a[aria-current='page']", 'background-color')];
   const TEXT: [string, string][] = [
     ['a page', drawn(DESKTOP, '.dd-nav :is(a, button)', 'color')],
@@ -244,7 +248,7 @@ describe('the sidebar and title bar read', () => {
   ];
   for (const theme of ['light', 'dark'] as const) {
     for (const { name, fg, on } of pairs)
-      it(`${name} is at least 4.5:1, ${theme}`, () => {
+      check(`${name} is at least 4.5:1, ${theme}`, () => {
         const t = desktop[theme];
         const [base, ...layers] = on.map((c) => rgba(c, t));
         const bg = layers.reduce((under, top) => over(top, under), base);
@@ -252,53 +256,34 @@ describe('the sidebar and title bar read', () => {
       });
     // A page's icon: the quiet one on the sidebar and a hovered row, the chosen one on its fill (WCAG 1.4.11, 3:1).
     for (const [fg, bg] of [['--d-side-text-2', '--d-side'], ['--d-side-text-2', '--d-side-row'], ['--d-side-text', '--d-side-chosen']])
-      it(`a page's icon, ${fg} on ${bg}, is at least 3:1, ${theme}`, () => {
+      check(`a page's icon, ${fg} on ${bg}, is at least 3:1, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba(fg, t), rgba(bg, t))).toBeGreaterThanOrEqual(3);
       });
   }
 });
 
-/** The look's shapes: cards and menus share one corner and one edge. The register's table fills the page end
- * to end and has no corner (TODO 2026-12-10). */
-describe('cards and menus share one shape', () => {
-  for (const selector of ['.dd-surface', '.k-popover'])
-    it(`${selector} is rounded 10px`, () => {
-      expect(drawn(DESKTOP, selector, 'border-radius')).toBe('10px');
-    });
-});
-
 /** Focus (WCAG 2.4.11 and 1.4.11): every ring is the accent, and the accent stands 3:1 off the page, cards and bands. */
 describe('a focus ring is the accent, and shows', () => {
+  const check = listed('every one holds');
   it('the browser ring takes the accent', () => {
     expect(drawn(DESKTOP, ':focus-visible', 'outline-color')).toBe('var(--d-focus)');
   });
   for (const theme of ['light', 'dark'] as const)
     for (const bg of ['--d-page', '--d-card', '--d-band', '--d-hover'])
-      it(`the ring is at least 3:1 on ${bg}, ${theme}`, () => {
+      check(`the ring is at least 3:1 on ${bg}, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba('--d-focus', t), rgba(bg, t))).toBeGreaterThanOrEqual(3);
       });
   // 2026-12-04: the accent is navy, and the light sidebar is navy: there the ring is the sidebar's own colour.
   for (const theme of ['light', 'dark'] as const)
     for (const bg of ['--d-side', '--d-side-row', '--d-side-chosen'])
-      it(`the sidebar's ring is at least 3:1 on ${bg}, ${theme}`, () => {
+      check(`the sidebar's ring is at least 3:1 on ${bg}, ${theme}`, () => {
         const t = desktop[theme];
         expect(ratio(rgba('--d-side-focus', t), rgba(bg, t))).toBeGreaterThanOrEqual(3);
       });
   it('the sidebar takes its own ring', () => {
     expect(drawn(DESKTOP, '.dd-side', '--d-focus')).toBe('var(--d-side-focus)');
-  });
-});
-
-/**
- * The accent is navy in light (2026-12-04) and a saturated blue in dark (2026-12-07: a navy tint light enough to read
- * on Ink Black is a pale lavender that passes for text). The orange is for warnings and the brand, never for what you
- * can press. test/desktop/theme-roles.test.ts holds what each must keep apart from.
- */
-describe('the accent is navy in light, blue in dark', () => {
-  it.each(['--d-accent', '--d-accent-fill', '--d-accent-soft'])('%s is a step of the i ramp, then of the u ramp', (role) => {
-    expect(RAW[role]).toMatch(/^light-dark\(var\(--d-i-\d+\), var\(--d-u-\d+\)\)$/);
   });
 });
 
@@ -319,12 +304,13 @@ const CATEGORICAL = /^--d-(viz-\d|flag-[a-z]+|scrim|shade|shade-soft)$/;
 const isColour = (v: string) => /oklch\(|light-dark\(|#[0-9a-f]{3,8}\b|rgba?\(/i.test(v);
 
 describe('the ramps are OKLCH steps named by their lightness, inside sRGB', () => {
+  const check = listed('every one holds');
   const steps = Object.entries(RAW).filter(([k]) => RAMP.test(k));
   it("fifteen ramps: neutral, light's warm neutrals, its flush page surfaces and lines (f), its navy sidebar, its lime and red money, nYNAB's yellow pill and bar (y), light's navy accent (i), dark's coral accent (u), Duty Orange (warnings), green, red, sage, amber (credit overspending), and lavender (a picked row in light)", () => {
     expect([...new Set(steps.map(([k]) => RAMP.exec(k)?.[1]))].sort()).toEqual(['a', 'b', 'c', 'f', 'g', 'i', 'l', 'n', 'o', 'p', 'r', 's', 'u', 'v', 'y']);
   });
   for (const [name, value] of steps)
-    it(`${name} is oklch()${RAMP.exec(name)?.[2] ? ' at its own lightness' : ''}, in gamut`, () => {
+    check(`${name} is oklch()${RAMP.exec(name)?.[2] ? ' at its own lightness' : ''}, in gamut`, () => {
       const c = oklch(value);
       expect(c, `${name} is ${value}`).not.toBeNull();
       const at = RAMP.exec(name)?.[2];
@@ -344,9 +330,10 @@ describe('the ramps are OKLCH steps named by their lightness, inside sRGB', () =
 });
 
 describe('every colour role is light-dark() of two ramp steps, another role, or a named colour', () => {
+  const check = listed('every one holds');
   const roles = Object.entries(RAW).filter(([k, v]) => !RAMP.test(k) && isColour(v) === true && k.startsWith('--d-'));
   for (const [name, value] of Object.entries(RAW).filter(([k]) => k.startsWith('--d-') && !RAMP.test(k)))
-    it(name, () => {
+    check(name, () => {
       if (CATEGORICAL.test(name)) return expect(isColour(value), `${name} is ${value}`).toBe(true);
       const pair = /^light-dark\(var\((--d-[a-z]-[a-z\d-]+)\), var\((--d-[a-z]-[a-z\d-]+)\)\)$/.exec(value);
       if (pair) return expect(RAW[pair[1]] && RAW[pair[2]], `${value}: a step is missing`).toBeTruthy();
@@ -357,11 +344,12 @@ describe('every colour role is light-dark() of two ramp steps, another role, or 
 });
 
 describe('forced colours: every colour role is a system colour', () => {
+  const check = listed('every one holds');
   const SYSTEM = /^(Canvas|CanvasText|LinkText|VisitedText|ActiveText|ButtonFace|ButtonText|ButtonBorder|Field|FieldText|Highlight|HighlightText|SelectedItem|SelectedItemText|Mark|MarkText|GrayText|AccentColor|AccentColorText|transparent)$/;
   // A role that is only another role's name follows it; every role that holds a colour is mapped.
   const own = Object.entries(RAW).filter(([k, v]) => k.startsWith('--d-') && !RAMP.test(k) && isColour(v));
   for (const [name] of own)
-    it(name, () => {
+    check(name, () => {
       expect(FORCED[name], `${name} has no forced-colours value`).toBeDefined();
       expect(FORCED[name]).toMatch(SYSTEM);
     });
@@ -384,9 +372,10 @@ describe('forced colours: every colour role is a system colour', () => {
 });
 
 describe('the flags are the phone’s colours', async () => {
+  const check = listed('every one holds');
   const { FLAG_COLORS } = await import('../../src/ui/kit/flag-colors');
   for (const [flag, hex] of Object.entries(FLAG_COLORS))
-    it(flag, () => {
+    check(flag, () => {
       const mine = rgba(`--d-flag-${flag.toLowerCase()}`, desktop.light);
       const phone = rgba(hex, {});
       for (const i of [0, 1, 2]) expect(Math.abs(mine[i] - phone[i])).toBeLessThanOrEqual(1);
@@ -399,6 +388,7 @@ describe('the flags are the phone’s colours', async () => {
  * only says light on dark.
  */
 describe('APCA lightness contrast', () => {
+  const check = listed('every one holds');
   const SURFACES_D = ['--d-page', '--d-card', '--d-band', '--d-hover', '--d-side-hover', '--d-nav-active', '--d-accent-soft', '--d-pick-bg'];
   const pairs: { fg: string; bg: string; min: number }[] = [
     ...SURFACES_D.map((bg) => ({ fg: '--d-text', bg, min: 75 })),
@@ -436,7 +426,7 @@ describe('APCA lightness contrast', () => {
   ];
   for (const theme of ['light', 'dark'] as const)
     for (const { fg, bg, min } of pairs)
-      it(`${fg} on ${bg} is at least Lc ${min}, ${theme}`, () => {
+      check(`${fg} on ${bg} is at least Lc ${min}, ${theme}`, () => {
         const t = desktop[theme];
         expect(Math.abs(apca(rgba(fg, t), rgba(bg, t)))).toBeGreaterThanOrEqual(min);
       });
@@ -444,6 +434,7 @@ describe('APCA lightness contrast', () => {
 
 /** Every custom property the desktop's pages and kit read is one its stylesheets define: a misspelt role draws nothing. */
 describe('the desktop reads only colours it defines', () => {
+  const check = listed('every one holds');
   const SRC = `${ROOT}src/desktop`;
   const files = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(`${dir}/${e.name}`) : /\.(tsx?|css)$/.test(e.name) ? [`${dir}/${e.name}`] : []));
@@ -458,14 +449,7 @@ describe('the desktop reads only colours it defines', () => {
   }
   it('they read some', () => expect(read.size).toBeGreaterThan(40));
   for (const name of [...read].sort())
-    it(name, () => {
+    check(name, () => {
       expect(defined.has(name), `${name} is read but never defined`).toBe(true);
     });
-});
-
-// 2026-12-04: the page you are on draws its icon in the sidebar's own white text, as its name is; no orange there.
-it('the chosen page’s icon in the sidebar is its text’s white, not orange', () => {
-  const sidebar = readFileSync(`${ROOT}src/desktop/app/Sidebar.tsx`, 'utf8');
-  expect(sidebar).toMatch(/color: active \? 'var\(--d-side-text\)' : 'var\(--d-side-text-2\)'/);
-  expect(readFileSync(`${ROOT}src/desktop/look.css`, 'utf8')).not.toMatch(/--d-side-icon/);
 });

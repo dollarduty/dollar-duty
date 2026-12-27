@@ -9,6 +9,7 @@ import { FIXED, PALETTE, type Palette, paletteOf } from '../../src/theme/palette
 import { definitions, parse, readStyles, resolveTokens } from '../support/css.mjs';
 import { CONTRAST_FILE, LOOK_FILE, lookCss } from '../../tools/theme/render';
 import { over, ratio, rgba, scheme } from '../support/contrast';
+import { listed } from '../support/listed';
 
 const ROOT = new URL('../..', import.meta.url).pathname;
 
@@ -72,11 +73,12 @@ for (const [name, p] of Object.entries(PALETTES))
   for (const more of [false, true])
     for (const theme of ['light', 'dark'] as const)
       describe(`${name}, ${theme}${more ? ', Increase Contrast' : ''}: the phone's text reads`, () => {
+        const check = listed('every one holds');
         const tokens = themes(p, more)[theme];
         for (const [fg, on, min] of PAIRS) {
           // The group band is accepted at the ratio it has (UI-25, token-contrast.test.ts ACCEPTED).
           const need = fg === '--pr-band' && !more ? (theme === 'light' ? 1.09 : 1.1) : min === T ? (more ? 7 : 4.5) : min;
-          it(`${fg} on ${on.join(' over ')} is at least ${need}:1`, () => {
+          check(`${fg} on ${on.join(' over ')} is at least ${need}:1`, () => {
             const [base, ...layers] = on.map((t) => rgba(t, tokens));
             const bg = layers.reduce((under, top) => over(top, under), base);
             expect(ratio(over(rgba(fg, tokens), bg), bg)).toBeGreaterThanOrEqual(need);
@@ -101,9 +103,10 @@ function desktop(p: Palette, theme: 'light' | 'dark'): Record<string, string | n
 
 for (const [name, p] of Object.entries(PALETTES))
   describe(`${name}: the desktop's ramps`, () => {
+    const check = listed('every one holds');
     for (const [step, value] of deriveDesktop(p))
       if (/^--d-[a-z]-/.test(step))
-        it(`${step} is inside sRGB${/\d$/.test(step) ? ', at its lightness' : ''}`, () => {
+        check(`${step} is inside sRGB${/\d$/.test(step) ? ', at its lightness' : ''}`, () => {
           const c = oklch(value);
           expect(c, value).not.toBeNull();
           if (/-\d\d$/.test(step)) expect(Math.round((c?.[0] ?? 0) * 100)).toBe(Number(step.split('-').at(-1)));
@@ -113,7 +116,7 @@ for (const [name, p] of Object.entries(PALETTES))
       const t = desktop(p, theme);
       for (const fg of ['--d-text', '--d-text-2', '--d-accent', '--d-inflow', '--d-neg-text'])
         for (const bg of ['--d-page', '--d-card', '--d-band', '--d-hover'])
-          it(`${fg} on ${bg} is at least 4.5:1, ${theme}`, () => expect(ratio(rgba(fg, t), rgba(bg, t))).toBeGreaterThanOrEqual(4.5));
+          check(`${fg} on ${bg} is at least 4.5:1, ${theme}`, () => expect(ratio(rgba(fg, t), rgba(bg, t))).toBeGreaterThanOrEqual(4.5));
     }
   });
 

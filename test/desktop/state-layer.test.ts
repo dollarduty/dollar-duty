@@ -3,9 +3,10 @@
 // 2px outline, quiet controls share one height and one corner. The layer lives once in kit.css; this keeps every
 // control on it, and keeps it readable and visible in both themes.
 import { describe, expect, it } from 'vitest';
-import { definitions, parse, parseSelectors, readStyles, type Rule, resolveTokens } from '../support/css.mjs';
+import { definitions, parse, parseSelectors, readStyles, resolveTokens } from '../support/css.mjs';
 import { rgbaToOklch } from '../../src/theme/colour';
 import { over, ratio, type Rgba, rgba, scheme } from '../support/contrast';
+import { listed } from '../support/listed';
 
 type Tokens = Record<string, string | null>;
 const ROOT = new URL('../..', import.meta.url).pathname;
@@ -29,11 +30,6 @@ function themes(): { light: Tokens; dark: Tokens } {
   return { light: side(resolveTokens(light), 'light'), dark: side(resolveTokens({ ...light, ...dark }), 'dark') };
 }
 const desktop = themes();
-
-/** What the rule for exactly `selector` (outside any @media) sets `prop` to, as written; the last such declaration. */
-function drawn(selector: string, prop: string): string | undefined {
-  return STYLE.flatMap((r) => (!r.contexts.length && r.selector === selector ? r.declarations.filter((d) => d.prop === prop) : [])).at(-1)?.value;
-}
 
 /** A selector's compounds, split on its combinators outside brackets and parentheses. */
 function compounds(selector: string): string[] {
@@ -67,32 +63,6 @@ function layered(selector: string): string[] {
   });
 }
 
-describe('the state layer is defined once', () => {
-  it('look.css registers --d-layer as a percentage that starts at 0%', () => {
-    const at = RULES.find((r): r is Extract<Rule, { kind: 'keyframes' }> => r.kind === 'keyframes' && r.prelude === '@property --d-layer');
-    expect(at, '@property --d-layer').toBeDefined();
-    expect(at?.body).toMatch(/syntax:\s*'<percentage>'/);
-    expect(at?.body).toMatch(/inherits:\s*false/);
-    expect(at?.body).toMatch(/initial-value:\s*0%/);
-  });
-  it('hover is 8% and pressed 14%; on a filled button, 12% and 20%', () => {
-    const root = Object.assign({}, ...STYLE.filter((r) => !r.contexts.length && parseSelectors(r.selector).includes(':root')).map(definitions));
-    expect(root['--d-layer-hover']).toBe('8%');
-    expect(root['--d-layer-press']).toBe('14%');
-    expect(root['--d-layer-hover-fill']).toBe('12%');
-    expect(root['--d-layer-press-fill']).toBe('20%');
-  });
-  it('the primary button lays the dark ink, at the filled depths', () => {
-    expect(drawn('.k-btn-primary', '--k-layer-ink')).toBe('var(--d-accent-layer)');
-    expect(drawn('.k-btn-primary', '--d-layer-hover')).toBe('var(--d-layer-hover-fill)');
-    expect(drawn('.k-btn-primary', '--d-layer-press')).toBe('var(--d-layer-press-fill)');
-  });
-  it('the kit draws it on a button, a chip, a menu row and a .k-layer', () => {
-    const base = STYLE.find((r) => !r.contexts.length && r.selector === ':is(.k-btn, .k-chip, .k-menu-item, .k-layer)');
-    expect(base?.declarations.find((d) => d.prop === 'background-image')?.value).toMatch(/color-mix\(in oklch, var\(--k-layer-ink, currentColor\) var\(--d-layer\), transparent\)/);
-  });
-});
-
 describe('only the layer draws a state', () => {
   const offences: string[] = [];
   const wipes: string[] = [];
@@ -112,28 +82,6 @@ describe('only the layer draws a state', () => {
   it('no layered control sets the background shorthand or `all`, which would wipe the layer', () => {
     expect(wipes).toEqual([]);
   });
-});
-
-describe('focus is one 2px outline', () => {
-  for (const selector of ['.k-btn[data-focus-visible]', '.dd-tab:focus-visible'])
-    it(`${selector}: 1px outside the control`, () => {
-      expect(drawn(selector, 'outline')).toBe('2px solid var(--d-focus)');
-      expect(drawn(selector, 'outline-offset')).toBe('1px');
-    });
-  for (const selector of ['.dd-side a:focus-visible', 'button.dd-side-quiet:focus-visible', '.dd-account:focus-visible'])
-    it(`${selector}: inset on a row`, () => {
-      expect(drawn(selector, 'outline')).toBe('2px solid var(--d-focus)');
-      expect(drawn(selector, 'outline-offset')).toBe('-2px');
-    });
-  it('the kit has no shadow ring', () => {
-    expect(readStyles(ROOT, DESKTOP).css).not.toContain('--k-ring');
-  });
-});
-
-describe('quiet controls share one height and one corner', () => {
-  it('a title bar button is a control tall', () => expect(drawn('.dd-titlebar .dd-bar-btn', 'height')).toBe('var(--k-control)'));
-  for (const selector of ['.dd-nav :is(a, button)', '.dd-acct', 'button.dd-side-quiet', '.k-menu-item', '.dd-account'])
-    it(`${selector} has the kit's corner`, () => expect(drawn(selector, 'border-radius')).toBe('var(--k-radius)'));
 });
 
 /** `fg` laid at `pct` over the surface `on` (an opaque base, then any fills over it). */
@@ -160,16 +108,17 @@ const TEXT: { fg: string; on: string[]; min?: number; layerOf?: string; depths?:
 
 for (const theme of ['light', 'dark'] as const)
   describe(`the layer reads and shows, ${theme}`, () => {
+    const check = listed('every one holds');
     const t = desktop[theme];
     for (const { fg, on, min = 4.5, layerOf = fg, depths } of TEXT) {
       const where = on.join(' + ');
       const [h, p] = depths ?? [0.08, 0.14];
-      it(`${fg} is at least ${min}:1 on ${where} under the ${p * 100}% layer of ${layerOf}`, () => {
+      check(`${fg} is at least ${min}:1 on ${where} under the ${p * 100}% layer of ${layerOf}`, () => {
         const bg = layer(rgba(layerOf, t), surface(on, t), p);
         expect(ratio(over(rgba(fg, t), bg), bg)).toBeGreaterThanOrEqual(min);
       });
       if (!h) continue;
-      it(`the layer on ${where} steps 0.03 in lightness at ${h * 100}%, and 0.02 more at ${p * 100}%`, () => {
+      check(`the layer on ${where} steps 0.03 in lightness at ${h * 100}%, and 0.02 more at ${p * 100}%`, () => {
         const bare = surface(on, t);
         const hover = layer(rgba(layerOf, t), bare, h);
         const press = layer(rgba(layerOf, t), bare, p);

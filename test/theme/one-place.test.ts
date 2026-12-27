@@ -7,6 +7,7 @@ import { clip, css, oklchToRgba, parseColour, rgbaToOklch } from '../../src/them
 import { deriveDesktop, derivePhone } from '../../src/theme/derive';
 import { BRAND, MONEY, MORE, PALETTE, type Palette, paletteOf } from '../../src/theme/palette';
 import { CONTRAST_FILE, LOOK_FILE, lookCss, TOKENS_FILE } from '../../tools/theme/render';
+import { listed } from '../support/listed';
 
 const read = (file: string) => readFileSync(join(new URL('../..', import.meta.url).pathname, file), 'utf8');
 
@@ -63,10 +64,11 @@ const FAMILY: Record<Base, string[]> = {
 };
 
 describe('one edit to a base moves its whole family', () => {
+  const check = listed('every one holds');
   const now = made(PALETTE);
   for (const [base, hex] of Object.entries({ ...BRAND, ...MONEY, ...MORE }) as [Base, string][])
     for (const turn of [15, 40, 180])
-      it(`${base}, turned ${turn}°`, () => {
+      check(`${base}, turned ${turn}°`, () => {
         const next = made(swap(base, nudge(hex, turn)));
         // The dark and Increase Contrast blocks list only what differs from light, so only the full sets are compared.
         const full = (m: Map<string, string>) => [...m.keys()].filter((name) => !/^(?:dark|more\w+) /.test(name));
@@ -87,6 +89,7 @@ describe('one edit to a base moves its whole family', () => {
 // The user asked for every pink and magenta out of both views (2026-12-26). A hue from magenta round to rose, with colour
 // enough to see; a red starts past it. YNAB 4's own purple flag is outside it.
 describe('no colour is a pink or a magenta', () => {
+  const check = listed('every one holds');
   const pink = (colour: string): boolean => {
     const c = parseColour(colour);
     if (!c) return false;
@@ -95,7 +98,7 @@ describe('no colour is a pink or a magenta', () => {
   };
   it('knows one', () => expect(['#e0409a', '#f7a8c4', '#c2185b', '#d93a35', '#7c66e8', '#faaea4'].map(pink)).toEqual([true, true, true, false, false, false]));
   for (const file of [TOKENS_FILE, CONTRAST_FILE, LOOK_FILE])
-    it(file, () => {
+    check(file, () => {
       const colours = [...read(file).replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/#[\da-f]{3,8}\b|(?:rgba?|oklch)\([^()]*\)/gi)].map(([m]) => m);
       expect(colours.length).toBeGreaterThan(20);
       expect(colours.filter(pink)).toEqual([]);

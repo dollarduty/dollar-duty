@@ -8,6 +8,7 @@
 import { describe, expect, it } from 'vitest';
 import { definitions, parse, parseSelectors, readStyles, resolveTokens } from '../support/css.mjs';
 import { over, ratio, rgba } from '../support/contrast';
+import { listed } from '../support/listed';
 
 type Theme = 'light' | 'dark';
 
@@ -151,11 +152,12 @@ const moreTokens = themes(true);
 
 for (const theme of ['light', 'dark'] as const) {
   describe(`colour contrast, ${theme}`, () => {
+    const check = listed('every one holds');
     for (const { name, fg, opacity, on, min } of PAIRS) {
       const known = KNOWN_FAILURES[`${theme}: ${name}`];
       const accepted = ACCEPTED[`${theme}: ${name}`];
       const floor = accepted?.floor ?? min;
-      it(`${name} is at least ${floor}:1${known ? ` (fails: ${known})` : accepted ? ` (accepted: ${accepted.finding})` : ''}`, () => {
+      check(`${name} is at least ${floor}:1${known ? ` (fails: ${known})` : accepted ? ` (accepted: ${accepted.finding})` : ''}`, () => {
         const [base, ...layers] = on.map((p) => rgba(p, tokens[theme]));
         expect(base[3], `${on[0]} must be opaque`).toBe(1);
         const bg = layers.reduce((under, top) => over(top, under), base);
@@ -176,12 +178,13 @@ for (const theme of ['light', 'dark'] as const) {
 const ENHANCED = 7;
 for (const theme of ['light', 'dark'] as const) {
   describe(`colour contrast, ${theme}, Increase Contrast`, () => {
+    const check = listed('every one holds');
     it('sets its own tokens', () => {
       expect(moreRules.length, `no ${MORE} block in the stylesheet`).toBeGreaterThan(0);
     });
     for (const { name, fg, opacity, on, min } of PAIRS) {
       const floor = min === TEXT ? ENHANCED : min;
-      it(`${name} is at least ${floor}:1`, () => {
+      check(`${name} is at least ${floor}:1`, () => {
         const [base, ...layers] = on.map((p) => rgba(p, moreTokens[theme]));
         const bg = layers.reduce((under, top) => over(top, under), base);
         const [r0, g0, b0, a0] = rgba(fg, moreTokens[theme]);
