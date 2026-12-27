@@ -6,7 +6,7 @@ dist/
 npm/duty.mjs
 storybook-static/
 .wrangler/
-reports/
+/reports/
 # A maintainer's own tools and settings, kept elsewhere.
 /private
 /.claude
