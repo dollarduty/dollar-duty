@@ -4,7 +4,7 @@
 // Chromium only: the touches are real ones, sent through the DevTools protocol.
 import { createServer, type ViteDevServer } from 'vite';
 import { type Browser, type CDPSession, chromium, type Page } from 'playwright';
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 
 let server: ViteDevServer;
 let browser: Browser;
@@ -19,6 +19,11 @@ beforeAll(async () => {
   base = `http://127.0.0.1:${address?.port}`;
   browser = await chromium.launch(process.env.E2E_EXECUTABLE ? { executablePath: process.env.E2E_EXECUTABLE } : {});
 }, 60_000);
+
+// Each test opens a page of its own; left open, they fill the memory of a small machine.
+afterEach(async () => {
+  for (const context of browser?.contexts() ?? []) await context.close();
+});
 
 afterAll(async () => {
   await browser?.close();

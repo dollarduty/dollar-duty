@@ -102,12 +102,12 @@
   white-space: nowrap;
 }
 /* At the largest text sizes a label grows past its column and would be cut to "ʒeted". The column is a size
-   container, so the label shrinks to fit it, and below that keeps the size the text setting gives it. */
+   container, so the label shrinks to fit it in any system's font, and below that keeps the size the text setting gives it. */
 .cat-group .col {
   container-type: inline-size;
 }
 .col-label-fit {
-  font-size: min(1em, 21cqi);
+  font-size: min(1em, 20cqi);
 }
 
 /* The hidden categories' header at the foot: a group's columns, in the secondary ink with no band, so it is not read as a

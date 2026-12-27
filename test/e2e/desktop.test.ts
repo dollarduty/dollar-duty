@@ -3,7 +3,7 @@
 // Chromium. On the app's one dev server (vite.config.ts), which serves the desktop at its own paths.
 import { createServer, type ViteDevServer } from 'vite';
 import { type Browser, chromium, type Page, webkit } from 'playwright';
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 
 /** A fixed day in the demo's November 2026, so the month the demo opens on doesn't follow the calendar. */
 const DEMO_NOW = new Date('2026-11-15T12:00:00');
@@ -21,6 +21,11 @@ beforeAll(async () => {
   const engine = process.env.E2E_BROWSER === 'chromium' ? chromium : webkit;
   browser = await engine.launch(process.env.E2E_EXECUTABLE ? { executablePath: process.env.E2E_EXECUTABLE } : {});
 }, 60_000);
+
+// Each test opens a page of its own; left open, they fill the memory of a small machine.
+afterEach(async () => {
+  for (const context of browser?.contexts() ?? []) await context.close();
+});
 
 afterAll(async () => {
   await browser?.close();

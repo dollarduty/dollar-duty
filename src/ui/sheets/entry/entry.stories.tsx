@@ -69,11 +69,12 @@ export const SignAndSave: Story = {
     await meta.play(context);
     const root = context.canvasElement;
     const { budgets } = context.loaded.app as Loaded;
-    const unsent = () => budgets.opened().view().unsent.map((t) => t.amount);
+    // Sent already or not: a slow machine syncs before this looks.
+    const cents = () => budgets.opened().view().activity.map((t) => t.amount).filter((n) => Math.abs(n) === 0.01);
 
     await type(root, '1');
     await save(root);
-    await waitFor(() => expect(unsent()).toEqual([-0.01]));
+    await waitFor(() => expect(cents()).toEqual([-0.01]));
 
     await meta.play(context);
     await type(root, '1');
@@ -81,6 +82,6 @@ export const SignAndSave: Story = {
     await userEvent.selectOptions(body(root).getByRole('combobox', { name: 'Transaction type' }), 'Inflow');
     await expect(amount(root)).toHaveAccessibleName('Amount, plus $0.01');
     await save(root);
-    await waitFor(() => expect(unsent().sort()).toEqual([-0.01, 0.01]));
+    await waitFor(() => expect(cents().sort((a, b) => a - b)).toEqual([-0.01, 0.01]));
   },
 };

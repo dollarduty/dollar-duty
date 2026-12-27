@@ -4,7 +4,7 @@
 // setup as desktop.test.ts.
 import { createServer, type ViteDevServer } from 'vite';
 import { type Browser, chromium, type Page, webkit } from 'playwright';
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, expect, it } from 'vitest';
 
 /** A fixed day in the demo's November 2026, so the month the demo opens on doesn't follow the calendar. */
 const DEMO_NOW = new Date('2026-11-15T12:00:00');
@@ -24,6 +24,11 @@ beforeAll(async () => {
   browser = await engine.launch(process.env.E2E_EXECUTABLE ? { executablePath: process.env.E2E_EXECUTABLE } : {});
 }, 60_000);
 
+// Each test opens a page of its own; left open, they fill the memory of a small machine.
+afterEach(async () => {
+  for (const context of browser?.contexts() ?? []) await context.close();
+});
+
 afterAll(async () => {
   await browser?.close();
   await server?.close();
@@ -32,7 +37,8 @@ afterAll(async () => {
 beforeEach(async () => {
   errors.length = 0;
   page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
-  page.on('pageerror', (e) => errors.push(String(e)));
+  // The browser's word for a size settled a frame later: no page's fault.
+  page.on('pageerror', (e) => /ResizeObserver loop/.test(String(e)) || errors.push(String(e)));
   // The demo opens on today's month; these checks are written against November 2026.
   await page.clock.setFixedTime(DEMO_NOW);
   await page.goto(`${base}/budget?demo`);

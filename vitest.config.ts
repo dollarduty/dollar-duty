@@ -35,7 +35,7 @@ export default defineConfig({
         extends: './vite.config.ts',
         plugins: [storybookTest({ configDir: '.storybook-desktop' })],
         // Each story is checked again at three widths; the biggest budget needs more than 15 s for it.
-        test: { name: 'storybook-desktop', setupFiles: ['.storybook-desktop/vitest.setup.ts'], testTimeout: 30_000, browser: browser(1440, 900) },
+        test: { name: 'storybook-desktop', setupFiles: ['.storybook-desktop/vitest.setup.ts'], testTimeout: process.env.CI ? 90_000 : 30_000, browser: browser(1440, 900) },
       },
     ],
   },

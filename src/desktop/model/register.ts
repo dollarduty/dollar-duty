@@ -276,5 +276,5 @@ export function categoryLabel(t: Pick<Transaction, 'categoryId' | 'category' | '
  */
 export function amountColumnWidth(figures: readonly string[]): string {
   const longest = figures.reduce((n, f) => Math.max(n, f.length), 0);
-  return `clamp(6rem, calc(${longest} * 0.56rem + 20px), 8.75rem)`;
+  return `clamp(6rem, calc(${longest} * 0.56rem + 20px), 9.25rem)`;
 }

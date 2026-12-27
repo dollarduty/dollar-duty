@@ -39,6 +39,8 @@ export function engineFigures(view: BudgetView): Set<string> {
     for (const n of [m.notBudgetedLastMonth, m.availableToBudget, m.remaining, m.outflows, -m.outflows]) add(n);
     for (const n of [m.overspentLastMonth, -m.overspentLastMonth, m.income, m.budgeted, -m.budgeted]) signed(n);
     signed(m.notBudgetedLastMonth);
+    // The inspector's "Left over from last month" with no category picked: the whole month's.
+    add(m.remaining - m.budgeted - m.outflows);
     for (const v of Object.values(m.categories)) {
       for (const n of v.slice(0, 3) as number[]) add(n);
       // The inspector's "Left over from last month": what Available started the month with.

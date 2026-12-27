@@ -31,5 +31,6 @@ jobs:
       - run: npm ci
       # Stories play in Chromium; the browser tests use WebKit, the engine of Safari on the iPhone.
       - run: npx playwright install --with-deps chromium webkit
+      - run: .github/fonts/install.sh
       - run: npm run test:stories
       - run: npm run test:e2e
