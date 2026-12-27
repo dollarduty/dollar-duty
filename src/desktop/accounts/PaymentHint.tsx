@@ -1,6 +1,6 @@
 // Under a card's payment (Record payment): what is set aside and what the card owes, each a press away from being the
 // amount, and one line more only when there is something to know (paymentNote).
-import { CARD_PAYMENT_WORDS as WORDS, type CardPayment, paymentNote } from '../../engine/budget';
+import { CARD_PAYMENT_WORDS as WORDS, type CardPayment, paymentNote } from '../../engine/budget/plan';
 import { useView } from '../data/context';
 import { Button } from '../kit';
 import { Money } from '../ui/Money';

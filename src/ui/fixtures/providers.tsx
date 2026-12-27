@@ -2,7 +2,7 @@
 // remember, the budgets, the open budget), in the same order, and the page's .app frame. Keep it in step with App: a
 // screen that works here and not there would make the story a lie. Only stories import this (test/architecture.test.ts).
 import { type ReactNode, useEffect, useState } from 'react';
-import type { Budgets, BudgetView, OpenBudget } from '../../engine/budget';
+import type { Budgets, BudgetView, OpenBudget } from '../../engine/budget/session';
 import { BudgetProvider, createUiMemory, DeviceProvider, OpenBudgetProvider, UiMemoryProvider } from '../context';
 import type { Device } from './demo';
 

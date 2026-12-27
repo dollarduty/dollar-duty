@@ -2,7 +2,7 @@
 // Desktop only hands out A..Z and reads one-character device files.
 import { describe, expect, it } from 'vitest';
 import { CLIENT_ID, exchange, type MemoryIO, ReplacedError } from '../../src/engine/sync';
-import { deviceIdentity } from '../../src/engine/budget/journal';
+import { deviceIdentity } from '../../src/engine/budget/session/journal';
 import { MemoryJournal } from '../support/journal';
 import { backupName, parseBackupName } from '../../src/engine/sync/backups';
 import { diffFileName, parseDiffFileName } from '../../src/engine/sync/formats';

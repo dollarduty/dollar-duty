@@ -1,7 +1,7 @@
 # The Spending report's rules
 
-What the figures on the Spending report must hold, on the desktop and the phone. The code is `src/engine/budget/spending.ts`
-(comparisons) over `src/engine/budget/reports.ts` (what is counted). Cut down on 2026-12-23 from the redesign spec of
+What the figures on the Spending report must hold, on the desktop and the phone. The code is `src/engine/budget/reports/spending.ts`
+(comparisons) over `src/engine/budget/reports/reports.ts` (what is counted). Cut down on 2026-12-23 from the redesign spec of
 2026-11-30; the layout has changed since, so for the screens read the code.
 
 ## Always true

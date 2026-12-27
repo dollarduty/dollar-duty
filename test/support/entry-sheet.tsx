@@ -2,7 +2,9 @@
 // does, and `save` gives back the change the sheet then hands to the app.
 import { act, render } from './render';
 import { vi } from 'vitest';
-import type { Change, Saved, Transaction } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
+import type { Saved } from '../../src/engine/budget/session';
+import type { Transaction } from '../../src/engine/budget/model';
 import { EntrySheet } from '../../src/ui/sheets/entry/entry';
 import { withBudget } from './provider';
 

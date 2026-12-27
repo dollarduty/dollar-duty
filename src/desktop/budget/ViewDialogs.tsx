@@ -1,4 +1,4 @@
-// Custom views' dialogs (engine/budget/custom-views.ts), as new YNAB's: New Custom View and Edit Custom View (a name and
+// Custom views' dialogs (engine/budget/plan/custom-views.ts), as new YNAB's: New Custom View and Edit Custom View (a name and
 // the categories to list), and Manage Views (the chips' order, and each view's Edit and Delete). Saved for every device
 // of the budget (OpenBudget.setViews); a refusal (offline, Dropbox) is shown in the dialog and nothing changed.
 //
@@ -6,7 +6,7 @@
 // searched; a new view starts from the categories picked in the table; and Manage Views reorders by keyboard as well as
 // by dragging.
 import { useId, useMemo, useState } from 'react';
-import { type CustomView, type CustomViewValue, customViewId, FILTERS, type FilterId, newViewId, VIEW_NAME_MAX, VIEW_WORDS, type ViewChoice, viewCategories, viewChoice, viewProblem } from '../../engine/budget';
+import { type CustomView, type CustomViewValue, customViewId, FILTERS, type FilterId, newViewId, VIEW_NAME_MAX, VIEW_WORDS, type ViewChoice, viewCategories, viewChoice, viewProblem } from '../../engine/budget/plan';
 import { useOpenBudget, useView } from '../data/context';
 import { Button, Dialog, IconButton, Paragraph, SortableList, Stack, TextField } from '../kit';
 import { categoryMatches } from '../model/category-search';
@@ -83,7 +83,7 @@ export function ViewEditor({ editing, preset = [], onSaved, onClose }: { editing
   const save = async () => {
     const refused = viewProblem(name, count, others);
     if (refused) return setProblem(refused);
-    const id = editing?.id ?? newViewId();
+    const id = editing?.id ?? newViewId(Math.random);
     const value: CustomViewValue = { name: name.trim(), groups: [...picks.groups], categories: [...picks.categories] };
     setBusy(true);
     setProblem('');

@@ -1,7 +1,8 @@
 // The Schedules page's editor (Actual's ScheduleDetails) on desktop's scheduled transactions: the same fields as the
 // new-transaction row (model/register.ts's NewRow) and how often it comes. What it sends is what the phone's entry
 // sheet sends for a schedule: { addSchedule } or { editSchedule, set }, the transaction's fields without cleared.
-import type { Change, Currency, Frequency, Scheduled } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import type { Currency, Frequency, Scheduled } from '../../engine/budget/model';
 import { amountText, saveSchedule } from '../../engine/edit';
 import { addChange, blankRow, type NewRow, type RegisterLists } from './register';
 

@@ -1,7 +1,7 @@
 // The categories picked on the budget page, as new YNAB picks them: a click on a name picks it alone, its checkbox adds or
 // takes it away, a group's checkbox all of the group's at once. One picked, the inspector shows it; more, what they
 // add up to (Inspector.tsx SelectionInspector). Kept in the order picked, so the first stays first.
-import { type Currency, type Month, roundAmount } from '../../engine/budget';
+import { type Currency, type Month, roundAmount } from '../../engine/budget/model';
 import { groupTotals } from './budget-grid';
 
 /** Every one of `ids` added (on) or taken away (off). */

@@ -3,7 +3,7 @@
 // two always show (All and the chosen one, when only two fit), and the chosen filter always shows as a chip.
 import { describe, expect, it } from 'vitest';
 import { chipsShown } from '../../src/desktop/budget/BudgetFilter';
-import type { FilterId } from '../../src/engine/budget';
+import type { FilterId } from '../../src/engine/budget/plan';
 
 const order: FilterId[] = ['all', 'overspent', 'underfunded', 'overfunded', 'available', 'snoozed'];
 const widths = [30, 80, 90, 85, 75, 70];

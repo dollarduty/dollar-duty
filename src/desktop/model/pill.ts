@@ -1,7 +1,8 @@
 // What a category's Available pill says beyond its figure: its colour, read as a state (pillState), and that state in
 // words (pillTip), for the pill's tooltip and a screen reader. Overspent pills say which kind in words as well as by
 // colour and mark (CategoryTable BalancePill), so yellow and red are never told apart by hue alone (WCAG 1.4.1).
-import { type Bills, balanceKind, type Currency, RULES_WORDS, TARGET_WORDS, type TargetProgress } from '../../engine/budget';
+import { type Bills, balanceKind, type Currency, RULES_WORDS, type TargetProgress } from '../../engine/budget/model';
+import { TARGET_WORDS } from '../../engine/budget/plan';
 
 /** What a target still asks of the month, when it asks (not snoozed, not met). */
 const shortBy = (t: TargetProgress | undefined): number | undefined => (t?.state === 'underfunded' ? t.underfunded : undefined);

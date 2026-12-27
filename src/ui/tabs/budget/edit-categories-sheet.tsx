@@ -4,7 +4,9 @@
 // opens a row's details (hide, move, add to it). Hidden categories are listed last, to show again. Each change is made
 // as it is done; Done only closes the sheet.
 import { useRef, useState } from 'react';
-import { type Category, type CategoryGroup, categoryNameProblem, type Change, HIDE_CATEGORY, HIDE_GROUP, type Saved } from '../../../engine/budget';
+import type { Category, CategoryGroup } from '../../../engine/budget/model';
+import { categoryNameProblem, type Change, HIDE_CATEGORY, HIDE_GROUP } from '../../../engine/budget/changes';
+import type { Saved } from '../../../engine/budget/session';
 import { ActionSheet, Check, type IosNavStack, type IosSheet, Section, useElementEvent, ConfirmButton } from '../../kit';
 import { askCategory, askGroup, type Confirm, EditList } from './edit-list';
 import { failureWords } from '../../../engine/words/problem';

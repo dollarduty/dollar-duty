@@ -3,7 +3,8 @@
 // The files go where desktop puts them, the Exports folder beside the budget in Dropbox; Share… hands them on as well,
 // and is the way out when Dropbox can't be reached.
 import { useRef, useState } from 'react';
-import type { ExportFile, ExportKind, ExportView, OpenBudget } from '../../../engine/budget';
+import type { ExportFile, ExportKind, ExportView } from '../../../engine/budget/reports';
+import type { OpenBudget } from '../../../engine/budget/session';
 import { type IosSheet, Section, shareFiles, useElementEvent, CloseButton } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
 

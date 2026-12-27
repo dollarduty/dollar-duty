@@ -5,8 +5,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/log';
-import { record } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
+import { record } from '../../src/engine/budget/changes/record';
 import { type BankAccount, bankFileAccount, defaultChoices, importPlan } from '../../src/engine/edit';
 import { readAccountSet } from '../../src/engine/edit/bank';
 import type { Entity } from '../../src/engine/sync';

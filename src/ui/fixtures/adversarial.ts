@@ -3,7 +3,8 @@
 // gives the entities to add. The empty budget is the one Create New Budget makes (golden:create holds it to desktop's).
 // Only stories import this (test/architecture.test.ts).
 import { createDemoEnv, DEMO_BUDGET } from '../../adapters/browser/demo';
-import { type Budgets, createBudgets, dayAt, SPLIT, transferPartnerId, transferPayeeId } from '../../engine/budget';
+import { type Budgets, createBudgets } from '../../engine/budget/session';
+import { dayAt, SPLIT, transferPartnerId, transferPayeeId } from '../../engine/budget/model';
 import { HIDDEN_MASTER, hiddenCategoryName } from '../../engine/core/schema';
 import type { BrowseIO } from '../../engine/sync';
 import { type Device, ready } from './demo';

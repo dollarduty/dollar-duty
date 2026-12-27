@@ -3,7 +3,8 @@
 // its next occurrence now, skips it, moves it to another account, or deletes the schedule (desktop's own actions). A split with a transfer line is
 // moved to another account in YNAB 4.
 import { useRef, useState } from 'react';
-import { FREQUENCY_NAMES, REMINDER_WORDS, type Scheduled } from '../../engine/budget';
+import { FREQUENCY_NAMES, type Scheduled } from '../../engine/budget/model';
+import { REMINDER_WORDS } from '../../engine/budget/view';
 import { useChange, useView } from '../data/context';
 import { numericDate } from '../model/months';
 import { Money } from '../ui/Money';

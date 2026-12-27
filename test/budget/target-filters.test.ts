@@ -2,7 +2,7 @@
 // and a category with no target is in none of them. Desktop offers them only to a budget that has targets, so a budget
 // without any (every YNAB 4 budget) keeps the chips it had.
 import { describe, expect, it } from 'vitest';
-import { FILTERS, passesFilter } from '../../src/engine/budget/filters';
+import { FILTERS, passesFilter } from '../../src/engine/budget/plan/filters';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { TargetProgress } from '../../src/engine/core/targets';
 import { desktopFilters, shownFilter } from '../../src/desktop/budget/BudgetFilter';

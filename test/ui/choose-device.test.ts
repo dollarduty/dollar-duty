@@ -4,7 +4,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { expect, it, vi } from 'vitest';
-import type { Adoptable } from '../../src/engine/budget';
+import type { Adoptable } from '../../src/engine/budget/session';
 import { ChooseDevice } from '../../src/ui/tabs/budget/choose-device';
 
 const devices: Adoptable[] = [{ deviceGUID: 'G-B', letter: 'B', name: 'iPhone', knowledge: 'A-3,B-7' }];

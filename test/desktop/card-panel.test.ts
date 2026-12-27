@@ -2,7 +2,7 @@
 // two months with a payment, a refund and more rows than a register lists. Made-up fixture figures only.
 import { describe, expect, test } from 'vitest';
 import { cardMonth, shortToPayOff } from '../../src/desktop/model/card-month';
-import type { Account, Transaction } from '../../src/engine/budget';
+import type { Account, Transaction } from '../../src/engine/budget/model';
 
 const accounts = [
   { id: 'card', type: 'CreditCard', onBudget: true, balance: -100 },

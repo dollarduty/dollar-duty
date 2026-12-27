@@ -2,7 +2,7 @@
 // side, then the number format and the date format. New Budget, the imports and Settings all show this one block; the
 // phone's is src/ui/sheets/pickers/format-rows.tsx, with the same menus and words (engine/edit/formats.ts).
 import { type ReactNode, useId } from 'react';
-import { CURRENCIES, currencyOf, type NumberFormat, type Placement } from '../../engine/budget';
+import { CURRENCIES, currencyOf, type NumberFormat, type Placement } from '../../engine/budget/model';
 import { currencyOfFormats, DATE_OPTIONS, dateFormatOf, FORMAT_WORDS, type Formats, NUMBER_OPTIONS, placementOptions, withCurrency, withDates, withNumbers, ynab4Note } from '../../engine/edit';
 import { Icon } from '../kit';
 

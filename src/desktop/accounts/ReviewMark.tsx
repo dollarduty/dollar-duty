@@ -2,7 +2,8 @@
 // its own column (the register's second, as new YNAB's), that opens Approve and Reject (Unmatch for a matched pair). Its words, on hover and to a
 // screen reader, are the phone's (engine/words/review.ts). It replaces the line under each row the register had.
 import { useRef, useState } from 'react';
-import type { Change, Transaction } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import type { Transaction } from '../../engine/budget/model';
 import { unmatchChange } from '../../engine/edit';
 import { approvable, REVIEW, rejectable } from '../../engine/words/review';
 import { Icon, Menu, Popover } from '../kit';

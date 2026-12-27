@@ -1,7 +1,7 @@
 // The account a new transaction starts in is chosen per budget and kept on this phone. It stays with its
 // budget, survives signing out, and the one global default an earlier version kept moves to the budget open at the time.
 import { describe, expect, it } from 'vitest';
-import { withDefaultAccount } from '../../src/engine/budget/journal';
+import { withDefaultAccount } from '../../src/engine/budget/session/journal';
 import { BUDGET } from '../support/fixture';
 import { add, offlinePhone } from '../support/phone';
 import { sampleBudget } from '../support/sample-budget';

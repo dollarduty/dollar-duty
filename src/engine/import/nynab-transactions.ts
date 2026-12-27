@@ -1,6 +1,6 @@
 // A new-YNAB budget's transactions, transfers and splits, written as the screens' own writers write them.
-import { FIELDS } from '../budget/fields';
-import type { Draft, Line } from '../budget/values';
+import { FIELDS } from '../budget/changes';
+import type { Draft, Line } from '../budget/model';
 import type { NynabSubtransaction, NynabTransaction } from '../core/nynab-types';
 import { ACCOUNT_TYPES, IMMEDIATE_INCOME, preYnabDebtCategoryId, STARTING_BALANCE_PAYEE, transferPartnerId } from '../core/schema';
 import type { Entity } from '../sync';

@@ -1,8 +1,8 @@
 // The Reports page's charts draw the report's own rows: the ranking, the month totals, income against spending, and
 // net worth, from desktop's reports over a small budget.
 import { describe, expect, test } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, reportChoices } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, reportChoices } from '../../src/engine/budget/reports/reports';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Entity } from '../../src/engine/sync';
 import { defaultFilter, monthly, ranked } from '../../src/desktop/model/reports';

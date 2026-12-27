@@ -3,7 +3,9 @@
 // adjustment for any difference. A liability's balance is entered as what is owed, unless it is overpaid. Find Matches
 // offers the uncleared transactions that add up to the difference, as the desktop's reconcile bar does.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Account, Change, Currency, Saved, Transaction } from '../../../engine/budget';
+import type { Account, Currency, Transaction } from '../../../engine/budget/model';
+import type { Change } from '../../../engine/budget/changes';
+import type { Saved } from '../../../engine/budget/session';
 import { adjustBalanceChange, clearedThrough, isLiability, MATCH_WORDS, reconcileChange, reconcileDifference, reconcileMatches, typedBalance } from '../../../engine/edit';
 import { ActionSheet, ConfirmButton, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';

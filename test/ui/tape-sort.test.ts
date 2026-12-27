@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget/index';
+import type { Transaction } from '../../src/engine/budget/model';
 import { CategoryTransactionsSheet, byLargest, tape } from '../../src/ui/tabs/budget/category-transactions-sheet';
 import { category, currency, monthOf } from '../support/plan';
 import { clearPhone, withBudget } from '../support/provider';

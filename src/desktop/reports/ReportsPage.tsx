@@ -3,8 +3,8 @@
 // categorical pair, stepped for the dark theme; amounts and labels stay in text colours.
 import { type ReactNode, useId, useMemo, useRef, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, LabelList, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { AGE_OF_MONEY_WORDS, REPORT_NAMES, type Report, type ReportChoices, type ReportFilter, type ReportKind, type ReportRow } from '../../engine/budget';
-import { type FilterList, isPayee, listKey, listLabel, payeeItems, shows, toggleAll, toggleShown } from '../../engine/budget/report-filter';
+import { AGE_OF_MONEY_WORDS } from '../../engine/budget/view';
+import { type FilterList, isPayee, listKey, listLabel, payeeItems, type Report, REPORT_NAMES, type ReportChoices, type ReportFilter, type ReportKind, type ReportRow, shows, toggleAll, toggleShown } from '../../engine/budget/reports';
 import type { ReportState } from '../model/routes';
 import { navigate, replaceRoute, useRoute } from '../ui/router';
 import { AgeOfMoneyReport } from './AgeOfMoneyReport';

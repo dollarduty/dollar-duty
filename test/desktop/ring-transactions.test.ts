@@ -2,9 +2,9 @@
 // category, group and payee lenses their amounts add up to the row exactly (split lines, refunds and negative nets
 // included), newest first, and a click on the selected row toggles it off.
 import { describe, expect, test } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, type ReportFilter, reportItems } from '../../src/engine/budget/reports';
-import { figures, lensRows, type Period, sliceLines } from '../../src/engine/budget/spending';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, type ReportFilter, reportItems } from '../../src/engine/budget/reports/reports';
+import { figures, lensRows, type Period, sliceLines } from '../../src/engine/budget/reports/spending';
 import { currencyOf, roundAmount } from '../../src/engine/core/currency';
 import { HIDDEN_MASTER, IMMEDIATE_INCOME, SPLIT } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';

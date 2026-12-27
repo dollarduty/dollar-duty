@@ -1,8 +1,8 @@
-// Days of Buffering (src/engine/budget/days-of-buffering.ts) on made-up entities: Toolkit for YNAB's definition of
+// Days of Buffering (src/engine/budget/view/days-of-buffering.ts) on made-up entities: Toolkit for YNAB's definition of
 // on-budget balances, excluded transfers and starting balances, lookback window, minimum history and rounding.
 import { describe, expect, it } from 'vitest';
-import { DAYS_OF_BUFFERING_LOOKBACK, daysOfBuffering, type DaysOfBufferingAccount } from '../../src/engine/budget/days-of-buffering';
-import { readBudget } from '../../src/engine/budget/view';
+import { DAYS_OF_BUFFERING_LOOKBACK, daysOfBuffering, type DaysOfBufferingAccount } from '../../src/engine/budget/view/days-of-buffering';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (id: string, date: string, amount: number, extra: Partial<Entity> = {}): Entity => ({

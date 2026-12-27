@@ -1,8 +1,8 @@
 // What the inspector does with the categories picked on the budget page: Quick Budget for those alone (the change's
 // categoryIds), and overspending covered among them (engine/edit coverAmong, the coverAmong change), one Undo each.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import { coverAmong, quickBudgetChange } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 

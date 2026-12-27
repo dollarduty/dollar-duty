@@ -3,7 +3,7 @@
 // and pasting keep working with either, and the files Dollar Duty writes (CSV, QIF) keep the hyphen they always had.
 import { describe, expect, it } from 'vitest';
 import { currencyOf } from '../../src/engine/core/currency';
-import { summaryPart } from '../../src/engine/budget/summary';
+import { summaryPart } from '../../src/engine/budget/plan/summary';
 
 const MINUS = '−';
 

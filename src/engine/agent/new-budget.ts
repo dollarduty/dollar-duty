@@ -2,7 +2,7 @@
 // every budget starts with, and the formats money and dates are written in, from this computer's language unless a
 // currency is named. Only what YNAB 4 offers, so desktop opens what is made. Whose rules its numbers follow is settled by
 // Budgets.newBudgetRules, and making the budget itself is the host's (Budgets.create).
-import type { NewBudget } from '../budget';
+import type { NewBudget } from '../budget/session';
 import { currencyCultureFor, desktopCultureFor } from '../core/desktop-cultures';
 import { newBudgetChoices, STARTER_CATEGORIES } from '../edit';
 

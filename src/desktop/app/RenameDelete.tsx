@@ -2,7 +2,7 @@
 // Each says what it does to the budget's other devices before it does it; a refusal (a name desktop refuses, no
 // connection) is shown in the dialog, and nothing changed.
 import { useState } from 'react';
-import { budgetNameProblem } from '../../engine/budget';
+import { budgetNameProblem } from '../../engine/budget/changes';
 import { deleteWords, RENAME_NOTE } from '../../engine/words/budget-file';
 import { waitingWords } from '../../engine/words/receipt';
 import { useBudgets, useView } from '../data/context';

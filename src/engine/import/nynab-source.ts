@@ -1,14 +1,14 @@
 // A new-YNAB budget as its conversion reads it: the rows that aren't deleted, in order, the groups that are its own, and
 // the ids each one gets in the YNAB 4 budget made from it. The steps (nynab-structure.ts, nynab-transactions.ts,
 // nynab-check.ts) each take one Conversion and add to it.
-import { context } from '../budget/records';
+import { context } from '../budget/changes';
 import { decimalDigits } from '../core/currency';
 import { desktopCulture } from '../core/desktop-cultures';
 import type { Rules } from '../core/math';
 import type { ImportFormats, NynabAccount, NynabAccountType, NynabBudget, NynabCategory, NynabCategoryGroup, NynabFlag, NynabMonth, NynabScheduled, NynabSubtransaction, NynabTransaction } from '../core/nynab-types';
 import { type AccountType, DEFERRED_INCOME, IMMEDIATE_INCOME, isCardType } from '../core/schema';
 import { Replica } from '../sync';
-import type { Ctx, Draft } from '../budget/values';
+import type { Ctx, Draft } from '../budget/model';
 import { INTEREST_PAYEE, loanCharges } from './nynab-loans';
 import type { ImportProgress, ImportStage } from './progress';
 

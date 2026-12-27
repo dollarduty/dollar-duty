@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { Status } from '../../../engine/budget';
+import type { Status } from '../../../engine/budget/session';
 import { syncLine } from './sync-line';
 
 export { isQuiet } from './sync-line';

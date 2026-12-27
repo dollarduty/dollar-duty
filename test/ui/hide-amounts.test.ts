@@ -4,7 +4,7 @@
 import '../support/dom';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import type { Target, TargetProgress } from '../../src/engine/budget';
+import type { Target, TargetProgress } from '../../src/engine/budget/model';
 import { useHideAmounts, usePaintHideAmounts } from '../../src/ui/context/hide-amounts';
 import { TargetCard } from '../../src/ui/tabs/budget/target-page';
 import { currency } from '../support/plan';

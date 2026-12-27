@@ -1,6 +1,6 @@
 // The pages Settings pushes, by name: the budget's settings, appearance, help, the list of budgets, then Dropbox folders by path.
 import { type ReactNode, type RefObject, useSyncExternalStore } from 'react';
-import type { BudgetView } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
 import { BANK_WORDS } from '../../../engine/edit';
 import { FEEDBACK_SEND } from '../../../feedback/send';
 import { budgetEntry } from '../../../views/budget-actions';

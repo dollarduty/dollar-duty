@@ -1,8 +1,8 @@
-// Editing an account (src/engine/budget/record.ts, fields.ts) as desktop's account editor does (AccountEditTooltip):
+// Editing an account (src/engine/budget/changes/record.ts, fields.ts) as desktop's account editor does (AccountEditTooltip):
 // a rename carries its transfer payee and Pre-YNAB Debt category along, and hiding switches its transfer payee off.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const DEBT = 'Category/PreYNABDebt/VISA';

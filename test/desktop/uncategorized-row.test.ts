@@ -2,8 +2,7 @@
 // among it) was in the header's Available but in no row, so the rows didn't add up to the header. The page now lists
 // the row whenever a month shown has uncategorised activity or money, as the phone does (budget-view.ts).
 import { describe, expect, test } from 'vitest';
-import type { CategoryGroup, Month } from '../../src/engine/budget';
-import { UNCATEGORIZED } from '../../src/engine/budget';
+import { type CategoryGroup, type Month, UNCATEGORIZED } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { cellOf, groupTotals, showsUncategorized } from '../../src/desktop/model/budget-grid';
 

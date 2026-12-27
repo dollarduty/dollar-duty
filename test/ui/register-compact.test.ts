@@ -7,7 +7,7 @@ import '../support/dom';
 import { render } from '../support/render';
 import { act, createElement } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { Currency, Scheduled, Transaction } from '../../src/engine/budget';
+import type { Currency, Scheduled, Transaction } from '../../src/engine/budget/model';
 import { ScheduledSection } from '../../src/ui/sheets/entry/scheduled-section';
 import { byMonth, rowDay } from '../../src/ui/kit/days';
 import { regDetail } from '../../src/ui/tabs/accounts/accounts-view';

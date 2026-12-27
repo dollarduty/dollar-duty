@@ -1,6 +1,6 @@
 import './styles.css';
 import { createRoot } from 'react-dom/client';
-import { createBudgets } from './engine/budget';
+import { createBudgets } from './engine/budget/session';
 import { createEnv, missingBrowserFeatures, renderUnsupportedBrowser } from './adapters/browser';
 import { installIos, installStatusBar } from './ui/kit';
 import { startAppearance } from './ui/shell/appearance';

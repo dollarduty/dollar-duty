@@ -1,9 +1,9 @@
-// Desktop's register search (src/engine/budget/search.ts), case by case against what RegisterSearchItem and its
+// Desktop's register search (src/engine/budget/view/search.ts), case by case against what RegisterSearchItem and its
 // searchItems do with the same text.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { parseSearchDate } from '../../src/engine/budget/search';
-import { categorySearch, searchRows } from '../../src/engine/budget/view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { parseSearchDate } from '../../src/engine/budget/view/search';
+import { categorySearch, searchRows } from '../../src/engine/budget/view/view';
 
 import { budget } from '../support/search-budget';
 

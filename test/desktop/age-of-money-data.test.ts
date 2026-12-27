@@ -1,7 +1,7 @@
 // Age of Money's presentation data: its windows, leading months without a figure and the slice and average the chart
 // draws. Made-up days only, as every report test.
 import { describe, expect, test } from 'vitest';
-import { AGE_OF_MONEY_WORDS } from '../../src/engine/budget';
+import { AGE_OF_MONEY_WORDS } from '../../src/engine/budget/view';
 import { AGE_OF_MONEY_REPORT_WORDS, AGE_OF_MONEY_WINDOWS, ageOfMoneyReport, ageOfMoneySlice } from '../../src/engine/words/age-of-money-report';
 
 const month = (n: number) => `2026-${String(n).padStart(2, '0')}`;

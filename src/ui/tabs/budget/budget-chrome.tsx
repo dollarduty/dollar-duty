@@ -1,6 +1,6 @@
 // The Budget bar's extra controls: the filter button with its sheet of views. The "…" menu is the kit's (bar-menu.tsx).
 import { SlideUp, useBack } from '../../kit';
-import { type CustomViews, customViewId, VIEW_WORDS, type ViewChoice } from '../../../engine/budget';
+import { type CustomViews, customViewId, VIEW_WORDS, type ViewChoice } from '../../../engine/budget/plan';
 import { FILTERS, type FilterId, TARGET_FILTERS } from './budget-view';
 
 const Check = () => (

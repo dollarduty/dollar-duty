@@ -3,7 +3,8 @@
 // results for “payee: Shop”", with their total. As the person types, desktop's drop-down offers the filters that fit
 // the term being typed; tapping one puts it in the search.
 import { type PointerEvent as ReactPointerEvent, useMemo, useRef, useState } from 'react';
-import { type MonthRange, type OpenBudget, type Results, type SearchSuggestion, withSuggestion } from '../../../engine/budget';
+import { type MonthRange, type Results, type SearchSuggestion, withSuggestion } from '../../../engine/budget/view';
+import type { OpenBudget } from '../../../engine/budget/session';
 import { type IosSheet, useElementEvent } from '../../kit';
 import { DatesPage, datePresets, datesLabel, monthsOf } from './month-range';
 

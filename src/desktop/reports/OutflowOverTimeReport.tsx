@@ -1,14 +1,14 @@
 // Outflow Over Time, after Toolkit for YNAB's report of that name: one line per month, the x-axis the day of the month
 // (1–31), daily or cumulative, with an optional average-of-N-months dashed line (Actual's Spending Analysis draws its
 // average the same way). Toolkit's scheduled-transaction forecast is left out. The figures come from the spending
-// report's own items (engine/budget/reports.ts reportItems), so refunds count against outflow and transfers between
-// budget accounts are left out as Spending Breakdown leaves them; the pure arithmetic is engine/budget/outflow-over-time.ts.
+// report's own items (engine/budget/reports/reports.ts reportItems), so refunds count against outflow and transfers between
+// budget accounts are left out as Spending Breakdown leaves them; the pure arithmetic is engine/budget/reports/outflow-over-time.ts.
 // Layout, card, tooltip and table styles are the shared report ones (reports.css); no inspector.
 import { type CSSProperties, type ReactNode, useMemo, useState } from 'react';
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
 import type { TooltipContentProps } from 'recharts';
-import { addMonths, outflowOverTime, type ReportChoices, type ReportFilter } from '../../engine/budget';
-import { listKey } from '../../engine/budget/report-filter';
+import { addMonths } from '../../engine/budget/model';
+import { listKey, outflowOverTime, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { useOpenBudget, useView } from '../data/context';
 import { Button, Select } from '../kit';
 import { monthName, shortMonthName } from '../model/months';

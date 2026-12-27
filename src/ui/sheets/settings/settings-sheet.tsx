@@ -1,7 +1,7 @@
 // Settings, as a sheet opened from the gear on the Activity tab (like most iOS apps), rather than a
 // toggle at the bottom of a list. Signing out asks first, from the bottom, and offers to sync what waits.
 import { useEffect, useRef, useState } from 'react';
-import type { BudgetView } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
 import { discardWarning } from '../../../engine/words/receipt';
 import { ActionSheet, CloseButton, type IosNavStack, type IosSheet, useElementEvent } from '../../kit';
 import { SettingsHome } from './settings-home';

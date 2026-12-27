@@ -3,7 +3,8 @@
 // from the months before. Setting every budget to zero replaces the month's amounts, so it asks in a dialog that says so;
 // the other fills ask in a question hung from the bolt.
 import { useRef, useState } from 'react';
-import { addMonths, type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOptions, autoAssignQuestion, type Month, TARGET_WORDS } from '../../engine/budget';
+import { addMonths, type Month } from '../../engine/budget/model';
+import { type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOptions, autoAssignQuestion, TARGET_WORDS } from '../../engine/budget/plan';
 import { autoAssignChange, quickBudgetChange, underfundedChange } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
 import { monthName } from '../model/months';

@@ -1,6 +1,7 @@
 // The months the Budget page shows: how many and which, the widths their columns get, and the selected one.
 import { type RefObject, type SyntheticEvent, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
-import { type BudgetView, negativeFutureMonth } from '../../engine/budget';
+import type { BudgetView } from '../../engine/budget/session';
+import { negativeFutureMonth } from '../../engine/budget/plan';
 import { useKeptMonth } from '../data/kept-month';
 import { clampFirstMonth, FIGURE_MIN, figureWidth, inspectedMonth, keptFirstMonth, monthCount, monthOfCell, namesWidth, PAGE_PADDING, shownMonths, tableMinWidth, visibleMonths } from '../model/budget-grid';
 import { monthOf } from '../model/months';

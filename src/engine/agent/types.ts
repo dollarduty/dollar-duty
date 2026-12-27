@@ -1,5 +1,7 @@
 // Shapes the agent commands take and return: plain JSON-able values, plus a short human summary in the budget's own words.
-import type { Budgets, Change, OpenBudget, Target } from '../budget';
+import type { Budgets, OpenBudget } from '../budget/session';
+import type { Change } from '../budget/changes';
+import type { Target } from '../budget/model';
 
 /** The budget folder storage the agent needs for its sidecar files beside the budget. */
 export interface AgentIO {

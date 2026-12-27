@@ -4,9 +4,9 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { incomeBreakdown } from '../../src/desktop/model/income-breakdown';
-import { emptyLog } from '../../src/engine/budget/log';
-import { outflowOverTime } from '../../src/engine/budget/outflow-over-time';
-import { buildReport, type ItemisedReport, type Report, type ReportFilter, reportItems, type ReportKind } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { outflowOverTime } from '../../src/engine/budget/reports/outflow-over-time';
+import { buildReport, type ItemisedReport, type Report, type ReportFilter, reportItems, type ReportKind } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
 import { runs } from '../support/runs';
 

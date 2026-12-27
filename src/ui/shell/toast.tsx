@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import { balanceKind, type Budgets, type Currency, type Figures, figuresOf, freshLoanOffers, LOAN_WORDS, loanCharge, type LoanOffer, type Moved, type OpenBudget, type Receipt, scheduleOffer, stillOffered, whatMoved } from '../../engine/budget';
+import { balanceKind, type Currency } from '../../engine/budget/model';
+import type { Budgets, OpenBudget, Receipt } from '../../engine/budget/session';
+import { type Figures, figuresOf, type Moved, whatMoved } from '../../engine/budget/view';
+import { freshLoanOffers, LOAN_WORDS, loanCharge, type LoanOffer, stillOffered } from '../../engine/budget/plan';
+import { scheduleOffer } from '../../engine/budget/changes';
 import { DATED_AHEAD, DATED_AHEAD_MS } from '../../engine/words/one-time';
 import { offerOf, QUIET, receiptTone, receiptWords } from '../../engine/words/receipt';
 import { useUiMemory } from '../context';

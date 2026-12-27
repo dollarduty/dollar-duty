@@ -1,9 +1,9 @@
-// The Reports tab's cards (src/engine/budget/reflect.ts): read off the same reports their cards open, so a card's
+// The Reports tab's cards (src/engine/budget/reports/reflect.ts): read off the same reports their cards open, so a card's
 // figure and its report's never differ.
 import { describe, expect, it } from 'vitest';
-import { ages, flows, monthsBack, niceCeiling, spendingBreakdown, worth } from '../../src/engine/budget/reflect';
-import type { Report, ReportRow } from '../../src/engine/budget/reports';
-import type { Month } from '../../src/engine/budget';
+import { ages, flows, monthsBack, niceCeiling, spendingBreakdown, worth } from '../../src/engine/budget/reports/reflect';
+import type { Report, ReportRow } from '../../src/engine/budget/reports/reports';
+import type { Month } from '../../src/engine/budget/model';
 
 const row = (label: string, kind: ReportRow['kind'], values: number[], children: ReportRow[] = [], key?: string): ReportRow => ({
   label,

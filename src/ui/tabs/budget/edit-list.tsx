@@ -3,7 +3,8 @@
 // category can be dragged into another master category; a master category's handle drags the whole group. Every change
 // is the budget's own (rename, delete, move); the list only decides where a drag lands.
 import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { type Category, type CategoryGroup, categoryNameProblem, type Change, deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP } from '../../../engine/budget';
+import type { Category, CategoryGroup } from '../../../engine/budget/model';
+import { categoryNameProblem, type Change, deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP } from '../../../engine/budget/changes';
 import { hideOffer } from '../../../engine/edit';
 import { useDevice } from '../../context';
 import { tap } from '../../kit';

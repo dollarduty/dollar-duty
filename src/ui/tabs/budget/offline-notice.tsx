@@ -1,6 +1,6 @@
 // The app opened without Dropbox, so the figures are the ones saved on this phone: said once, over them, until it is
 // closed or a sync gets through. The quiet line under the month goes on saying it after that (sync-status.tsx).
-import type { Status } from '../../../engine/budget';
+import type { Status } from '../../../engine/budget/session';
 import { agoLabel } from '../../../engine/words/since';
 
 export const saysOffline = ({ problem }: Status) => problem?.kind === 'offline' || problem?.kind === 'transport';

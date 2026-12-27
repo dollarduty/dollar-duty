@@ -1,6 +1,6 @@
 // How a budget writes money and dates, as rows of a form: New Budget, the imports and Plan Settings all show these. The
 // desktop's is src/desktop/app/FormatFields.tsx, with the same menus and words (engine/edit/formats.ts).
-import { CURRENCIES, currencyName, currencyOf, type NumberFormat, type Placement } from '../../../engine/budget';
+import { CURRENCIES, currencyName, currencyOf, type NumberFormat, type Placement } from '../../../engine/budget/model';
 import { currencyOfFormats, DATE_OPTIONS, dateFormatOf, FORMAT_WORDS, type Formats, NUMBER_OPTIONS, placementOptions, withCurrency, withDates, withNumbers, ynab4Note } from '../../../engine/edit';
 import { SelectRow } from '../../kit';
 

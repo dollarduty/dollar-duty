@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement, useState } from 'react';
 import { expect, it } from 'vitest';
-import type { MonthRange, SearchSuggestion } from '../../src/engine/budget';
+import type { MonthRange, SearchSuggestion } from '../../src/engine/budget/view';
 import { SearchBox } from '../../src/ui/kit';
 import { DatesButton, SearchSuggestions, useRegisterDates, useSearchSuggestions } from '../../src/ui/sheets/entry/register-search';
 

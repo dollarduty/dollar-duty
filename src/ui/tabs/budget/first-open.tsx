@@ -1,10 +1,11 @@
 // The Budget tab the first time a budget is opened on this phone: nothing of it is known yet, so a few grey rows of the
-// list's shape, and a card with how far the read is (the budget's status, engine/budget/session.ts progressOf). Once the
+// list's shape, and a card with how far the read is (the budget's status, engine/budget/session/session.ts progressOf). Once the
 // full file is read, its own groups and categories (`list`, drawn from the status's outline) take the grey rows' place
 // while the changes after it download. The first read is the slow one; after it the phone keeps a copy, and later opens
 // draw the last screen (last-seen.ts).
 import { type ReactNode, useEffect, useState } from 'react';
-import type { Category, Month, Status } from '../../../engine/budget';
+import type { Category, Month } from '../../../engine/budget/model';
+import type { Status } from '../../../engine/budget/session';
 import { firstOpenWords } from '../../../engine/words/problem';
 
 const STEPS = ['Reach Dropbox', 'Read the budget', 'Download changes', 'Work out this month'] as const;

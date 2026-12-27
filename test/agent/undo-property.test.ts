@@ -11,14 +11,14 @@ import { assign } from '../../src/engine/agent/budget-write';
 import { readSidecar } from '../../src/engine/agent/sidecar';
 import { categorize, editTransaction } from '../../src/engine/agent/transactions-write';
 import { undo } from '../../src/engine/agent/undo';
-import { createBudgets } from '../../src/engine/budget';
+import { createBudgets } from '../../src/engine/budget/session';
 import { runs } from '../support/runs';
 import { BUDGET, setUpAgent } from './helpers';
 
 const TRANSACTIONS = ['B13F0982-D522-7D85-3B9E-4EC57057F0D7', 'ACF23E05-2A07-468A-7153-4EC57069EB1B'];
 const CATEGORIES = ['Groceries', 'Fuel', 'Restaurants'];
 // What each device categorizes to: never the same, since undo compares values. A transaction the other device moved away
-// and back to what `duty` set holds what `duty` wrote, so undoing that is allowed (src/engine/budget/log.ts).
+// and back to what `duty` set holds what `duty` wrote, so undoing that is allowed (src/engine/budget/changes/log.ts).
 const MINE = ['Fuel', 'Restaurants'];
 const THEIRS = ['Groceries', 'none'];
 const MONTH = '2025-11';

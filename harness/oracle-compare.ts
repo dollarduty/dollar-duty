@@ -6,8 +6,8 @@
 // `compareResult` is the judge itself, with the month it is judged at given by the caller: the golden replay passes the
 // month a case fixes (test/golden.test.ts), so a golden does not change as today's date does.
 
-import { dayAt } from '../src/engine/budget';
-import { readBudget } from '../src/engine/budget/view';
+import { dayAt } from '../src/engine/budget/model';
+import { readBudget } from '../src/engine/budget/view/view';
 import { openFolder } from '../src/engine/sync';
 import { nodeIO } from './node-io';
 import type { OracleResult } from './oracle-types';

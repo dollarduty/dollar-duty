@@ -2,7 +2,7 @@
 // it writes money and dates in (format-rows.tsx). Its starting categories and whose rules its numbers follow are settled
 // without asking (engine/edit/new-budget.ts, Budgets.newBudgetRules). The last choices are kept on this phone; the first time, the phone's own language and region pick them.
 import { useState } from 'react';
-import { budgetNameProblem } from '../../../engine/budget';
+import { budgetNameProblem } from '../../../engine/budget/changes';
 import { FORMAT_WORDS, NEW_BUDGET_CHOICES, type NewBudgetChoices, newBudget, newBudgetChoices } from '../../../engine/edit';
 import { useBudget, useDevice } from '../../context';
 import { failureWords } from '../../../engine/words/problem';

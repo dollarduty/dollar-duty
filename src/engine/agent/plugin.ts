@@ -1,7 +1,7 @@
 // Plugins: commands someone else wrote, as a plain object (plugin-guide.ts tells how). A plugin sees the budget as the ledger and as
 // the commands' own results, and changes it only through the commands, so whatever it does is checked, backed up, written
 // as YNAB 4 can read it and undone as one. It never sees a file of the budget or a record in YNAB 4's shape.
-import type { Ledger } from '../budget';
+import type { Ledger } from '../budget/view';
 import { ALL_COMMANDS } from './apply';
 import type { Command, Input, Result } from './command';
 import type { AgentContext } from './types';

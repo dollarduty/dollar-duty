@@ -1,8 +1,8 @@
 // Spending Trends' presentation data: each month's total and stack by group, its difference from the average, and the
 // rounded money axis the chart draws. Made-up figures only, as every report test.
 import { describe, expect, test } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, reportItems } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, reportItems } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
 import { niceAxis, trendData, trendItems, trendPart, trendPick } from '../../src/desktop/model/reports';
 

@@ -2,8 +2,9 @@
 // draws, read back against the engine's own numbers, so a screen that shows a figure the engine never made, leaves a row
 // out, or adds a group up wrong fails `npm test` whatever its own play() checked. Stories only (test/architecture.test.ts).
 import { expect } from 'storybook/test';
-import type { BudgetView } from '../../engine/budget';
-import { progress, roundAmount } from '../../engine/budget';
+import type { BudgetView } from '../../engine/budget/session';
+import { progress } from '../../engine/budget/plan';
+import { roundAmount } from '../../engine/budget/model';
 import { groupCategories, hiddenGroup, hiddenWords, UNCATEGORIZED_CATEGORY, visibleGroups } from '../tabs/budget/budget-view';
 import { expectFiguresWhole, expectSignsOnTheLeft } from './money-checks';
 

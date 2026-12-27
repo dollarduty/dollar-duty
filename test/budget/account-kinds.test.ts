@@ -1,9 +1,9 @@
-// New YNAB's account groups (src/engine/budget/account-kinds.ts) for its example plan, as YNAB's own sidebar lists them.
+// New YNAB's account groups (src/engine/budget/view/account-kinds.ts) for its example plan, as YNAB's own sidebar lists them.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { accountsByKind } from '../../src/engine/budget/account-kinds';
-import { readBudget } from '../../src/engine/budget/view';
+import { accountsByKind } from '../../src/engine/budget/view/account-kinds';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 
 const source = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));

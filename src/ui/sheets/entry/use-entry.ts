@@ -1,7 +1,10 @@
 // The entry sheet's work: the form and its steps, what Save asks first, and closing. The parts of the sheet (entry-*.tsx)
 // each take what this returns.
 import { useEffect, useMemo, useReducer, useRef, useState } from 'react';
-import { type Autofill, type BudgetView, type CardPayment, type Change, DESKTOP_AUTOFILL, type Draft, type Frequency, type Saved, type Scheduled, type Transaction } from '../../../engine/budget';
+import { type Autofill, type Change, DESKTOP_AUTOFILL } from '../../../engine/budget/changes';
+import type { BudgetView, Saved } from '../../../engine/budget/session';
+import type { CardPayment } from '../../../engine/budget/plan';
+import type { Draft, Frequency, Scheduled, Transaction } from '../../../engine/budget/model';
 import { asksReconciled, clearsOnEntry, movesAccount, oneTime, onPad, saveSchedule, saveTransaction, typedSum } from '../../../engine/edit';
 import { problemWords } from '../../../engine/words/problem';
 import { applyTillKey, type IosNavStack, type IosSheet, primeKeyboard, useElementEvent } from '../../kit';

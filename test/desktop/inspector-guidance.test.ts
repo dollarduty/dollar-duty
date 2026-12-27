@@ -8,7 +8,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, render } from '../support/render';
 import { Inspector } from '../../src/desktop/budget/Inspector';
 import { DesktopProvider } from '../../src/desktop/data/context';
-import type { Budgets, BudgetView, Month } from '../../src/engine/budget';
+import type { Budgets, BudgetView } from '../../src/engine/budget/session';
+import type { Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Device } from '../../src/engine/prefs/device';
 

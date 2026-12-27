@@ -1,6 +1,8 @@
 // Shared reading, naming and validation helpers for the agent commands. No platform, no budget maths of its own:
 // every number comes from the view, the ledger or engine/edit's own rules.
-import { type Account, type BudgetView, type Category, type Currency, type Ledger, type LedgerTransaction, UNCATEGORIZED } from '../budget';
+import { type Account, type Category, type Currency, UNCATEGORIZED } from '../budget/model';
+import type { BudgetView } from '../budget/session';
+import type { Ledger, LedgerTransaction } from '../budget/view';
 import { type EditLists, clearsOnEntry, isDay, onPad, typedAmount, typedSum } from '../edit';
 import { problemWords } from '../words/problem';
 import type { AgentContext } from './types';

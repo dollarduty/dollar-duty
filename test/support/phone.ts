@@ -1,8 +1,9 @@
 // A phone with the sample budget open, driven only through the budget's public door: synced once, then offline,
 // so what is changed on it waits the way it waits on a phone with no signal.
-import type { Change, Draft } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
+import type { Draft } from '../../src/engine/budget/model';
 import { createBudget } from './one-budget';
-import type { PhoneChoices } from '../../src/engine/budget/journal';
+import type { PhoneChoices } from '../../src/engine/budget/session/journal';
 import { MemoryIO, openFolder } from '../../src/engine/sync';
 import { BUDGET, DATA, DESKTOP } from './fixture';
 import { Origin } from './origin';

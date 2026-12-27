@@ -1,7 +1,7 @@
 // What a transaction for review says (view.ts Transaction.review), the same on the phone and on desktop. Desktop's
 // own words: "This transaction was entered by the Scheduler and needs to be reviewed. Click it, review it, and then
 // approve or reject (delete) it.".
-import type { Transaction } from '../budget';
+import type { Transaction } from '../budget/model';
 
 export const REVIEW: Record<NonNullable<Transaction['review']>, string> = {
   scheduled: 'Entered by a schedule. Approve it to keep it, or reject it to delete it.',

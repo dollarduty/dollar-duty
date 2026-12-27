@@ -4,24 +4,22 @@
 // chosen: how that changes over time is Spending Trends'. No inspector: the page uses the desktop's whole width. Ring and
 // list share one hovered and one selected row. Category, Group or Payee is a lens on one report. Everything shown is in
 // the address (model/routes.ts ReportState). The figures are desktop's own report widened to the year before the range
-// (engine/budget/spending.ts), so the TOTAL and the Export are desktop's.
+// (engine/budget/reports/spending.ts), so the TOTAL and the Export are desktop's.
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { EntranceFigure } from './EntranceFigure';
 import { type ReportEntrance, useFlip, useMotion, useReportEntrance } from './motion';
 import { ReportShell } from './ReportShell';
 import { SliceTransactions, useEscapeClears } from './SliceTransactions';
 import { REST, REST_LABEL, type Slice, type SlotMemory, SLOTS, SpendingRing, slotsFor } from './SpendingRing';
-import { addMonths, roundAmount, type ReportChoices, type ReportFilter, type ReportItem, UNCATEGORIZED } from '../../engine/budget';
-import { type Excluded, excludedFrom, excludeRow, includeAll, includeRow, isRowExcluded, listKey } from '../../engine/budget/report-filter';
+import { addMonths, roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
+import { arrange, byDay, datesLabel, daysCounted, type Excluded, excludedFrom, excludeRow, type Figure, figures, includeAll, includeRow, isLastDay, isRowExcluded, type Lens, type LensRow, lensRows, listKey, type Period, rangeMonths, type ReportChoices, type ReportFilter, type ReportItem, reportPresets, sliceLines, type Sort, stepRange } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
 import { useOpenBudget, useView } from '../data/context';
-import { arrange, byDay, daysCounted, type Figure, figures, isLastDay, type Lens, type LensRow, lensRows, type Period, rangeMonths, sliceLines, type Sort } from '../../engine/budget/spending';
 import { dateFormat, monthName } from '../model/months';
 import { toggleReportSelection } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { Button, Chips, Icon, IconButton, Popover, Select, Stack, Text } from '../kit';
-import { datesLabel, reportPresets, stepRange } from '../../engine/budget/date-presets';
 import { nearestDelta } from '../ui/reveal-sideways';
 
 const LENSES: { id: Lens; label: string }[] = [

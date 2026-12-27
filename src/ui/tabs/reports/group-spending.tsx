@@ -1,5 +1,7 @@
 // Two of the phone's own reports: where a month's money went, group by group, and one category's budgeted against spent.
-import { type BudgetView, budgetedVsSpent, type Category, type GroupSpending, type MonthPair, spendingByGroup } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
+import { budgetedVsSpent, type GroupSpending, type MonthPair, spendingByGroup } from '../../../engine/budget/reports';
+import type { Category } from '../../../engine/budget/model';
 import { CappedMoney, Section } from '../../kit';
 import { formatMonth } from '../../sheets/entry/month-range';
 import { Chevron } from './chevron';

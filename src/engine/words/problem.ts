@@ -1,4 +1,4 @@
-import type { Problem } from '../budget';
+import type { Problem } from '../budget/session';
 
 /** A store's refusal (engine/sync StoreFailure), told by its shape: words may not import the sync layer. */
 const STORE_KINDS = new Set(['signed-out', 'conflict', 'no-space', 'transport']);

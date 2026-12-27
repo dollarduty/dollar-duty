@@ -1,7 +1,7 @@
 // Quick Budget for one category: desktop's budgeted cell menu on both views. The phone's number pad offers the same amounts in the same words; a tap puts one in
 // the pad and Done budgets it, making the very change desktop's menu makes.
 import { describe, expect, it } from 'vitest';
-import type { Month } from '../../src/engine/budget';
+import type { Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { budgetChange, budgetTo, cellFills } from '../../src/engine/edit';
 

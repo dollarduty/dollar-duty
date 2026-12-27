@@ -1,7 +1,7 @@
 // Custom views as the screens use them: in the order Manage Views keeps, listing the categories they take and every
 // category of a group they take whole; the dialog's ticks; and the names a view may have.
 import { describe, expect, it } from 'vitest';
-import { chosenView, isViewChoice, liveViews, viewCategories, viewProblem } from '../../src/engine/budget';
+import { chosenView, isViewChoice, liveViews, viewCategories, viewProblem } from '../../src/engine/budget/plan';
 import { visibleGroups } from '../../src/ui/tabs/budget/budget-view';
 import { reorder, toggleCategory, toggleGroup } from '../../src/desktop/budget/ViewDialogs';
 import { offeredChoices, shownFilter } from '../../src/desktop/budget/BudgetFilter';

@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { ValidatingIO } from '../../harness/validator';
 import { parseNynab } from '../../src/engine/import';
 import { MemoryIO } from '../../src/engine/sync';
-import type { Draft } from '../../src/engine/budget/values';
+import type { Draft } from '../../src/engine/budget/model/values';
 import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';
 

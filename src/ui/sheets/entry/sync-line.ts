@@ -1,6 +1,6 @@
 // What the quiet line under the month says (sync-status.tsx). Its words are the desktop chip's (desktop/model/sync-note.ts):
 // "Synced 12 min ago", "Syncing…", "Offline · 3 waiting".
-import type { Problem } from '../../../engine/budget';
+import type { Problem } from '../../../engine/budget/session';
 import { notSentWords } from '../../../engine/words/receipt';
 import { agoLabel } from '../../../engine/words/since';
 
@@ -11,7 +11,7 @@ export const isQuiet = (p: Problem | null): boolean => Boolean(p && QUIET.has(p.
 
 /**
  * Numbers this old may be wrong: YNAB 4 or another phone could have spent since. Past it the line says how old they are,
- * so nobody buys against them unawares. A return to the app syncs at once (engine/budget/pull.ts), so online the line
+ * so nobody buys against them unawares. A return to the app syncs at once (engine/budget/session/pull.ts), so online the line
  * shows "Syncing…" for a moment and goes; offline, or when Dropbox can't be reached, it stays.
  */
 export const STALE_MS = 5 * 60_000;

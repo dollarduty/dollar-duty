@@ -1,6 +1,7 @@
 // A payee renamed in either view: a new name, or another payee's name (in any case), which combines the two as
 // desktop's renamePayee does and can't be undone; and which payees Rename Existing would take in.
-import { type Change, type Payee, payeeNameProblem, ruleMatches } from '../budget';
+import { type Change, payeeNameProblem, ruleMatches } from '../budget/changes';
+import type { Payee } from '../budget/model';
 
 /** A name typed for `payee`: the change, the payee it would combine into, or why it can't be used; null when unchanged. */
 export function renameOf(payee: Payee, typed: string, all: readonly Payee[]): { change: Change; into: Payee | null } | { problem: string } | null {

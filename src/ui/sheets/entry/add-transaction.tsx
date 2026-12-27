@@ -1,6 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { CardPayment, Draft, Frequency, Scheduled, Transaction } from '../../../engine/budget';
+import type { CardPayment } from '../../../engine/budget/plan';
+import type { Draft, Frequency, Scheduled, Transaction } from '../../../engine/budget/model';
 import { nextEntryDate } from '../../../engine/edit';
 import { Dock, tap } from '../../kit';
 import { useDevice, useOpenBudget, useUiMemory } from '../../context';

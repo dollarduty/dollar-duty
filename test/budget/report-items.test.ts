@@ -2,8 +2,8 @@
 // row's items add up to the row, month by month, on both rules and under every filter. The Reports page's drill-down
 // lists these, so a row and its list can never disagree.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, type ReportFilter, type ReportRow, reportChoices, reportItems } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, type ReportFilter, type ReportRow, reportChoices, reportItems } from '../../src/engine/budget/reports/reports';
 import type { Rules } from '../../src/engine/core/math';
 import { HIDDEN_MASTER, UNCATEGORIZED } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';

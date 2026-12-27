@@ -2,7 +2,7 @@
 // account it transfers to. The amount on top is the transaction's; the footer says what is left to assign, and one
 // line left blank takes it.
 import { useMoneyWords } from '../../context/hide-amounts';
-import type { Account, Category } from '../../../engine/budget';
+import type { Account, Category } from '../../../engine/budget/model';
 import { Section } from '../../kit';
 import type { EntryAction, FormLine, Lists } from './entry-form';
 

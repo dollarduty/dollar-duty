@@ -1,8 +1,7 @@
 // Category, group and payee management through the budget's existing Change path. There is no category delete command
 // on purpose: hide-category keeps the category and its transactions.
-import { categoryNameProblem, payeeNameProblem } from '../budget';
+import { categoryNameProblem, type Change, payeeNameProblem } from '../budget/changes';
 import { PRE_YNAB_DEBT_MASTER } from '../core';
-import type { Change } from '../budget';
 import type { AgentContext, UndoAction } from './types';
 import { readSidecar, writeSidecar } from './sidecar';
 import { backupBeforeWrite, madeSince, makeBatch, syncAfterWrite, writeReport } from './write-common';

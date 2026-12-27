@@ -1,9 +1,10 @@
 // Actual's Payees page (payees/ManagePayees, PayeeTable) on desktop's payees: a filter, then each payee's name (typed
 // into in place; another payee's name combines the two, after asking, as desktop's renamePayee does), the category
-// autofill fills in and how (last used, always the same, or never: engine/budget/payee-modes.ts), and its rename rules (Actual's rules button, opening desktop's Payee Settings). Hidden payees show
+// autofill fills in and how (last used, always the same, or never: engine/budget/model/payee-modes.ts), and its rename rules (Actual's rules button, opening desktop's Payee Settings). Hidden payees show
 // on request. Each change is the engine's PayeeChange.
 import { useRef, useState } from 'react';
-import { type Categorization, type Change, type Payee, PAYEE_MODE_WORDS, type PayeeMode } from '../../engine/budget';
+import { type Categorization, type Payee, PAYEE_MODE_WORDS, type PayeeMode } from '../../engine/budget/model';
+import type { Change } from '../../engine/budget/changes';
 import { useChange, useOpenBudget, useView } from '../data/context';
 import { renameOf } from '../../engine/edit';
 import { CategoryCell, TextCell } from '../accounts/cells';

@@ -1,7 +1,7 @@
 // Reconciling from the register: the sums the phone's reconcile sheet shows, and the change Finish sends, which the
 // engine applies as desktop's Finish Reconciling.
 import { describe, expect, test } from 'vitest';
-import type { Account } from '../../src/engine/budget';
+import type { Account } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { clearedThrough, reconcileChange, reconcileDifference, statementBalance } from '../../src/engine/edit';
 

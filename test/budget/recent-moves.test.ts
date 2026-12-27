@@ -1,6 +1,6 @@
 // Recent Moves read from a budget folder's diffs: amounts before proven from the snapshot and the diffs, never guessed.
 import { describe, expect, test } from 'vitest';
-import { type Move, newMovesCache, publishedAt, recentMoves } from '../../src/engine/budget/recent-moves';
+import { type Move, newMovesCache, publishedAt, recentMoves } from '../../src/engine/budget/session/recent-moves';
 import { MemoryIO, serializeFull, type Entity } from '../../src/engine/sync';
 import { diffFileName, serializeDiff } from '../../src/engine/sync/formats';
 import { parseVV } from '../../src/engine/sync/vv';

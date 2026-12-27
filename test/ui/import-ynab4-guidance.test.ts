@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Budgets, Choice } from '../../src/engine/budget';
+import type { Budgets, Choice } from '../../src/engine/budget/session';
 import { YNAB4_GUIDANCE } from '../../src/engine/import';
 import { YNAB4_NOT_HERE } from '../../src/engine/words/budget-picker';
 import { NYNAB_IMPORT_WORDS as W } from '../../src/engine/words/nynab-import';

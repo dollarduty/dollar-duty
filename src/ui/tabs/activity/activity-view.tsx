@@ -5,7 +5,9 @@
 // The list is read a page at a time as it scrolls,
 // each day under a heading that stays at the top while its rows go by, and the tab comes back where it was left.
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import type { Autofill, BudgetView, Change, Currency, OpenBudget, Scheduled, Transaction } from '../../../engine/budget';
+import type { Autofill, Change } from '../../../engine/budget/changes';
+import type { BudgetView, OpenBudget } from '../../../engine/budget/session';
+import type { Currency, Scheduled, Transaction } from '../../../engine/budget/model';
 import { CappedMoney, FLAG_COLORS, LockGlyph } from '../../kit';
 import { PendingRows, SearchBox } from '../../kit';
 import { inCategories } from './category-filter';

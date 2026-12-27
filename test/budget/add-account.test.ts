@@ -1,10 +1,10 @@
-// Adding an account (src/engine/budget/record.ts, fields.ts) as desktop's Add Account does:
+// Adding an account (src/engine/budget/changes/record.ts, fields.ts) as desktop's Add Account does:
 // the account at the end of the list, its transfer payee, and its starting balance, owed money going to the account's
 // Pre-YNAB Debt category.
 import { describe, expect, it } from 'vitest';
-import type { Change } from '../../src/engine/budget';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import type { Change } from '../../src/engine/budget/changes';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const synced = new Map<string, Entity>(

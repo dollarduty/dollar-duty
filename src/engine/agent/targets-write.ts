@@ -1,6 +1,7 @@
 // Setting a category's target through engine/edit's target form and the session's setTarget path (the targets sidecar,
 // never YNAB 4's files), with an undo action that restores the previous target the same way.
-import { type Target, describeTarget } from '../budget';
+import type { Target } from '../budget/model';
+import { describeTarget } from '../budget/plan';
 import { type TargetEvery, formOf, onPad, targetOf } from '../edit';
 import type { AgentContext, UndoAction } from './types';
 import { readSidecar, writeSidecar } from './sidecar';

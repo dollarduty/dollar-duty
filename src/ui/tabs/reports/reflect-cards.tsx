@@ -3,8 +3,9 @@
 // card's width (no chart library: four small charts don't need one, and each draws exactly as Reflect's does). Bars grow
 // and lines draw in once, when the card first shows; Reduce Motion skips it (reflect.css).
 import { type ReactNode, useRef, useState } from 'react';
-import { AGE_OF_MONEY_WORDS, type Currency } from '../../../engine/budget';
-import { type Breakdown, type MonthFlow, type MonthWorth, niceCeiling } from '../../../engine/budget/reflect';
+import { AGE_OF_MONEY_WORDS } from '../../../engine/budget/view';
+import type { Currency } from '../../../engine/budget/model';
+import { type Breakdown, type MonthFlow, type MonthWorth, niceCeiling } from '../../../engine/budget/reports';
 import { AGE_OF_MONEY_REPORT_WORDS } from '../../../engine/words/age-of-money-report';
 import type { NotePart } from '../../../engine/words/reports';
 import { CappedMoney, tap, useBoundElement } from '../../kit';

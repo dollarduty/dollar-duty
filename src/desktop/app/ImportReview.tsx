@@ -1,7 +1,8 @@
 // Import's last step: the review, which leads with whether the accounts match, then the import's own progress. What it
 // knows and does is engine/import/review.ts, which the phone draws too.
 import { type CSSProperties, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
-import { ACCOUNT_TYPES, type AccountType, RULES_WORDS, TYPE_NAMES } from '../../engine/budget';
+import { ACCOUNT_TYPES, type AccountType, RULES_WORDS } from '../../engine/budget/model';
+import { TYPE_NAMES } from '../../engine/budget/changes';
 import { usualFormats } from '../../engine/edit';
 import { actualAccountType, type Converted, createImportReview, type ImportFile, type ImportFormats, type ImportReview, nynabName } from '../../engine/import';
 import { importWordsFor, NYNAB_IMPORT_WORDS as W } from '../../engine/words/nynab-import';

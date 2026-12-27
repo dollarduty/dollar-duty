@@ -2,11 +2,12 @@
 // budget folder on this Mac's disk, through the same public door the screens use. Nothing here reaches inside
 // the app: changes go in as the screens make them, and what landed is read back from the folder.
 import { readFileSync, writeFileSync } from 'node:fs';
-import type { Change, Env } from '../src/engine/budget';
+import type { Change } from '../src/engine/budget/changes';
+import type { Env } from '../src/engine/budget/session';
 import type { Budget } from '../test/support/one-budget';
 import { createBudget } from '../test/support/one-budget';
 import { scopedKeyValue } from '../src/engine/kv';
-import { budgetKeys, deviceIdentity, phoneChoices } from '../src/engine/budget/journal';
+import { budgetKeys, deviceIdentity, phoneChoices } from '../src/engine/budget/session/journal';
 import { type BrowseIO, type Knowledge, type LockManagerLike, openFolder, type SyncIO, withSyncLock } from '../src/engine/sync';
 import { nodeIO } from './node-io';
 

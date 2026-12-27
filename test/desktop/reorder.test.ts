@@ -1,6 +1,6 @@
 // Dragging in the budget's category column: the move each drop sends, as Actual places a dropped row.
 import { describe, expect, test } from 'vitest';
-import type { CategoryGroup } from '../../src/engine/budget';
+import type { CategoryGroup } from '../../src/engine/budget/model';
 import { dropChange } from '../../src/desktop/model/reorder';
 
 const group = (id: string, cats: string[]): CategoryGroup => ({ id, name: id, debt: false, categories: cats.map((c) => ({ id: c, name: c, group: id, income: false })) });

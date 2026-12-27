@@ -1,9 +1,9 @@
-// The Spending report's figures (src/engine/budget/spending.ts): typical months, comparisons, a month still going,
+// The Spending report's figures (src/engine/budget/reports/spending.ts): typical months, comparisons, a month still going,
 // shares, money back, the ranking, outliers and a category running high.
 import { describe, expect, test } from 'vitest';
-import type { Report, ReportItem } from '../../src/engine/budget';
+import type { Report, ReportItem } from '../../src/engine/budget/reports';
 import { currencyOf } from '../../src/engine/core/currency';
-import { arrange, baseOf, budgetedFor, changeOf, lensRows, isOverBudget, movedBy, byDay, creeping, daysCounted, figures, type LensRow, type Period, payeesOf, rangeMonths, totalFigure, transactionsOf, typical } from '../../src/engine/budget/spending';
+import { arrange, baseOf, budgetedFor, changeOf, lensRows, isOverBudget, movedBy, byDay, creeping, daysCounted, figures, type LensRow, type Period, payeesOf, rangeMonths, totalFigure, transactionsOf, typical } from '../../src/engine/budget/reports/spending';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 // Dec 2025 … Nov 2026: 12 months, the range is Nov 2026.
@@ -115,7 +115,7 @@ describe('figures and the ranking', () => {
 
 describe('a month’s last day', () => {
   test('counts the month whole, and every other month whole too', async () => {
-    const { isLastDay } = await import('../../src/engine/budget/spending');
+    const { isLastDay } = await import('../../src/engine/budget/reports/spending');
     expect([isLastDay('2026-11-30'), isLastDay('2026-11-29'), isLastDay('2026-02-28'), isLastDay('2024-02-28')]).toEqual([true, false, true, false]);
     const item = (date: string, amount: number): ReportItem => ({ id: date, parentId: null, date, month: date.slice(0, 7), key: 'A', group: null, payee: null, accountId: 'X', memo: null, amount });
     expect(byDay([item('2026-10-31', 9)], '2026-11-30', 2)(null).get('2026-10')).toBe(9);

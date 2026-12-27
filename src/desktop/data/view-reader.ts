@@ -2,7 +2,7 @@
 // changes, but finding that out reads the phone's record from storage each time, and every figure on a page asks: a
 // register of 450 rows asked thousands of times a redraw. One watcher drops the reading when a budget changes; the end of
 // the turn drops it too, so what no watcher is told of (midnight) is still read at the next redraw.
-import type { Budgets, BudgetView, OpenBudget } from '../../engine/budget';
+import type { Budgets, BudgetView, OpenBudget } from '../../engine/budget/session';
 
 export interface ViewReader {
   subscribe: (redraw: () => void) => () => void;

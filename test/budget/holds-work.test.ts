@@ -1,7 +1,7 @@
 // Whether a phone keeps anything worth protecting (holdsWork): a budget open, or a change record waiting to upload, and
 // nothing when the storage cannot be read. The browser asks this before it asks the browser to keep the storage.
 import { describe, expect, it } from 'vitest';
-import { budgetKeys, holdsWork, type StorageLike } from '../../src/engine/budget/journal';
+import { budgetKeys, holdsWork, type StorageLike } from '../../src/engine/budget/session/journal';
 
 const keys = budgetKeys();
 

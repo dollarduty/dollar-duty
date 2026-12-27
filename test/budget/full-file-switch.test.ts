@@ -1,4 +1,4 @@
-// This browser's own Budget.yfull as it syncs (src/engine/budget/send.ts): on unless the host turns it off;
+// This browser's own Budget.yfull as it syncs (src/engine/budget/session/send.ts): on unless the host turns it off;
 // on, a backup first, the full file in the sync after, and then at most one every ten minutes.
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createBudget } from '../support/one-budget';

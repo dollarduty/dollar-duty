@@ -1,7 +1,7 @@
 // The ledger gives commands the whole budget as plain records, whatever the file's own shapes are.
 import { describe, expect, it } from 'vitest';
 import type { Entity } from '../../src/engine/core/entity';
-import { ledgerOf } from '../../src/engine/budget/ledger';
+import { ledgerOf } from '../../src/engine/budget/view/ledger';
 
 const e = (entityType: string, entityId: string, rest: Record<string, unknown> = {}): [string, Entity] => [entityId, { entityType, entityId, entityVersion: 'A-1', ...rest }];
 

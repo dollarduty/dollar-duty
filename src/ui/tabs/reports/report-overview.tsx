@@ -2,8 +2,9 @@
 // in large type, what it is made of under it, and the range's chart. Touching a month on the chart, or sliding along
 // it, puts that month's figures in the head; touching it again goes back to the whole range.
 import { useEffect, useMemo, useState } from 'react';
-import { AGE_OF_MONEY_WORDS, type Currency, type Report } from '../../../engine/budget';
-import { flows, worth } from '../../../engine/budget/reflect';
+import { AGE_OF_MONEY_WORDS } from '../../../engine/budget/view';
+import type { Currency } from '../../../engine/budget/model';
+import { flows, type Report, worth } from '../../../engine/budget/reports';
 import { AGE_OF_MONEY_REPORT_WORDS, AGE_OF_MONEY_WINDOWS, ageOfMoneyReport, ageOfMoneySlice, type AgeOfMoneyWindow } from '../../../engine/words/age-of-money-report';
 import { useDevice } from '../../context';
 import { CappedMoney, Section, segmented } from '../../kit';

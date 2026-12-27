@@ -88,6 +88,6 @@ across machines is Dropbox, because Dropbox's own server does the `add`.
    only a browser file picker cannot keep it (there is no "create if absent"), which is why the File System Access API
    storage is not built: the phone — the product — cannot use it, and a folder that lets two devices
    overwrite each other's device file is worse than Dropbox alone.
-5. **Wire it where the storage is chosen**, which is the host and nowhere else: `Env.folder` in `src/engine/budget/types.ts`
+5. **Wire it where the storage is chosen**, which is the host and nowhere else: `Env.folder` in `src/engine/budget/session/types.ts`
    is the only seam. The phone wires Dropbox in `src/adapters/browser`; the command line picks Dropbox or a folder in
    `src/adapters/node/index.ts` (`--folder`).

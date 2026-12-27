@@ -1,6 +1,6 @@
 // The phone record store: what this phone keeps of each budget, read and written through a storage it is handed.
 import { describe, expect, it } from 'vitest';
-import { budgetKeys, phoneRecordStore, type StorageLike } from '../../src/engine/budget/journal';
+import { budgetKeys, phoneRecordStore, type StorageLike } from '../../src/engine/budget/session/journal';
 
 const emptyLog = () => ({ acts: [], steps: [], flight: null, moved: {} });
 

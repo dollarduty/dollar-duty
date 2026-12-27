@@ -1,8 +1,8 @@
 // What makes up a category's Activity figure (view.ts activityParts, the budget page's Activity popover): the pieces the
 // budget's own math counts, so they always add up to the figure, where the category's search would not.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { activityParts, readBudget } from '../../src/engine/budget/view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { activityParts, readBudget } from '../../src/engine/budget/view/view';
 import { categoryBudgetId, preYnabDebtCategoryId, UNCATEGORIZED } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';
 import { budget } from '../support/search-budget';

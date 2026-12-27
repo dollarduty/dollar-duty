@@ -2,10 +2,10 @@
 // none of YNAB 4's padding), and Income Breakdown agreeing with the other reports about a balance adjustment.
 import { describe, expect, it } from 'vitest';
 import { incomeBreakdown } from '../../src/desktop/model/income-breakdown';
-import { reportPresets } from '../../src/engine/budget/date-presets';
-import { emptyLog } from '../../src/engine/budget/log';
-import { spendingBreakdown, worth } from '../../src/engine/budget/reflect';
-import { buildReport, type ReportKind, reportChoices } from '../../src/engine/budget/reports';
+import { reportPresets } from '../../src/engine/budget/reports/date-presets';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { spendingBreakdown, worth } from '../../src/engine/budget/reports/reflect';
+import { buildReport, type ReportKind, reportChoices } from '../../src/engine/budget/reports/reports';
 import type { Rules } from '../../src/engine/core/math';
 import { categoryBudgetId } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';

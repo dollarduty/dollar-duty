@@ -6,7 +6,7 @@
 // ran over the inspector.
 import { useRef, useState } from 'react';
 import { Button, Header, Label, ListBox, ListBoxItem, ListBoxSection, Select, SelectValue } from 'react-aria-components';
-import { balanceKind } from '../../engine/budget';
+import { balanceKind } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { Icon } from '../kit/icons';
 import { Popover } from '../kit/Popover';

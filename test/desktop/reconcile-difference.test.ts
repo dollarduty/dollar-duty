@@ -4,7 +4,8 @@
 import '../support/dom';
 import { createElement } from 'react';
 import { afterEach, expect, it } from 'vitest';
-import type { Account, Budgets, BudgetView } from '../../src/engine/budget';
+import type { Account } from '../../src/engine/budget/model';
+import type { Budgets, BudgetView } from '../../src/engine/budget/session';
 import type { Device } from '../../src/engine/prefs/device';
 import { ReconcilingMessage } from '../../src/desktop/accounts/Reconcile';
 import { DesktopProvider } from '../../src/desktop/data/context';

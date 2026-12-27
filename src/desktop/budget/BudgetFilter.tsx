@@ -3,10 +3,10 @@
 // YNAB 4 budget) keeps the three chips it had.
 // Overspent carries its count (model/attention.ts), worked out by the filter's own test, so the count is what the chip lists. The words are the phone's (budget-view.ts); the phone keeps its five, and a choice it
 // made that desktop doesn't offer reads as All here (shownFilter) without being changed.
-// After the filters, the budget's custom views (new YNAB's Views, engine/budget/custom-views.ts), all in the order Manage
+// After the filters, the budget's custom views (new YNAB's Views, engine/budget/plan/custom-views.ts), all in the order Manage
 // Views keeps, and the views menu: Edit View while one is chosen, New View and Manage Views, as YNAB's.
 import { useLayoutEffect, useRef, useState } from 'react';
-import { type CustomView, type CustomViews, customViewId, FILTERS, type FilterId, VIEW_WORDS, type ViewChoice, viewCategories } from '../../engine/budget';
+import { type CustomView, type CustomViews, customViewId, FILTERS, type FilterId, VIEW_WORDS, type ViewChoice, viewCategories } from '../../engine/budget/plan';
 import { Button, type ChipOption, Chips, Icon, Menu, Popover, Tooltip } from '../kit';
 import { resizeBeforePaint } from '../ui/element-width';
 

@@ -1,5 +1,5 @@
 import { describe, expect, it, test } from 'vitest';
-import { cellSuggestions, historyMonths, monthFill, type QuickCell, type QuickSource } from '../../src/engine/budget/quick-budget';
+import { cellSuggestions, historyMonths, monthFill, type QuickCell, type QuickSource } from '../../src/engine/budget/plan/quick-budget';
 
 type Cells = Record<string, Record<string, Partial<QuickCell>>>;
 

@@ -1,6 +1,6 @@
 // The new-transaction row's cells, from its account to its cleared mark: each opens where it is clicked or tabbed into.
 import type { ReactNode } from 'react';
-import { SPLIT } from '../../engine/budget';
+import { SPLIT } from '../../engine/budget/model';
 import { useDevice, useView } from '../data/context';
 import { numericDate } from '../model/months';
 import { isDay, typedAmount } from '../../engine/edit';

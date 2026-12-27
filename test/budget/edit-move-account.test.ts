@@ -1,8 +1,8 @@
 // Edit Transaction on the phone can pick another account: saving moves it there with the rest of the edit, as one
 // change undone at once, the same way Move to account moves it (reconciled ones become Cleared).
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import { movesAccount, saveTransaction } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 

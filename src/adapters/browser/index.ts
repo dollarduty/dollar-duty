@@ -8,7 +8,7 @@ import type { Device } from '../../engine/prefs/device';
 import { browserScreen, deviceView } from '../../engine/prefs/view';
 import { scopedKeyValue } from '../../engine/kv';
 import type { Phone } from './phone';
-import type { Env, Journal } from '../../engine/budget';
+import type { Env, Journal } from '../../engine/budget/session';
 import { DEFAULT_APP_KEY, DEMO, SITE, STORAGE_PREFIX, builtInAppKey } from './config';
 import { createDemoEnv } from './demo';
 import { accessEnded, accountEmail, completeSignIn, dropboxFolder, isSignedIn, signOut, startSignIn } from './dropbox';
@@ -78,7 +78,7 @@ export function createBrowserEnv(): Phone {
         document.addEventListener('visibilitychange', () => inSight() && wake('visible'));
         // An installed window brought back from behind another app stays 'visible' throughout: its focus says it came back.
         addEventListener('focus', () => inSight() && wake('visible'));
-        // Each minute in sight, a tick; the budget decides whether it syncs (engine/budget/pull.ts).
+        // Each minute in sight, a tick; the budget decides whether it syncs (engine/budget/session/pull.ts).
         setInterval(() => inSight() && wake('tick'), WAKE_TICK_MS);
       },
     },

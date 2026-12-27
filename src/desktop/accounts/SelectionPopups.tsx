@@ -1,6 +1,7 @@
 // What the selected transactions' actions ask: which category, flag, account, memo or name, and whether to delete.
 import { type RefObject, useState } from 'react';
-import type { Change, Transaction } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import type { Transaction } from '../../engine/budget/model';
 import { RECONCILED_MOVE } from '../../engine/words/receipt';
 import { useView } from '../data/context';
 import { Confirm, Menu, type MenuItemData, Popover, Text } from '../kit';

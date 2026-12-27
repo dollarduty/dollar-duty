@@ -1,7 +1,7 @@
 // A scheduled transfer is one entity, kept on the account it comes from; the register of the account it goes to shows
 // it naming the account it comes from, as YNAB's does ("Transfer : Savings" in Checking), its amount that side's.
 import { describe, expect, it } from 'vitest';
-import { scheduledSide } from '../../src/engine/budget';
+import { scheduledSide } from '../../src/engine/budget/model';
 import { registerSchedules } from '../../src/desktop/model/scheduled';
 
 const transfer = { accountId: 'SAV', accountName: 'Savings', transferAccountId: 'CHK', payee: 'Transfer : Checking', amount: -200 };

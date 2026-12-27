@@ -1,7 +1,8 @@
 // Accounts as both views change them with a typed balance: Add Account's starting balance, Reconcile against a
 // statement, Adjust Balance. A liability's balance is typed as what is owed, so the budget keeps it negative unless
 // it is overpaid.
-import { ACCOUNT_TYPES, type Account, type AccountType, type Change, type Currency, roundAmount, startingBalance } from '../budget';
+import { ACCOUNT_TYPES, type Account, type AccountType, type Currency, roundAmount } from '../budget/model';
+import { type Change, startingBalance } from '../budget/changes';
 import { typedSum } from './amount';
 import { isDay } from './transaction';
 

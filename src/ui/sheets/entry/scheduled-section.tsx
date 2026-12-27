@@ -7,7 +7,8 @@
 // where a screen of schedules would push the transactions off it: the band says how many are due, else when the next
 // one comes. The fold is kept in this browser.
 import { useState } from 'react';
-import { type Currency, FREQUENCY_NAMES, REMINDER_WORDS, type Scheduled, scheduledSide } from '../../../engine/budget';
+import { type Currency, FREQUENCY_NAMES, type Scheduled, scheduledSide } from '../../../engine/budget/model';
+import { REMINDER_WORDS } from '../../../engine/budget/view';
 import { Collapse, FLAG_COLORS } from '../../kit';
 
 const FOLDED = 'dd.phone.scheduledFolded';

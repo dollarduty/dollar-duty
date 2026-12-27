@@ -1,7 +1,7 @@
 // What the desktop Budget page lays out: the months side by side, and per master category its categories and their
-// totals. Every number is one the engine worked out (src/engine/budget/view.ts); the only sums here are a master
+// totals. Every number is one the engine worked out (src/engine/budget/view/view.ts); the only sums here are a master
 // category's, as YNAB 4 desktop shows them, added up and rounded to the currency's decimals so they never drift.
-import { addMonths, type CategoryGroup, type CategoryMonth, type Currency, type Month, roundAmount, UNCATEGORIZED } from '../../engine/budget';
+import { addMonths, type CategoryGroup, type CategoryMonth, type Currency, type Month, roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
 
 export interface GroupTotals {
   budgeted: number;

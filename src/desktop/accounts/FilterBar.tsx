@@ -1,10 +1,10 @@
-// The register's filters, one model (engine/budget/filter-terms.ts): the search text. The Filter button's menu adds a
+// The register's filters, one model (engine/budget/view/filter-terms.ts): the search text. The Filter button's menu adds a
 // term (a cleared state, a flag, approval) or starts one in the search field (Payee:, Category:, Memo:, an amount) so
 // its drop-down lists the values; Date range… is YNAB 4's date filter, a range of months. Every filter then shows as a
 // chip in plain words, × to take it off, pressed to change it. Linear's and GitHub's filter bar, over desktop's search.
 import { useRef, useState } from 'react';
-import { type ChipWords, chipWords, CLEARED, RECONCILED, UNCLEARED } from '../../engine/budget';
-import { FLAGS } from '../../engine/budget';
+import { type ChipWords, chipWords, CLEARED, RECONCILED, UNCLEARED } from '../../engine/budget/view';
+import { FLAGS } from '../../engine/budget/model';
 import { useOpenBudget, useView } from '../data/context';
 import { monthName, monthsBetween } from '../model/months';
 import { NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';

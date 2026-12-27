@@ -4,7 +4,7 @@
 // hooks/useResponsive.ts); here the two views are two pages, so a swap is a page load, and it is offered, never forced:
 // the person switches when nothing they are typing would be lost.
 //
-// Both views write each change to this browser's storage as it is made (engine/budget/session.ts), and share it, so the
+// Both views write each change to this browser's storage as it is made (engine/budget/session/session.ts), and share it, so the
 // other view opens on the same budget with every made change. What a page load would lose is an edit still open: a
 // field being typed in, a dialog or sheet, or a row not saved yet (a new transaction, a split that doesn't add up), which
 // the desktop's register holds with useHoldsEdit. editOpen says whether there is one, and the offer's Switch waits.

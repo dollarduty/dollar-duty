@@ -4,9 +4,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { buildReport, reportChoices } from '../../src/engine/budget/reports';
+import { buildReport, reportChoices } from '../../src/engine/budget/reports/reports';
 import { defaultFilter } from '../../src/desktop/model/reports';
-import { emptyLog } from '../../src/engine/budget/log';
+import { emptyLog } from '../../src/engine/budget/changes/log';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 
 const TODAY = '2026-11-21';

@@ -1,7 +1,9 @@
 // Edit Account, as desktop's account editor (AccountEditTooltip): the name, type and note, whether it is budgeted, Hide
 // or Show, and Delete, which desktop allows only for an account with no transactions.
 import { useRef, useState } from 'react';
-import type { Account, AccountEdit, AccountType, Change, Saved } from '../../../engine/budget';
+import type { Account, AccountType } from '../../../engine/budget/model';
+import type { AccountEdit, Change } from '../../../engine/budget/changes';
+import type { Saved } from '../../../engine/budget/session';
 import { ActionSheet, ConfirmButton, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
 import { accountNameProblem, TYPE_NAMES, TypePage } from '../../sheets/entry/add-account-sheet';

@@ -1,6 +1,6 @@
 // What a new transaction dated ahead is told about waiting for its day as a one-time schedule, the same on the phone and
 // on desktop (engine/edit's oneTime says when).
-import type { Currency } from '../budget';
+import type { Currency } from '../budget/model';
 
 /** Under a one-time schedule: when it reaches the register. */
 export const waitsUntil = (date: string, currency: Pick<Currency, 'longDate'>) => `Enters the register on ${currency.longDate(date)}. Until then your balances don’t change.`;

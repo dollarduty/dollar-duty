@@ -1,8 +1,9 @@
 // What the Reports tab keeps while it is open: the month and category of the phone's own reports, desktop's reports with
 // the filters each was left with, and Spending's lens, comparison and the row opened in it.
 import { useMemo, useState } from 'react';
-import type { BudgetView, Category, ReportFilter, ReportKind } from '../../../engine/budget';
-import type { Compare, Lens } from '../../../engine/budget/spending';
+import type { BudgetView } from '../../../engine/budget/session';
+import type { Category } from '../../../engine/budget/model';
+import type { Compare, Lens, ReportFilter, ReportKind } from '../../../engine/budget/reports';
 import { useOpenBudget, useUiMemory } from '../../context';
 import { reportPresets } from './report-filters';
 import { useSpending } from './spending-page';

@@ -1,6 +1,6 @@
 // Open a budget's file list, as plain functions: which places it starts from, the path over the list, the order of the
 // rows, what the search finds and how a day is said (app/BudgetChooser.tsx draws it).
-import type { Choice } from '../../engine/budget';
+import type { Choice } from '../../engine/budget/session';
 import { type Sort, sortRows } from './sort';
 
 /** Where a list is read from, as Budgets.find takes it: undefined is the YNAB folder's list (every budget in it and one

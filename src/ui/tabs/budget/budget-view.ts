@@ -2,8 +2,9 @@
 // (filters), whether each row draws a progress bar, and whether amounts are hidden. All of it is worked out
 // from the three numbers desktop already shows per category (budgeted, activity, available), so a filter or
 // bar can never disagree with the desktop. Kept on this phone only; none of it is written to the budget.
-import { roundAmount, UNCATEGORIZED, type Category, type CategoryMonth, type Currency, type Month, type TargetProgress } from '../../../engine/budget';
-import { type Bills, categoryMatches, type FilterId, FILTERS, isViewChoice, passesFilter, TARGET_FILTERS, type ViewChoice } from '../../../engine/budget';
+import { type Bills, type Category, type CategoryMonth, type Currency, type Month, roundAmount, type TargetProgress, UNCATEGORIZED } from '../../../engine/budget/model';
+import { categoryMatches } from '../../../engine/budget/view';
+import { type FilterId, FILTERS, isViewChoice, passesFilter, TARGET_FILTERS, type ViewChoice } from '../../../engine/budget/plan';
 import type { TabChoices } from './tab-choices';
 
 export { type FilterId, FILTERS, passesFilter, TARGET_FILTERS };
@@ -28,7 +29,7 @@ export function readPrefs(saved: Omit<TabChoices, 'collapsed'>): BudgetPrefs {
 
 
 // A summary line's figure, in the engine so both views sign it alike (UI-35).
-export { summaryPart } from '../../../engine/budget';
+export { summaryPart } from '../../../engine/budget/plan';
 
 /** The month to open on: the one picked if the budget has it, else this month or the latest before it, else the first. */
 export function chooseMonth(months: Pick<Month, 'month'>[], picked: string | null, thisMonth: string): string | undefined {
@@ -69,7 +70,7 @@ export function visibleGroups<C extends { id: string; name?: string }>(
   owed: Record<string, number> = {},
   /** A custom view's categories (viewCategories): only these are listed, and the filter is All. */
   only?: Set<string>,
-  /** The categories' search, as desktop's (engine/budget/category-search.ts). */
+  /** The categories' search, as desktop's (engine/budget/view/category-search.ts). */
   search = '',
   /** Month.bills, on new YNAB's rules: Underfunded reads them too. */
   bills?: Record<string, Bills>,

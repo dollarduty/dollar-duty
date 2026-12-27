@@ -5,9 +5,8 @@
 // browser. The figures and the graph are the engine's Income v. Expense report read by model/income-breakdown.ts; this
 // only draws it. No inspector: the page uses the desktop's whole width.
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { INCOME_SOURCES, type Report, type ReportChoices, type ReportFilter, UNCATEGORIZED } from '../../engine/budget';
-import { listKey } from '../../engine/budget/report-filter';
-import { linesOf } from '../../engine/budget/spending';
+import { INCOME_SOURCES, linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
+import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { recalledOr, remember } from '../data/choices';
 import { useOpenBudget, useView } from '../data/context';

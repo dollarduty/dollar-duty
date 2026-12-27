@@ -6,8 +6,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { computeBudget } from '../../src/engine/core/math';
 import { preYnabDebtCategoryId } from '../../src/engine/core/schema';
-import { summaryLines } from '../../src/engine/budget/summary';
-import { readBudget } from '../../src/engine/budget/view';
+import { summaryLines } from '../../src/engine/budget/plan/summary';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 
 const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };

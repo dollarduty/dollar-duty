@@ -4,7 +4,7 @@ import '../support/dom';
 import { createElement } from 'react';
 import { afterEach, expect, it } from 'vitest';
 import { FlagChoices } from '../../src/desktop/accounts/FlagMenu';
-import { FLAGS } from '../../src/engine/budget';
+import { FLAGS } from '../../src/engine/budget/model';
 import { act, render } from '../support/render';
 
 const host = document.body.appendChild(document.createElement('div'));

@@ -1,9 +1,9 @@
-// Age of Money (src/engine/budget/age-of-money.ts) against YNAB's own figure for each month of its example plan
+// Age of Money (src/engine/budget/view/age-of-money.ts) against YNAB's own figure for each month of its example plan
 // (test/fixtures/nynab/example-plan.json, the API's months[].age_of_money).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ageOfMoney, ageOfMoneyByMonth } from '../../src/engine/budget/age-of-money';
+import { ageOfMoney, ageOfMoneyByMonth } from '../../src/engine/budget/view/age-of-money';
 import type { Entity } from '../../src/engine/sync';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 

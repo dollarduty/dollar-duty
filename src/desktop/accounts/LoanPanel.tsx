@@ -6,7 +6,8 @@
 // payoff answers at once as it is typed. As its simulator has them: a chart of the projected balance (reports/LoanChart.tsx), a
 // one-time extra payment, and a target month that says what to pay.
 import { type ComponentType, Suspense, useState } from 'react';
-import { type Account, LOAN_WORDS, loanCharge, type LoanOffer, loanOffers, loanPaymentBy, type LoanTerms, type LoanPlan, loanPlan, type PlanPayoff, setOnDay, typedRate } from '../../engine/budget';
+import { type Account, type LoanTerms, setOnDay } from '../../engine/budget/model';
+import { LOAN_WORDS, loanCharge, type LoanOffer, loanOffers, loanPaymentBy, type LoanPlan, loanPlan, type PlanPayoff, typedRate } from '../../engine/budget/plan';
 import { editText, typedAmount } from '../../engine/edit';
 import { useOpenBudget, useView } from '../data/context';
 import { monthName } from '../model/months';

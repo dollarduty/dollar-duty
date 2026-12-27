@@ -2,7 +2,8 @@
 // today (or, for a card or loan, what is owed), on budget or not. Undo removes its starting balance, then deletes the
 // account as desktop does (a liability's Pre-YNAB Debt category stays, as desktop leaves it): two plain changes, so a
 // golden case can replay them (test/fixtures/golden/sync-add-account-undo).
-import { type Account, type Change, roundAmount } from '../budget';
+import { type Account, roundAmount } from '../budget/model';
+import type { Change } from '../budget/changes';
 import { ACCOUNT_TYPES, type AccountType, STARTING_BALANCE_PAYEE } from '../core';
 import { addAccountChange, isLiability, onPad, statementBalance } from '../edit';
 import type { AgentContext, UndoAction } from './types';

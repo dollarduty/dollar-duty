@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Change } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
 import { createSettings } from '../../src/engine/prefs';
 import { Notifications } from '../../src/desktop/app/Notifications';
 import { DesktopProvider } from '../../src/desktop/data/context';

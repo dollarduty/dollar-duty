@@ -1,7 +1,7 @@
-// The reports' numbers (src/engine/budget/month-spending.ts): what each one adds up from the budget's months.
+// The reports' numbers (src/engine/budget/reports/month-spending.ts): what each one adds up from the budget's months.
 import { describe, expect, it } from 'vitest';
-import type { Category, CategoryMonth, Month } from '../../src/engine/budget';
-import { budgetedVsSpent, spendingByGroup } from '../../src/engine/budget';
+import type { Category, CategoryMonth, Month } from '../../src/engine/budget/model';
+import { budgetedVsSpent, spendingByGroup } from '../../src/engine/budget/reports';
 
 const cat = (id: string, group: string, income = false): Category => ({ id, name: id, group, income });
 const month = (m: string, categories: Record<string, CategoryMonth>): Month => ({

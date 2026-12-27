@@ -1,9 +1,9 @@
-// Split transactions (src/engine/budget/record.ts, the `lines` field in src/engine/budget/fields.ts) as desktop's split
+// Split transactions (src/engine/budget/changes/record.ts, the `lines` field in src/engine/budget/changes/fields.ts) as desktop's split
 // editor makes them: the lines ride inside the transaction, make up its amount, and each keeps its id across edits.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
-import type { Draft } from '../../src/engine/budget/values';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import type { Draft } from '../../src/engine/budget/model/values';
 import { SPLIT } from '../../src/engine/core/schema';
 import { type Entity, Replica } from '../../src/engine/sync';
 

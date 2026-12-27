@@ -1,6 +1,7 @@
 // The Budget page's inspector: open or shut, and the categories picked for it to show.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { BudgetView, Month } from '../../engine/budget';
+import type { BudgetView } from '../../engine/budget/session';
+import type { Month } from '../../engine/budget/model';
 import { hideOffer } from '../../engine/edit';
 import { recalled, remember } from '../data/choices';
 import { type PickedFrom, picksOpenInspector, withAll } from '../model/selection';

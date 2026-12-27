@@ -1,8 +1,8 @@
 // The changes a budget session tells its watchers of: each one hears of every change with the budget it was for and the
 // receipts of that change, and a watcher can come and go while changes are being told.
 import { describe, expect, it, vi } from 'vitest';
-import { createChanges } from '../../src/engine/budget/changes';
-import type { Receipt } from '../../src/engine/budget/types';
+import { createChanges } from '../../src/engine/budget/session/changes';
+import type { Receipt } from '../../src/engine/budget/session/types';
 
 const undone = (entry: string): Receipt => ({ kind: 'undone', entry });
 

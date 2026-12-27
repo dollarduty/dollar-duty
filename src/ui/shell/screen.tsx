@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import type { BudgetView, OpenBudget } from '../../engine/budget';
+import type { BudgetView, OpenBudget } from '../../engine/budget/session';
 import { starterOf } from '../../engine/prefs/starter';
 import { failureWords } from '../../engine/words/problem';
 import { noteScreen } from '../sheets/settings/report-problem';

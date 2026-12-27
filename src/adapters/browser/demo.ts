@@ -1,7 +1,8 @@
 // The demo budget ("?demo"): the app on an in-memory sample budget. Its stand-ins implement the same interfaces as the
 // browser's (storage, cache, folder, locks, account), so the budget and the screens cannot tell them apart. Nothing the
 // demo holds outlives the page but the device's own choices (its view and its look): a reload starts again from the sample.
-import { addMonths, dayAt, type Env, IMMEDIATE_INCOME, type Journal } from '../../engine/budget';
+import { addMonths, dayAt, IMMEDIATE_INCOME } from '../../engine/budget/model';
+import type { Env, Journal } from '../../engine/budget/session';
 import { APPEARANCE_KEY, createSettings } from '../../engine/prefs';
 import type { Device } from '../../engine/prefs/device';
 import { browserScreen, deviceView } from '../../engine/prefs/view';

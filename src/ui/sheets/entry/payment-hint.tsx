@@ -1,6 +1,7 @@
 // Under a card payment's amount (Record Payment): what is set aside and what the card owes, each a tap away from being the
 // amount, then what there is to know, as on desktop (desktop/accounts/PaymentHint.tsx).
-import { CARD_PAYMENT_WORDS as WORDS, type CardPayment, type Currency, paymentNote } from '../../../engine/budget';
+import { CARD_PAYMENT_WORDS as WORDS, type CardPayment, paymentNote } from '../../../engine/budget/plan';
+import type { Currency } from '../../../engine/budget/model';
 
 export function PaymentHint({ payment, amount, currency, onPick }: { payment: CardPayment; amount: number | null; currency: Currency; onPick: (amount: number) => void }) {
   const note = paymentNote(payment, amount, currency);

@@ -1,10 +1,9 @@
 // The signed-in app over a story's budget: the shell's Main (four tabs, the dock, the toast, Settings) inside the
 // providers App gives it. A Screens story loads its budget with one of the loaders here, then draws `AppScreen`.
 // Only stories import this (test/architecture.test.ts).
-import type { Budgets } from '../../engine/budget';
+import type { Budgets, Status } from '../../engine/budget/session';
 import { Main } from '../shell/screen';
 import { type EntitySet, adversarialPhone, emptyPhone } from './adversarial';
-import type { Status } from '../../engine/budget';
 import { type Device, demoPhone, ready, withLoading, withStatus } from './demo';
 import { Providers } from './providers';
 import { lastSeenAccounts, lastSeenBudget, lastSeenStore } from '../context/last-seen';

@@ -1,12 +1,12 @@
 // The phone's Spending report: the desktop's Spending (desktop/reports/SpendingReport.tsx) in the phone's rows, on the same
-// figures (engine/budget/spending.ts), so both say the same numbers in the same words. Its filters are the other
+// figures (engine/budget/reports/spending.ts), so both say the same numbers in the same words. Its filters are the other
 // reports'; Category, Group or Payee lists it; each row says what was spent, its share and its change; tapping a row
 // pushes what made it up. Read-only: nothing here changes the budget.
 import { type ReactNode, useMemo, useState } from 'react';
-import { addMonths, type BudgetView, type ReportChoices, type ReportFilter, type ReportItem, roundAmount } from '../../../engine/budget';
+import { addMonths, roundAmount } from '../../../engine/budget/model';
+import type { BudgetView } from '../../../engine/budget/session';
+import { arrange, budgetedFor, budgetedOf, byDay, changeOf, type Compare, type Excluded, excludedFrom, type Figure, figures, isLastDay, type Lens, type LensRow, lensRows, movedBy, type Period, rangeMonths, type ReportChoices, type ReportFilter, type ReportItem, shows, totalFigure, transactionsOf } from '../../../engine/budget/reports';
 import { reportNotes } from '../../../engine/words/reports';
-import { type Excluded, excludedFrom, shows } from '../../../engine/budget/report-filter';
-import { arrange, budgetedFor, budgetedOf, byDay, changeOf, type Compare, type Figure, figures, isLastDay, type Lens, type LensRow, lensRows, movedBy, type Period, rangeMonths, totalFigure, transactionsOf } from '../../../engine/budget/spending';
 import { useOpenBudget } from '../../context';
 import { CappedMoney, Section, segmented } from '../../kit';
 import { type DatePreset, presetOf } from '../../sheets/entry/month-range';

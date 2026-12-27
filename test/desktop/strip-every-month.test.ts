@@ -4,7 +4,7 @@
 // scrolled inside: it asks the title bar for its least, and a narrower window or a zoom scrolls the page as a whole.
 // Today is this month's accent ink (2026-12-05; it was a dot, now the selected month's); the Today button is gone.
 import { describe, expect, test } from 'vitest';
-import { addMonths } from '../../src/engine/budget';
+import { addMonths } from '../../src/engine/budget/model';
 import { shownMonths, stripAnchor, stripForm, stripMinWidth, stripMonths, stripTight } from '../../src/desktop/model/budget-grid';
 
 // About what the title bar measures: the year and two arrows 132px; a short name with its padding 44px, a letter 21px.

@@ -6,7 +6,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Month, Target, TargetProgress } from '../../src/engine/budget';
+import type { Month, Target, TargetProgress } from '../../src/engine/budget/model';
 import { FilterSheet } from '../../src/ui/tabs/budget/budget-chrome';
 import { CategoryRow } from '../../src/ui/tabs/budget/category-list';
 import { CategoryTransactionsSheet } from '../../src/ui/tabs/budget/category-transactions-sheet';

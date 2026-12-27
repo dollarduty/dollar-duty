@@ -1,9 +1,10 @@
 // Adding and editing an account, as Actual's CreateLocalAccountModal and account menu lay them out, with desktop's
 // fields (CreateAccountDialog, the account editor): name, type, budget or off budget, and the balance today for a new
 // one (a liability's as owed); a note; closing (hiding) and reopening; deleting one with no transactions, which asks
-// first and can't be undone. The rules and words are the phone's (engine/budget/account-names.ts).
+// first and can't be undone. The rules and words are the phone's (engine/budget/changes/account-names.ts).
 import { useRef, useState } from 'react';
-import { ACCOUNT_TYPES, type Account, type AccountType, accountNameProblem, MONEY_WORDS, TYPE_NAMES } from '../../engine/budget';
+import { ACCOUNT_TYPES, type Account, type AccountType, MONEY_WORDS } from '../../engine/budget/model';
+import { accountNameProblem, TYPE_NAMES } from '../../engine/budget/changes';
 import { addAccountChange } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
 import { Button, Confirm, Dialog, MoneyField, Stack, Text, TextField } from '../kit';

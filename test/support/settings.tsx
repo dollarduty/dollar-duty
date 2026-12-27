@@ -1,6 +1,6 @@
 // The Settings sheet on a page, with a budget view that has only what Settings reads of it.
 import { act, render } from './render';
-import type { BudgetView } from '../../src/engine/budget';
+import type { BudgetView } from '../../src/engine/budget/session';
 import { SettingsSheet } from '../../src/ui/sheets/settings/settings-sheet';
 import { withBudget } from './provider';
 

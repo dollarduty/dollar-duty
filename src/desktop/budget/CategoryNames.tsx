@@ -4,7 +4,8 @@
 // notification. Pre-YNAB Debt's names are its accounts', so they are not renamed here.
 import { memo, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import { type Category, type CategoryGroup, type Change, deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP } from '../../engine/budget';
+import type { Category, CategoryGroup } from '../../engine/budget/model';
+import { type Change, deleteCategoryWords, deleteGroupWords, HIDE_CATEGORY, HIDE_GROUP } from '../../engine/budget/changes';
 import { useChange } from '../data/context';
 import type { HideOffer } from '../../engine/edit';
 import { Button, Confirm, Icon, IconButton, Menu, Popover, Tooltip } from '../kit';

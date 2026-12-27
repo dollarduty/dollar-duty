@@ -1,13 +1,15 @@
 // @vitest-environment happy-dom
-// A new transaction's prefilled payee, suggested from the person's recent transactions (src/engine/budget/payee-prefill.ts),
+// A new transaction's prefilled payee, suggested from the person's recent transactions (src/engine/budget/view/payee-prefill.ts),
 // shown with no Suggested mark, and that edits and schedules never prefill (src/ui/sheets/entry/entry-form.ts).
 import '../support/dom';
 import { afterEach, describe, expect, it } from 'vitest';
-import { DESKTOP_AUTOFILL, guessPayee, type Payee, type Transaction } from '../../src/engine/budget';
+import { DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
+import { guessPayee } from '../../src/engine/budget/view';
+import type { Payee, Transaction } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Entity } from '../../src/engine/sync';
 import { openEntry } from '../support/entry-sheet';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { entryReducer, initialForm, type Lists, prefillSuggestedPayee } from '../../src/ui/sheets/entry/entry-form';
 
 const TODAY = '2026-12-20';

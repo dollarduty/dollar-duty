@@ -1,5 +1,5 @@
 // The Available pill, and the marks in it.
-import type { Bills, TargetProgress } from '../../engine/budget';
+import type { Bills, TargetProgress } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { CARRY_TIP, pillState, pillTip } from '../model/pill';
 

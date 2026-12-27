@@ -1,7 +1,7 @@
 // Several writes made as one: one backup, one sync and one undo batch for all of them, instead of one each. They are
 // made in the budget's draft, so a write that fails takes back the ones before it and nothing reaches
 // the budget; a dry run is the same draft, dropped at the end.
-import type { Target } from '../budget';
+import type { Target } from '../budget/model';
 import { importsOfOtherDevices, readSidecar, writeSidecar } from './sidecar';
 import type { AgentContext, UndoBatch, WriteGroup, WriteReport } from './types';
 import { newBatchId, nowIso, requireView } from './util';

@@ -4,8 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { type AutoAssign, autoAssignInputs, autoAssignOption, cardsOwe, describeTarget, passesFilter } from '../../src/engine/budget';
-import { readBudget } from '../../src/engine/budget/view';
+import { type AutoAssign, autoAssignInputs, autoAssignOption, cardsOwe, describeTarget, passesFilter } from '../../src/engine/budget/plan';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { parseTarget, type Target } from '../../src/engine/core/targets';
 import { formOf, targetOf } from '../../src/engine/edit';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';

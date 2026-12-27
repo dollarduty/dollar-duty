@@ -3,8 +3,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { summaryLines } from '../../src/engine/budget/summary';
-import { readBudget } from '../../src/engine/budget/view';
+import { summaryLines } from '../../src/engine/budget/plan/summary';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 import { loanCharges } from '../../src/engine/import/nynab-loans';
 import type { NynabAccount, NynabTransaction } from '../../src/engine/core/nynab-types';

@@ -1,7 +1,7 @@
 // Account balances come from the same integer sums as the budget (computeBudget), as desktop rounds each amount
 // to the currency's decimals before adding it (CurrencyUtilities.as:24); totals are integer sums too.
 import { expect, it } from 'vitest';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (id: string, accountId: string, amount: number, cleared = 'Cleared') =>

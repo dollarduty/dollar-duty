@@ -1,7 +1,10 @@
 // What the Budget page lists: its groups and categories through the filter or a custom view, the search, and which groups
 // are shut.
 import { useMemo, useState } from 'react';
-import { type BudgetView, type Category, cardsOwe, chosenView, FILTERS, type FilterId, foldAllShuts, type Month, passesFilter, UNCATEGORIZED, VIEW_WORDS, viewCategories } from '../../engine/budget';
+import type { BudgetView } from '../../engine/budget/session';
+import { type Category, type Month, UNCATEGORIZED } from '../../engine/budget/model';
+import { cardsOwe, chosenView, FILTERS, type FilterId, passesFilter, VIEW_WORDS, viewCategories } from '../../engine/budget/plan';
+import { foldAllShuts } from '../../engine/budget/view';
 import { remember } from '../data/choices';
 import { useBudgetFilter } from '../data/progress-bars';
 import { overspentCount } from '../model/attention';

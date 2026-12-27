@@ -11,10 +11,10 @@
 // - from the other side's own register its date goes to the split and its memo to the line. Its amount desktop gives the
 //   line and not the split (the lines then don't add up), so Dollar Duty changes amounts only in the split.
 import { describe, expect, it } from 'vitest';
-import { context, draftOf } from '../../src/engine/budget/records';
-import type { Line } from '../../src/engine/budget/values';
-import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/log';
-import { type Change, record, toggle } from '../../src/engine/budget/record';
+import { context, draftOf } from '../../src/engine/budget/changes/records';
+import type { Line } from '../../src/engine/budget/model/values';
+import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
+import { type Change, record, toggle } from '../../src/engine/budget/changes/record';
 import { Replica, type Entity } from '../../src/engine/sync';
 
 const SPLIT = 'Category/__Split__';

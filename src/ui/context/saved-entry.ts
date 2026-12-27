@@ -1,6 +1,6 @@
 // A saved transaction's draft, kept beside its history entry so the toast's Undo can reopen the entry sheet with the
 // values just entered (shell/toast.tsx, sheets/entry/add-transaction.tsx).
-import type { Draft, Frequency, Transaction } from '../../engine/budget';
+import type { Draft, Frequency, Transaction } from '../../engine/budget/model';
 
 /** The draft a transaction was saved from, kept beside its history entry so its Undo can reopen the sheet with those values. */
 export interface SavedEntryDraft {

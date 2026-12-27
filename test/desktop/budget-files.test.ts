@@ -1,6 +1,6 @@
 // Open a budget's file list (desktop/model/budget-files.ts): the path, the places, the order, the search and the days.
 import { describe, expect, it } from 'vitest';
-import type { Choice } from '../../src/engine/budget';
+import type { Choice } from '../../src/engine/budget/session';
 import { editedDay, matchingChoices, orderedChoices, pathSteps, placeOf } from '../../src/desktop/model/budget-files';
 
 const budget = (name: string, edited: string | null = null): Choice => ({ path: `/YNAB/${name}~11111111.ynab4`, name, kind: 'budget', edited });

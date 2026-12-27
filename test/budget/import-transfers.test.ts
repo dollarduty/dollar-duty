@@ -3,10 +3,10 @@
 // already has the matching import, the other side is matched with it. A payee naming this account, or none of the
 // budget's, stays a plain "Transfer (Name)" row.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/log';
-import { previewImport } from '../../src/engine/budget/matching';
-import { record, toggle } from '../../src/engine/budget/record';
-import { transferCounts } from '../../src/engine/budget/importing';
+import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
+import { previewImport } from '../../src/engine/budget/changes/matching';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import { transferCounts } from '../../src/engine/budget/changes/importing';
 import { readImportFile } from '../../src/engine/core/import-file';
 import { defaultChoices, importPlan, importResults } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';

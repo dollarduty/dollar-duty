@@ -3,7 +3,7 @@
 // the keys its defaults name, so every key the phone keeps is named here too; test/desktop/budget-layout.test.ts holds
 // the two lists equal, so a save here never drops one of the phone's.
 import { useEffect, useState } from 'react';
-import { isViewChoice, type ViewChoice } from '../../engine/budget';
+import { isViewChoice, type ViewChoice } from '../../engine/budget/plan';
 import { useDevice } from './context';
 
 export const BUDGET_TAB = { name: 'budget-tab', defaults: { bars: true, hideAmounts: false, filter: 'all', collapsed: [] as string[] } };

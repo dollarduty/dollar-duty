@@ -2,7 +2,7 @@
 // (src/ui/sheets/entry/entry-form.ts) and the shared helpers desktop's split lines save through (src/engine/edit). A line
 // to a budget account has no category; one to a tracking account keeps it, as desktop's line to an off-budget account does.
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget/index';
+import type { Transaction } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { canSplit, editable, splitChange, transactionDraft } from '../../src/engine/edit';
 import { deriveEntry, draftOf, type EntryAction, type EntryForm, entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form';

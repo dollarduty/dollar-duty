@@ -2,7 +2,8 @@
 // work any out, so every figure stays the one desktop shows; the month view (month-view.tsx) owns editing and what
 // a tap does.
 import { Fragment, type ReactNode, type RefObject, useEffect, useRef } from 'react';
-import { type Bills, balanceKind, barParts, barWeeks, barWords, captionParts, type CategoryMonth, type Currency, MONEY_WORDS, type RowCaption, type Rules, RULES_WORDS, rowCaption, TARGET_WORDS, type TargetProgress } from '../../../engine/budget';
+import { type Bills, balanceKind, type CategoryMonth, type Currency, MONEY_WORDS, type Rules, RULES_WORDS, type TargetProgress } from '../../../engine/budget/model';
+import { barParts, barWeeks, barWords, captionParts, type RowCaption, rowCaption, TARGET_WORDS } from '../../../engine/budget/plan';
 import { onPad, padText, typedSum } from '../../../engine/edit';
 import { FitText, type MenuItem, useHoldMenu } from '../../kit';
 import { animateSpring, finished, springDuration } from '../../kit/motion';

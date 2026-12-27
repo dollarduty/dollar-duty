@@ -1,5 +1,5 @@
 // The order a category's Activity, opened in place (budget/ActivityPopover.tsx), lists its transactions in.
-import type { Transaction } from '../../engine/budget';
+import type { Transaction } from '../../engine/budget/model';
 
 /** The rows newest first, as the register lists them; on one day, in the register's order. */
 export function newestFirst(rows: readonly Transaction[]): Transaction[] {

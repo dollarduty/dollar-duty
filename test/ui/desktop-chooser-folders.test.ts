@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Budgets, Choice } from '../../src/engine/budget';
+import type { Budgets, Choice } from '../../src/engine/budget/session';
 import { BudgetChooser } from '../../src/desktop/app/BudgetChooser';
 import { DesktopProvider } from '../../src/desktop/data/context';
 import { CHOOSE_A_FOLDER } from '../../src/engine/words/budget-picker';

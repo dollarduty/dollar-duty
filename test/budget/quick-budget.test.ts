@@ -1,10 +1,10 @@
-// Desktop's budget cell actions (src/engine/budget/quick-budget.ts and record.ts): the Quick Budget amounts for one
+// Desktop's budget cell actions (src/engine/budget/plan/quick-budget.ts and record.ts): the Quick Budget amounts for one
 // cell and for a whole month, with desktop's averages, and the overspending handling choice.
 import { describe, expect, it } from 'vitest';
 import { computeBudget } from '../../src/engine/core/math';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { cellSuggestions, fromNumbers } from '../../src/engine/budget/quick-budget';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { cellSuggestions, fromNumbers } from '../../src/engine/budget/plan/quick-budget';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const HIDDEN = 'MasterCategory/__Hidden__';

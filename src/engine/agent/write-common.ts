@@ -1,6 +1,7 @@
 // What every writing agent command does around its actual edit: sync first (the open budget does that), take a backup
 // before the first write, then sync the edit up as this device, exactly as the phone does.
-import type { BudgetView, Ledger, Receipt, RecordState } from '../budget';
+import type { BudgetView, Receipt } from '../budget/session';
+import type { Ledger, RecordState } from '../budget/view';
 import { problemWords } from '../words/problem';
 import type { AgentContext, AgentSidecar, UndoBatch, WriteReport } from './types';
 import { writeSidecar } from './sidecar';

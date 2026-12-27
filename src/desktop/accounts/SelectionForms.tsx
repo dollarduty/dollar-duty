@@ -1,6 +1,7 @@
 // The selected transactions' two forms: one memo for them all, and their payee's new name.
 import { useState } from 'react';
-import type { Change, Payee, Transaction } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import type { Payee, Transaction } from '../../engine/budget/model';
 import { renameOf } from '../../engine/edit';
 import { Button, Stack, Text, TextField } from '../kit';
 

@@ -1,10 +1,10 @@
-// Managing categories (src/engine/budget/categories.ts) as desktop's budget screen does: hiding renames a category
+// Managing categories (src/engine/budget/changes/categories.ts) as desktop's budget screen does: hiding renames a category
 // for where it was and moves it under Hidden, showing it puts it back, and deleting takes its month rows with it.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { ORIGIN_MONTH } from '../support/origin';
 
 const HIDDEN = 'MasterCategory/__Hidden__';

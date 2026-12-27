@@ -1,7 +1,9 @@
 // Bringing a budget over from another app for an agent, as the import screens do: new YNAB (its plan, by token or as a
 // .json file) and Actual Budget (its export zip). Read, checked and reported here, with nothing written; making the
 // budget is the host's (Budgets.importBudget, which converts and checks it all again).
-import { type AccountType, budgetNameProblem, currencyCultureFor, currencyOf, desktopCulture, desktopCultureFor, type ImportSource, roundAmount, type Rules } from '../budget';
+import { type AccountType, currencyCultureFor, currencyOf, desktopCulture, desktopCultureFor, roundAmount, type Rules } from '../budget/model';
+import { budgetNameProblem } from '../budget/changes';
+import type { ImportSource } from '../budget/session';
 import { actualAccountType, actualToNynab, type FetchLike, getPlan, type ImportFile, importSource, listPlans, NotNynabError, nynabFormats, nynabName, nynabToBudgetStaged, readImportFile, type YnabPlan } from '../import';
 import { importWordsFor, NYNAB_IMPORT_WORDS as W } from '../words/nynab-import';
 import { accountTypeOf } from './accounts-write';

@@ -1,6 +1,6 @@
 // The category table's bodies: each master category with its categories, the hidden ones, and Uncategorized.
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
-import { type Category, type CategoryGroup, type Month, UNCATEGORIZED } from '../../engine/budget';
+import { type Category, type CategoryGroup, type Month, UNCATEGORIZED } from '../../engine/budget/model';
 import { useChange, useView } from '../data/context';
 import { cellOf, groupTotals } from '../model/budget-grid';
 import { Money } from '../ui/Money';

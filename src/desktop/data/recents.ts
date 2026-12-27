@@ -1,6 +1,6 @@
 // The budgets opened on this device lately, kept in this browser for the title bar's quick switch. Per-device UI
 // state only: never written into a budget or its sidecar files. A browser that refuses storage simply has no recents.
-import type { Choice } from '../../engine/budget';
+import type { Choice } from '../../engine/budget/session';
 
 /** The localStorage key: the desktop's own, like its other view choices. */
 export const RECENTS_KEY = 'dd.desktop.recentBudgets';

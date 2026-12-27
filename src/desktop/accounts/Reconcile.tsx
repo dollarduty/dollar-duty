@@ -6,7 +6,9 @@
 // own (AccountBalanceDialog), in the account's menu. Find matches is Toolkit for YNAB's Reconciliation Assistance
 // (reconcile-assistant): the uncleared transactions that add up to what is missing, one match at a time, to clear.
 import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
-import { type Account, type Change, UNCLEARED } from '../../engine/budget';
+import type { Account } from '../../engine/budget/model';
+import type { Change } from '../../engine/budget/changes';
+import { UNCLEARED } from '../../engine/budget/view';
 import { useOpenBudget, useView } from '../data/context';
 import { adjustBalanceChange, clearedThrough, editText, isDay, isLiability, MATCH_WORDS, numericDate, reconcileDifference, reconcileMatches, type Statement, typedBalance } from '../../engine/edit';
 import { Money } from '../ui/Money';

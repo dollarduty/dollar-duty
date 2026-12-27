@@ -1,7 +1,7 @@
 // How a budget writes money and dates (core/number-look.ts): new YNAB's eight number formats and three sign placements for
 // every currency, read back as typed in each, and always saved in a culture YNAB 4 can open, with the currency's own decimals.
 import { describe, expect, it } from 'vitest';
-import { currencyOf, desktopDateFormat } from '../../src/engine/budget';
+import { currencyOf, desktopDateFormat } from '../../src/engine/budget/model';
 import { DESKTOP_CULTURES, desktopCulture } from '../../src/engine/core/desktop-cultures';
 import { decimalDigits } from '../../src/engine/core/desktop-locales';
 import { CURRENCIES, cultureForDates, cultureForLook, DATE_FORMATS, lookOfCulture, NUMBER_FORMATS, PLACEMENTS, readLook } from '../../src/engine/core/number-look';

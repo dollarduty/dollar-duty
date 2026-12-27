@@ -1,10 +1,10 @@
 // A category's and a master category's own note (as YNAB 4 has), apart from each month's: read into the
 // view, written to the entity as desktop's note icon does, and removed (null) when saved empty.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { ORIGIN_MONTH } from '../support/origin';
 
 const HIDDEN = 'MasterCategory/__Hidden__';

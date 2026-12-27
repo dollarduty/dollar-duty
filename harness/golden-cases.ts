@@ -15,7 +15,7 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import type { Change } from '../src/engine/budget';
+import type { Change } from '../src/engine/budget/changes';
 import { type Entity, openFolder } from '../src/engine/sync';
 import { join as pjoin } from 'node:path';
 import { compareStates } from './compare';

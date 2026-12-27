@@ -1,8 +1,8 @@
 // Reconcile an account against a statement balance using the budget's reconcile maths and its Change path. Reports the
 // difference, uncleared rows up to the statement date and likely causes; writes only when balanced or --adjust is given.
-import { type Account, ACCOUNT_TYPES, type AccountType, IMMEDIATE_INCOME } from '../budget';
+import { type Account, ACCOUNT_TYPES, type AccountType, IMMEDIATE_INCOME } from '../budget/model';
 import { preYnabDebtCategoryId } from '../core';
-import { AUTOMATIC_MEMO, RECONCILE_ADJUSTMENT_PAYEE } from '../budget/reconcile';
+import { AUTOMATIC_MEMO, RECONCILE_ADJUSTMENT_PAYEE } from '../core/schema';
 import { clearedThrough, reconcileChange, reconcileDifference, reconcileMatches, statementBalance, unitsOf } from '../edit';
 import type { AgentContext, UndoAction } from './types';
 import { readSidecar, writeSidecar } from './sidecar';

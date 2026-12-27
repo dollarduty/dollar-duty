@@ -5,7 +5,7 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createNodeEnv } from '../adapters/node';
 import type { AgentContext } from '../engine/agent';
-import { type Budgets, createBudgets } from '../engine/budget';
+import { type Budgets, createBudgets } from '../engine/budget/session';
 import { problemWords } from '../engine/words/problem';
 import { RUN } from './setup';
 

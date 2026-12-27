@@ -1,6 +1,8 @@
 // A transaction as either view's editor makes it: the phone's entry sheet, the desktop's new-transaction row and
 // Schedules editor, and the desktop's cells edited in place. The same act gives the same Change from either.
-import type { BudgetView, Change, Frequency, Currency, Draft, Transaction } from '../budget';
+import type { BudgetView } from '../budget/session';
+import type { Change } from '../budget/changes';
+import type { Frequency, Currency, Draft, Transaction } from '../budget/model';
 import { splitOf } from './split';
 
 /** What an editor needs of the budget. */

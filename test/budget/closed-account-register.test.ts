@@ -2,8 +2,8 @@
 // (Account.as:137-143: the all-accounts account takes the context's transactions, closed accounts' included).
 import { expect, it } from 'vitest';
 import { registerBalances } from '../../src/desktop/model/register';
-import { emptyLog } from '../../src/engine/budget/log';
-import { olderRows, readBudget } from '../../src/engine/budget/view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { olderRows, readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (id: string, accountId: string, amount: number, extra: Record<string, unknown> = {}) =>

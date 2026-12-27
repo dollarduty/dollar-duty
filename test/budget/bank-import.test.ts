@@ -2,10 +2,10 @@
 // (unapproved, matched with the one entered by hand, desktop's YNABIDs), and a repeat pull, however its window
 // overlaps the last, brings in only what is new, even a second same-amount charge on a day already pulled.
 import { describe, expect, it } from 'vitest';
-import { importCounts } from '../../src/engine/budget/importing';
-import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/log';
-import { previewImport } from '../../src/engine/budget/matching';
-import { record } from '../../src/engine/budget/record';
+import { importCounts } from '../../src/engine/budget/changes/importing';
+import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
+import { previewImport } from '../../src/engine/budget/changes/matching';
+import { record } from '../../src/engine/budget/changes/record';
 import { type BankAccount, bankFileAccount, defaultChoices, importPlan, importRows } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 

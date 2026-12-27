@@ -1,6 +1,7 @@
 // What can be done with a transaction or a schedule already saved: enter or skip it, review it, reschedule, move, delete.
 import { useState } from 'react';
-import { type Draft, REMINDER_WORDS, type Scheduled } from '../../../engine/budget';
+import type { Draft, Scheduled } from '../../../engine/budget/model';
+import { REMINDER_WORDS } from '../../../engine/budget/view';
 import { unmatchChange } from '../../../engine/edit';
 import { failureWords } from '../../../engine/words/problem';
 import { approvable, REVIEW, rejectable } from '../../../engine/words/review';

@@ -1,6 +1,6 @@
 // Month names as the desktop's headers show them, in the budget's date locale.
 import { dayKey, dayPlaceholder, numericDate, typedDay } from '../../engine/edit';
-import { shortMonthWord } from '../../engine/budget/date-presets';
+import { shortMonthWord } from '../../engine/budget/reports';
 
 export { dayKey, dayPlaceholder, numericDate, typedDay };
 

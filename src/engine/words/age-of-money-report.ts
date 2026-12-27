@@ -1,6 +1,6 @@
 // Age of Money's report page, shared by the desktop and the phone: the words both use (YNAB's Reflect copy), the
 // 6-month / 1-year / 2-year windows, and the month-by-month series shaped from the engine's monthly ages. This is
-// presentation only: the ages are the engine's (engine/budget/age-of-money.ts), never worked out here.
+// presentation only: the ages are the engine's (engine/budget/view/age-of-money.ts), never worked out here.
 export const AGE_OF_MONEY_REPORT_WORDS = {
   current: 'Current',
   average: 'Average',

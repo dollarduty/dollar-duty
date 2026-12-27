@@ -1,7 +1,7 @@
 // What an earlier version left on the phone, counted and discarded through createEarlier, with the journal as the
 // earlier version kept it: unprefixed keys, as the journal reads them.
 import { describe, expect, it, vi } from 'vitest';
-import { createEarlier } from '../../src/engine/budget/earlier';
+import { createEarlier } from '../../src/engine/budget/session/earlier';
 import { memoryKeyValue } from '../../src/engine/kv';
 
 const txn = { payee: 'Corner shop', amount: -4 };

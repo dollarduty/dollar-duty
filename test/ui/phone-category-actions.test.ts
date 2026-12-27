@@ -4,7 +4,8 @@
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Category, CategoryMonth, Change } from '../../src/engine/budget';
+import type { Category, CategoryMonth } from '../../src/engine/budget/model';
+import type { Change } from '../../src/engine/budget/changes';
 import { MoveMoneySheet } from '../../src/ui/tabs/budget/budget-sheets';
 import { installIos } from '../../src/ui/kit';
 import { UNCATEGORIZED_CATEGORY } from '../../src/ui/tabs/budget/budget-view';

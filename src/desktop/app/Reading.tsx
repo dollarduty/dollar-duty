@@ -9,7 +9,8 @@
 // moment (useReadingHold). No figure is drawn that is not the budget's. Past 5 s it says it is still reading and
 // offers a way out. Reduce Motion stills the shimmer (reading.css).
 import { type CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
-import { FILTERS, type FilterId, type Problem, type ViewChoice } from '../../engine/budget';
+import { FILTERS, type FilterId, type ViewChoice } from '../../engine/budget/plan';
+import type { Problem } from '../../engine/budget/session';
 import { problemWords } from '../../engine/words/problem';
 import { Centered } from './Centered';
 import { recalled, remember } from '../data/choices';

@@ -1,6 +1,6 @@
 // The register's new-transaction row: open or not, and what it opens with.
 import { useEffect, useRef, useState } from 'react';
-import { type CardPayment, cardPayment } from '../../engine/budget';
+import { type CardPayment, cardPayment } from '../../engine/budget/plan';
 import { useView } from '../data/context';
 import { takePayment } from '../model/start-payment';
 import { type Reopen, stillReopened, takeReopen, watchReopen } from '../model/undone-add';

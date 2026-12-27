@@ -2,7 +2,7 @@ import './theme.css';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createEnv, missingBrowserFeatures, renderUnsupportedBrowser } from '../adapters/browser';
-import { createBudgets } from '../engine/budget';
+import { createBudgets } from '../engine/budget/session';
 import { keepWithBudget } from '../engine/prefs/with-budget';
 import { startAppearance } from './app/appearance';
 import { App } from './app/App';

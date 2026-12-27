@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { currencyOf } from '../../src/engine/core/currency';
 import { amountFormatter } from '../../src/ui/tabs/budget/amount';
-import { progress } from '../../src/engine/budget';
+import { progress } from '../../src/engine/budget/plan';
 import { passesFilter } from '../../src/ui/tabs/budget/budget-view';
 
 const kwd = currencyOf('ar_KW', null, 'ar_KW');

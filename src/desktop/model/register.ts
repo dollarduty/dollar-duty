@@ -2,7 +2,11 @@
 // field ({ edit, set }); the new-transaction row is one { add }. The meaning is the phone's entry form's
 // (src/ui/sheets/entry/entry-form.ts), which test/desktop/register.test.ts holds this to: the same act makes the same
 // budget. Amounts are typed as Actual's Payment and Deposit (Outflow and Inflow here), each a sum the currency rounds.
-import { type Account, type Autofill, type BudgetView, type CardPayment, type Category, type CategoryGuess, type Change, type Currency, guessCategory, type Payee, roundAmount, type Transaction } from '../../engine/budget';
+import { type Account, type Category, type Currency, type Payee, roundAmount, type Transaction } from '../../engine/budget/model';
+import type { Autofill, Change } from '../../engine/budget/changes';
+import type { BudgetView } from '../../engine/budget/session';
+import type { CardPayment } from '../../engine/budget/plan';
+import { type CategoryGuess, guessCategory } from '../../engine/budget/view';
 import { findAll, findCategories, findScore } from '../../engine/words/find';
 import {
   amountLeft as engineAmountLeft,
@@ -61,7 +65,7 @@ export function blankRow(accountId: string, date: string, cleared = false): NewR
   return { accountId, date, payee: null, memo: '', checkNumber: '', categoryId: null, outflow: '', inflow: '', cleared, lines: null };
 }
 
-/** A payment to a card, filled in as far as it is known (engine/budget/card-payment.ts), on the card's own register. */
+/** A payment to a card, filled in as far as it is known (engine/budget/plan/card-payment.ts), on the card's own register. */
 export function paymentRow(payment: CardPayment, date: string, currency: Pick<Currency, 'digits' | 'decimal'>): NewRow {
   return { ...blankRow(payment.cardId, date), payee: payment.from ? { transferTo: payment.from } : null, inflow: payment.amount ? amountText(payment.amount, currency) : '' };
 }

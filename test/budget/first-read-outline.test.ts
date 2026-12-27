@@ -1,8 +1,8 @@
 // Partway through the first read of a budget, its status lists the budget's categories from the full file (session.ts
 // progressOf, budget/outline.ts), so the first open's screen draws the budget's own rows while the diffs come in.
 import { describe, expect, it } from 'vitest';
-import { createBudgets, type SyncProgress } from '../../src/engine/budget';
-import { outlineOf } from '../../src/engine/budget/outline';
+import { createBudgets, type SyncProgress } from '../../src/engine/budget/session';
+import { outlineOf } from '../../src/engine/budget/view/outline';
 import type { Entity } from '../../src/engine/sync';
 import { BUDGET } from '../support/fixture';
 import { Origin } from '../support/origin';

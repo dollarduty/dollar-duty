@@ -1,9 +1,9 @@
-// The budget as the screens use it (src/engine/budget/session.ts): one object per tab over the origin's storage,
+// The budget as the screens use it (src/engine/budget/session/session.ts): one object per tab over the origin's storage,
 // locks and the budget folder. Every test drives it only through its public interface.
 import { runs } from '../support/runs';
 import fc from 'fast-check';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Change } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
 import type { Budget } from '../support/one-budget';
 import { createBudget } from '../support/one-budget';
 import { exchange, MemoryIO, openFolder, type SyncIO, withSyncLock } from '../../src/engine/sync';

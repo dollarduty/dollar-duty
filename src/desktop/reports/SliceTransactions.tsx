@@ -1,6 +1,6 @@
 // What the Spending ring's slice and an Income Breakdown flow show when pressed: the transactions behind it.
 import { type Ref, useEffect, useRef } from 'react';
-import type { SliceLine } from '../../engine/budget/spending';
+import type { SliceLine } from '../../engine/budget/reports';
 import { useView } from '../data/context';
 import { Button, Icon, IconButton } from '../kit';
 import { numericDate } from '../model/months';

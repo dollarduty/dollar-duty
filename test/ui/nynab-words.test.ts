@@ -3,8 +3,8 @@
 // so a sub-cent amount that reads as zero gets the same words. Below zero and above zero keep toBudgetWord's words.
 import { describe, expect, it } from 'vitest';
 import { currencyOf } from '../../src/engine/core/currency';
-import { balanceKind } from '../../src/engine/budget';
-import { MONEY_WORDS, toBudgetHeading, toBudgetWord } from '../../src/engine/budget/money-words';
+import { balanceKind } from '../../src/engine/budget/model';
+import { MONEY_WORDS, toBudgetHeading, toBudgetWord } from '../../src/engine/budget/model/money-words';
 
 const currency = currencyOf('en_US', 'USD', 'en_US');
 

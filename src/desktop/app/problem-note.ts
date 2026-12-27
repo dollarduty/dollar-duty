@@ -2,7 +2,7 @@
 // and, while it holds, a mark beside Sync names it in a word or two (Titlebar.tsx); clicking the mark brings the toast
 // back. The two share the problem as it stands here and one event on the window, so they never hold each other.
 import { useRef } from 'react';
-import type { Problem } from '../../engine/budget';
+import type { Problem } from '../../engine/budget/session';
 import { useView } from '../data/context';
 
 const SHOW = 'dd-problem-show';

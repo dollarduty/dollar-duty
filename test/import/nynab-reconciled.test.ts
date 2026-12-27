@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 
 const source = parseNynab(readFileSync(join(__dirname, '../fixtures/nynab/example-plan.json'), 'utf8'));

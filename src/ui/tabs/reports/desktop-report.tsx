@@ -1,13 +1,12 @@
 // Desktop's five reports in the Reports tab: a report's filters, its table (a row per category, payee or account, a
 // column per month, then the average and total), and Export..., which hands on the CSV file desktop writes.
 import { type ReactNode, useLayoutEffect, useRef } from 'react';
-import type { Report, ReportChoices, ReportFilter, ReportKind, ReportRow } from '../../../engine/budget';
+import { type FilterList, listLabel, payeeItems, type Report, type ReportChoices, type ReportFilter, type ReportKind, type ReportRow, shows, toggleAll, toggleShown } from '../../../engine/budget/reports';
 import { Check, Section } from '../../kit';
 import type { DatePreset } from '../../sheets/entry/month-range';
 import { formatShortMonth } from '../../sheets/entry/month-range';
 import { reportNotes } from '../../../engine/words/reports';
 import { Chevron } from './chevron';
-import { type FilterList, listLabel, payeeItems, shows, toggleAll, toggleShown } from '../../../engine/budget/report-filter';
 import { datesLabel, reportAccounts } from './report-filters';
 
 export type FilterPage = 'dates' | 'accounts' | 'categories' | 'payees';

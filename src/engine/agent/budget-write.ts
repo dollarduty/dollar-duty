@@ -1,5 +1,6 @@
 // Assigning to a category and moving money between categories, through the budget Change path the screens use.
-import { type BudgetView, roundAmount } from '../budget';
+import type { BudgetView } from '../budget/session';
+import { roundAmount } from '../budget/model';
 import type { AgentContext, UndoAction } from './types';
 import { readSidecar, writeSidecar } from './sidecar';
 import { backupBeforeWrite, makeBatch, syncAfterWrite, writeReport } from './write-common';

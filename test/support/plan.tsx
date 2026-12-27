@@ -1,7 +1,8 @@
 // The Budget tab on a page, the way the app puts it there, with a budget made of whatever a test gives it.
 import { act, render } from './render';
 import { currencyOf } from '../../src/engine/core/currency';
-import type { Category, CategoryMonth, Change, Month } from '../../src/engine/budget/index';
+import type { Category, CategoryMonth, Month } from '../../src/engine/budget/model';
+import type { Change } from '../../src/engine/budget/changes';
 import { BudgetTab } from '../../src/ui/tabs/budget/budget-tab';
 import { phoneTabChoices, withBudget } from './provider';
 import { thisDay } from './clock';

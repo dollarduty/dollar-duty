@@ -2,7 +2,8 @@
 // it (budget/BudgetTable onReorderCategory/onReorderGroup): before the row it is dropped on, or after it when dropped
 // on the row's lower half. The engine decides whether the move is one desktop allows (Pre-YNAB Debt's categories stay
 // in it, Hidden is hiding) and changes nothing when the place is the same.
-import type { CategoryGroup, Change } from '../../engine/budget';
+import type { CategoryGroup } from '../../engine/budget/model';
+import type { Change } from '../../engine/budget/changes';
 
 export type Dragged = { category: string } | { group: string };
 /** The row dropped on: a category, or a master category's own row. */

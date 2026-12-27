@@ -1,9 +1,9 @@
 // Approving and rejecting what the scheduler (or an import) entered, as desktop's register does:
 // approving one side of a transfer approves the other; changing, clearing or reconciling a transaction approves it.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
-import { readBudget } from '../../src/engine/budget/view';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const TODAY = '2026-10-26';

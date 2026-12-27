@@ -6,7 +6,7 @@
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
 import { useStateOf } from '../ui/state-of';
-import { type Category, type CategoryMonth, type Currency, type Month, RULES_WORDS, toBudgetWord } from '../../engine/budget';
+import { type Category, type CategoryMonth, type Currency, type Month, RULES_WORDS, toBudgetWord } from '../../engine/budget/model';
 import { useChange, useView } from '../data/context';
 import { coverDefault, coverFrom, editText, moveChange, overspendingChange, TO_BUDGET, toAvailable, typedAmount } from '../../engine/edit';
 import { NoteEditor } from '../ui/NoteEditor';

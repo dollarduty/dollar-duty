@@ -1,12 +1,12 @@
 // Age of Money, laid out as YNAB's Age of Money report: a chart card with the current age (days) over a month area chart,
 // its 6 Months / 1 Year / 2 Years windows when there is history to choose between, a dashed average line over the
 // displayed months (Toolkit's report overlay), then a card explaining what Age of Money means. The figures are the
-// engine's monthly ages (engine/budget/age-of-money.ts); this only draws them. No inspector: the page uses the desktop's
+// engine's monthly ages (engine/budget/view/age-of-money.ts); this only draws them. No inspector: the page uses the desktop's
 // whole width.
 import { useId, useMemo, useState } from 'react';
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
 import type { TooltipContentProps, XAxisTickContentProps } from 'recharts';
-import { AGE_OF_MONEY_WORDS } from '../../engine/budget';
+import { AGE_OF_MONEY_WORDS } from '../../engine/budget/view';
 import { AGE_OF_MONEY_REPORT_WORDS, AGE_OF_MONEY_WINDOWS, ageOfMoneyReport, ageOfMoneySlice, type AgeOfMoneyWindow } from '../../engine/words/age-of-money-report';
 import { useView } from '../data/context';
 import { shortMonthName } from '../model/months';

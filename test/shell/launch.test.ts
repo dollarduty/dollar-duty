@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BudgetView, Problem, Status } from '../../src/engine/budget';
+import type { BudgetView, Problem, Status } from '../../src/engine/budget/session';
 import { createSettings } from '../../src/engine/prefs';
 import { goodbyeFor } from '../../src/ui/shell/launch/faces';
 import { fitsLaunch, goodbyeOf, isOver, LAUNCH_SCREEN_ENABLED, type LaunchFacts, momentOf, READ_FOR, SLOW_AFTER } from '../../src/ui/shell/launch/launch-state';

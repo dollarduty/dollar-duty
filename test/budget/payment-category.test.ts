@@ -1,8 +1,8 @@
 // A card's payment category on new YNAB's rules is its Pre-YNAB Debt category, made as desktop makes one
 // (MasterCategoryList.findPreYnabDebtCategory) the first time money is assigned to it, never before.
 import { describe, expect, it } from 'vitest';
-import { FIELDS } from '../../src/engine/budget/fields';
-import { context } from '../../src/engine/budget/records';
+import { FIELDS } from '../../src/engine/budget/changes/fields';
+import { context } from '../../src/engine/budget/changes/records';
 import { categoryBudgetId, PRE_YNAB_DEBT_MASTER, preYnabDebtCategoryId } from '../../src/engine/core/schema';
 import { type Entity, Replica } from '../../src/engine/sync';
 

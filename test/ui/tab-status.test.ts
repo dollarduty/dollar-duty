@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Status } from '../../src/engine/budget';
+import type { Status } from '../../src/engine/budget/session';
 import { installIos } from '../../src/ui/kit';
 import { SYNC_STATES } from '../../src/ui/fixtures/demo';
 import { AppScreen, firstReadLoader, type Loaded, statusLoader } from '../../src/ui/fixtures/screen';

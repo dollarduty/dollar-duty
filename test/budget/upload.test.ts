@@ -1,13 +1,13 @@
 // One sync of a budget: it runs under the sync lock, sends what waits, and leaves the budget's status saying how it went.
 // A sign-out meanwhile leaves no status, and nothing it would have written goes back to the phone.
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { budgetKeys } from '../../src/engine/budget/journal';
-import { createStatuses } from '../../src/engine/budget/statuses';
-import { upload } from '../../src/engine/budget/upload';
+import { budgetKeys } from '../../src/engine/budget/session/journal';
+import { createStatuses } from '../../src/engine/budget/session/statuses';
+import { upload } from '../../src/engine/budget/session/upload';
 import { memoryKeyValue } from '../../src/engine/kv';
 
 const { sent } = vi.hoisted(() => ({ sent: vi.fn() }));
-vi.mock('../../src/engine/budget/send', () => ({ send: sent }));
+vi.mock('../../src/engine/budget/session/send', () => ({ send: sent }));
 
 const AT = '/YNAB/Home~11111111.ynab4';
 

@@ -1,8 +1,8 @@
 // Adding an owing account to a budget whose first master category sits at sortableIndex 0, where desktop would have to
 // renumber to fit Pre-YNAB Debt in: the whole change is refused, never the account without its starting balance.
 import { expect, it } from 'vitest';
-import { apply, emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record } from '../../src/engine/budget/record';
+import { apply, emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record } from '../../src/engine/budget/changes/record';
 import { type Entity, Replica } from '../../src/engine/sync';
 
 const synced = new Map<string, Entity>(

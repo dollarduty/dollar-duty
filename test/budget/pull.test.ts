@@ -1,7 +1,7 @@
 // A budget left open takes in what desktop or the phone did, without a change here to start a sync: when the window
-// comes back to the front, and every few minutes while it is in sight (engine/budget/pull.ts).
+// comes back to the front, and every few minutes while it is in sight (engine/budget/session/pull.ts).
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { PULL_EVERY_MS, PULL_ON_RETURN_MS, wakeSyncs } from '../../src/engine/budget/pull';
+import { PULL_EVERY_MS, PULL_ON_RETURN_MS, wakeSyncs } from '../../src/engine/budget/session/pull';
 import { createBudget } from '../support/one-budget';
 import { BUDGET, DESKTOP } from '../support/fixture';
 import { Origin } from '../support/origin';

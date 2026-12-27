@@ -7,7 +7,7 @@ whether it is right, and a failure is reported as "expected X, got Y".
 | Spec | Code |
 |---|---|
 | `schedules.md` | `src/engine/core/schedule.ts` |
-| `quick-budget.md` | `src/engine/budget/quick-budget.ts` |
+| `quick-budget.md` | `src/engine/budget/plan/quick-budget.ts` |
 | `import-files.md` | `src/engine/core/import-file.ts` |
 | `import-matching.md` | `src/engine/core/import-match.ts` |
 | `../sync/06-merge-rules.md` (done first, 2026-12-27) | `src/engine/sync/{vv,merge,gather,children,undo,replica}.ts`, `src/engine/core/room.ts` |

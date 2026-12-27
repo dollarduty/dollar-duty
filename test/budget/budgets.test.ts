@@ -1,7 +1,7 @@
 // This phone's budgets, and the one open now. The open budget is one object whose path is fixed at birth:
 // a change reaches the budget its object is for, and what a watcher hears is that budget's receipts, in one call.
 import { describe, expect, it } from 'vitest';
-import { createBudgets, type Receipt } from '../../src/engine/budget';
+import { createBudgets, type Receipt } from '../../src/engine/budget/session';
 import { BUDGET } from '../support/fixture';
 import { add } from '../support/phone';
 import { Origin } from '../support/origin';

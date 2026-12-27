@@ -2,7 +2,8 @@
 // words desktop uses (engine/words/budget-file.ts). Each says what it does to the budget's other devices before it does
 // it; a refusal (a name desktop refuses, no connection) is shown on the sheet, and nothing changed.
 import { useRef, useState } from 'react';
-import { budgetNameProblem, type BudgetView } from '../../../engine/budget';
+import { budgetNameProblem } from '../../../engine/budget/changes';
+import type { BudgetView } from '../../../engine/budget/session';
 import { deleteWords, RENAME_NOTE } from '../../../engine/words/budget-file';
 import { waitingWords } from '../../../engine/words/receipt';
 import { useBudget } from '../../context';

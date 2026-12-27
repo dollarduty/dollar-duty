@@ -2,7 +2,7 @@
 // summary in the phone's own words and signs.
 import { describe, expect, test } from 'vitest';
 import { CATEGORY_WIDTH, FIGURE_MAX, FIGURE_MIN, figureWidth, monthCount, STRIP_MIN, stripWidth, tableMinWidth } from '../../src/desktop/model/budget-grid';
-import { summaryLines, summaryPart } from '../../src/engine/budget';
+import { summaryLines, summaryPart } from '../../src/engine/budget/plan';
 import { currencyOf } from '../../src/engine/core/currency';
 
 const inr = currencyOf('hi_IN', null, 'en_IN');

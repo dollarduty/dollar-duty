@@ -1,11 +1,11 @@
 // One browser origin for the session tests: its localStorage, IndexedDB cache and Web Locks, shared by
 // every tab, and each tab's own view of them, as src/adapters/browser wires the real ones.
-import type { Env, Wake } from '../../src/engine/budget';
-import { dayAt } from '../../src/engine/budget';
+import type { Env, Wake } from '../../src/engine/budget/session';
+import { dayAt } from '../../src/engine/budget/model';
 import { createSettings, type Settings } from '../../src/engine/prefs';
 import type { Account } from '../../src/engine/prefs/device';
 import { type DeviceView, deviceView, type Screen } from '../../src/engine/prefs/view';
-import { budgetKeys, phoneChoices } from '../../src/engine/budget/journal';
+import { budgetKeys, phoneChoices } from '../../src/engine/budget/session/journal';
 import { type KeyValue, scopedKeyValue } from '../../src/engine/kv';
 import { type BrowseIO, type Entity, withSyncLock } from '../../src/engine/sync';
 import { FakeLocks } from './fake-locks';

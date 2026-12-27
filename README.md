@@ -38,7 +38,12 @@ The demo needs no account. To sign in to Dropbox, [make a Dropbox app](https://w
 |---|---|
 | `src/engine/core` | Money, dates, schedules, the budget math |
 | `src/engine/sync` | YNAB 4's files, and merging the changes of several devices |
-| `src/engine/budget` | An open budget: what the screens read, every change, undo |
+| `src/engine/budget/model` | A budget's rows, figures and values: the shapes the parts below share |
+| `src/engine/budget/plan` | Targets, loans, Quick Budget, Auto-Assign, filters and views |
+| `src/engine/budget/changes` | Every change a person can make, and undo |
+| `src/engine/budget/view` | What the screens read, search included |
+| `src/engine/budget/reports` | The reports and exports |
+| `src/engine/budget/session` | An open budget on this device, and its syncs |
 | `src/engine/import` | Bringing in budgets from nYNAB and Actual Budget |
 | `src/engine/agent` | Every command, as data: its name, its input, what it does |
 | `src/adapters` | Dropbox, local folders, Node |
@@ -57,6 +62,8 @@ The demo needs no account. To sign in to Dropbox, [make a Dropbox app](https://w
 A plugin is one `.mjs` file in `~/.dollar-duty/plugins` that adds a command. `npm run duty -- plugins` explains how, and [`plugins/subscriptions.mjs`](plugins/subscriptions.mjs) is a complete one. A plugin runs with your full access to your computer: only add ones you trust.
 
 ## Rules for changes
+
+What each folder may import is one map, in `test/architecture.test.ts`. The parts of `src/engine/budget` stand each on those listed above it, and are imported by their index only. Fix code to fit the map, rather than the map to fit code.
 
 YNAB 4 must always be able to open what this writes. Before changing anything in `src/engine/sync` or `src/engine/core/math.ts`, read `docs/`, and run the golden tests (`test/golden.test.ts`): their expected results were made by YNAB 4 itself. Never edit them by hand, and never copy YNAB 4's code.
 

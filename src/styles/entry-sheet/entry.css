@@ -596,7 +596,7 @@ ios-sheet .ios-row input.split-amount {
   font-variant-numeric: tabular-nums;
 }
 
-/* A category guessed for the payee (engine/budget/category-guess.ts), until one is picked. The desktop register's
+/* A category guessed for the payee (engine/budget/view/category-guess.ts), until one is picked. The desktop register's
    is the same capsule (src/desktop/accounts/register.css). */
 .dd-suggested {
   display: inline-block;

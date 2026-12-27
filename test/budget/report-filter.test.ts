@@ -1,9 +1,9 @@
 // Leaving a big one-off out of the reports: a row excluded is out of every figure, the rest stays as it was, what the
 // total leaves out is named with its amount, and a category added later still counts (made-up figures).
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { excludedFrom, excludeRow, includeAll, includeRow, isRowExcluded, listLabel, payeeItems, toggleAll, toggleShown } from '../../src/engine/budget/report-filter';
-import { buildReport, type ReportFilter, type ReportKind, reportChoices, reportItems } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { excludedFrom, excludeRow, includeAll, includeRow, isRowExcluded, listLabel, payeeItems, toggleAll, toggleShown } from '../../src/engine/budget/reports/report-filter';
+import { buildReport, type ReportFilter, type ReportKind, reportChoices, reportItems } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (entityId: string, amount: number, e: Partial<Entity>): Entity => ({ entityType: 'transaction', entityId, accountId: 'ACC', date: '2026-10-05', amount, cleared: 'Uncleared', accepted: true, ...e }) as Entity;

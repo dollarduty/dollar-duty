@@ -1,7 +1,7 @@
 // A browser that lost its storage, on a budget this app's devices already write to (engine/sync/adopt.ts): it asks which
 // one it is before it syncs, so a wiped phone takes its letter back instead of spending another of the 26.
 import { useState } from 'react';
-import type { Adoptable, OpenBudget } from '../../../engine/budget';
+import type { Adoptable, OpenBudget } from '../../../engine/budget/session';
 import { failureWords } from '../../../engine/words/problem';
 
 export function ChooseDevice({ devices, budget }: { devices: Adoptable[]; budget: Pick<OpenBudget, 'adoptDevice' | 'registerNewDevice'> }) {

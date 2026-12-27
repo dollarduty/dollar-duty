@@ -1,11 +1,12 @@
 // Income Breakdown's Sankey (desktop/reports/IncomeBreakdownReport.tsx): a pure read of desktop's Income v. Expense
-// report (engine/budget/reports.ts), so every figure is the report's own and reads the same on YNAB 4 and new-YNAB's
+// report (engine/budget/reports/reports.ts), so every figure is the report's own and reads the same on YNAB 4 and new-YNAB's
 // rules. Payees and positive categories (refunds) flow into Budget, Budget flows to master categories and their
 // subcategories, and the difference flows to a Net gain or Net loss node. Adapted from Toolkit for YNAB's Income
 // Breakdown (github.com/toolkit-for-ynab/toolkit-for-ynab/src/extension/features/toolkit-reports/pages/income-breakdown/component.tsx, MIT):
 // its five display options, its positive-categories-as-income rule and its net loss/gain node. The layout below only
 // places the nodes and flows; the arithmetic is incomeBreakdown().
-import { INCOME_SOURCES, type Report, type ReportItem, type ReportRow, roundAmount } from '../../engine/budget';
+import { INCOME_SOURCES, type Report, type ReportItem, type ReportRow } from '../../engine/budget/reports';
+import { roundAmount } from '../../engine/budget/model';
 
 export interface IncomeBreakdownOptions {
   showIncome: boolean;

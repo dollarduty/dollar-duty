@@ -1,7 +1,8 @@
 // The loan panel's what-ifs (desktop/accounts/LoanPanel.tsx): a one-time extra payment, what to pay to be done by a
 // month, and the projected balances its chart draws. Made-up loans.
 import { describe, expect, it } from 'vitest';
-import { loanPaymentBy, loanPlan, type LoanTerms } from '../../src/engine/budget';
+import { loanPaymentBy, loanPlan } from '../../src/engine/budget/plan';
+import type { LoanTerms } from '../../src/engine/budget/model';
 import { paymentFor, payoff } from '../../src/engine/core/loans';
 
 const terms = (rate: number, payment: number, escrow = 0): LoanTerms => ({ kind: 'other', rates: { '2026-01-01': rate }, payments: { '2026-01-01': payment }, escrow: { '2026-01-01': escrow } });

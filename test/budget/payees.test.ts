@@ -1,9 +1,9 @@
-// Managing payees (src/engine/budget/payees.ts) as desktop's Payee Settings does: a rename remembers the old name as
+// Managing payees (src/engine/budget/changes/payees.ts) as desktop's Payee Settings does: a rename remembers the old name as
 // an import rule, a rename to another payee's name combines the two for good, hiding switches one out of the list,
 // rules are edited with their operators, Rename Existing combines the payees they match, and a payee's category is set.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const synced = new Map<string, Entity>(

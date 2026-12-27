@@ -4,7 +4,8 @@
 // It is kept in the phone's settings store (localStorage: read before the first paint, wiped with everything else on
 // sign-out) and never written to the budget. The screens draw it with Hide Amounts on, so no figure kept here is ever
 // shown: they keep the rows' shape (a caption, a bar) where the figures would change it. Notes are not kept.
-import { type Account, type BudgetView, type Category, type Currency, currencyOf, type Month } from '../../engine/budget';
+import { type Account, type Category, type Currency, currencyOf, type Month } from '../../engine/budget/model';
+import type { BudgetView } from '../../engine/budget/session';
 import type { Settings } from '../../engine/prefs';
 
 /** Bumped when the shape changes: a copy from another version is not read. */

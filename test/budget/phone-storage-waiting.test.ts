@@ -2,8 +2,8 @@
 // (2026-11-29): re-parsing a real budget's whole record each time cost ~200ms an edit. An unchanged record is parsed
 // once; a changed one is counted again, so the count is never stale.
 import { expect, it } from 'vitest';
-import { createPhoneStorage } from '../../src/engine/budget/phone-storage';
-import type { Env } from '../../src/engine/budget/types';
+import { createPhoneStorage } from '../../src/engine/budget/session/phone-storage';
+import type { Env } from '../../src/engine/budget/session/types';
 
 function journal() {
   const kept = new Map<string, string>();

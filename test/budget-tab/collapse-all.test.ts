@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // Collapse All on the phone folds every group the list draws, Hidden Categories and Uncategorized included.
 import { describe, expect, it } from 'vitest';
-import { type Category, foldAllShuts } from '../../src/engine/budget';
+import type { Category } from '../../src/engine/budget/model';
+import { foldAllShuts } from '../../src/engine/budget/view';
 import '../support/dom';
 import { act } from '../support/render';
 import { mountPlan, monthOf } from '../support/plan';

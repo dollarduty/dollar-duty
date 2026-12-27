@@ -1,6 +1,6 @@
 // The status each budget on this phone last had: setting one tells the watchers of that budget, forgetting one tells nobody.
 import { describe, expect, it, vi } from 'vitest';
-import { createStatuses } from '../../src/engine/budget/statuses';
+import { createStatuses } from '../../src/engine/budget/session/statuses';
 
 const ok = { kind: 'ok', problem: null } as const;
 const failed = { kind: 'error', problem: { kind: 'offline' } } as const;

@@ -1,13 +1,12 @@
 // Net Worth, laid out as YNAB's Net Worth report: the report bar shared with Spending Breakdown and Spending Trends, a
 // card with the latest net worth over what is owned, owed and how far it moved, a month chart of assets and debts bars
 // with a net worth line, then a card listing each month newest first with its net worth and its change from the month
-// before. The figures are the report's own (engine/budget/reports.ts); this only draws them. No inspector: the page uses
+// before. The figures are the report's own (engine/budget/reports/reports.ts); this only draws them. No inspector: the page uses
 // the desktop's whole width.
 import { type ReactNode, useId, useMemo } from 'react';
 import { Bar, ComposedChart, Line, ReferenceLine, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
 import type { TooltipContentProps } from 'recharts';
-import type { Report, ReportChoices, ReportFilter } from '../../engine/budget';
-import { listKey } from '../../engine/budget/report-filter';
+import { listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
 import { useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';

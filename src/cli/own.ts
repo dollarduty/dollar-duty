@@ -5,7 +5,7 @@ import { basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { createNodeEnv } from '../adapters/node';
 import { guide, newBudgetSettings, pluginGuide, prepareImport, readImport, readYnabPlan } from '../engine/agent';
-import { dayAt } from '../engine/budget';
+import { dayAt } from '../engine/budget/model';
 import { type Options, required } from './args';
 import { readClipboard, tokenFrom } from './clipboard';
 import { budgetNamed, hostFor, listBudgets, type NodeFetch, savedBudget, savedPlanFile, saveBudget, savePlan } from './host';

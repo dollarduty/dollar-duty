@@ -2,7 +2,10 @@
 // every empty budget cell with one of its amounts, or budget 0 for every category, each asked first as desktop asks.
 import { useMoneyWords } from '../../context/hide-amounts';
 import { useMemo, useRef, useState } from 'react';
-import { addMonths, type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOptions, autoAssignQuestion, type BudgetView, type Change, fromMonths, historyMonths, type QuickBudget, type Saved, TARGET_WORDS } from '../../../engine/budget';
+import { addMonths } from '../../../engine/budget/model';
+import { type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOptions, autoAssignQuestion, fromMonths, historyMonths, type QuickBudget, TARGET_WORDS } from '../../../engine/budget/plan';
+import type { BudgetView, Saved } from '../../../engine/budget/session';
+import type { Change } from '../../../engine/budget/changes';
 import { autoAssignChange, quickBudgetChange, underfundedChange } from '../../../engine/edit';
 import { failureWords } from '../../../engine/words/problem';
 import { ActionSheet, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';

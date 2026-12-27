@@ -3,7 +3,7 @@
 // amount, and draws the figure the way figures are drawn: tabular, at the end of the line, isolated for right-to-left.
 import { forwardRef, type InputHTMLAttributes, useEffect, useState } from 'react';
 import { Input } from 'react-aria-components';
-import type { Currency } from '../../engine/budget';
+import type { Currency } from '../../engine/budget/model';
 import { dayKey, dayPlaceholder, isDay, numericDate, typedAmount, typedDay, typedSum } from '../../engine/edit';
 import { continuesSum } from '../model/sum-keys';
 

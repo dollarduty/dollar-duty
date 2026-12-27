@@ -2,12 +2,12 @@
 // sidebar's draggable edge, and the menu bar. The counts must agree with the lists their buttons open; the edge must
 // move the right way in right-to-left; every menu item must be a command the bar runs.
 import { describe, expect, test } from 'vitest';
-import type { Month } from '../../src/engine/budget';
+import type { Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { attentionByAccount, attentionLabel, countByAccount, NEEDS_CATEGORY, overspentCount, TO_APPROVE } from '../../src/desktop/model/attention';
 import { clampWidth, dragWidth, keyWidth, SIDEBAR_FOLD, SIDEBAR_MAX, SIDEBAR_MIN, SIDEBAR_STEP, storedWidth } from '../../src/desktop/model/sidebar-width';
 import { accountItems, keyLabel, shortcuts } from '../../src/desktop/model/menubar';
-import { parseSearch } from '../../src/engine/budget/search';
+import { parseSearch } from '../../src/engine/budget/view/search';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 

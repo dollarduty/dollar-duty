@@ -2,8 +2,8 @@
 // spending, and money coming in with no category sits under Expenses (Uncategorized). The notes are read alongside the
 // report; its rows, and so its export, are what they were.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, exportReport, type ReportFilter, type ReportKind } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, exportReport, type ReportFilter, type ReportKind } from '../../src/engine/budget/reports/reports';
 import { reportNotes } from '../../src/engine/words/reports';
 import type { Entity } from '../../src/engine/sync';
 

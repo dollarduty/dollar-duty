@@ -1,15 +1,14 @@
-// The register's search with desktop's drop-down (engine/budget/suggest.ts, as the phone's search shows it): while
+// The register's search with desktop's drop-down (engine/budget/view/suggest.ts, as the phone's search shows it): while
 // the field has focus, the filters that fit what is typed ("Payee: …", "Category: …", the date forms); picking one
 // puts it in the search in place of the term being typed. Up and Down move, Enter picks. Escape steps back one thing at
 // a time (model/category-search.ts escapeStep): the drop-down, then what is typed, then the field where it folds away.
 // The field is a combobox while it has a drop-down, so a screen reader hears the row the arrows reach.
 import { useId, useState } from 'react';
 import { css } from '@emotion/css';
-import { withSuggestion } from '../../engine/budget';
+import { type SearchSuggestion, withSuggestion } from '../../engine/budget/view';
 import { escapeStep } from '../model/category-search';
 import { useOpenBudget, useView } from '../data/context';
 import { Icon, Stack } from '../kit';
-import type { SearchSuggestion } from '../../engine/budget';
 
 export function SearchBox({
   register,

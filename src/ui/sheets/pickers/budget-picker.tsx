@@ -2,7 +2,7 @@
 // and listed by name, like a list of options in Settings: tapping a row picks it, and the current
 // one has a checkmark. Browsing Dropbox's folders is only the fallback, for budgets kept elsewhere.
 import { type ReactNode, type RefObject, useEffect, useRef, useState } from 'react';
-import type { Choice, FirstBudget } from '../../../engine/budget';
+import type { Choice, FirstBudget } from '../../../engine/budget/session';
 import { NEW_BUDGET_CHOICES, starterBudget } from '../../../engine/edit';
 import type { Settings } from '../../../engine/prefs';
 import { starterOf } from '../../../engine/prefs/starter';

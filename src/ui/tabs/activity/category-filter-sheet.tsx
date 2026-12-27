@@ -1,7 +1,7 @@
 // The sheet that chooses Activity's categories: every category under its group's header, Transfers first, each a row
 // that a tap checks or unchecks. What is chosen applies as it is tapped; Done closes the sheet.
 import { useRef } from 'react';
-import type { Category } from '../../../engine/budget';
+import type { Category } from '../../../engine/budget/model';
 import { Check, type IosSheet, Section, useElementEvent } from '../../kit';
 import { TRANSFERS } from './category-filter';
 

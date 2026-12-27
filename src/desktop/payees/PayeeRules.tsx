@@ -2,7 +2,8 @@
 // matches and the text), a rule kept as its text is finished and removed when emptied; then Rename existing
 // transactions, which asks first as it can't be undone.
 import { useRef, useState } from 'react';
-import { type Payee, RULE_OPERATORS, type RuleOperator } from '../../engine/budget';
+import type { Payee, RuleOperator } from '../../engine/budget/model';
+import { RULE_OPERATORS } from '../../engine/budget/changes';
 import { useChange } from '../data/context';
 import { renamedBy } from '../../engine/edit';
 import { Button, Confirm, Dialog, Icon, Stack, Text } from '../kit';

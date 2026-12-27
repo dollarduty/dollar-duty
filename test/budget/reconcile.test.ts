@@ -1,8 +1,8 @@
-// Reconciling and adjusting a balance (src/engine/budget/reconcile.ts) as desktop's Finish Reconciling and Adjust
+// Reconciling and adjusting a balance (src/engine/budget/changes/reconcile.ts) as desktop's Finish Reconciling and Adjust
 // Balance do: what is marked, the adjustment transaction, the account's last reconciled date and balance, and undo.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import { IMMEDIATE_INCOME, preYnabDebtCategoryId } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';
 

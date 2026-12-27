@@ -1,10 +1,10 @@
 // Import Transactions, as YNAB 4 desktop imports: the file read (QIF, OFX, CSV), the rows and their
 // YNABIDs, what is left out, renamed and matched, and the entities written, in the shapes desktop writes (taken from real budgets' ydiffs).
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/log';
-import { previewImport } from '../../src/engine/budget/matching';
-import { record, toggle } from '../../src/engine/budget/record';
-import { importCounts } from '../../src/engine/budget/importing';
+import { emptyLog, fold, type Ids, type Log } from '../../src/engine/budget/changes/log';
+import { previewImport } from '../../src/engine/budget/changes/matching';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import { importCounts } from '../../src/engine/budget/changes/importing';
 import { parseAmount, parseDate, readImportFile } from '../../src/engine/core/import-file';
 import { defaultChoices, importPlan, importRows, rememberKey, ynabAmount } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';

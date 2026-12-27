@@ -2,7 +2,8 @@
 // (re-read whenever the budgets change, here or in another tab), and the one way to change it. Components read numbers
 // from the view and send Changes; none of them works a number out itself.
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useSyncExternalStore } from 'react';
-import type { Budgets, BudgetView, Change, OpenBudget, Saved } from '../../engine/budget';
+import type { Budgets, BudgetView, OpenBudget, Saved } from '../../engine/budget/session';
+import type { Change } from '../../engine/budget/changes';
 import type { Device } from '../../engine/prefs/device';
 import { viewReader, type ViewReader } from './view-reader';
 

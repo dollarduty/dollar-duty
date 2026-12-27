@@ -1,8 +1,8 @@
 // How a register is shown: desktop's Running Balance column, reconciled transactions hidden, and the
 // columns each register chooses (src/desktop/accounts/columns.ts). Reads only: nothing here changes the budget.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { olderRows, readBudget, runningBalances } from '../../src/engine/budget/view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { olderRows, readBudget, runningBalances } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 import { columnsOf, DEFAULT, drawn, everyRegister } from '../../src/desktop/accounts/columns';
 

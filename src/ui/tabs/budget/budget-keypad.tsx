@@ -3,7 +3,7 @@
 // desktop's choice of where the overspending goes. Above them, as on YNAB's iPhone app, the jobs done to the category
 // without leaving the list: Move Money and Details (the category's screen).
 import type { ReactNode } from 'react';
-import type { CategoryMonth, Currency, Handling } from '../../../engine/budget';
+import type { CategoryMonth, Currency, Handling } from '../../../engine/budget/model';
 import { type CellFill, onPad, typedSum } from '../../../engine/edit';
 import { useDevice } from '../../context';
 import { applyFreshTillKey, NumberKeys, segmented, tap } from '../../kit';

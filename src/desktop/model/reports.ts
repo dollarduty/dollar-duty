@@ -1,8 +1,9 @@
-// What the Reports page charts from desktop's reports (engine/budget/reports.ts): the numbers are the report's own
+// What the Reports page charts from desktop's reports (engine/budget/reports/reports.ts): the numbers are the report's own
 // rows; this only picks which rows a chart draws. Spending by category or payee ranks the period's totals (the largest
 // few, the rest as Other); spending trends and net worth go month by month; income and expense pairs each month's two
 // totals.
-import { type Currency, type Report, type ReportItem, type ReportChoices, type ReportFilter, type ReportKind, type ReportRow, roundAmount } from '../../engine/budget';
+import { type Currency, roundAmount } from '../../engine/budget/model';
+import type { Report, ReportItem, ReportChoices, ReportFilter, ReportKind, ReportRow } from '../../engine/budget/reports';
 
 /** A report's filter as it opens: the months desktop offers first, every account (budget accounts for all but Net Worth), every category and payee. */
 export function defaultFilter(choices: ReportChoices): ReportFilter {
@@ -252,7 +253,7 @@ export interface BalanceOverTimeData {
 
 /**
  * Balance Over Time's accounts as the chart draws them: each account's month-end balance from the report's own rows
- * (engine/budget/reports.ts), or their sum in one "Selected Accounts" line when grouped. The change on a point is from
+ * (engine/budget/reports/reports.ts), or their sum in one "Selected Accounts" line when grouped. The change on a point is from
  * the month before within the range; the first month has none. The figures are the report's; this only arranges them.
  * The headline balance and change stop at thisMonth when the range runs past it, so a future-dated transaction never
  * shows as money held today; the chart still draws every month in the range.

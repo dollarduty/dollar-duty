@@ -1,5 +1,8 @@
 // A category row's own menu (touch and hold), in YNAB's order: the things done to a category, then the category itself.
-import { type Category, type Change, cardOfPayment, HIDE_CATEGORY, type Month, type Saved } from '../../../engine/budget';
+import type { Category, Month } from '../../../engine/budget/model';
+import { type Change, HIDE_CATEGORY } from '../../../engine/budget/changes';
+import { cardOfPayment } from '../../../engine/budget/plan';
+import type { Saved } from '../../../engine/budget/session';
 import type { MenuItem } from '../../kit';
 import { UNCATEGORIZED_CATEGORY } from './budget-view';
 import { categoryMenuIcons as icons } from './category-menu';

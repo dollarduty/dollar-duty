@@ -9,7 +9,8 @@ import { ValidatingIO } from '../../harness/validator';
 import { parseNynab } from '../../src/engine/import';
 import { MemoryIO, RULES_FILE } from '../../src/engine/sync';
 import { DEFERRED_INCOME } from '../../src/engine/core/schema';
-import { type Rules, summaryLines } from '../../src/engine/budget';
+import type { Rules } from '../../src/engine/budget/model';
+import { summaryLines } from '../../src/engine/budget/plan';
 import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';
 

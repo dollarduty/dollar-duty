@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from 'vitest';
 import '../support/dom';
-import type { BudgetView } from '../../src/engine/budget';
+import type { BudgetView } from '../../src/engine/budget/session';
 import { openSettings } from '../support/settings';
 import { openTestBudget, phoneBudgetChoices } from '../support/provider';
 

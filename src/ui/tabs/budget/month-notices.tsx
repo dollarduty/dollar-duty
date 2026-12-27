@@ -1,8 +1,9 @@
 // What a month's page says above its categories: Available to Budget, what is overspent, money taken from a later month,
 // and what the search or filter leaves out.
 import { useMemo } from 'react';
-import { balanceKind, futureWarningWords, type Month, narrowedWords, negativeFutureMonth } from '../../../engine/budget';
-import { toBudgetHeading } from '../../../engine/budget/money-words';
+import { balanceKind, type Month, toBudgetHeading } from '../../../engine/budget/model';
+import { futureWarningWords, negativeFutureMonth } from '../../../engine/budget/plan';
+import { narrowedWords } from '../../../engine/budget/view';
 import { FitText } from '../../kit';
 import { overspentCategories } from './budget-view';
 import { currentMonth, formatMonth } from './months';

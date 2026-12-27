@@ -2,7 +2,7 @@
 // its inputs change or the screen goes away.
 import { type RefObject, useEffect, useRef } from 'react';
 import { pullToRefresh, swipePages } from '../../kit';
-import { addMonths } from '../../../engine/budget';
+import { addMonths } from '../../../engine/budget/model';
 
 /**
  * Swipe sideways on the Budget list to page through months, anywhere but on a category row. Not while the number pad is up, so an amount being

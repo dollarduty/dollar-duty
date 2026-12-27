@@ -1,5 +1,5 @@
 // What a budget tells the screens as it happens, in order: the tests read it where the toast would.
-import type { Receipt } from '../../src/engine/budget';
+import type { Receipt } from '../../src/engine/budget/session';
 import type { Budget } from './one-budget';
 
 /** Listens to every receipt the budget makes from now on. */

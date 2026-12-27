@@ -1,6 +1,6 @@
 // The Budget tab while its budget is still being read: what it can draw meanwhile, and keeping a copy for the next open.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { BudgetView } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
 import { useDevice } from '../../context';
 import { lastSeenBudget, lastSeenStore } from '../../context/last-seen';
 import { chooseMonth } from './budget-view';

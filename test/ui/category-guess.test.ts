@@ -1,8 +1,10 @@
-// A category guessed for a payee that fills in none of its own (src/engine/budget/category-guess.ts), and how both
+// A category guessed for a payee that fills in none of its own (src/engine/budget/view/category-guess.ts), and how both
 // screens fill it in marked Suggested: the phone's entry form and the desktop register's new row. Made-up names only.
 import { describe, expect, it } from 'vitest';
-import { type Category, type CategoryGroup, DESKTOP_AUTOFILL, guessCategory, type Payee } from '../../src/engine/budget';
-import { nameWords } from '../../src/engine/budget/category-guess';
+import type { Category, CategoryGroup, Payee } from '../../src/engine/budget/model';
+import { DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
+import { guessCategory } from '../../src/engine/budget/view';
+import { nameWords } from '../../src/engine/budget/view/category-guess';
 import { currencyOf } from '../../src/engine/core/currency';
 import { entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry/entry-form';
 import { blankRow, pickPayee } from '../../src/desktop/model/register';

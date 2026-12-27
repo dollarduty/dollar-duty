@@ -2,7 +2,7 @@
 // day, this month has every kind of Available the Budget tab colours, and the rest reads as a budget that is kept.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadShowcase, SHOWCASE_BUDGET } from '../../src/adapters/browser/demo';
-import { createBudgets } from '../../src/engine/budget';
+import { createBudgets } from '../../src/engine/budget/session';
 import { openFolder } from '../../src/engine/sync';
 import { Origin } from '../support/origin';
 

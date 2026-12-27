@@ -1,5 +1,6 @@
 // The entry sheet's form: who and what for, the date, the memo and marks, and how often it comes.
-import { FLAGS, FREQUENCIES, FREQUENCY_NAMES, type Frequency, guessReason } from '../../../engine/budget';
+import { FLAGS, FREQUENCIES, FREQUENCY_NAMES, type Frequency } from '../../../engine/budget/model';
+import { guessReason } from '../../../engine/budget/view';
 import { countsNow, waitsUntil } from '../../../engine/words/one-time';
 import { FLAG_COLORS, Icon } from '../../kit';
 import { Calendar, relativeDay } from './calendar';

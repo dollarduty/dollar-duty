@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Problem } from '../../src/engine/budget';
+import type { Problem } from '../../src/engine/budget/session';
 import { STUCK_MS, stuckWords, syncHeard, syncNote } from '../../src/desktop/model/sync-note';
 
 const now = new Date(2026, 10, 19, 15, 0).getTime();

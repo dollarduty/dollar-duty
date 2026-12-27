@@ -1,6 +1,9 @@
 // The categories a month lists: its groups, through the filter or custom view and the search.
 import { useMemo } from 'react';
-import { type BudgetView, cardsOwe, chosenView, type FilterId, type Month, narrowedWords, VIEW_WORDS, viewCategories } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
+import { cardsOwe, chosenView, type FilterId, VIEW_WORDS, viewCategories } from '../../../engine/budget/plan';
+import type { Month } from '../../../engine/budget/model';
+import { narrowedWords } from '../../../engine/budget/view';
 import { type BudgetPrefs, FILTERS, groupCategories, hiddenGroup, uncategorizedGroup, visibleGroups } from './budget-view';
 
 /** What of the budget a month's page draws. */

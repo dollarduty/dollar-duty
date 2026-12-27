@@ -1,7 +1,7 @@
 // The first page of Settings: the budget, this device, the app's own choices, signing out, and help.
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import icon from '../../../assets/brand/icon.svg';
-import type { BudgetView } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
 import { BANK_WORDS } from '../../../engine/edit';
 import type { Prefs } from '../../../engine/prefs';
 import { withPlace } from '../../../engine/prefs/place';

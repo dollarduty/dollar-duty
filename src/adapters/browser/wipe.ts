@@ -4,7 +4,7 @@
 // budget (E2), so signing back in resumes that device instead of leaving a dead one in the budget at every sign-out.
 // It is safe with any account: the sync finds this browser's device by GUID in the budget's folder, and a folder that
 // has no such device gets a new one (sync/exchange.ts).
-import { budgetKeys } from '../../engine/budget/journal';
+import { budgetKeys } from '../../engine/budget/session';
 import { STORAGE_PREFIX } from './config';
 import { DATABASES } from './idb';
 

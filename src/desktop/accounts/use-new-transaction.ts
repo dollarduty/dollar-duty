@@ -1,7 +1,8 @@
 // The new-transaction row at work: what is typed in it, which cell is open, and adding it.
 import type { KeyboardEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
-import type { CardPayment, Change } from '../../engine/budget';
+import type { CardPayment } from '../../engine/budget/plan';
+import type { Change } from '../../engine/budget/changes';
 import { useDevice, useOpenBudget, useView } from '../data/context';
 import { rememberAdd, type Reopen } from '../model/undone-add';
 import { clearsOnEntry, needsCategory, nextEntryDate, oneTime } from '../../engine/edit';

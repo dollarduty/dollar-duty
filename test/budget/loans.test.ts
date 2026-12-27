@@ -94,7 +94,7 @@ describe('nYNAB import', () => {
 
 describe('what both views share', () => {
   it('reads a typed rate the same on phone and desktop', async () => {
-    const { typedRate } = await import('../../src/engine/budget/loans');
+    const { typedRate } = await import('../../src/engine/budget/plan/loans');
     expect(typedRate('6.5')).toBe(6.5);
     expect(typedRate(' 6,5% ')).toBe(6.5);
     expect(typedRate('')).toBe(0);
@@ -104,7 +104,7 @@ describe('what both views share', () => {
   });
 
   it('offers loan details on a loan account, or on any account that already has them', async () => {
-    const { isLoanAccount } = await import('../../src/engine/budget/loans');
+    const { isLoanAccount } = await import('../../src/engine/budget/plan/loans');
     const terms = { kind: 'other' as const, rates: {}, payments: {}, escrow: {} };
     expect(isLoanAccount({ id: 'a', type: 'Mortgage' }, {})).toBe(true);
     expect(isLoanAccount({ id: 'a', type: 'OtherLiability' }, {})).toBe(true);

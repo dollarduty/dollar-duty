@@ -3,7 +3,7 @@
 import { useId } from 'react';
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip as ChartTooltip, XAxis, YAxis } from 'recharts';
 import type { TooltipContentProps } from 'recharts';
-import { LOAN_WORDS, type LoanPlan } from '../../engine/budget';
+import { LOAN_WORDS, type LoanPlan } from '../../engine/budget/plan';
 import { useView } from '../data/context';
 import { shortMonthName } from '../model/months';
 import { niceAxis } from '../model/reports';

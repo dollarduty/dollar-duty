@@ -10,7 +10,9 @@
 // follows when one clears. Changes that have waited ten minutes to go up, whatever the reason, offline too, get a
 // warning that stays until closed (sync-note.ts STUCK_MS): they are the ones not in Dropbox yet.
 import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { freshLoanOffers, LOAN_WORDS, loanCharge, type Problem, scheduleOffer, stillOffered } from '../../engine/budget';
+import { freshLoanOffers, LOAN_WORDS, loanCharge, stillOffered } from '../../engine/budget/plan';
+import type { Problem } from '../../engine/budget/session';
+import { scheduleOffer } from '../../engine/budget/changes';
 import { starterOf } from '../../engine/prefs/starter';
 import { DATED_AHEAD, DATED_AHEAD_MS } from '../../engine/words/one-time';
 import { needsYou, problemWords } from '../../engine/words/problem';

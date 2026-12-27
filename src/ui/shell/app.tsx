@@ -1,5 +1,5 @@
 import { type JSX, useEffect, useState } from 'react';
-import type { Budgets, OpenBudget, Problem } from '../../engine/budget';
+import type { Budgets, OpenBudget, Problem } from '../../engine/budget/session';
 import type { Device } from '../../engine/prefs/device';
 import {
   BudgetProvider,

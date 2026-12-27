@@ -2,7 +2,8 @@
 // with its Payee Settings autofill boxes: the category on any transaction, the memo and amount only on a new one,
 // and only what is still blank.
 import { describe, expect, it } from 'vitest';
-import { DESKTOP_AUTOFILL, type Payee } from '../../src/engine/budget';
+import { DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
+import type { Payee } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry/entry-form';
 

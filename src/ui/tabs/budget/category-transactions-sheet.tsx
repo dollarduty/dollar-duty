@@ -14,7 +14,10 @@
 // The bar's figures are the month's own (the view's budgeted, activity and available); carried is what is left of
 // available once budgeted and activity are taken out, so the three always add up to the pill.
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
-import { type Account, type ActivityParts, balanceKind, type Category, type CategoryGroup, type Change, type Currency, MONEY_WORDS, type Month, type OpenBudget, type Rules, type Saved, type Target, type Transaction } from '../../../engine/budget';
+import { type Account, balanceKind, type Category, type CategoryGroup, type Currency, MONEY_WORDS, type Month, type Rules, type Target, type Transaction } from '../../../engine/budget/model';
+import type { ActivityParts } from '../../../engine/budget/view';
+import type { Change } from '../../../engine/budget/changes';
+import type { OpenBudget, Saved } from '../../../engine/budget/session';
 import { ActionSheet, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton, segmented } from '../../kit';
 import { Chevron, NoteSheet } from './budget-sheets';
 import { useMoneyWords } from '../../context/hide-amounts';

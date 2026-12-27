@@ -1,7 +1,7 @@
 // The future-month warning only picks the first future month below zero from the engine's per-month figures; these are
 // made-up months, never a real budget.
 import { describe, expect, it } from 'vitest';
-import { futureWarningWords, negativeFutureMonth } from '../../src/engine/budget';
+import { futureWarningWords, negativeFutureMonth } from '../../src/engine/budget/plan';
 import { currencyOf } from '../../src/engine/core/currency';
 
 const inr = currencyOf('hi_IN', null, 'en_IN');

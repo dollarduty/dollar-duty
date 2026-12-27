@@ -1,5 +1,5 @@
 // Cmd-Z and Cmd-Shift-Z over the budget's history (BudgetData.history, newest first): which entry undoOrRedo takes.
-import type { HistoryRow } from '../../engine/budget';
+import type { HistoryRow } from '../../engine/budget/model';
 
 type Row = Pick<HistoryRow, 'id' | 'undone' | 'blocked'>;
 

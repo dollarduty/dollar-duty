@@ -9,7 +9,7 @@
 //   transactions, so no money changes place.
 import { addMonths } from '../core/months';
 import type { AccountType } from '../core/schema';
-import { idFromSeed } from '../budget/records';
+import { idFromSeed } from '../budget/changes';
 import { actualFirstMonth, actualMonths } from './actual-math';
 import type { ActualBudget, ActualRecurrence, ActualSchedule, ActualSplit, ActualTransaction } from './actual-types';
 import type { NynabAccount, NynabBudget, NynabCategory, NynabFrequency, NynabMonth, NynabPayee, NynabScheduled, NynabSubtransaction, NynabTransaction } from '../core/nynab-types';

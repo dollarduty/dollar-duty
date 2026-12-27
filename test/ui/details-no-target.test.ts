@@ -6,7 +6,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement, useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Month, Target, TargetProgress } from '../../src/engine/budget';
+import type { Month, Target, TargetProgress } from '../../src/engine/budget/model';
 import { HOLD_MENU_MS } from '../../src/ui/kit';
 import { CategoryTransactionsSheet } from '../../src/ui/tabs/budget/category-transactions-sheet';
 import { MonthView } from '../../src/ui/tabs/budget/month-view';

@@ -1,7 +1,8 @@
 // The notes under a report, shared by the phone and the desktop so both say the same thing. YNAB 4's numbers stand;
 // these say where two of them come from. Each note is words and amounts, apart, so a screen writes each amount as its
 // own isolated figure (right-to-left text never moves its sign).
-import type { BudgetView, Report } from '../budget';
+import type { BudgetView } from '../budget/session';
+import type { Report } from '../budget/reports';
 
 export type NotePart = string | { amount: number };
 

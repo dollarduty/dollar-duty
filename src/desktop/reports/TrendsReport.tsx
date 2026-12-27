@@ -1,12 +1,11 @@
 // Spending Trends, laid out as YNAB's Spending Trends: the report bar shared with Spending Breakdown, a card with the
 // average month and the total over a stacked month chart (a line joining the month totals over the groups' bars), then a
 // card listing each month newest first, its total and how far it is from the average. The figures are the report's own
-// (engine/budget/reports.ts); this only draws them. No inspector: the page uses the desktop's whole width.
+// (engine/budget/reports/reports.ts); this only draws them. No inspector: the page uses the desktop's whole width.
 import { type CSSProperties, createContext, type Dispatch, memo, type ReactNode, type SetStateAction, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Bar, BarChart, type BarShapeProps, CartesianGrid, Line, Rectangle, ResponsiveContainer, XAxis, YAxis } from 'recharts';
-import { type Report, type ReportChoices, type ReportFilter, UNCATEGORIZED } from '../../engine/budget';
-import { listKey } from '../../engine/budget/report-filter';
-import { linesOf } from '../../engine/budget/spending';
+import { linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
+import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { useOpenBudget, useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';

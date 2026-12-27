@@ -1,8 +1,8 @@
 // What the screens show, derived from the budget's inputs alone: no storage, no clock, no folder.
 import { describe, expect, it } from 'vitest';
-import { viewOf } from '../../src/engine/budget/view-of';
-import { emptyLog } from '../../src/engine/budget/log';
-import type { PhoneRecord } from '../../src/engine/budget/journal';
+import { viewOf } from '../../src/engine/budget/session/view-of';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import type { PhoneRecord } from '../../src/engine/budget/session/journal';
 import type { Entity } from '../../src/engine/sync';
 
 const base = {

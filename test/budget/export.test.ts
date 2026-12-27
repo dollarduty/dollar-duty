@@ -1,7 +1,7 @@
-// Desktop's File → Export (src/engine/budget/export.ts), against what ExporterCSV and ExporterQIF write for the same budget.
+// Desktop's File → Export (src/engine/budget/reports/export.ts), against what ExporterCSV and ExporterQIF write for the same budget.
 import { describe, expect, it } from 'vitest';
-import { exportBudget, fileTimestamp } from '../../src/engine/budget/export';
-import { emptyLog } from '../../src/engine/budget/log';
+import { exportBudget, fileTimestamp } from '../../src/engine/budget/reports/export';
+import { emptyLog } from '../../src/engine/budget/changes/log';
 import type { Entity } from '../../src/engine/sync';
 
 const tx = (e: Partial<Entity> & { entityId: string }): Entity => ({ entityType: 'transaction', accountId: 'ACC', cleared: 'Uncleared', accepted: true, ...e }) as Entity;

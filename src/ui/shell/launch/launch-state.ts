@@ -1,7 +1,7 @@
 // What the launch screen shows, from the open budget alone: a rule with no screen in it, so every case is tested
 // (test/shell/launch.test.ts). It covers the app only on a fresh launch, until the first sync has said how it went; no
 // figure shows before that, unless the person asks for the saved ones.
-import type { BudgetView } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
 import { type Goodbye, goodbyeFor, type Mood, waitFor } from './faces';
 
 /** The mascot launch screen is off for now (see TODO.md); flip this on to bring it back. */

@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { expect, it, vi } from 'vitest';
-import type { Backup } from '../../src/engine/budget';
+import type { Backup } from '../../src/engine/budget/session';
 import { LoadError } from '../../src/ui/tabs/budget/load-error';
 
 const backup: Backup = { file: 'Backup_2026-10-26T09-00-00_A_G.y4backup', time: new Date(), letter: 'A', deviceGUID: 'G' };

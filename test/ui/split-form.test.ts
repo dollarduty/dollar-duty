@@ -1,7 +1,7 @@
 // The entry form's split (src/ui/sheets/entry/entry-form.ts): lines that carry the categories, what is left to assign,
 // one blank line taking the rest, and what Save makes of it for the budget.
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget/index';
+import type { Transaction } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { deriveEntry, draftOf, type EntryAction, type EntryForm, entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form';
 

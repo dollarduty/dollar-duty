@@ -6,7 +6,8 @@
 // Search and Filter (YNAB 4's date filter: a range of months) read every transaction (OpenBudget.search); a
 // category's Activity on the budget opens here with both set.
 import { type ComponentProps, type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
-import { type Change, isLoanAccount } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import { isLoanAccount } from '../../engine/budget/plan';
 import { reconcileChange, type Statement } from '../../engine/edit';
 import { failureWords } from '../../engine/words/problem';
 import { useChange, useDevice, useOpenBudget, useView } from '../data/context';

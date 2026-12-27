@@ -1,7 +1,9 @@
 // States made through the engine's own changes, as a person makes them on the phone: a credit card added owing money
 // (desktop's Pre-YNAB Debt category for it), flagged transactions, schedules. The engine writes every entity, so a story
 // shows what the app would. Only stories import this (test/architecture.test.ts).
-import { addMonths, type BudgetView, type Change, FLAGS } from '../../engine/budget';
+import { addMonths, FLAGS } from '../../engine/budget/model';
+import type { BudgetView } from '../../engine/budget/session';
+import type { Change } from '../../engine/budget/changes';
 import { demoLoader, type Loaded } from './screen';
 
 export type ChangeSet = (view: BudgetView) => Change[];

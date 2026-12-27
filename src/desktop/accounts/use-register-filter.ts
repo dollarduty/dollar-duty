@@ -1,12 +1,12 @@
 // What a register is filtered by: the search text, whose finished terms are chips, and a range of months.
 import { useState } from 'react';
-import { hasTerm, joinTerms, splitTerms, toggleTerm, withoutTerm } from '../../engine/budget';
+import { hasTerm, joinTerms, splitTerms, toggleTerm, withoutTerm } from '../../engine/budget/view';
 import { useView } from '../data/context';
 import type { Months } from '../model/routes';
 
 export function useRegisterFilter(accountId: string, search: string, initialMonths: Months | undefined) {
   const view = useView();
-  // The search text is the register's one filter model (engine/budget/filter-terms.ts): the terms ended with a comma
+  // The search text is the register's one filter model (engine/budget/view/filter-terms.ts): the terms ended with a comma
   // are its chips, the rest is what the field shows. A search the page opens with is all chips.
   const decimalComma = view.currency.decimal === ',';
   const [query, setQuery] = useState(() => {

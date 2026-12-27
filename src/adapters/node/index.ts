@@ -7,8 +7,7 @@
 import './older-node';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { Env, Journal } from '../../engine/budget';
-import { budgetKeys, phoneChoices } from '../../engine/budget/journal';
+import { budgetKeys, type Env, type Journal, phoneChoices } from '../../engine/budget/session';
 import type { KeyValue } from '../../engine/kv';
 import type { Entity } from '../../engine/sync';
 import { createDropbox, type Dropbox, type Fetch, memoryKept } from '../dropbox';

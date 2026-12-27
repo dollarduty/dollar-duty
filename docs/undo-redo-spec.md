@@ -21,7 +21,7 @@ behaviour, so it can never change what desktop shows. It only ever produces ordi
 5. The waiting steps are applied in order, so an undo of a change not uploaded yet finds the budget exactly as
    that change left it. An undo or redo straight after the step it reverses, with no waiting step since touching
    the same things, cancels that step instead (a queued add, delete, amount or note is simply gone, payee and
-   all) rather than being uploaded and reverted. (src/engine/budget/log.ts, `toggle`.)
+   all) rather than being uploaded and reverted. (src/engine/budget/changes/log.ts, `toggle`.)
 
 ## Operations (what the history records)
 

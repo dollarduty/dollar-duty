@@ -2,7 +2,7 @@
 import { continuesSum } from '../model/sum-keys';
 import { useEffect, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import { MONEY_WORDS } from '../../engine/budget';
+import { MONEY_WORDS } from '../../engine/budget/model';
 import { budgetChange, editText } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
 import { Icon } from '../kit';

@@ -2,7 +2,7 @@
 // measured (harness/activity-bench.ts). Seeded, so the same count always gives the same budget. The rows are shaped as
 // desktop writes them: transfers in pairs, splits with their lines, older ones reconciled, a few uncleared ones left
 // behind long ago as people do.
-import { SPLIT, transferPartnerId, transferPayeeId } from '../../engine/budget';
+import { SPLIT, transferPartnerId, transferPayeeId } from '../../engine/budget/model';
 
 /** mulberry32: a small seeded generator. */
 function rng(seed: number) {

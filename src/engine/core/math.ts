@@ -25,6 +25,9 @@ export function dayAt(at: number | Date): string {
 }
 
 
+/** Whether anything happened in a month: money came in, was budgeted or was spent. */
+export const hasRealData = (m: MonthNumbers) => m.deferredIncomeFromPreviousMonth !== 0 || m.supplementalIncome !== 0 || m.totalBudgeted !== 0 || m.totalSpent !== 0;
+
 /** `through` carries the months on past the budget's last one, to that month: desktop shows a month before it writes one. */
 export function computeBudget(entities: Iterable<Entity>, digits = 2, through?: string, rules: Rules = 'ynab4', trace?: ActivityTrace): BudgetNumbers {
   const scale = 10 ** digits;

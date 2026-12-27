@@ -1,8 +1,11 @@
 // Reports computed from engine/budget's own figures: buildReport, the month rows, daysOfBuffering, schedules and the
 // targets progress. No new budget maths lives here; this only picks and lays out what the engine worked out.
-import { type BudgetView, type ReportRow, SPLIT, type UNCATEGORIZED, addMonths, describeTarget, roundAmount } from '../budget';
+import type { BudgetView } from '../budget/session';
+import type { ReportRow } from '../budget/reports';
+import { SPLIT, type UNCATEGORIZED, addMonths, roundAmount } from '../budget/model';
+import { describeTarget } from '../budget/plan';
 import { HIDDEN_MASTER, type Recurrence, STARTING_BALANCE_PAYEE, nextOccurrence, occurrencesInRange } from '../core';
-import { MANUAL_ADJUSTMENT_PAYEE, RECONCILE_ADJUSTMENT_PAYEE } from '../budget/reconcile';
+import { MANUAL_ADJUSTMENT_PAYEE, RECONCILE_ADJUSTMENT_PAYEE } from '../core/schema';
 import type { AgentContext } from './types';
 import { accountList, allCategories, requireView } from './util';
 

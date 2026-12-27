@@ -2,8 +2,8 @@
 // payment category's needs that category, which only new YNAB's rules have; on YNAB 4's it is reported left out. A fresh
 // start, which goes through the same importer, keeps the notes of categories and groups.
 import { describe, expect, it } from 'vitest';
-import { freshStart } from '../../src/engine/budget/fresh-start';
-import { readBudget } from '../../src/engine/budget/view';
+import { freshStart } from '../../src/engine/budget/session/fresh-start';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { nynabToBudget } from '../../src/engine/import';
 import { budget } from './household';
 

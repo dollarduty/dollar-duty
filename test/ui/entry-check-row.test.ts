@@ -3,7 +3,7 @@
 // account, shows no check row and no "Next: N" shortcut. Desktop keeps its Check column.
 import '../support/dom';
 import { afterEach, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget/index';
+import type { Transaction } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { act } from '../support/render';
 import { openEntry } from '../support/entry-sheet';

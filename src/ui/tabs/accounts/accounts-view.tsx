@@ -3,7 +3,11 @@
 import { Fragment, type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { useHideAmounts } from '../../context/hide-amounts';
 import { BarActions, byMonth, hideAmountsItem, MorePages, monthHeading, type IosNavStack, type MenuItem, menuIcon, SearchBox, settingsItem, rowDay, SummaryPill, tap, useElementEvent, useHoldMenu, useKeptScroll, usePages, useReorder } from '../../kit';
-import { type Account, balanceKind, type CardPayment, cardPayment, isLoanAccount, LOAN_WORDS, type BudgetData, type BudgetView, type Change, chipWords, CLEARED, type Currency, hasTerm, joinTerms, RECONCILED, type Saved, splitTerms, type OpenBudget, type Scheduled, toggleTerm, type Transaction, UNCLEARED } from '../../../engine/budget';
+import { type Account, balanceKind, type BudgetData, type Currency, type Scheduled, type Transaction } from '../../../engine/budget/model';
+import { type CardPayment, cardPayment, isLoanAccount, LOAN_WORDS } from '../../../engine/budget/plan';
+import type { BudgetView, Saved, OpenBudget } from '../../../engine/budget/session';
+import type { Change } from '../../../engine/budget/changes';
+import { chipWords, CLEARED, hasTerm, joinTerms, RECONCILED, splitTerms, toggleTerm, UNCLEARED } from '../../../engine/budget/view';
 import { CappedMoney, Collapse, FLAG_COLORS, LockGlyph, PendingRows } from '../../kit';
 import { AddTransaction, TransactionSheet } from '../../sheets/entry/add-transaction';
 import { ScheduledSection } from '../../sheets/entry/scheduled-section';
@@ -75,11 +79,11 @@ export function AccountsTab({
   const [adding, setAdding] = useState(false);
   const [editingAccount, setEditingAccount] = useState<Account | null>(null);
   const [balancing, setBalancing] = useState<{ kind: 'reconcile' | 'adjust' | 'loan'; account: Account } | null>(null);
-  /** An account's Loan item, for a loan account only (engine/budget/loans.ts). */
+  /** An account's Loan item, for a loan account only (engine/budget/plan/loans.ts). */
   const loanItem = (account: Account): MenuItem[] => (isLoanAccount(account, view.loans) ? [{ label: LOAN_WORDS.title, icon: icons.loan, onSelect: () => setBalancing({ kind: 'loan', account }) }] : []);
   const [addingTo, setAddingTo] = useState<string | null>(null);
   const [paying, setPaying] = useState<CardPayment | null>(null);
-  /** A card's Record Payment item (engine/budget/card-payment.ts). */
+  /** A card's Record Payment item (engine/budget/plan/card-payment.ts). */
   const paymentItem = (account: Account): MenuItem[] => {
     const payment = cardPayment(view, account.id);
     return payment ? [{ label: 'Record Payment', icon: menuIcon('M3 5.5h18v13H3zM3 10h18M7 15h4'), onSelect: () => setPaying(payment) }] : [];
@@ -458,7 +462,7 @@ export function AccountRegisterView({
   const older = usePages((count) => olderRows(account.id, null, count), account.id, view, account.more);
   const [query, setQuery] = useState('');
   const decimalComma = currency.decimal === ',';
-  // The search is the register's one filter, as on the desktop (engine/budget/filter-terms.ts): the terms ended with a
+  // The search is the register's one filter, as on the desktop (engine/budget/view/filter-terms.ts): the terms ended with a
   // comma are chips in plain words, the rest is what the field shows.
   const { terms, text: typed } = splitTerms(query, decimalComma);
   const words = (t: string) => {

@@ -3,7 +3,7 @@
 // github.com/toolkit-for-ynab/toolkit-for-ynab/src/extension/features/budget/display-total-overspent/index.js) and Show Upcoming
 // Transaction Total (MIT, same copyright; adapted from
 // github.com/toolkit-for-ynab/toolkit-for-ynab/src/extension/features/budget/display-upcoming-amount/index.js). Both are read-only.
-import { type Currency, type Month, roundAmount } from '../../engine/budget';
+import { type Currency, type Month, roundAmount } from '../../engine/budget/model';
 import { cellOf } from './budget-grid';
 
 /**

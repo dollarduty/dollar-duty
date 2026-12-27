@@ -1,7 +1,8 @@
 // A transaction's menu, opened by touch and hold on its row in a register or in Activity (kit/hold-menu.tsx). Its
 // words are the desktop's menu for selected transactions (desktop/accounts/SelectionMenu.tsx), and the entry sheet's
 // Delete Transaction.
-import type { Change, Transaction } from '../../../engine/budget';
+import type { Change } from '../../../engine/budget/changes';
+import type { Transaction } from '../../../engine/budget/model';
 import { type MenuItem, menuIcon } from '../../kit';
 
 const icons = {

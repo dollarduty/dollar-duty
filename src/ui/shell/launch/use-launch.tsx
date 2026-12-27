@@ -2,7 +2,7 @@
 // coming back to an app still open, or opening another budget, never brings him up.
 import { type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { BudgetView, Problem } from '../../../engine/budget';
+import type { BudgetView, Problem } from '../../../engine/budget/session';
 import type { Settings } from '../../../engine/prefs';
 import { firstOpenWords, listingWords } from '../../../engine/words/problem';
 import { lastSeenStore } from '../../context/last-seen';

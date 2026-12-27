@@ -1,7 +1,7 @@
 // Each budget's entities as the last sync left them, kept for the screens. A snapshot from the phone's storage fills an
 // empty cache, but never replaces what a sync from the same point already gave, and never arrives after a sign-out.
 import { describe, expect, it, vi } from 'vitest';
-import { createSyncedCache } from '../../src/engine/budget/synced-cache';
+import { createSyncedCache } from '../../src/engine/budget/session/synced-cache';
 import type { Entity } from '../../src/engine/sync';
 
 const entity = (entityId: string) => ({ entityId }) as Entity;

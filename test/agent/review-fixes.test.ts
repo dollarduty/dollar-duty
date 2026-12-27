@@ -13,7 +13,7 @@ import { runway } from '../../src/engine/agent/reports';
 import { readSidecar } from '../../src/engine/agent/sidecar';
 import { addTransactions, categorize, editTransaction } from '../../src/engine/agent/transactions-write';
 import { undo } from '../../src/engine/agent/undo';
-import { createBudgets } from '../../src/engine/budget';
+import { createBudgets } from '../../src/engine/budget/session';
 import { addAccountChange } from '../../src/engine/edit';
 import { backupName } from '../../src/engine/sync';
 import { BUDGET, setUpAgent } from './helpers';

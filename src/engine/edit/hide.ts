@@ -1,6 +1,7 @@
 // Hiding a category or a group that still holds money. Hidden, the money stays out of Available to Budget with nothing
 // on screen to say so, so both views offer to move it back first. It is one change, undone at once.
-import { type Category, type CategoryGroup, type Change, type Currency, hideMoneyWords, type Month, roundAmount, type Rules } from '../budget';
+import { type Category, type CategoryGroup, type Currency, type Month, roundAmount, type Rules } from '../budget/model';
+import { type Change, hideMoneyWords } from '../budget/changes';
 
 export interface HideOffer {
   /** What to ask, and the names of the two ways to hide. */

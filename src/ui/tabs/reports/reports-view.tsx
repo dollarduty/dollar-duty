@@ -3,7 +3,7 @@
 // reports with their filters and Export.... Tapping one pushes it, and it swipes back. Read-only: nothing here changes
 // the budget.
 import { useEffect, useRef, useState } from 'react';
-import type { BudgetView } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
 import { noTransactions, REPORTS_EMPTY } from '../../../engine/words/reports';
 import { useHideAmounts } from '../../context/hide-amounts';
 import { BarActions, hideAmountsItem, type IosNavStack, type MenuItem, settingsItem, useElementEvent } from '../../kit';

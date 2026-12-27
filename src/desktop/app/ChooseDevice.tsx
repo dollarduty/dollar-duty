@@ -3,7 +3,7 @@
 // load until it is answered, so the question is the page: a card in the real but empty frame, where the budget will be.
 // Taking a device asks once more, as a device another browser still syncs as is taken from it. launch.css draws it, with the launch chooser's rows.
 import { useState } from 'react';
-import type { Adoptable, OpenBudget } from '../../engine/budget';
+import type { Adoptable, OpenBudget } from '../../engine/budget/session';
 import { Button } from '../kit';
 import { failureWords } from '../../engine/words/problem';
 

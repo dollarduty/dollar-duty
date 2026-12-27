@@ -4,7 +4,8 @@
 // (engine/edit/target-form.ts). Targets are kept beside the budget, never in YNAB 4's files.
 import { useMoneyWords } from '../../context/hide-amounts';
 import { useState } from 'react';
-import { addMonths, type Category, type Currency, describeTarget, TARGET_WORDS, type Target, type TargetProgress } from '../../../engine/budget';
+import { addMonths, type Category, type Currency, type Target, type TargetProgress } from '../../../engine/budget/model';
+import { describeTarget, TARGET_WORDS } from '../../../engine/budget/plan';
 import { amountAsked, dayAsked, DAYS, dueAsked, everyFor, formOf, type TargetEvery, type TargetForm, targetOf, wholeAsked } from '../../../engine/edit';
 import { Section } from '../../kit';
 import { Chevron } from './budget-sheets';

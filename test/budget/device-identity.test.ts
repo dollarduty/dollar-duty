@@ -1,7 +1,7 @@
 // Which device this browser is in each budget (E2 and E5). The rules are
 // the device's own: a registration cut off part-way is the same device on the next try, and signing out keeps the device.
 import { describe, expect, it } from 'vitest';
-import { deviceIdentity } from '../../src/engine/budget/journal';
+import { deviceIdentity } from '../../src/engine/budget/session/journal';
 import { MemoryJournal } from '../support/journal';
 
 const KEY = 'devices';

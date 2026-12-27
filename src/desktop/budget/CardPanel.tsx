@@ -1,6 +1,6 @@
 // New YNAB's inspector card for a card's (or line of credit's) payment category: how the shown month took what was owed
 // to what is owed, what is set aside to pay it, what is still to assign, and Record payment.
-import type { Month } from '../../engine/budget';
+import type { Month } from '../../engine/budget/model';
 import { useOpenBudget, useView } from '../data/context';
 import { cellOf } from '../model/budget-grid';
 import { cardMonth, shortToPayOff } from '../model/card-month';

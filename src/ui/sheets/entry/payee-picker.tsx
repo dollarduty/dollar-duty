@@ -3,7 +3,7 @@
 // While searching it shows the matching payees in one list, best match first (engine/words/find.ts), and offers to
 // create the payee typed.
 import { useMemo, useState } from 'react';
-import type { Payee } from '../../../engine/budget';
+import type { Payee } from '../../../engine/budget/model';
 import type { PickedPayee } from './entry-form';
 import { Check, Icon, SearchField, Section } from '../../kit';
 import { findAll, findScore } from '../../../engine/words/find';

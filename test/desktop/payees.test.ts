@@ -1,6 +1,6 @@
 // The Payees page: a rename, a combine by another payee's name, and Rename Existing, each as the budget applies it.
 import { describe, expect, test } from 'vitest';
-import type { Change } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
 import { renamedBy, renameOf } from '../../src/engine/edit';
 import { desktopBudget, offlinePhone } from '../support/phone';
 

@@ -4,8 +4,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, test } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, reportChoices, reportItems } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, reportChoices, reportItems } from '../../src/engine/budget/reports/reports';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 import type { Entity } from '../../src/engine/sync';
 import { INCOME_BREAKDOWN_DEFAULTS, incomeBreakdown, itemsBehind, layoutIncomeBreakdown, nodeOfLink } from '../../src/desktop/model/income-breakdown';

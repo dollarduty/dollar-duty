@@ -1,6 +1,7 @@
 // The Budget tab's bar: Edit and the filter, the month in the middle over the budget's name, and the "…" menu.
 import type { ReactNode, Ref } from 'react';
-import type { BudgetView, Month } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
+import type { Month } from '../../../engine/budget/model';
 import { menuIcon as icon } from '../../kit';
 import { FilterButton } from './budget-chrome';
 import { MonthPicker } from './month-picker';

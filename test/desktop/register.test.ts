@@ -1,7 +1,9 @@
 // The desktop register's edits make the same budget as the phone's entry form making the same act: each case runs the
 // act both ways on two copies of one budget and compares what the screens then show. Plus the table's own rules.
 import { describe, expect, test } from 'vitest';
-import { type BudgetView, type Change, DESKTOP_AUTOFILL, type Transaction } from '../../src/engine/budget';
+import type { BudgetView } from '../../src/engine/budget/session';
+import { type Change, DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
+import type { Transaction } from '../../src/engine/budget/model';
 import { cellChange, editable, typedAmount, unsplitChange } from '../../src/engine/edit';
 import { addChange, addLine, amountLeft, balanced, blankRow, distribute, editLine, type NewRow, payeeOptions, pickPayee, removeLine, rowProblem, rowSplit, type SplitDraft, signedAmount, splitChange, startSplit } from '../../src/desktop/model/register';
 import { deriveEntry, draftOf, entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form';

@@ -3,7 +3,8 @@
 // The balances and totals are the engine's (BudgetData.accounts, accountTotals), each with the budget's symbol. Drawn
 // on the phone's band (chrome.css); the page you are on is aria-current.
 import { type DragEvent, type KeyboardEvent, type MouseEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { type Account, accountsByKind } from '../../engine/budget';
+import type { Account } from '../../engine/budget/model';
+import { accountsByKind } from '../../engine/budget/view';
 import { AddAccount, EditAccount } from '../accounts/AccountDialogs';
 import { recalled, remember } from '../data/choices';
 import type { Attention } from '../data/attention';

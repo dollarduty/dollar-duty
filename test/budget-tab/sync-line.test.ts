@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Problem } from '../../src/engine/budget';
+import type { Problem } from '../../src/engine/budget/session';
 import { agoLabel } from '../../src/engine/words/since';
 import { STALE_MS, syncLine } from '../../src/ui/sheets/entry/sync-line';
 

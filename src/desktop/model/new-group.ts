@@ -2,7 +2,7 @@
 // Adding one changes the budget's structure on every device and in YNAB 4, so it is done only on purpose (Enter or Add);
 // leaving the field never adds one, and never throws away a name typed into it. The engine checks the name again
 // (categories.ts addGroup, addCategory).
-import { categoryNameProblem } from '../../engine/budget';
+import { categoryNameProblem } from '../../engine/budget/changes';
 
 export type NewKind = 'group' | 'category';
 

@@ -2,7 +2,7 @@
 // month's date block, Available to Budget as a big coloured figure (a click opens what it is made of, with Move and Cover
 // under it) and the tools: Quick Budget (or Auto-Assign) with the month's note under it, both icons. Every figure is the engine's. Nothing on the card opens downward, so
 // the rows under it never move.
-import type { Month } from '../../engine/budget';
+import type { Month } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { monthName, shortMonthName } from '../model/months';
 import { FutureWarning, MonthNote, ToBudget } from './MonthSummary';

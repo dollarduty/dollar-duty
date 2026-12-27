@@ -1,9 +1,9 @@
 // A group goes before the budget's first. Where no index is free there, desktop renumbers its list to make room
 // and so does Dollar Duty: the group used to be set aside for good, never shown.
 import { describe, expect, it } from 'vitest';
-import { apply, emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record } from '../../src/engine/budget/record';
-import { readBudget } from '../../src/engine/budget/view';
+import { apply, emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record } from '../../src/engine/budget/changes/record';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { makeRoom } from '../../src/engine/core/room';
 import type { Entity } from '../../src/engine/sync';
 import { Replica } from '../../src/engine/sync';

@@ -1,7 +1,7 @@
 // The choices this phone keeps for the budget: the name it is listed under in YNAB 4, and the account each budget's new
 // transactions start in. They live in the budget's journal, so a new tab, a new page load or a sign-out keeps them.
 import { describe, expect, it, vi } from 'vitest';
-import { phoneChoices } from '../../src/engine/budget/journal';
+import { phoneChoices } from '../../src/engine/budget/session/journal';
 import { memoryKeyValue } from '../../src/engine/kv';
 import { openFolder } from '../../src/engine/sync';
 import { createBudget } from '../support/one-budget';

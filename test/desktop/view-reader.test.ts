@@ -2,7 +2,7 @@
 // for itself, which reads the phone's record from storage to find that nothing had changed: a register redraw asked
 // thousands of times (2026-12-22).
 import { describe, expect, it, vi } from 'vitest';
-import type { Budgets, BudgetView, OpenBudget } from '../../src/engine/budget';
+import type { Budgets, BudgetView, OpenBudget } from '../../src/engine/budget/session';
 import { viewReader } from '../../src/desktop/data/view-reader';
 
 function budgets() {

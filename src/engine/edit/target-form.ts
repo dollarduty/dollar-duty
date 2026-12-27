@@ -3,7 +3,8 @@
 // "Set aside another" or "Refill up to", and when it is due. A form reads a target in and makes one, in the shape the
 // import reads from YNAB's goal_* fields (core/targets.ts), so the maths checked against YNAB's figures applies to both.
 // test/desktop/target-form.test.ts
-import { type Currency, isPayoff, ordinal, type Target } from '../budget';
+import { type Currency, isPayoff, type Target } from '../budget/model';
+import { ordinal } from '../budget/plan';
 import { typedAmount } from './amount';
 import { editText } from './budget';
 

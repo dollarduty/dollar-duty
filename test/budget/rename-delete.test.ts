@@ -3,7 +3,7 @@
 // up to the new path. A delete removes the folder and all this phone kept of it. Neither leaves a sync of the old path
 // able to write a file there: that would make a broken budget folder of the old name.
 import { describe, expect, it } from 'vitest';
-import { createBudgets } from '../../src/engine/budget';
+import { createBudgets } from '../../src/engine/budget/session';
 import { findBudgets, type MemoryIO, openFolder } from '../../src/engine/sync';
 import { BUDGET } from '../support/fixture';
 import { Origin } from '../support/origin';

@@ -1,7 +1,8 @@
 // The Schedules page's editor makes the schedules the phone's entry sheet makes (entry.tsx's save), and its actions are
 // desktop's enter now, skip and delete.
 import { describe, expect, test } from 'vitest';
-import type { BudgetView, Change } from '../../src/engine/budget';
+import type { BudgetView } from '../../src/engine/budget/session';
+import type { Change } from '../../src/engine/budget/changes';
 import { blankRow } from '../../src/desktop/model/register';
 import { rowOf, scheduleChange } from '../../src/desktop/model/schedules';
 import { deriveEntry, draftOf, entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form';

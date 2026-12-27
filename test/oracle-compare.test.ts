@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compareWithOracle } from '../harness/oracle-compare';
 import { thisMonth } from './support/clock';
-import { readBudget } from '../src/engine/budget/view';
+import { readBudget } from '../src/engine/budget/view/view';
 import { type Entity, openFolder } from '../src/engine/sync';
 import { nodeIO } from '../harness/node-io';
 

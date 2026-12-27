@@ -1,5 +1,5 @@
 // What the screens remember for the session, so a screen that opens again comes back as it was left. One per app.
-import type { Choice } from '../../engine/budget';
+import type { Choice } from '../../engine/budget/session';
 import type { Place } from '../../engine/prefs/place';
 import type { SavedEntryDraft } from './saved-entry';
 

@@ -3,7 +3,7 @@
 // one tap would roll a healthy budget back to a backup.
 
 import { describe, expect, it } from 'vitest';
-import { problemOf } from '../../src/engine/budget/problem';
+import { problemOf } from '../../src/engine/budget/session/problem';
 import { openFolder, StoreFailure, type SyncIO, UnreadableBudgetError } from '../../src/engine/sync';
 
 const B = '/b.ynab4';

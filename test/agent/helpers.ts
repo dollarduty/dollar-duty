@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createNodeEnv } from '../../src/adapters/node';
 import type { AgentContext } from '../../src/engine/agent';
-import { createBudgets, type OpenBudget } from '../../src/engine/budget';
+import { createBudgets, type OpenBudget } from '../../src/engine/budget/session';
 
 export const BUDGET = '/YNAB/Two~D293CE43.ynab4';
 

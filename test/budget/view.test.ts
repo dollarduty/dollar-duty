@@ -1,13 +1,14 @@
-// What the screens show (src/engine/budget/view.ts): the synced budget with this phone's waiting changes applied
+// What the screens show (src/engine/budget/view/view.ts): the synced budget with this phone's waiting changes applied
 // by the same code that uploads them. The outside check is the sync itself: whatever is waiting, what the
 // phone shows before it syncs is what the budget holds after it has.
 import { runs } from '../support/runs';
 import fc from 'fast-check';
 import { describe, expect, it, vi } from 'vitest';
-import type { BudgetData, Change } from '../../src/engine/budget/index';
-import { activityOrder, olderRows, readBudget } from '../../src/engine/budget/view';
-import { emptyLog } from '../../src/engine/budget/log';
-import { record } from '../../src/engine/budget/record';
+import type { BudgetData } from '../../src/engine/budget/model';
+import type { Change } from '../../src/engine/budget/changes';
+import { activityOrder, olderRows, readBudget } from '../../src/engine/budget/view/view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { record } from '../../src/engine/budget/changes/record';
 import { UNCATEGORIZED } from '../../src/engine/core/schema';
 import { type Entity, openFolder } from '../../src/engine/sync';
 import { BUDGET, loadFixture } from '../support/fixture';
@@ -354,7 +355,7 @@ describe('the all-accounts register, a page at a time', () => {
 describe('what a read keeps for the next', () => {
   const fresh = async () => {
     vi.resetModules();
-    return (await import('../../src/engine/budget/view')).readBudget;
+    return (await import('../../src/engine/budget/view/view')).readBudget;
   };
   const plain = (x: unknown) => JSON.parse(JSON.stringify(x));
   type Step = { synced: (m: Map<string, Entity>, i: number) => void } | { change: Change };
@@ -397,7 +398,7 @@ describe('what a read keeps for the next', () => {
           const kept = readBudget(synced, log, {}, ORIGIN_MONTH);
           // As plain data: the currency's functions come from each copy of the module.
           expect(plain(kept)).toEqual(plain((await fresh())(synced, log, {}, ORIGIN_MONTH)));
-          expect(olderRows(synced, log, 'all', null, 10_000)).toEqual((await import('../../src/engine/budget/view')).olderRows(synced, log, 'all', null, 10_000));
+          expect(olderRows(synced, log, 'all', null, 10_000)).toEqual((await import('../../src/engine/budget/view/view')).olderRows(synced, log, 'all', null, 10_000));
         }
       }),
       { numRuns: runs(100) },

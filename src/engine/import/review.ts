@@ -1,6 +1,8 @@
 // An import before it is made: the budget converted and checked, the choices that change it, and the import itself, which
 // converts and checks once more. Both views draw this one object and hold none of its rules.
-import { type AccountType, budgetNameProblem, currencyOf, type ImportSource } from '../budget';
+import { type AccountType, currencyOf } from '../budget/model';
+import { budgetNameProblem } from '../budget/changes';
+import type { ImportSource } from '../budget/session';
 import { desktopCulture } from '../core/desktop-cultures';
 import type { Rules } from '../core/math';
 import type { NumberLook } from '../core/number-look';

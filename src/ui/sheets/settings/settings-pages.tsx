@@ -2,7 +2,8 @@
 import type { Appearance } from '../../../engine/prefs';
 import { Check } from '../pickers/budget-picker';
 import { useState } from 'react';
-import type { Account, Currency, DeviceKind, LetterUsage, Saved } from '../../../engine/budget';
+import type { Account, Currency } from '../../../engine/budget/model';
+import type { DeviceKind, LetterUsage, Saved } from '../../../engine/budget/session';
 import { BANK_WORDS, bankLabel, BankProblem, type BankState, connectBank, deviceStorage, disconnectBank, type Formats, formatsOf, linksOf, readBank, refreshBank, roundingWarning, setBankLink } from '../../../engine/edit';
 import { ActionSheet, SelectRow } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';

@@ -1,7 +1,7 @@
 // Each budget's sync, timed: a change starts its budget's sync after a short delay, so changes made together go up
 // together; a sync asked for while one is running joins it; and one budget's timing does not touch another's.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createSyncTimer } from '../../src/engine/budget/sync-timer';
+import { createSyncTimer } from '../../src/engine/budget/session/sync-timer';
 
 const DELAY = 1000;
 

@@ -1,11 +1,11 @@
 // New YNAB's Recent Moves, a popover from the button over the categories (or from a row's clock): money assigned to categories or moved between them, by every device of the budget,
-// newest first, by day. Read from the diffs in the budget's folder (engine/budget/recent-moves.ts), never written to it.
+// newest first, by day. Read from the diffs in the budget's folder (engine/budget/session/recent-moves.ts), never written to it.
 // What a category had before a change is said only where the files prove it; otherwise the move says what it was set to.
 // A category row wears a clock in a month it had moves in (MovesMark); its click opens the popover on that category's moves.
 // As new YNAB's: All, Moved or Assigned, by day; drawn as the Activity popover is (ActivityPopover.tsx), head, rows and foot.
 import { createContext, type RefObject, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import type { Move, RecentMoves } from '../../engine/budget';
+import type { Move, RecentMoves } from '../../engine/budget/session';
 import { useOpenBudget, useView } from '../data/context';
 import { MOVES_GLYPH, MOVES_GLYPH_PAD, MOVES_MARK_START } from '../model/budget-grid';
 import { monthName } from '../model/months';

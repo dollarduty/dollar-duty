@@ -5,7 +5,7 @@ import '../support/dom';
 import { render } from '../support/render';
 import { createElement } from 'react';
 import { expect, it } from 'vitest';
-import type { Currency, Scheduled } from '../../src/engine/budget';
+import type { Currency, Scheduled } from '../../src/engine/budget/model';
 import { ScheduledSection } from '../../src/ui/sheets/entry/scheduled-section';
 
 const transfer = { id: 'S2', accountId: 'CHK', transferAccountId: 'SAV', accountName: 'Checking', date: '2026-12-05', frequency: 'Weekly', amount: -100, payee: 'Transfer : Savings', category: '', memo: '', flag: null } as unknown as Scheduled;

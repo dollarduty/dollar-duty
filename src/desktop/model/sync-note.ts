@@ -1,7 +1,7 @@
 // What the account chip at the sidebar's foot says about sync (AccountMenu.tsx): a muted line under the email, always
 // there, and a dot on the avatar while something is wrong. Toasts say what went wrong (Notifications.tsx); this is
 // what stays after they are closed. The words are the phone's (ui/tabs/budget/sync-status.tsx): "Offline · 3 waiting".
-import type { Problem } from '../../engine/budget';
+import type { Problem } from '../../engine/budget/session';
 import { needsYou, problemShort } from '../../engine/words/problem';
 
 /** The words for any failure, for desktop views that may not reach engine/words themselves. */

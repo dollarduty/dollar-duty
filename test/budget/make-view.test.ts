@@ -1,8 +1,8 @@
 // The view of one budget as the screens show it: is the same object until something it is made from changes, and
 // a new one when the status, the record, the default account, the synced entities or the day change.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { makeView, type ViewReads } from '../../src/engine/budget/make-view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { makeView, type ViewReads } from '../../src/engine/budget/session/make-view';
 import type { Entity } from '../../src/engine/sync';
 
 const AT = '/YNAB/Home~11111111.ynab4';

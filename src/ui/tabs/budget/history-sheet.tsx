@@ -1,7 +1,7 @@
 // Recent Moves: what was changed on this phone, newest first, each with Undo or Redo. A change that
 // desktop has since changed again says so and can't be undone from here (docs/undo-redo-spec.md).
 import { useRef } from 'react';
-import type { HistoryRow } from '../../../engine/budget';
+import type { HistoryRow } from '../../../engine/budget/model';
 import { type IosNavStack, type IosSheet, useElementEvent, CloseButton } from '../../kit';
 
 function dayLabel(at: number, dates: string) {

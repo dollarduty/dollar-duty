@@ -1,8 +1,8 @@
-// Desktop's reports (src/engine/budget/reports.ts), against what its data providers show and ExporterCSV.exportReport
+// Desktop's reports (src/engine/budget/reports/reports.ts), against what its data providers show and ExporterCSV.exportReport
 // writes for the same budget.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, exportReport, NO_PAYEE, type ReportFilter, type ReportKind, reportChoices } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, exportReport, NO_PAYEE, type ReportFilter, type ReportKind, reportChoices } from '../../src/engine/budget/reports/reports';
 import { HIDDEN_MASTER, UNCATEGORIZED } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';
 import { reportTakeaway } from '../../src/engine/words/reports';

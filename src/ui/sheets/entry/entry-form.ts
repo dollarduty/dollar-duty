@@ -1,7 +1,11 @@
 // The transaction form as a value and the steps that change it, with no screen in sight: what the sheet starts with
 // for a new or an existing transaction, what each tap does to it, what it makes of the form when Save is pressed.
 // The sheet (entry.tsx) draws the form and sends actions here.
-import { type Autofill, type BudgetView, type CardPayment, type CategoryGuess, type Draft, type Frequency, guessCategory, type PayeeSuggestion, type Scheduled, type Transaction } from '../../../engine/budget';
+import type { Autofill } from '../../../engine/budget/changes';
+import type { BudgetView } from '../../../engine/budget/session';
+import type { CardPayment } from '../../../engine/budget/plan';
+import { type CategoryGuess, guessCategory } from '../../../engine/budget/view';
+import type { Draft, Frequency, PayeeSuggestion, Scheduled, Transaction } from '../../../engine/budget/model';
 import { amountText as amountTextOf, needsCategory as needsCategoryFor, onPad, type OneTime, type Split, splitOf as engineSplitOf, type TransactionInput, transactionDraft, typedAmount } from '../../../engine/edit';
 
 /** What the form needs of the budget. */
@@ -78,7 +82,7 @@ const turnsToInflow = (f: EntryForm) => f.kind !== 'transfer' && !Number(f.amoun
 export const editedFromSide = (original: Transaction | undefined) => (original?.transferAccountId ? (original.amount < 0 ? 'from' : 'to') : null);
 
 /**
- * A new form as a payment to a card (engine/budget/card-payment.ts): the transfer filled in as far as it is known. With
+ * A new form as a payment to a card (engine/budget/plan/card-payment.ts): the transfer filled in as far as it is known. With
  * all of it known the pad stays away, so Save is at hand; the amount is a tap away.
  */
 export function paymentForm(f: EntryForm, p: CardPayment): EntryForm {
@@ -151,7 +155,7 @@ export function initialForm(original: Transaction | Scheduled | null | undefined
 }
 
 /**
- * Opens a new transaction with the suggested payee and its usual category (engine/budget/payee-prefill.ts), filling
+ * Opens a new transaction with the suggested payee and its usual category (engine/budget/view/payee-prefill.ts), filling
  * only what is blank: an account or category context stays, and a given category keeps the payee only when the payee's
  * own or guessed category matches it. Never fills an amount or memo. Only for a new transaction: the sheet calls this
  * without an original, so editing an existing transaction or a schedule keeps what it has.

@@ -1,6 +1,7 @@
 // The register's header: the account's name, when it was reconciled, and its balances.
 import { type ReactNode, useEffect, useRef } from 'react';
-import { type Account, CLEARED, type Transaction, UNCLEARED } from '../../engine/budget';
+import type { Account, Transaction } from '../../engine/budget/model';
+import { CLEARED, UNCLEARED } from '../../engine/budget/view';
 import { useView } from '../data/context';
 import { localToday, reconciledLabel } from '../model/reconciled';
 import { registerBalances } from '../model/register';

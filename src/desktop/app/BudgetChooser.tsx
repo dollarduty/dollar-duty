@@ -2,7 +2,7 @@
 // file dialog does: places at the side, the path and a search over the list, and columns that sort. What the list holds
 // and its order are model/budget-files.ts; budget-chooser.css draws it.
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import type { Choice } from '../../engine/budget';
+import type { Choice } from '../../engine/budget/session';
 import { CHOOSE_A_FOLDER, YNAB4_NOT_HERE } from '../../engine/words/budget-picker';
 import { problemWords } from '../../engine/words/problem';
 import { budgetEntries, budgetEntry, type BudgetEntryKind } from '../../views/budget-actions';

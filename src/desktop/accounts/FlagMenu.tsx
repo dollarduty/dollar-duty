@@ -4,7 +4,7 @@
 // (ui/flags.ts).
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import { FLAGS } from '../../engine/budget';
+import { FLAGS } from '../../engine/budget/model';
 import { FLAG_COLORS } from '../ui/flags';
 import { Icon, Menu, Popover } from '../kit';
 

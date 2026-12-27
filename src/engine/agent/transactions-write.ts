@@ -1,16 +1,9 @@
 // Writing transactions through the same Change path the screens use: validated with engine/edit, applied as this device,
 // backed up before the first write, recorded in the sidecar undo log with reversing Changes.
-import {
-  type Account,
-  type BudgetView,
-  type Change,
-  type Draft,
-  type Ledger,
-  type LedgerTransaction,
-  SPLIT,
-  UNCATEGORIZED,
-  roundAmount,
-} from '../budget';
+import { type Account, type Draft, SPLIT, UNCATEGORIZED, roundAmount } from '../budget/model';
+import type { BudgetView } from '../budget/session';
+import type { Change } from '../budget/changes';
+import type { Ledger, LedgerTransaction } from '../budget/view';
 import { asksReconciled, type LineInput, type TransactionInput, type TransactionProblem, saveTransaction, transactionDraft, unitsOf } from '../edit';
 import type { AgentContext, UndoAction } from './types';
 import { importsOfOtherDevices, readSidecar, writeSidecar } from './sidecar';

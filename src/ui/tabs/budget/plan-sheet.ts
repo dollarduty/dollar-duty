@@ -1,4 +1,6 @@
-import type { Category, CategoryMonth, Change, Saved } from '../../../engine/budget';
+import type { Category, CategoryMonth } from '../../../engine/budget/model';
+import type { Change } from '../../../engine/budget/changes';
+import type { Saved } from '../../../engine/budget/session';
 import type { Confirm } from './edit-list';
 
 /**

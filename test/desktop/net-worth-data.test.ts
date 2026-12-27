@@ -1,8 +1,8 @@
 // Net Worth's presentation data: each month's net worth, assets, debts and change from the month before, and the
 // whole range's change. Made-up figures only, as every report test.
 import { describe, expect, test } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
 import { netWorthData, percentWords } from '../../src/desktop/model/reports';
 

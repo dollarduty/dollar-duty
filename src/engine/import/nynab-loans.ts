@@ -1,5 +1,5 @@
 // New YNAB's loans: their details, and the interest and escrow it charges, which its export leaves out.
-import { idFromSeed } from '../budget/records';
+import { idFromSeed } from '../budget/changes';
 import { type LoanKind, type LoanTerms, onDay } from '../core/loans';
 import type { NynabAccount, NynabAccountType, NynabTransaction } from '../core/nynab-types';
 

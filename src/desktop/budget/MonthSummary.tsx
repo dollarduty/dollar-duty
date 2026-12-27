@@ -4,8 +4,9 @@
 // away, then the sum) with the Move form (or Cover) under it. The month's note is an icon in the card's tools (MonthNote). The card is
 // MonthCard.tsx.
 import { useRef, useState } from 'react';
-import { AGE_OF_MONEY_WORDS, balanceKind, ageMeasuredOn, dateOfMoney, DAYS_OF_BUFFERING_WORDS, daysOfBufferingText, futureWarningWords, type Month, type Rules, summaryLines, summaryPart, toBudgetWord } from '../../engine/budget';
-import { toBudgetHeading } from '../../engine/budget/money-words';
+import { AGE_OF_MONEY_WORDS, ageMeasuredOn, dateOfMoney, DAYS_OF_BUFFERING_WORDS, daysOfBufferingText } from '../../engine/budget/view';
+import { balanceKind, type Month, type Rules, toBudgetHeading, toBudgetWord } from '../../engine/budget/model';
+import { futureWarningWords, summaryLines, summaryPart } from '../../engine/budget/plan';
 import { useChange, useView } from '../data/context';
 import { coverOverbudget, fromAvailable } from '../../engine/edit';
 import { cellOf } from '../model/budget-grid';

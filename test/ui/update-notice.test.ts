@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { Budgets, BudgetView } from '../../src/engine/budget';
+import type { Budgets, BudgetView } from '../../src/engine/budget/session';
 import { currencyOf } from '../../src/engine/core/currency';
 import { createSettings } from '../../src/engine/prefs';
 import type { Device } from '../../src/engine/prefs/device';

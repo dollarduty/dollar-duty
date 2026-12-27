@@ -1,7 +1,7 @@
 // UI-07: picking a payee or an income category may turn a blank amount to Inflow, never one already typed, so the sign
 // a person entered cannot change behind them (src/ui/sheets/entry/entry-form.ts).
 import { describe, expect, it } from 'vitest';
-import type { Payee } from '../../src/engine/budget';
+import type { Payee } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { entryReducer, initialForm, type Lists } from '../../src/ui/sheets/entry/entry-form';
 

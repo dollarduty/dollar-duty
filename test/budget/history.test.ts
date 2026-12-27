@@ -7,8 +7,9 @@
 import { runs } from '../support/runs';
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import type { BudgetData, Change, Draft, HistoryRow } from '../../src/engine/budget/index';
-import { readBudget } from '../../src/engine/budget/view';
+import type { BudgetData, Draft, HistoryRow } from '../../src/engine/budget/model';
+import type { Change } from '../../src/engine/budget/changes';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Budget } from '../support/one-budget';
 import { createBudget } from '../support/one-budget';
 import { type Entity, type MemoryIO, openFolder } from '../../src/engine/sync';

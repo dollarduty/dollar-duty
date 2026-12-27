@@ -1,7 +1,7 @@
-// Date of Money (src/engine/budget/age-of-money.ts): the day the money being spent is dated, today less Age of Money.
+// Date of Money (src/engine/budget/view/age-of-money.ts): the day the money being spent is dated, today less Age of Money.
 // Toolkit for YNAB's Date of Money tooltip shows the same date (budget/date-of-money/index.js).
 import { describe, expect, it } from 'vitest';
-import { ageMeasuredOn, dateOfMoney } from '../../src/engine/budget';
+import { ageMeasuredOn, dateOfMoney } from '../../src/engine/budget/view';
 
 describe('Date of Money', () => {
   it('is the age in days before today, across months, years and leap days', () => {

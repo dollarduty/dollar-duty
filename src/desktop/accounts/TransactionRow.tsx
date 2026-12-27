@@ -3,7 +3,8 @@
 // amount or date changes. "Split Transaction" in the category list splits it; a split's lines show beneath it, typed
 // into like the row, and held as a SplitDraft until they add up to its amount.
 import { memo as memoized, useContext, useEffect, useRef, useState } from 'react';
-import { type Change, SPLIT, type Transaction } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import { SPLIT, type Transaction } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { numericDate } from '../model/months';
 import { amountText, type CellEdit, canSplit, cellChange, editable, isDay, needsCategory } from '../../engine/edit';

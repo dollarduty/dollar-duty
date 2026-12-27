@@ -1,4 +1,4 @@
-// What earlier versions left on the phone (src/engine/budget/journal.ts): a change they never sent is shown to the
+// What earlier versions left on the phone (src/engine/budget/session/journal.ts): a change they never sent is shown to the
 // person and kept until discarded; anything else is removed without a word; this version's own data is never touched.
 import { describe, expect, it } from 'vitest';
 import { createBudget } from '../support/one-budget';

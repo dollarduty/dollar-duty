@@ -1,7 +1,7 @@
 // As YNAB 4 does: a budget that can't be loaded is offered its latest backup,
 // "Error Loading Budget. Restore from your most recent backup version?". Without a backup, only the error is shown.
 import { useEffect, useState } from 'react';
-import type { Backup, OpenBudget, Problem } from '../../../engine/budget';
+import type { Backup, OpenBudget, Problem } from '../../../engine/budget/session';
 import { failureWords, problemWords } from '../../../engine/words/problem';
 import { versionLabel } from './versions-sheet';
 

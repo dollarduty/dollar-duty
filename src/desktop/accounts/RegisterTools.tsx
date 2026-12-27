@@ -1,7 +1,10 @@
 // The register's toolbar: Add Transaction, what acts on the ticked rows, the filters, what the register asks about, and the
 // account's own actions.
 import { type ReactNode, useMemo } from 'react';
-import { type Account, cardPayment, type Change, joinTerms, type Transaction } from '../../engine/budget';
+import type { Account, Transaction } from '../../engine/budget/model';
+import { cardPayment } from '../../engine/budget/plan';
+import type { Change } from '../../engine/budget/changes';
+import { joinTerms } from '../../engine/budget/view';
 import type { Statement } from '../../engine/edit';
 import { useOpenBudget, useView } from '../data/context';
 import { attentionLabel, NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';

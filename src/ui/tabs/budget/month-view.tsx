@@ -1,5 +1,7 @@
 import { useRef } from 'react';
-import type { Change, Month, Saved } from '../../../engine/budget';
+import type { Change } from '../../../engine/budget/changes';
+import type { Month } from '../../../engine/budget/model';
+import type { Saved } from '../../../engine/budget/session';
 import { useDevice } from '../../context';
 import { Collapse, tap } from '../../kit';
 import { amountFormatter } from './amount';
@@ -36,7 +38,7 @@ export function MonthView({
   /** Shared by the months on show, so a month paged into view looks as the one paged out did. */
   collapsed: Set<string>;
   onToggle: (group: string) => void;
-  /** The categories' search, as desktop's Budget page (engine/budget/category-search.ts). */
+  /** The categories' search, as desktop's Budget page (engine/budget/view/category-search.ts). */
   search?: string;
   /** Clears the search: the way back from the line under the list or an empty result. */
   onClearSearch?: () => void;

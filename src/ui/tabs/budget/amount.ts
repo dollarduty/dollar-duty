@@ -1,6 +1,6 @@
 // An amount as a column draws it: the full figure, and the shorter one to fall back on when the column is narrow.
 
-import type { Currency } from '../../../engine/budget';
+import type { Currency } from '../../../engine/budget/model';
 
 export interface Amount {
   full: string;

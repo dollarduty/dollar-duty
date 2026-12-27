@@ -1,9 +1,9 @@
 // The web register's selection actions that YNAB 4's lacks: Memo… on every selected row, Duplicate, Match by hand, and
 // Export N Transactions. Each is one change undone at once.
 import { describe, expect, it } from 'vitest';
-import { exportBudget } from '../../src/engine/budget/export';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { exportBudget } from '../../src/engine/budget/reports/export';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const base = (): Map<string, Entity> =>

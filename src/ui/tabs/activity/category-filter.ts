@@ -1,6 +1,6 @@
 // Activity's category filter, a presentation of the budget's transactions like search.ts: which rows show for the
 // categories chosen, and the amount each shows.
-import type { Transaction } from '../../../engine/budget';
+import type { Transaction } from '../../../engine/budget/model';
 
 /** The filter's entry for transfers, which carry no category. Never a category id: those are GUIDs or "Category/…". */
 export const TRANSFERS = 'transfers';

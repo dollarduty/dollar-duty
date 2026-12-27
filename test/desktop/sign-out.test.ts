@@ -1,7 +1,7 @@
 // The desktop's sign-out (src/desktop/app/sign-out.ts): what waits is synced first; if it cannot be, the person is told
 // why and what would be lost; leaving drops the token, then stops every sync, then empties the browser.
 import { describe, expect, it, vi } from 'vitest';
-import type { BudgetView, Budgets } from '../../src/engine/budget';
+import type { BudgetView, Budgets } from '../../src/engine/budget/session';
 import type { Account } from '../../src/engine/prefs/device';
 import { leave, syncBeforeSignOut } from '../../src/desktop/app/sign-out';
 

@@ -5,7 +5,7 @@
 import { runs } from '../support/runs';
 import { describe, expect, it } from 'vitest';
 import { thisMonth } from '../support/clock';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 
 const IMMEDIATE_INCOME = 'Category/__ImmediateIncome__';

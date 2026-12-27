@@ -1,7 +1,7 @@
 // The desktop's model (src/desktop/model): what each action sends the engine, the master category totals, which entry
 // Cmd-Z takes, and the pages in the URL. These are the desktop's only own arithmetic and choices; the numbers are the engine's.
 import { describe, expect, test } from 'vitest';
-import type { CategoryGroup, Month } from '../../src/engine/budget';
+import type { CategoryGroup, Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { budgetChange as budgetCell, budgetTo, cellFills, coverChange as cover, coverOverbudget, editText, fromAvailable, moveChange, overspendingChange as overspending, toAvailable } from '../../src/engine/edit';
 import { cellOf, clampFirstMonth, FIGURE_MIN, figureWidth, groupTotals, inspectedMonth, keptFirstMonth, shownMonths, tableMinWidth, visibleMonths } from '../../src/desktop/model/budget-grid';

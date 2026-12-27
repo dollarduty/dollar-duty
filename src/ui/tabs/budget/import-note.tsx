@@ -1,7 +1,7 @@
 // The short explanation on the phone's Budget tab after an import from new YNAB on YNAB 4's rules, or from Actual:
 // every account matches, and why Available to Budget can differ from the other app's. Shown once; Done marks it seen.
 import { useMemo, useState } from 'react';
-import type { Currency } from '../../../engine/budget';
+import type { Currency } from '../../../engine/budget/model';
 import { importNoteLines, importWordsFor, NYNAB_IMPORT_WORDS } from '../../../engine/words/nynab-import';
 import { useDevice } from '../../context';
 import { importTourStore } from '../../sheets/pickers/import-tour-store';

@@ -1,6 +1,6 @@
-// What the screens say for each receipt the budget reports (src/engine/budget/types.ts Receipt), and the Undo or Redo
+// What the screens say for each receipt the budget reports (src/engine/budget/session/types.ts Receipt), and the Undo or Redo
 // it offers. Shared by the phone's toast and the desktop's notifications, so both say the same thing.
-import type { BudgetView, Budgets, Receipt } from '../budget';
+import type { BudgetView, Budgets, Receipt } from '../budget/session';
 import { problemWords } from './problem';
 
 /** The words for each thing a change can do. The budget says which; these are what the person reads. */

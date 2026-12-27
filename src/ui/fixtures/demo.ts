@@ -2,8 +2,7 @@
 // story runs the real engine on the sample budget with nothing of the phone's (no Dropbox, no IndexedDB). Each call is a new
 // budget, so no story sees what another one changed. Only stories import this (test/architecture.test.ts).
 import { createDemoEnv } from '../../adapters/browser/demo';
-import { type Budgets, createBudgets, type Status } from '../../engine/budget';
-import { viewOf } from '../../engine/budget/view-of';
+import { type Budgets, createBudgets, type Status, viewOf } from '../../engine/budget/session';
 
 export type DemoPhone = ReturnType<typeof createDemoEnv>;
 export type Device = DemoPhone['device'];
@@ -46,7 +45,7 @@ export async function ready(budgets: Budgets, timeout = 15_000): Promise<Budgets
 /** A sync a minute before the screen is drawn: fresh, so the line under the month shows the problem, not the numbers' age (sync-line.ts STALE_MS). */
 const JUST = Date.now() - 60_000;
 
-/** The sync states a screen draws, as src/engine/budget/upload.ts sets them; the budget under them is the same. */
+/** The sync states a screen draws, as src/engine/budget/session/upload.ts sets them; the budget under them is the same. */
 export const SYNC_STATES = {
   idle: { kind: 'idle', problem: null, lastSync: null },
   syncing: { kind: 'syncing', problem: null, lastSync: null },

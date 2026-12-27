@@ -1,12 +1,14 @@
 // Add Account, as desktop's (CreateAccountDialog): a name, a type, whether it is budgeted, and today's balance. A
 // liability's balance is what is owed, entered as a plain number; the type is chosen on a page pushed over the form.
 import { useEffect, useRef, useState } from 'react';
-import { ACCOUNT_TYPES, type AccountType, accountNameProblem, type Change, type Currency, dayAt, MONEY_WORDS, type Rules, type Saved, TYPE_NAMES } from '../../../engine/budget';
+import { ACCOUNT_TYPES, type AccountType, type Currency, dayAt, MONEY_WORDS, type Rules } from '../../../engine/budget/model';
+import { accountNameProblem, type Change, TYPE_NAMES } from '../../../engine/budget/changes';
+import type { Saved } from '../../../engine/budget/session';
 import { addAccountChange } from '../../../engine/edit';
 import { Check, ConfirmButton, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
 
-export { accountNameProblem, startingBalance, TYPE_NAMES } from '../../../engine/budget';
+export { accountNameProblem, startingBalance, TYPE_NAMES } from '../../../engine/budget/changes';
 
 export function AddAccountSheet({ currency, taken, onAdd, onClose, rules }: { currency: Currency; taken: readonly string[]; onAdd: (change: Change) => Saved | undefined; onClose: () => void; rules?: Rules }) {
   const [name, setName] = useState('');

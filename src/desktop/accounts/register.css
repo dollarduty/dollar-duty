@@ -534,7 +534,7 @@ table.dd-register tr.left td .money {
   white-space: nowrap;
 }
 
-/* A category guessed for the payee (engine/budget/category-guess.ts), until one is picked: the same capsule as the
+/* A category guessed for the payee (engine/budget/view/category-guess.ts), until one is picked: the same capsule as the
    phone's (src/styles/entry-sheet/entry.css). */
 .dd-suggested {
   display: inline-block;

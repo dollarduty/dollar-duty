@@ -1,10 +1,12 @@
-// Record payment's suggestion (engine/budget/card-payment.ts), then the transfer both views save from it.
+// Record payment's suggestion (engine/budget/plan/card-payment.ts), then the transfer both views save from it.
 import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { ValidatingIO } from '../../harness/validator';
-import { type Account, type BudgetView, cardOfPayment, cardPayment, paymentNote, type Rules, type Scheduled } from '../../src/engine/budget';
+import type { Account, Rules, Scheduled } from '../../src/engine/budget/model';
+import type { BudgetView } from '../../src/engine/budget/session';
+import { cardOfPayment, cardPayment, paymentNote } from '../../src/engine/budget/plan';
 import { saveTransaction } from '../../src/engine/edit';
 import { addChange, paymentRow, rowProblem } from '../../src/desktop/model/register';
 import { askPayment, takePayment } from '../../src/desktop/model/start-payment';

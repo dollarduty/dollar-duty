@@ -1,7 +1,7 @@
 // Desktop's File → Load Another Version: the budget's backups in Dropbox, newest first, and one of them made the budget
 // after the person says so. Every device then loads that version; what they had not synced is lost, as on desktop.
 import { useEffect, useRef, useState } from 'react';
-import type { Backup, OpenBudget } from '../../../engine/budget';
+import type { Backup, OpenBudget } from '../../../engine/budget/session';
 import { ActionSheet, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { failureWords } from '../../../engine/words/problem';
 

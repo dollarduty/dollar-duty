@@ -3,7 +3,9 @@
 // keeps its lines (edited on the register once entered). What it saves is model/schedules.ts's.
 import { useState } from 'react';
 import { css } from '@emotion/css';
-import { type Change, FREQUENCIES, FREQUENCY_NAMES, REMINDER_WORDS, type Frequency, type Scheduled } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import { FREQUENCIES, FREQUENCY_NAMES, type Frequency, type Scheduled } from '../../engine/budget/model';
+import { REMINDER_WORDS } from '../../engine/budget/view';
 import { useChange, useDevice, useOpenBudget, useView } from '../data/context';
 import { isDay, needsCategory, oneTime } from '../../engine/edit';
 import { addChange, blankRow, NO_CATEGORY, type NewRow, pickPayee, rowProblem } from '../model/register';

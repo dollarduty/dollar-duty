@@ -3,7 +3,7 @@
 // be opened again from Switch budget. The dialog says what the new budget keeps and what it leaves behind before it is made.
 import { importSource } from '../../engine/import';
 import { useId, useState } from 'react';
-import { budgetNameProblem } from '../../engine/budget';
+import { budgetNameProblem } from '../../engine/budget/changes';
 import { useBudgets, useView } from '../data/context';
 import { Button, Dialog, Paragraph, Stack, TextField } from '../kit';
 import { freshStartWords } from '../model/menubar';

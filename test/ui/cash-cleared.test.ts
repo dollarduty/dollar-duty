@@ -2,7 +2,7 @@
 // cash has no bank to clear against. Every other account type starts uncleared. Until the person sets Cleared, it
 // follows the account picked; an existing transaction keeps its own Cleared wherever it moves.
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget/index';
+import type { Transaction } from '../../src/engine/budget/model';
 import { clearsOnEntry } from '../../src/engine/edit';
 import { entryReducer, initialForm } from '../../src/ui/sheets/entry/entry-form';
 import { blankRow, moveRow } from '../../src/desktop/model/register';

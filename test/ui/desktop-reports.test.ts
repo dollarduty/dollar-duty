@@ -6,7 +6,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { ExportFile } from '../../src/engine/budget';
+import type { ExportFile } from '../../src/engine/budget/reports';
 import { ExportSheet } from '../../src/ui/sheets/entry/export-sheet';
 import { datePresets, datesLabel } from '../../src/ui/tabs/reports/report-filters';
 

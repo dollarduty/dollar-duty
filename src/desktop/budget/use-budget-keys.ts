@@ -1,6 +1,6 @@
 // The Budget page's keys, outside text fields and menus.
 import { useEffect, useRef } from 'react';
-import { addMonths } from '../../engine/budget';
+import { addMonths } from '../../engine/budget/model';
 import { budgetViewKey, type Command } from '../model/menubar';
 import type { CategorySearch } from './use-category-search';
 import type { useInspecting } from './use-inspecting';

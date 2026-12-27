@@ -1,12 +1,12 @@
 // Import from Bank (docs/bank-import.md): a bank's transactions pulled through SimpleFIN Bridge, straight from the
 // browser, and handed to Import Transactions as one file account per linked bank account, so a pull writes nothing
 // an imported file wouldn't: the person sees the preview and presses Import, and `{ import }` writes the rows,
-// unapproved, matched and deduplicated (src/engine/budget/importing.ts, `fromBank`).
+// unapproved, matched and deduplicated (src/engine/budget/changes/importing.ts, `fromBank`).
 //
 // The SimpleFIN access URL is a password to the person's bank data. It is kept only on this device (`dd.bankImport` in
 // the browser's storage, shared by the phone and desktop views), never in the budget or Dropbox, and never put in a
 // URL: requests carry it as an Authorization header. The host's fetch is passed in, so the engine makes no request.
-import { BANK_FITID } from '../budget';
+import { BANK_FITID } from '../budget/changes';
 import type { RawAccount, RawTransaction } from '../core/import-file';
 import { currencyOfFormats } from './formats';
 import { type FileAccount, rememberAccount } from './import';

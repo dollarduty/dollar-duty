@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { type BudgetView, type Change, chosenView, type Saved } from '../../../engine/budget';
+import type { BudgetView, Saved } from '../../../engine/budget/session';
+import type { Change } from '../../../engine/budget/changes';
+import { chosenView } from '../../../engine/budget/plan';
 import { useBudget, useDevice, useOpenBudget, useUiMemory } from '../../context';
 import { useMoneyWords } from '../../context/hide-amounts';
 import { keepMonth, lastMonth } from '../../context/kept-month';
@@ -57,7 +59,7 @@ export function BudgetTab({ view, onChange, onSettings, installItem, offline }: 
   const choices = useTabChoices();
   const { prefs, changePrefs, collapsed, toggleGroup } = choices;
   const [showViews, setShowViews] = useState(false);
-  // The categories' search: the same words and matching as desktop's Budget page search (engine/budget/category-search.ts).
+  // The categories' search: the same words and matching as desktop's Budget page search (engine/budget/view/category-search.ts).
   const [search, setSearch] = useState('');
   const searchOpen = search.trim() !== '';
   const clearSearch = () => setSearch('');

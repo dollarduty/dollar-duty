@@ -2,7 +2,8 @@
 // amounts, and autocompletes for the payee and category. Each ends by saying where the cursor goes next.
 import { type KeyboardEvent, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import { balanceKind, type Category, type CategoryGuess, guessReason, SPLIT } from '../../engine/budget';
+import { balanceKind, type Category, SPLIT } from '../../engine/budget/model';
+import { type CategoryGuess, guessReason } from '../../engine/budget/view';
 import { isDay, stepCheckNumber } from '../../engine/edit';
 import { useChange, useOpenBudget, useView } from '../data/context';
 import { addedOne, newCategoryFrom, newNameCheck, takesCategories } from '../model/new-group';

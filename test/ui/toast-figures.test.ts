@@ -6,7 +6,9 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { type BudgetView, type Changed, currencyOf, figuresOf, type Month, type Receipt, whatMoved } from '../../src/engine/budget';
+import type { BudgetView, Changed, Receipt } from '../../src/engine/budget/session';
+import { currencyOf, type Month } from '../../src/engine/budget/model';
+import { figuresOf, whatMoved } from '../../src/engine/budget/view';
 import { Toast } from '../../src/ui/shell/toast';
 
 const AT = '/YNAB/Home~11111111.ynab4';

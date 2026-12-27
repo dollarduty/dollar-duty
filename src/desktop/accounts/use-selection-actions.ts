@@ -1,5 +1,6 @@
 // What can be done to the selected transactions, and doing it.
-import type { Change, Transaction } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import type { Transaction } from '../../engine/budget/model';
 import { unmatchChange } from '../../engine/edit';
 import { approvable, rejectable } from '../../engine/words/review';
 import { useOpenBudget, useView } from '../data/context';

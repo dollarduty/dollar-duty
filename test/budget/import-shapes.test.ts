@@ -2,9 +2,9 @@
 // payee rules applied to imported names, and how a match picks among equal
 // candidates (check number, then nearest date, then nearest payee name).
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { previewImport } from '../../src/engine/budget/matching';
-import { record } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { previewImport } from '../../src/engine/budget/changes/matching';
+import { record } from '../../src/engine/budget/changes/record';
 import { readImportFile } from '../../src/engine/core/import-file';
 import { defaultChoices, importPlan } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';

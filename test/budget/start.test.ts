@@ -2,7 +2,7 @@
 // none in the YNAB folder, someone who asked for a budget gets the starter one; for anyone else nothing is written and
 // nothing opens: the person chooses to import, create, open another folder or try the demo. A folder that can't be read is never taken for an empty one.
 import { describe, expect, it } from 'vitest';
-import { createBudgets } from '../../src/engine/budget';
+import { createBudgets } from '../../src/engine/budget/session';
 import { NEW_BUDGET_CHOICES, STARTER_CATEGORIES, starterBudget } from '../../src/engine/edit';
 import { starterOf } from '../../src/engine/prefs/starter';
 import { DEMO_BUDGET, demoIO } from '../../src/adapters/browser/demo';

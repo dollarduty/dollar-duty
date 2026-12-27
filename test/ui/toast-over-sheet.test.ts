@@ -4,7 +4,7 @@
 import '../support/dom';
 import { createElement } from 'react';
 import { afterEach, expect, it, vi } from 'vitest';
-import type { BudgetView, Changed, Receipt } from '../../src/engine/budget';
+import type { BudgetView, Changed, Receipt } from '../../src/engine/budget/session';
 import { defineSheet, type IosSheet } from '../../src/ui/kit/sheet';
 import { Toast } from '../../src/ui/shell/toast';
 import { act, render } from '../support/render';

@@ -1,8 +1,8 @@
 // Balance Over Time's presentation data and its engine figures: each account's month-end balance and change, grouped
 // accounts summed into one line, filters, and the same balances under YNAB 4 and new-YNAB rules. Made-up figures only.
 import { describe, expect, test } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { buildReport, exportReport } from '../../src/engine/budget/reports';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { buildReport, exportReport } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
 import { balanceOverTimeData } from '../../src/desktop/model/reports';
 

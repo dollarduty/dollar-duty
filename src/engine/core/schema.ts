@@ -85,6 +85,10 @@ export const preYnabDebtCategoryId = (accountId: string) => `Category/PreYNABDeb
 
 /** The payee desktop gives every account's starting balance. */
 export const STARTING_BALANCE_PAYEE = 'Starting Balance';
+// Desktop's own words for a reconciliation's and an adjustment's transaction (StringResources: BalanceAdjustmentReconcilePayee, BalanceAdjustmentPayee, AutomaticTransactionMemo).
+export const RECONCILE_ADJUSTMENT_PAYEE = 'Reconciliation Balance Adjustment';
+export const MANUAL_ADJUSTMENT_PAYEE = 'Manual Balance Adjustment';
+export const AUTOMATIC_MEMO = 'Entered automatically by YNAB';
 /** Payee names desktop reserves for imported transactions: a payee of one of these names is created disabled. */
 export const RESERVED_IMPORT_PAYEES: ReadonlySet<string> = new Set(['ACH Credit', 'ACH Debit', 'ACH Deposit', 'Automatic Deposit', 'Automatic Withdrawal', 'Bank Card Purchase', 'Cash', 'Cashed Check', 'Check', 'Checkcard Purchase', 'Credit', 'Credit Memo', 'Customer Withdrawal', 'Debit Memo', 'Deposit', 'Deposit - Thank you', 'Forced Check', 'Home Banking Xfer', 'Inclearings Check', 'Miline Transfer-in', 'Miline Transfer-out', 'Purchase', 'Point of Sale', 'POS Refund', 'On-US Check Withdrawal', 'Starting Balance', 'Teller Cashed Check', 'Transfer Credit', 'Transfer Debit', 'Withdrawal']);
 

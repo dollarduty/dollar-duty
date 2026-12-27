@@ -1,6 +1,6 @@
 // What an import from new YNAB's shape makes, and what it says of it: the check of every account, month and category against
 // the source, and how its Ready to Assign becomes Available to Budget.
-import type { PayeeModes } from '../budget/payee-modes';
+import type { PayeeModes } from '../budget/model';
 import type { LoanTerms } from '../core/loans';
 import type { ImportFormats } from '../core/nynab-types';
 import type { Target } from '../core/targets';

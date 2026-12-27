@@ -1,5 +1,5 @@
 import { type ComponentProps, startTransition, useEffect, useState } from 'react';
-import { addMonths } from '../../../engine/budget';
+import { addMonths } from '../../../engine/budget/model';
 import { whenStill } from '../../kit/screen-still';
 import { MonthView } from './month-view';
 

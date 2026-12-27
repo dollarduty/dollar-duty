@@ -1,7 +1,7 @@
 // The register as YNAB's web one is: a column head sorts it (newest first to begin with, amounts largest first, words
 // A to Z, the same head again turns it round), and a shift-click ticks every row from the last one ticked.
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget';
+import type { Transaction } from '../../src/engine/budget/model';
 import { isNewestFirst, NEWEST_FIRST, rangeBetween, registerOrder, SORTABLE, selectedTotal, sortedBy, validSort } from '../../src/desktop/model/register-sort';
 
 const t = (id: string, date: string, amount: number, payee = '', category = '', memo: string | null = null) => ({ id, date, amount, payee, category, memo, accountName: 'Checking' }) as unknown as Transaction;

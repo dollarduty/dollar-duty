@@ -2,7 +2,10 @@
 // same words (LOAN_WORDS). The details are kept beside the budget (sync/entries-file.ts), never in YNAB 4's files; the
 // extra payment is a what-if, never saved, and the payoff answers as it is typed.
 import { useRef, useState } from 'react';
-import { type Account, type Change, type Currency, LOAN_WORDS, loanCharge, type LoanOffer, loanOffers, type LoanTerms, loanPlan, type OpenBudget, type PlanPayoff, setOnDay, typedRate } from '../../../engine/budget';
+import { type Account, type Currency, type LoanTerms, setOnDay } from '../../../engine/budget/model';
+import type { Change } from '../../../engine/budget/changes';
+import { LOAN_WORDS, loanCharge, type LoanOffer, loanOffers, loanPlan, type PlanPayoff, typedRate } from '../../../engine/budget/plan';
+import type { OpenBudget } from '../../../engine/budget/session';
 import { editText, typedAmount } from '../../../engine/edit';
 import { failureWords } from '../../../engine/words/problem';
 import { CloseButton, ConfirmButton, type IosSheet, Section, useElementEvent } from '../../kit';

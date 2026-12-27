@@ -1,7 +1,9 @@
 // What both views send for an act on the budget grid: a budgeted cell typed in, money moved between categories or to
 // and from Available to Budget, overspending covered, a quick budget. The engine works out every number from the
 // Change; the only arithmetic here is a typed sum and an amount taken off or added to a budgeted cell.
-import { type AutoAssign, type AutoAssignOption, autoAssignCell, autoAssignInputs, type CategoryMonth, type Change, type Currency, cellSuggestions, fromMonths, type Month, type QuickBudget, roundAmount, type Suggestion, underfundedOf } from '../budget';
+import { type AutoAssign, type AutoAssignOption, autoAssignCell, autoAssignInputs, cellSuggestions, fromMonths, type QuickBudget, type Suggestion, underfundedOf } from '../budget/plan';
+import { type CategoryMonth, type Currency, type Month, roundAmount } from '../budget/model';
+import type { Change } from '../budget/changes';
 import { AMOUNT_LIMIT, type SumRounding } from '../core/currency';
 import { typedSum, unitsOf } from './amount';
 import type { TargetProgress } from '../core/targets';

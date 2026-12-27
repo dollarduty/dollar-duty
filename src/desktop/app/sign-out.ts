@@ -1,7 +1,7 @@
 // Signing out of the desktop: what waits is sent to Dropbox first, and only once nothing is left (or the person chooses
 // to discard it) does the app leave Dropbox and forget everything it kept in this browser. Plain functions, so the
 // order is tested without a screen (test/desktop/sign-out.test.ts).
-import type { Budgets } from '../../engine/budget';
+import type { Budgets } from '../../engine/budget/session';
 import type { Account } from '../../engine/prefs/device';
 import { discardWarning, unsyncedWords } from '../../engine/words/receipt';
 

@@ -2,7 +2,7 @@
 // Settings → Devices in Budget (docs/sync/05-single-writer.md, W2 and W3).
 import '../support/dom';
 import { afterEach, expect, it } from 'vitest';
-import type { LetterUsage } from '../../src/engine/budget';
+import type { LetterUsage } from '../../src/engine/budget/session';
 import { openSettings } from '../support/settings';
 
 // What the sync reports of a budget's devices (test/sync/letters.test.ts checks how it works that out).

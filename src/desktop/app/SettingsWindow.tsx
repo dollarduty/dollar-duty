@@ -6,7 +6,7 @@
 // (/settings/export), so a menu can open one and a reload keeps it.
 import { createContext, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
 import icon from '../../assets/brand/icon.svg';
-import type { ExportKind } from '../../engine/budget';
+import type { ExportKind } from '../../engine/budget/reports';
 import { BANK_WORDS, bankLabel, BankProblem, type BankState, connectBank, deviceStorage, disconnectBank, type Formats, formatsOf, linksOf, readBank, refreshBank, roundingWarning, setBankLink } from '../../engine/edit';
 import type { Appearance, Prefs } from '../../engine/prefs';
 import { sourceApp } from '../../engine/words/import-tour';

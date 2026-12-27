@@ -1,6 +1,7 @@
 // An empty register says why it is empty, and the way on.
 import { useState } from 'react';
-import { type Account, sameTerm, UNCLEARED } from '../../engine/budget';
+import type { Account } from '../../engine/budget/model';
+import { sameTerm, UNCLEARED } from '../../engine/budget/view';
 import { useView } from '../data/context';
 import { NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';
 import { Button, Icon } from '../kit';

@@ -10,7 +10,7 @@
 import { BUDGETED_WORD_KEY } from '../model/reading-skeleton';
 import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef } from 'react';
 import { css } from '@emotion/css';
-import { type Category, type CategoryGroup, type Month, MONEY_WORDS, type Rules, UNCATEGORIZED } from '../../engine/budget';
+import { type Category, type CategoryGroup, type Month, MONEY_WORDS, type Rules, UNCATEGORIZED } from '../../engine/budget/model';
 import { columnWidths, monthTense, pastShown, tableMinWidth } from '../model/budget-grid';
 import { NewNameField } from './CategoryNames';
 import { markCellOf, watchCutFigures } from './cut-figure';

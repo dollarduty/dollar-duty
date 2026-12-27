@@ -1,7 +1,7 @@
 // The Budget page's month strip (every month of the shown year, the shown ones lit, between the arrows, the year before them),
 // and the rows' mode control (YNAB's segmented control). MonthNav, MonthStep and MonthTitle are the old header's, kept only for the design boards in stories/ until they go.
 import { type CSSProperties, type RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { addMonths } from '../../engine/budget';
+import { addMonths } from '../../engine/budget/model';
 import { heldWidth } from '../ui/bar-least';
 import { STRIP_MONTH_PADDING, STRIP_NARROW_PADDING, STRIP_TIGHT_PADDING, STRIP_TIGHT_SAVES, stripForm, stripAnchor, stripMinWidth, stripMonths, stripTight } from '../model/budget-grid';
 import { monthName, narrowMonthName, shortMonthName } from '../model/months';

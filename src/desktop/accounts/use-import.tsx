@@ -1,6 +1,6 @@
 // Import on a register: files, as YNAB 4 takes them, and the linked bank accounts.
 import { useRef, useState } from 'react';
-import type { Account } from '../../engine/budget';
+import type { Account } from '../../engine/budget/model';
 import { BANK_WORDS, type FileAccount, importFromBank, readFiles } from '../../engine/edit';
 import { useOpenBudget, useView } from '../data/context';
 import { Text } from '../kit';

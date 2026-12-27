@@ -9,8 +9,7 @@
 //   /?demo=connect&reset=1         forget this tab's demo account, settings and mock Dropbox folder
 // The mock sign-in page has dev-only options for an existing budget, a failed or expired sign-in, a slow connection,
 // being offline, and a Dropbox error.
-import type { Env, Journal } from '../../engine/budget';
-import { budgetKeys } from '../../engine/budget/journal';
+import { budgetKeys, type Env, type Journal } from '../../engine/budget/session';
 import { APPEARANCE_KEY, createSettings } from '../../engine/prefs';
 import type { Device } from '../../engine/prefs/device';
 import { isSignInReturn, SIGN_IN_RETURN } from '../../engine/prefs/site';

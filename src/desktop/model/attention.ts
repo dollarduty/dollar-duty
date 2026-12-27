@@ -2,7 +2,7 @@
 // overspent categories on the budget's Overspent chip and the Budget page's link, and on a register the transactions
 // to approve or to give a category, each a button that finds them with desktop's own search terms. Every count is
 // worked out from the engine's figures by the same test that lists the rows, so a count never disagrees with its list.
-import type { Currency, Month, Transaction } from '../../engine/budget';
+import type { Currency, Month, Transaction } from '../../engine/budget/model';
 import { cellOf } from './budget-grid';
 
 /** Desktop's register search for the transactions to approve: entered by the scheduler or an import, not yet approved. */

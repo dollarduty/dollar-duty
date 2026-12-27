@@ -1,7 +1,7 @@
 // The transactions a register lists: found by its filter or read a page at a time, in the order it is sorted, and how many
 // of them are drawn.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { Account, Transaction } from '../../engine/budget';
+import type { Account, Transaction } from '../../engine/budget/model';
 import { useOpenBudget, useView } from '../data/context';
 import { isNewestFirst, registerOrder, type RegisterSort } from '../model/register-sort';
 import type { RegisterFilter } from './use-register-filter';

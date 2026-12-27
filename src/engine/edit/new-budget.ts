@@ -1,5 +1,5 @@
 // Create New Budget's choices, shared by the phone's form and desktop's: the formats YNAB 4 offers, and the last choices kept on this device (the first time, the device's language picks them).
-import type { BudgetType, NewBudget } from '../budget';
+import type { BudgetType, NewBudget } from '../budget/session';
 import { desktopCulture, desktopCultureFor } from '../core/desktop-cultures';
 import { lookOfCulture, readLook } from '../core/number-look';
 import type { Rules } from '../core/math';

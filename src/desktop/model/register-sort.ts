@@ -2,7 +2,7 @@
 // sorts by it (dates and amounts largest first, words A to Z), a click on the same head turns it round. A sorted
 // register orders every transaction, not only the ones read so far, then shows the first of them. The columns that sort are
 // YNAB 4's (RegisterMainGrid: every column but Running Balance, which is sortable = false), and each account keeps its sort.
-import { FLAGS, type Transaction } from '../../engine/budget';
+import { FLAGS, type Transaction } from '../../engine/budget/model';
 import { type Sort, sortRows } from './sort';
 
 export type RegisterColumn = 'account' | 'flag' | 'date' | 'check' | 'payee' | 'category' | 'memo' | 'outflow' | 'inflow' | 'cleared';

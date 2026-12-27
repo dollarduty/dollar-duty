@@ -4,12 +4,12 @@
 import '../support/dom';
 import { createElement as h } from 'react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import type { Change } from '../../src/engine/budget';
+import type { Change } from '../../src/engine/budget/changes';
 import { act, render } from '../support/render';
 
 const changes: Change[] = [];
 vi.mock('../../src/desktop/data/context', async (original) => {
-  const { currencyOf } = await import('../../src/engine/budget');
+  const { currencyOf } = await import('../../src/engine/budget/model');
   return {
     ...(await original<object>()),
     useView: () => ({ currency: currencyOf('en_US', 'USD', 'en_US'), rules: 'ynab4' }),

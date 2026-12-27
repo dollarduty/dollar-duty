@@ -2,7 +2,7 @@
 // budget and the prefs know nothing of React; this is the one module that does. src/main.tsx makes the budgets and the
 // device, the shell provides them here, and a screen reads them through these hooks and never through the adapters.
 import { type ComponentType, createContext, useContext, useEffect, useState } from 'react';
-import type { Budgets, OpenBudget } from '../../engine/budget';
+import type { Budgets, OpenBudget } from '../../engine/budget/session';
 import type { Account, Device } from '../../engine/prefs/device';
 import { arrive, createUiMemory, here, type UiMemory } from './ui-memory';
 export { arrive, createUiMemory, here, type UiMemory };

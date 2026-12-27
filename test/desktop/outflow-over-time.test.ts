@@ -1,7 +1,7 @@
-// Outflow Over Time's arithmetic (engine/budget/outflow-over-time.ts) on made-up items: daily lines, cumulative
+// Outflow Over Time's arithmetic (engine/budget/reports/outflow-over-time.ts) on made-up items: daily lines, cumulative
 // lines that stop at today, and the average of the whole months before this month. Also the report's address tab.
 import { describe, expect, test } from 'vitest';
-import { outflowOverTime, type OutflowItem } from '../../src/engine/budget/outflow-over-time';
+import { outflowOverTime, type OutflowItem } from '../../src/engine/budget/reports/outflow-over-time';
 import { hrefOf, parseRoute } from '../../src/desktop/model/routes';
 
 const item = (date: string, amount: number): OutflowItem => ({ date, month: date.slice(0, 7), amount });

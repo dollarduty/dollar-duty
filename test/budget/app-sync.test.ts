@@ -1,9 +1,10 @@
 // The app's sync on the verified core: registering, publishing the phone's changes, and what the
 // screens show. Runs against the sample budget in test/fixtures, in memory.
 import { afterAll, describe, expect, it } from 'vitest';
-import type { BudgetData, Change, Draft } from '../../src/engine/budget/index';
+import type { BudgetData, Draft } from '../../src/engine/budget/model';
+import type { Change } from '../../src/engine/budget/changes';
 import { thisMonth } from '../support/clock';
-import { readBudget } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { createBudget } from '../support/one-budget';
 import { type MemoryIO, openFolder } from '../../src/engine/sync';
 import { Origin } from '../support/origin';

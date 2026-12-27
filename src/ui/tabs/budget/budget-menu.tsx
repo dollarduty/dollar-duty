@@ -1,5 +1,6 @@
 // The rows of the Budget tab's "…" menu.
-import { type BudgetView, foldAllShuts } from '../../../engine/budget';
+import type { BudgetView } from '../../../engine/budget/session';
+import { foldAllShuts } from '../../../engine/budget/view';
 import { hideAmountsItem, type MenuItem, menuIcon as icon, settingsItem } from '../../kit';
 import { collapsibleGroups, UNCATEGORIZED_CATEGORY, uncategorizedGroup } from './budget-view';
 import type { useTabChoices } from './use-tab-choices';

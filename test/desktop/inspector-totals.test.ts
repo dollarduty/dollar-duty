@@ -3,7 +3,7 @@
 import { describe, expect, test } from 'vitest';
 import { overspentTotal, upcomingTotal } from '../../src/desktop/model/inspector-totals';
 import { currencyOf } from '../../src/engine/core/currency';
-import type { Month } from '../../src/engine/budget';
+import type { Month } from '../../src/engine/budget/model';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 const inr = currencyOf('hi_IN', null, 'en_IN');

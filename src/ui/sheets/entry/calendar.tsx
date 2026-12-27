@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { dayAt } from '../../../engine/budget';
+import { dayAt } from '../../../engine/budget/model';
 
 const parseISO = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);

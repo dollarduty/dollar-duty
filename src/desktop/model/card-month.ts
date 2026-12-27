@@ -2,7 +2,8 @@
 // spent, what was paid to it, and what is owed at the month's end. Read from the register's rows, signed as the register
 // signs them, and added in the currency's smallest unit, so the three always make the fourth. New YNAB's interest and
 // fees have no line: nothing in the budget marks a row as one, so they are part of spending.
-import { type Account, type Currency, cardsOwe, type Transaction, underfundedOf, type CategoryMonth, roundAmount, type TargetProgress } from '../../engine/budget';
+import { type Account, type Currency, type Transaction, type CategoryMonth, roundAmount, type TargetProgress } from '../../engine/budget/model';
+import { cardsOwe, underfundedOf } from '../../engine/budget/plan';
 
 export interface CardMonth {
   prior: number;

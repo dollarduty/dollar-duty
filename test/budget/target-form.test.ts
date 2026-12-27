@@ -1,11 +1,11 @@
 // A target's editor (engine/edit/target-form.ts), desktop's inspector and the phone's alike: each choice it offers makes the target new YNAB makes for
 // it (the same goal_* shape the import reads, so test/budget/targets.test.ts's maths applies), reads back into the same
 // choice, and says what is missing instead of saving half a target. A target says what it asks in the same words on the
-// phone and desktop (engine/budget/targets.ts describeTarget).
+// phone and desktop (engine/budget/plan/targets.ts describeTarget).
 import { describe, expect, it } from 'vitest';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Target } from '../../src/engine/core/targets';
-import { describeTarget } from '../../src/engine/budget';
+import { describeTarget } from '../../src/engine/budget/plan';
 import { formOf, targetOf, type TargetForm } from '../../src/engine/edit';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');

@@ -2,7 +2,7 @@
 // month from the first, since what a month is covered with changes what the next one starts from. For a budget begun by
 // importing past months, whose spending had nothing budgeted for it.
 import { preYnabDebtCategoryId } from '../core';
-import { roundAmount } from '../budget';
+import { roundAmount } from '../budget/model';
 import { assign } from './budget-write';
 import type { AgentContext, WriteReport } from './types';
 import { allCategories, parseMonth, requireView } from './util';

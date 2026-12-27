@@ -3,8 +3,11 @@
 // and note as the desktop lists them. It draws figures the view gives it and sends each typed amount as the same
 // `budget` change the inline number pad does, so every number stays the desktop's.
 import { type ReactNode, useMemo, useRef, useState } from 'react';
-import { AGE_OF_MONEY_WORDS, addMonths, balanceKind, type BudgetView, type Category, type Change, ageMeasuredOn, dateOfMoney, DAYS_OF_BUFFERING_WORDS, daysOfBufferingText, type Month, MONEY_WORDS, RULES_WORDS, type Saved, summaryLines, toBudgetWord } from '../../../engine/budget';
-import { toBudgetHeading } from '../../../engine/budget/money-words';
+import { AGE_OF_MONEY_WORDS, ageMeasuredOn, dateOfMoney, DAYS_OF_BUFFERING_WORDS, daysOfBufferingText } from '../../../engine/budget/view';
+import { addMonths, balanceKind, type Category, MONEY_WORDS, type Month, RULES_WORDS, toBudgetHeading, toBudgetWord } from '../../../engine/budget/model';
+import type { BudgetView, Saved } from '../../../engine/budget/session';
+import type { Change } from '../../../engine/budget/changes';
+import { summaryLines } from '../../../engine/budget/plan';
 import { budgetChange, numericDate, onPad, typedSum } from '../../../engine/edit';
 import { failureWords } from '../../../engine/words/problem';
 import { useDevice } from '../../context';
@@ -13,7 +16,7 @@ import { NoteSheet } from './budget-sheets';
 import { groupCategories, visibleGroups, summaryPart } from './budget-view';
 import { typedAmount } from './category-list';
 import { formatMonth } from './months';
-import { shortMonthWord } from '../../../engine/budget/date-presets';
+import { shortMonthWord } from '../../../engine/budget/reports';
 import { QuickBudgetSheet } from './quick-budget-sheet';
 
 type View = Pick<BudgetView, 'months' | 'categories' | 'currency' | 'today'> & Partial<Pick<BudgetView, 'rules' | 'accounts' | 'daysOfBuffering'>>;

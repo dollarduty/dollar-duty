@@ -3,7 +3,7 @@
 // month's slot. Together about 145px back.
 import { describe, expect, test } from 'vitest';
 import { shortMonthName } from '../../src/desktop/model/months';
-import { formatShortMonth } from '../../src/engine/budget/date-presets';
+import { formatShortMonth } from '../../src/engine/budget/reports/date-presets';
 
 describe('September is "Sep" on the phone and the desktop', () => {
   for (const dates of ['en-GB', 'en-IN', 'en-US']) {

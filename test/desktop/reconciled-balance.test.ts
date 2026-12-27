@@ -5,8 +5,10 @@
 import '../support/dom';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { type Account, type BudgetView, currencyOf, hasTerm, RECONCILED } from '../../src/engine/budget';
-import { readBudget } from '../../src/engine/budget/view';
+import { type Account, currencyOf } from '../../src/engine/budget/model';
+import type { BudgetView } from '../../src/engine/budget/session';
+import { hasTerm, RECONCILED } from '../../src/engine/budget/view';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 import { registerBalances } from '../../src/desktop/model/register';
 import { AccountRegisterView } from '../../src/ui/tabs/accounts/accounts-view';

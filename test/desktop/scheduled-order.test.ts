@@ -1,6 +1,6 @@
 
 import { describe, expect, test } from 'vitest';
-import type { Scheduled } from '../../src/engine/budget';
+import type { Scheduled } from '../../src/engine/budget/model';
 import { scheduledInOrder } from '../../src/desktop/accounts/ScheduledRows';
 import { NEWEST_FIRST, type RegisterSort } from '../../src/desktop/model/register-sort';
 import { registerSchedules } from '../../src/desktop/model/scheduled';

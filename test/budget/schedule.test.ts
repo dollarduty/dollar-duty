@@ -1,14 +1,14 @@
 // Scheduled transactions as desktop makes, enters and counts them (src/engine/core/schedule.ts,
-// src/engine/budget/scheduling.ts and schedules.ts). The dates are checked against desktop's own code by
+// src/engine/budget/changes/scheduling.ts and schedules.ts). The dates are checked against desktop's own code by
 // `npm run oracle:schedule`; these pin the cases that matter and the entities the phone writes, which follow what
 // desktop's oracle saved for the same schedules.
 import { describe, expect, it } from 'vitest';
 import { enteredId, nextOccurrence, occurrencesInRange, previousOccurrence, startDayOf, upcoming } from '../../src/engine/core/schedule';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { cellSuggestions, fromNumbers } from '../../src/engine/budget/quick-budget';
-import { record, toggle } from '../../src/engine/budget/record';
-import { scheduledNet, scheduledOutflows } from '../../src/engine/budget/schedules';
-import { readBudget } from '../../src/engine/budget/view';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { cellSuggestions, fromNumbers } from '../../src/engine/budget/plan/quick-budget';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import { scheduledNet, scheduledOutflows } from '../../src/engine/budget/changes/schedules';
+import { readBudget } from '../../src/engine/budget/view/view';
 import { computeBudget } from '../../src/engine/core/math';
 import type { Entity } from '../../src/engine/sync';
 

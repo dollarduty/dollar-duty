@@ -2,10 +2,10 @@
 // one side's own (desktop never copies it to the other side of a transfer), and one that reads as a number above 0
 // becomes its account's lastEnteredCheckNumber (Account.handleOwnTransactionsChanged), which the next is one after.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
-import { readBudget } from '../../src/engine/budget/view';
-import type { Draft } from '../../src/engine/budget/values';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import { readBudget } from '../../src/engine/budget/view/view';
+import type { Draft } from '../../src/engine/budget/model/values';
 import { cellChange, saveSchedule, stepCheckNumber } from '../../src/engine/edit';
 import type { Entity } from '../../src/engine/sync';
 

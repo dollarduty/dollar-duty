@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ValidatingIO } from '../../harness/validator';
 import { blankRow, pickPayee } from '../../src/desktop/model/register';
-import { DESKTOP_AUTOFILL } from '../../src/engine/budget';
+import { DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';
 import { MemoryIO } from '../../src/engine/sync';
 import { entryReducer, initialForm, prefillSuggestedPayee } from '../../src/ui/sheets/entry/entry-form';

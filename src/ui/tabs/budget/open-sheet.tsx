@@ -1,7 +1,10 @@
 // The sheet, or the question, open over the Budget tab: a note, moving money, assigning, a category's transactions.
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { type BudgetView, cardPayment, type Change, type Saved, toBudgetWord } from '../../../engine/budget';
+import type { BudgetView, Saved } from '../../../engine/budget/session';
+import { cardPayment } from '../../../engine/budget/plan';
+import type { Change } from '../../../engine/budget/changes';
+import { toBudgetWord } from '../../../engine/budget/model';
 import { useOpenBudget } from '../../context';
 import { ActionSheet } from '../../kit';
 import { TransactionSheet } from '../../sheets/entry/add-transaction';

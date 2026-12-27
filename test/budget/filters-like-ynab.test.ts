@@ -6,7 +6,7 @@
 //   what it was assigned (DD E3 card, Visa Credit Card).
 // Before, both read the target alone, so YNAB's 3 overspent categories, 6 cards and 2 cards went missing from them.
 import { describe, expect, it } from 'vitest';
-import { passesFilter } from '../../src/engine/budget/filters';
+import { passesFilter } from '../../src/engine/budget/plan/filters';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { TargetProgress } from '../../src/engine/core/targets';
 

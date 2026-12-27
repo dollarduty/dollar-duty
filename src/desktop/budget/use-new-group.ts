@@ -1,6 +1,6 @@
 // Add group on the Budget page: its field, and the group it made, scrolled to and lit for a moment.
 import { useEffect, useRef, useState } from 'react';
-import type { BudgetView } from '../../engine/budget';
+import type { BudgetView } from '../../engine/budget/session';
 import { useChange } from '../data/context';
 import { addedOne } from '../model/new-group';
 import { focusBack } from '../ui/focus-back';

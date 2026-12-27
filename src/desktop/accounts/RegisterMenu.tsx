@@ -1,6 +1,7 @@
 // The end of the register's toolbar: Reconcile, and the menu with the account's own actions and the register's columns.
 import { useRef, useState } from 'react';
-import type { Account, Change } from '../../engine/budget';
+import type { Account } from '../../engine/budget/model';
+import type { Change } from '../../engine/budget/changes';
 import { BANK_WORDS, reconcileChange, type Statement } from '../../engine/edit';
 import { navigate } from '../ui/router';
 import { Button, Icon, Menu, Popover } from '../kit';

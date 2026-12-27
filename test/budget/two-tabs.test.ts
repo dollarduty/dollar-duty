@@ -3,7 +3,7 @@
 // its own "one run at a time" guard. Without a lock shared between tabs, both sync as device B
 // together (docs/sync/05-single-writer.md).
 //
-// This file drives the app's real sync (src/engine/budget/session.ts) twice, as two tabs sharing one
+// This file drives the app's real sync (src/engine/budget/session/session.ts) twice, as two tabs sharing one
 // origin's storage and Web Locks, against one in-memory Dropbox, and checks what desktop would load
 // afterwards.
 //

@@ -1,7 +1,7 @@
 // What a typed amount means, for every field in both views: "1,200.50", "40+5", "12*3" (a keyboard's * and / are the
 // calculator's × and ÷), "−5" copied from the screen. Rounded to the currency as desktop rounds. Nothing else in the
 // views reads a typed amount (test/edit/guard.test.ts).
-import type { Currency } from '../budget';
+import type { Currency } from '../budget/model';
 import type { SumRounding } from '../core/currency';
 
 type Parse = Pick<Currency, 'parse'>;

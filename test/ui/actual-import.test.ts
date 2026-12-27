@@ -8,7 +8,7 @@ import { createElement } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DesktopProvider } from '../../src/desktop/data/context';
 import { ImportBudget } from '../../src/desktop/app/ImportBudget';
-import { RULES_WORDS } from '../../src/engine/budget';
+import { RULES_WORDS } from '../../src/engine/budget/model';
 import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { MemoryIO, openFolder } from '../../src/engine/sync';

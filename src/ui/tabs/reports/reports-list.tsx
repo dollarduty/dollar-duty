@@ -1,7 +1,7 @@
 // The first page of Reports: a card for each main report, with its figures, and the rest in a list.
 import { useMemo } from 'react';
-import type { BudgetView, ReportFilter, ReportKind } from '../../../engine/budget';
-import { ages, CARD_MONTHS, flows, monthsBack, spendingBreakdown, worth } from '../../../engine/budget/reflect';
+import type { BudgetView } from '../../../engine/budget/session';
+import { ages, CARD_MONTHS, flows, monthsBack, type ReportFilter, type ReportKind, spendingBreakdown, worth } from '../../../engine/budget/reports';
 import { type NotePart, reportTakeaway } from '../../../engine/words/reports';
 import { useOpenBudget } from '../../context';
 import { CappedMoney } from '../../kit';

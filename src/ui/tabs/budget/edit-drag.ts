@@ -1,7 +1,8 @@
 // Where a dragged row or master category lands in the Edit list, worked out from measurements alone: which master
 // category and place it would take, where every other row slides to make room, and the change that records it.
 // No DOM here, so the arithmetic is checked on its own (test/ui/edit-drag.test.ts).
-import type { CategoryGroup, Change } from '../../../engine/budget';
+import type { CategoryGroup } from '../../../engine/budget/model';
+import type { Change } from '../../../engine/budget/changes';
 
 /** A master category as laid out: its header's top and height, and each of its rows' heights, rows following the header. */
 export interface DragGroup {

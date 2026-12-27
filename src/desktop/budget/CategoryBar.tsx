@@ -1,6 +1,7 @@
 // The progress bar under a category's name, and the caption beside it.
 import { Fragment, type ReactNode } from 'react';
-import { type BarParts, type Bills, barParts, barWeeks, barWords, type Currency, type CategoryMonth, type RowCaption, captionChunks, rowCaption, type TargetProgress } from '../../engine/budget';
+import { type BarParts, barParts, barWeeks, barWords, type RowCaption, captionChunks, rowCaption } from '../../engine/budget/plan';
+import type { Bills, Currency, CategoryMonth, TargetProgress } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { monthName } from '../model/months';
 import { useAmountsHidden } from '../ui/amounts';

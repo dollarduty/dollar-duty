@@ -1,7 +1,7 @@
 // How far the first read of a budget is, on its status (session.ts progressOf), for the first open's screen: shown while
 // the phone has no copy of the budget, and never once it has one, so a later sync redraws nothing for it.
 import { describe, expect, it } from 'vitest';
-import { createBudgets, type SyncProgress } from '../../src/engine/budget';
+import { createBudgets, type SyncProgress } from '../../src/engine/budget/session';
 import { BUDGET } from '../support/fixture';
 import { Origin } from '../support/origin';
 import { sampleBudget } from '../support/sample-budget';

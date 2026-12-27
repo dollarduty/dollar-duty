@@ -2,9 +2,9 @@
 // them (BudgetSetupScreenController.saveChanges). Only desktop's own cultures are written: desktop cannot open a budget
 // with any other. The metadata entity is edited, never added or removed, and its other fields are left alone.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
-import { readBudget } from '../../src/engine/budget/view';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
 import { currencyOfFormats, roundingWarning, usualFormats, withCurrency, withDates, withNumbers, ynab4Note } from '../../src/engine/edit';
 

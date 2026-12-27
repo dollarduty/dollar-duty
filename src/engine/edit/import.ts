@@ -1,8 +1,9 @@
 // Import Transactions as both views offer it (as YNAB 4 desktop does): a file account's transactions
 // turned into the rows `{ import }` writes, with desktop's choices: the date order, Swap with Payees, Import memos, and
 // each row's YNABID. Reading the file is src/engine/core/import-file.ts; what the rows do
-// to the budget is src/engine/budget/importing.ts.
-import { type Change, type ImportOutcome, type ImportPlan, type ImportRow, SPLIT } from '../budget';
+// to the budget is src/engine/budget/changes/importing.ts.
+import type { Change, ImportOutcome, ImportPlan, ImportRow } from '../budget/changes';
+import { SPLIT } from '../budget/model';
 import { roundAmount } from '../core/currency';
 import { desktopCulture } from '../core/desktop-cultures';
 import { desktopDateFormat } from '../core/desktop-locales';

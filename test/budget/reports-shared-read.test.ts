@@ -1,9 +1,9 @@
 // The Reports tab asks for a dozen reports as it opens. They share one fold and read of the budget
-// (src/engine/budget/reports.ts foldOnce), which must save the work without ever giving an old or altered figure.
+// (src/engine/budget/reports/reports.ts foldOnce), which must save the work without ever giving an old or altered figure.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, type Ids, type Log } from '../../src/engine/budget/log';
-import { record } from '../../src/engine/budget/record';
-import { buildReport, type ReportFilter, type ReportKind, reportChoices, reportItems } from '../../src/engine/budget/reports';
+import { emptyLog, type Ids, type Log } from '../../src/engine/budget/changes/log';
+import { record } from '../../src/engine/budget/changes/record';
+import { buildReport, type ReportFilter, type ReportKind, reportChoices, reportItems } from '../../src/engine/budget/reports/reports';
 import type { Rules } from '../../src/engine/core/math';
 import { HIDDEN_MASTER } from '../../src/engine/core/schema';
 import type { Entity } from '../../src/engine/sync';

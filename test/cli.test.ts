@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { TOKEN_KEY } from '../src/adapters/dropbox';
 import { status } from '../src/cli/main';
-import { budgetKeys } from '../src/engine/budget/journal';
+import { budgetKeys } from '../src/engine/budget/session/journal';
 import { FAKE_TOKEN, fakeDropbox } from './support/fake-dropbox';
 
 const budget = '/YNAB/Two~D293CE43.ynab4';

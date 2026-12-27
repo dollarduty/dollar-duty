@@ -5,7 +5,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Choice } from '../../src/engine/budget';
+import type { Choice } from '../../src/engine/budget/session';
 import { BudgetProvider, DeviceProvider } from '../../src/ui/context';
 import type { Budget } from '../support/one-budget';
 import type { Account, Device } from '../../src/engine/prefs/device';

@@ -1,7 +1,7 @@
 // A split's lines against its amount, one rule for both views. Sums are taken in whole minor units, so no amount is
 // too large to add up exactly: YNAB 4 rounds the lines' sum, then the difference, which is
 // this rule wherever floating point keeps up with it, and the stricter answer where it doesn't.
-import type { Currency } from '../budget';
+import type { Currency } from '../budget/model';
 import { fromUnits, unitsOf } from './amount';
 
 type Digits = Pick<Currency, 'digits'>;

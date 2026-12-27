@@ -1,5 +1,5 @@
 // Hands files to the browser to save, as a download.
-import type { ExportFile } from '../../engine/budget';
+import type { ExportFile } from '../../engine/budget/reports';
 
 export function download(files: ExportFile[]) {
   for (const f of files) {

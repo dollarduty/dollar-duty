@@ -3,7 +3,7 @@
 // one-time schedule: by default on new YNAB's rules, offered on YNAB 4's, and the same from the phone and desktop.
 import '../support/dom';
 import { afterEach, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget/index';
+import type { Transaction } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import { nextEntryDate, oneTime } from '../../src/engine/edit';
 import { blankRow } from '../../src/desktop/model/register';

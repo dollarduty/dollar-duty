@@ -2,7 +2,7 @@
 // one account. It writes no transactions: it reports missing, duplicate, amount-mismatch and wrong-account rows, plus
 // the opening + rows = closing check when the statement gives both balances. A CSV column map is kept per bank name
 // in this device's sidecar.
-import { type Currency, roundAmount } from '../budget';
+import { type Currency, roundAmount } from '../budget/model';
 import { type DateOrder, fromUnits, importKind, importRows, readFiles, startingChoices, unitsOf } from '../edit';
 import type { AgentContext, StatementMap } from './types';
 import { readSidecar, writeSidecar } from './sidecar';

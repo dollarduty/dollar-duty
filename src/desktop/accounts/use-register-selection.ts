@@ -1,6 +1,6 @@
 // The register's ticked rows: one at a time, a run with Shift, or all of them.
 import { type KeyboardEvent, useEffect, useRef, useState } from 'react';
-import type { Transaction } from '../../engine/budget';
+import type { Transaction } from '../../engine/budget/model';
 import { rangeBetween } from '../model/register-sort';
 
 export function useRegisterSelection(rows: Transaction[], filterKey: string, txn: string | undefined) {

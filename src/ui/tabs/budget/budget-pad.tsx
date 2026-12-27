@@ -1,7 +1,9 @@
 // The number pad that budgets a category from its row: what is being typed, keeping it, and the pad itself.
 import { type RefObject, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { Category, Change, Month, Saved } from '../../../engine/budget';
+import type { Category, Month } from '../../../engine/budget/model';
+import type { Change } from '../../../engine/budget/changes';
+import type { Saved } from '../../../engine/budget/session';
 import { budgetChange, categoryFills, onPad } from '../../../engine/edit';
 import { SlideUp, useBack } from '../../kit';
 import { BAR_BACK } from '../../kit/bar-back';

@@ -1,10 +1,10 @@
 // Desktop's DateSelectorTooltip, which the reports and the registers' Dates button share: the quick choices (This Month,
 // Latest 3 Months, This Year, Last Year, All Dates) within the months there are, or any first and last month.
-import { type DatePreset, formatShortMonth, presetOf } from '../../../engine/budget/date-presets';
-import type { MonthRange } from '../../../engine/budget';
+import { type DatePreset, formatShortMonth, presetOf } from '../../../engine/budget/reports';
+import type { MonthRange } from '../../../engine/budget/view';
 import { Check, Section } from '../../kit';
 
-export { type DatePreset, datePresets, datesLabel, formatMonth, formatShortMonth, monthsOf, presetOf, reportPresets, stepRange } from '../../../engine/budget/date-presets';
+export { type DatePreset, datePresets, datesLabel, formatMonth, formatShortMonth, monthsOf, presetOf, reportPresets, stepRange } from '../../../engine/budget/reports';
 
 /** The dates filter: desktop's quick choices, or any first and last month. */
 export function DatesPage({ range, months, presets, dates, onRange }: { range: MonthRange & { label?: string }; months: string[]; presets: DatePreset[]; dates: string; onRange: (r: MonthRange & { label?: string }) => void }) {

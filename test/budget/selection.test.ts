@@ -2,8 +2,8 @@
 // (Register.setClear leaves reconciled ones), Categorize As (bulkCategorize leaves splits), a flag, Approve; and Make
 // recurring / Move to scheduler (ScheduledTransaction.createScheduledTransactionFromTransaction).
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const TODAY = '2026-10-26';

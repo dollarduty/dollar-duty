@@ -2,7 +2,7 @@
 // StrictMode as main.tsx has it. Every figure is the engine's: the story only picks the budget, the page and the window.
 import '../theme.css';
 import { type ReactElement, type ReactNode, StrictMode, useState } from 'react';
-import type { Budgets } from '../../engine/budget';
+import type { Budgets } from '../../engine/budget/session';
 import { App } from '../app/App';
 import { DesktopProvider } from '../data/context';
 import type { Device } from '../../ui/fixtures/demo';

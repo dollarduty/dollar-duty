@@ -5,7 +5,8 @@
 // name, or from a category's menu (Target…); ✕ or Escape shuts it. Targets are kept beside the budget, never in YNAB 4's
 // files (engine/sync/entries-file.ts), so YNAB 4 shows none of this.
 import { createContext, useContext, useRef, useState } from 'react';
-import { addMonths, type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOption, autoAssignOptions, autoAssignQuestion, cardOfPayment, type Category, describeTarget, MONEY_WORDS, type Month, roundAmount, RULES_WORDS, TARGET_WORDS, type Target, type TargetProgress, UNCATEGORIZED } from '../../engine/budget';
+import { addMonths, type Category, MONEY_WORDS, type Month, roundAmount, RULES_WORDS, type Target, type TargetProgress, UNCATEGORIZED } from '../../engine/budget/model';
+import { type AutoAssignOption, autoAssignInputs, autoAssignMonthLabel, autoAssignOption, autoAssignOptions, autoAssignQuestion, cardOfPayment, describeTarget, TARGET_WORDS } from '../../engine/budget/plan';
 import { CardPanel } from './CardPanel';
 import { CardTitle, Line } from './insp-parts';
 import { useChange, useOpenBudget, useView } from '../data/context';
@@ -364,7 +365,7 @@ function CoverCard({ month, categoryIds }: { month: Month; categoryIds: readonly
 }
 
 /**
- * New YNAB's Auto-Assign card, on a budget kept on its rules: the month's options (engine/budget/auto-assign.ts) with the
+ * New YNAB's Auto-Assign card, on a budget kept on its rules: the month's options (engine/budget/plan/auto-assign.ts) with the
  * figures YNAB's panel shows, or one category's. A month's is asked first, as it changes many categories; a category's
  * is applied at once, as its budgeted cell's menu applies it. Either is undone from Edit → Undo.
  */

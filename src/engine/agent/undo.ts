@@ -1,6 +1,6 @@
 // Undo of a write batch: the reversing changes recorded in this device's sidecar are applied as new edits through the
 // same Change and sync path, never by deleting or rewriting any .ydiff. The original batch is marked undone.
-import type { Target } from '../budget';
+import type { Target } from '../budget/model';
 import type { AgentContext } from './types';
 import { readSidecar, writeSidecar } from './sidecar';
 import { backupBeforeWrite, syncAfterWrite, writeReport } from './write-common';

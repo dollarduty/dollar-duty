@@ -1,6 +1,6 @@
 // A new-YNAB (nYNAB) budget made into a YNAB 4 budget's entities, as a budget's first full file holds them. Every
 // account, category, transaction, transfer, split and schedule is written through the same field writers the screens
-// use (src/engine/budget/fields.ts), so each entity has the shape desktop gives it; only what those writers place one at
+// use (src/engine/budget/changes/fields.ts), so each entity has the shape desktop gives it; only what those writers place one at
 // a time (the order of accounts and categories) is placed here, spread evenly as desktop's renumbering would.
 //
 // The reading follows Actual Budget's nYNAB importer (github.com/actualbudget/actual/packages/loot-core/src/server/importers/ynab5.ts):
@@ -9,7 +9,7 @@
 //
 // What can't be carried exactly is reported, and the import is refused unless every account's cleared and uncleared
 // balance, and its number of transactions, come out as the source has them, by the same calculation the budget page uses.
-import type { ImportSource } from '../budget/types';
+import type { ImportSource } from '../budget/session';
 import { currencyCultureFor, DESKTOP_CULTURES, desktopCultureFor } from '../core/desktop-cultures';
 import { desktopDateFormat } from '../core/desktop-locales';
 import type { Rules } from '../core/math';

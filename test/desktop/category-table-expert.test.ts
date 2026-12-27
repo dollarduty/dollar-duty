@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CASH_OVERSPENT_TIP, pillTip, UNCATEGORIZED_CREDIT_TIP } from '../../src/desktop/model/pill';
 import { pickedTotals } from '../../src/desktop/model/selection';
 import { currencyOf } from '../../src/engine/core/currency';
-import { type Month, UNCATEGORIZED } from '../../src/engine/budget';
+import { type Month, UNCATEGORIZED } from '../../src/engine/budget/model';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 

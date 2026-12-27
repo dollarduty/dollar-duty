@@ -4,10 +4,10 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { autoAssignInputs, autoAssignOption, cardsOwe, passesFilter } from '../../src/engine/budget';
-import { barParts } from '../../src/engine/budget/progress';
-import { barWeeks, barWords, captionParts, describeTarget, rowCaption } from '../../src/engine/budget/targets';
-import { readBudget } from '../../src/engine/budget/view';
+import { autoAssignInputs, autoAssignOption, cardsOwe, passesFilter } from '../../src/engine/budget/plan';
+import { barParts } from '../../src/engine/budget/plan/progress';
+import { barWeeks, barWords, captionParts, describeTarget, rowCaption } from '../../src/engine/budget/plan/targets';
+import { readBudget } from '../../src/engine/budget/view/view';
 import type { Rules } from '../../src/engine/core/math';
 import { parseTarget, type Target } from '../../src/engine/core/targets';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';

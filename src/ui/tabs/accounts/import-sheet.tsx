@@ -3,7 +3,9 @@
 // Memos, Swap with Payees, and the transactions dated before the account's start; what each row will do; then desktop's
 // results. The rules, words and rows are the engine's (src/engine/edit/import.ts), the same as desktop's.
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { type Account, type Currency, importCounts, type OpenBudget, transferCounts } from '../../../engine/budget';
+import type { Account, Currency } from '../../../engine/budget/model';
+import { importCounts, transferCounts } from '../../../engine/budget/changes';
+import type { OpenBudget } from '../../../engine/budget/session';
 import { DATE_ORDER_NAMES, type FileAccount, type ImportChoices, importCategory, importChange, importPlan, importResults, missingCategory, noteBankImport, OUTCOME_NAMES, rememberAccount, rememberedAccount, startingChoices } from '../../../engine/edit';
 import { CloseButton, ConfirmButton, type IosSheet, Section, SelectRow, useElementEvent } from '../../kit';
 import { useBudget } from '../../context';

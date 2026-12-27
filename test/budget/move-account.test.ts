@@ -2,8 +2,8 @@
 // change undone at once; a transfer's other side follows; none move when one is a transfer to or from that account,
 // and only one reconciled one moves at a time, cleared.
 import { describe, expect, it } from 'vitest';
-import { emptyLog, fold, type Ids } from '../../src/engine/budget/log';
-import { record, toggle } from '../../src/engine/budget/record';
+import { emptyLog, fold, type Ids } from '../../src/engine/budget/changes/log';
+import { record, toggle } from '../../src/engine/budget/changes/record';
 import type { Entity } from '../../src/engine/sync';
 
 const base = (): Map<string, Entity> =>

@@ -6,7 +6,7 @@ import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement, useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { Transaction } from '../../src/engine/budget';
+import type { Transaction } from '../../src/engine/budget/model';
 import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { installIos } from '../../src/ui/kit';

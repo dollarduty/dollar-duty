@@ -1,9 +1,7 @@
 // The budget made from a new-YNAB one, all but its transactions: accounts, groups and categories, payees, schedules, card
 // payment categories, notes, targets and what was budgeted. Each function is one step, run in the order nynab.ts gives.
-import { FIELDS } from '../budget/fields';
-import type { PayeeModes } from '../budget/payee-modes';
-import { ensureDebtCategory, idFromSeed } from '../budget/records';
-import type { Line, ScheduleDraft } from '../budget/values';
+import { ensureDebtCategory, FIELDS, idFromSeed } from '../budget/changes';
+import type { Line, PayeeModes, ScheduleDraft } from '../budget/model';
 import type { LoanTerms } from '../core/loans';
 import type { NynabCategory, NynabFrequency } from '../core/nynab-types';
 import type { Frequency } from '../core/schedule';

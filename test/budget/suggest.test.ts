@@ -1,9 +1,9 @@
-// Desktop's register search drop-down (src/engine/budget/suggest.ts), against desktop's items and
+// Desktop's register search drop-down (src/engine/budget/view/suggest.ts), against desktop's items and
 // each item's filter(): what shows for the term being typed, in desktop's order, and what picking one puts in the search.
 import { describe, expect, it } from 'vitest';
-import { emptyLog } from '../../src/engine/budget/log';
-import { searchSuggestions, withSuggestion } from '../../src/engine/budget/suggest';
-import { registerMonths, searchRows } from '../../src/engine/budget/view';
+import { emptyLog } from '../../src/engine/budget/changes/log';
+import { searchSuggestions, withSuggestion } from '../../src/engine/budget/view/suggest';
+import { registerMonths, searchRows } from '../../src/engine/budget/view/view';
 import { budget } from '../support/search-budget';
 
 const TODAY = '2026-10-26';

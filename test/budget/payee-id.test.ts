@@ -1,7 +1,7 @@
 // A payee a step creates gets the same id on the screens and in the upload, whatever the budget holds. A
 // step's payee id is worked out from the step's seed, so it cannot differ between the fold and the upload.
 import { describe, expect, it } from 'vitest';
-import { context, idFromSeed } from '../../src/engine/budget/records';
+import { context, idFromSeed } from '../../src/engine/budget/changes/records';
 import { Replica, type Entity } from '../../src/engine/sync';
 
 const SEED = 'payee/ACT1/do/';

@@ -11,7 +11,7 @@ import { DesktopProvider } from '../../src/desktop/data/context';
 import { ScheduleEditor } from '../../src/desktop/schedules/ScheduleEditor';
 import type { AgentContext } from '../../src/engine/agent';
 import { upcoming } from '../../src/engine/agent/reports';
-import { REMINDER_WORDS } from '../../src/engine/budget';
+import { REMINDER_WORDS } from '../../src/engine/budget/view';
 import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { type ActualBudget, type ActualSchedule, actualToNynab } from '../../src/engine/import';

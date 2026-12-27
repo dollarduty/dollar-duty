@@ -4,7 +4,8 @@
 // Flag, and Delete set apart at the end); More holds the rest, with the web register's Match, Duplicate, Memo… and Export N Transactions, each with its key. Each popup opens beside the button that asked for it. A row's right-click menu (openRowMenu, TransactionRow.tsx) is the same actions in the same order, More's in place, its popups opening where it did. Each change to several rows is one change, undone at once (record.ts
 // `selection`); Delete and Reject go a row at a time, as they always have.
 import { useEffect, useRef, useState } from 'react';
-import type { Change, Transaction } from '../../engine/budget';
+import type { Change } from '../../engine/budget/changes';
+import type { Transaction } from '../../engine/budget/model';
 import { Button, Icon, Menu, Popover, Text } from '../kit';
 import type { RegisterCommand } from '../model/register-keys';
 import { registerKeys } from './register-keys';

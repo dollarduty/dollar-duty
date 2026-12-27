@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { MemoryIO } from '../../src/engine/sync';
-import { RULES_WORDS } from '../../src/engine/budget';
+import { RULES_WORDS } from '../../src/engine/budget/model';
 import type { ImportTour } from '../../src/engine/words/import-tour';
 import { importNoteLines, importWordsFor, NYNAB_IMPORT_WORDS as W } from '../../src/engine/words/nynab-import';
 import { DesktopProvider } from '../../src/desktop/data/context';

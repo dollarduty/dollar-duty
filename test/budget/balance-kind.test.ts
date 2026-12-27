@@ -1,7 +1,8 @@
 // One rule for whether a figure is drawn as money there, money short or nothing: the currency's own zero, under half
 // its last decimal, the boundary YNAB 4 desktop rounds at. A raw `n > 0` paints ₹0.004, which reads "₹0.00", green.
 import { describe, expect, it } from 'vitest';
-import { balanceKind, progress } from '../../src/engine/budget';
+import { balanceKind } from '../../src/engine/budget/model';
+import { progress } from '../../src/engine/budget/plan';
 import { currencyOf } from '../../src/engine/core/currency';
 
 const inr = currencyOf('hi_IN', null, 'en_IN');

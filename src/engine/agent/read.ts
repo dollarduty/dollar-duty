@@ -1,5 +1,5 @@
 // Read-only agent commands: every figure comes from the budget's own view, every row from its ledger.
-import { type Account, type Category, type Month, UNCATEGORIZED, roundAmount, toBudgetWord } from '../budget';
+import { type Account, type Category, type Month, UNCATEGORIZED, roundAmount, toBudgetWord } from '../budget/model';
 import { HIDDEN_MASTER } from '../core';
 import { needsCategory } from '../edit';
 import type { AgentContext } from './types';

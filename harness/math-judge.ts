@@ -10,8 +10,8 @@
 // The folder must be in the state desktop exported from (desktop writes to it on open).
 
 import { readFileSync } from 'node:fs';
-import { dayAt } from '../src/engine/budget';
-import { readBudget } from '../src/engine/budget/view';
+import { dayAt } from '../src/engine/budget/model';
+import { readBudget } from '../src/engine/budget/view/view';
 import { type Entity, openFolder } from '../src/engine/sync';
 import { nodeIO } from './node-io';
 

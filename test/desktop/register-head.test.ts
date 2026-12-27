@@ -5,7 +5,8 @@
 import '../support/dom';
 import { describe, expect, test } from 'vitest';
 import { categoryLabel, registerBalances } from '../../src/desktop/model/register';
-import type { BudgetView, Transaction } from '../../src/engine/budget';
+import type { BudgetView } from '../../src/engine/budget/session';
+import type { Transaction } from '../../src/engine/budget/model';
 import { adversarialPhone, SETS } from '../../src/ui/fixtures/adversarial';
 import { desktopBudget, offlinePhone } from '../support/phone';
 

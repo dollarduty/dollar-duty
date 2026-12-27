@@ -1,6 +1,6 @@
 // The pages Reports pushes for desktop's reports: the report itself, Spending with the row opened in it, and the filters.
-import type { BudgetView, ReportKind } from '../../../engine/budget';
-import { excludeRow, includeAll } from '../../../engine/budget/report-filter';
+import type { BudgetView } from '../../../engine/budget/session';
+import { excludeRow, includeAll, type ReportKind } from '../../../engine/budget/reports';
 import { useOpenBudget } from '../../context';
 import { shareFiles } from '../../kit';
 import { DatesPage } from '../../sheets/entry/month-range';

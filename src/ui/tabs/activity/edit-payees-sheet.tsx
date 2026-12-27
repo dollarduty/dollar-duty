@@ -3,7 +3,8 @@
 // payee list, to choose the category it fills in, or to edit the rules that rename imported payees to it. Hidden payees
 // are listed last, to show again. Transfer payees are named for their accounts, so they aren't listed.
 import { useRef, useState } from 'react';
-import { type Autofill, type Categorization, type Category, type Change, type Payee, PAYEE_MODE_WORDS, type PayeeMode, type PayeeRuleRow, RULE_OPERATORS, type RuleOperator } from '../../../engine/budget';
+import { type Autofill, type Change, RULE_OPERATORS } from '../../../engine/budget/changes';
+import { type Categorization, type Category, type Payee, PAYEE_MODE_WORDS, type PayeeMode, type PayeeRuleRow, type RuleOperator } from '../../../engine/budget/model';
 import { renamedBy, renameOf } from '../../../engine/edit';
 import { ActionSheet, type IosNavStack, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
 import { SearchBox } from '../../kit';

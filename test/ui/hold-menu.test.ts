@@ -6,7 +6,7 @@ import { createElement as h, useRef } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HOLD_MENU_MS, type MenuItem, useHoldMenu, useReorder } from '../../src/ui/kit';
 import { transactionMenu } from '../../src/ui/sheets/entry/transaction-menu';
-import type { Transaction } from '../../src/engine/budget';
+import type { Transaction } from '../../src/engine/budget/model';
 import { act, render } from '../support/render';
 
 const items = (onSelect = () => {}): MenuItem[][] => [[{ label: 'Edit', icon: null, onSelect }]];

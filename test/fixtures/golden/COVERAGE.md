@@ -154,5 +154,5 @@ The expected result of every conflict is what desktop wrote after the merge, nev
 payee with `autoFillCategoryId: "Category/__Split__"`, new payee or not. Desktop never stores a split's category on a
 payee (`Payee.as` keeps the one it had), so it cleared it and resolved a conflict on the payee. The numbers were the same,
 which is why the bug survived the number judges; the sync state is where it showed. Fixed in `learnAutofill`
-(`src/engine/budget/fields.ts`): a split leaves the payee's category as it was. Both cases were re-made by desktop with
+(`src/engine/budget/changes/fields.ts`): a split leaves the payee's category as it was. Both cases were re-made by desktop with
 the fix, and desktop now takes the phone's payee with no conflict.

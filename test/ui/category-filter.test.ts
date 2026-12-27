@@ -1,6 +1,6 @@
 // Activity's category filter (src/ui/tabs/activity/category-filter.ts): which rows show for the categories chosen.
 import { describe, expect, it } from 'vitest';
-import type { Transaction } from '../../src/engine/budget';
+import type { Transaction } from '../../src/engine/budget/model';
 import { inCategories, TRANSFERS } from '../../src/ui/tabs/activity/category-filter';
 
 const tx = (id: string, t: Partial<Transaction>): Transaction => ({
