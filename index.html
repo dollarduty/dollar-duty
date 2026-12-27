@@ -6,7 +6,7 @@
     <meta name="theme-color" content="__THEME_LIGHT_COLOR__" />
     <script>
       // Before the first paint, so a dark phone never flashes light. Same rules as src/ui/shell/appearance.ts. The key and
-      // the colors are the app's own, filled in at build and serve time (vite.first-paint.ts).
+      // the colors are the app's own, filled in at build and serve time (build/first-paint.ts).
       (() => {
         var saved = null;
         try { saved = localStorage.getItem('__APPEARANCE_KEY__'); } catch (_e) {}

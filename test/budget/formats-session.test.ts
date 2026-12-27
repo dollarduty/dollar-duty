@@ -1,7 +1,7 @@
 // A number format YNAB 4 hasn't got (engine/sync/entries-file.ts): kept beside the budget for every device, never in YNAB
 // 4's own files, whose culture stays one it can open; and gone, with no harm, when the currency is changed back or in YNAB 4.
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { createBudget } from '../support/one-budget';
 import { MemoryIO } from '../../src/engine/sync';
 import { Origin } from '../support/origin';

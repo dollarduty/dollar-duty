@@ -13,9 +13,9 @@ import {
   ProtocolViolation,
   type Shapes,
   ValidatingIO,
-} from '../harness/validator';
-import { MemoryIO } from '../src/engine/sync';
-import { FIXTURE_BUDGET, fixtureShapes } from './validator-fixture';
+} from './validator';
+import { MemoryIO } from '../../src/engine/sync';
+import { FIXTURE_BUDGET, fixtureShapes } from '../support/validator-fixture';
 
 const DATA = '/b.ynab4/data1~X';
 const GUID = 'GUID-B';

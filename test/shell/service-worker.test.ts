@@ -103,7 +103,7 @@ it('keeps the page a navigation fetched', async () => {
 
 // The demo opened offline for the first time reads its budget from these: left out, it stalled on "Still reading".
 it("precaches the demo budget's files, so the demo opens offline", async () => {
-  const { serviceWorker } = await import('../../vite.service-worker');
+  const { serviceWorker } = await import('../../build/service-worker');
   const demo = '/repo/src/adapters/browser/demo-budget/data1~D830554C/devices/A.ydevice?raw';
   const bundle = {
     'assets/index-1a2b.js': { type: 'chunk', code: 'app', facadeModuleId: '/repo/src/main.tsx' },
@@ -240,7 +240,7 @@ it('offline, a desktop page opens the desktop view kept, not the phone page', as
 });
 
 it("one worker keeps both views: the desktop's page and bundles beside the phone's and the demo's, without the maps", async () => {
-  const { serviceWorker } = await import('../../vite.service-worker');
+  const { serviceWorker } = await import('../../build/service-worker');
   const bundle = {
     'index.html': { type: 'asset', source: '<html>' },
     'desktop/index.html': { type: 'asset', source: '<html>' },

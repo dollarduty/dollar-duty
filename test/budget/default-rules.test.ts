@@ -1,6 +1,6 @@
 // The rules a new budget is made on: the open budget's, else new YNAB's.
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { MemoryIO, RULES_FILE } from '../../src/engine/sync';
 import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';

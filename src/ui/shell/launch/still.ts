@@ -1,4 +1,4 @@
-// The launch picture's first frame, written into index.html as it is built (vite.first-paint.ts). iOS drops its own
+// The launch picture's first frame, written into index.html as it is built (build/first-paint.ts). iOS drops its own
 // launch image at the page's first paint, before any module has run; without this he would blink out until the app draws
 // him again. index.html's inline script shows it only to a signed-in phone he fits, and the app takes it away.
 import { PAINT } from './faces';

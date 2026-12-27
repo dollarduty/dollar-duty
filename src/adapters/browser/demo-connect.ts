@@ -1,5 +1,5 @@
 // The dev-only connect demo ("?demo=connect"): the phone's real landing page, sign-in return, starter budget and launch
-// screen, with Dropbox itself mocked. The dev server's mock authorize page (vite.demo-dropbox.ts) sends the browser back
+// screen, with Dropbox itself mocked. The dev server's mock authorize page (build/demo-dropbox.ts) sends the browser back
 // to /?demo=connect&code=… or ?error=access_denied, exactly where Dropbox would send it; here the token exchange and the
 // Dropbox folder are simulated in this tab's sessionStorage, so nothing touches the real Dropbox or the real budget.
 //
@@ -25,7 +25,7 @@ import type { Phone } from './phone';
 export const DEMO_CONNECT_MOCK_KEY = 'dollar-duty.demo-dropbox';
 export const DEMO_CONNECT_FILES_KEY = 'dollar-duty.demo-connect-files';
 export const DEMO_CONNECT_ACCOUNT_KEY = 'dollar-duty.demo-connect-account';
-/** Same path as the dev server's mock Dropbox page (vite.demo-dropbox.ts). */
+/** Same path as the dev server's mock Dropbox page (build/demo-dropbox.ts). */
 export const DEMO_CONNECT_AUTHORIZE_PATH = '/__demo/dropbox/authorize';
 
 export type MockFolder = 'empty' | 'existing';

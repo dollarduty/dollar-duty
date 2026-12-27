@@ -2,7 +2,7 @@
 // Files are written here as desktop writes them, by name and JSON, so the sync's own reading is what is tested.
 
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { exchange, openFolder, type SyncIO } from '../../src/engine/sync';
 
 function memIO(files: Record<string, string>): SyncIO & { files: Record<string, string> } {

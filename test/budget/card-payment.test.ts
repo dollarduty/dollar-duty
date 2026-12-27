@@ -3,7 +3,7 @@ import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import type { Account, Rules, Scheduled } from '../../src/engine/budget/model';
 import type { BudgetView } from '../../src/engine/budget/session';
 import { cardOfPayment, cardPayment, paymentNote } from '../../src/engine/budget/plan';

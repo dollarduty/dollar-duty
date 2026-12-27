@@ -1,5 +1,5 @@
 // The offline worker. It keeps the app available with no signal, so a transaction can be entered anywhere.
-// vite.service-worker.ts fills in the placeholders for each build: the cache name (a hash of the build's files), the desktop's pages and
+// build/service-worker.ts fills in the placeholders for each build: the cache name (a hash of the build's files), the desktop's pages and
 // the files to keep (every file the build emits, so the first visit's bundles are kept too).
 // Dropbox requests are cross-origin, so they always go to the network.
 const CACHE = '__CACHE__';

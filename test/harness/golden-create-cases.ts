@@ -11,8 +11,8 @@
 
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { type CategoryGroups, createBudget, MemoryIO, type NewBudget } from '../src/engine/sync';
-import { parseFull } from '../src/engine/sync/model';
+import { type CategoryGroups, createBudget, MemoryIO, type NewBudget } from '../../src/engine/sync';
+import { parseFull } from '../../src/engine/sync/model';
 import { GOLDEN, type MadeBy } from './golden-cases';
 
 export const CREATE_GOLDEN = join(GOLDEN, 'create');

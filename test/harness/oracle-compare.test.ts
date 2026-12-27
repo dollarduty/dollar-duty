@@ -1,17 +1,17 @@
-// The number judge itself (harness/oracle-compare.ts): it must compare each of desktop's rows with the same row on the
-// phone. Two categories may share a name (one under each of two master categories); matching by name then compares
+// The number judge itself (test/harness/oracle-compare.ts): it must compare each of desktop's rows with the same row on
+// the phone. Two categories may share a name (one under each of two master categories); matching by name then compares
 // the wrong rows, and a judge that compares the wrong rows can pass while a number is wrong.
 import { cpSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareWithOracle } from '../harness/oracle-compare';
-import { thisMonth } from './support/clock';
-import { readBudget } from '../src/engine/budget/view/view';
-import { type Entity, openFolder } from '../src/engine/sync';
-import { nodeIO } from '../harness/node-io';
+import { compareWithOracle } from './oracle-compare';
+import { thisMonth } from '../support/clock';
+import { readBudget } from '../../src/engine/budget/view/view';
+import { type Entity, openFolder } from '../../src/engine/sync';
+import { nodeIO } from './node-io';
 
-const FIXTURE = join(__dirname, 'fixtures', 'Two~D293CE43.ynab4');
+const FIXTURE = join(__dirname, '..', 'fixtures', 'Two~D293CE43.ynab4');
 
 /** A copy of the fixture where two categories under different master categories have the same name. */
 async function sameNames() {

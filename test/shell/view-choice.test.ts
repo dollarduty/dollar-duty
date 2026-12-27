@@ -15,7 +15,7 @@ import {
   VIEW_KEY,
   viewFor,
 } from '../../src/engine/prefs/view';
-import { fillFirstPaint, firstPaintValues } from '../../vite.first-paint';
+import { fillFirstPaint, firstPaintValues } from '../../build/first-paint';
 
 const RAW = readFileSync(resolve(__dirname, '../../index.html'), 'utf8');
 

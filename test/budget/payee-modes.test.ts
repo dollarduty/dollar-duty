@@ -5,7 +5,7 @@ import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { blankRow, pickPayee } from '../../src/desktop/model/register';
 import { DESKTOP_AUTOFILL } from '../../src/engine/budget/changes';
 import { nynabToBudget, parseNynab } from '../../src/engine/import';

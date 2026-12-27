@@ -2,8 +2,8 @@
 // folder without moving the budget out of /YNAB, so the app asks only for kinds of access it uses: listing folders,
 // reading and writing files, and the account's email. No sharing, file requests, contacts or account changes.
 import { expect, it } from 'vitest';
-import { createDropbox, DROPBOX_SCOPES } from '../src/adapters/dropbox';
-import { memoryKeyValue } from '../src/engine/kv';
+import { createDropbox, DROPBOX_SCOPES } from '../../src/adapters/dropbox';
+import { memoryKeyValue } from '../../src/engine/kv';
 
 it('asks Dropbox for exactly the four scopes the app uses', async () => {
   const { url } = await createDropbox(memoryKeyValue()).beginSignIn('key', 'https://example.test/');

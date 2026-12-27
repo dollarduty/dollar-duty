@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
-import { render } from './support/render';
+import { render } from '../support/render';
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { currencyOf } from '../src/engine/core/currency';
-import { applyFreshTillKey, applyKey, applyTillKey, NumberKeys } from '../src/ui/kit';
+import { currencyOf } from '../../src/engine/core/currency';
+import { applyFreshTillKey, applyKey, applyTillKey, NumberKeys } from '../../src/ui/kit';
 
 /** A sum typed on the pad, read in a currency with `digits` decimal places (yen 0, dollar 2, Kuwaiti dinar 3). */
 const evaluate = (text: string, digits = 2) =>

@@ -3,7 +3,7 @@
 // and an import that wouldn't come out right writes nothing.
 import { importSource } from '../../src/engine/import';
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { computeBudget } from '../../src/engine/core/math';
 import { MemoryIO, openFolder } from '../../src/engine/sync';
 import { createBudget } from '../support/one-budget';

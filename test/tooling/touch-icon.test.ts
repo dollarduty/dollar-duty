@@ -1,4 +1,4 @@
-// iOS 27 cannot fetch the Home Screen icon by its address (vite.touch-icon.ts), so the pages as served carry the picture.
+// iOS 27 cannot fetch the Home Screen icon by its address (build/touch-icon.ts), so the pages as served carry the picture.
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';

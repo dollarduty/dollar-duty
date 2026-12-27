@@ -1,5 +1,5 @@
 // Storybook is the UI's test harness: every story renders the real components over the demo budget, and
-// `npm test` plays each one in Chromium with axe (vite.config.ts, project "storybook"). Stories never ship:
+// `npm run test:stories` plays each one in Chromium with axe (vitest.config.ts, project "storybook"). Stories never ship:
 // main.tsx reaches none of them, and test/architecture.test.ts keeps it that way.
 import type { StorybookConfig } from '@storybook/react-vite';
 

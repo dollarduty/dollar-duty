@@ -4,10 +4,10 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { isDesktopPath } from './src/desktop/model/routes';
-import { demoDropbox } from './vite.demo-dropbox';
-import { firstPaintValues } from './vite.first-paint';
-import { serviceWorker } from './vite.service-worker';
-import { touchIcons } from './vite.touch-icon';
+import { demoDropbox } from './build/demo-dropbox';
+import { firstPaintValues } from './build/first-paint';
+import { serviceWorker } from './build/service-worker';
+import { touchIcons } from './build/touch-icon';
 
 // One app, one build, one dev server: the phone's page (index.html, src/main.tsx) at / and the desktop's
 // (desktop/index.html, src/desktop/main.tsx) at its own paths (/budget, /accounts/…; src/desktop/model/routes.ts).

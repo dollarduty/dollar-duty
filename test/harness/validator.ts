@@ -17,7 +17,7 @@
 // could not judge (`unverified`). The tests list those explicitly; "the oracle is silent" is never
 // reported as a pass.
 import { inflateRawSync } from 'node:zlib';
-import type { BrowseIO, SyncIO } from '../src/engine/sync';
+import type { BrowseIO, SyncIO } from '../../src/engine/sync';
 import {
   DOLLAR_DUTY_CLIENT_ID,
   CURRENT_DATA_VERSION,

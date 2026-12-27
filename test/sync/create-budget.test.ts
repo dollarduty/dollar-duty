@@ -1,7 +1,7 @@
 // Create New Budget (src/engine/sync/create-budget.ts): desktop's name rules, its write order, and what a create cut
 // off part-way, or run twice, leaves behind. That the files are desktop's own is test/golden-create.test.ts.
 import { describe, expect, it } from 'vitest';
-import { ProtocolViolation, ValidatingIO } from '../../harness/validator';
+import { ProtocolViolation, ValidatingIO } from '../harness/validator';
 import {
   budgetNameProblem,
   createBudget,

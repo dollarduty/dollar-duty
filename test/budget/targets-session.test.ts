@@ -5,7 +5,7 @@ import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { parseNynab } from '../../src/engine/import';
 import { MemoryIO } from '../../src/engine/sync';
 import type { Target } from '../../src/engine/core/targets';

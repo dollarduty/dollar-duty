@@ -1,7 +1,7 @@
 // The duty command line as one file for people (src/cli/main.ts and everything it reads): the npm package dollar-duty
 // (npm/, `npx dollar-duty setup` in the home page's setup prompt), also served at dollarduty.org/cli/duty.mjs. Not minified, so a person or
 // an assistant can read what it is about to run. Built after the site, into dist/cli, so the
-// offline worker's precache (vite.service-worker.ts) never holds it. Needs only Node: every package is bundled in.
+// offline worker's precache (build/service-worker.ts) never holds it. Needs only Node: every package is bundled in.
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
 

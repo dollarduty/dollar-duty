@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currencyOf } from '../src/engine/core/currency';
+import { currencyOf } from '../../src/engine/core/currency';
 
 const decimalDigits = (locale: string) => currencyOf(locale, null, locale).digits;
 

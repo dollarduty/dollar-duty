@@ -1,4 +1,4 @@
-// The desktop story project of `npm test` (vite.config.ts): each story with the same annotations as in Storybook.
+// The desktop story project of `npm run test:stories` (vitest.config.ts): each story with the same annotations as in Storybook.
 // After a story's own checks at 1440px (preview.ts), the window narrows to 1280, 1024 and 768px, and
 // the money audit runs again at each: every figure the engine's, and every one whole. A narrow window has
 // no Memo column and fewer months, so these are different layouts, not the same one squeezed.

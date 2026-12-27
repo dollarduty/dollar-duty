@@ -4,7 +4,7 @@
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
-import { DESKTOP_PAGES } from './src/desktop/model/routes';
+import { DESKTOP_PAGES } from '../src/desktop/model/routes';
 
 /** A picture of the landing page (src/assets/landing), as the bundle emits it. */
 export const isLandingPicture = (file: { type: string; originalFileNames?: readonly string[] }) =>
@@ -16,7 +16,7 @@ export function serviceWorker(): Plugin {
     name: 'service-worker',
     apply: 'build',
     generateBundle(_options, bundle) {
-      const publicDir = new URL('./public/', import.meta.url);
+      const publicDir = new URL('../public/', import.meta.url);
       const sources = new Map<string, string | Uint8Array>();
       for (const [name, file] of Object.entries(bundle)) {
         // The source maps are for a person debugging, who is online.
@@ -41,7 +41,7 @@ export function serviceWorker(): Plugin {
 
       // The two pages by the addresses the worker answers navigations with (worker.js): ./ and ./desktop/.
       const precache = ['./', './desktop/', ...names.map((name) => `./${name}`)];
-      const template = readFileSync(new URL('./service-worker/worker.js', import.meta.url), 'utf8');
+      const template = readFileSync(new URL('../service-worker/worker.js', import.meta.url), 'utf8');
       const source = template
         .replace('__CACHE__', `dollar-duty-${digest}`)
         .replace('__PRECACHE__', JSON.stringify(precache))

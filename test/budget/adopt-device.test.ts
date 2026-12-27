@@ -5,8 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { type MemoryIO, openFolder } from '../../src/engine/sync';
 import { createBudget } from '../support/one-budget';
 import { BUDGET, DATA } from '../support/fixture';
-import { assertOnlyOwnFilesChanged, ProtocolViolation, ValidatingIO } from '../../harness/validator';
-import { fixtureShapes } from '../validator-fixture';
+import { assertOnlyOwnFilesChanged, ProtocolViolation, ValidatingIO } from '../harness/validator';
+import { fixtureShapes } from '../support/validator-fixture';
 import { Origin } from '../support/origin';
 import { GROCERIES, sampleBudget } from '../support/sample-budget';
 

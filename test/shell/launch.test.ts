@@ -20,7 +20,7 @@ import {
   SLOW_AFTER,
 } from '../../src/ui/shell/launch/launch-state';
 import { useLaunch } from '../../src/ui/shell/launch/use-launch';
-import { fillFirstPaint } from '../../vite.first-paint';
+import { fillFirstPaint } from '../../build/first-paint';
 import { act, render } from '../support/render';
 
 const status = (over: Partial<Status>): Status =>

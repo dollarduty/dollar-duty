@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { monthCount } from '../src/desktop/model/budget-grid';
+import { monthCount } from '../../src/desktop/model/budget-grid';
 
 describe('months shown on the budget', () => {
   it('shows one month until the person picks more', () => {

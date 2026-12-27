@@ -2,7 +2,7 @@
 // comes back to the same page. A register may carry its search, date filter and a transaction to open selected
 // (/accounts?q=…&from=…&to=…&txn=…), as a category's Activity on the budget opens the transactions behind it
 // (desktop's Activity click).
-// The Worker (worker/index.ts) and the offline worker (vite.service-worker.ts) serve the desktop page at these same paths.
+// The Worker (worker/index.ts) and the offline worker (build/service-worker.ts) serve the desktop page at these same paths.
 // The demo's pages are the same paths under /demo (/demo/budget, /demo/accounts/<id>; src/engine/prefs/site.ts).
 import { DEMO_PATH, isDemoPath, withoutDemo } from '../../engine/prefs/site';
 import { type SettingsSection, settingsSection } from './settings-sections';

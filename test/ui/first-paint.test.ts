@@ -7,7 +7,7 @@ import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { APPEARANCE_KEY, createSettings } from '../../src/engine/prefs';
 import { MemoryIO } from '../../src/engine/sync';
-import { fillFirstPaint } from '../../vite.first-paint';
+import { fillFirstPaint } from '../../build/first-paint';
 import { startAppearance } from '../support/app';
 import { Origin } from '../support/origin';
 

@@ -35,7 +35,7 @@ needs a copy of YNAB4 (see `CONTRIBUTING.md`). The replay is `test/golden.test.t
 ```
 
 - `from` or `input/`: where the folder starts. A fixture is preferred, so the repository stays small.
-- `actions`: what desktop did, with the oracle's own `Action`s (see `harness/oracle-types.ts`). The replay does not re-run
+- `actions`: what desktop did, with the oracle's own `Action`s (see `test/harness/oracle-types.ts`). The replay does not re-run
   them; `after/` holds what they produced.
 - `phoneWrites`: what Dollar Duty did instead, through its own change API (`src/engine/budget/changes`' `Change`), with a seeded id
   generator so the same run happens again. The replay re-runs these. An id the app has not made yet is written

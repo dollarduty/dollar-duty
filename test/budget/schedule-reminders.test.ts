@@ -6,7 +6,7 @@ import { importSource } from '../../src/engine/import';
 import '../support/dom';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { DesktopProvider } from '../../src/desktop/data/context';
 import { ScheduleEditor } from '../../src/desktop/schedules/ScheduleEditor';
 import type { AgentContext } from '../../src/engine/agent';

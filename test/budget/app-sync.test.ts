@@ -10,8 +10,8 @@ import { type MemoryIO, openFolder } from '../../src/engine/sync';
 import { Origin } from '../support/origin';
 import { BUDGET, DATA, loadFixture } from '../support/fixture';
 import { DINING, GROCERIES, RENT, sampleBudget } from '../support/sample-budget';
-import { assertOnlyOwnFilesChanged, ValidatingIO } from '../../harness/validator';
-import { fixtureShapes } from '../validator-fixture';
+import { assertOnlyOwnFilesChanged, ValidatingIO } from '../harness/validator';
+import { fixtureShapes } from '../support/validator-fixture';
 
 const PHONE = { deviceGUID: null, friendlyName: 'My iPhone' };
 

@@ -1,8 +1,8 @@
 // @vitest-environment happy-dom
 // What a problem report gathers (src/feedback/trail.ts): the app's own fixed words, and never anything from a budget.
 import { expect, it } from 'vitest';
-import { readFeedback, RECENT } from '../src/feedback/message';
-import { contextNow, errorCode, followForReports, noteScreen } from '../src/feedback/trail';
+import { readFeedback, RECENT } from '../../src/feedback/message';
+import { contextNow, errorCode, followForReports, noteScreen } from '../../src/feedback/trail';
 
 type Listener = Parameters<Parameters<typeof followForReports>[1]['watch']>[0];
 

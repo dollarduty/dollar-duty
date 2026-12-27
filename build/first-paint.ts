@@ -4,12 +4,12 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import type { Plugin } from 'vite';
-import { DESKTOP_MIN_SCREEN, DESKTOP_MIN_WINDOW, VIEW_KEY } from './src/engine/prefs/view';
-import { APPEARANCE_KEY } from './src/engine/prefs';
-import { THEME_COLOR } from './src/ui/shell/appearance';
-import { FITS, LAUNCH_SCREEN_ENABLED } from './src/ui/shell/launch/launch-state';
-import { stillHtml } from './src/ui/shell/launch/still';
-import { TOKEN_KEY } from './src/adapters/dropbox';
+import { DESKTOP_MIN_SCREEN, DESKTOP_MIN_WINDOW, VIEW_KEY } from '../src/engine/prefs/view';
+import { APPEARANCE_KEY } from '../src/engine/prefs';
+import { THEME_COLOR } from '../src/ui/shell/appearance';
+import { FITS, LAUNCH_SCREEN_ENABLED } from '../src/ui/shell/launch/launch-state';
+import { stillHtml } from '../src/ui/shell/launch/still';
+import { TOKEN_KEY } from '../src/adapters/dropbox';
 
 const VALUES: Record<string, string> = {
   __APPEARANCE_KEY__: APPEARANCE_KEY,
@@ -27,7 +27,7 @@ const VALUES: Record<string, string> = {
 /** The launch picture's first frame, with its own rules: the stylesheet is not there yet when it shows in development. */
 const still = () =>
   stillHtml(
-    readFileSync(resolve(import.meta.dirname, 'src/styles/shell/launch.css'), 'utf8')
+    readFileSync(resolve(import.meta.dirname, '../src/styles/shell/launch.css'), 'utf8')
       .replace(/\/\*[\s\S]*?\*\//g, '')
       .replace(/\s+/g, ' '),
   );

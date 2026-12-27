@@ -2,7 +2,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { DOLLAR_DUTY_CLIENT_ID } from '../../harness/ynab4-files';
+import { DOLLAR_DUTY_CLIENT_ID } from '../harness/ynab4-files';
 import { kindOf } from '../../src/engine/sync/letters';
 import { APP_NAME, CLIENT_ID, isOurDevice } from '../../src/engine/sync';
 

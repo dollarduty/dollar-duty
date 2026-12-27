@@ -2,7 +2,7 @@
 // fault-injection tests. Each device sees its own, possibly stale and partial, view of the
 // shared folder: files arrive late, in any order, half-written, or more than once.
 
-import { checkDiffEnvelope, ProtocolViolation } from '../../harness/validator';
+import { checkDiffEnvelope, ProtocolViolation } from '../harness/validator';
 import type { Entity, Knowledge, SyncIO } from '../../src/engine/sync';
 import { openDevice } from '../../src/engine/sync/device';
 

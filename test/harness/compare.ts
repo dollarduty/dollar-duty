@@ -38,4 +38,4 @@ export function isClean(d: StateDiff): boolean {
   return !d.onlyLeft.length && !d.onlyRight.length && !d.differing.length;
 }
 
-export { compareFullFiles, fullFileById } from '../src/engine/sync/full-compare';
+export { compareFullFiles, fullFileById } from '../../src/engine/sync/full-compare';

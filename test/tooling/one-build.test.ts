@@ -11,7 +11,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest';
 
 let out = '';
 const read = (file: string) => readFileSync(join(out, file), 'utf8');
-/** The files a page links: its scripts, preloads, stylesheets and icons, but for the pictures it holds itself (vite.touch-icon.ts). */
+/** The files a page links: its scripts, preloads, stylesheets and icons, but for the pictures it holds itself (build/touch-icon.ts). */
 const linked = (html: string) =>
   [...html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="([^"]+)"/g)]
     .map(([, url]) => url)

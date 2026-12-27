@@ -1,8 +1,8 @@
 // Feedback (src/feedback, worker/index.ts): what the Worker takes and stores, and how the app reads its answers.
 import { describe, expect, it } from 'vitest';
-import { type Context, deviceKind, type Feedback, readFeedback } from '../src/feedback/message';
-import { reportDetails, sendFeedback } from '../src/feedback/send';
-import { type D1, storeFeedback } from '../worker/index';
+import { type Context, deviceKind, type Feedback, readFeedback } from '../../src/feedback/message';
+import { reportDetails, sendFeedback } from '../../src/feedback/send';
+import { type D1, storeFeedback } from '../../worker/index';
 
 const good: Feedback = {
   text: 'Love it',

@@ -3,8 +3,8 @@
 // desktop's thresholds.
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { compareFullFiles, fullFileById as byId } from '../../harness/compare';
-import { cases, copyInput, newTemp, overlayAfter, readTree } from '../../harness/golden-cases';
+import { compareFullFiles, fullFileById as byId } from '../harness/compare';
+import { cases, copyInput, newTemp, overlayAfter, readTree } from '../harness/golden-cases';
 import { adoptDevice, exchange, type MemoryIO, ReplacedError, Replica } from '../../src/engine/sync';
 import { readFolder, snapshotCandidates } from '../../src/engine/sync/folder-state';
 import { loadReplica } from '../../src/engine/sync/load';

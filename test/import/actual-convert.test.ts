@@ -4,7 +4,7 @@
 import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { computeBudget } from '../../src/engine/core/math';
 import { IMMEDIATE_INCOME, UNCATEGORIZED } from '../../src/engine/core/schema';
 import {

@@ -16,7 +16,7 @@ function missing(text: string): string[] {
     .map(([said]) => said);
   const files = [
     ...text.matchAll(
-      /(?<![\w/.@~-])(?:src|test|harness|tools|docs|plugins|worker|service-worker|brand|scripts)\/[\w./-]+\.(?:tsx?|m?js|md|css|sh|py)\b/g,
+      /(?<![\w/.@~-])(?:src|test|harness|build|tools|docs|plugins|worker|service-worker|brand|scripts)\/[\w./-]+\.(?:tsx?|m?js|md|css|sh|py)\b/g,
     ),
     ...text.matchAll(/(?<![\w/.-])[A-Z]{4,}\.md\b/g),
   ].map(([path]) => path);

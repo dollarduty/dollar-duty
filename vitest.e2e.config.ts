@@ -1,5 +1,5 @@
 // The browser checks (test/e2e): WebKit, against the dev server and the sample budget. `npm run test:e2e` runs them;
-// the default run leaves them out (vite.config.ts), because it needs the
+// the default run leaves them out (vitest.config.ts), because it needs the
 // WebKit browser installed.
 import { defineConfig } from 'vitest/config';
 

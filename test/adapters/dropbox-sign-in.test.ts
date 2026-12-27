@@ -1,8 +1,8 @@
 // Signing in where there is no page for Dropbox to send the person back to (the command line): Dropbox shows the code,
 // and neither the sign-in page nor the exchange of the code may name a redirect, or Dropbox refuses the exchange.
 import { afterEach, expect, it, vi } from 'vitest';
-import { createDropbox, signInErrorWords, TOKEN_KEY } from '../src/adapters/dropbox';
-import { memoryKeyValue } from '../src/engine/kv';
+import { createDropbox, signInErrorWords, TOKEN_KEY } from '../../src/adapters/dropbox';
+import { memoryKeyValue } from '../../src/engine/kv';
 
 afterEach(() => vi.unstubAllGlobals());
 

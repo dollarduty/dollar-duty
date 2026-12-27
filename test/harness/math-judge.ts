@@ -6,13 +6,13 @@
 // cent with the numbers Dollar Duty's screens show for it (src/engine/budget's readBudget): the Budget screen's budgeted,
 // activity and available per category and month, and each account's balance.
 //
-// Usage: npx vite-node harness/math-judge.ts -- <budget folder copy> <Budget.csv> [<Register.csv>]
+// Usage: npx vite-node test/harness/math-judge.ts -- <budget folder copy> <Budget.csv> [<Register.csv>]
 // The folder must be in the state desktop exported from (desktop writes to it on open).
 
 import { readFileSync } from 'node:fs';
-import { dayAt } from '../src/engine/budget/model';
-import { readBudget } from '../src/engine/budget/view/view';
-import { type Entity, openFolder } from '../src/engine/sync';
+import { dayAt } from '../../src/engine/budget/model';
+import { readBudget } from '../../src/engine/budget/view/view';
+import { type Entity, openFolder } from '../../src/engine/sync';
 import { nodeIO } from './node-io';
 
 /** Desktop's built-in uncategorised row, spelled as the files spell it. */

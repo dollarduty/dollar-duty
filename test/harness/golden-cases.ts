@@ -25,8 +25,8 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
-import type { Change } from '../src/engine/budget/changes';
-import { type Entity, openFolder } from '../src/engine/sync';
+import type { Change } from '../../src/engine/budget/changes';
+import { type Entity, openFolder } from '../../src/engine/sync';
 import { join as pjoin } from 'node:path';
 import { compareStates } from './compare';
 import { nodeIO } from './node-io';
@@ -34,7 +34,7 @@ import type { Action, OracleResult } from './oracle-types';
 import { openPhone, type Phone } from './phone';
 import { assertOnlyOwnFilesChanged, checkDiffFile, deriveShapesFromBudgets, ProtocolViolation } from './validator';
 
-export const ROOT = resolve(import.meta.dirname, '..');
+export const ROOT = resolve(import.meta.dirname, '../..');
 export const FIXTURES = join(ROOT, 'test/fixtures');
 export const GOLDEN = join(FIXTURES, 'golden');
 

@@ -1,7 +1,7 @@
 // How a person works with a budget (what a payee fills in, Enter saves, progress bars…) is kept with the budget, so it
 // survives signing out and reaches every device: written only to this device's own settings file beside the budget.
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { memoryKeyValue } from '../../src/engine/kv';
 import { createSettings } from '../../src/engine/prefs';
 import { keepWithBudget } from '../../src/engine/prefs/with-budget';

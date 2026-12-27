@@ -7,7 +7,7 @@ import type { Plugin } from 'vite';
 /** `html` with each apple-touch-icon link's picture, a file in public/, in place of its address. */
 export function inlineTouchIcons(html: string): string {
   return html.replace(/(<link rel="apple-touch-icon"[^>]*href=")\/([\w-]+\.png)"/g, (_, link: string, file: string) => {
-    const picture = readFileSync(new URL(`./public/${file}`, import.meta.url)).toString('base64');
+    const picture = readFileSync(new URL(`../public/${file}`, import.meta.url)).toString('base64');
     return `${link}data:image/png;base64,${picture}"`;
   });
 }

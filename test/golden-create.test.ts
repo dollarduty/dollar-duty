@@ -4,7 +4,7 @@
 // categories are desktop's here, given to Dollar Duty's create; its own, and its readme.txt, must not be YNAB's.
 // The controls below prove the comparer can fail.
 import { describe, expect, it } from 'vitest';
-import { categoriesOf, compareCreated, createCases, goldenBudget, phoneCreate } from '../harness/golden-create-cases';
+import { categoriesOf, compareCreated, createCases, goldenBudget, phoneCreate } from './harness/golden-create-cases';
 
 const golden = createCases();
 

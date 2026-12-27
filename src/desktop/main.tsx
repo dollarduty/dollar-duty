@@ -33,7 +33,7 @@ if (missing.length > 0) {
     watch: budgets.watch,
   });
 
-  // The offline worker, at the site's root, keeps this view's files too (vite.service-worker.ts), so the desktop view
+  // The offline worker, at the site's root, keeps this view's files too (build/service-worker.ts), so the desktop view
   // opens with no signal after one visit, whichever page was visited.
   if ('serviceWorker' in navigator && import.meta.env.PROD) {
     navigator.serviceWorker.register('/sw.js').catch(() => {});

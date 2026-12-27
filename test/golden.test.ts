@@ -28,9 +28,9 @@ import {
   readCsv,
   readExpected,
   runPhoneWrites,
-} from '../harness/golden-cases';
-import { judgeMathText, parseCsv, parseMoney, parseMonth } from '../harness/math-judge';
-import { compareResult } from '../harness/oracle-compare';
+} from './harness/golden-cases';
+import { judgeMathText, parseCsv, parseMoney, parseMonth } from './harness/math-judge';
+import { compareResult } from './harness/oracle-compare';
 
 const golden = cases();
 const byName = (name: string): GoldenCase => {

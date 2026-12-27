@@ -5,7 +5,7 @@ import { importSource } from '../../src/engine/import';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { freshStart } from '../../src/engine/budget/session/fresh-start';
 import { liveTargets } from '../../src/engine/budget/plan/targets';
 import { currencyOf } from '../../src/engine/core/currency';

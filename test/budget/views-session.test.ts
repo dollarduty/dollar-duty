@@ -1,7 +1,7 @@
 // Custom views through the budgets the screens use: a device saves, reorders and removes them writing only its own
 // views file beside the budget, which the protocol validator allows; every other device takes them in at its next sync.
 import { describe, expect, it } from 'vitest';
-import { ValidatingIO } from '../../harness/validator';
+import { ValidatingIO } from '../harness/validator';
 import { MemoryIO } from '../../src/engine/sync';
 import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';

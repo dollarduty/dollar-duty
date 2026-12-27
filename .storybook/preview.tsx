@@ -25,7 +25,7 @@ document.head.append(contrastStyle);
 
 // Reduced motion from the toolbar. The app asks matchMedia (motion.ts, nav-stack.ts) and reads --ios-spring-duration;
 // both follow the toolbar. A CSS `@media (prefers-reduced-motion)` block follows only the browser's own setting, which
-// the test run sets to reduce (vite.config.ts).
+// the test run sets to reduce (vitest.config.ts).
 const systemMatchMedia = window.matchMedia.bind(window);
 let motionOverride: 'reduce' | 'full' | null = null;
 window.matchMedia = (query: string): MediaQueryList => {

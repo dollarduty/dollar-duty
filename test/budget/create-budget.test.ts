@@ -1,7 +1,7 @@
 // Creating a budget through the budgets the screens use (Budgets.create): the new budget, opened, is this phone's device A,
 // syncs its changes as diffs every device reads, and every file it writes passes the protocol validator.
 import { describe, expect, it } from 'vitest';
-import { ProtocolViolation, ValidatingIO } from '../../harness/validator';
+import { ProtocolViolation, ValidatingIO } from '../harness/validator';
 import { MemoryIO, openFolder } from '../../src/engine/sync';
 import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';

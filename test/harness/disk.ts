@@ -3,7 +3,7 @@
 // reaches the budget through Dropbox (src/adapters/dropbox), which also sees files this disk does not have yet.
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname } from 'node:path';
-import type { BrowseIO } from '../src/engine/sync';
+import type { BrowseIO } from '../../src/engine/sync';
 
 export const nodeIO: BrowseIO = {
   async list(path) {

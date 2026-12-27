@@ -6,10 +6,10 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, statSync, w
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TOKEN_KEY } from '../src/adapters/dropbox';
-import { status } from '../src/cli/main';
-import { budgetKeys } from '../src/engine/budget/session/journal';
-import { FAKE_TOKEN, fakeDropbox } from './support/fake-dropbox';
+import { TOKEN_KEY } from '../../src/adapters/dropbox';
+import { status } from '../../src/cli/main';
+import { budgetKeys } from '../../src/engine/budget/session/journal';
+import { FAKE_TOKEN, fakeDropbox } from '../support/fake-dropbox';
 
 const budget = '/YNAB/Two~D293CE43.ynab4';
 
@@ -18,7 +18,7 @@ function setUp({ local }: { local: boolean }) {
   const work = mkdtempSync(join(tmpdir(), 'dollar-duty-cli-'));
   const root = join(work, local ? 'budget' : 'dropbox');
   const state = join(work, 'state.json');
-  cpSync(join(__dirname, 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), {
+  cpSync(join(__dirname, '..', 'fixtures', 'Two~D293CE43.ynab4'), join(root, 'YNAB', 'Two~D293CE43.ynab4'), {
     recursive: true,
   });
   // Only Dropbox is given a token: a folder on this computer must work with a state file that has none, and never ask.
