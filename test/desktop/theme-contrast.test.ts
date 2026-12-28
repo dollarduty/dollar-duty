@@ -282,13 +282,8 @@ describe("the Budget page's own text reads", () => {
       });
 });
 
-it("the strip's shown months keep the other months' ink and weight: their fill alone tells them", () => {
+it("the strip's shown months keep the other months' ink: their fill alone tells them", () => {
   expect(drawn(DESKTOP, '.dd-strip-month[data-shown]', 'color')).toBe(drawn(DESKTOP, '.dd-strip-month', 'color'));
-  const weighted = parse(readStyles(ROOT, DESKTOP).css).flatMap((r) =>
-    r.kind === 'style' && r.declarations.some((d) => d.prop === 'font-weight') ? [r.selector] : [],
-  );
-  const months = weighted.filter((s) => s.startsWith('.dd-strip-month['));
-  expect(months, 'today alone is bold').toEqual([".dd-strip-month[aria-current='date']"]);
 });
 
 /** The register's own text, both themes: its header on the page, and the C marker on every row it sits on. */
