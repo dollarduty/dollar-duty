@@ -24,7 +24,7 @@ function plan() {
   src.scheduled_subtransactions[0].payee_id = etsy;
   return { src, paid: src.subtransactions[0] };
 }
-async function imported(checked = true) {
+async function imported() {
   const store = new MemoryIO();
   const io = new ValidatingIO(store, {
     shapes: null,
@@ -33,7 +33,7 @@ async function imported(checked = true) {
   });
   const origin = new Origin(store);
   origin.now = new Date(2026, 11, 22, 12).getTime();
-  const budget = createBudget(origin.tab(checked ? io : store));
+  const budget = createBudget(origin.tab(io));
   const path = await budget.importBudget(importSource({ name: 'Eval', budget: plan().src, formats: FORMATS }));
   await budget.open(path);
   return { store, path, budget };
@@ -91,8 +91,8 @@ describe('a line’s payee picked here', () => {
   const FOOD_AND_FUEL = (lines: Partial<Line>[]) =>
     lines.map((l, i): Line => ({ id: null, categoryId: null, amount: [-20, -5][i], memo: '', ...l }));
   /** The imported budget, and the split `add` put in it. */
-  async function withSplit(payees: Line['payee'][], checked = false) {
-    const at = await imported(checked);
+  async function withSplit(payees: Line['payee'][]) {
+    const at = await imported();
     const open = at.budget.opened();
     const account = open.view().accounts.find((a) => a.onBudget)?.id ?? '';
     open.change({
@@ -125,7 +125,7 @@ describe('a line’s payee picked here', () => {
   };
 
   it('is kept with a new split, a new payee made for it, and written by the next sync', async () => {
-    const { store, sync, open, find, names } = await withSplit([{ id: null, name: 'Bakery' }, null], true);
+    const { store, sync, open, find, names } = await withSplit([{ id: null, name: 'Bakery' }, null]);
     expect(names()).toEqual(['Bakery', null]);
     expect(open.view().payees.map((p) => p.name)).toContain('Bakery');
     const id = find()[0].lines?.[0].id ?? '';

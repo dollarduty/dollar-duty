@@ -669,8 +669,11 @@ export class ValidatingIO implements BrowseIO {
   private creating: { budget: string; data: string; wrote: Set<string> } | null = null;
   readonly unverified: Finding[] = [];
   own: Own | undefined;
-  /** Whether this run read another device's diff: desktop sets highestDataVersionImported only on importing one (VOToSyncDiffBridge.as:375). */
-  private readForeignDiff = false;
+  /**
+   * Whether this run read a diff: desktop sets highestDataVersionImported only on importing one (VOToSyncDiffBridge.as:375).
+   * One of its own counts: opened from a full file older than its diffs, it takes those in too.
+   */
+  private readDiff = false;
 
   constructor(
     private readonly inner: SyncIO,
@@ -684,8 +687,7 @@ export class ValidatingIO implements BrowseIO {
   }
 
   read(path: string) {
-    const parts = path.split('/').filter(Boolean);
-    if (/\.ydiff$/.test(path) && parts[parts.length - 2] !== this.own?.deviceGUID) this.readForeignDiff = true;
+    if (/\.ydiff$/.test(path)) this.readDiff = true;
     return this.inner.read(path);
   }
 
@@ -1267,11 +1269,7 @@ export class ValidatingIO implements BrowseIO {
               ),
             );
         }
-        if (
-          d.highestDataVersionImported != null &&
-          before?.highestDataVersionImported == null &&
-          !this.readForeignDiff
-        ) {
+        if (d.highestDataVersionImported != null && before?.highestDataVersionImported == null && !this.readDiff) {
           findings.push(
             violation(
               'envelope',

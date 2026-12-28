@@ -253,6 +253,12 @@ describe('write allowlist', () => {
     const fresh = setup();
     await fresh.io.read(`${DATA}/GUID-A/A-4_A-5.ydiff`);
     await fresh.io.create(`${DATA}/devices/B.ydevice`, device());
+    // Its own diff, taken in again over an older full file, counts as well.
+    const alone = setup({ own: phone });
+    alone.inner.files.set(`${DATA}/devices/B.ydevice`, device({ highestDataVersionImported: null }));
+    alone.inner.files.set(`${DATA}/${GUID}/A-5,B-0_B-1.ydiff`, '{}');
+    await alone.io.read(`${DATA}/${GUID}/A-5,B-0_B-1.ydiff`);
+    await alone.io.write(`${DATA}/devices/B.ydevice`, device({ knowledge: 'A-5,B-2' }));
   });
 
   it('refuses Budget.ymeta, Budget.yfull, settings and any other file', async () => {
