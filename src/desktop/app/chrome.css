@@ -1123,6 +1123,7 @@ button.dd-side-add:focus-visible {
 .dd-panel-edge:active::after {
   background: var(--d-accent);
 }
+/* A panel's head stays while its cards scroll under it: a hairline at its foot, in the cards' and the table's line. */
 .dd-panel-head {
   display: flex;
   align-items: flex-start;
@@ -1131,7 +1132,7 @@ button.dd-side-add:focus-visible {
   /* The close button's ✕ ends on the cards' edge: 14px in, past the body's own scrollbar when it shows one
      (--dd-own-scrollbar, scrollbar-inset.ts), less the button's 10px of border, padding and the glyph's own margin. */
   padding-inline: 14px calc(4px + var(--dd-own-scrollbar, 0px));
-  border-bottom: 1px solid var(--d-line);
+  border-bottom: 1px solid var(--d-card-line);
 }
 /* The close button, centred on the title's line rather than on the title and its subtitle. */
 .dd-panel-head > .k-icon-btn:last-child {

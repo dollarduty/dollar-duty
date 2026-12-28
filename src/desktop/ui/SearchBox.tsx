@@ -19,7 +19,6 @@ export function SearchBox({
   suggest,
   width = 250,
   onDismiss,
-  onLeave,
   pill = false,
   onBackspaceEmpty,
 }: {
@@ -37,8 +36,6 @@ export function SearchBox({
   width?: number | string;
   /** Escape with no drop-down showing and nothing typed: the budget's corner folds the field away. */
   onDismiss?: () => void;
-  /** The field lost focus: the budget's corner folds an empty search away. */
-  onLeave?: () => void;
   /** A quiet pill, 28px, as the budget's month strip's controls are: a soft fill, its edge drawn only on hover or focus. */
   pill?: boolean;
   /** Backspace in the empty field: the register takes its last filter chip off, as a token field does. */
@@ -92,10 +89,7 @@ export function SearchBox({
           setAt(0);
         }}
         onFocus={() => setFocused(true)}
-        onBlur={() => {
-          setFocused(false);
-          onLeave?.();
-        }}
+        onBlur={() => setFocused(false)}
         onKeyDown={(e) => {
           if (e.key === 'Backspace' && !query && onBackspaceEmpty) {
             e.preventDefault();
@@ -127,7 +121,8 @@ export function SearchBox({
                 width: '100%',
                 height: 28,
                 paddingBlock: 0,
-                paddingInline: '30px 12px',
+                // Clear of the icon at its start and the corner's close button at its end.
+                paddingInline: 30,
                 borderRadius: 'var(--d-radius-pill)',
                 border: '1px solid var(--d-card-line)',
                 background: 'var(--d-chip)',

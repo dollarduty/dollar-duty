@@ -5,9 +5,12 @@
 /** Whether nothing holds focus: the page itself does, as it does when a focused element is removed. */
 export const focusLost = (doc: Document = document) => doc.activeElement === null || doc.activeElement === doc.body;
 
-/** Next frame, focus what `to` gives, if focus was lost meanwhile. */
-export function focusBack(to: () => HTMLElement | null | undefined) {
+/**
+ * Next frame, focus what `to` gives, if focus was lost meanwhile. For a control in the budget table's pinned header, pass
+ * `preventScroll`: a focus that scrolls takes it for hidden there, and moves the table up each time.
+ */
+export function focusBack(to: () => HTMLElement | null | undefined, options?: FocusOptions) {
   requestAnimationFrame(() => {
-    if (focusLost()) to()?.focus();
+    if (focusLost()) to()?.focus(options);
   });
 }

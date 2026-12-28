@@ -265,7 +265,7 @@ export function MonthStrip({
             ...nav.querySelectorAll(':scope > .dd-strip-year, :scope > .dd-strip-arrow, :scope > .dd-strip-today'),
           ].reduce((sum, el) => sum + width(el), 0),
       );
-      // Measured in bold, as today's and the shown months are drawn, so lighting a month never widens it.
+      // Measured in bold, as today's month is drawn, so none is wider than the rest.
       const widest = (kind: string) =>
         Math.max(0, ...[...nav.querySelectorAll(`.dd-strip-measure > .${kind}`)].map((el) => Math.ceil(width(el))));
       const short = widest('short') && widest('short') + STRIP_MONTH_PADDING;

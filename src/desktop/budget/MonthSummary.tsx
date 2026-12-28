@@ -53,10 +53,11 @@ export function ToBudget({ month, look = 'pill' }: { month: Month; look?: 'pill'
     const c = coverOverbudget(month.availableToBudget, cellOf(month, from), month.month, from, currency);
     if (c) change(c);
   };
-  // Done in the figure's popover: close it and land back on the figure (the form that held focus is gone).
+  // Done in the figure's popover: close it and land back on the figure (the form that held focus is gone). It is in the
+  // pinned header, so without scrolling (focus-back.ts).
   const done = () => {
     setMoving(null);
-    focusBack(() => button.current);
+    focusBack(() => button.current, { preventScroll: true });
   };
   return (
     <>

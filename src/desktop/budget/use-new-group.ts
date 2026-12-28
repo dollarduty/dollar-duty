@@ -13,10 +13,10 @@ export function useNewGroup(view: BudgetView, reveal: () => void) {
     reveal();
     setAddingGroup(true);
   };
-  // Closed, focus goes back to what opened it: Add group.
+  // Closed, focus goes back to what opened it: Add group, in the pinned header, so without scrolling (focus-back.ts).
   const closeNewGroup = () => {
     setAddingGroup(false);
-    focusBack(() => document.querySelector<HTMLElement>('.dd-corner-add'));
+    focusBack(() => document.querySelector<HTMLElement>('.dd-corner-add'), { preventScroll: true });
   };
   // The groups before an add, so the one it made can be found, scrolled to and lit for a moment.
   const addedFrom = useRef<string[] | null>(null);

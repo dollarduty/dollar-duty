@@ -93,7 +93,20 @@ export const InspectorCreatesATarget: Story = {
       return aside;
     });
     await userEvent.click(within(panel).getByRole('button', { name: 'Create target' }));
-    await userEvent.type(within(panel).getByRole('textbox', { name: 'Amount' }), '150');
+    // Its switch is drawn as the rows' one over the names is: the same tray, the chosen one the same card on it.
+    const drawn = (tray: Element | null) => {
+      const chosen = tray?.querySelector('button[aria-pressed="true"]');
+      if (!tray || !chosen) throw new Error('no switch');
+      const [t, c] = [getComputedStyle(tray), getComputedStyle(chosen)];
+      return [t.backgroundColor, t.borderRadius, c.backgroundColor, c.borderRadius, c.boxShadow, c.height];
+    };
+    await expect(drawn(within(panel).getByRole('group', { name: 'How often' }))).toEqual(
+      drawn(canvasElement.ownerDocument.querySelector('.dd-names-head .dd-rows-control')),
+    );
+    const amount = within(panel).getByRole('textbox', { name: 'Amount' });
+    // The field is always left to right, but its figure starts where the other fields' words do.
+    if (panel.matches(':dir(rtl)')) await expect(getComputedStyle(amount).textAlign).toBe('right');
+    await userEvent.type(amount, '150');
     await userEvent.click(within(panel).getByRole('button', { name: 'Save target' }));
     await waitFor(() => expect(within(panel).getByText(/^Set aside another .*150\.00 each month$/)).toBeVisible());
     await expect(name.closest('tr')).toHaveAttribute('data-selected');

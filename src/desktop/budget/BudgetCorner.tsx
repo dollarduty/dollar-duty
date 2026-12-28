@@ -1,6 +1,6 @@
 // The corner over the Budget page's names, beside the month cards: what acts on the categories, and at the foot of it the
 // names' own column head with its two controls.
-import { useLayoutEffect, useRef } from 'react';
+import { type CSSProperties, useLayoutEffect, useRef } from 'react';
 import { useOpenBudget, useView } from '../data/context';
 import { keyLabel } from '../model/menubar';
 import { actionsLeast } from '../model/budget-grid';
@@ -148,7 +148,13 @@ export function BudgetCorner({
           </Tooltip>
         </span>
         {searching ? (
-          <div className="dd-corner-search">
+          // biome-ignore lint/a11y/noStaticElementInteractions: not a control; focus leaving the field and its close button folds an empty search
+          <div
+            className="dd-corner-search"
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget)) find.leaveSearch();
+            }}
+          >
             <SearchBox
               register="all"
               query={search}
@@ -159,8 +165,14 @@ export function BudgetCorner({
               width="100%"
               pill
               onDismiss={find.foldSearch}
-              onLeave={find.leaveSearch}
             />
+            <span className="dd-corner-search-close">
+              <Tooltip text="Close search">
+                <Button variant="bare" className="dd-tool" aria-label="Close search" onPress={find.foldSearch}>
+                  <Icon name="close" size={10} />
+                </Button>
+              </Tooltip>
+            </span>
           </div>
         ) : (
           <Tooltip text={`Search categories (${keyLabel('F', MAC)})`}>
@@ -168,6 +180,8 @@ export function BudgetCorner({
               variant="bare"
               className="dd-tool dd-corner-find"
               aria-label="Search categories"
+              data-folded={find.foldedFrom > 0 || undefined}
+              style={{ '--dd-search-was': `${find.foldedFrom}px` } as CSSProperties}
               onPress={find.openSearch}
             >
               <Icon name="search" size={16} />
@@ -190,7 +204,7 @@ export const ROW_MODES = [
 export function RowsControl({ mode, onMode }: { mode: RowMode; onMode: (mode: RowMode) => void }) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset
-    <div className="dd-rows-control" role="group" aria-label="Rows">
+    <div className="dd-rows-control dd-rows-tray" role="group" aria-label="Rows">
       {ROW_MODES.map(([m, icon, label]) => (
         <button
           key={m}

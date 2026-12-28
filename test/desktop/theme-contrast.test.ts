@@ -221,15 +221,26 @@ describe("the Budget page's own text reads", () => {
     // The rows' switch has icons only: 3:1 (WCAG 1.4.11).
     {
       name: "a rows' switch icon on its tray",
-      fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'),
-      on: [drawn(DESKTOP, '.dd-names-head .dd-rows-control', 'background')],
+      fg: drawn(DESKTOP, '.dd-rows-control.dd-rows-tray button', 'color'),
+      on: [drawn(DESKTOP, '.dd-rows-control.dd-rows-tray', 'background')],
       min: 3,
     },
     {
       name: "the rows' switch's chosen icon",
-      fg: drawn(DESKTOP, '.dd-names-head .dd-rows-control button', 'color'),
-      on: [drawn(DESKTOP, ".dd-names-head .dd-rows-control button[aria-pressed='true']", 'background')],
+      fg: drawn(DESKTOP, '.dd-rows-control.dd-rows-tray button', 'color'),
+      on: [drawn(DESKTOP, ".dd-rows-control.dd-rows-tray button[aria-pressed='true']", 'background')],
       min: 3,
+    },
+    // The target editor's has words on the same tray: 4.5:1.
+    {
+      name: "a target switch's word on its tray",
+      fg: drawn(DESKTOP, '.dd-target-form .dd-target-often button', 'color'),
+      on: [drawn(DESKTOP, '.dd-rows-control.dd-rows-tray', 'background')],
+    },
+    {
+      name: "the target switch's chosen word",
+      fg: drawn(DESKTOP, '.dd-target-form .dd-target-often button', 'color'),
+      on: [drawn(DESKTOP, ".dd-rows-control.dd-rows-tray button[aria-pressed='true']", 'background')],
     },
     {
       name: 'a shown month in the strip',
@@ -269,6 +280,15 @@ describe("the Budget page's own text reads", () => {
           ratio(over(rgba(fg.replace(/^light-dark\((.+), (.+)\)$/, theme === 'light' ? '$1' : '$2'), t), bg), bg),
         ).toBeGreaterThanOrEqual(min);
       });
+});
+
+it("the strip's shown months keep the other months' ink and weight: their fill alone tells them", () => {
+  expect(drawn(DESKTOP, '.dd-strip-month[data-shown]', 'color')).toBe(drawn(DESKTOP, '.dd-strip-month', 'color'));
+  const weighted = parse(readStyles(ROOT, DESKTOP).css).flatMap((r) =>
+    r.kind === 'style' && r.declarations.some((d) => d.prop === 'font-weight') ? [r.selector] : [],
+  );
+  const months = weighted.filter((s) => s.startsWith('.dd-strip-month['));
+  expect(months, 'today alone is bold').toEqual([".dd-strip-month[aria-current='date']"]);
 });
 
 /** The register's own text, both themes: its header on the page, and the C marker on every row it sits on. */
@@ -495,11 +515,11 @@ describe('forced colours: every colour role is a system colour', () => {
       'ButtonText',
     ]);
   });
-  it("the rows' switch's tray is the page there, not the colour of the icons on it", () => {
+  it("a switch's tray is the page there, not the colour of the icons or words on it", () => {
     const tray = parse(readStyles(ROOT, DESKTOP).css).flatMap((r) =>
       r.kind === 'style' &&
       r.contexts.some((c) => c.includes('forced-colors')) &&
-      r.selector === '.dd-names-head .dd-rows-control'
+      r.selector === '.dd-rows-control.dd-rows-tray'
         ? r.declarations
         : [],
     );

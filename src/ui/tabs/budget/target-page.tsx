@@ -24,12 +24,19 @@ import {
   targetOf,
   wholeAsked,
 } from '../../../engine/edit';
-import { Section } from '../../kit';
+import { Section, segmented } from '../../kit';
 import { Chevron } from './budget-sheets';
 import { formatMonth } from './months';
 import { failureWords } from '../../../engine/words/problem';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** The page's switch, as desktop's editor has it; every other choice is under Custom. */
+const OFTEN: readonly (readonly [TargetEvery, string])[] = [
+  ['week', 'Weekly'],
+  ['month', 'Monthly'],
+  ['year', 'Yearly'],
+];
 
 /** How far the month has got towards the target, as YNAB's iPhone app rings it: yellow while short, green once met. */
 function TargetRing({ progress }: { progress: TargetProgress }) {
@@ -179,10 +186,13 @@ export function TargetPage({
       setBusy(false);
     }
   };
+  const money = useMoneyWords((n) => currency.format(n));
+  const customs = everyFor(target).filter(([every]) => !OFTEN.some(([often]) => often === every));
+  const custom = customs.some(([every]) => every === form.every);
+  const draft = targetOf(form, target, today, currency);
   const submit = () => {
-    const made = targetOf(form, target, today, currency);
-    if ('problem' in made) return setProblem(made.problem);
-    void save(made);
+    if ('problem' in draft) return setProblem(draft.problem);
+    void save(draft);
   };
   const due = dueAsked(form.every);
   const from = today.slice(0, 7) > month ? today.slice(0, 7) : month;
@@ -196,17 +206,44 @@ export function TargetPage({
   return (
     <ios-page heading={target ? 'Edit Target' : 'Create Target'}>
       <div className="ios-page-body">
+        <div className="segmented" ref={segmented} role="radiogroup" aria-label="How Often">
+          {OFTEN.map(([every, label]) => (
+            // biome-ignore lint/a11y/useSemanticElements: the phone's segmented control, chosen at once
+            <button
+              key={every}
+              type="button"
+              role="radio"
+              aria-checked={form.every === every}
+              className={form.every === every ? 'on' : ''}
+              onClick={() => form.every !== every && set({ every })}
+            >
+              {label}
+            </button>
+          ))}
+          {/* biome-ignore lint/a11y/useSemanticElements: the phone's segmented control, chosen at once */}
+          <button
+            type="button"
+            role="radio"
+            aria-checked={custom}
+            className={custom ? 'on' : ''}
+            onClick={() => !custom && set({ every: customs[0][0] })}
+          >
+            Custom
+          </button>
+        </div>
         <Section title={category.name}>
-          <Choice
-            label="How Often"
-            value={form.every}
-            options={everyFor(target)}
-            onChange={(every: TargetEvery) => set({ every })}
-          />
+          {custom && (
+            <Choice
+              label="Kind"
+              value={form.every}
+              options={customs}
+              onChange={(every: TargetEvery) => set({ every })}
+            />
+          )}
           {amountAsked(form.every) && (
             <label className="ios-row">
               <span className="ios-row-label grow">
-                {form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'Amount'}
+                {form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'I Need'}
               </span>
               <input
                 className="ios-row-value ios-field money"
@@ -219,17 +256,6 @@ export function TargetPage({
                 onInput={(e) => set({ amount: e.currentTarget.value })}
               />
             </label>
-          )}
-          {wholeAsked(form.every) && (
-            <Choice
-              label="Each Time"
-              value={form.whole}
-              options={[
-                [true, 'Set aside another'],
-                [false, 'Refill up to'],
-              ]}
-              onChange={(whole: boolean) => set({ whole })}
-            />
           )}
           {form.every === 'week' && (
             <Choice
@@ -247,18 +273,42 @@ export function TargetPage({
               onChange={(n: number) => set({ months: n })}
             />
           )}
+          {dayAsked(form.every) && (
+            <Choice label="By" value={form.day} options={DAYS} onChange={(day: number | null) => set({ day })} />
+          )}
           {due && (
             <Choice
-              label={form.every === 'months' || form.every === 'year' ? 'Next Due' : 'Due'}
+              label={form.every === 'months' || form.every === 'year' ? 'Next Due' : 'Due Month'}
               value={form.due}
               options={dueOptions}
               onChange={(d: string) => set({ due: d })}
             />
           )}
-          {dayAsked(form.every) && (
-            <Choice label="By the" value={form.day} options={DAYS} onChange={(day: number | null) => set({ day })} />
+          {wholeAsked(form.every) && (
+            <Choice
+              label={
+                form.every === 'week'
+                  ? 'Next Week'
+                  : form.every === 'month'
+                    ? 'Next Month'
+                    : form.every === 'year'
+                      ? 'Next Year'
+                      : 'Next Time'
+              }
+              value={form.whole}
+              options={[
+                [true, 'Set aside another'],
+                [false, 'Refill up to'],
+              ]}
+              onChange={(whole: boolean) => set({ whole })}
+            />
           )}
         </Section>
+        {!('problem' in draft) && (
+          <p className="ios-section-footer target-sum">
+            {describeTarget(draft, money, (m) => formatMonth(m, currency.dates))}
+          </p>
+        )}
         {(problem ?? removeProblem) && (
           <p className="ios-section-footer" role="alert">
             {problem ?? removeProblem}

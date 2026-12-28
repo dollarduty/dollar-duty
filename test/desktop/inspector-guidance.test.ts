@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 // The inspector's guidance on new YNAB's rules: percent funded beside a short target's figures, the button that assigns
-// what Auto-Assign's Underfunded would, Available after upcoming, and later months' assignments with nothing picked.
+// what Auto-Assign's Underfunded would, Available after upcoming, and later months' assignments with nothing picked. And
+// its target editor's questions, in order, and the sentence that says what they make.
 // Made-up fixture figures only.
 import '../support/dom';
 import { createElement } from 'react';
@@ -55,10 +56,18 @@ afterEach(async () => {
 
 async function show(
   picked: string[],
-  options: { shown?: Month; months?: Month[]; rules?: string; accounts?: unknown[]; cat?: typeof category } = {},
+  options: {
+    shown?: Month;
+    months?: Month[];
+    rules?: string;
+    accounts?: unknown[];
+    cat?: typeof category;
+    targets?: object;
+  } = {},
 ) {
   const shown = options.shown ?? options.months?.[0] ?? now;
   const { months = [shown], rules = 'nynab', accounts = [], cat = category } = options;
+  const { targets = { food: { type: 'NEED', amount: 45, every: 'month' } } } = options;
   const view = {
     rules,
     currency: usd,
@@ -69,10 +78,11 @@ async function show(
     categories: [cat],
     accounts,
     hiddenAccounts: [],
-    targets: { food: { type: 'NEED', amount: 45, every: 'month' } },
+    targets,
   } as unknown as BudgetView;
   const change = vi.fn();
-  const open = { view: () => view, change, setTarget: vi.fn() };
+  const setTarget = vi.fn();
+  const open = { view: () => view, change, setTarget };
   const budgets = { watch: () => () => {}, opened: () => open } as unknown as Budgets;
   host = document.createElement('div');
   document.body.append(host);
@@ -80,7 +90,7 @@ async function show(
   await act(() =>
     render(createElement(DesktopProvider, { budgets, device: {} as Device, children: inspector }), host!),
   );
-  return { change, text: () => host!.textContent ?? '' };
+  return { change, setTarget, text: () => host!.textContent ?? '' };
 }
 
 const buttonSaying = (words: string) => [...host!.querySelectorAll('button')].find((b) => b.textContent === words);
@@ -100,6 +110,40 @@ describe('a short target', () => {
     expect(text()).not.toContain('60% funded');
     expect(text()).not.toContain('more this month');
     expect(text()).not.toContain('Available after upcoming');
+  });
+});
+
+describe('the target editor', () => {
+  it('asks how often on a switch, then how much, by when and what next, and says the target it saves', async () => {
+    const { setTarget } = await show(['food'], { shown: month('2026-12', 27), targets: {} });
+    await act(() => buttonSaying('Create target')!.click());
+    const form = host!.querySelector<HTMLFormElement>('form')!;
+    const often = () =>
+      [...form.querySelectorAll('[aria-label="How often"] button')].map(
+        (b) => `${b.textContent} ${b.getAttribute('aria-pressed')}`,
+      );
+    const asked = () => [...form.querySelectorAll('.dd-insp-field > span')].map((s) => s.textContent);
+    const sum = () => form.querySelector('.dd-target-sum')?.textContent;
+    expect(often()).toEqual(['Weekly false', 'Monthly true', 'Yearly false', 'Custom false']);
+    expect(asked()).toEqual(['I need', 'By', 'Due month', 'Next month I want to']);
+    expect(sum()).toBeUndefined();
+    const field = form.querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
+    await act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '150');
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    expect(sum()).toBe('Set aside another $150.00 each month');
+    // The rarer kinds are under Custom, whose first still needs its due month: nothing to save yet, so nothing said.
+    await act(() => buttonSaying('Custom')!.click());
+    expect(often()).toEqual(['Weekly false', 'Monthly false', 'Yearly false', 'Custom true']);
+    expect(asked()).toEqual(['Kind of target', 'I need', 'Every', 'By', 'Next due', 'Next time I want to']);
+    expect(sum()).toBeUndefined();
+    await act(() => buttonSaying('Weekly')!.click());
+    expect(sum()).toBe('Set aside another $150.00 each week, by Sunday');
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(setTarget).toHaveBeenCalledWith('food', expect.objectContaining({ type: 'NEED', amount: 150, cadence: 2 }));
   });
 });
 

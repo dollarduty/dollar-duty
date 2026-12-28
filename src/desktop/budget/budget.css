@@ -714,35 +714,36 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   padding-inline: 10px;
 }
 /* A switch: the rows' at the head's far end (progress bars, rows, compact) and the reports'. No tray, the pressed one
-   marked as a chosen chip is (kit.css .k-chip); the rows' own has a tray (below). */
+   marked as a chosen chip is (kit.css .k-chip); the budget's two have a tray (below). */
 .dd-rows-control {
   display: inline-flex;
   flex: none;
   margin-inline-start: auto;
   gap: 2px;
 }
-/* In the budget's head, YNAB's segmented control: a rounded tray with the chosen segment a card on it. */
-.dd-names-head .dd-rows-control {
+/* YNAB's segmented control, for the rows' switch in the budget's head and the target editor's (.dd-target-often): a
+   rounded tray with the chosen segment a card on it. */
+.dd-rows-control.dd-rows-tray {
   padding: 2px;
   border-radius: 8px;
   background: var(--d-chip-line);
 }
-.dd-names-head .dd-rows-control button {
+.dd-rows-control.dd-rows-tray button {
   width: 28px;
   height: 28px;
   border-radius: 6px;
   color: var(--d-text-2);
 }
-.dd-names-head .dd-rows-control button:focus-visible {
+.dd-rows-control.dd-rows-tray button:focus-visible {
   outline-color: var(--d-text-2);
 }
-.dd-names-head .dd-rows-control button[aria-pressed='true'] {
+.dd-rows-control.dd-rows-tray button[aria-pressed='true'] {
   background: var(--d-card);
   box-shadow: var(--d-elevation-1);
 }
 /* The tray's colour is the words' there, so it is drawn as a line instead, and the icons keep the page under them. */
 @media (forced-colors: active) {
-  .dd-names-head .dd-rows-control {
+  .dd-rows-control.dd-rows-tray {
     outline: 1px solid CanvasText;
     background: Canvas;
   }
@@ -1001,7 +1002,7 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   border-radius: 6px;
   background-color: transparent;
   font: inherit;
-  /* A month not on show steps back, in the quieter text ink; pointed at, or shown, it takes the text's. */
+  /* The quieter text ink, shown or not; the months a click would show take the text's (data-marked). */
   color: var(--d-text-2);
   /* Every month as wide as the widest name in the form drawn, so the run doesn't wobble (STRIP_MONTH_PADDING). */
   padding: 0 4px;
@@ -1011,10 +1012,9 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   font-weight: var(--fw-medium);
   white-space: nowrap;
 }
-/* Outside the budget's months: fainter, and lighter too, as the two inks are close in dark. */
+/* Outside the budget's months: fainter. */
 .dd-strip-month[data-outside] {
   color: var(--d-muted);
-  font-weight: var(--fw-regular);
 }
 /* One letter each where twelve short names don't fit (STRIP_NARROW_PADDING). */
 .dd-strip[data-form='narrow'] .dd-strip-month {
@@ -1042,10 +1042,11 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   color: var(--d-text);
   transition-duration: 0s;
 }
-/* The shown months: one lit run. The fill says it; the ink stays the text's, so among the months the accent ink means today alone. */
+/* The shown months: one lit run. The fill alone says it; the ink and weight stay those of the other months. The ink is
+   set again for one outside the budget's months, whose fainter ink is too faint on the fill. */
 .dd-strip-month[data-shown] {
   background-color: var(--d-selected);
-  color: var(--d-text);
+  color: var(--d-text-2);
 }
 .dd-strip-month[data-run-start] {
   border-start-start-radius: 6px;
@@ -1511,11 +1512,6 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
 .dd-budget-wrap > .dd-panel {
   max-width: 22.5rem;
 }
-/* The inspector's head draws no rule: one at its foot could never meet the table's lines, which move with Compact rows,
-   the months shown and a short window. Its cards set it apart. */
-.dd-inspector .dd-panel-head {
-  border-bottom: 0;
-}
 .dd-insp-card {
   display: flex;
   flex-direction: column;
@@ -1575,6 +1571,69 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
 .dd-insp-field > span {
   font-size: var(--fs-caption);
   color: var(--d-muted);
+}
+/* The target's editor: a switch for how often, then its questions in the order they are thought of, and what they make. */
+.dd-target-form {
+  gap: 12px;
+  padding: 12px;
+}
+/* The rows' switch's tray, across the card, with words where that has icons. */
+.dd-target-often {
+  margin: 0;
+}
+.dd-target-form .dd-target-often button {
+  flex: 1 1 auto;
+  width: auto;
+  color: var(--d-text);
+  font-size: var(--fs-small);
+}
+.dd-target-form .dd-insp-field {
+  min-width: 0;
+  gap: 5px;
+}
+.dd-target-form .dd-insp-field > span {
+  font-size: var(--fs-small);
+  font-weight: var(--fw-semibold);
+  color: var(--d-text);
+}
+.dd-target-form .dd-insp-field > small {
+  font-size: var(--fs-caption);
+  color: var(--d-muted);
+}
+.dd-target-form .k-select-button {
+  min-height: 32px;
+}
+/* What the target holds, in the type of the table's assigned figures: the accent is for the buttons. */
+.dd-target-form :is(.k-select-button, .k-money-field, .dd-target-sum) {
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+  font-variant-numeric: tabular-nums;
+}
+.dd-target-form .k-money-field {
+  text-align: start;
+}
+/* The field is always left to right (MoneyField), so its own start isn't the line's there. */
+.dd-target-form:dir(rtl) .k-money-field {
+  text-align: right;
+}
+.dd-target-when {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.dd-target-sum {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--d-card-line);
+}
+.dd-target-form .dd-insp-actions {
+  margin-top: 0;
+}
+.dd-target-form .dd-insp-actions .k-btn-primary {
+  flex: 1;
+  min-height: 32px;
 }
 /* A line that is a button: the card's full width, its text level with the plain lines' (the hover wash reaches past it),
    a long name cut short and the amount always whole. */
@@ -2045,7 +2104,45 @@ td.num:has(:focus-visible) [data-budgeted]:has(> .dd-moves-mark) > [data-budget-
     display: none;
   }
 }
+/* Its own close button, which clears it too, stands where the browser's clear button would. */
+.dd-corner-search input[type='search']::-webkit-search-cancel-button {
+  display: none;
+}
+.dd-corner-search-close {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 2px;
+  display: flex;
+  align-items: center;
+}
+/* Folded: the pill shrinks back into the icon, and is unseen after. */
+.dd-corner-find[data-folded] {
+  position: relative;
+  isolation: isolate;
+}
+.dd-corner-find[data-folded]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  inset-inline-end: 0;
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--d-card-line);
+  border-radius: var(--d-radius-pill);
+  background: var(--d-chip);
+  opacity: 0;
+  pointer-events: none;
+  animation: dd-search-fold var(--d-dur-enter) var(--d-ease-out);
+}
+@keyframes dd-search-fold {
+  from {
+    width: var(--dd-search-was);
+    opacity: 1;
+  }
+}
 .dd-corner-search {
+  position: relative;
   flex: 1 1 28px;
   min-width: 0;
   margin-inline-start: 4px;

@@ -6,9 +6,9 @@ import { focusBack } from '../ui/focus-back';
 export function useCategorySearch() {
   const [search, setSearch] = useState('');
   // The search folds into an icon in the corner, beside Add group: its click, ⌘F, / and Edit → Find open the field in
-  // that line and put the cursor in it; Escape, or leaving it empty, folds it away again. On a short window the line
-  // scrolls away with the cards (CategoryTable's useHeadLift); then the page goes back to its top first, so the field is
-  // seen as it's typed in.
+  // that line and put the cursor in it; its ✕, Escape, or leaving it empty, folds it away again. On a short window the
+  // line scrolls away with the cards (CategoryTable's useHeadLift); then the page goes back to its top first, so the
+  // field is seen as it's typed in.
   const [searchOpen, setSearchOpen] = useState(false);
   const searching = searchOpen || search !== '';
   const openSearch = useCallback(() => {
@@ -22,11 +22,21 @@ export function useCategorySearch() {
     });
   }, []);
 
-  // Escape in an empty field folds it away and gives the keyboard back to the icon that opened it.
-  const foldSearch = useCallback(() => {
+  // How wide the field was as it folded: its pill shrinks from there into the icon (budget.css dd-search-fold).
+  const [foldedFrom, setFoldedFrom] = useState(0);
+  const fold = useCallback(() => {
+    const field = document.querySelector<HTMLElement>('.dd-corner-search');
+    if (field) setFoldedFrom(field.offsetWidth);
     setSearchOpen(false);
-    focusBack(() => document.querySelector<HTMLElement>('.dd-corner-find'));
   }, []);
+
+  // The close button, or Escape in an empty field, folds it away and gives the keyboard back to the icon that opened it.
+  const foldSearch = useCallback(() => {
+    setSearch('');
+    fold();
+    // In the pinned header, so without scrolling (focus-back.ts).
+    focusBack(() => document.querySelector<HTMLElement>('.dd-corner-find'), { preventScroll: true });
+  }, [fold]);
 
   // Find (commands.ts): the same as ⌘F.
   useEffect(() => onFind(openSearch), [openSearch]);
@@ -38,8 +48,9 @@ export function useCategorySearch() {
     searching,
     openSearch,
     foldSearch,
+    foldedFrom,
     /** Left empty, the field folds away. */
-    leaveSearch: () => search === '' && setSearchOpen(false),
+    leaveSearch: () => search === '' && fold(),
   };
 }
 

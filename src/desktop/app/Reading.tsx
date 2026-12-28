@@ -312,7 +312,7 @@ function Skeleton() {
                       <Pick />
                     </span>
                     <span className="dd-col-label">Category</span>
-                    <div className="dd-rows-control">
+                    <div className="dd-rows-control dd-rows-tray">
                       {ROW_MODES.map(([m, icon]) => (
                         <button key={m} type="button" aria-pressed={mode === m}>
                           <Icon name={icon} size={12} />

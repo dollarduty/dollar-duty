@@ -76,6 +76,23 @@ const button = (name: string) => $<HTMLButtonElement>(`button[aria-label^="${nam
 const capped = () =>
   [...host.querySelectorAll('.dd-month-card[data-inspected]')].map((c) => c.getAttribute('data-month'));
 
+async function type(field: HTMLInputElement, words: string) {
+  await act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, words);
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await settle();
+}
+/** How focus was given to what `selector` finds after `work`: each call's arguments. */
+async function focusGiven(selector: string, work: () => Promise<void>) {
+  const focus = vi.spyOn(HTMLElement.prototype, 'focus');
+  await work();
+  const el = $(selector);
+  const given = focus.mock.calls.filter((_, i) => focus.mock.contexts[i] === el);
+  focus.mockRestore();
+  return given;
+}
+
 const mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 const showThree = () => key({ key: '3', code: 'Digit3', altKey: true, metaKey: mac, ctrlKey: !mac });
 
@@ -104,6 +121,39 @@ describe('the corner', () => {
     expect($('.dd-corner input[type="search"]')).toBeNull();
     expect(document.activeElement).toBe($('.dd-corner-find'));
   });
+  it('has a close button in the open search, which clears it and shrinks it back into its icon', async () => {
+    await press(button('Search categories'));
+    await type($<HTMLInputElement>('.dd-corner input[type="search"]')!, 'rent');
+    expect($('tr[data-category-row="C2"]')).toBeNull();
+    // Nothing is laid out here: the width the field had.
+    Object.defineProperty($('.dd-corner-search'), 'offsetWidth', { value: 240 });
+    const given = await focusGiven('.dd-corner-find', () => press(button('Close search')));
+    expect($('.dd-corner input[type="search"]')).toBeNull();
+    expect($('tr[data-category-row="C2"]')).not.toBeNull();
+    expect($('.dd-corner-find')?.style.getPropertyValue('--dd-search-was')).toBe('240px');
+    expect(document.activeElement).toBe($('.dd-corner-find'));
+    // The icon is in the pinned header: a focus that scrolls moved the table up each time.
+    expect(given).toEqual([[{ preventScroll: true }]]);
+  });
+  it('keeps an empty search open on the way to its close button, and folds it when focus leaves both', async () => {
+    await press(button('Search categories'));
+    const field = $<HTMLInputElement>('.dd-corner input[type="search"]')!;
+    const leaveFor = async (to: HTMLElement | null) => {
+      await act(() => field.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: to })));
+      await settle();
+    };
+    await leaveFor(button('Close search'));
+    expect($('.dd-corner input[type="search"]')).toBe(field);
+    await leaveFor(button('Recent Moves'));
+    expect($('.dd-corner input[type="search"]')).toBeNull();
+  });
+  it('gives the keyboard back to Add group without scrolling, as that is in the pinned header too', async () => {
+    await press(button('Add group'));
+    const field = $<HTMLInputElement>('input[aria-label="New group name"]')!;
+    const given = await focusGiven('.dd-corner-add', () => key({ key: 'Escape' }, field));
+    expect(document.activeElement).toBe($('.dd-corner-add'));
+    expect(given).toEqual([[{ preventScroll: true }]]);
+  });
 });
 
 describe('a search', () => {
@@ -116,12 +166,7 @@ describe('a search', () => {
     const before = totals();
     expect(before).toEqual(['−$17.00', '−$7.00']);
     await press(button('Search categories'));
-    const field = $<HTMLInputElement>('.dd-corner input[type="search"]')!;
-    await act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, 'rent');
-      field.dispatchEvent(new Event('input', { bubbles: true }));
-    });
-    await settle();
+    await type($<HTMLInputElement>('.dd-corner input[type="search"]')!, 'rent');
     expect(rows()).toEqual(['C1', 'H1']);
     expect(totals()).toEqual(before);
   });

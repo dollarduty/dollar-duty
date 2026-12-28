@@ -50,6 +50,7 @@ import {
   type TargetEvery,
   type TargetForm,
   targetOf,
+  typedAmount,
   underfundedChange,
   wholeAsked,
   type HideOffer,
@@ -700,6 +701,13 @@ function TargetCard({
   );
 }
 
+/** The target editor's switch, as the phone's page has it; every other choice is under Custom. */
+const OFTEN: readonly (readonly [TargetEvery, string])[] = [
+  ['week', 'Weekly'],
+  ['month', 'Monthly'],
+  ['year', 'Yearly'],
+];
+
 function TargetEditor({
   category,
   month,
@@ -735,14 +743,19 @@ function TargetEditor({
     ...months.map((m) => [m, monthName(m, currency.dates)] as const),
   ];
   if (form.due && !months.includes(form.due)) dueOptions.push([form.due, monthName(form.due, currency.dates)]);
+  const customs = everyFor(target).filter(([every]) => !OFTEN.some(([often]) => often === every));
+  const custom = customs.some(([every]) => every === form.every);
+  const typed = typedAmount(form.amount, currency);
+  const figure = typed ? ` ${currency.format(typed)}` : '';
+  const nextTime = `Next ${form.every === 'months' ? 'time' : form.every} I want to`;
+  const draft = targetOf(form, target, view.today, currency);
   const submit = () => {
-    const made = targetOf(form, target, view.today, currency);
-    if ('problem' in made) return setMissing(made.problem);
-    onSave(made);
+    if ('problem' in draft) return setMissing(draft.problem);
+    onSave(draft);
   };
   return (
     <form
-      className="dd-insp-card dd-insp-form"
+      className="dd-insp-card dd-insp-form dd-target-form"
       aria-label={`${category.name}’s target`}
       onSubmit={(e) => {
         e.preventDefault();
@@ -750,38 +763,45 @@ function TargetEditor({
       }}
     >
       <CardTitle icon="target">{target ? 'Edit target' : 'Create target'}</CardTitle>
-      <div className="dd-insp-field">
-        <span>How often</span>
-        <Select
-          aria-label="How often"
-          options={everyFor(target)}
-          value={form.every}
-          onChange={(every: TargetEvery) => set({ every })}
-        />
+      {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset */}
+      <div className="dd-rows-control dd-rows-tray dd-target-often" role="group" aria-label="How often">
+        {OFTEN.map(([every, label]) => (
+          <button
+            key={every}
+            type="button"
+            aria-pressed={form.every === every}
+            onClick={() => form.every !== every && set({ every })}
+          >
+            {label}
+          </button>
+        ))}
+        <button type="button" aria-pressed={custom} onClick={() => !custom && set({ every: customs[0][0] })}>
+          Custom
+        </button>
       </div>
+      {custom && (
+        <div className="dd-insp-field">
+          <span>Kind of target</span>
+          <Select
+            aria-label="Kind of target"
+            options={customs}
+            value={form.every}
+            onChange={(every: TargetEvery) => set({ every })}
+          />
+        </div>
+      )}
       {amountAsked(form.every) && (
         <div className="dd-insp-field">
-          <span>{form.every === 'balance' ? 'Balance' : form.every === 'debt' ? 'Payment' : 'Amount'}</span>
+          <span>
+            {form.every === 'balance' ? 'I want a balance of' : form.every === 'debt' ? 'I pay each month' : 'I need'}
+          </span>
           <MoneyField
             currency={currency}
             value={form.amount}
             onChange={(amount) => set({ amount })}
             aria-label="Amount"
+            placeholder={currency.format(0)}
             autoFocus
-          />
-        </div>
-      )}
-      {wholeAsked(form.every) && (
-        <div className="dd-insp-field">
-          <span>Each time</span>
-          <Select
-            aria-label="Each time"
-            options={[
-              [true, 'Set aside another'],
-              [false, 'Refill up to'],
-            ]}
-            value={form.whole}
-            onChange={(whole: boolean) => set({ whole })}
           />
         </div>
       )}
@@ -808,26 +828,56 @@ function TargetEditor({
         </div>
       )}
       {due && (
-        <div className="dd-insp-field">
-          <span>{form.every === 'months' || form.every === 'year' ? 'Next due' : 'Due'}</span>
-          <Select
-            aria-label="Due month"
-            options={dueOptions}
-            value={form.due}
-            onChange={(d: string) => set({ due: d })}
-          />
+        <div className="dd-target-when">
+          {dayAsked(form.every) && (
+            <div className="dd-insp-field">
+              <span>By</span>
+              <Select
+                aria-label="Due day"
+                options={DAYS}
+                value={form.day}
+                onChange={(day: number | null) => set({ day })}
+              />
+            </div>
+          )}
+          <div className="dd-insp-field">
+            <span>{form.every === 'months' || form.every === 'year' ? 'Next due' : 'Due month'}</span>
+            <Select
+              aria-label="Due month"
+              options={dueOptions}
+              value={form.due}
+              onChange={(d: string) => set({ due: d })}
+            />
+          </div>
         </div>
       )}
-      {dayAsked(form.every) && (
+      {wholeAsked(form.every) && (
         <div className="dd-insp-field">
-          <span>By the</span>
+          <span>{nextTime}</span>
           <Select
-            aria-label="Due day"
-            options={DAYS}
-            value={form.day}
-            onChange={(day: number | null) => set({ day })}
+            aria-label={nextTime}
+            options={[
+              [true, `Set aside another${figure}`],
+              [false, `Refill up to${figure}`],
+            ]}
+            value={form.whole}
+            onChange={(whole: boolean) => set({ whole })}
           />
+          <small>
+            {form.whole
+              ? 'Adds the full amount again, whatever is left over.'
+              : 'Adds only what was spent, up to the amount.'}
+          </small>
         </div>
+      )}
+      {!('problem' in draft) && (
+        <p className="dd-target-sum">
+          {describeTarget(
+            draft,
+            (n) => currency.format(n),
+            (m) => monthName(m, currency.dates),
+          )}
+        </p>
       )}
       {(missing || problem) && (
         <Text role="alert" style={{ color: 'var(--d-warn-fg)' }}>
