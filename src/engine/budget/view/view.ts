@@ -274,9 +274,7 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
   const registers = new Map(accounts.map((a) => [a.entityId, [] as Transaction[]]));
   // biome-ignore lint/style/noNonNullAssertion: every row is of one of these accounts
   for (const t of every) registers.get(t.accountId)!.push(t);
-  // Desktop's all-accounts register, without what this phone added and has not uploaded: Activity lists those apart.
-  const allAccounts = every.filter(notWaiting);
-  const firstPage = wholeDays(allAccounts, 0, ACTIVITY_PAGE);
+  const firstPage = wholeDays(every, 0, ACTIVITY_PAGE);
   return {
     replica,
     all,
@@ -291,7 +289,12 @@ function foldRegisters(synced: ReadonlyMap<string, Entity>, log: Log, rules: Rul
     round,
     row,
     registers,
-    allAccounts,
+    /** Desktop's all-accounts register, what waits to upload included. */
+    allAccounts: every,
+    /** Its first page, as the view lists it. */
+    start: { activity: every.slice(0, firstPage), activityMore: firstPage < every.length },
+    /** The same without what was added here and waits to upload: the view's `unsent` has those. */
+    uploaded: every.filter((t) => t.state !== 'waiting'),
     firstPage,
   };
 }
@@ -361,8 +364,8 @@ export function readBudget(
     hiddenAccountEntities,
     row,
     registers,
-    allAccounts,
-    firstPage,
+    start,
+    uploaded,
   } = readRegisters(synced, log, rules);
   // Balances are computeBudget's integer sums, each amount rounded to the currency first as desktop does,
   // so the Accounts tab and the budget agree to the last decimal.
@@ -535,10 +538,9 @@ export function readBudget(
       all,
     ),
     targets,
-    activity: allAccounts.slice(0, firstPage),
-    activityMore: firstPage < allAccounts.length,
-    uncleared: allAccounts.filter((t) => !t.cleared),
-    review: allAccounts.filter((t) => t.review),
+    ...start,
+    uncleared: uploaded.filter((t) => !t.cleared),
+    review: uploaded.filter((t) => t.review),
     scheduled,
     unsent,
     sent,
@@ -561,7 +563,7 @@ export function readBudget(
     ...(today
       ? {
           daysOfBuffering: daysOfBuffering(all, [...accounts, ...hiddenAccounts], { today, digits: currency.digits }),
-          payeeSuggestion: guessPayee([...allAccounts.filter((t) => !closed.has(t.accountId)), ...unsent], today),
+          payeeSuggestion: guessPayee([...uploaded.filter((t) => !closed.has(t.accountId)), ...unsent], today),
         }
       : {}),
   };
@@ -592,9 +594,6 @@ function nextCheckNumber(a: Entity, rows: Transaction[]): number {
   }
   return 1;
 }
-
-/** The all-accounts list leaves out what this phone added and has not uploaded: Activity lists those apart. */
-const notWaiting = (t: Transaction) => t.state !== 'waiting';
 
 /** Older rows of a register, a page at a time. */
 export interface Page {

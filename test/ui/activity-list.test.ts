@@ -253,3 +253,9 @@ it('keeps its place when it is left before the budget was read, with nothing yet
   await close();
   expect(places.get('Sample~1')).toEqual({ top: 420, count: 60 });
 });
+
+it('leaves what waits to upload to its own section: the register’s rows of it are not listed twice', async () => {
+  const waiting = rows('waiting', 1, { state: 'waiting' });
+  await show(props({ view: { ...view, activity: [...waiting, ...view.activity], unsent: waiting } as never }));
+  expect(host.textContent?.split('Shop waiting0').length).toBe(2);
+});

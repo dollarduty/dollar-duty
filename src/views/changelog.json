@@ -1,5 +1,7 @@
 {
   "next": [
+    { "kind": "fixed", "text": "On desktop, All accounts lists a transaction as soon as you add it, not only once it has synced." },
+    { "kind": "fixed", "text": "When two syncs in a row fail, a change that already reached Dropbox no longer shows twice or looks undone." },
     { "kind": "fixed", "text": "Payees you hid in nYNAB stay hidden after an import." },
     { "kind": "new", "text": "Each line of a split can have its own payee. An nYNAB import brings yours, search finds them, and reports count each line under its own payee." },
     { "kind": "new", "text": "You can name your flags: choose Edit flags where you pick one. Names show in menus and filters, search finds them, and an nYNAB import brings yours." }

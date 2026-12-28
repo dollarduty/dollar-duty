@@ -262,7 +262,9 @@ describe('waiting changes show at once', () => {
     });
     expect(month(b, '2026-10').categories[GROCERIES]).toEqual([50, -35, 15]);
     expect(b.unsent.map((r) => [r.id, r.payee, r.accountName])).toEqual([[id, 'Corner Shop', 'Checking']]);
-    expect(b.activity.some((r) => r.id === id)).toBe(false);
+    // In the all-accounts register too, with the rest of its day; not among those uploaded and uncleared.
+    expect(b.activity.filter((r) => r.id === id)).toEqual([chk.transactions[0]]);
+    expect(b.uncleared.some((r) => r.id === id)).toBe(false);
     expect(b.payees.map((p) => p.name)).toEqual(['Corner Shop']);
   });
 
@@ -700,14 +702,7 @@ describe('before and after the sync', () => {
     const before = phone.change(...list);
     const after = await phone.online();
     const synced = fresh ? await desktopShows(phone.io) : after;
-    // The unsent transactions are in the accounts after the sync; the activity list only has synced ones.
-    const { activity: a1, ...rest1 } = shown(before);
-    const { activity: a2, ...rest2 } = shown(synced);
-    expect(rest1).toEqual(rest2);
-    const sentIds = new Set(before.unsent.map((t) => t.id));
-    expect(a1).toEqual(
-      a2.filter((t) => !sentIds.has(t.id) && !(t.transferAccountId && [...sentIds].some((id) => t.id === `${id}_T_0`))),
-    );
+    expect(shown(before)).toEqual(shown(synced));
   }
 
   it('what the phone shows while changes wait is what the budget holds once they are synced', async () => {

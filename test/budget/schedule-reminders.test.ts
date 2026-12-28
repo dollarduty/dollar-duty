@@ -131,7 +131,10 @@ const find = (b: Budget, payee: string) => {
   return s;
 };
 const entered = (b: Budget) =>
-  [...b.view().unsent, ...b.view().activity].filter((t) => t.payee === 'Hardware').map((t) => [t.date, t.amount]);
+  b
+    .view()
+    .activity.filter((t) => t.payee === 'Hardware')
+    .map((t) => [t.date, t.amount]);
 
 describe('a budget from Actual', () => {
   it('leaves one that only reminds due, and enters one Actual enters by itself', async () => {

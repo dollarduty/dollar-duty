@@ -259,15 +259,16 @@ export interface BudgetData {
   /** The categories' targets (new YNAB's), by category id, as kept beside the budget; each month's progress is in its `targets`. */
   targets: Record<string, Target>;
   /**
-   * The start of desktop's all-accounts register: every account's synced transactions, changes waiting applied,
-   * newest first in its order, at least a page of them and whole days. olderRows('all') reads on from its last row.
+   * The start of desktop's all-accounts register: every account's transactions, changes waiting applied and those
+   * waiting to upload (`unsent`) included, newest first in its order, at least a page of them and whole days.
+   * olderRows('all') reads on from its last row.
    */
   activity: Transaction[];
   /** The all-accounts register has rows past `activity`. */
   activityMore: boolean;
-  /** Every uncleared transaction of the all-accounts register, in its order, however old: what "N uncleared" lists. */
+  /** Every uncleared transaction of the all-accounts register but the `unsent` ones, in its order, however old: what "N uncleared" lists. */
   uncleared: Transaction[];
-  /** Every transaction of the all-accounts register waiting for review (Transaction.review), in its order, however old: what "N new" lists. */
+  /** Every transaction of the all-accounts register waiting for review (Transaction.review) but the `unsent` ones, in its order, however old: what "N new" lists. */
   review: Transaction[];
   /** Every account's scheduled transactions, soonest first. */
   scheduled: Scheduled[];

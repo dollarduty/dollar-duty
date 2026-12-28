@@ -39,7 +39,8 @@ export function useActivityList(
   // The view lists the start of the all-accounts register; the pages carry on from its last row, in desktop's order.
   const older = usePages((count) => olderRows('all', null, count), 'all', view, view.activityMore, olderCount);
   const rows = useMemo(
-    () => (older.rows.length ? [...view.activity, ...older.rows] : view.activity),
+    // What waits to upload is listed apart, over this list.
+    () => [...view.activity, ...older.rows].filter((t) => t.state !== 'waiting'),
     [view.activity, older.rows],
   );
   const dates = useRegisterDates(searcher, 'all', view, view.today, view.currency.dates);
