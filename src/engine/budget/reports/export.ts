@@ -13,6 +13,8 @@ import { type Log, fold } from '../changes';
 import {
   categoryDisplayName,
   type KeptForSearch,
+  type LinePayees,
+  linePayeesOf,
   parseSearch,
   runSearch,
   type Searchable,
@@ -117,7 +119,8 @@ export function amountWriter(locale: string, symbol: string, decimalSeparator: s
 
 /** The budget as an exporter reads it: its entities, accounts in order, and each account's transactions in desktop's order. */
 function readForExport(synced: ReadonlyMap<string, Entity>, log: Log) {
-  const live = [...fold(synced, log).entities.values()].filter((e) => !e.isTombstone);
+  const all = [...fold(synced, log).entities.values()];
+  const live = all.filter((e) => !e.isTombstone);
   const byId = new Map(live.map((e) => [e.entityId, e]));
   const meta = live.find((e) => e.entityType === 'budgetMetaData');
   const currencyLocale = String(meta?.currencyLocale ?? 'en_US');
@@ -127,7 +130,7 @@ function readForExport(synced: ReadonlyMap<string, Entity>, log: Log) {
   const accounts = live.filter((e) => e.entityType === 'account').sort(byIndex);
   const items = searchables(live);
   const entityOf = new Map(live.filter((e) => e.entityType === 'transaction').map((e) => [e.entityId, e]));
-  return { live, byId, meta, currencyLocale, dateLocale, accounts, items, entityOf };
+  return { all, live, byId, meta, currencyLocale, dateLocale, accounts, items, entityOf };
 }
 
 const natural = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
@@ -175,6 +178,7 @@ function inView(
   decimalComma: boolean,
   today: string,
   flagNames?: FlagNames,
+  linePayees?: LinePayees,
 ): Set<string> {
   const { months } = view;
   const inMonths = (date: string) => !months || (date.slice(0, 7) >= months.from && date.slice(0, 7) <= months.to);
@@ -184,7 +188,7 @@ function inView(
       (view.register === 'all' || t.accountId === view.register) && inMonths(t.date) && (!picked || picked.has(t.id)),
   );
   const { amounts } = runSearch(
-    parseSearch(view.query, searchContext(live, dateLocale, decimalComma, today, flagNames)),
+    parseSearch(view.query, searchContext(live, dateLocale, decimalComma, today, flagNames, linePayees)),
     shown,
   );
   return new Set(amounts.keys());
@@ -201,7 +205,7 @@ export function exportBudget(
   kind: ExportKind,
   at: Date,
   view?: ExportView,
-  { rules = 'ynab4', formats, flags }: KeptForSearch = {},
+  { rules = 'ynab4', formats, flags, lines }: KeptForSearch = {},
 ): ExportFile[] {
   const r = readForExport(synced, log);
   const digits = decimalDigits(r.currencyLocale);
@@ -217,6 +221,7 @@ export function exportBudget(
         separatorsOf((chosenLook(formats, r.currencyLocale) ?? lookOfCulture(r.currencyLocale)).number).decimal === ',',
         today,
         liveFlagNames(flags),
+        linePayeesOf(r.all, lines),
       )
     : null;
   const accountRows = (id: string) => (byAccount.get(id) ?? []).filter((t) => !keep || keep.has(t.id));

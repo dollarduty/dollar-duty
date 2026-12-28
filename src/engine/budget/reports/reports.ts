@@ -17,7 +17,8 @@ import {
   STARTING_BALANCE_PAYEE,
   UNCATEGORIZED,
 } from '../../core/schema';
-import type { Entity } from '../../sync';
+import type { Entity, Entries } from '../../sync';
+import { linePayeesOf } from '../view';
 import { amountWriter, BOM, type ExportFile, quote } from './export';
 import { type Log, fold } from '../changes';
 
@@ -168,9 +169,12 @@ interface Item {
 /** The budget with this phone's waiting changes in it, and what has been read off it so far, by the rules read for. */
 interface Folded {
   waiting: string;
+  /** Every entity, and those not deleted. */
+  all: Entity[];
   live: Entity[];
   withData?: string[];
-  reads: Map<Rules | undefined, Read>;
+  /** By the rules, and what is kept of the lines' payees. */
+  reads: Map<string, Read>;
 }
 
 /**
@@ -186,9 +190,11 @@ function foldOnce(synced: ReadonlyMap<string, Entity>, log: Log): Folded {
   const waiting = log.steps.length ? JSON.stringify([log.steps, log.acts, log.moved]) : '';
   const last = lastFold.get(synced);
   if (last?.waiting === waiting) return last;
+  const all = [...fold(synced, log).entities.values()];
   const next: Folded = {
     waiting,
-    live: [...fold(synced, log).entities.values()].filter((e) => !e.isTombstone),
+    all,
+    live: all.filter((e) => !e.isTombstone),
     reads: new Map(),
   };
   lastFold.set(synced, next);
@@ -196,17 +202,18 @@ function foldOnce(synced: ReadonlyMap<string, Entity>, log: Log): Folded {
 }
 
 /** The budget as the reports read it. */
-function readForReports(synced: ReadonlyMap<string, Entity>, log: Log, rules?: Rules): Read {
+function readForReports(synced: ReadonlyMap<string, Entity>, log: Log, rules?: Rules, lines?: Entries): Read {
   const folded = foldOnce(synced, log);
-  let read = folded.reads.get(rules);
+  const key = JSON.stringify([rules, lines]);
+  let read = folded.reads.get(key);
   if (!read) {
-    read = readFold(folded, rules);
-    folded.reads.set(rules, read);
+    read = readFold(folded, rules, lines);
+    folded.reads.set(key, read);
   }
   return read;
 }
 
-function readFold(folded: Folded, rules?: Rules) {
+function readFold(folded: Folded, rules?: Rules, lines?: Entries) {
   const { live } = folded;
   const byId = new Map(live.map((e) => [e.entityId, e]));
   const meta = live.find((e) => e.entityType === 'budgetMetaData');
@@ -270,6 +277,7 @@ function readFold(folded: Folded, rules?: Rules) {
     if (to) return `Transfer : ${String(byId.get(to)?.accountName ?? '')}`;
     return e.payeeId ? String(byId.get(String(e.payeeId))?.name ?? '') || null : null;
   };
+  const linePayees = linePayeesOf(folded.all, lines);
   const items: Item[] = live
     .filter((e) => e.entityType === 'transaction' && typeof e.date === 'string')
     .map((t) => {
@@ -295,6 +303,11 @@ function readFold(folded: Folded, rules?: Rules) {
               .filter((s) => !s.isTombstone)
               .map((s) => ({
                 ...base,
+                // A line with a payee of its own counts under it, which YNAB 4's reports can't.
+                ...(linePayees[s.entityId] && {
+                  payeeId: linePayees[s.entityId].id,
+                  payee: linePayees[s.entityId].name,
+                }),
                 id: s.entityId,
                 parentId: t.entityId,
                 memo: memo(s) ?? memo(t),
@@ -514,8 +527,9 @@ export function reportItems(
   f: ReportFilter,
   today: string,
   rules?: Rules,
+  lines?: Entries,
 ): ReportItem[] {
-  const r = readForReports(synced, log, rules);
+  const r = readForReports(synced, log, rules, lines);
   const months = new Set(monthRange(r, today, rules).filter((m) => m >= f.from && m <= f.to));
   const out: ReportItem[] = [];
   for (const t of included(r, f, kind, months)) {
@@ -559,8 +573,9 @@ export function buildReport(
   f: ReportFilter,
   today: string,
   rules?: Rules,
+  lines?: Entries,
 ): Report {
-  const r = readForReports(synced, log, rules);
+  const r = readForReports(synced, log, rules, lines);
   const months = monthRange(r, today, rules).filter((m) => m >= f.from && m <= f.to);
   const n = months.length;
   const at = new Map(months.map((m, i) => [m, i]));

@@ -19,7 +19,7 @@ import type {
   NynabTransaction,
 } from '../core/nynab-types';
 import { type AccountType, DEFERRED_INCOME, IMMEDIATE_INCOME, isCardType } from '../core/schema';
-import { Replica } from '../sync';
+import { type Entity, Replica } from '../sync';
 import type { Ctx, Draft } from '../budget/model';
 import { INTEREST_PAYEE, loanCharges } from './nynab-loans';
 import type { ImportProgress, ImportStage } from './progress';
@@ -111,6 +111,8 @@ export interface Conversion {
   payeeId: Map<string, string>;
   /** Every payee made, by its name in small letters. */
   payeeByName: Map<string, string>;
+  /** The payees split lines have of their own, by the line's id here. */
+  linePayees: Record<string, { payeeId: string; name: string }>;
   leftUncategorized: number;
 
   /** The items of the stages already finished. */
@@ -249,6 +251,7 @@ export function startConversion(src: NynabBudget, formats: ImportFormats, today:
     paymentCategory: new Map(),
     payeeId: new Map(),
     payeeByName: new Map(),
+    linePayees: {},
     leftUncategorized: 0,
     done: 0,
     progress(stage, current, total) {
@@ -281,4 +284,25 @@ export function payeesOf(w: Conversion): (id: string | null | undefined) => Draf
     // A deleted payee still named by a transaction is made by the writer from its name.
     return { id: payeeId.get(id) ?? null, name };
   };
+}
+
+/**
+ * Keeps the payees `lines` have of their own, where they aren't the transaction's (`whole`), for `written`, the same lines
+ * as the budget has them. A deleted payee that only a line still names is made, as the writer makes a transaction's.
+ */
+export function keepLinePayees(
+  w: Conversion,
+  lines: readonly { payee_id?: string | null; transfer_account_id?: string | null }[],
+  written: readonly Entity[],
+  whole: string | null | undefined,
+): void {
+  const { c, linePayees } = w;
+  const payeeOf = payeesOf(w);
+  const nameOf = (id: string | null | undefined) => payeeOf(id)?.name ?? '';
+  lines.forEach((l, i) => {
+    const name = nameOf(l.payee_id);
+    if (!name || l.transfer_account_id || !written[i] || name.toLowerCase() === nameOf(whole).toLowerCase()) return;
+    const payeeId = c.payee(payeeOf(l.payee_id), null);
+    if (payeeId) linePayees[written[i].entityId] = { payeeId, name };
+  });
 }

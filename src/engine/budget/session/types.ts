@@ -14,7 +14,7 @@ import type {
   ReportItem,
   ReportKind,
 } from '../reports';
-import type { ActivityParts, Ledger, MonthRange, Page, Results, SearchSuggestion } from '../view';
+import type { ActivityParts, Ledger, LinePayees, MonthRange, Page, Results, SearchSuggestion } from '../view';
 import type { RecentMoves } from './recent-moves';
 import type { KeptSettings } from './kept-settings';
 import type { CustomViewValue, CustomViews, ViewChoice } from '../plan';
@@ -146,6 +146,8 @@ export interface BudgetView extends BudgetData {
   loans: Record<string, LoanTerms>;
   /** What the person calls each flag, by its colour; one with no name goes by its colour. */
   flagNames: FlagNames;
+  /** The split lines with a payee of their own, by the line's id; any other goes by its transaction's. */
+  linePayees: LinePayees;
   /** Whether its schedules can be set to only remind (reminders.ts): a budget imported from Actual. */
   scheduleReminders: boolean;
 }
@@ -421,6 +423,8 @@ export interface ImportContents {
   loans: Record<string, LoanTerms>;
   /** What the person calls each flag, by its colour; one with no name goes by its colour. */
   flagNames: FlagNames;
+  /** The payees split lines have of their own, by the line's id. */
+  linePayees: Record<string, { payeeId: string; name: string }>;
   payees: PayeeModes;
   /** The schedules that only remind, from an app that has such; null from one that enters every one. */
   reminders: string[] | null;

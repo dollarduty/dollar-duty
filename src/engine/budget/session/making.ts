@@ -136,6 +136,14 @@ export function createMaking(desk: Desk, sideFiles: SideFiles) {
         throw new Error(`The budget was made, but without its flags’ names (${reason(e)}).`);
       }
     }
+    // The payees of its split lines, the same way.
+    if (Object.keys(made.linePayees).length) {
+      try {
+        await sideFiles.start(written.path, deviceGUID, 'lines', made.linePayees);
+      } catch (e) {
+        throw new Error(`The budget was made, but without its split lines’ own payees (${reason(e)}).`);
+      }
+    }
     return written.path;
   }
 

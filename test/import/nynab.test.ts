@@ -137,9 +137,7 @@ describe('importing an nYNAB budget', () => {
     ]);
     // Targets come across, kept beside the budget (nynab-targets.test.ts), so they are not among what is left behind.
     expect(report.dropped.join(' ')).not.toMatch(/Targets/);
-    expect(report.dropped.join(' ')).toMatch(
-      /1 payee location.*Payees of 1 split line.*credit card payment categories in 1 category-month/,
-    );
+    expect(report.dropped.join(' ')).toMatch(/1 payee location.*credit card payment categories in 1 category-month/);
     expect(report.changed.join(' ')).toMatch(/1 transfer whose other side.*different memo/);
   });
 

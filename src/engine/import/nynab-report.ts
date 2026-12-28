@@ -95,6 +95,8 @@ export interface Converted {
   payees: PayeeModes;
   /** What the flags are called, by their colour here: kept beside the budget (sync/entries-file.ts), never in it. */
   flagNames: FlagNames;
+  /** The payees split lines have of their own, by the line's id here: kept beside the budget (sync/entries-file.ts), never in it. */
+  linePayees: Record<string, { payeeId: string; name: string }>;
   /** The schedules that only remind, by id here, from an app that has such (Actual): kept beside the budget (sync/entries-file.ts), never in it. Null from new YNAB, which enters every one. */
   reminders: string[] | null;
 }

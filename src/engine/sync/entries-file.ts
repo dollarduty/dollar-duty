@@ -37,6 +37,8 @@ export const KINDS = {
   payees: { version: 1, noun: 'payee settings' },
   /** What the person calls each flag, by its colour (core/flag-names.ts). */
   flags: { version: 1, noun: 'flag names' },
+  /** The payee a split's line has of its own, by the line (budget/view/line-payees.ts). */
+  lines: { version: 1, noun: 'split payees' },
   /** How the budget writes money, where YNAB 4 can't, by the currencyLocale it was chosen with (core/number-look.ts). */
   formats: { version: 1, noun: 'number formats' },
   /** Which schedules only remind, by schedule (budget/view/reminders.ts). */

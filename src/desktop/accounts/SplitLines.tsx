@@ -4,6 +4,7 @@
 import { type HTMLAttributes, useEffect, useRef, useState } from 'react';
 import { useCurrency, useViewNow, useViewPart } from '../data/context';
 import type { Account } from '../../engine/budget/model';
+import type { LinePayees } from '../../engine/budget/view';
 import { amountText, typedAmount } from '../../engine/edit';
 import { amountLeft, categoryLabel, type RegisterLists, type SplitDraft, type SplitLine } from '../model/register';
 import { Money } from '../ui/Money';
@@ -27,10 +28,12 @@ const orderOf = (memo: boolean, category: boolean): Field[] => [
   'inflow',
 ];
 
-/** The lines of a split; `editable` false draws them as they are. A line's payee cell is the account it transfers to. */
+/** The lines of a split; `editable` false draws them as they are. A line's payee cell is the account it
+ * transfers to, or its own payee; without either, the split's, in grey. */
 export function SplitLines({
   lines,
   accountId,
+  payee,
   all,
   editable,
   onEdit,
@@ -41,6 +44,8 @@ export function SplitLines({
   lines: (SplitLine & { transfer?: boolean })[];
   /** The split's own account. */
   accountId: string;
+  /** The split's payee, which a line with none of its own goes by. */
+  payee: string;
   all: boolean;
   editable: boolean;
   /** True when the edit added a line beneath (model/register.ts lineEdit): the typing goes on there. */
@@ -64,6 +69,7 @@ export function SplitLines({
           key={l.id ?? `new-${i}`}
           line={l}
           accountId={accountId}
+          payee={payee}
           all={all}
           editable={editable}
           open={editable && grew && i === lines.length - 1}
@@ -80,7 +86,8 @@ export function SplitLines({
 const onBudget = (accounts: readonly Account[], id: string) => accounts.find((a) => a.id === id)?.onBudget !== false;
 
 /** What a line shows of the view: a part of it, as the row above reads it (TransactionRow), so a change elsewhere leaves the line as it is. */
-function shownOf(line: SplitLine, accountId: string, { accounts, categories, currency }: RegisterLists) {
+function shownOf(line: SplitLine, accountId: string, view: RegisterLists & { linePayees: LinePayees }) {
+  const { accounts, categories, currency } = view;
   const other = line.transferAccountId ? accounts.find((a) => a.id === line.transferAccountId) : undefined;
   // A transfer line has a category only when its money leaves the budget, as a transfer does.
   const needsCategory = !line.transferAccountId || (onBudget(accounts, accountId) && other?.onBudget === false);
@@ -89,6 +96,8 @@ function shownOf(line: SplitLine, accountId: string, { accounts, categories, cur
     currency,
     /** The account it transfers to, as its payee cell says it. */
     to: other ? `Transfer : ${other.name}` : '',
+    /** The payee it has of its own. */
+    own: (line.id && view.linePayees[line.id]?.name) || '',
     needsCategory,
     category,
     label: needsCategory
@@ -100,6 +109,7 @@ function shownOf(line: SplitLine, accountId: string, { accounts, categories, cur
 function LineRow({
   line,
   accountId,
+  payee,
   all,
   editable: editableLine,
   open: opens,
@@ -110,6 +120,7 @@ function LineRow({
 }: {
   line: SplitLine & { transfer?: boolean };
   accountId: string;
+  payee: string;
   all: boolean;
   editable: boolean;
   /** Opens at its first cell when it first shows. */
@@ -120,7 +131,7 @@ function LineRow({
   rowKeys?: RowKeys;
 }) {
   const viewNow = useViewNow();
-  const { currency, to, needsCategory, category, label } = useViewPart((view) => shownOf(line, accountId, view));
+  const { currency, to, own, needsCategory, category, label } = useViewPart((view) => shownOf(line, accountId, view));
   const [editing, setEditing] = useState<Field | null>(opens ? 'payee' : null);
   const [invalid, setInvalid] = useState(false);
   const out = currency.sign(line.amount) < 0;
@@ -228,7 +239,7 @@ function LineRow({
       {all && <td />}
       <td />
       {columns.check && <td />}
-      {cell('payee', to, (here) => (
+      {cell('payee', to || own || <span style={{ color: 'var(--d-muted)' }}>{payee}</span>, (here) => (
         <LineTransferCell
           initial={to}
           accountId={accountId}

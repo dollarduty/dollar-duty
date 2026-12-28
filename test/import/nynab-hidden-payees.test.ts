@@ -44,20 +44,3 @@ describe('a payee hidden in YNAB', () => {
     ).toEqual(names.sort());
   });
 });
-
-describe('the report on scheduled transactions', () => {
-  it('says which split lines’ payees are left out', () => {
-    const src = budget();
-    const line = { scheduled_transaction_id: 'sch1', category_id: 'c-rent', deleted: false };
-    src.scheduled_subtransactions = [
-      { ...line, id: 'l1', amount: -300000, payee_id: 'p-shop' },
-      { ...line, id: 'l2', amount: -100000, payee_id: 'p-landlord' },
-      { ...line, id: 'l3', amount: -100000, category_id: null, payee_id: 'p-t-card', transfer_account_id: 'card' },
-    ];
-    const { report } = convert(src);
-    expect(report.counts.schedules).toBe(2);
-    expect(report.dropped.filter((d) => d.includes('scheduled'))).toEqual([
-      'Payees of 1 split line in scheduled transactions (YNAB4’s split lines have no payee of their own).',
-    ]);
-  });
-});

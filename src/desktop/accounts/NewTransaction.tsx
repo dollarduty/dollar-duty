@@ -36,6 +36,7 @@ export function NewTransaction(props: NewTransactionProps) {
         <SplitLines
           lines={split.lines}
           accountId={row.accountId}
+          payee={row.payee && 'payee' in row.payee ? row.payee.payee.name : ''}
           all={all}
           editable
           onEdit={(i, set) => {

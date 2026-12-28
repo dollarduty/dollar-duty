@@ -30,7 +30,7 @@ import {
   UNCATEGORIZED,
 } from '../../core/schema';
 import { type Target, type TargetProgress, targetProgress } from '../../core/targets';
-import type { Entity } from '../../sync';
+import type { Entity, Entries } from '../../sync';
 import { cardsOwe } from '../plan';
 import { ageOfMoneyByMonth } from './age-of-money';
 import { daysOfBuffering } from './days-of-buffering';
@@ -62,6 +62,7 @@ import {
   scheduledOutflows,
 } from '../changes';
 import { guessPayee } from './payee-prefill';
+import { type LinePayees, linePayeesOf } from './line-payees';
 import { categoryDisplayName, type KeptForSearch, parseSearch, runSearch, searchables, searchContext } from './search';
 
 /** Each month with its Age of Money (age-of-money.ts), worked out in one walk through the transactions. */
@@ -678,6 +679,10 @@ function accountOrder(a: Transaction, b: Transaction): number {
   );
 }
 
+/** The payees split lines have of their own in the budget as it is shown, `lines` as kept beside it. */
+export const linePayeesIn = (synced: ReadonlyMap<string, Entity>, log: Log, lines?: Entries): LinePayees =>
+  linePayeesOf(lines ? readRegisters(synced, log).all : [], lines);
+
 /** What a register search shows: the transactions, in the register's order, and their total. */
 export interface Results {
   rows: Transaction[];
@@ -702,9 +707,9 @@ export function searchRows(
   query: string,
   today: string,
   months?: MonthRange,
-  { rules, formats, flags }: KeptForSearch = {},
+  { rules, formats, flags, lines }: KeptForSearch = {},
 ): Results {
-  const { live, currency, registers, round } = readRegisters(synced, log, rules);
+  const { all, live, currency, registers, round } = readRegisters(synced, log, rules);
   const shown = new Map<string, Transaction>();
   for (const [id, rows] of registers)
     if (register === 'all' || id === register) for (const t of rows) shown.set(t.id, t);
@@ -716,6 +721,7 @@ export function searchRows(
       withLook(currency, chosenLook(formats, currency.locale)).decimal === ',',
       today,
       liveFlagNames(flags),
+      linePayeesOf(all, lines),
     ),
   );
   const every = searchablesOf.get(live) ?? searchables(live);

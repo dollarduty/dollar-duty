@@ -276,7 +276,7 @@ export const TransactionRow = memoized(function TransactionRow({
           </td>
         )}
       </tr>
-      {lines && <SplitLines {...lines} accountId={t.accountId} all={all} editable={canSplit(t)} />}
+      {lines && <SplitLines {...lines} accountId={t.accountId} payee={t.payee} all={all} editable={canSplit(t)} />}
       {editing.unbalanced && <AmountLeft {...editing.unbalanced} all={all} />}
       {editing.asking && <Confirm {...editing.asking} message="This transaction is reconciled. Change it anyway?" />}
     </>

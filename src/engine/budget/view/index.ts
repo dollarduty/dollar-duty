@@ -29,6 +29,7 @@ export {
 export { foldAllShuts } from './fold-all';
 export { type Ledger, ledgerOf, type LedgerTransaction, type RecordState } from './ledger';
 export { type Figures, figuresOf, type Moved, whatMoved } from './moved';
+export { enteredLinePayees, type LinePayees, linePayeesOf } from './line-payees';
 export { outlineOf } from './outline';
 export { guessPayee } from './payee-prefill';
 export { importedReminders, liveReminders, REMINDER_WORDS, reminderEntry } from './reminders';
@@ -47,6 +48,7 @@ export {
   activityParts,
   type ActivityParts,
   categorySearch,
+  linePayeesIn,
   type MonthRange,
   notSentIn,
   olderRows,

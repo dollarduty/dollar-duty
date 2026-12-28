@@ -5,7 +5,7 @@ import { emptyLog } from '../changes';
 import type { PhoneRecord } from './journal';
 import type { BudgetView, LetterUsage, Status } from './types';
 import { livePayeeModes, type Payee, payeeFill } from '../model';
-import { liveReminders, notSentIn, readBudget } from '../view';
+import { linePayeesIn, liveReminders, notSentIn, readBudget } from '../view';
 import { liveLoans, liveTargets, liveViews } from '../plan';
 import { liveFlagNames } from '../../core/flag-names';
 import { withLook } from '../../core/currency';
@@ -71,6 +71,7 @@ export function viewOf(i: ViewInputs): BudgetView {
     customViews: liveViews(i.rec?.views),
     loans: liveLoans(i.rec?.loans),
     flagNames: liveFlagNames(i.rec?.flags),
+    linePayees: linePayeesIn(i.synced ?? new Map(), i.rec?.log ?? emptyLog(), i.rec?.lines),
     scheduled: budget.scheduled.map((s) => (reminders.ids.has(s.id) ? { ...s, remind: true } : s)),
     scheduleReminders: reminders.offered,
   };

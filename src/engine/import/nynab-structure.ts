@@ -18,6 +18,7 @@ import {
   transferPayeeId,
 } from '../core/schema';
 import type { Target } from '../core/targets';
+import type { Entity } from '../sync';
 import { nynabLoan } from './nynab-loans';
 import {
   addMonths,
@@ -26,6 +27,7 @@ import {
   CREDIT_CARD_GROUP,
   flagOf,
   isCredit,
+  keepLinePayees,
   live,
   monthOf,
   payeesOf,
@@ -317,12 +319,11 @@ export function hidePayees(w: Conversion): void {
 export function* writeSchedules(
   w: Conversion,
 ): Generator<ImportProgress, { schedules: number; reminders: string[] | null }, void> {
-  const { src, scheduled, accountId, onBudget, dropped, changed, money, c } = w;
+  const { src, scheduled, accountId, onBudget, changed, money, c } = w;
   // Scheduled transactions, from their next date.
   const scheduledSubs = live(src.scheduled_subtransactions);
   const payeeOf = payeesOf(w);
   let schedules = 0;
-  let linePayees = 0;
   const reminders: string[] | null = src.from ? [] : null;
   yield w.progress('scheduled', 0, scheduled.length);
   let scheduledDone = 0;
@@ -361,14 +362,10 @@ export function* writeSchedules(
     if (why) changed.push(`A scheduled transaction from ${s.date_next} was left out: ${why}.`);
     else {
       schedules++;
-      linePayees += lines.filter((l) => !l.transfer_account_id && l.payee_id && l.payee_id !== s.payee_id).length;
+      keepLinePayees(w, lines, (c.live(id)?.subTransactions as Entity[] | null | undefined) ?? [], s.payee_id);
       if (s.remind) reminders?.push(id);
     }
   }
-  if (linePayees)
-    dropped.push(
-      `Payees of ${plural(linePayees, 'split line')} in scheduled transactions (YNAB4’s split lines have no payee of their own).`,
-    );
   w.done += scheduled.length;
   return { schedules, reminders };
 }

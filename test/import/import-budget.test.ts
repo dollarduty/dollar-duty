@@ -17,7 +17,7 @@ function setup() {
   const io = new ValidatingIO(store, {
     shapes: null,
     unverified: 'collect',
-    may: { create: true, targets: true, flags: true },
+    may: { create: true, targets: true, flags: true, lines: true },
   });
   const origin = new Origin(store);
   return { store, io, origin, budget: createBudget(origin.tab(io)) };

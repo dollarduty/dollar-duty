@@ -364,6 +364,7 @@ function* nynabToBudgetSteps(
     loans,
     payees,
     flagNames: flagNamesOf(w),
+    linePayees: w.linePayees,
     reminders,
     report: {
       ok: w.problems.length === 0,

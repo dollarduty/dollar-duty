@@ -1,7 +1,7 @@
 {
   "next": [
     { "kind": "fixed", "text": "Payees you hid in nYNAB stay hidden after an import." },
-    { "kind": "fixed", "text": "An nYNAB import says when split payees of scheduled transactions are left out." },
+    { "kind": "new", "text": "Each line of a split can have its own payee. An nYNAB import brings yours, search finds them, and reports count each line under its own payee." },
     { "kind": "new", "text": "You can name your flags: choose Edit flags where you pick one. Names show in menus and filters, search finds them, and an nYNAB import brings yours." }
   ],
   "releases": [

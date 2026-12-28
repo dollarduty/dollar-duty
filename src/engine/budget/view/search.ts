@@ -10,6 +10,7 @@ import { DEFERRED_INCOME, flagOf, HIDDEN_MASTER, IMMEDIATE_INCOME, isTransferPay
 import type { Entity, Entries } from '../../sync';
 import type { Rules } from '../../core/math';
 import { type FlagNames, flagsCalled } from '../../core/flag-names';
+import type { LinePayees } from './line-payees';
 
 /** Desktop's ErrorLevel, by rank: what a row's icon says. */
 type Level = 'none' | 'needsCategory' | 'forReview' | 'error';
@@ -59,16 +60,20 @@ export interface SearchContext {
   decimalComma: boolean;
   /** What the person calls each flag, which `flag:` finds as well as its colour. */
   flagNames: FlagNames;
+  /** The payees split lines have of their own, which stand for the transaction's on those lines. */
+  linePayees: LinePayees;
   /** yyyy-mm-dd: the year a date without one falls in. */
   today: string;
 }
 
-/** What Dollar Duty keeps beside a budget that a search reads (this device's record of it has all three). */
+/** What Dollar Duty keeps beside a budget that a search reads (this device's record of it has them all). */
 export interface KeptForSearch {
   rules?: Rules;
   /** The number formats and the flags' names, as their files hold them. */
   formats?: Entries;
   flags?: Entries;
+  /** The payees split lines have of their own. */
+  lines?: Entries;
 }
 
 /** The context for a budget's entities, its date locale, whether its numbers have a decimal comma, and today. */
@@ -78,6 +83,7 @@ export function searchContext(
   decimalComma: boolean,
   today: string,
   flagNames: FlagNames = {},
+  linePayees: LinePayees = {},
 ): SearchContext {
   const accounts = new Map<string, { name: string; onBudget: boolean; hidden: boolean }>();
   const masters = new Map<string, string>();
@@ -112,6 +118,7 @@ export function searchContext(
     decimalComma,
     today,
     flagNames,
+    linePayees,
   };
 }
 
@@ -327,7 +334,7 @@ const previousMonth = (iso: string) => {
 };
 
 /** A plain-text term (AdaptiveSearchItem): payee, category, memo or check number contains it, or it is the outflow or inflow. */
-function adaptive(text: string, field: 'memo' | null): Term {
+function adaptive(text: string, field: 'memo' | null, linePayees: LinePayees = {}): Term {
   const numeric = isNumeric(text);
   const value = Number(text);
   const has = (s: string | null) => (s ? (text ? contains(s, text) : false) : !text);
@@ -339,7 +346,12 @@ function adaptive(text: string, field: 'memo' | null): Term {
       (t) => has(t.memo),
     );
   return each(
-    (l) => has(l.transfer) || has(l.category) || has(l.memo) || amount(l),
+    (l) =>
+      has(l.transfer) ||
+      (l.id in linePayees && has(linePayees[l.id].name)) ||
+      has(l.category) ||
+      has(l.memo) ||
+      amount(l),
     (t) => has(t.payee) || has(t.category) || has(t.memo) || has(t.check) || amount(t),
   );
 }
@@ -359,7 +371,7 @@ function amountTerm(kind: 'outflow' | 'inflow', text: string): Term {
 }
 
 /** `category:` or `payee:` values: equal to a known name matches exactly, else as part of one; none at all matches the empty. */
-function namesTerm(given: string[], known: string[], kind: 'category' | 'payee'): Term {
+function namesTerm(given: string[], known: string[], kind: 'category' | 'payee', linePayees: LinePayees = {}): Term {
   // An empty value is no value (addSearchString).
   const values = given.filter(Boolean);
   const exact = values.filter((v) => known.some((k) => lower(k) === lower(v)));
@@ -375,9 +387,9 @@ function namesTerm(given: string[], known: string[], kind: 'category' | 'payee')
       (l) => matches(l.category),
       (t) => matches(t.category),
     );
-  // A line's payee is its transfer's, else the transaction's.
+  // A line's payee is its transfer's or its own, else the transaction's.
   return each(
-    (l, t) => matches(l.transfer || t.payee),
+    (l, t) => matches(l.transfer || linePayees[l.id]?.name || t.payee),
     (t) => matches(t.payee),
   );
 }
@@ -539,14 +551,14 @@ export function parseSearch(text: string, ctx: SearchContext): Term[] {
         terms.push(incomeTerm(value, ctx.today));
         break;
       default:
-        terms.push(adaptive(value, null));
+        terms.push(adaptive(value, null, ctx.linePayees));
     }
   }
   // The grouped kinds read their values as they stand once every term is parsed.
   const kinds: Record<keyof typeof grouped, Term> = {
     account: (t) => accountsTerm(grouped.account, ctx)(t),
     category: (t) => namesTerm(grouped.category, ctx.categoryNames, 'category')(t),
-    payee: (t) => namesTerm(grouped.payee, ctx.payeeNames, 'payee')(t),
+    payee: (t) => namesTerm(grouped.payee, ctx.payeeNames, 'payee', ctx.linePayees)(t),
     flag: whole((t) => grouped.flag.includes(t.flag)),
   };
   return terms;

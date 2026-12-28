@@ -5,11 +5,20 @@
 import { type FlagNames, flagNameChanges, liveFlagNames } from '../../core/flag-names';
 import { chosenLook, lookOfCulture, type NumberLook, sameLook } from '../../core/number-look';
 import { type Entries, type EntriesKind, laterVersion, readEntries, readRules, writeEntries } from '../../sync';
+import { enteredLinePayees } from '../view';
 import type { Desk } from './desk';
 import { settingsToWrite } from './kept-settings';
 
 /** The kinds that are only taken in after a sync. Settings and schedules have their own ways below. */
-const PLAIN = ['targets', 'views', 'loans', 'payees', 'flags', 'formats'] as const satisfies readonly EntriesKind[];
+const PLAIN = [
+  'targets',
+  'views',
+  'loans',
+  'payees',
+  'flags',
+  'lines',
+  'formats',
+] as const satisfies readonly EntriesKind[];
 
 export type SideFiles = ReturnType<typeof createSideFiles>;
 
@@ -88,6 +97,20 @@ export function createSideFiles(desk: Desk) {
   }
 
   /**
+   * Keeps what the lines of entered schedules took from them (enteredLinePayees), before the schedule changes. They show
+   * it already, so nothing is said when it can't be written: the next sync tries again.
+   */
+  async function keepEntered(at: string) {
+    const g = generation();
+    const entities = synced.entities(at);
+    const device = storage.devices.deviceGUID(at);
+    const changes = entities ? enteredLinePayees(entities.values(), read(at).lines) : {};
+    if (!device || !Object.keys(changes).length) return;
+    const lines = await write(at, device, 'lines', changes).catch(() => null);
+    if (lines && g === generation()) save(at, { ...read(at), lines });
+  }
+
+  /**
    * Which of the budget's schedules only remind, as far as is known: unread gives what the phone had, and null when it
    * never read them; a file of a later version gives null too.
    */
@@ -133,6 +156,7 @@ export function createSideFiles(desk: Desk) {
       if (!at) return null;
       await refreshRules(at);
       for (const kind of PLAIN) await refresh(at, kind);
+      await keepEntered(at);
       await refreshSettings(at);
       return refreshSchedules(at);
     },

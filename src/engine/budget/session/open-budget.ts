@@ -133,12 +133,12 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
       return loaded ? reportChoices(loaded, read(at).log, desk.today(), read(at).rules) : null;
     },
     report(kind, filter) {
-      const loaded = synced.entities(at);
-      return loaded ? buildReport(loaded, read(at).log, kind, filter, desk.today(), read(at).rules) : null;
+      const [loaded, { log, rules, lines }] = [synced.entities(at), read(at)];
+      return loaded ? buildReport(loaded, log, kind, filter, desk.today(), rules, lines) : null;
     },
     reportItems(kind, filter) {
-      const loaded = synced.entities(at);
-      return loaded ? reportItems(loaded, read(at).log, kind, filter, desk.today(), read(at).rules) : [];
+      const [loaded, { log, rules, lines }] = [synced.entities(at), read(at)];
+      return loaded ? reportItems(loaded, log, kind, filter, desk.today(), rules, lines) : [];
     },
     importPreview(plan) {
       const loaded = synced.entities(at);

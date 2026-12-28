@@ -10,7 +10,7 @@ import {
   transferPartnerId,
 } from '../core/schema';
 import type { Entity } from '../sync';
-import { categoryOf, type Conversion, flagOf, payeesOf, plural, typeOf } from './nynab-source';
+import { categoryOf, type Conversion, flagOf, keepLinePayees, payeesOf, plural, typeOf } from './nynab-source';
 import type { ImportProgress } from './progress';
 
 /**
@@ -76,7 +76,7 @@ function writeState(w: Conversion, id: string, t: NynabTransaction): void {
 
 /** Every transaction, each pair of a transfer written once, from its first side; the writer makes the other. */
 export function* writeTransactions(w: Conversion): Generator<ImportProgress, void, void> {
-  const { src, accounts, transactions, subs, accountId, onBudget, problems, dropped, changed, money, c } = w;
+  const { src, accounts, transactions, subs, accountId, onBudget, problems, changed, money, c } = w;
   yield w.progress('transactions', 0, transactions.length);
   const payeeOf = payeesOf(w);
   const accountType = new Map(accounts.map((a) => [a.id, typeOf(a)]));
@@ -88,7 +88,6 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
 
   let unmatched = 0;
   let memos = 0;
-  let linePayees = 0;
   let transactionsDone = 0;
   for (const t of transactions) {
     transactionsDone++;
@@ -116,7 +115,6 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
     let partner: NynabTransaction | undefined;
     if (lines.length) {
       draft.lines = lines.map((s): Line => {
-        if (s.payee_id && s.payee_id !== t.payee_id) linePayees++;
         const other = lineOther.get(s.id);
         if (s.transfer_account_id && !other) unmatched++;
         const to = other && accountId.get(other.account_id);
@@ -165,6 +163,7 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
     writeState(w, id, t);
     if (partner) writeState(w, transferPartnerId(id), partner);
     const written = (c.live(id)?.subTransactions as Entity[] | null | undefined) ?? [];
+    keepLinePayees(w, lines, written, t.payee_id);
     lines.forEach((s, i) => {
       const other = lineOther.get(s.id);
       const otherId = written[i]?.transferTransactionId;
@@ -179,7 +178,5 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
     changed.push(
       `${plural(memos, 'transfer')} had a different memo on each side; YNAB4 keeps one memo for both, the first side’s.`,
     );
-  if (linePayees)
-    dropped.push(`Payees of ${plural(linePayees, 'split line')} (YNAB4’s split lines have no payee of their own).`);
   w.done += transactions.length;
 }
