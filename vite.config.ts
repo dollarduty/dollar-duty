@@ -6,6 +6,7 @@ import { defineConfig, type Plugin } from 'vite';
 import { isDesktopPath } from './src/desktop/model/routes';
 import { demoDropbox } from './build/demo-dropbox';
 import { firstPaintValues } from './build/first-paint';
+import { releaseKey } from './build/release-key';
 import { serviceWorker } from './build/service-worker';
 import { touchIcons } from './build/touch-icon';
 
@@ -68,7 +69,7 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(commit),
     __APP_BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
-  plugins: [desktopPages(), demoDropbox(), react(), firstPaintValues(), touchIcons(), serviceWorker()],
+  plugins: [releaseKey(), desktopPages(), demoDropbox(), react(), firstPaintValues(), touchIcons(), serviceWorker()],
   experimental: {
     renderBuiltUrl: (filename: string, { hostId, hostType }: { hostId: string; hostType: string }) =>
       hostType === 'html' && ROOTED.some((page) => hostId.replaceAll('\\', '/').endsWith(page))

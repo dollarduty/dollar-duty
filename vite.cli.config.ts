@@ -4,6 +4,7 @@
 // offline worker's precache (build/service-worker.ts) never holds it. Needs only Node: every package is bundled in.
 import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
+import { releaseKey } from './build/release-key';
 
 // The licenses of the projects some of its code is adapted from travel inside the file, wherever it is copied.
 const notices = readFileSync(new URL('./public/third-party-notices.txt', import.meta.url), 'utf8').trim();
@@ -16,6 +17,7 @@ const { version } = JSON.parse(readFileSync(new URL('./npm/package.json', import
 
 export default defineConfig({
   publicDir: false,
+  plugins: [releaseKey()],
   define: { __CLI_VERSION__: JSON.stringify(version) },
   build: {
     ssr: 'src/cli/main.ts',

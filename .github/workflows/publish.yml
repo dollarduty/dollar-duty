@@ -23,5 +23,8 @@ jobs:
       - run: npm run types
       - run: npm run lint
       - run: npm test
+      # The Dropbox app key is public, and kept as a repository variable. The build stops without it.
       - run: npm run build:npm
+        env:
+          VITE_DROPBOX_APP_KEY: ${{ vars.VITE_DROPBOX_APP_KEY }}
       - run: npm publish ./npm --access public
