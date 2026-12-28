@@ -287,14 +287,32 @@ export function writePayeeModes(w: Conversion): PayeeModes {
   return payeeModes;
 }
 
+/**
+ * Payees hidden in YNAB, hidden here as YNAB 4 hides one. Last of what is written for payees: a hidden payee learns
+ * nothing from its transactions, and shown again it should fill in what it did. Payees of one name come in as one, which is
+ * hidden only when all of them are.
+ */
+export function hidePayees(w: Conversion): void {
+  const { src, payeeId, c, replica } = w;
+  const shown = new Set<string>();
+  const hidden = new Set<string>();
+  for (const p of live(src.payees)) {
+    const id = payeeId.get(p.id);
+    if (id) (p.hidden ? hidden : shown).add(id);
+  }
+  for (const id of hidden) if (!shown.has(id) && c.live(id)?.enabled !== false) replica.write(id, { enabled: false });
+}
+
 export function* writeSchedules(
   w: Conversion,
 ): Generator<ImportProgress, { schedules: number; reminders: string[] | null }, void> {
-  const { src, scheduled, accountId, onBudget, changed, money, c } = w;
+  const { src, scheduled, accountId, onBudget, dropped, changed, money, c } = w;
   // Scheduled transactions, from their next date.
   const scheduledSubs = live(src.scheduled_subtransactions);
   const payeeOf = payeesOf(w);
   let schedules = 0;
+  let flagNames = 0;
+  let linePayees = 0;
   const reminders: string[] | null = src.from ? [] : null;
   yield w.progress('scheduled', 0, scheduled.length);
   let scheduledDone = 0;
@@ -333,9 +351,16 @@ export function* writeSchedules(
     if (why) changed.push(`A scheduled transaction from ${s.date_next} was left out: ${why}.`);
     else {
       schedules++;
+      if (s.flag_name?.trim()) flagNames++;
+      linePayees += lines.filter((l) => !l.transfer_account_id && l.payee_id && l.payee_id !== s.payee_id).length;
       if (s.remind) reminders?.push(id);
     }
   }
+  if (linePayees)
+    dropped.push(
+      `Payees of ${plural(linePayees, 'split line')} in scheduled transactions (YNAB4’s split lines have no payee of their own).`,
+    );
+  if (flagNames) dropped.push(`Flag names on ${plural(flagNames, 'scheduled transaction')} (their colours are kept).`);
   w.done += scheduled.length;
   return { schedules, reminders };
 }

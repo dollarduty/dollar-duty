@@ -22,6 +22,7 @@ import { checkConversion } from './nynab-check';
 import type { Converted } from './nynab-report';
 import { startConversion } from './nynab-source';
 import {
+  hidePayees,
   loansOf,
   targetsOf,
   writeAccounts,
@@ -337,6 +338,7 @@ function* nynabToBudgetSteps(
   yield* writeTransactions(w);
   const payees = writePayeeModes(w);
   const { schedules, reminders } = yield* writeSchedules(w);
+  hidePayees(w);
   if (rules === 'nynab') writeCardPayments(w);
   writeCategoryNotes(w);
   const targets = targetsOf(w);

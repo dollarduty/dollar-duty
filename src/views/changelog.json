@@ -1,5 +1,8 @@
 {
-  "next": [],
+  "next": [
+    { "kind": "fixed", "text": "Payees you hid in nYNAB stay hidden after an import." },
+    { "kind": "fixed", "text": "An nYNAB import says when flag names and split payees of scheduled transactions are left out." }
+  ],
   "releases": [
     {
       "version": "2026.12.28-5",

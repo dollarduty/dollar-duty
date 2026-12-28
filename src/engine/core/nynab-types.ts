@@ -109,6 +109,8 @@ export interface NynabPayee {
   /** How the payee's category is filled in, and the category: absent from exports made before the API gave them. */
   categorization?: 'history' | 'fixed' | 'none' | (string & {}) | null;
   default_category_id?: string | null;
+  /** Not suggested when entering a transaction: absent from exports made before the API gave it. */
+  hidden?: boolean;
   deleted: boolean;
 }
 
@@ -219,6 +221,7 @@ export interface NynabScheduled {
   amount: number;
   memo?: string | null;
   flag_color?: NynabFlag;
+  flag_name?: string | null;
   account_id: string;
   payee_id?: string | null;
   category_id?: string | null;
@@ -233,6 +236,7 @@ export interface NynabScheduledSub {
   scheduled_transaction_id: string;
   amount: number;
   memo?: string | null;
+  payee_id?: string | null;
   category_id?: string | null;
   transfer_account_id?: string | null;
   deleted: boolean;
