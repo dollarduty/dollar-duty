@@ -1,6 +1,6 @@
 {
   "name": "dollar-duty-source",
-  "version": "2026.12.28-3",
+  "version": "2026.12.28-4",
   "private": true,
   "type": "module",
   "description": "Dollar Duty: a budget app for the phone and the desktop, its engine and its command line",
