@@ -1,5 +1,5 @@
 // The pages the entry sheet pushes: who, which category, which account, the split and its lines.
-import { canBeTransfer, type Page, type PickedPayee } from './entry-form';
+import { canBeTransfer, ownPayee, type Page, type PickedPayee } from './entry-form';
 import { clearsOnEntry } from '../../../engine/edit';
 import { CategoryList, ListPicker } from '../pickers/category-picker';
 import { type FlagNaming, FlagNamesPage } from './flag-names-page';
@@ -28,6 +28,7 @@ export function EntryPage({ entry, page, flags }: { entry: Entry; page: Page; fl
   const heading = {
     payee: 'Payee',
     split: 'Split',
+    linePayee: 'Payee',
     lineTo: 'Transfer To',
     lineCategory: 'Category',
     category: 'Category',
@@ -49,6 +50,8 @@ function PageContent({ entry, page, flags }: { entry: Entry; page: Page; flags?:
       return <PayeeChoice entry={entry} />;
     case 'split':
       return <SplitLines entry={entry} />;
+    case 'linePayee':
+      return <LinePayeeChoice entry={entry} />;
     case 'lineTo':
       return <LineToChoice entry={entry} />;
     case 'lineCategory':
@@ -95,6 +98,8 @@ function SplitLines({ entry }: { entry: Entry }) {
   return (
     <SplitPage
       lines={lines}
+      payees={lines.map((l) => ownPayee(l, lists)?.name ?? '')}
+      payee={entry.form.payee?.name ?? ''}
       amounts={split.amounts}
       remaining={split.remaining}
       total={kind === 'in' ? derived.amount : -derived.amount}
@@ -107,6 +112,26 @@ function SplitLines({ entry }: { entry: Entry }) {
         dispatch({ type: 'unsplit' });
         back();
       }}
+    />
+  );
+}
+
+function LinePayeeChoice({ entry }: { entry: Entry }) {
+  const { lists, dispatch, back } = entry;
+  const { lines, lineIndex, payee } = entry.form;
+  const line = lines?.[lineIndex];
+  const own = line ? ownPayee(line, lists) : null;
+  const pick = (p: PickedPayee | null) => {
+    dispatch({ type: 'pickLinePayee', payee: p });
+    back();
+  };
+  return (
+    <PayeePicker
+      payees={lists.payees}
+      showTransfer={false}
+      selected={own?.id ?? null}
+      onPick={pick}
+      whole={{ name: payee?.name ?? '', selected: !own, onPick: () => pick(null) }}
     />
   );
 }

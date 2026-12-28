@@ -20,10 +20,20 @@ import {
 
 /** What the form needs of the budget. */
 export type Lists = Pick<BudgetView, 'accounts' | 'categories' | 'payees' | 'currency'> &
-  Partial<Pick<BudgetView, 'groups' | 'hiddenAccounts' | 'payeeSuggestion'>>;
+  Partial<Pick<BudgetView, 'groups' | 'hiddenAccounts' | 'payeeSuggestion' | 'linePayees'>>;
 
 /** `move`: the accounts a saved transaction or schedule can move to (desktop's Move to account). */
-export type Page = 'payee' | 'category' | 'account' | 'to' | 'move' | 'split' | 'lineCategory' | 'lineTo' | 'flags';
+export type Page =
+  | 'payee'
+  | 'category'
+  | 'account'
+  | 'to'
+  | 'move'
+  | 'split'
+  | 'lineCategory'
+  | 'linePayee'
+  | 'lineTo'
+  | 'flags';
 export type Kind = 'out' | 'in' | 'transfer';
 export type PickedPayee = { id: string | null; name: string };
 
@@ -38,6 +48,8 @@ export interface FormLine {
   memo: string;
   /** The account the line transfers to; absent or '' for none. */
   transferTo?: string;
+  /** A payee picked for the line, null for the transaction's; absent leaves the one it has. */
+  payee?: PickedPayee | null;
 }
 
 export interface EntryForm {
@@ -206,6 +218,7 @@ export function initialForm(
           inflow: l.amount > 0,
           memo: l.memo,
           transferTo: l.transferAccountId ?? '',
+          ...(l.payee !== undefined && { payee: l.payee }),
         }))
       : null,
     padOpen: false,
@@ -284,6 +297,9 @@ export type EntryAction =
   | { type: 'line'; index: number; set: Partial<Pick<FormLine, 'amountText' | 'inflow' | 'memo'>> }
   | { type: 'editLineCategory'; index: number }
   | { type: 'pickLineCategory'; categoryId: string; income: boolean }
+  | { type: 'editLinePayee'; index: number }
+  /** The payee of the line being edited; null for the transaction's. */
+  | { type: 'pickLinePayee'; payee: PickedPayee | null }
   | { type: 'editLineTo'; index: number }
   /** The account the line being edited transfers to; '' for none. A line to a budget account needs no category. */
   | { type: 'pickLineTo'; accountId: string; keepsCategory: boolean }
@@ -291,9 +307,13 @@ export type EntryAction =
   | { type: 'confirmNoCategory'; open: boolean }
   | { type: 'confirmReconciled'; open: boolean };
 
-/** The actions that open a page to type into first (Payee, Category, a split line's Category): the keyboard comes up with the tap. */
+/** The actions that open a page to type into first (Payee, Category, a split line's Payee or Category): the keyboard comes up with the tap. */
 export function opensSearchPage(a: EntryAction): boolean {
-  return (a.type === 'push' && (a.page === 'payee' || a.page === 'category')) || a.type === 'editLineCategory';
+  return (
+    (a.type === 'push' && (a.page === 'payee' || a.page === 'category')) ||
+    a.type === 'editLineCategory' ||
+    a.type === 'editLinePayee'
+  );
 }
 
 /**
@@ -304,6 +324,11 @@ export function settlePad(prev: EntryForm, next: EntryForm, settle: (text: strin
   if (!prev.padOpen || next.padOpen) return next;
   const amountText = settle(next.amountText);
   return amountText === next.amountText ? next : { ...next, amountText };
+}
+
+/** The payee a line has of its own: the one picked, else the one the budget has for it. */
+export function ownPayee(l: FormLine, lists: Pick<Lists, 'linePayees'>): PickedPayee | null {
+  return l.payee !== undefined ? l.payee : (l.id && lists.linePayees?.[l.id]) || null;
 }
 
 export function entryReducer(f: EntryForm, a: EntryAction): EntryForm {
@@ -427,6 +452,10 @@ export function entryReducer(f: EntryForm, a: EntryAction): EntryForm {
             ),
           }
         : f;
+    case 'editLinePayee':
+      return { ...f, lineIndex: a.index, padOpen: false, showCalendar: false, pages: [...f.pages, 'linePayee'] };
+    case 'pickLinePayee':
+      return f.lines ? { ...f, lines: f.lines.map((l, i) => (i === f.lineIndex ? { ...l, payee: a.payee } : l)) } : f;
     case 'editLineTo':
       return { ...f, lineIndex: a.index, padOpen: false, showCalendar: false, pages: [...f.pages, 'lineTo'] };
     case 'pickLineTo':
@@ -472,6 +501,7 @@ function inputOf(f: EntryForm, amount: number, lists: Lists): TransactionInput {
             amount: lineAmount(l, lists),
             memo: l.memo,
             transferTo: l.transferTo || null,
+            ...(l.payee !== undefined && { payee: l.payee }),
           }))
         : null,
     wasSplit: f.wasSplit,

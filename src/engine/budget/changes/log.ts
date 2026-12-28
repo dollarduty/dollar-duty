@@ -95,6 +95,16 @@ function aliases(moved: Record<string, string>) {
   };
 }
 
+/** The id a transaction has now, by the one an act names: the waiting steps may have created it again too. */
+export function idsNow(log: Log): (id: string) => string {
+  const ids = aliases(log.moved);
+  for (const step of log.steps) {
+    const act = step.id && log.acts.find((a) => a.id === step.act);
+    if (act) for (const { from, id } of ids.facts(act, step)) if (from) ids.move(from, id);
+  }
+  return ids.resolve;
+}
+
 /**
  * Applies the waiting steps to the replica, in order, the way an upload writes them, and says what each did.
  * Never throws: a step that can't be written is set aside, and one whose expected value is gone is refused.

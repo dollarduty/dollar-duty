@@ -2,7 +2,7 @@
 // Schedules editor, and the desktop's cells edited in place. The same act gives the same Change from either.
 import type { BudgetView } from '../budget/session';
 import type { Change } from '../budget/changes';
-import type { Frequency, Currency, Draft, Transaction } from '../budget/model';
+import type { Currency, Draft, Frequency, Line, Transaction } from '../budget/model';
 import { splitOf } from './split';
 
 /** What an editor needs of the budget. */
@@ -63,6 +63,8 @@ export interface LineInput {
   memo: string;
   /** Another account makes the line a transfer there. */
   transferTo?: string | null;
+  /** A payee of its own, null for the transaction's; absent leaves it as it is. */
+  payee?: { id: string | null; name: string } | null;
 }
 
 /** A transaction as an editor has it, before the budget's rules. */
@@ -156,7 +158,7 @@ export function transactionDraft(
           categoryId: lineCategory(lists, input.accountId, l.transferTo, l.categoryId),
           amount: split.amounts[i],
           memo: l.memo,
-          ...(l.transferTo ? { transferAccountId: l.transferTo } : {}),
+          ...(l.transferTo ? { transferAccountId: l.transferTo } : l.payee !== undefined && { payee: l.payee }),
         }))
       : input.wasSplit && !transferTo
         ? []
@@ -332,6 +334,8 @@ export interface SplitLine {
   memo: string;
   /** Another account makes the line a transfer there. */
   transferAccountId?: string | null;
+  /** A payee picked for the line, null for the transaction's; absent leaves it as it is. */
+  payee?: { id: string | null; name: string } | null;
 }
 
 /**
@@ -355,19 +359,24 @@ export function splitChange(
   if (!canSplit(t) || !split.balanced) return null;
   if (!lines.every((l) => known(lists, l.categoryId) && lineTargetOk(lists, t.accountId, l.transferAccountId)))
     return null;
-  const kept = lines.map((l, i) => ({
-    id: l.id,
-    categoryId: lineCategory(lists, t.accountId, l.transferAccountId, l.categoryId),
-    amount: split.amounts[i],
-    memo: l.memo,
-    ...(l.transferAccountId ? { transferAccountId: l.transferAccountId } : {}),
-  }));
+  const kept = lines.map(
+    (l, i): Line => ({
+      id: l.id,
+      categoryId: lineCategory(lists, t.accountId, l.transferAccountId, l.categoryId),
+      amount: split.amounts[i],
+      memo: l.memo,
+      ...(l.transferAccountId
+        ? { transferAccountId: l.transferAccountId }
+        : l.payee !== undefined && { payee: l.payee }),
+    }),
+  );
   const same =
     t.lines?.length === kept.length &&
     t.lines.every((l, i) => {
       const n = kept[i];
       return (
         l.id === n.id &&
+        n.payee === undefined &&
         l.categoryId === n.categoryId &&
         (l.transferAccountId ?? null) === (n.transferAccountId ?? null) &&
         currency.sign(l.amount - n.amount) === 0 &&

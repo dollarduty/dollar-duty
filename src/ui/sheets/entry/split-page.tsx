@@ -1,4 +1,4 @@
-// A split's lines, as desktop's split editor enters them: each with a category, an amount and a memo, and maybe another
+// A split's lines, as desktop's split editor enters them: each with a category, an amount and a memo, and maybe a payee of its own or another
 // account it transfers to. The amount on top is the transaction's; the footer says what is left to assign, and one
 // line left blank takes it.
 import { useMoneyWords } from '../../context/hide-amounts';
@@ -8,6 +8,8 @@ import type { EntryAction, FormLine, Lists } from './entry-form';
 
 export function SplitPage({
   lines,
+  payees,
+  payee,
   amounts,
   remaining,
   total,
@@ -19,6 +21,9 @@ export function SplitPage({
   onUnsplit,
 }: {
   lines: FormLine[];
+  /** Each line's own payee, '' for none; and the transaction's, which the others go by. */
+  payees: string[];
+  payee: string;
   /** What each line comes to, a blank one included; NaN where it can't be told yet. */
   amounts: number[];
   remaining: number;
@@ -47,6 +52,15 @@ export function SplitPage({
         return (
           // New lines have no id yet; keyed by place, as the fields are controlled.
           <Section key={i} title={label}>
+            {!to && (
+              <button type="button" className="ios-row" onClick={() => dispatch({ type: 'editLinePayee', index: i })}>
+                <span className="ios-row-label">Payee</span>
+                <span className={payees[i] || !payee ? 'ios-row-value' : 'ios-row-value unset'}>
+                  <bdi>{payees[i] || payee || 'None'}</bdi>
+                </span>
+                <Chevron />
+              </button>
+            )}
             <button type="button" className="ios-row" onClick={() => dispatch({ type: 'editLineTo', index: i })}>
               <span className="ios-row-label">Transfer To</span>
               <span className="ios-row-value">{to?.name ?? 'None'}</span>

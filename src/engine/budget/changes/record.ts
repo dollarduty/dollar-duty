@@ -5,8 +5,9 @@ import { type AccountChanges, accountChanges } from './accounts';
 import { type BudgetingChanges, budgetingChanges } from './budgeting';
 import { type CategoryChange, categoryChanges } from './categories';
 import { type Handlers, type ImportCounts, type Outcome, type Work, workOn } from './changing';
-import type { Act, Done, PayeeModes } from '../model';
+import type { Act, Done, Line, PayeeModes } from '../model';
 import { apply, type Ids, type Log, sides, type Step } from './log';
+import { namingPayees, type OwnPayees } from './line-payees';
 import { type MatchingChanges, matchingChanges } from './matching';
 import { type PayeeChange, payeeChanges } from './payees';
 import { type ReconcileChange, reconcileChanges } from './reconcile';
@@ -41,6 +42,26 @@ const HANDLERS = {
 /** Keys that name one kind of change and are only a part of another: the other is looked for first. */
 const ALSO_PARTS: readonly string[] = ['move', 'moveTo', 'note'];
 
+/** `change` with a payee only on the lines whose payee it changes: a sheet sends every line, as it does every field. */
+function onlyChangedPayees<C extends Change>(change: C, own: OwnPayees): C {
+  const [key, d] =
+    'add' in change
+      ? (['add', change.add] as const)
+      : 'addSchedule' in change
+        ? (['addSchedule', change.addSchedule] as const)
+        : 'set' in change && ('edit' in change || 'editSchedule' in change)
+          ? (['set', change.set] as const)
+          : [null, null];
+  if (!key || !d.lines?.some((l) => l.payee !== undefined)) return change;
+  const lines = d.lines.map(({ payee, ...l }): Line => {
+    const name = payee?.name.trim();
+    const now = l.id ? own[l.id] : undefined;
+    const same = payee === undefined || (name ? now?.name.toLowerCase() === name.toLowerCase() : !now);
+    return same || l.transferAccountId ? l : { ...l, payee: name && payee ? { id: payee.id, name } : null };
+  });
+  return { ...change, [key]: { ...d, lines } };
+}
+
 /** What `change` comes to, by the first key that names a kind. */
 function workOut(work: Work, change: Change): Outcome {
   const kinds = Object.keys(change).filter((k) => k in HANDLERS) as (keyof typeof HANDLERS)[];
@@ -74,7 +95,7 @@ export interface Recorded {
   imported?: ImportCounts;
 }
 
-/** Records a change made on the screens, against the budget as the screens show it. `modes` is how payees fill in an import's categories. */
+/** Records a change made on the screens, against the budget as the screens show it. `modes` is how payees fill in an import's categories, `own` the payees split lines have. */
 export function record(
   log: Log,
   change: Change,
@@ -82,8 +103,10 @@ export function record(
   ids: Ids,
   modes: PayeeModes = {},
   formats?: Entries,
+  own: OwnPayees = {},
 ): Recorded {
-  const out = workOut(workOn(synced, log, ids, modes, formats), change);
+  const work = workOn(synced, log, ids, modes, formats, own);
+  const out = workOut(work, onlyChangedPayees(change, own));
   if ('takesBack' in out) {
     const undone = toggle(log, out.takesBack, synced, ids);
     return undone && !undone.refused
@@ -92,7 +115,13 @@ export function record(
   }
   const { done, imported } = out;
   if (!('facts' in out)) return { log, done, entry: '', imported };
-  const act: Act = { id: ids.actId(), at: ids.now(), label: out.label, facts: out.facts, undone: false };
+  const act: Act = {
+    id: ids.actId(),
+    at: ids.now(),
+    label: out.label,
+    facts: namingPayees(out.facts, own, work.c, ids),
+    undone: false,
+  };
   // The change just made is kept whatever its label, and so is any a step still refers to.
   const needed = new Set([act.id, ...log.steps.map((s) => s.act)]);
   // The history keeps the newest HISTORY changes it lists; one with no label is not listed, so it takes no place in them.

@@ -17,13 +17,16 @@ export function PayeePicker({
   selected,
   onPick,
   onTransfer,
+  whole,
 }: {
   payees: Payee[];
   /** Whether the transaction may become a transfer: the same rule as the sheet's Spending/Inflow/Transfer menu. */
   showTransfer: boolean;
   selected: string | null;
   onPick: (p: PickedPayee) => void;
-  onTransfer: () => void;
+  onTransfer?: () => void;
+  /** For a split's line: going by the transaction's payee, called `name`. */
+  whole?: { name: string; selected: boolean; onPick: () => void };
 }) {
   const [query, setQuery] = useState('');
   const q = query.trim().toLowerCase();
@@ -58,6 +61,17 @@ export function PayeePicker({
               +
             </span>
             <span className="ios-row-label grow">Create “{query.trim()}” Payee</span>
+          </button>
+        </Section>
+      )}
+      {whole && !q && (
+        <Section>
+          <button type="button" className="ios-row" onClick={whole.onPick}>
+            <span className="ios-row-label">Same as Transaction</span>
+            <span className="ios-row-value">
+              <bdi>{whole.name}</bdi>
+            </span>
+            {whole.selected && <Check />}
           </button>
         </Section>
       )}

@@ -168,6 +168,10 @@ ios-page.with-save {
 .ios-row.figure-pair .money-cap {
   --room: calc(50cqi - 24px);
 }
+/* What a row goes by with nothing picked for it, drawn as a field's placeholder. */
+.ios-row-value.unset {
+  color: var(--ios-tertiary-label);
+}
 .ios-row-value.strong {
   color: var(--ios-label);
 }

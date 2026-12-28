@@ -1,52 +1,9 @@
-// What only the register's cells need, beside the editors every table shares (ui/cell-editors.tsx): a split line's
-// transfer, the mark on a guessed category, and the keys that move between cells.
+// What only the register's cells need, beside the editors every table shares (ui/cell-editors.tsx): the mark on a
+// guessed category, and the keys that move between cells.
 import type { KeyboardEvent, ReactNode } from 'react';
 import { type CategoryGuess, guessReason } from '../../engine/budget/view';
-import { useView } from '../data/context';
-import { type PayeeOption, payeeOptions } from '../model/register';
-import { Autocomplete, type Move, type Option } from '../kit/Autocomplete';
-import { fieldInput } from '../ui/cell-editors';
 
 export type Field = 'date' | 'account' | 'checkNumber' | 'payee' | 'memo' | 'category' | 'outflow' | 'inflow';
-
-/**
- * A split line's payee cell, as desktop's split editor has it: another account makes the line a transfer there.
- * Clearing the field leaves none.
- */
-export function LineTransferCell({
-  initial,
-  accountId,
-  onPick,
-  onCancel,
-}: {
-  initial: string;
-  accountId: string;
-  onPick: (to: string | null, move: Move) => void;
-  onCancel: () => void;
-}) {
-  const view = useView();
-  const options = (q: string): Option<string>[] =>
-    payeeOptions(q, view, accountId, true)
-      .flatMap((o: PayeeOption) => (o.kind === 'transfer' ? [o.account] : []))
-      .map((a) => ({
-        key: a.id,
-        label: `Transfer : ${a.name}`,
-        group: 'Transfer to/from',
-        value: a.id,
-        render: a.name,
-      }));
-  return (
-    <Autocomplete
-      initial={initial}
-      options={options}
-      onPick={onPick}
-      onEmpty={(move) => onPick(null, move)}
-      onCancel={onCancel}
-      ariaLabel="Transfer to"
-      className={fieldInput}
-    />
-  );
-}
 
 /**
  * A new row's category, with "Suggested" (and why, on hover) when it was guessed for the payee, until one is picked.

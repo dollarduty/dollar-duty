@@ -33,6 +33,7 @@ import {
   indexOf,
   isMatched,
   linesOf,
+  newPayee,
   liveAs,
   liveOf,
   noteCheckNumber,
@@ -437,6 +438,16 @@ export const FIELDS: { [F in keyof Values]: Field<Values[F]> } = {
     read: (c, id) => (liveAs(c, id, 'payee') ? text(c.live(id)?.name) : undefined),
     same: sameText,
     write: (c, id, v) => void c.replica.write(id, { name: v.trim() }),
+  },
+  payeeMade: {
+    read: (c, id) => (liveAs(c, id, 'payee') ? { name: text(c.live(id)?.name), categoryId: null } : null),
+    same: (a, b) => !a === !b,
+    write: (c, id, v) => {
+      // One of its name made meanwhile is the one its lines find (view/line-payees.ts).
+      if (v && !liveOf(c, 'payee').some((p) => text(p.name).toLowerCase() === v.name.toLowerCase()))
+        c.replica.write(id, newPayee(v.name, v.categoryId));
+      return undefined;
+    },
   },
   payeeEnabled: {
     read: (c, id) => (liveAs(c, id, 'payee') ? c.live(id)?.enabled !== false : undefined),

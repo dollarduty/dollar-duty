@@ -6,6 +6,7 @@ import { chosenLook } from '../../core/number-look';
 import type { Entity, Entries } from '../../sync';
 import { context, text } from './records';
 import type { Ctx, Done, Fact, PayeeModes } from '../model';
+import type { OwnPayees } from './line-payees';
 import { fold, type Ids, type Log } from './log';
 
 /** The budget as the screens show it, and what a change needs to be worked out against it. */
@@ -16,6 +17,8 @@ export interface Work {
   ids: Ids;
   /** How payees fill in an import's categories. */
   modes: PayeeModes;
+  /** The payees split lines have of their own. */
+  own: OwnPayees;
   money(n: number): string;
   /** What a record is called; `fallback` when it has no name. */
   name(id: string | null, fallback: string): string;
@@ -72,6 +75,7 @@ export function workOn(
   ids: Ids,
   modes: PayeeModes = {},
   formats?: Entries,
+  own: OwnPayees = {},
 ): Work {
   const replica = fold(synced, log);
   const c = context(replica);
@@ -89,6 +93,7 @@ export function workOn(
     log,
     ids,
     modes,
+    own,
     money: currency.format,
     name: (id, fallback) => text(c.live(id ?? '')?.name ?? c.live(id ?? '')?.accountName) || fallback,
     isNew: (id) => replica.changed.has(id) && !synced.get(id),

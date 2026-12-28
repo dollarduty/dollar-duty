@@ -111,3 +111,36 @@ export const NameAFlag: Story = {
     await expect(await body(root).findByRole('radio', { name: 'Work (Blue flag)' })).toBeChecked();
   },
 };
+
+/** A split's line given a payee of its own; the other line goes by the transaction's, shown in grey. */
+export const PayeeOfALine: Story = {
+  play: async (context) => {
+    await meta.play(context);
+    const root = context.canvasElement;
+    const { budgets } = context.loaded.app as Loaded;
+    const press = async (name: string | RegExp) => userEvent.click(await body(root).findByRole('button', { name }));
+    await type(root, '3000');
+    await press('Done');
+    await press(/^Category/);
+    await press(/^Split/);
+    await settled();
+    await userEvent.type(await body(root).findByRole('textbox', { name: 'Line 1 amount' }), '10');
+    await userEvent.click((await body(root).findAllByRole('button', { name: /^Payee/ }))[0]);
+    await settled();
+    await userEvent.type(await body(root).findByPlaceholderText('Find or add a payee'), 'Florist{Enter}');
+    await settled();
+    await waitFor(() => expect(body(root).getAllByRole('button', { name: /^Payee/ })[0]).toHaveTextContent('Florist'));
+    await expect(body(root).getAllByRole('button', { name: /^Payee/ })[1]).toHaveTextContent('None');
+    // Back is the page stack's own button, in its shadow root.
+    root.ownerDocument
+      .querySelector('ios-sheet ios-nav-stack')
+      ?.shadowRoot?.querySelector<HTMLElement>('.back')
+      ?.click();
+    await settled();
+    await body(root).findByRole('button', { name: 'Save' });
+    await save(root);
+    await waitFor(() =>
+      expect(Object.values(budgets.opened().view().linePayees).map((p) => p.name)).toEqual(['Florist']),
+    );
+  },
+};

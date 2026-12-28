@@ -2,8 +2,10 @@
 // in a draft. Each schedules the sync that sends it up.
 import type { Rules } from '../../core/math';
 import type { Entity } from '../../sync';
-import { type Change, type Ids, movedAhead, record, toggle } from '../changes';
+import { type Change, type Ids, linePayeesAfter, type Log, movedAhead, record, toggle } from '../changes';
 import type { Desk } from './desk';
+import type { PhoneRecord } from './journal';
+import { linePayeesIn, withWaiting } from '../view';
 import { livePayeeModes } from '../model';
 import type { createSyncTimer } from './sync-timer';
 import type { Saved } from './types';
@@ -21,6 +23,14 @@ export function createEdits(desk: Desk, syncTimer: ReturnType<typeof createSyncT
     if (!drafting) syncTimer.schedule(at);
   };
 
+  /** `rec` with its new `log`, and with the payees of split lines as the act just done, undone or redone leaves them. */
+  function lined(rec: PhoneRecord, log: Log, entry: string, loaded: ReadonlyMap<string, Entity>): PhoneRecord {
+    const chosen = linePayeesAfter(log, entry, loaded, linePayeesIn(loaded, rec.log, rec.lines));
+    if (!Object.keys(chosen).length) return { ...rec, log };
+    const lines = withWaiting(rec.lines, chosen, new Date(env.clock()).toISOString());
+    return { ...rec, log, lines, linesWaiting: { ...rec.linesWaiting, ...chosen } };
+  }
+
   /** Records a change to `at`, once it is loaded, and schedules its sync. Returns saved, or why the phone refused. */
   function change(at: string, c: Change): Saved {
     const loaded = synced.entities(at);
@@ -34,10 +44,14 @@ export function createEdits(desk: Desk, syncTimer: ReturnType<typeof createSyncT
       ids,
       livePayeeModes(rec.payees),
       rec.formats,
+      linePayeesIn(loaded, rec.log, rec.lines),
     );
     if (!out.done) return { saved: true };
     if (out.log !== rec.log) {
-      const result = save(at, { ...rec, log: out.log, lastAccountId: out.accountId ?? rec.lastAccountId });
+      const result = save(at, {
+        ...lined(rec, out.log, out.entry, loaded),
+        lastAccountId: out.accountId ?? rec.lastAccountId,
+      });
       if (!result.saved) return result;
       syncSoon(at);
     }
@@ -75,7 +89,7 @@ export function createEdits(desk: Desk, syncTimer: ReturnType<typeof createSyncT
     const rec = read(at);
     const out = toggle(rec.log, entry, loaded, ids);
     if (!out) return;
-    if (!save(at, { ...rec, log: out.log }).saved) return;
+    if (!save(at, out.refused ? { ...rec, log: out.log } : lined(rec, out.log, entry, loaded)).saved) return;
     if (out.refused) return emit(at, [{ kind: 'refused', verb: out.undone ? 'redo' : 'undo' }]);
     syncSoon(at);
     emit(at, [out.undone ? { kind: 'undone', entry } : { kind: 'redone', entry }]);

@@ -179,6 +179,7 @@ export function checkLines(c: Ctx, lines: Line[], accountId: string): Line[] | n
       amount: c.round(l.amount),
       memo: l.memo.trim(),
       ...(to ? { transferAccountId: to } : {}),
+      ...(l.payee !== undefined && !to && { payee: l.payee }),
     };
   });
 }
@@ -908,6 +909,18 @@ export function idFromSeed(seed: string): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-4${hex.slice(13, 16)}-${'89AB'[parseInt(hex[16], 16) & 3]}${hex.slice(17, 20)}-${hex.slice(20, 32)}`.toUpperCase();
 }
 
+/** A payee as desktop makes one, which fills in the category it was first used with. */
+export const newPayee = (name: string, categoryId: string | null) => ({
+  entityType: 'payee',
+  name,
+  enabled: !RESERVED_IMPORT_PAYEES.has(name),
+  autoFillCategoryId: categoryId === SPLIT ? null : categoryId,
+  autoFillAmount: 0,
+  autoFillMemo: null,
+  targetAccountId: null,
+  isTombstone: false,
+});
+
 /** The fields' view of `replica`, for the step named `seed`: a payee the step creates is named from the seed, never at random. */
 export function context(replica: Editing, seed = ''): Ctx {
   const live = (id: string) => {
@@ -939,16 +952,7 @@ export function context(replica: Editing, seed = ''): Ctx {
       let id = idFromSeed(seed);
       while (replica.entities.has(id)) id = idFromSeed(`${seed}#${++n}`);
       byName.set(name.toLowerCase(), id);
-      replica.write(id, {
-        entityType: 'payee',
-        name,
-        enabled: !RESERVED_IMPORT_PAYEES.has(name),
-        autoFillCategoryId: categoryId === SPLIT ? null : categoryId,
-        autoFillAmount: 0,
-        autoFillMemo: null,
-        targetAccountId: null,
-        isTombstone: false,
-      });
+      replica.write(id, newPayee(name, categoryId));
       return id;
     },
   };

@@ -250,7 +250,9 @@ export function scheduleFacts(c: Ctx, change: ScheduleChange, ids: Ids, money: (
       ? []
       : (() => {
           const before = FIELDS.lines.read(c, id) ?? [];
-          return FIELDS.lines.same(before, lines, c) ? [] : [{ key: id, field: 'lines', before, after: lines } as Fact];
+          return FIELDS.lines.same(before, lines, c) && !lines.some((l) => l.payee !== undefined)
+            ? []
+            : [{ key: id, field: 'lines', before, after: lines } as Fact];
         })();
   if (unsplitting) facts.unshift(...lineFact);
   else facts.push(...lineFact);

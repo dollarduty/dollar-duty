@@ -5,11 +5,11 @@
 import { type FlagNames, flagNameChanges, liveFlagNames } from '../../core/flag-names';
 import { chosenLook, lookOfCulture, type NumberLook, sameLook } from '../../core/number-look';
 import { type Entries, type EntriesKind, laterVersion, readEntries, readRules, writeEntries } from '../../sync';
-import { enteredLinePayees } from '../view';
+import { enteredLinePayees, withWaiting } from '../view';
 import type { Desk } from './desk';
 import { settingsToWrite } from './kept-settings';
 
-/** The kinds that are only taken in after a sync. Settings and schedules have their own ways below. */
+/** The kinds that are only taken in after a sync. Settings, schedules and split payees have their own ways below. */
 const PLAIN = [
   'targets',
   'views',
@@ -97,17 +97,32 @@ export function createSideFiles(desk: Desk) {
   }
 
   /**
-   * Keeps what the lines of entered schedules took from them (enteredLinePayees), before the schedule changes. They show
-   * it already, so nothing is said when it can't be written: the next sync tries again.
+   * The payees split lines have of their own, then those chosen here that the files lack are written, with what the lines
+   * of entered schedules took from them (enteredLinePayees), before the schedule changes. As with the settings: not
+   * written, they still show here, and the next sync tries again.
    */
-  async function keepEntered(at: string) {
+  async function refreshLines(at: string) {
     const g = generation();
+    const found = await readEntries(env.folder, at, 'lines').catch(() => null);
+    if (!found || g !== generation()) return;
+    if ('unknown' in found) return tell(at, laterVersion('lines'));
+    const waiting = read(at).linesWaiting ?? {};
     const entities = synced.entities(at);
     const device = storage.devices.deviceGUID(at);
-    const changes = entities ? enteredLinePayees(entities.values(), read(at).lines) : {};
-    if (!device || !Object.keys(changes).length) return;
-    const lines = await write(at, device, 'lines', changes).catch(() => null);
-    if (lines && g === generation()) save(at, { ...read(at), lines });
+    const held = withWaiting(found.entries, waiting, desk.now());
+    const changes = { ...(entities && enteredLinePayees(entities.values(), held)), ...waiting };
+    const written =
+      device && Object.keys(changes).length ? await write(at, device, 'lines', changes).catch(() => null) : null;
+    if (g !== generation()) return;
+    const rec = read(at);
+    // One chosen while this was writing still waits.
+    const still = Object.entries(rec.linesWaiting ?? {}).filter(
+      ([id, payee]) => !written || JSON.stringify(payee) !== JSON.stringify(waiting[id]),
+    );
+    const linesWaiting = still.length ? Object.fromEntries(still) : undefined;
+    const lines = withWaiting(written ?? found.entries, linesWaiting ?? {}, desk.now());
+    if (!rec.linesWaiting && JSON.stringify(rec.lines ?? {}) === JSON.stringify(lines)) return;
+    if (save(at, { ...rec, lines, linesWaiting }).saved) emit(at);
   }
 
   /**
@@ -156,7 +171,7 @@ export function createSideFiles(desk: Desk) {
       if (!at) return null;
       await refreshRules(at);
       for (const kind of PLAIN) await refresh(at, kind);
-      await keepEntered(at);
+      await refreshLines(at);
       await refreshSettings(at);
       return refreshSchedules(at);
     },

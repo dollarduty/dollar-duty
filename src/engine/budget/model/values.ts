@@ -48,6 +48,11 @@ export interface Line {
    * `<line>_T_<n>`. Its category stays only when the money leaves the budget, as a transfer's does.
    */
   transferAccountId?: string;
+  /**
+   * A payee of the line's own, null for the transaction's; absent leaves it as it is. Kept beside the budget, never in it:
+   * YNAB 4's lines have no place for one (changes/line-payees.ts).
+   */
+  payee?: { id: string | null; name: string } | null;
 }
 
 /** An account as the person adds it. Its starting balance is a transaction of its own. */
@@ -114,6 +119,8 @@ export interface Values {
   categoryDeleted: boolean;
   masterDeleted: boolean;
   payeeName: string;
+  /** A payee made for a split's line; null before. It stays when the change is undone, as a transaction's does. */
+  payeeMade: { name: string; categoryId: string | null } | null;
   /** Listed and autofilled: desktop's "Show in list". */
   payeeEnabled: boolean;
   /** Combined into the payee named, as desktop combines payees; never brought back. */

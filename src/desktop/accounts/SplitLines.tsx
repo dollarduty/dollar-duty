@@ -6,15 +6,22 @@ import { useCurrency, useViewNow, useViewPart } from '../data/context';
 import type { Account } from '../../engine/budget/model';
 import type { LinePayees } from '../../engine/budget/view';
 import { amountText, typedAmount } from '../../engine/edit';
-import { amountLeft, categoryLabel, type RegisterLists, type SplitDraft, type SplitLine } from '../model/register';
+import {
+  amountLeft,
+  categoryLabel,
+  type PayeePick,
+  type RegisterLists,
+  type SplitDraft,
+  type SplitLine,
+} from '../model/register';
 import { Money } from '../ui/Money';
-import { CategoryCell, TextCell } from '../ui/cell-editors';
-import { type Field, LineTransferCell, openBelow } from './cells';
+import { CategoryCell, PayeeCell, TextCell } from '../ui/cell-editors';
+import { type Field, openBelow } from './cells';
 import { type Columns, useColumns } from './columns';
 import { MemoText } from './MemoText';
 import { Button, Icon, type Move, Stack, Text } from '../kit';
 
-type LineSet = Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>;
+type LineSet = Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId' | 'payee'>>;
 
 /** Key handlers for each row drawn, from the row they are part of (the new-transaction row's Escape). */
 type RowKeys = Pick<HTMLAttributes<HTMLTableRowElement>, 'onKeyDown' | 'onKeyDownCapture'>;
@@ -97,12 +104,29 @@ function shownOf(line: SplitLine, accountId: string, view: RegisterLists & { lin
     /** The account it transfers to, as its payee cell says it. */
     to: other ? `Transfer : ${other.name}` : '',
     /** The payee it has of its own. */
-    own: (line.id && view.linePayees[line.id]?.name) || '',
+    own: line.payee !== undefined ? (line.payee?.name ?? '') : (line.id && view.linePayees[line.id]?.name) || '',
     needsCategory,
     category,
     label: needsCategory
       ? categoryLabel({ categoryId: line.categoryId, category, split: false, transferAccountId: null }, categories)
       : category,
+  };
+}
+
+/** What picking `pick` for a line changes: its transfer, or its own payee; none goes by the transaction's. */
+function payeeSet(
+  pick: PayeePick | null,
+  now: { to: string | null; own: string },
+  accounts: RegisterLists['accounts'],
+  accountId: string,
+): LineSet {
+  const to = pick && 'transferTo' in pick ? pick.transferTo : null;
+  const payee = pick && 'payee' in pick ? pick.payee : null;
+  // A line to another account of the budget has no category.
+  const keepsCategory = !to || (onBudget(accounts, accountId) && accounts.find((a) => a.id === to)?.onBudget === false);
+  return {
+    ...(to !== now.to && { transferAccountId: to, ...(!keepsCategory && { categoryId: null }) }),
+    ...(!to && (payee?.name ?? '') !== now.own && { payee }),
   };
 }
 
@@ -240,15 +264,13 @@ function LineRow({
       <td />
       {columns.check && <td />}
       {cell('payee', to || own || <span style={{ color: 'var(--d-muted)' }}>{payee}</span>, (here) => (
-        <LineTransferCell
-          initial={to}
+        <PayeeCell
+          initial={to || own}
           accountId={accountId}
-          onPick={(id, move) => {
-            const { accounts } = viewNow();
-            const target = id ? accounts.find((a) => a.id === id) : undefined;
-            const keepsCategory = !id || (onBudget(accounts, accountId) && target?.onBudget === false);
-            if (id !== (line.transferAccountId ?? null))
-              onEdit({ transferAccountId: id, ...(!keepsCategory && { categoryId: null }) });
+          transfers
+          onPick={(pick, move) => {
+            const set = payeeSet(pick, { to: line.transferAccountId ?? null, own }, viewNow().accounts, accountId);
+            if (Object.keys(set).length) onEdit(set);
             go('payee', move, here());
           }}
           onCancel={cancel}

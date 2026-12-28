@@ -3,6 +3,7 @@
 // earlier versions of this app left behind. No clock, no browser, no state of its own: the session builds
 // these over the origin's localStorage.
 import { emptyLog, type Log } from '../changes';
+import type { WaitingLinePayees } from '../view';
 import type { WaitingSettings } from './kept-settings';
 import type { Rules } from '../../core/math';
 import type { Entries } from '../../sync';
@@ -34,6 +35,8 @@ export interface PhoneRecord {
   flags?: Entries;
   /** Every device's payees of split lines, merged, the same way. */
   lines?: Entries;
+  /** Those chosen here and not in the budget's files yet (`lines` has them already): the next sync writes them. */
+  linesWaiting?: WaitingLinePayees;
   /** Every device's number formats, merged, as the budget's formats files said at the last sync or this phone last wrote them. */
   formats?: Entries;
   /**

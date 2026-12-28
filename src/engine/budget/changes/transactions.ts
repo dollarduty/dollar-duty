@@ -16,6 +16,7 @@ import {
   transaction,
 } from './records';
 import type { Ctx, Done, Draft, Fact, Field, Line, ScheduleDraft, Values } from '../model';
+import { withOwn } from './line-payees';
 import { creates } from './log';
 import { scheduleFacts } from './scheduling';
 
@@ -215,7 +216,7 @@ export const transactionChanges: Handlers<TransactionChanges> = {
         ? []
         : (() => {
             const before = FIELDS.lines.read(c, id) ?? [];
-            return FIELDS.lines.same(before, lines, c)
+            return FIELDS.lines.same(before, lines, c) && !lines.some((l) => l.payee !== undefined)
               ? []
               : [{ key: id, field: 'lines', before, after: lines } as Fact];
           })();
@@ -379,7 +380,7 @@ export const transactionChanges: Handlers<TransactionChanges> = {
   },
 
   toSchedule(work, change) {
-    const { c, isNew, money, ids } = work;
+    const { c, isNew, money, ids, own } = work;
     const e = transaction(c, change.toSchedule);
     if (!e || !isDate(change.today)) return unchanged();
     // The other side of a split's line moves with its split.
@@ -402,7 +403,7 @@ export const transactionChanges: Handlers<TransactionChanges> = {
       memo: row.memo,
       flag: row.flag,
       frequency: change.move ? 'Once' : 'Monthly',
-      ...(row.lines?.length && { lines: row.lines }),
+      ...(row.lines?.length && { lines: withOwn(row.lines, own) }),
     };
     const out = scheduleFacts(c, { addSchedule: draft }, ids, money);
     if (!('facts' in out)) return unchanged(out.done);

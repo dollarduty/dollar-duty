@@ -171,11 +171,13 @@ export function rowInput(row: NewRow, currency: Pick<Currency, 'parse'>): Transa
     flag: null,
     lines: row.lines
       ? row.lines.map((l) => ({
-          id: null,
+          // A schedule's own lines keep theirs; a new transaction's have none.
+          id: l.id,
           categoryId: l.categoryId,
           amount: l.amount,
           memo: l.memo,
           transferTo: l.transferAccountId ?? null,
+          ...(l.payee !== undefined && { payee: l.payee }),
         }))
       : null,
   };
@@ -312,7 +314,7 @@ export function removeLine(d: SplitDraft, index: number): SplitDraft {
 export function editLine(
   d: SplitDraft,
   index: number,
-  set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>,
+  set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId' | 'payee'>>,
 ): SplitDraft {
   return { ...d, lines: d.lines.map((l, i) => (i === index ? { ...l, ...set } : l)) };
 }
@@ -324,7 +326,7 @@ export function editLine(
 export function lineEdit(
   d: SplitDraft,
   index: number,
-  set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId'>>,
+  set: Partial<Pick<SplitLine, 'categoryId' | 'amount' | 'memo' | 'transferAccountId' | 'payee'>>,
   currency: Pick<Currency, 'digits' | 'sign'>,
 ): SplitDraft {
   const next = editLine(d, index, set);

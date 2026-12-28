@@ -18,6 +18,7 @@ export {
   ruleMatches,
   transferCounts,
 } from './importing';
+export { linePayeesAfter } from './line-payees';
 export { apply, creations, emptyLog, fold, type Ids, type Log, settle } from './log';
 export { previewImport } from './matching';
 export { type Autofill, DESKTOP_AUTOFILL, payeeNameProblem, RULE_OPERATORS } from './payees';

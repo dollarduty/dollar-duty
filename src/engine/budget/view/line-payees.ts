@@ -9,6 +9,8 @@ export interface KeptLinePayee {
   payeeId: string;
   name: string;
 }
+/** Payees chosen on this device and not in the budget's files yet, by line. */
+export type WaitingLinePayees = Record<string, KeptLinePayee | null>;
 /** The lines that have a payee of their own, by the line's id. */
 export type LinePayees = Readonly<Record<string, { id: string; name: string }>>;
 
@@ -88,3 +90,9 @@ export function linePayeesOf(entities: Iterable<Entity>, entries: Entries | unde
   }
   return out;
 }
+
+/** What is kept with what this device chose and hasn't written yet (`waiting`, by line; null for none of its own). */
+export const withWaiting = (entries: Entries | undefined, waiting: WaitingLinePayees, stamp: string): Entries => ({
+  ...entries,
+  ...Object.fromEntries(Object.entries(waiting).map(([id, value]) => [id, { value, stamp, by: '' }])),
+});
