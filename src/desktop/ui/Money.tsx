@@ -22,7 +22,7 @@ export const Money = memo(function Money({
   const red = colored && sign < 0;
   const color = red ? 'var(--d-neg-text)' : faded ? 'var(--d-zero-text)' : undefined;
   return (
-    // .neg: in dark a red figure sits on the red pill's fill (budget.css), so it never reads as the coral accent.
+    // .neg: in dark a red figure sits on the red pill's fill (budget.css), so it never reads as the accent.
     <span
       className={red ? 'money neg' : 'money'}
       style={{ fontVariantNumeric: 'tabular-nums', whiteSpace: 'nowrap', ...(color && { color }), ...style }}

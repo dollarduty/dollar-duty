@@ -2,9 +2,8 @@
  * The desktop's design tokens: the only file in the desktop that writes a colour. In light, a
  * nYNAB user's frame: a navy sidebar, a white page and cards with warm stone-grey bands and lines,
  * lime and salmon money pills; in dark, Ink Black. Thin progress lines and one accent for all you can press: navy in
- * light, a coral in dark (a navy tint, lightened to
- * read, would be a pale lavender that passed for text). Duty Orange for warnings in light, amber in dark; dark's red figures
- * sit on their pill, apart from the coral. What is chosen (a picked row, a selected one, a chip that is on) is lavender
+ * light, a periwinkle in dark (full enough in colour not to pass for text). Duty Orange for warnings in light, amber in dark; dark's red figures
+ * sit on their pill, apart from the accent. What is chosen (a picked row, a selected one, a chip that is on) is lavender
  * in light and Note Sage in dark, as each theme's sidebar marks its chosen page.
  * test/desktop/theme-roles.test.ts holds these apart, and the Desktop/Theme roles story shows them. Desktop
  * only: the phone keeps its tokens (src/styles/tokens-shared.css); the words stay the same in both.
@@ -34,7 +33,7 @@
 
   /* The ramps: neutral (light steps lean to Paper Cream and Bone, dark ones to Ink Black), the light theme's fixed
      colours (palette.ts: c its neutrals and text, b the sidebar's navy, l its lime, y its yellow and p its red money), the
-     light's accent (i) from palette.ts's navy accent, dark's (u) from its coral, warnings (o) from Duty Orange,
+     light's accent (i) from palette.ts's navy accent, dark's (u) from its periwinkle, warnings (o) from Duty Orange,
      sage for quiet fills only (never text), green from the palette's positive and red from its negative, all on one
      lightness ladder. Then the colours that name a thing rather than a level: the charts' series (text never wears
      them), the six flags in the phone's colours (the same in both themes, so a flag looks alike on both views), and
@@ -78,20 +77,20 @@
   --d-i-31: oklch(31% 0.057 275.7);
   --d-i-26: oklch(26% 0.041 275.7);
   --d-i-18: oklch(18% 0.035 275.7);
-  --d-u-95: oklch(95% 0.016 39.2);
-  --d-u-90: oklch(90% 0.033 39.2);
-  --d-u-84: oklch(84% 0.071 39.2);
-  --d-u-79: oklch(79% 0.125 39.2);
-  --d-u-74: oklch(74% 0.118 39.2);
-  --d-u-68: oklch(68% 0.102 39.2);
-  --d-u-60: oklch(60% 0.105 39.2);
-  --d-u-56: oklch(56% 0.098 39.2);
-  --d-u-52: oklch(52% 0.091 39.2);
-  --d-u-48: oklch(48% 0.084 39.2);
-  --d-u-44: oklch(44% 0.077 39.2);
-  --d-u-31: oklch(31% 0.036 39.2);
-  --d-u-26: oklch(26% 0.026 39.2);
-  --d-u-18: oklch(18% 0.022 39.2);
+  --d-u-95: oklch(95% 0.013 277.9);
+  --d-u-90: oklch(90% 0.027 277.9);
+  --d-u-84: oklch(84% 0.057 277.9);
+  --d-u-79: oklch(79% 0.107 277.9);
+  --d-u-74: oklch(74% 0.095 277.9);
+  --d-u-68: oklch(68% 0.083 277.9);
+  --d-u-60: oklch(60% 0.085 277.9);
+  --d-u-56: oklch(56% 0.079 277.9);
+  --d-u-52: oklch(52% 0.074 277.9);
+  --d-u-48: oklch(48% 0.068 277.9);
+  --d-u-44: oklch(44% 0.062 277.9);
+  --d-u-31: oklch(31% 0.029 277.9);
+  --d-u-26: oklch(26% 0.021 277.9);
+  --d-u-18: oklch(18% 0.018 277.9);
   --d-s-93: oklch(93% 0.022 141.5);
   --d-s-31: oklch(31% 0.028 141.5);
   --d-s-36: oklch(36% 0.03 141.5);
@@ -224,7 +223,7 @@
   --d-side-text-2: light-dark(var(--d-n-89), var(--d-n-84));
   /* A command in the sidebar (Add account, a fold arrow, the pencil): the accent, but in light, where the accent is the
      sidebar's own navy, its cream text. */
-  --d-side-press: light-dark(var(--d-n-97), var(--d-u-79));
+  --d-side-press: light-dark(var(--d-n-97), var(--d-n-84));
   /* An overdrawn account or card in the sidebar, as YNAB flags it: in light a white pill, red figures, on the navy. In
      dark the overspent pill's red and white: a white pill was the brightest thing on the screen (16:1 on the sidebar, brighter than
      its text) and glared. In dark the pill stands out by its colour, not by its light
@@ -255,7 +254,9 @@
   --d-disabled: light-dark(var(--d-n-72), var(--d-n-off));
 
   /* The accent, everything you can press: --d-accent for text and edges, --d-accent-fill under --d-on-accent for a
-     primary button. Navy in light; the coral in dark, at its full colour, to tell from the cream text. */
+     primary button. Navy in light; its periwinkle relative in dark. --d-tool is a plain icon's or small tool's ink: the
+     accent in light, the quiet text's in dark, where colour is kept for buttons, links and what is on. */
+  --d-tool: light-dark(var(--d-i-52), var(--d-n-84));
   --d-accent: light-dark(var(--d-i-52), var(--d-u-79));
   --d-accent-fill: light-dark(var(--d-i-56), var(--d-u-79));
   --d-on-accent: light-dark(var(--d-n-white), var(--d-u-18));
@@ -314,8 +315,7 @@
   --d-avail-neg-ink: light-dark(var(--d-p-pill-text), var(--d-n-white));
   --d-avail-pos-fg: light-dark(var(--d-l-pill-text), var(--d-g-84));
   --d-atb-figure-bg: light-dark(var(--d-l-atb), var(--d-n-band));
-  /* A warning: a sync that needs you, a file that will not read. Duty Orange in light; amber in dark, where Duty Orange
-     is the coral accent's own hue. */
+  /* A warning: a sync that needs you, a file that will not read. Duty Orange in light; amber in dark. */
   --d-warn-bg: light-dark(var(--d-o-95), var(--d-a-32));
   --d-warn-fg: light-dark(var(--d-o-44), var(--d-a-90));
   --d-warn-line: light-dark(var(--d-o-74), var(--d-a-70));
@@ -417,6 +417,7 @@
     --d-text-2: CanvasText;
     --d-muted: CanvasText;
     --d-disabled: GrayText;
+    --d-tool: LinkText;
     --d-accent: LinkText;
     /* A primary button is the system's own button: the system draws a Canvas backplate behind text, so a label in
        ButtonFace on a ButtonText fill would vanish into it. */

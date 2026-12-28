@@ -1,4 +1,4 @@
-// The phone and the desktop press in one colour: the navy's tint in light, the coral in dark (MORE.coral). In dark
+// The phone and the desktop press in one colour: the navy's tint in light, the periwinkle in dark (MORE.darkAccent). In dark
 // nothing that means something else on the phone, a red figure or a chart's other pieces, may be taken for it.
 import { describe, expect, it } from 'vitest';
 import { parseColour, type Rgba, rgbaToOklch } from '../../src/theme/colour';
@@ -21,7 +21,9 @@ describe("the phone's accent", () => {
     ['dark', '--d-u-79'],
     ['moreDark', '--d-u-79'],
   ] as const)('is of the desktop’s hue in %s', (theme, accent) => {
-    expect(Math.abs(hue(colour(phone[theme], '--ios-tint')) - hue(colour(desktop, accent)))).toBeLessThan(4);
+    // Increase Contrast writes only what differs from its theme.
+    const tint = colour(phone[theme].has('--ios-tint') ? phone[theme] : phone.dark, '--ios-tint');
+    expect(Math.abs(hue(tint) - hue(colour(desktop, accent)))).toBeLessThan(4);
   });
 
   // --money-neg-on-dark is written once, at the root, with light's.

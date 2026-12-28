@@ -1,8 +1,8 @@
 // What the desktop's colour roles (src/desktop/look.css) must keep apart, in each theme, beyond text contrast: a
 // change of accent or of a fill can pass every contrast check and still break a look. A navy accent,
 // lightened to read on Ink Black, is a pale lavender that passes for text, and a picked row in dark lavender reads as a
-// muddy purple beside the dark sidebar's sage: these rules fail on both. Dark's accent is a coral, so its red figures,
-// close to it, sit on their pill (PILLED_IN_DARK).
+// muddy purple beside the dark sidebar's sage: these rules fail on both. Dark's accent is a fuller periwinkle, which passes. Dark's
+// red figures sit on their pill (PILLED_IN_DARK).
 //
 // One set of rules, run twice: test/desktop/theme-roles.test.ts on the tokens as written, and the Desktop/Theme roles
 // story on the colours the browser draws, both themes side by side. Plain functions on colours, no imports but the maths.
@@ -31,7 +31,7 @@ export const MEANING = [
   '--d-warn-fg',
 ] as const;
 /** Red in dark, which is never drawn bare as a figure: it sits on --d-neg-bg (budget.css, a red figure in dark), so a
- *  fill and not its hue tells it from the coral accent, and it is not held apart from the accent by colour. Words in it
+ *  fill and not only its hue tells it from the accent, and it is not held apart from the accent by colour. Words in it
  *  (an error, "overspent") say what they are. */
 export const PILLED_IN_DARK = ['--d-neg-text', '--d-neg-fg'] as const;
 /** What is chosen: a selected row, the row being entered, a chip or option that is on; and the budget's picked row. */
@@ -66,8 +66,8 @@ export const LIMITS = {
   /** How far a pressable colour stands from money's colours. Duty Orange would sit 0.067 off the old dark red figures. */
   apart: 0.12,
   /** Or, nearer than `apart` to a text colour, how much more colourful it is. Lightness ΔE alone misjudges this: navy's
-   *  dark lavender sat 0.112 off the cream captions and read as text (0.045 more chroma); the coral sits 0.105 off them
-   *  and reads as a colour (0.095 more). */
+   *  dark lavender sat 0.112 off the cream captions and read as text (0.045 more chroma); the coral after it sat 0.105 off them
+   *  and read as a colour (0.095 more). */
   textChromaGap: 0.08,
   /** A chosen fill shows on the surfaces it sits on. */
   chosenShows: 1.1,

@@ -656,7 +656,7 @@ table.dd-budget thead.dd-head :is(th, td) {
   vertical-align: bottom;
 }
 /* The app's toolbar tool (budget's Undo, Redo, Recent Moves, search and views menu, and the registers', reports' and
-   dialogs' tools): a bare button a control tall in the accent, its icon and word 4px apart. Disabled takes the kit's
+   dialogs' tools): a bare button a control tall in a tool's ink, its icon and word 4px apart. Disabled takes the kit's
    fainter colour. */
 .dd-tool {
   display: inline-flex;
@@ -665,7 +665,7 @@ table.dd-budget thead.dd-head :is(th, td) {
   min-height: 0;
   height: var(--k-control);
   padding: 0 6px;
-  color: var(--d-accent);
+  color: var(--d-tool);
   white-space: nowrap;
 }
 /* The corner closes the names' frame at the top: the same thin line as the names' sides and the month cards' top. It
@@ -731,8 +731,10 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   width: 28px;
   height: 28px;
   border-radius: 6px;
-  /* A quiet white in dark, where the accent on the tray is too loud. */
-  color: light-dark(var(--d-accent), var(--d-text-2));
+  color: var(--d-text-2);
+}
+.dd-names-head .dd-rows-control button:focus-visible {
+  outline-color: var(--d-text-2);
 }
 .dd-names-head .dd-rows-control button[aria-pressed='true'] {
   background: var(--d-card);
@@ -821,8 +823,8 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   display: flex;
   margin-inline-end: auto;
   align-items: center;
-  /* The accent, as every control is; Undo and Redo with nothing to do take the kit's disabled colour. */
-  color: var(--d-accent);
+  /* A tool's ink; Undo and Redo with nothing to do take the kit's disabled colour. */
+  color: var(--d-tool);
 }
 
 /* Undo's arrow points back along the reading line, so right-to-left turns both arrows round, as macOS does. */
@@ -836,7 +838,7 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   padding-inline: 6px;
   min-height: 0;
   height: var(--k-control);
-  color: var(--d-accent);
+  color: var(--d-tool);
   font-size: var(--fs-small);
   white-space: nowrap;
 }
@@ -957,9 +959,9 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   height: 28px;
   border-radius: 6px;
 }
-/* The year's menu and the arrows in the accent, as every control is; the months are choices, marked by their fill. */
+/* The year's menu and the arrows in a tool's ink; the months are choices, marked by their fill. */
 .dd-strip :is(.dd-strip-year, .dd-strip-arrow, .dd-strip-today):not([data-disabled]) {
-  color: var(--d-accent);
+  color: var(--d-tool);
 }
 /* The year and its months are one piece: only the year's own padding sits between it and January, no
    margin and no slack from a fixed width. Digits of equal width, so every year is as wide as the next and turning to
@@ -1137,10 +1139,10 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   /* The tools' glyphs end on the Available column's figures below (--dd-avail-edge, less the buttons' own 5px). */
   padding-inline-end: calc(var(--dd-avail-edge) - 5px);
 }
-/* Bolt and note in the accent, as every control is. The accent says "press", not "there is a note": a month with a
+/* Bolt and note in a tool's ink. It says "press", not "there is a note": a month with a
    note shows a dot at the icon's corner. */
 .dd-month-tools .k-btn:not([data-disabled]) {
-  color: var(--d-accent);
+  color: var(--d-tool);
 }
 .dd-month-note:not([data-empty]) {
   position: relative;
@@ -1470,13 +1472,13 @@ table.dd-budget tr.dd-empty-row > :is(td, th) {
 }
 
 /* A name's chevron and a group's +: Actual's bare buttons, hidden until the row is hovered (or the button has keyboard
-   focus, or its menu is open), then the kit's state layer under the pointer so each reads as a button: the accent
-   seen through, so it shows on a group's band and on a category's white row, light or dark. */
+   focus, or its menu is open), then the kit's state layer under the pointer so each reads as a button: the quiet
+   text colour seen through, so it shows on a group's band and on a category's white row, light or dark. */
 table.dd-budget .k-btn-bare.dd-name-btn {
   flex-shrink: 0;
   margin-inline-start: 2px;
   padding: 4px;
-  color: var(--d-accent);
+  color: var(--d-text-2);
   opacity: 0;
 }
 table.dd-budget [data-name-row]:hover .k-btn-bare.dd-name-btn,
@@ -2127,9 +2129,8 @@ mark.dd-found {
   color: var(--d-disabled);
 }
 
-/* A red figure drawn bare (no pill of its own) in dark sits on the red pill's fill. Dark's coral accent and its
-   red figures are close in colour (ΔE under 0.1, and closer still to a red-green colour-blind eye), so the fill,
-   not the hue, says "short" and a figure never reads as a link (src/theme/look-rules.ts, PILLED_IN_DARK).
+/* A red figure drawn bare (no pill of its own) in dark sits on the red pill's fill. The fill,
+   not only the hue, says "short" and a figure never reads as a link (src/theme/look-rules.ts, PILLED_IN_DARK).
    Light's red figures are a deep red far from the navy accent and stay bare. The negative inline margin keeps the
    figure on its column's edge; it is written at no specificity, so a figure placed by its own margin (the sidebar's,
    pushed to the row's end by an auto margin) stays where it is. Words in red (an error, "overspent") carry their

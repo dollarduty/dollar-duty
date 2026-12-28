@@ -18,10 +18,10 @@ export const BRAND = {
   /** Ink Black: text, and the dark page. */
   navy: '#111111',
   /** Duty Orange: the brand's mark and pictures, light's warnings and the second chart series. Never on
-   *  something you can press in light, whose accent is navy; dark's coral accent is of its hue. */
+   *  something you can press in light, whose accent is navy, nor in dark, whose accent is a periwinkle. */
   orange: '#e2531b',
   /** The accent, in both views: everything you can press, the focus ring and a control that is on. Dark
-   *  takes MORE.coral instead, in both views. What is chosen is a soft fill of it in light, Note Sage in dark
+   *  takes MORE.darkAccent instead, in both views. What is chosen is a soft fill of it in light, Note Sage in dark
    *  (--d-selected, --d-pick-bg).
    *  A brighter tint of the sidebar's navy, as YNAB's one blue: apart from the red and amber money pills. Links and buttons take a deeper or lighter step of its hue that reads. */
   accent: '#4b4fcc',
@@ -52,13 +52,11 @@ export const MORE = {
   /** The cool shadow under light's floating cards. */
   dusk: '#1d2433',
   /**
-   * The accent in dark, in both views (the desktop's u ramp, the phone's tint): everything you can press there. A coral,
-   * picked over the saturated blue (a navy tint light enough to read on Ink Black is a pale lavender that
-   * passes for text). It is drawn at full colour (derive.ts, u), so it stays apart from the cream text; dark's red figures
-   * are deeper and redder on the phone and sit on their pill on the desktop, and dark's warnings are amber, so none is
-   * taken for it. test/desktop/theme-roles.test.ts and test/theme/phone-accent.test.ts hold this.
+   * The accent in dark, in both views (the desktop's u ramp, the phone's tint): everything you can press there. A soft
+   * periwinkle, the navy accent's lighter relative; the coral before it glowed on Ink Black. It is drawn at full colour (derive.ts, u), so it stays apart from the cream text, and its hue from the red
+   * and amber of money. test/desktop/theme-roles.test.ts and test/theme/phone-accent.test.ts hold this.
    */
-  coral: '#ea9072',
+  darkAccent: '#a3acee',
   /** The desktop's first chart series (its second is Duty Orange). */
   blue: '#2978d6',
   /** Income in the phone's Reports, and a banknote. */
@@ -133,8 +131,8 @@ function shades(brand: Brand, money: Money, more: More) {
     reflect: {
       t2: { light: income, dark: incomeDark },
       t3: { light: shade(amber, 0.129, 1.055, 2), dark: shade(amber, 0.43, 1.03, 13) }, // #d28a12, #e9b341
-      /** Dark's is a periwinkle: a red there would read as the coral tint, the first piece. */
-      t4: { light: debts, dark: shade(accent, 0.5, 0.68) }, // #98a6ff
+      /** Dark's is a soft red: a periwinkle there would read as the tint, the first piece. */
+      t4: { light: debts, dark: shade(red, 0.225, 0.697) }, // #e17469
       t5: { light: more.sky, dark: shade(more.sky, 0.4, 1.01, -4) }, // #5fc1e3
       incomeText: { light: shade(income, -0.175, 0.876, -1.7), dark: incomeDark }, // #1d7a50
       debts: { light: debts, dark: shade(red, 0.225, 0.697) }, // #e17469

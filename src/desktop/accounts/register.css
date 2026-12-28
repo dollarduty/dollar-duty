@@ -495,7 +495,7 @@ button.dd-filter-chip-body {
   padding-inline-end: 2px;
   border: 0;
   background-color: transparent;
-  color: var(--d-accent);
+  color: var(--d-tool);
   cursor: pointer;
 }
 .dd-filter-chip-body:focus-visible,

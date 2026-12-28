@@ -546,7 +546,7 @@ describe('APCA lightness contrast', () => {
     ...['--d-text-2', '--d-muted', '--d-zero-text', '--d-inflow', '--d-neg-text'].flatMap((fg) =>
       SURFACES_D.map((bg) => ({ fg, bg, min: 60 })),
     ),
-    // The accent: dark's coral at its full colour is Lc 58 on a picked row, 59.8 on a band (2026-12-07). Its links and
+    // The accent: dark's coral, before the periwinkle, was Lc 58 on a picked row (2026-12-07). Its links and
     // buttons are medium weight and WCAG 2 holds at 5.4:1 or more; Lc 58 still stops a pale lavender or a dim navy.
     ...SURFACES_D.map((bg) => ({ fg: '--d-accent', bg, min: 58 })),
     ...[

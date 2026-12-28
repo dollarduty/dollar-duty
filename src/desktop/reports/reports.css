@@ -562,7 +562,7 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
 /* What the total includes besides plain spending, under the figure as YNAB's info mark. */
 .dd-ring-info {
   pointer-events: auto;
-  color: var(--d-accent);
+  color: var(--d-tool);
 }
 .dd-ring-notes {
   max-inline-size: 340px;

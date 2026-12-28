@@ -54,7 +54,7 @@ for (const theme of ['light', 'dark'] as const)
       const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
       return (h * 60 + 360) % 360;
     };
-    // Light: YNAB's lavender wash. Dark: the sidebar's chosen sage (look.css), green well apart from the coral accent.
+    // Light: YNAB's lavender wash. Dark: the sidebar's chosen sage (look.css), green well apart from the accent.
     const [lo, hi, what] = theme === 'light' ? [200, 290, 'a blue-violet'] : [80, 170, 'a sage green'];
     it(`is ${what}, well apart from the red, amber and accent hues`, () => {
       const h = hue(rgba('--d-pick-bg', t));

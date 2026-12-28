@@ -815,7 +815,7 @@ html:has(.tab-scroller) body {
 }
 
 .views-row svg {
-  color: var(--ios-tint);
+  color: light-dark(var(--ios-tint), var(--pr-text-2));
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1087,7 +1087,7 @@ html:has(.tab-scroller) body {
 .keypad-action svg {
   width: 20px;
   height: 20px;
-  color: var(--ios-tint);
+  color: light-dark(var(--ios-tint), var(--pr-text-2));
 }
 
 /* Desktop's quick budget for the one category: a row of amounts above the keys, scrolled sideways when they don't fit. */

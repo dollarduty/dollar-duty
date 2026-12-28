@@ -105,9 +105,12 @@
   min-height: 0;
   padding: 6px;
 }
+.k-icon-btn:where(:not(.k-btn-primary)) {
+  color: var(--d-tool);
+}
 
 /* Chips: one choice of a few (Chips.tsx), and a chip that opens a menu (a Button with .k-chip). A pill with a hairline;
-   the chosen one filled with the chosen fill (--d-selected), its fill growing in. Colours never animate, only the fill's scale
+   the chosen one filled with the hairline's own tint (navy in light, sage in dark), its fill growing in. Colours never animate, only the fill's scale
    and opacity. */
 .k-chips {
   display: flex;
@@ -133,11 +136,12 @@
   height: 22px;
   min-height: 0;
   padding: 0 8px;
-  border: 1px solid var(--d-chip-line);
+  --k-chip-tint: light-dark(color-mix(in oklab, var(--d-accent) 14%, var(--d-selected)), var(--d-selected));
+  border: 1px solid var(--k-chip-tint);
   border-radius: var(--d-radius-pill);
   background-color: transparent;
-  /* On or off, a chip is a command, so its words are the accent; the chosen one is told by its fill. */
-  color: var(--d-accent);
+  /* Quiet words; the chosen one is told by its fill and its full text colour. */
+  color: var(--d-text-2);
   font: inherit;
   font-weight: var(--fw-medium);
   line-height: var(--lh-none);
@@ -160,7 +164,7 @@
   inset: -1px;
   z-index: -1;
   border-radius: inherit;
-  background: var(--d-selected);
+  background: var(--k-chip-tint);
   opacity: 0;
   transform: scale(0.85);
   transition:
@@ -173,10 +177,15 @@
 }
 .k-chip[data-selected],
 .k-chip[data-on] {
-  border-color: transparent;
   /* Forced colours drop the fill: a line says which is chosen. */
   outline: 2px solid var(--d-mark);
   outline-offset: -2px;
+}
+.k-chip:is([data-selected], [data-on]):not([data-disabled]) {
+  color: var(--d-pick-ink);
+}
+.k-chip:is([data-selected], [data-on]) .k-chip-count:not([data-tone]) {
+  background: var(--d-card);
 }
 .k-chip[data-selected]::before,
 .k-chip[data-on]::before {

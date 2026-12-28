@@ -57,8 +57,8 @@ const button = css({
   padding: '3px 5px',
   borderRadius: 4,
   verticalAlign: 'middle',
-  // A row with no flag: the outline in the accent, as every command is; a flag set has its own colour.
-  '&[data-none]': { color: 'var(--d-accent)' },
+  // A row with no flag: the outline in a tool's ink; a flag set has its own colour.
+  '&[data-none]': { color: 'var(--d-tool)' },
   '&:hover': { backgroundColor: 'var(--d-hover)' },
   '&:focus-visible': { outline: '2px solid var(--d-focus)', outlineOffset: -1 },
 });

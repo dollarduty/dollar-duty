@@ -6,7 +6,7 @@
 // - Light is the desktop's light theme in both views (FIXED.desktopLight, desktopLime, desktopRed): white cells on a
 //   cool grey page, cream bands, lime and salmon money. Dark is the brand's own: the page Ink Black and what sits on
 //   it navy stepped up in lightness. Pressed, band and line colours are a fixed step from them.
-// - A text or figure colour starts at a fixed step from its anchor (the tint from the navy `accent`, or dark's coral, red from `negative`,
+// - A text or figure colour starts at a fixed step from its anchor (the tint from the navy `accent`, or dark's periwinkle, red from `negative`,
 //   inflow from `positive`, …) and is then moved, darker in light and lighter in dark, until it reads on every surface
 //   it is drawn on (look-rules.ts names them): 4.5:1, or 7:1 under Increase Contrast. If it cannot, derive throws and
 //   names the pair, so a palette never ships an unreadable figure.
@@ -125,7 +125,7 @@ const anchors = (p: Palette): Anchors => ({
   navy: lch(p.brand.navy),
   orange: lch(p.brand.orange),
   accent: lch(p.brand.accent),
-  darkAccent: lch(p.fixed.coral),
+  darkAccent: lch(p.fixed.darkAccent),
   sage: lch(p.brand.sage),
   positive: lch(p.money.positive),
   negative: lch(p.money.negative),
@@ -144,7 +144,7 @@ function phoneTheme(p: Palette, theme: Theme, more: boolean): Tokens {
   const { cream, navy, sage, positive, amber, negative } = a;
   const [WHITE, BLACK] = [lch(p.fixed.white), lch(p.fixed.black)];
   const light = theme === 'light';
-  // Dark takes the desktop's own dark accent, a coral. Its red keeps its hue and stays deeper and at full colour, so it never reads as it.
+  // Dark takes the desktop's own dark accent, a periwinkle.
   const accent = light ? a.accent : a.darkAccent;
   const T = more ? CONTRAST.enhanced : CONTRAST.text;
   const LARGE = CONTRAST.large;
@@ -541,8 +541,8 @@ const RAMPS: Record<string, { anchor: keyof Anchors; steps: [L: number, share: n
     anchor: 'accent',
     steps: ladder([0.132, 0.28, 0.481, 0.661, 0.852, 0.868, 0.889, 0.831, 0.772, 0.714, 0.651, 0.302, 0.217, 0.185]),
   },
-  // The dark accent (a coral, MORE.coral): everything you can press in dark. The orange's shares, but its
-  // full colour at 79 and 74, where links and buttons read, so the accent is the coral as picked, not a pale peach.
+  // The dark accent (a periwinkle, MORE.darkAccent): everything you can press in dark. The orange's shares, but its
+  // full colour at 79 and 74, where links and buttons read, so the accent is the colour as picked, not a pale lavender.
   u: {
     anchor: 'darkAccent',
     steps: ladder([0.132, 0.28, 0.6, 1.15, 1, 0.868, 0.889, 0.831, 0.772, 0.714, 0.651, 0.302, 0.217, 0.185]),
@@ -574,7 +574,7 @@ const RAMPS: Record<string, { anchor: keyof Anchors; steps: [L: number, share: n
       [70, 0.9, 22],
     ],
   },
-  // A red figure in dark sits on its pill, so it never reads as the coral dark accent.
+  // A red figure in dark sits on its pill.
   r: {
     anchor: 'negative',
     steps: ladder([0.122, 0.259, 0.437, 0.604, 0.761, 0.904, 0.959, 0.934, 0.909, 0.863, 0.746, 0.365, 0.289, 0.203]),

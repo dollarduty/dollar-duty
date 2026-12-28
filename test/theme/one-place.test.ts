@@ -87,7 +87,7 @@ const FAMILY: Record<Base, string[]> = {
   stone: ['light --pr-text', 'light --pr-line', '--d-c-text', '--d-f-card-line', '--d-viz-0'],
   mist: ['light --ios-grouped-bg', '--d-c-page'],
   dusk: ['light --ios-dusk'],
-  coral: ['dark --ios-tint', '--d-u-79'],
+  darkAccent: ['dark --ios-tint', '--d-u-79'],
   blue: ['--d-viz-1'],
   income: ['light --reflect-t2', 'dark --reflect-t2', 'light --reflect-income-text', 'art launch.light.guy.note'],
   sky: ['light --reflect-t5', 'dark --reflect-t5'],

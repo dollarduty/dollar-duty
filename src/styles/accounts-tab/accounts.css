@@ -435,7 +435,7 @@ button.cleared-dot:disabled {
   padding: 0;
   border: 0;
   background: none;
-  color: var(--ios-tint);
+  color: light-dark(var(--ios-tint), var(--pr-text-2));
 }
 .match-step:disabled {
   opacity: 0.35;

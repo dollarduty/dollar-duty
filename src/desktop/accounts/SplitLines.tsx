@@ -217,7 +217,7 @@ function LineRow({
             aria-label="Remove line"
             title="Remove line"
             onClick={onRemove}
-            style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', color: 'var(--d-accent)' }}
+            style={{ all: 'unset', cursor: 'pointer', display: 'inline-flex', color: 'var(--d-tool)' }}
           >
             <Icon name="close" size={8} />
           </button>

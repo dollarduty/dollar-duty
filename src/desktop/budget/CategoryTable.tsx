@@ -43,7 +43,7 @@ const pastInk = (past: number) => css`
   & > tbody > tr > td.num:nth-child(-n + ${1 + MONEY * past}):not(:focus-within) :is(.dd-avail.neg, .dd-avail.neg *) {
     color: var(--d-neg-text);
   }
-  /* In dark overspent keeps its pill too: bare, its red is close to the coral accent (budget.css, a red figure in dark). */
+  /* In dark overspent keeps its pill too (budget.css, a red figure in dark). */
   :root[data-theme='dark'] & > tbody > tr > td.num:nth-child(-n + ${1 + MONEY * past}):not(:focus-within) .dd-avail.neg {
     background-color: var(--d-neg-bg);
   }

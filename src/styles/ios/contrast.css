@@ -27,7 +27,6 @@
   }
 
   :root[data-theme='dark'] {
-    --ios-tint: #f4997a;
     --ios-secondary-label: rgba(241, 230, 207, 0.714);
     --ios-tertiary-label: rgba(241, 230, 207, 0.58);
     --ios-separator: rgba(164, 164, 164, 0.8);

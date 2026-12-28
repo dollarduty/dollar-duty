@@ -159,7 +159,7 @@ h3 {
   width: 26px;
   height: 26px;
   flex: 0 0 auto;
-  color: var(--ios-tint);
+  color: light-dark(var(--ios-tint), var(--pr-text-2));
 }
 .field-icon.muted-icon {
   color: var(--ios-secondary-label);

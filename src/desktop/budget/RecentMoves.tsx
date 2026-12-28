@@ -91,7 +91,7 @@ const markStyle = css({
   alignItems: 'center',
   // The clock drawn at the box's start, near where it always sat; the rest of the 24px is room to hit.
   paddingInlineStart: MOVES_GLYPH_PAD,
-  color: 'var(--d-accent)',
+  color: 'var(--d-text-2)',
   cursor: 'pointer',
   ':focus-visible': { outline: 'none', boxShadow: 'inset 0 0 0 2px var(--d-focus)', borderRadius: 3 },
 });

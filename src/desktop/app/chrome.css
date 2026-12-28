@@ -714,8 +714,7 @@ button.dd-side-add:focus-visible {
   max-width: 100%;
   padding: 3px 8px;
   font-weight: var(--fw-medium);
-  /* The accent, as everything you can press is. */
-  color: var(--d-accent);
+  color: var(--d-tool);
 }
 /* Over the budget's table, whose corner starts 4px nearer the edge than other pages' content (budget.css .dd-corner-line). */
 .dd-titlebar:has(.dd-strip) .dd-budget-name:first-child {
@@ -734,10 +733,10 @@ button.dd-side-add:focus-visible {
   flex: 0 1 auto;
 }
 
-/* The title bar's controls, worded or icons, in the accent: one colour says "this does something". It stays under the pointer, pressed or open, the kit's state layer darkening it. Enabled
+/* The title bar's controls, worded or icons, in a tool's ink (--d-tool): one colour says "this does something". It stays under the pointer, pressed or open, the kit's state layer darkening it. Enabled
    only: a disabled one keeps the kit's fainter colour, so it still looks unavailable. */
 .dd-titlebar :is(.dd-quiet, .k-icon-btn):not([data-disabled], :disabled) {
-  color: var(--d-accent);
+  color: var(--d-tool);
 }
 /* A toggle that is on (Hide amounts) is selected: the chosen fill (--d-selected). The inspector's button is a plain button,
    never held down: the panel beside it already shows whether it is open. */

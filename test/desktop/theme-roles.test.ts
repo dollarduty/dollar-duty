@@ -64,7 +64,7 @@ describe('in dark, no fill outshines the text', () => {
 });
 
 // The rules catch what they are for: the navy accent's dark side (2026-12-04), and the dark red figures, which drawn
-// bare would read as the coral accent.
+// bare would read as the coral that was dark's accent until 2026-12-28.
 describe('the rules catch the looks they were written against', () => {
   const dark = look('dark');
   const at = (overrides: Look) => checkLook({ ...dark, ...overrides }, 'dark').map((x) => x.rule);
@@ -83,10 +83,10 @@ describe('the rules catch the looks they were written against', () => {
       checkLook({ ...look('light'), '--d-pick-bg': step('oklch(95% 0.025 38.9)') }, 'light').map((x) => x.rule),
     ).toContain('chosen is not money');
   });
-  it('bare, the dark red figures would read as the coral accent', () => {
+  it('bare, the dark red figures would read as the old coral accent', () => {
     // Checked as a theme that draws red bare (light's rules), on dark's colours.
     expect(
-      checkLook(dark, 'light').some(
+      checkLook({ ...dark, '--d-accent': step('oklch(74% 0.118 39.2)') }, 'light').some(
         (x) => x.rule === 'nothing else looks pressable' && x.detail.startsWith('--d-neg-text'),
       ),
     ).toBe(true);

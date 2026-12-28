@@ -19,7 +19,7 @@ const chevron = css({
   alignItems: 'center',
   padding: '0 7px',
   cursor: 'pointer',
-  color: 'var(--d-accent)',
+  color: 'var(--d-text-2)',
   // Shown on the cell's hover, as Actual's chevron is, and while its menu is open.
   opacity: 0,
   '[data-budgeted]:hover > &, &[aria-expanded="true"], &:focus-visible': { opacity: 1 },
