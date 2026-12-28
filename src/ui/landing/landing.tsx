@@ -224,8 +224,8 @@ const FAQ: { q: string; a: ReactNode }[] = [
     q: 'Is it open source?',
     a: (
       <>
-        Yes. The app and its command line are <a href="https://github.com/dollarduty/dollar-duty">on GitHub</a>, under
-        the GNU Affero General Public License, version 3 or later.
+        Not yet. It may be one day, if enough people use it and want the code. The command line is already{' '}
+        <a href="https://www.npmjs.com/package/dollar-duty">on npm</a>, under the MIT license.
       </>
     ),
   },

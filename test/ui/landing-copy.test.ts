@@ -1,8 +1,6 @@
 // @vitest-environment happy-dom
 // The signed-out landing and connect screen: each group can see how to start, the landing keeps its promises short and
 // true, and the privacy page and footer links are in place.
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement } from 'react';
@@ -218,18 +216,14 @@ describe('the landing and connect screen', () => {
     expect(el.querySelectorAll('.landing-questions a[href="/setup-prompt.txt"]')).toHaveLength(2);
   });
 
-  it('says it is free, and open source under the license its packages name', async () => {
+  it('says it is free, and not open source yet, but for the command line', async () => {
     const el = await connectScreen();
     expect(el.textContent).toMatch(/free, with no Dollar Duty account/i);
     const answer = [...el.querySelectorAll('.landing-questions details')]
       .find((d) => d.querySelector('h3')?.textContent === 'Is it open source?')
       ?.querySelector('p');
-    expect(answer?.textContent).toMatch(/^Yes\..*command line.*GNU Affero General Public License, version 3 or later/);
-    for (const file of ['package.json', 'npm/package.json'])
-      expect(JSON.parse(readFileSync(resolve(__dirname, '../..', file), 'utf8')).license, file).toBe(
-        'AGPL-3.0-or-later',
-      );
-    expect(answer?.querySelector('a')?.getAttribute('href')).toBe('https://github.com/dollarduty/dollar-duty');
+    expect(answer?.textContent).toMatch(/^Not yet\..*if enough people use it and want the code.*command line.*MIT/);
+    expect(answer?.querySelector('a')?.getAttribute('href')).toBe('https://www.npmjs.com/package/dollar-duty');
   });
 
   it('adds the questions before the footer and explains how simultaneous edits merge', async () => {
