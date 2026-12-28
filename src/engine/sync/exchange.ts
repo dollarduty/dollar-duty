@@ -79,7 +79,7 @@ export async function exchange<T>(
   io: SyncIO,
   budgetPath: string,
   me: Joining,
-  edit: (replica: Editing, device: Device) => T,
+  edit: (replica: Editing, device: Device) => T | Promise<T>,
   clock: () => number,
   options: {
     snapshot?: boolean;
@@ -167,7 +167,7 @@ export async function exchange<T>(
     if (!mine && !(await register(io, state, replica, device))) continue;
     if (mine && (await topClaim(io, state.dataPath, mine.deviceGUID)) > (who.claim ?? 0))
       throw new ReplacedError(mine.shortDeviceId);
-    const edited = edit(replica, device);
+    const edited = await edit(replica, device);
     const result = await publish(io, state, replica, device, clock);
     if (!result && mine?.knowledge !== formatVV(replica.knowledge))
       await saveDeviceFile(io, state, device, replica, 'write');

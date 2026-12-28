@@ -81,7 +81,7 @@ async function cutAfterUpload(
   flaky.cutNext(cut.where, cut.when);
   await budget.sync();
   expect(budget.view().status).toMatchObject({ kind: 'error', problem: { kind: 'failed', reason: 'network lost' } });
-  return { io, budget };
+  return { io, budget, flaky, origin };
 }
 
 /** Every live entity of a type desktop loads from the folder with `field` set to `value`. */
@@ -198,5 +198,64 @@ describe('a change sent again after a sync was cut off', () => {
     await budget.sync();
     expect(budget.view()).toMatchObject({ waiting: 0, status: { kind: 'ok' } });
     expect(await onDesktop(io, 'transaction', 'memo', 'coffee')).toHaveLength(0);
+  });
+});
+
+describe('what the screens show when the sync after a cut-off one fails too', () => {
+  /** The next sync finds the first change arrived, and its own upload is cut off as the first was. */
+  async function cutAgain(first: (b: Budget) => void, second: (b: Budget) => void) {
+    const at = await cutAfterUpload(first);
+    second(at.budget);
+    at.flaky.cutNext(isDeviceFile, 'before');
+    await at.budget.sync();
+    expect(at.budget.view().status).toMatchObject({ kind: 'error', problem: { reason: 'network lost' } });
+    /** The budget as the app shows it when it is opened again, offline. */
+    const reopened = async () => {
+      at.origin.online = false;
+      const again = createBudget(at.origin.tab());
+      again.open(BUDGET);
+      await vi.waitFor(() => expect(again.view().loaded).toBe(true));
+      return again;
+    };
+    return { ...at, reopened };
+  }
+  const memos = (b: Budget, memo: string) =>
+    b
+      .opened()
+      .search('all', '')
+      .rows.filter((r) => r.memo === memo);
+
+  it('is a deleted transaction brought back once, not beside the one that was deleted', async () => {
+    const rows = (b: Budget) => b.opened().search('all', '').rows.length;
+    let before = 0;
+    const { budget, reopened } = await cutAgain(
+      (b) => {
+        before = rows(b);
+        b.change({ remove: 'T2' });
+      },
+      (b) => b.undoOrRedo(b.view().history[0].id),
+    );
+    expect(rows(budget)).toBe(before);
+    expect(rows(await reopened())).toBe(before);
+    await budget.sync();
+    expect(rows(budget)).toBe(before);
+  });
+
+  it('is the edit that arrived, and money moved counted once', async () => {
+    const groceries = (b: Budget) => b.view().months.find((m) => m.month === '2026-10')?.categories[GROCERIES][0] ?? 0;
+    let before = 0;
+    const move = (b: Budget) => b.change({ move: 10, month: '2026-10', from: DINING, to: GROCERIES });
+    const { budget, reopened } = await cutAgain(
+      (b) => {
+        before = groceries(b);
+        b.change({ edit: 'T2', set: { memo: 'arrived' } });
+        move(b);
+      },
+      (b) => void move(b),
+    );
+    for (const b of [budget, await reopened()]) {
+      expect(memos(b, 'arrived')).toHaveLength(1);
+      expect(groceries(b)).toBe(before + 20);
+    }
   });
 });

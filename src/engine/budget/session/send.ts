@@ -101,10 +101,9 @@ export async function send(
         ports.folder,
         at,
         me,
-        (edit, device) => {
+        async (edit, device) => {
           stillSignedIn();
-          const rec = read(at);
-          const flight = rec.log.flight;
+          const { flight } = read(at).log;
           // Only this device's own counter says whether its upload arrived. After desktop moved the budget to a new data
           // folder this browser is another device, and its old letter may be someone else's: send it again.
           const sameDevice =
@@ -114,7 +113,17 @@ export async function send(
               : flight.deviceGUID === device.deviceGUID);
           // Counters the load itself spent settling conflicts are not the upload's: leave them out.
           const arrived = flight && sameDevice && edit.uploadArrived(flight);
-          const log = arrived ? settle(rec.log, ports.clock()) : { ...rec.log, flight: null };
+          // The steps that arrived leave the log below, so the screens need the budget that holds them, whatever becomes of
+          // this sync. A copy: applying the steps still waiting changes the entities it was read into.
+          const holding = arrived ? structuredClone(edit.entities) : null;
+          if (holding) {
+            await ports.snapshot(at, [...holding.values()]).catch(() => undefined);
+            stillSignedIn();
+          }
+          // Read again: a change can be made while the snapshot is kept.
+          const rec = read(at);
+          const now = ports.clock();
+          const log = arrived ? settle(rec.log, now) : { ...rec.log, flight: null };
           const outcomes = apply(edit, log);
           write(at, {
             ...rec,
@@ -122,7 +131,9 @@ export async function send(
               ...log,
               flight: { device: edit.device, deviceGUID: device.deviceGUID, counter: edit.ownCounter(), outcomes },
             },
+            ...(holding && { lastSyncAt: now }),
           });
+          if (holding) ports.keep(at, now, holding);
         },
         ports.clock,
         {
