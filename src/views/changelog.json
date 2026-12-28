@@ -2,6 +2,12 @@
   "next": [],
   "releases": [
     {
+      "version": "2026.12.28-5",
+      "changes": [
+        { "kind": "new", "text": "The home page is shorter, and says sooner which budgets you can bring and that you sign in with Dropbox." }
+      ]
+    },
+    {
       "version": "2026.12.28",
       "changes": [
         { "kind": "fixed", "text": "On desktop, a figure typed right after Tab or Enter keeps its first digit." },
