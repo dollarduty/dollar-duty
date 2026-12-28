@@ -1,5 +1,5 @@
-# Publishes npm/ as the dollar-duty package when a GitHub release is published. Its tag must be v and the version in
-# npm/package.json. npm trusts this workflow by its file name, so there is no token to keep: don't rename it.
+# Stages npm/ as the dollar-duty package when a GitHub release is published; it is out once a maintainer approves it
+# (`npm stage approve`). The release's tag must be v and the version in npm/package.json. npm trusts this workflow by its file name, so there is no token to keep: don't rename it.
 name: Publish
 on:
   release:
@@ -27,4 +27,4 @@ jobs:
       - run: npm run build:npm
         env:
           VITE_DROPBOX_APP_KEY: ${{ vars.VITE_DROPBOX_APP_KEY }}
-      - run: npm publish ./npm --access public
+      - run: npm stage publish ./npm --access public
