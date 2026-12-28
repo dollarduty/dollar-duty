@@ -14,7 +14,11 @@ const FORMATS = { currencyLocale: 'en_US', dateLocale: 'en_US' };
 
 function setup() {
   const store = new MemoryIO();
-  const io = new ValidatingIO(store, { shapes: null, unverified: 'collect', may: { create: true, targets: true } });
+  const io = new ValidatingIO(store, {
+    shapes: null,
+    unverified: 'collect',
+    may: { create: true, targets: true, flags: true },
+  });
   const origin = new Origin(store);
   return { store, io, origin, budget: createBudget(origin.tab(io)) };
 }

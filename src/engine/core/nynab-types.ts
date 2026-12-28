@@ -30,6 +30,8 @@ export interface NynabBudget {
   subtransactions: NynabSubtransaction[];
   scheduled_transactions: NynabScheduled[];
   scheduled_subtransactions: NynabScheduledSub[];
+  /** Never in YNAB's API, which gives a flag's name on each transaction: a fresh start's (budget/session/fresh-start.ts), by the colour here. */
+  flag_names?: Record<string, string>;
   /** Never in YNAB's API: set on a budget read from another app (actual-convert.ts), with what this shape can't say of it. */
   from?: ConvertedFrom;
 }

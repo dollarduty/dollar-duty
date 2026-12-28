@@ -89,13 +89,11 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
   let unmatched = 0;
   let memos = 0;
   let linePayees = 0;
-  let flagNames = 0;
   let transactionsDone = 0;
   for (const t of transactions) {
     transactionsDone++;
     yield w.progress('transactions', transactionsDone, transactions.length);
     if (consumed.has(t.id)) continue;
-    if (t.flag_name?.trim()) flagNames++;
     const id = t.id.toUpperCase();
     const account = accountId.get(t.account_id);
     if (!account) {
@@ -183,6 +181,5 @@ export function* writeTransactions(w: Conversion): Generator<ImportProgress, voi
     );
   if (linePayees)
     dropped.push(`Payees of ${plural(linePayees, 'split line')} (YNAB4’s split lines have no payee of their own).`);
-  if (flagNames) dropped.push(`Flag names on ${plural(flagNames, 'transaction')} (their colours are kept).`);
   w.done += transactions.length;
 }

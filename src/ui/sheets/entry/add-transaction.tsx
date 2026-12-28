@@ -1,7 +1,7 @@
 import { useContext, useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { CardPayment } from '../../../engine/budget/plan';
-import type { Draft, Frequency, Scheduled, Transaction } from '../../../engine/budget/model';
+import type { Draft, FlagNames, Frequency, Scheduled, Transaction } from '../../../engine/budget/model';
 import { nextEntryDate } from '../../../engine/edit';
 import { Dock, tap } from '../../kit';
 import { useDevice, useOpenBudget, useUiMemory } from '../../context';
@@ -42,6 +42,15 @@ export function TransactionSheet({
   const [startDate] = useState(() =>
     nextEntryDate(rememberedDate(choices.get(), lists.today, Date.now()), lists.today, lists.rules),
   );
+  // The names as they are now, unlike the rest: changed from the sheet, they show in it.
+  const [names, setNames] = useState(lists.flagNames);
+  const flags = {
+    names,
+    save: async (to: FlagNames) => {
+      await budget.setFlagNames(to);
+      setNames(budget.view().flagNames);
+    },
+  };
   return (
     <EntrySheet
       lists={lists}
@@ -62,6 +71,7 @@ export function TransactionSheet({
         if (result.saved && settings.prefs.get().haptics) tap();
         return result;
       }}
+      flags={flags}
       onClose={onClose}
     />
   );

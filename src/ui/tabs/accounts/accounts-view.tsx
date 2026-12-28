@@ -76,6 +76,26 @@ const CREDIT = new Set(['CreditCard', 'LineofCredit']);
 /** The kept list's totals: none is shown (its amounts are hidden), so none is kept. */
 const NO_TOTALS: BudgetData['accountTotals'] = { onBudget: 0, offBudget: 0, all: 0, hidden: 0 };
 
+/** What the tab shows of the budget. */
+type TabView = Pick<
+  BudgetView,
+  | 'accounts'
+  | 'hiddenAccounts'
+  | 'accountTotals'
+  | 'flagNames'
+  | 'currency'
+  | 'loaded'
+  | 'path'
+  | 'today'
+  | 'scheduled'
+  | 'status'
+  | 'waiting'
+  | 'notSent'
+  | 'loans'
+  | 'months'
+  | 'rules'
+>;
+
 /**
  * The whole tab: the list of accounts, a register pushed over it, the "+ Transaction" button (which starts in the
  * open register's account) and the sheet that edits a transaction of the register. When `reselect` goes up, the
@@ -90,23 +110,7 @@ export function AccountsTab({
   onSettings,
   installItem,
 }: {
-  view: Pick<
-    BudgetView,
-    | 'accounts'
-    | 'hiddenAccounts'
-    | 'accountTotals'
-    | 'currency'
-    | 'loaded'
-    | 'path'
-    | 'today'
-    | 'scheduled'
-    | 'status'
-    | 'waiting'
-    | 'notSent'
-    | 'loans'
-    | 'months'
-    | 'rules'
-  >;
+  view: TabView;
   /** Reads a register's older transactions, a page at a time. */
   olderRows: OpenBudget['olderRows'];
   /** Desktop's search over a register's transactions, its drop-down and its Dates. */
@@ -646,7 +650,7 @@ export function AccountRegisterView({
 }: {
   account: Account;
   /** The view the account is from: older pages are read again when it changes. */
-  view: object;
+  view: Pick<BudgetView, 'flagNames'>;
   olderRows: OpenBudget['olderRows'];
   search: Searcher;
   currency: Currency;
@@ -670,7 +674,7 @@ export function AccountRegisterView({
   // comma are chips in plain words, the rest is what the field shows.
   const { terms, text: typed } = splitTerms(query, decimalComma);
   const words = (t: string) => {
-    const w = chipWords(t);
+    const w = chipWords(t, view.flagNames);
     return w.kind ? `${w.kind} ${w.value}` : w.value;
   };
   const tools = useRef<HTMLDivElement>(null);

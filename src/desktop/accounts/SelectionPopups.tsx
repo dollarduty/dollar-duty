@@ -5,7 +5,7 @@ import type { Transaction } from '../../engine/budget/model';
 import { RECONCILED_MOVE } from '../../engine/words/receipt';
 import { useView } from '../data/context';
 import { Confirm, Menu, type MenuItemData, Popover, Text } from '../kit';
-import { FlagChoices } from './FlagMenu';
+import { FlagPicker } from './FlagMenu';
 import { MemoForm, RenameForm } from './SelectionForms';
 import type { Asks, SelectionActions } from './use-selection-actions';
 
@@ -83,7 +83,8 @@ export function SelectionPopups({ popup, close, then, chosen, does, keep, anchor
         onOpenChange={(o) => !o && close()}
         placement="bottom start"
       >
-        <FlagChoices
+        <FlagPicker
+          onClose={close}
           onPick={(f) => {
             close();
             does.mark({ flag: f });

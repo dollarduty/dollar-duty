@@ -1,6 +1,6 @@
 // What an import from new YNAB's shape makes, and what it says of it: the check of every account, month and category against
 // the source, and how its Ready to Assign becomes Available to Budget.
-import type { PayeeModes } from '../budget/model';
+import type { FlagNames, PayeeModes } from '../budget/model';
 import type { LoanTerms } from '../core/loans';
 import type { ImportFormats } from '../core/nynab-types';
 import type { Target } from '../core/targets';
@@ -93,6 +93,8 @@ export interface Converted {
   loans: Record<string, LoanTerms>;
   /** How payees fill in their category, by the payee's id here, where it isn't the category last used: kept beside the budget (sync/entries-file.ts), never in it. */
   payees: PayeeModes;
+  /** What the flags are called, by their colour here: kept beside the budget (sync/entries-file.ts), never in it. */
+  flagNames: FlagNames;
   /** The schedules that only remind, by id here, from an app that has such (Actual): kept beside the budget (sync/entries-file.ts), never in it. Null from new YNAB, which enters every one. */
   reminders: string[] | null;
 }

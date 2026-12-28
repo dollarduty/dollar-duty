@@ -2,13 +2,14 @@
 // them: taken in after each sync, as another device may have changed them, and written when the person changes something.
 // Each kind sits in this phone's record under its own name. Unread (offline, Dropbox failed) keeps what the phone had; a
 // file of a later version keeps it too, and the status says why.
+import { type FlagNames, flagNameChanges, liveFlagNames } from '../../core/flag-names';
 import { chosenLook, lookOfCulture, type NumberLook, sameLook } from '../../core/number-look';
 import { type Entries, type EntriesKind, laterVersion, readEntries, readRules, writeEntries } from '../../sync';
 import type { Desk } from './desk';
 import { settingsToWrite } from './kept-settings';
 
 /** The kinds that are only taken in after a sync. Settings and schedules have their own ways below. */
-const PLAIN = ['targets', 'views', 'loans', 'payees', 'formats'] as const satisfies readonly EntriesKind[];
+const PLAIN = ['targets', 'views', 'loans', 'payees', 'flags', 'formats'] as const satisfies readonly EntriesKind[];
 
 export type SideFiles = ReturnType<typeof createSideFiles>;
 
@@ -109,6 +110,23 @@ export function createSideFiles(desk: Desk) {
     return schedules;
   }
 
+  /**
+   * Sets entries of `kind` (or with null, removes them) for every device of the budget. Rejects, with words for the
+   * person, when offline, before this device has synced, or when Dropbox refuses, changing nothing; and when only this
+   * phone couldn't keep them. `doing` begins the first ("Changing a target"), `unkept` is the last.
+   */
+  async function set(
+    at: string,
+    kind: EntriesKind,
+    changes: Record<string, unknown>,
+    { doing, unkept }: { doing: string; unkept: string },
+  ) {
+    if (!at) return;
+    const entries = await write(at, deviceFor(at, doing), kind, changes);
+    if (!save(at, { ...read(at), [kind]: entries }).saved) throw new Error(unkept);
+    emit(at);
+  }
+
   return {
     /** Takes in every kind after a sync. Resolves to the schedules' settings, or null when they aren't known. */
     async refreshAll(at: string): Promise<Entries | null> {
@@ -119,21 +137,17 @@ export function createSideFiles(desk: Desk) {
       return refreshSchedules(at);
     },
 
-    /**
-     * Sets entries of `kind` (or with null, removes them) for every device of the budget. Rejects, with words for the
-     * person, when offline, before this device has synced, or when Dropbox refuses, changing nothing; and when only this
-     * phone couldn't keep them. `doing` begins the first ("Changing a target"), `unkept` is the last.
-     */
-    async set(
-      at: string,
-      kind: EntriesKind,
-      changes: Record<string, unknown>,
-      { doing, unkept }: { doing: string; unkept: string },
-    ) {
-      if (!at) return;
-      const entries = await write(at, deviceFor(at, doing), kind, changes);
-      if (!save(at, { ...read(at), [kind]: entries }).saved) throw new Error(unkept);
-      emit(at);
+    set,
+
+    /** Sets what the flags are called, writing only the names that changed. */
+    async setFlagNames(at: string, names: FlagNames) {
+      const changes = flagNameChanges(liveFlagNames(read(at).flags), names);
+      if (!Object.keys(changes).length) return;
+      await set(at, 'flags', changes, {
+        doing: 'Naming flags',
+        unkept:
+          'The flags’ names were saved in Dropbox, but this browser couldn’t keep them; they show at the next sync.',
+      });
     },
 
     deviceFor,

@@ -152,7 +152,7 @@ describe('the account headers', () => {
         withBudget(
           createElement(AccountRegisterView, {
             account: a,
-            view: {},
+            view: { flagNames: {} },
             olderRows: () => ({ rows: [], more: false }),
             search: fakeSearch(queries),
             currency,

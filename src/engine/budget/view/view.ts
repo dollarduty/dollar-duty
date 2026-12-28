@@ -3,6 +3,7 @@
 // number: every number is worked out from the budget the next sync will leave, so what the phone shows
 // before it syncs is what desktop shows after.
 import { currencyOf, roundAmount, withLook } from '../../core/currency';
+import { liveFlagNames } from '../../core/flag-names';
 import {
   type ActivityPart,
   addMonths,
@@ -29,7 +30,7 @@ import {
   UNCATEGORIZED,
 } from '../../core/schema';
 import { type Target, type TargetProgress, targetProgress } from '../../core/targets';
-import type { Entity, Entries } from '../../sync';
+import type { Entity } from '../../sync';
 import { cardsOwe } from '../plan';
 import { ageOfMoneyByMonth } from './age-of-money';
 import { daysOfBuffering } from './days-of-buffering';
@@ -61,7 +62,7 @@ import {
   scheduledOutflows,
 } from '../changes';
 import { guessPayee } from './payee-prefill';
-import { categoryDisplayName, parseSearch, runSearch, searchables, searchContext } from './search';
+import { categoryDisplayName, type KeptForSearch, parseSearch, runSearch, searchables, searchContext } from './search';
 
 /** Each month with its Age of Money (age-of-money.ts), worked out in one walk through the transactions. */
 function withAgeOfMoney<T extends { months: Month[] }>(read: T, all: Entity[]): T {
@@ -701,8 +702,7 @@ export function searchRows(
   query: string,
   today: string,
   months?: MonthRange,
-  rules?: Rules,
-  formats?: Entries,
+  { rules, formats, flags }: KeptForSearch = {},
 ): Results {
   const { live, currency, registers, round } = readRegisters(synced, log, rules);
   const shown = new Map<string, Transaction>();
@@ -715,6 +715,7 @@ export function searchRows(
       currency.dateLocale,
       withLook(currency, chosenLook(formats, currency.locale)).decimal === ',',
       today,
+      liveFlagNames(flags),
     ),
   );
   const every = searchablesOf.get(live) ?? searchables(live);

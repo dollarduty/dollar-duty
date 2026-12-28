@@ -1,7 +1,7 @@
 // The types the budget hands to its clients: the screens, the shell, the adapters and the tests. Kept apart from the
 // session's code so that the modules under it (send, view-of, journal) depend on these shapes, not on the
 // session, and there is no cycle between them.
-import type { BudgetData, Done, Outline, PayeeMode, PayeeModes } from '../model';
+import type { BudgetData, Done, FlagNames, Outline, PayeeMode, PayeeModes } from '../model';
 import type { Change, ImportPlan, Planned } from '../changes';
 import type {
   ExportFile,
@@ -144,6 +144,8 @@ export interface BudgetView extends BudgetData {
   customViews: CustomViews;
   /** The loan details kept beside the budget (new YNAB's rate, minimum payment, escrow), by account id. */
   loans: Record<string, LoanTerms>;
+  /** What the person calls each flag, by its colour; one with no name goes by its colour. */
+  flagNames: FlagNames;
   /** Whether its schedules can be set to only remind (reminders.ts): a budget imported from Actual. */
   scheduleReminders: boolean;
 }
@@ -382,6 +384,11 @@ export interface BudgetPlan {
    */
   setPayeeMode(payeeId: string, mode: PayeeMode | null): Promise<void>;
   /**
+   * Sets every flag's name, by colour (one missing or blank goes by its colour), for every device of the budget: written
+   * to this device's own flags file beside the budget, never to YNAB 4's files. Rejects as setLoan does.
+   */
+  setFlagNames(names: FlagNames): Promise<void>;
+  /**
    * Sets whether a schedule only reminds, staying due until it is entered or skipped, or is entered on its day, for every
    * device of the budget: written to this device's own schedules file beside the budget, never to YNAB 4's files, so
    * YNAB 4 enters it either way. Rejects as setLoan does.
@@ -412,6 +419,8 @@ export interface ImportContents {
   report: { ok: boolean; problems: string[] };
   targets: Record<string, Target>;
   loans: Record<string, LoanTerms>;
+  /** What the person calls each flag, by its colour; one with no name goes by its colour. */
+  flagNames: FlagNames;
   payees: PayeeModes;
   /** The schedules that only remind, from an app that has such; null from one that enters every one. */
   reminders: string[] | null;

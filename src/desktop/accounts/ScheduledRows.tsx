@@ -4,7 +4,7 @@
 // before the transactions. They are not transactions yet, so never selected and left out of running balances; clicking
 // one opens it in the schedule editor. The phone's register names the group alike (scheduled-section.tsx).
 import { type ComponentType, useState } from 'react';
-import { FREQUENCY_NAMES, type Scheduled } from '../../engine/budget/model';
+import { flagWords, FREQUENCY_NAMES, type Scheduled } from '../../engine/budget/model';
 import { useView } from '../data/context';
 import { numericDate } from '../model/months';
 import type { RegisterSort } from '../model/register-sort';
@@ -114,8 +114,8 @@ export function ScheduledRows({
                     <span
                       className="flag"
                       role="img"
-                      aria-label={`${s.flag} flag`}
-                      title={`${s.flag} flag`}
+                      aria-label={flagWords(s.flag, view.flagNames)}
+                      title={flagWords(s.flag, view.flagNames)}
                       style={{ color: flag }}
                     >
                       <Icon name="flag" size={16} className="dd-pennant" />

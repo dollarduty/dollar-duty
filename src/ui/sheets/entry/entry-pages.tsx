@@ -2,6 +2,7 @@
 import { canBeTransfer, type Page, type PickedPayee } from './entry-form';
 import { clearsOnEntry } from '../../../engine/edit';
 import { CategoryList, ListPicker } from '../pickers/category-picker';
+import { type FlagNaming, FlagNamesPage } from './flag-names-page';
 import { PayeePicker } from './payee-picker';
 import { SplitPage } from './split-page';
 import type { Entry } from './use-entry';
@@ -21,7 +22,7 @@ const accountSections = (accounts: Account[], selected: string | null) =>
   }));
 
 /** A page's heading and what it holds. The page itself is one element for as long as it is on show: the stack slides that element away. */
-export function EntryPage({ entry, page }: { entry: Entry; page: Page }) {
+export function EntryPage({ entry, page, flags }: { entry: Entry; page: Page; flags?: FlagNaming }) {
   const { kind } = entry.form;
   const accountHeading = kind !== 'transfer' ? 'Account' : page === 'to' ? 'To' : 'From';
   const heading = {
@@ -31,17 +32,18 @@ export function EntryPage({ entry, page }: { entry: Entry; page: Page }) {
     lineCategory: 'Category',
     category: 'Category',
     move: 'Move to Account',
+    flags: 'Edit Flags',
     to: accountHeading,
     account: accountHeading,
   }[page];
   return (
     <ios-page data-page={page} heading={heading}>
-      <PageContent entry={entry} page={page} />
+      <PageContent entry={entry} page={page} flags={flags} />
     </ios-page>
   );
 }
 
-function PageContent({ entry, page }: { entry: Entry; page: Page }) {
+function PageContent({ entry, page, flags }: { entry: Entry; page: Page; flags?: FlagNaming }) {
   switch (page) {
     case 'payee':
       return <PayeeChoice entry={entry} />;
@@ -53,6 +55,8 @@ function PageContent({ entry, page }: { entry: Entry; page: Page }) {
       return <LineCategoryChoice entry={entry} />;
     case 'category':
       return <CategoryChoice entry={entry} />;
+    case 'flags':
+      return flags ? <FlagNamesPage flags={flags} back={entry.back} /> : null;
     case 'move':
       return <MoveChoice entry={entry} />;
     default:

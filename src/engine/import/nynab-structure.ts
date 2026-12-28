@@ -2,6 +2,7 @@
 // payment categories, notes, targets and what was budgeted. Each function is one step, run in the order nynab.ts gives.
 import { ensureDebtCategory, FIELDS, idFromSeed } from '../budget/changes';
 import type { Line, PayeeModes, ScheduleDraft } from '../budget/model';
+import { type FlagNames, flagNames } from '../core/flag-names';
 import type { LoanTerms } from '../core/loans';
 import type { NynabCategory, NynabFrequency } from '../core/nynab-types';
 import type { Frequency } from '../core/schedule';
@@ -158,6 +159,16 @@ export function* writeAccounts(w: Conversion): Generator<ImportProgress, void, v
   w.done += accounts.length;
 }
 
+/** What the flags are called. YNAB gives a name only with a transaction or schedule that has the flag, so one never used comes without. */
+export function flagNamesOf({ src, transactions, scheduled }: Conversion): FlagNames {
+  const names: Record<string, string> = { ...src.flag_names };
+  for (const t of [...transactions, ...scheduled]) {
+    const flag = flagOf(t.flag_color);
+    if (flag && t.flag_name?.trim()) names[flag] = t.flag_name;
+  }
+  return flagNames(names);
+}
+
 export function loansOf(w: Conversion): Record<string, LoanTerms> {
   const { accounts, accountId } = w;
   // Loan details, kept beside the budget: YNAB 4 has no place for them.
@@ -311,7 +322,6 @@ export function* writeSchedules(
   const scheduledSubs = live(src.scheduled_subtransactions);
   const payeeOf = payeesOf(w);
   let schedules = 0;
-  let flagNames = 0;
   let linePayees = 0;
   const reminders: string[] | null = src.from ? [] : null;
   yield w.progress('scheduled', 0, scheduled.length);
@@ -351,7 +361,6 @@ export function* writeSchedules(
     if (why) changed.push(`A scheduled transaction from ${s.date_next} was left out: ${why}.`);
     else {
       schedules++;
-      if (s.flag_name?.trim()) flagNames++;
       linePayees += lines.filter((l) => !l.transfer_account_id && l.payee_id && l.payee_id !== s.payee_id).length;
       if (s.remind) reminders?.push(id);
     }
@@ -360,7 +369,6 @@ export function* writeSchedules(
     dropped.push(
       `Payees of ${plural(linePayees, 'split line')} in scheduled transactions (YNAB4’s split lines have no payee of their own).`,
     );
-  if (flagNames) dropped.push(`Flag names on ${plural(flagNames, 'scheduled transaction')} (their colours are kept).`);
   w.done += scheduled.length;
   return { schedules, reminders };
 }

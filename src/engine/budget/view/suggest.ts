@@ -4,12 +4,14 @@
 // order are desktop's: the dates, the accounts (all-accounts register only), Income:, the amounts, the flags, approval,
 // cleared, every payee, every category, then the plain-text finds. Read-only.
 import { currencyOf } from '../../core/currency';
+import { flagLabel, liveFlagNames } from '../../core/flag-names';
 import { chosenLook } from '../../core/number-look';
-import { DEFERRED_INCOME, HIDDEN_MASTER, IMMEDIATE_INCOME, SPLIT } from '../../core/schema';
-import type { Entity, Entries } from '../../sync';
+import { DEFERRED_INCOME, FLAGS, HIDDEN_MASTER, IMMEDIATE_INCOME, SPLIT } from '../../core/schema';
+import type { Entity } from '../../sync';
 import { type Log, fold } from '../changes';
 import {
   categoryDisplayName,
+  type KeptForSearch,
   parseIncomeMonth,
   parseSearchDate,
   type SearchContext,
@@ -191,10 +193,11 @@ export function searchSuggestions(
   register: string,
   text: string,
   today: string,
-  formats?: Entries,
+  { formats, flags }: KeptForSearch = {},
 ): SearchSuggestion[] {
   const term = text.slice(text.lastIndexOf(',') + 1).trim();
   if (!term) return [];
+  const flagNames = liveFlagNames(flags);
   const live = [...fold(synced, log).entities.values()].filter((e) => !e.isTombstone);
   const meta = live.find((e) => e.entityType === 'budgetMetaData');
   const locale = String(meta?.currencyLocale ?? 'en_US');
@@ -204,7 +207,7 @@ export function searchSuggestions(
     String(meta?.dateLocale ?? 'en_US'),
     chosenLook(formats, locale),
   );
-  const ctx = searchContext(live, currency.dateLocale, currency.decimal === ',', today);
+  const ctx = searchContext(live, currency.dateLocale, currency.decimal === ',', today, flagNames);
   const byId = new Map(live.map((e) => [e.entityId, e]));
   const byIndex = (a: Entity, b: Entity) => Number(a.sortableIndex ?? 0) - Number(b.sortableIndex ?? 0);
   const monthName = (iso: string) =>
@@ -273,9 +276,14 @@ export function searchSuggestions(
     }),
   ];
 
-  const flagItems = ['None', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'].map((f) =>
-    plain('Flag: ', f, `Flag: ${f}`),
-  );
+  // A named flag by its name, and found by its colour too. What is picked is the colour, which a later rename leaves true.
+  const flagItems = ['None', ...FLAGS].map((f): Item => {
+    const [prefix, description] = ['Flag: ', flagLabel(f, flagNames)];
+    return (term) =>
+      plainMatch(prefix, description, term) || plainMatch(prefix, f, term)
+        ? { prefix, description, text: `Flag: ${f}` }
+        : null;
+  });
   const approvalItems = ['Approved', 'Unapproved'].map((a) => plain('Is: ', a, `Is: ${a}`));
   const clearedItems = ['Cleared', 'Uncleared', 'Reconciled', 'Cleared or Reconciled', 'Unreconciled'].map((c) =>
     plain('Is: ', c, `Is: ${c}`),

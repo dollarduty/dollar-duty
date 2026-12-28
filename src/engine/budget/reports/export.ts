@@ -4,12 +4,21 @@
 // writes to the budget.
 import { decimalDigits, desktopCurrencySymbol, roundAmount } from '../../core/currency';
 import { desktopAmountFormat, desktopDateFormat } from '../../core/desktop-locales';
+import { type FlagNames, liveFlagNames } from '../../core/flag-names';
 import { computeBudget, type MonthNumbers, type Rules } from '../../core/math';
 import { DEFERRED_INCOME, IMMEDIATE_INCOME, SPLIT } from '../../core/schema';
 import { chosenLook, lookOfCulture, separatorsOf } from '../../core/number-look';
-import type { Entity, Entries } from '../../sync';
+import type { Entity } from '../../sync';
 import { type Log, fold } from '../changes';
-import { categoryDisplayName, parseSearch, runSearch, type Searchable, searchables, searchContext } from '../view';
+import {
+  categoryDisplayName,
+  type KeptForSearch,
+  parseSearch,
+  runSearch,
+  type Searchable,
+  searchables,
+  searchContext,
+} from '../view';
 
 export interface ExportFile {
   name: string;
@@ -165,6 +174,7 @@ function inView(
   dateLocale: string,
   decimalComma: boolean,
   today: string,
+  flagNames?: FlagNames,
 ): Set<string> {
   const { months } = view;
   const inMonths = (date: string) => !months || (date.slice(0, 7) >= months.from && date.slice(0, 7) <= months.to);
@@ -173,7 +183,10 @@ function inView(
     (t) =>
       (view.register === 'all' || t.accountId === view.register) && inMonths(t.date) && (!picked || picked.has(t.id)),
   );
-  const { amounts } = runSearch(parseSearch(view.query, searchContext(live, dateLocale, decimalComma, today)), shown);
+  const { amounts } = runSearch(
+    parseSearch(view.query, searchContext(live, dateLocale, decimalComma, today, flagNames)),
+    shown,
+  );
   return new Set(amounts.keys());
 }
 
@@ -188,8 +201,7 @@ export function exportBudget(
   kind: ExportKind,
   at: Date,
   view?: ExportView,
-  rules: Rules = 'ynab4',
-  formats?: Entries,
+  { rules = 'ynab4', formats, flags }: KeptForSearch = {},
 ): ExportFile[] {
   const r = readForExport(synced, log);
   const digits = decimalDigits(r.currencyLocale);
@@ -204,6 +216,7 @@ export function exportBudget(
         r.dateLocale,
         separatorsOf((chosenLook(formats, r.currencyLocale) ?? lookOfCulture(r.currencyLocale)).number).decimal === ',',
         today,
+        liveFlagNames(flags),
       )
     : null;
   const accountRows = (id: string) => (byAccount.get(id) ?? []).filter((t) => !keep || keep.has(t.id));

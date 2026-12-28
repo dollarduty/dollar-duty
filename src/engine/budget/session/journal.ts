@@ -30,6 +30,8 @@ export interface PhoneRecord {
   loans?: Entries;
   /** Every device's payee settings, merged, as the budget's payees files said at the last sync or this phone last wrote them. */
   payees?: Entries;
+  /** Every device's flag names, merged, as the budget's flags files said at the last sync or this phone last wrote them. */
+  flags?: Entries;
   /** Every device's number formats, merged, as the budget's formats files said at the last sync or this phone last wrote them. */
   formats?: Entries;
   /**

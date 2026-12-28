@@ -6,13 +6,20 @@ import type { Change } from '../../src/engine/budget/changes';
 import type { Saved } from '../../src/engine/budget/session';
 import type { Transaction } from '../../src/engine/budget/model';
 import { EntrySheet } from '../../src/ui/sheets/entry/entry';
+import type { FlagNaming } from '../../src/ui/sheets/entry/flag-names-page';
 import { withBudget } from './provider';
 
 type Lists = Parameters<typeof EntrySheet>[0]['lists'];
 
 export async function openEntry(
   lists: Lists,
-  options: { editing?: Transaction; accountId?: string; startDate?: string; onSave?: (c: Change) => Saved } = {},
+  options: {
+    editing?: Transaction;
+    accountId?: string;
+    startDate?: string;
+    onSave?: (c: Change) => Saved;
+    flags?: FlagNaming;
+  } = {},
 ) {
   const host = document.body.appendChild(document.createElement('div'));
   const saved: Change[] = [];
@@ -24,6 +31,7 @@ export async function openEntry(
           editing={options.editing ?? null}
           accountId={options.accountId ?? null}
           startDate={options.startDate}
+          flags={options.flags}
           onSave={(c) => {
             saved.push(c);
             return options.onSave?.(c) ?? { saved: true };

@@ -46,9 +46,8 @@ describe('a payee hidden in YNAB', () => {
 });
 
 describe('the report on scheduled transactions', () => {
-  it('says which flag names and split lines’ payees are left out', () => {
+  it('says which split lines’ payees are left out', () => {
     const src = budget();
-    Object.assign(src.scheduled_transactions[0], { flag_color: 'blue', flag_name: 'Home' });
     const line = { scheduled_transaction_id: 'sch1', category_id: 'c-rent', deleted: false };
     src.scheduled_subtransactions = [
       { ...line, id: 'l1', amount: -300000, payee_id: 'p-shop' },
@@ -59,7 +58,6 @@ describe('the report on scheduled transactions', () => {
     expect(report.counts.schedules).toBe(2);
     expect(report.dropped.filter((d) => d.includes('scheduled'))).toEqual([
       'Payees of 1 split line in scheduled transactions (YNAB4’s split lines have no payee of their own).',
-      'Flag names on 1 scheduled transaction (their colours are kept).',
     ]);
   });
 });

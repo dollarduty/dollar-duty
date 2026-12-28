@@ -4,7 +4,7 @@
 // chip in plain words, × to take it off, pressed to change it. Linear's and GitHub's filter bar, over desktop's search.
 import { useRef, useState } from 'react';
 import { type ChipWords, chipWords, CLEARED, RECONCILED, UNCLEARED } from '../../engine/budget/view';
-import { FLAGS } from '../../engine/budget/model';
+import { FLAGS, flagLabel } from '../../engine/budget/model';
 import { useOpenBudget, useView } from '../data/context';
 import { monthName, monthsBetween } from '../model/months';
 import { NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';
@@ -60,6 +60,7 @@ export function FilterButton({
   onDateOpen: (open: boolean) => void;
 }) {
   const open = useOpenBudget();
+  const { flagNames } = useView();
   const trigger = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
   // How many each state finds in the whole register, counted when the menu opens: the same search the row adds.
@@ -86,7 +87,7 @@ export function FilterButton({
             { type: Menu.label, name: 'flag', text: 'Flag' },
             ...FLAGS.map((f) => ({
               name: `flag:${f}`,
-              text: isOn(`Flag: ${f}`) ? `${f} ✓` : f,
+              text: isOn(`Flag: ${f}`) ? `${flagLabel(f, flagNames)} ✓` : flagLabel(f, flagNames),
               icon: <Icon name="flag" size={16} className="dd-pennant" style={{ color: FLAG_COLORS[f] }} />,
             })),
             {
@@ -215,7 +216,7 @@ export function FilterChips({
   onRemove: (term: string) => void;
   onClearAll: () => void;
 }) {
-  const { currency } = useView();
+  const { currency, flagNames } = useView();
   const count = terms.length + (range ? 1 : 0);
   if (!count) return null;
   return (
@@ -228,7 +229,7 @@ export function FilterChips({
         />
       )}
       {terms.map((t) => (
-        <Chip key={t} words={chipWords(t)} onEdit={() => onEdit(t)} onRemove={() => onRemove(t)} />
+        <Chip key={t} words={chipWords(t, flagNames)} onEdit={() => onEdit(t)} onRemove={() => onRemove(t)} />
       ))}
       {count > 1 && (
         <li>

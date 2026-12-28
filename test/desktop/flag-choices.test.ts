@@ -12,7 +12,12 @@ afterEach(() => act(() => render(null, host)));
 
 it('0 picks no flag and 1 to 6 the flags in order; 7, and a digit with ⌘, pick nothing', async () => {
   const picked: (string | null)[] = [];
-  await act(() => render(createElement(FlagChoices, { onPick: (flag) => void picked.push(flag) }), host));
+  await act(() =>
+    render(
+      createElement(FlagChoices, { names: {}, onEdit: () => undefined, onPick: (flag) => void picked.push(flag) }),
+      host,
+    ),
+  );
   const press = (key: string, metaKey = false) =>
     act(
       () =>
@@ -23,4 +28,25 @@ it('0 picks no flag and 1 to 6 the flags in order; 7, and a digit with ⌘, pick
   for (const key of '01234567') await press(key);
   await press('1', true);
   expect(picked).toEqual([null, ...FLAGS]);
+});
+
+it('calls a named flag by its name, and offers to edit them', async () => {
+  let editing = 0;
+  await act(() =>
+    render(
+      createElement(FlagChoices, {
+        names: { Red: 'Refund due' },
+        onPick: () => undefined,
+        onEdit: () => void editing++,
+      }),
+      host,
+    ),
+  );
+  const items = [...host.querySelectorAll<HTMLElement>('[role^=menuitem]')];
+  const words = items.map((i) => i.textContent ?? '');
+  expect(words.some((w) => w.startsWith('Refund due'))).toBe(true);
+  expect(words.some((w) => w.startsWith('Red'))).toBe(false);
+  expect(words.some((w) => w.startsWith('Orange'))).toBe(true);
+  await act(() => items.find((i) => i.textContent?.startsWith('Edit flags'))?.click());
+  expect(editing).toBe(1);
 });

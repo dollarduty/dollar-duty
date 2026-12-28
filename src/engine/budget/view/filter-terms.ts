@@ -2,6 +2,7 @@
 // The search text stays the one model: a chip is a term already ended with a comma, what is still being typed stays in
 // the field, and every button that filters (a balance in the header, the Filter menu, a count) adds or removes a term,
 // so the chips, the field and the rows never disagree. Read-only text work, no budget data.
+import { type FlagNames, flagsCalled } from '../../core/flag-names';
 
 /** Desktop's search for the uncleared transactions: what the header's Uncleared figure adds up. */
 export const UNCLEARED = 'Is:Uncleared';
@@ -118,20 +119,17 @@ const KIND_WORDS: Record<string, string> = {
 };
 
 /** A term in plain words, for its chip. */
-export function chipWords(term: string): ChipWords {
+export function chipWords(term: string, flagNames: FlagNames = {}): ChipWords {
   const colon = term.indexOf(':');
   if (colon < 0) return { kind: 'Has', value: `“${term.trim()}”` };
   const key = term.slice(0, colon).trim().toLowerCase();
   const value = term.slice(colon + 1).trim();
   if (key === 'is') return { kind: null, value: IS_WORDS[value.toLowerCase()] ?? value };
-  if (key === 'flag')
-    return value.toLowerCase() === 'none'
-      ? { kind: null, value: 'No flag' }
-      : {
-          kind: null,
-          value: `${value[0]?.toUpperCase() ?? ''}${value.slice(1).toLowerCase()} flag`,
-          flag: `${value[0]?.toUpperCase() ?? ''}${value.slice(1).toLowerCase()}`,
-        };
+  if (key === 'flag') {
+    if (value.toLowerCase() === 'none') return { kind: null, value: 'No flag' };
+    const [flag] = flagsCalled(value, flagNames);
+    return flag ? { kind: null, value: flagNames[flag] ?? `${flag} flag`, flag } : { kind: 'Flag', value };
+  }
   const kind = KIND_WORDS[key];
   if (!kind) return { kind: null, value: term.trim() };
   return { kind, value: value || '(Blank)' };

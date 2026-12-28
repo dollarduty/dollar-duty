@@ -1,10 +1,18 @@
 // The entry sheet's form: who and what for, the date, the memo and marks, and how often it comes.
-import { FLAGS, FREQUENCIES, FREQUENCY_NAMES, type Frequency } from '../../../engine/budget/model';
+import {
+  FLAGS,
+  flagLabel,
+  flagWords,
+  FREQUENCIES,
+  FREQUENCY_NAMES,
+  type Frequency,
+} from '../../../engine/budget/model';
 import { guessReason } from '../../../engine/budget/view';
 import { countsNow, waitsUntil } from '../../../engine/words/one-time';
 import { FLAG_COLORS, Icon } from '../../kit';
 import { Calendar, relativeDay } from './calendar';
 import { accountLabel, NavRow, Suggested } from './entry-rows';
+import type { FlagNaming } from './flag-names-page';
 import type { Entry } from './use-entry';
 
 /** Payee, category, account and date. */
@@ -109,7 +117,7 @@ function DateRow({ entry }: { entry: Entry }) {
 }
 
 /** The memo, a check number, cleared, and the flag. */
-export function EntryMarks({ entry }: { entry: Entry }) {
+export function EntryMarks({ entry, flags }: { entry: Entry; flags?: FlagNaming }) {
   const { original, dispatch } = entry;
   const { memo, checkNumber, cleared, repeat } = entry.form;
   return (
@@ -166,58 +174,67 @@ export function EntryMarks({ entry }: { entry: Entry }) {
           />
         </label>
       )}
-      <FlagRow entry={entry} />
+      <FlagRow entry={entry} flags={flags} />
     </div>
   );
 }
 
-function FlagRow({ entry }: { entry: Entry }) {
-  const { dispatch } = entry;
+function FlagRow({ entry, flags }: { entry: Entry; flags?: FlagNaming }) {
+  const { dispatch, push } = entry;
+  const names = flags?.names ?? {};
   const { flag } = entry.form;
+  // In a group named Flag, so a colour alone says enough.
+  const said = (f: string) => (f && flagLabel(f, names) === f ? f : flagWords(f, names));
   return (
-    <div className="ios-row">
-      <span className="ios-row-icon">
-        <Icon name="flag" color={flag ? FLAG_COLORS[flag] : undefined} />
-      </span>
-      <span id="flag-label" className="ios-row-label grow">
-        Flag
-      </span>
-      {/* Every flag is one tap away, as desktop's row of colours shows them: no wheel to open. */}
-      <fieldset className="flag-picker" aria-labelledby="flag-label">
-        {['', ...FLAGS].map((f) => (
-          <label
-            key={f || 'None'}
-            className="flag-option"
-            title={f || 'No flag'}
-            style={{ '--flag': FLAG_COLORS[f] ?? 'var(--ios-secondary-label)' }}
-          >
-            <input
-              className="flag-input"
-              type="radio"
-              name="flag"
-              value={f}
-              aria-label={f || 'No flag'}
-              checked={flag === f}
-              onFocus={() => dispatch({ type: 'pad', open: false })}
-              onChange={() => dispatch({ type: 'flag', flag: f })}
-            />
-            <span className="flag-disc">
-              {!f && (
-                <svg className="flag-x" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
-                  <path
-                    d="M7 7l10 10M17 7L7 17"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.4"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              )}
-            </span>
-          </label>
-        ))}
-      </fieldset>
-    </div>
+    <>
+      <div className="ios-row">
+        <span className="ios-row-icon">
+          <Icon name="flag" color={flag ? FLAG_COLORS[flag] : undefined} />
+        </span>
+        <span id="flag-label" className="ios-row-label grow">
+          Flag
+        </span>
+        {/* Every flag is one tap away, as desktop's row of colours shows them: no wheel to open. */}
+        <fieldset className="flag-picker" aria-labelledby="flag-label">
+          {['', ...FLAGS].map((f) => (
+            <label
+              key={f || 'None'}
+              className="flag-option"
+              title={said(f)}
+              style={{ '--flag': FLAG_COLORS[f] ?? 'var(--ios-secondary-label)' }}
+            >
+              <input
+                className="flag-input"
+                type="radio"
+                name="flag"
+                value={f}
+                aria-label={said(f)}
+                checked={flag === f}
+                onFocus={() => dispatch({ type: 'pad', open: false })}
+                onChange={() => dispatch({ type: 'flag', flag: f })}
+              />
+              <span className="flag-disc">
+                {!f && (
+                  <svg className="flag-x" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true">
+                    <path
+                      d="M7 7l10 10M17 7L7 17"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                )}
+              </span>
+            </label>
+          ))}
+        </fieldset>
+      </div>
+      {/* Where a flag is picked is where its name is thought of; an entry with none is a row shorter. */}
+      {flag && flags && (
+        <NavRow label="Edit Flags" value={<bdi>{flagLabel(flag, names)}</bdi>} onClick={() => push('flags')} />
+      )}
+    </>
   );
 }
 

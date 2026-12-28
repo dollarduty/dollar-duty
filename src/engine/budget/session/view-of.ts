@@ -7,6 +7,7 @@ import type { BudgetView, LetterUsage, Status } from './types';
 import { livePayeeModes, type Payee, payeeFill } from '../model';
 import { liveReminders, notSentIn, readBudget } from '../view';
 import { liveLoans, liveTargets, liveViews } from '../plan';
+import { liveFlagNames } from '../../core/flag-names';
 import { withLook } from '../../core/currency';
 import { chosenLook } from '../../core/number-look';
 import { type Entity, LETTER_LIMIT } from '../../sync';
@@ -69,6 +70,7 @@ export function viewOf(i: ViewInputs): BudgetView {
     waitingElsewhere: i.waitingElsewhere,
     customViews: liveViews(i.rec?.views),
     loans: liveLoans(i.rec?.loans),
+    flagNames: liveFlagNames(i.rec?.flags),
     scheduled: budget.scheduled.map((s) => (reminders.ids.has(s.id) ? { ...s, remind: true } : s)),
     scheduleReminders: reminders.offered,
   };

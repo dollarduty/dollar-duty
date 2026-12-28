@@ -22,6 +22,7 @@ import { checkConversion } from './nynab-check';
 import type { Converted } from './nynab-report';
 import { startConversion } from './nynab-source';
 import {
+  flagNamesOf,
   hidePayees,
   loansOf,
   targetsOf,
@@ -362,6 +363,7 @@ function* nynabToBudgetSteps(
     targets,
     loans,
     payees,
+    flagNames: flagNamesOf(w),
     reminders,
     report: {
       ok: w.problems.length === 0,

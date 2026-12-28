@@ -51,7 +51,7 @@ async function opened(source: NynabBudget, rules: 'ynab4' | 'nynab') {
         new ValidatingIO(store, {
           shapes: null,
           unverified: 'collect',
-          may: { create: true, rules: true, targets: true, loans: true },
+          may: { create: true, rules: true, targets: true, loans: true, flags: true },
         }),
       ),
     );

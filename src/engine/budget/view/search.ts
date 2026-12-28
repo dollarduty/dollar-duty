@@ -7,7 +7,9 @@
 // matched is shown when it, or any line, is still marked, and only those lines count towards the total.
 import { desktopDateFormat } from '../../core/desktop-locales';
 import { DEFERRED_INCOME, flagOf, HIDDEN_MASTER, IMMEDIATE_INCOME, isTransferPayee, SPLIT } from '../../core/schema';
-import type { Entity } from '../../sync';
+import type { Entity, Entries } from '../../sync';
+import type { Rules } from '../../core/math';
+import { type FlagNames, flagsCalled } from '../../core/flag-names';
 
 /** Desktop's ErrorLevel, by rank: what a row's icon says. */
 type Level = 'none' | 'needsCategory' | 'forReview' | 'error';
@@ -55,8 +57,18 @@ export interface SearchContext {
   dateSeparator: string;
   /** The currency writes a decimal comma: "12,50" between digits is read as 12.50. */
   decimalComma: boolean;
+  /** What the person calls each flag, which `flag:` finds as well as its colour. */
+  flagNames: FlagNames;
   /** yyyy-mm-dd: the year a date without one falls in. */
   today: string;
+}
+
+/** What Dollar Duty keeps beside a budget that a search reads (this device's record of it has all three). */
+export interface KeptForSearch {
+  rules?: Rules;
+  /** The number formats and the flags' names, as their files hold them. */
+  formats?: Entries;
+  flags?: Entries;
 }
 
 /** The context for a budget's entities, its date locale, whether its numbers have a decimal comma, and today. */
@@ -65,6 +77,7 @@ export function searchContext(
   dateLocale: string,
   decimalComma: boolean,
   today: string,
+  flagNames: FlagNames = {},
 ): SearchContext {
   const accounts = new Map<string, { name: string; onBudget: boolean; hidden: boolean }>();
   const masters = new Map<string, string>();
@@ -98,6 +111,7 @@ export function searchContext(
     dateSeparator: separator,
     decimalComma,
     today,
+    flagNames,
   };
 }
 
@@ -484,10 +498,8 @@ export function parseSearch(text: string, ctx: SearchContext): Term[] {
         group('account', value);
         break;
       case 'flag': {
-        const flag = ['None', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Purple'].find(
-          (f) => f.toLowerCase() === value.toLowerCase(),
-        );
-        if (flag) group('flag', flag === 'None' ? null : flag);
+        if (value.toLowerCase() === 'none') group('flag', null);
+        else for (const flag of flagsCalled(value, ctx.flagNames)) group('flag', flag);
         break;
       }
       case 'is': {

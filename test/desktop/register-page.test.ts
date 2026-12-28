@@ -188,8 +188,9 @@ describe('what can be done to them', () => {
     await open(FEW);
     await click(box('T2'));
     await click([...host.querySelectorAll('.dd-selection button')].find((b) => b.textContent === 'Flag…'));
-    expect(Object.keys(items())).toHaveLength(7);
+    expect(Object.keys(items())).toHaveLength(8);
     expect(Object.keys(items())).toContain('No flag');
+    expect(Object.keys(items())).toContain('Edit flags…');
   });
   it('exports those rows alone', async () => {
     const saved: Blob[] = [];

@@ -37,6 +37,7 @@ import type {
 } from '../../core/nynab-types';
 import type { Entity } from '../../sync';
 import { idFromSeed } from '../changes';
+import type { FlagNames } from '../model';
 
 export interface FreshStart {
   /** The new budget's name. */
@@ -95,7 +96,14 @@ const goal = (t: Target | undefined): Partial<NynabCategory> =>
  */
 export function freshStart(
   entities: Iterable<Entity>,
-  o: { name: string; today: string; rules: Rules; targets: Record<string, Target>; look?: NumberLook | null },
+  o: {
+    name: string;
+    today: string;
+    rules: Rules;
+    targets: Record<string, Target>;
+    look?: NumberLook | null;
+    flagNames?: FlagNames;
+  },
 ): FreshStart {
   const all = [...entities];
   const live = all.filter((e) => !e.isTombstone);
@@ -264,6 +272,7 @@ export function freshStart(
         uncleared_balance: 0,
         deleted: false,
       })),
+      flag_names: o.flagNames,
       payees,
       category_groups: groups,
       categories,

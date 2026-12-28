@@ -4,6 +4,7 @@
 export { balanceKind, type Currency, currencyOf, roundAmount } from '../../core/currency';
 export { currencyCultureFor, desktopCulture, desktopCultureFor } from '../../core/desktop-cultures';
 export { desktopDateFormat } from '../../core/desktop-locales';
+export { FLAG_NAME_MAX, flagLabel, type FlagNames, flagWords } from '../../core/flag-names';
 export { type LoanTerms, setOnDay } from '../../core/loans';
 export { addMonths, dayAt, type Handling, type Rules } from '../../core/math';
 export { CURRENCIES, currencyName, type NumberFormat, type Placement } from '../../core/number-look';

@@ -31,6 +31,7 @@ import {
   prefillSuggestedPayee,
   settlePad,
 } from './entry-form';
+import type { FlagNaming } from './flag-names-page';
 import type { SavedEntryDraft } from './open-to-entry';
 
 export interface EntryProps {
@@ -55,6 +56,8 @@ export interface EntryProps {
   autofill?: Autofill;
   /** The change to keep: the new transaction, the edit, or the delete, with the draft when it is a transaction's save. Saved closes the sheet; refused keeps it open with a reason. */
   onSave: (change: Change, saved?: SavedEntryDraft) => Saved;
+  /** What the flags are called, and how to change it; without it they go by their colours. */
+  flags?: FlagNaming;
   /** The sheet has finished closing; remove it. */
   onClose: () => void;
 }

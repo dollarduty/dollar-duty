@@ -55,7 +55,7 @@ export function EntrySheet(props: EntryProps) {
             )}
 
             <EntryMain entry={entry} />
-            <EntryMarks entry={entry} />
+            <EntryMarks entry={entry} flags={props.flags} />
             {(!original || schedule) && <EntryRepeat entry={entry} />}
             {schedule && <ScheduleActions entry={entry} schedule={schedule} />}
             <TransactionActions entry={entry} />
@@ -63,7 +63,7 @@ export function EntrySheet(props: EntryProps) {
         </ios-page>
 
         {pages.map((page) => (
-          <EntryPage key={page} entry={entry} page={page} />
+          <EntryPage key={page} entry={entry} page={page} flags={props.flags} />
         ))}
       </ios-nav-stack>
 

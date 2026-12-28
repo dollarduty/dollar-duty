@@ -627,7 +627,7 @@ export interface ValidatingIOOptions {
    * dollar-duty.json beside a budget's Budget.ymeta (src/engine/sync/rules-file.ts), which desktop never reads: a JSON
    * object whose "rules" is one the app knows; `targets` the app's own dollar-duty.targets.<this device's GUID>.json there
    * too (src/engine/sync/entries-file.ts): this device's file only, a JSON object of a version the app knows; `views` its
-   * dollar-duty.views.<this device's GUID>.json, alike, and `loans`, `payees`, `formats`,
+   * dollar-duty.views.<this device's GUID>.json, alike, and `loans`, `payees`, `flags`, `formats`,
    * `schedules` and `settings` theirs. Off unless a run asks.
    */
   may?: {
@@ -643,6 +643,7 @@ export interface ValidatingIOOptions {
     views?: boolean;
     loans?: boolean;
     payees?: boolean;
+    flags?: boolean;
     formats?: boolean;
     schedules?: boolean;
     settings?: boolean;
@@ -651,7 +652,7 @@ export interface ValidatingIOOptions {
 }
 
 /** The app's per-device files beside a budget (src/engine/sync/entries-file.ts), each allowed by its own `may`. */
-const SIDECARS = ['targets', 'views', 'loans', 'payees', 'formats', 'schedules', 'settings'] as const;
+const SIDECARS = ['targets', 'views', 'loans', 'payees', 'flags', 'formats', 'schedules', 'settings'] as const;
 
 const ARCHIVE_NAME = /^OldDiffs_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})_([A-Za-z0-9,-]+)\.zip$/;
 const BACKUP_NAME = /^Backup_(\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2})_([A-Z0-9])_([0-9A-F-]+)\.y4backup$/;
@@ -1064,7 +1065,7 @@ export class ValidatingIO implements BrowseIO {
       SIDECARS.some((k) => this.opts.may?.[k] && file.startsWith(`dollar-duty.${k}.`)) &&
       file.endsWith('.json')
     ) {
-      // The app's own targets, views, loans, payees, formats, schedules or settings, one file per device, beside the budget's Budget.ymeta: desktop lists only the folders there.
+      // The app's own targets, views, loans, payees, flags, formats, schedules or settings, one file per device, beside the budget's Budget.ymeta: desktop lists only the folders there.
       const kind = SIDECARS.find((k) => file.startsWith(`dollar-duty.${k}.`)) as (typeof SIDECARS)[number];
       const budget = parts.slice(0, -1).join('/');
       if (!/\.ynab4$/.test(parent) || !(await this.inner.list(`/${budget}`)).includes('Budget.ymeta'))

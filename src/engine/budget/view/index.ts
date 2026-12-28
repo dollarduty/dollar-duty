@@ -32,7 +32,15 @@ export { type Figures, figuresOf, type Moved, whatMoved } from './moved';
 export { outlineOf } from './outline';
 export { guessPayee } from './payee-prefill';
 export { importedReminders, liveReminders, REMINDER_WORDS, reminderEntry } from './reminders';
-export { categoryDisplayName, parseSearch, runSearch, type Searchable, searchables, searchContext } from './search';
+export {
+  categoryDisplayName,
+  type KeptForSearch,
+  parseSearch,
+  runSearch,
+  type Searchable,
+  searchables,
+  searchContext,
+} from './search';
 export { type SearchSuggestion, searchSuggestions, withSuggestion } from './suggest';
 export {
   activityOrder,

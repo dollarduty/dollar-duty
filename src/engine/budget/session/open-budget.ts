@@ -1,5 +1,6 @@
 // One budget as the screens show and change it (OpenBudget): what it reads comes from the budget as last synced with this
 // phone's waiting changes, and each change goes to the part of the session that makes it.
+import { liveFlagNames } from '../../core/flag-names';
 import { chosenLook, lookOfCulture, sameLook } from '../../core/number-look';
 import { budgetName, listBackups } from '../../sync';
 import { keptTargets, ORDER_KEY } from '../plan';
@@ -79,12 +80,12 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     search(register, query, months) {
       const loaded = synced.entities(at);
       return loaded
-        ? searchRows(loaded, read(at).log, register, query, desk.today(), months, read(at).rules, read(at).formats)
+        ? searchRows(loaded, read(at).log, register, query, desk.today(), months, read(at))
         : { rows: [], amounts: {}, total: 0 };
     },
     searchSuggestions(register, text) {
       const loaded = synced.entities(at);
-      return loaded ? searchSuggestions(loaded, read(at).log, register, text, desk.today(), read(at).formats) : [];
+      return loaded ? searchSuggestions(loaded, read(at).log, register, text, desk.today(), read(at)) : [];
     },
     registerMonths(register) {
       const loaded = synced.entities(at);
@@ -110,16 +111,7 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
     export(kind, view) {
       const loaded = synced.entities(at);
       return loaded
-        ? exportBudget(
-            loaded,
-            read(at).log,
-            budgetName(at),
-            kind,
-            new Date(env.clock()),
-            view,
-            read(at).rules,
-            read(at).formats,
-          )
+        ? exportBudget(loaded, read(at).log, budgetName(at), kind, new Date(env.clock()), view, read(at))
         : [];
     },
     saveExports: (files) => folders.saveExports(at, files),
@@ -133,6 +125,7 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
         rules: rec.rules ?? 'ynab4',
         targets: keptTargets(rec.targets),
         look: chosenLook(rec.formats, budget.view().currency.locale),
+        flagNames: liveFlagNames(rec.flags),
       });
     },
     reportChoices() {
@@ -218,6 +211,7 @@ export function openBudget(at: string, parts: Parts): OpenBudget {
             'The payee’s setting was saved in Dropbox, but this browser couldn’t keep it; it shows at the next sync.',
         },
       ),
+    setFlagNames: (names) => sideFiles.setFlagNames(at, names),
     setScheduleReminder: (scheduleId, remind) =>
       sideFiles.set(at, 'schedules', reminderEntry(scheduleId, remind), {
         doing: 'Changing whether a schedule is entered automatically',

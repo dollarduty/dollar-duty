@@ -128,6 +128,14 @@ export function createMaking(desk: Desk, sideFiles: SideFiles) {
         throw new Error(`The budget was made, but without its payees’ category settings (${reason(e)}).`);
       }
     }
+    // What its flags are called, the same way.
+    if (Object.keys(made.flagNames).length) {
+      try {
+        await sideFiles.start(written.path, deviceGUID, 'flags', made.flagNames);
+      } catch (e) {
+        throw new Error(`The budget was made, but without its flags’ names (${reason(e)}).`);
+      }
+    }
     return written.path;
   }
 

@@ -23,7 +23,7 @@ export type Lists = Pick<BudgetView, 'accounts' | 'categories' | 'payees' | 'cur
   Partial<Pick<BudgetView, 'groups' | 'hiddenAccounts' | 'payeeSuggestion'>>;
 
 /** `move`: the accounts a saved transaction or schedule can move to (desktop's Move to account). */
-export type Page = 'payee' | 'category' | 'account' | 'to' | 'move' | 'split' | 'lineCategory' | 'lineTo';
+export type Page = 'payee' | 'category' | 'account' | 'to' | 'move' | 'split' | 'lineCategory' | 'lineTo' | 'flags';
 export type Kind = 'out' | 'in' | 'transfer';
 export type PickedPayee = { id: string | null; name: string };
 

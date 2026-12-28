@@ -93,3 +93,21 @@ export const SignAndSave: Story = {
     await waitFor(() => expect(cents().sort((a, b) => a - b)).toEqual([-0.01, 0.01]));
   },
 };
+
+/** A flag named from the entry it is for: the row then says the name, and so does the budget. */
+export const NameAFlag: Story = {
+  play: async (context) => {
+    await meta.play(context);
+    const root = context.canvasElement;
+    const { budgets } = context.loaded.app as Loaded;
+    if (body(root).queryByRole('button', { name: 'Done' }))
+      await userEvent.click(body(root).getByRole('button', { name: 'Done' }));
+    await userEvent.click(body(root).getByRole('radio', { name: 'Blue' }));
+    await userEvent.click(await body(root).findByRole('button', { name: /^Edit Flags/ }));
+    const name = await body(root).findByRole('textbox', { name: 'Blue flag’s name' });
+    await settled();
+    await userEvent.type(name, 'Work{Enter}');
+    await waitFor(() => expect(budgets.opened().view().flagNames).toEqual({ Blue: 'Work' }));
+    await expect(await body(root).findByRole('radio', { name: 'Work (Blue flag)' })).toBeChecked();
+  },
+};

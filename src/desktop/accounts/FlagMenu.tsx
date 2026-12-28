@@ -4,11 +4,14 @@
 // (ui/flags.ts).
 import { type KeyboardEvent, useRef, useState } from 'react';
 import { css } from '@emotion/css';
-import { FLAGS } from '../../engine/budget/model';
+import { FLAGS, flagLabel, type FlagNames, flagWords } from '../../engine/budget/model';
+import { useView, useViewPart } from '../data/context';
 import { FLAG_COLORS } from '../ui/flags';
 import { Icon, Menu, Popover } from '../kit';
+import { FlagNamesForm } from './FlagNamesForm';
 
 const NONE = '__none__';
+const EDIT = '__edit__';
 
 /** Each flag's pennant in its colour, for the menus. */
 const ICONS = Object.fromEntries(
@@ -19,10 +22,18 @@ const ICONS = Object.fromEntries(
 );
 
 /**
- * The flags to pick from, for a row's flag and for the selected rows' (SelectionMenu.tsx): No flag, then the six. A
- * digit picks as the item's key shows: 0 No flag, 1 to 6 the flags in order.
+ * The flags to pick from: No flag, then the six by name, then Edit flags…, as new YNAB's. A digit picks as the item's
+ * key shows: 0 No flag, 1 to 6 the flags in order.
  */
-export function FlagChoices({ onPick }: { onPick: (flag: string | null) => void }) {
+export function FlagChoices({
+  names,
+  onPick,
+  onEdit,
+}: {
+  names: FlagNames;
+  onPick: (flag: string | null) => void;
+  onEdit: () => void;
+}) {
   const digits = (e: KeyboardEvent) => {
     const n = e.metaKey || e.ctrlKey || e.altKey ? -1 : '0123456'.indexOf(e.key);
     if (n < 0 || e.key.length !== 1) return;
@@ -42,11 +53,24 @@ export function FlagChoices({ onPick }: { onPick: (flag: string | null) => void 
             key: '0',
           },
           Menu.line,
-          ...FLAGS.map((f, i) => ({ name: f, text: f, icon: ICONS[f], key: String(i + 1) })),
+          ...FLAGS.map((f, i) => ({ name: f, text: flagLabel(f, names), icon: ICONS[f], key: String(i + 1) })),
+          Menu.line,
+          { name: EDIT, text: 'Edit flags…' },
         ]}
-        onMenuSelect={(name) => onPick(name === NONE ? null : name)}
+        onMenuSelect={(name) => (name === EDIT ? onEdit() : onPick(name === NONE ? null : name))}
       />
     </div>
+  );
+}
+
+/** What a flag popover holds, for a row's flag and for the selected rows' (SelectionPopups.tsx): the flags, or their names to edit. */
+export function FlagPicker({ onPick, onClose }: { onPick: (flag: string | null) => void; onClose: () => void }) {
+  const { flagNames } = useView();
+  const [editing, setEditing] = useState(false);
+  return editing ? (
+    <FlagNamesForm onClose={onClose} />
+  ) : (
+    <FlagChoices names={flagNames} onPick={onPick} onEdit={() => setEditing(true)} />
   );
 }
 
@@ -64,10 +88,10 @@ const button = css({
 });
 
 export function FlagMenu({ flag, onFlag }: { flag: string | null; onFlag: (flag: string | null) => void }) {
+  const { words } = useViewPart((view) => ({ words: flagWords(flag, view.flagNames) }));
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const color = flag ? FLAG_COLORS[flag] : undefined;
-  const words = flag ? `${flag} flag` : 'No flag';
   return (
     <>
       <button
@@ -85,7 +109,8 @@ export function FlagMenu({ flag, onFlag }: { flag: string | null; onFlag: (flag:
         <Icon name={color ? 'flag' : 'flag-outline'} size={16} className="dd-pennant" />
       </button>
       <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start">
-        <FlagChoices
+        <FlagPicker
+          onClose={() => setOpen(false)}
           onPick={(f) => {
             setOpen(false);
             onFlag(f);

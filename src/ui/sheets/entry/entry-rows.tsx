@@ -30,7 +30,8 @@ export function NavRow({
   value,
   onClick,
 }: {
-  icon: string;
+  /** None for a row that goes on from the one above. */
+  icon?: string;
   label: string;
   value?: ReactNode;
   onClick?: () => void;
@@ -38,9 +39,7 @@ export function NavRow({
   // Without onClick the row only shows its value, e.g. the account of a transaction being edited.
   return (
     <button type="button" className="ios-row" onClick={onClick} disabled={!onClick}>
-      <span className="ios-row-icon">
-        <Icon name={icon} />
-      </span>
+      <span className="ios-row-icon">{icon && <Icon name={icon} />}</span>
       <span className="ios-row-label">{label}</span>
       <span className="ios-row-value">{value}</span>
       {onClick && <Chevron />}
