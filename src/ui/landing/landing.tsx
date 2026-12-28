@@ -12,7 +12,8 @@
 //      looking over the top (peek.tsx). Behind it all, dollars at work: a background, one for a desktop's width and one
 //      for a phone's. The demo leads: it asks for nothing, and opening a budget asks for a person's Dropbox.
 //   Below the hero, one rule: words are on paper, the app is on a panel of the hero's navy (`.landing-stage`), and a
-//   small drawing stands only where it says what the words beside it say (sketch.tsx). The page ends on the navy it began on, with the crew walking home.
+//   small drawing stands only where it says what the words beside it say (sketch.tsx). Behind the words, a trail runs from
+//   one part to the next, and every other part is faintly tinted (ground.tsx). The page ends on the navy it began on, with the crew walking home.
 //   3. What you'll do with it: four workflows in a sideways row, each played in the app's own screens (workflows.tsx).
 //   4. "I have…": what you have now picks the one start shown, the app's own screen for it beside what comes across
 //      (starts.tsx).
@@ -27,6 +28,7 @@ import ynab4 from '../../assets/apps/ynab4.png';
 import ours from '../../assets/brand/icon.svg';
 import sizes from '../../assets/landing/shots.json';
 import { CopyPrompt } from './copy-prompt';
+import { Ground } from './ground';
 import { Headline } from './headline';
 import { FeedbackButton, FeedbackForm, type LandingFeedback, useFeedback } from './landing-feedback';
 import { Peek } from './peek';
@@ -419,6 +421,7 @@ function LandingBar({
 function Features() {
   return (
     <section className="landing-features">
+      <Ground of="features" tint />
       <div className="landing-wrap">
         <h2 className="landing-start-title">The everyday things, too</h2>
         <ul className="landing-grid">
@@ -440,6 +443,7 @@ function Features() {
 function Questions({ at }: { at: At }) {
   return (
     <section className="landing-start landing-faq" aria-labelledby={at('faq')}>
+      <Ground of="questions" />
       <div className="landing-wrap">
         <h2 id={at('faq')} className="landing-start-title">
           Questions
@@ -602,6 +606,7 @@ export function Landing({
         <Workflows id={at('features')} />
 
         <section className="landing-start landing-from" aria-labelledby={at('start')}>
+          <Ground of="start" tint />
           <div className="landing-wrap landing-from-in">
             <div className="landing-from-head">
               <Sketch of="moving" />
@@ -615,6 +620,7 @@ export function Landing({
 
         <section className="landing-rows" id={at('how')} aria-label="How it works">
           <div className="landing-wrap landing-row is-flip">
+            <Ground of="private" />
             <div className="landing-row-text">
               <Sketch of="private" />
               <h2>Your budget is none of our business</h2>

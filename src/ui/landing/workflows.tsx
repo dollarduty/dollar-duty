@@ -3,6 +3,7 @@
 // From toolcraft.sh's row of examples: large cards, the next one peeking in, the words under each. Not taken: its drift.
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Film, still, WORKFLOWS } from './film';
+import { Ground } from './ground';
 import { Sketch } from './sketch';
 
 /** How long a scroll by hand has been quiet when the card in the middle is taken as chosen, in ms. */
@@ -67,6 +68,7 @@ export function Workflows({ id }: { id: string }) {
   };
   return (
     <section className="landing-flows" id={id}>
+      <Ground of="flows" />
       <div className="landing-wrap">
         <Sketch of={WORKFLOWS[on].sketch} />
         <h2 className="landing-start-title">What you’ll do with it</h2>

@@ -1,0 +1,101 @@
+/*
+ * The trail behind the landing page's words (src/ui/landing/ground.tsx). Its pictures are masks, so its ink is a token and
+ * follows the theme. Each piece hangs from the line halfway to the part above.
+ *
+ *   < 1184px  no room beside the words: only what lies between two parts, 44px each way of that line, as the least
+ *             room between two parts is 88px. So nothing is ever behind a word, however the words wrap.
+ *   ≥ 1184px  the parts keep their heights, and each has its whole piece.
+ */
+.landing :is(.landing-flows, .landing-from, .landing-row, .landing-reports, .landing-features, .landing-faq) {
+  position: relative;
+  /* Holds the ground above the page's own colour and under this part's words. */
+  isolation: isolate;
+}
+.landing-ground {
+  --ground-ink: var(--brand-navy);
+  /* From this part's top to the halfway line: up, for a part whose room above belongs to the one before it. */
+  --ground-top: calc(var(--landing-between) / -2);
+  --ground-bottom: calc(var(--landing-between) / -2);
+  position: absolute;
+  z-index: -1;
+  inset-block: var(--ground-top) var(--ground-bottom);
+  left: 50%;
+  width: 100cqi;
+  translate: -50%;
+  pointer-events: none;
+}
+:root[data-theme='dark'] .landing-ground {
+  --ground-ink: var(--brand-sketch);
+}
+.landing-ground[data-of='flows'] {
+  --ground-top: 0px;
+}
+.landing-ground:is([data-of='start'], [data-of='features']) {
+  --ground-top: calc(var(--landing-between) / 2);
+}
+.landing-ground[data-of='features'] {
+  --ground-bottom: calc(var(--landing-between) / 2);
+}
+.landing-ground[data-of='questions'] {
+  --ground-bottom: 0px;
+}
+
+.landing-ground::before {
+  content: '';
+  position: absolute;
+  inset: -44px 0 auto;
+  height: 88px;
+  background: var(--ground-ink);
+  mask: var(--trail-phone) 50% 0 / auto no-repeat;
+}
+.landing-ground[data-of='flows']::before {
+  top: 0;
+}
+@container landing (min-width: 431px) {
+  .landing-ground::before {
+    mask-image: var(--trail-tablet);
+  }
+}
+@container landing (min-width: 1184px) {
+  .landing-ground::before {
+    inset: 0;
+    height: auto;
+    mask-image: var(--trail-1280);
+  }
+  /* These two were drawn to meet a little under halfway. */
+  .landing-ground[data-of='flows'] {
+    --ground-bottom: calc(var(--landing-between) / -2 - 21px);
+  }
+  .landing-ground[data-of='start'] {
+    --ground-top: calc(var(--landing-between) / 2 + 21px);
+  }
+}
+@container landing (min-width: 1400px) {
+  .landing-ground::before {
+    mask-image: var(--trail-1512);
+  }
+}
+@container landing (min-width: 1760px) {
+  .landing-ground::before {
+    mask-image: var(--trail-1920);
+  }
+}
+
+/* The tint, with a wavy edge along each halfway line. */
+.landing-ground[data-tint]::after {
+  --edge: 16px;
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(var(--edge) / -2) 0;
+  background: color-mix(in srgb, var(--ground-ink) 6%, transparent);
+  mask:
+    url('../../assets/landing/trail/edge-top.svg') 50% 0 / 3840px var(--edge) repeat-x,
+    linear-gradient(var(--ios-black) 0 0) 50% 50% / 100% calc(100% - 2 * var(--edge)) no-repeat,
+    url('../../assets/landing/trail/edge-bottom.svg') 50% 100% / 3840px var(--edge) repeat-x;
+}
+@container landing (min-width: 640px) {
+  .landing-ground[data-tint]::after {
+    --edge: 32px;
+  }
+}

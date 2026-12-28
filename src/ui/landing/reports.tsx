@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import places from '../../assets/landing/reports/reports.json';
 import { Screen, still } from './film';
+import { Ground } from './ground';
 import { Sketch } from './sketch';
 import { PlayPause } from './workflows';
 
@@ -148,6 +149,7 @@ export function Reports() {
   const [x, y] = places.tabs[REPORTS[going ? (n + 1) % REPORTS.length : n].id];
   return (
     <div className="landing-wrap landing-reports">
+      <Ground of="reports" />
       <div className="landing-row-text">
         <Sketch of="trail" />
         <h2>See where the money went</h2>

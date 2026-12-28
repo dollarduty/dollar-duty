@@ -23,5 +23,6 @@
 @import './styles/shell/pending.css';
 @import './styles/shell/launch.css';
 @import './styles/landing/landing.css';
+@import './styles/landing/ground.css';
 @import './styles/landing/workflows.css';
 @import './styles/landing/docs.css';
