@@ -467,6 +467,31 @@ describe('agent reports and guide', () => {
     expect(result.summary).toContain('Spending by category');
   });
 
+  it('spending prints a table a person can read: a column a month, no more than six across, each figure under its month', async () => {
+    const { ctx } = await setUpAgent();
+    const result = spending(ctx, { months: 60 });
+    expect(result.months.length).toBeGreaterThan(6);
+    const f = ctx.budget.view().currency.format;
+    const tables = result.summary
+      .split('\n\n')
+      .map((t) => t.split('\n'))
+      .filter((t) => /\d{4}-\d{2}/.test(t[0]) && t.length > 1);
+    const seen: string[] = [];
+    for (const [head, ...rows] of tables) {
+      const months = [...head.matchAll(/\d{4}-\d{2}/g)];
+      expect(months.length).toBeLessThanOrEqual(6);
+      const fuel = result.categories.find((c) => c.name === 'Fuel');
+      const row = rows.find((r) => r.includes('Fuel')) ?? '';
+      for (const m of months) {
+        seen.push(m[0]);
+        const end = m.index + m[0].length;
+        expect(row.slice(0, end).endsWith(f(fuel?.byMonth[m[0]] ?? NaN))).toBe(true);
+        expect(row[end] === '*').toBe(fuel?.overspentMonths.includes(m[0]));
+      }
+    }
+    expect(seen).toEqual(result.months);
+  });
+
   it('runway reports cash on budget, average and minimum monthly spend and Days of Buffering', async () => {
     const { ctx } = await setUpAgent();
     const result = runway(ctx);

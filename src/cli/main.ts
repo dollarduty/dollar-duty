@@ -19,6 +19,8 @@ import {
 } from './host';
 import { OWN, type Session } from './own';
 import { withPlugins } from './plugins';
+import { needsProxyRestart, restartWithProxy } from './proxy';
+import { readsOf, runReads } from './read-many';
 
 export { DEFAULT_STATE };
 
@@ -69,7 +71,11 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
   const out = deps.out ?? ((text: string) => console.log(text));
   const readStdin = deps.readStdin ?? readStdinText;
   const state = stateIn(args);
-  const { commands, problems } = await withPlugins(ALL_COMMANDS, [...Object.keys(OWN), 'status', 'help'], state);
+  const { commands, problems } = await withPlugins(
+    ALL_COMMANDS,
+    [...Object.keys(OWN), 'status', 'read', 'help'],
+    state,
+  );
   for (const problem of problems) (deps.warn ?? console.error)(problem);
   const { positionals, options } = parseArgs(args, commands);
   const [name, ...rest] = positionals;
@@ -105,6 +111,25 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
     await OWN[name](session);
     return;
   }
+  if (name === 'read') {
+    const reads = await readsOf(rest, commands, readStdin);
+    const host = hostFor({ state, folder, fetch: deps.fetch });
+    const named = options.budget === undefined ? undefined : String(options.budget);
+    const ctx = await openBudget(await whichBudget(host.budgets, named, state), host, folder);
+    const results = await runReads(ctx, reads);
+    const version = budgetVersion(ctx);
+    out(
+      json
+        ? JSON.stringify({ results, version }, null, 2)
+        : [
+            ...results.map((r) => `== ${r.command}\n${'error' in r ? `Failed: ${r.error}` : r.summary}\n`),
+            `Version: ${version}`,
+          ].join('\n'),
+    );
+    const failed = results.filter((r) => 'error' in r).length;
+    if (failed) throw new Error(`${failed} of ${results.length} reads failed.`);
+    return;
+  }
   const command = commands.find((c) => c.name === name);
   if (!command && name !== 'status') {
     out(usage(commands));
@@ -133,8 +158,11 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
 
 if (!process.env.VITEST) {
   const args = process.argv.slice(2).filter((a) => a !== '--');
-  runCli(args).catch((e: unknown) => {
-    console.error(e instanceof Error ? e.message : String(e));
-    process.exitCode = 1;
-  });
+  // Only the built file: run from the repository, the words node was started with are vite-node's.
+  if (!import.meta.env.DEV && needsProxyRestart()) restartWithProxy();
+  else
+    runCli(args).catch((e: unknown) => {
+      console.error(e instanceof Error ? e.message : String(e));
+      process.exitCode = 1;
+    });
 }

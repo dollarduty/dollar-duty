@@ -7,7 +7,8 @@ You are keeping a YNAB4 budget through \`duty\`, not by editing budget files. Ev
 editing and sync path as this device, with a backup before the first write and a sidecar undo log. Read with --json when
 you need the exact ids and numbers; use the readable summary when a person is watching.
 
-Below, \`duty\` and the bare command names stand for the command that printed this guide (\`npx -y dollar-duty@<version> <command>\`).
+Below, \`duty\` and the bare command names stand for the command that printed this guide (\`npx -y dollar-duty@<version> <command>\`,
+or \`duty <command>\` where it is installed).
 Run each command by itself, never joined with \`&&\`: assistants' safety checks flag joined ones.
 
 Act first; ask only when an answer changes money.
@@ -16,6 +17,17 @@ Act first; ask only when an answer changes money.
   account a statement belongs to. Put a label you had to guess in the summary so the person can rename it later.
 - Put unknown payees in a catch-all category (for example "Uncategorized" or a catch-all you create) and mention them
   once in your hand-off. Don't stop the work for each new merchant.
+
+Several reads at once: \`read "accounts" "budget 2026-12" "transactions --category 'Eating Out'"\`, each command in quotes, with
+--json or --budget after them. Every command syncs first, which takes seconds; \`read\` does that once for all of them, and they
+share one version. Use it whenever you need more than one answer.
+
+Running through npx? Installing skips npx's check on every command: \`npm install -g dollar-duty@<version>\`, the version you are
+running, then use \`duty <command>\`.
+- In a sandbox of your own, thrown away afterwards: install without asking if you expect more than a couple of commands. Don't
+  run setup again just for this: a skill that outlives the sandbox should keep the npx command, which works anywhere.
+- On the person's own computer or server: ask first, as it adds a program there. Then run \`duty setup\`, which switches the skill to \`duty\`.
+- If the install fails, stay on npx.
 
 Many changes at once: \`apply <plan.json|->\`. Each single write command backs up and syncs, which takes seconds; a plan does that
 once for all its steps. Steps run in order, and a later one can use what an earlier one made. If any step can't be

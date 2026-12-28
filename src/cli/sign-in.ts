@@ -9,10 +9,19 @@ import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import type { NodeHost } from '../adapters/node';
+import { proxyHint } from './proxy';
 import { RUN } from './setup';
 
 /** Where Dropbox sends every sign-in back to (src/engine/prefs/site.ts SIGN_IN_RETURN on the site's HOST). */
 export const SIGN_IN_RETURN_URL = 'https://dollarduty.org/';
+
+/** What to say when the code could not be traded because no answer came: fetch throws a TypeError then. Null for any other failure. */
+const unreachable = (e: unknown) =>
+  e instanceof TypeError
+    ? new Error(
+        `Dropbox can’t be reached from here, so the sign-in could not finish.${proxyHint() || ' If this is an assistant’s sandbox, its network may block api.dropboxapi.com and content.dropboxapi.com: allow them, or run Dollar Duty on your own computer.'}`,
+      )
+    : null;
 
 /** How long the listener waits for the person to allow Dollar Duty in the browser. */
 const WAIT_MS = 5 * 60_000;
@@ -84,7 +93,7 @@ export async function browserSignIn({
       await dropbox.finishSignIn({ code: result.code, verifier, appKey, redirectUri: SIGN_IN_RETURN_URL });
     } catch (e) {
       reply(false, 'Dropbox did not sign in. Run the sign-in again.');
-      throw e;
+      throw unreachable(e) ?? e;
     }
     reply(true, 'Dollar Duty is signed in to Dropbox. You can close this tab and go back to your assistant.');
   } finally {
@@ -159,10 +168,10 @@ export async function finishSignIn({
   try {
     await dropbox.finishSignIn({ code: code.trim(), verifier: begun.verifier, appKey: begun.appKey });
   } catch (e) {
-    // fetch throws a TypeError when no answer came at all: the code was never looked at.
-    if (e instanceof TypeError)
+    const offline = unreachable(e);
+    if (offline)
       throw new Error(
-        'Dropbox can’t be reached from here, so the sign-in could not finish. If this is an assistant’s sandbox, its network may block api.dropboxapi.com and content.dropboxapi.com: allow them, or run Dollar Duty on your own computer.',
+        `${offline.message}\nThe code should still work for a few minutes: once that is fixed, run this same command again before starting over.`,
       );
     throw new Error(
       `${e instanceof Error ? e.message : String(e)}\nCheck the code was copied whole. A code works once, for a few minutes, and only with the last --start: if it is right, run the --start command again for a new one.`,

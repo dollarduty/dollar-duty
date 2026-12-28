@@ -1,12 +1,12 @@
 // Starting from nothing through the command line, as a person's assistant does after `duty setup`: list budgets, create
 // one (which every command then uses with no budget argument), pick another with `use`, add accounts and undo one; the
 // browser sign-in's listener; and the skill setup gives assistants. A local folder stands in for Dropbox.
-import { cpSync, mkdirSync, mkdtempSync, readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runCli } from '../../src/cli/main';
-import { installSkill, nodeProblem, RUN, skillText } from '../../src/cli/setup';
+import { installSkill, isInstalled, nodeProblem, RUN, skillText } from '../../src/cli/setup';
 import { GUIDE } from '../../src/engine/agent/guide';
 import { browserSignIn, SIGN_IN_RETURN_URL } from '../../src/cli/sign-in';
 
@@ -205,6 +205,28 @@ describe('setup', () => {
       expect(text).toContain('npx -y dollar-duty@latest setup');
       expect(text).not.toContain('node ~/');
     }
+  });
+
+  it('knows an installed duty from one npx fetched, and from another copy earlier on the PATH', () => {
+    const work = mkdtempSync(join(tmpdir(), 'dollar-duty-installed-'));
+    const copy = (name: string, bin: string) => {
+      const file = join(work, name, 'node_modules', 'dollar-duty', 'duty.mjs');
+      mkdirSync(join(file, '..'), { recursive: true });
+      mkdirSync(join(work, name, bin), { recursive: true });
+      writeFileSync(file, '');
+      symlinkSync(file, join(work, name, bin, 'duty'));
+      return { file, dir: join(work, name, bin), link: join(work, name, bin, 'duty') };
+    };
+    const global = copy('global', 'bin');
+    const other = copy('other', 'bin');
+    const npx = copy('_npx', join('node_modules', '.bin'));
+    const path = (...dirs: string[]) => dirs.join(delimiter);
+
+    expect(isInstalled(global.link, path('/nowhere', global.dir))).toBe(true);
+    expect(isInstalled(npx.link, path(npx.dir, '/nowhere'))).toBe(false);
+    expect(isInstalled(npx.link, path(npx.dir, global.dir))).toBe(false);
+    expect(isInstalled(global.link, path(other.dir, global.dir))).toBe(false);
+    expect(isInstalled(global.link, '/nowhere')).toBe(false);
   });
 
   it('refuses a Node too old to run it', () => {

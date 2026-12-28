@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, expect, it, vi } from 'vitest';
 import { runCli } from '../../src/cli/main';
+import { needsProxyRestart } from '../../src/cli/proxy';
 import { browserIsElsewhere } from '../../src/cli/sign-in';
 
 afterEach(() => {
@@ -65,6 +66,31 @@ it('says so when Dropbox can’t be reached, rather than blaming the code', asyn
     throw new TypeError('fetch failed');
   });
   await expect(run('setup', '--finish', 'CODE')).rejects.toThrow(/can’t be reached/);
+});
+
+it('names the proxy setting when a proxy is set that Node isn’t using, and says the code can be tried again', async () => {
+  const { run } = setUp();
+  vi.stubEnv('HTTPS_PROXY', 'http://proxy.test:8080');
+  vi.stubEnv('NODE_USE_ENV_PROXY', undefined);
+  await run('setup', '--start');
+  vi.stubGlobal('fetch', async () => {
+    throw new TypeError('fetch failed');
+  });
+  const finish = run('setup', '--finish', 'CODE');
+  await expect(finish).rejects.toThrow(/NODE_USE_ENV_PROXY=1/);
+  await expect(finish).rejects.toThrow(/same command again/);
+});
+
+it('starts again for a proxy Node can use, and only then', () => {
+  const proxy = 'http://proxy.test:8080';
+  expect(needsProxyRestart({ HTTPS_PROXY: proxy }, true)).toBe(true);
+  expect(needsProxyRestart({ https_proxy: proxy }, true)).toBe(true);
+  expect(needsProxyRestart({}, true)).toBe(false);
+  expect(needsProxyRestart({ HTTPS_PROXY: proxy }, false)).toBe(false);
+  // Already started again, or the person's own choice.
+  expect(needsProxyRestart({ HTTPS_PROXY: proxy, NODE_USE_ENV_PROXY: '1' }, true)).toBe(false);
+  expect(needsProxyRestart({ HTTPS_PROXY: proxy, NODE_USE_ENV_PROXY: '0' }, true)).toBe(false);
+  expect(needsProxyRestart({ HTTPS_PROXY: 'socks5://proxy.test:1080' }, true)).toBe(false);
 });
 
 it('knows a computer with no screen from one with a browser', () => {

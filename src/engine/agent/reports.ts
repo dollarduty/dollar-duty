@@ -44,6 +44,38 @@ function flattenLeaves(rows: ReportRow[]): ReportRow[] {
   return out;
 }
 
+interface TableRow {
+  label: string;
+  total: string;
+  /** One for each month, all ending in a mark or a space, so the figures line up. */
+  cells: string[];
+}
+
+/** Months side by side in one table: more would wrap in a terminal, so the rest go in another below. */
+const MONTHS_ACROSS = 6;
+
+/** A row for each category and a column for each month, with the total in the first table. */
+function monthTables(months: string[], rows: TableRow[]): string[] {
+  const lines: string[] = [];
+  for (let at = 0; at < months.length; at += MONTHS_ACROSS) {
+    const end = at + MONTHS_ACROSS;
+    const table = [
+      ['', ...(at ? [] : ['Total']), ...months.slice(at, end).map((m) => `${m} `)],
+      ...rows.map((r) => [r.label, ...(at ? [] : [r.total]), ...r.cells.slice(at, end)]),
+    ];
+    const widths = table[0].map((_, i) => Math.max(...table.map((row) => row[i].length)));
+    lines.push('');
+    for (const row of table)
+      lines.push(
+        row
+          .map((cell, i) => (i ? cell.padStart(widths[i]) : cell.padEnd(widths[i])))
+          .join('  ')
+          .trimEnd(),
+      );
+  }
+  return lines;
+}
+
 export function spending(ctx: AgentContext, input: SpendingInput = {}): SpendingResult {
   const view = requireView(ctx);
   const choices = ctx.budget.reportChoices();
@@ -101,17 +133,20 @@ export function spending(ctx: AgentContext, input: SpendingInput = {}): Spending
       }
     : null;
   const f = view.currency.format;
+  const ranked = [...categories].sort((a, b) => b.total - a.total);
+  const shown = ranked.slice(0, 20);
+  const rows: TableRow[] = shown.map((c) => ({
+    label: `${c.group ? `${c.group}: ` : ''}${c.name}`,
+    total: f(c.total),
+    cells: report.months.map((m, i) => `${f(c.values[i] ?? 0)}${c.overspentMonths.includes(m) ? '*' : ' '}`),
+  }));
+  if (total) rows.push({ label: 'Total', total: f(total.total), cells: total.values.map((v) => `${f(v)} `) });
   const lines = [
     `Spending by category, ${report.months[0] ?? from} to ${report.months[report.months.length - 1] ?? to}`,
+    ...monthTables(report.months, rows),
   ];
-  const ranked = [...categories].sort((a, b) => b.total - a.total);
-  for (const c of ranked.slice(0, 20)) {
-    const over = c.overspent ? `  overspent: ${c.overspentMonths.join(', ')}` : '';
-    const trend = c.values.map((v) => f(v)).join(' / ');
-    lines.push(`  ${c.group ? `${c.group}: ` : ''}${c.name}: ${f(c.total)} (${trend})${over}`);
-  }
-  if (ranked.length > 20) lines.push(`  … ${ranked.length - 20} more (use --json for all)`);
-  if (total) lines.push(`Total: ${f(total.total)} (${total.values.map((v) => f(v)).join(' / ')})`);
+  if (ranked.length > 20) lines.push('', `… ${ranked.length - 20} more, counted in the total (use --json for all)`);
+  if (shown.some((c) => c.overspent)) lines.push('', '* overspent that month');
   return { summary: lines.join('\n'), months: report.months, categories, total };
 }
 

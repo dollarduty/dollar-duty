@@ -1,19 +1,47 @@
 // `duty setup`: everything a person's AI assistant needs, in one command the home page's setup prompt hands it. Signs in
 // to Dropbox in the browser, and gives Claude Code and Codex the Dollar Duty skill, which also lets them run duty without asking each time.
 // Everything stays on this computer and in the person's own Dropbox: there is no Dollar Duty server in between.
-import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, realpathSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 
 /** The npm package's version (npm/package.json), put in by vite.cli.config.ts; absent when run from the repository. */
 declare const __CLI_VERSION__: string | undefined;
 
+const real = (file: string) => {
+  try {
+    return realpathSync(file);
+  } catch {
+    return null;
+  }
+};
+
 /**
- * How assistants are told to run every command: the published npm package, by name. Never a script kept in a hidden
- * folder, which assistants' safety checks flag. Pinned to the version that is running, so a new release touches nobody's
- * budget until they run setup again.
+ * Whether the running file is the `duty` a plain shell finds: installed with `npm install -g`. A node_modules/.bin on the
+ * PATH doesn't count: npx and npm scripts add those for one run only, npx's own download among them.
  */
-export const RUN = `npx -y dollar-duty@${typeof __CLI_VERSION__ === 'undefined' ? 'latest' : __CLI_VERSION__}`;
+export function isInstalled(file = process.argv[1], path = process.env.PATH ?? ''): boolean {
+  const running = file ? real(file) : null;
+  if (!running) return false;
+  const first = path
+    .split(delimiter)
+    .filter((dir) => dir && !/[\\/]node_modules[\\/]\.bin[\\/]?$/.test(dir))
+    .find((dir) => existsSync(join(dir, 'duty')));
+  if (!first) return false;
+  // On Windows npm puts a small script there, beside the node_modules that holds the package.
+  return [join(first, 'duty'), join(first, 'node_modules', 'dollar-duty', 'duty.mjs')].some(
+    (found) => real(found) === running,
+  );
+}
+
+/**
+ * How assistants are told to run every command: `duty` where it is installed, which starts faster; otherwise the published
+ * npm package, by name. Never a script kept in a hidden folder, which assistants' safety checks flag. The package is pinned
+ * to the version that is running, so a new release touches nobody's budget until they run setup again.
+ */
+export const RUN = isInstalled()
+  ? 'duty'
+  : `npx -y dollar-duty@${typeof __CLI_VERSION__ === 'undefined' ? 'latest' : __CLI_VERSION__}`;
 
 /** The oldest Node the built command line runs on (vite.cli.config.ts builds for it; src/adapters/node/older-node.ts fills in what it lacks). Working on the repository needs package.json's engines. */
 const NODE_MAJOR = 18;
@@ -48,6 +76,8 @@ at a time, never joined with \`&&\`. Start with
   A YNAB4 budget needs no import: it opens from their Dropbox. Read the guide's part on it first.
 - Not signed in? \`${RUN} sign-in\` opens Dropbox in the browser; the person clicks Allow. If their browser is on
   another computer, \`sign-in --start\` prints a page for them to open; when they give you its one-time code, \`sign-in --finish <code>\`.
+- Several things to look up? Ask for them together: \`${RUN} read "accounts" "budget 2026-12"\`, each command in
+  quotes. It syncs once, so it is far faster than one command each.
 - Several changes at once go in one JSON plan, \`${RUN} apply <plan.json>\`: far faster than one command each.
 - Act, don't ask for approval: every write is one undo batch (\`${RUN} undo\`), with a backup made first. The exception is
   importing a whole budget: show what its --dry-run found and wait for their yes. Otherwise ask only

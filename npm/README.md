@@ -13,7 +13,14 @@ Needs Node 18 or newer and a Dropbox account. More at [dollarduty.org](https://d
 1. Opens Dropbox in your browser, where you click Allow. The sign-in is kept in `~/.dollar-duty`. When your browser is on another computer, or the assistant runs in the cloud, run `setup --start` instead: it prints a link to open anywhere, and `npx -y dollar-duty@latest setup --finish <code>` does the rest with the one-time code Dropbox shows.
 2. Adds a `dollar-duty` skill for each assistant it finds: Claude Code (`~/.claude/skills`) and Codex (`~/.codex/skills`). For another assistant, `npx -y dollar-duty@latest skill` prints the text to give it. In Claude Code the skill lets the assistant run this package, at the version that ran setup, without asking each time.
 
-To update, run the same command again: your assistant stays on the version that last ran setup until you do. Version 1.0 also kept a copy at `~/.dollar-duty/duty.mjs`; nothing uses it now, and you can delete that file. To remove it, delete `~/.dollar-duty` and the `dollar-duty` skill folders.
+On a computer or server you keep using, installing makes each command start faster. Run setup again afterwards, so your assistant uses the installed `duty`:
+
+```sh
+npm install -g dollar-duty@latest
+duty setup
+```
+
+To update, run the same command again (both of them, if you installed it): your assistant stays on the version that last ran setup until you do. Version 1.0 also kept a copy at `~/.dollar-duty/duty.mjs`; nothing uses it now, and you can delete that file. To remove it, delete `~/.dollar-duty` and the `dollar-duty` skill folders, and run `npm uninstall -g dollar-duty` if you installed it.
 
 ## What it can do
 

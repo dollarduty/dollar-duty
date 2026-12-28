@@ -38,6 +38,8 @@ export function usage(commands: readonly Command[]): string {
     'Options for every command: --state <file> (sign-in and device), --folder <dir> (a budget folder on this disk, not Dropbox).',
     'Each budget command works on the budget in use, or the one --budget names. help --json lists the commands and their inputs.',
     '',
+    '  read "<command>" "<command>" ...',
+    '              several reads in one run, far faster than one each: read "accounts" "budget 2026-12" "spending --months 3"',
     '  status [category]',
     '              what each category has left this month',
     ...(Object.keys(TITLES) as Section[]).flatMap((section) => {
