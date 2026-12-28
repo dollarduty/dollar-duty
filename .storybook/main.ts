@@ -13,7 +13,7 @@ const config: StorybookConfig = {
   // global stylesheet and checks.
   stories: ['../src/ui/**/*.stories.tsx'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', '@storybook/addon-vitest'],
-  core: { disableTelemetry: true, ...(process.env.TAILNET_HOST ? { allowedHosts: [process.env.TAILNET_HOST] } : {}) },
+  core: { disableTelemetry: true },
   async viteFinal(vite) {
     const keep = (plugins: unknown[]): unknown[] =>
       plugins.flatMap((p) =>
