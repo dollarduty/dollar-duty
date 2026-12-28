@@ -173,7 +173,7 @@ it('says so in the landing screen’s hero, whose buttons reconnect and never as
       page,
     ),
   );
-  const ways = [...page.querySelectorAll<HTMLButtonElement>('.landing-btn-primary')];
+  const ways = [...page.querySelectorAll<HTMLButtonElement>('button.landing-btn-primary')];
   expect(ways.map((b) => b.textContent)).toEqual(['Connect Dropbox', 'Connect Dropbox']);
   for (const b of ways) await act(() => b.click());
   expect(pressed).toEqual(['reconnect', 'reconnect']);

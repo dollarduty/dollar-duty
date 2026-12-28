@@ -12,6 +12,8 @@ import type { Device } from '../../src/engine/prefs/device';
 import { SITE } from '../../src/engine/prefs/site';
 import { DeviceProvider } from '../../src/ui/context';
 import { Connect } from '../../src/ui/shell/connect';
+import { DOC_PAGES } from '../../src/ui/landing/docs-pages';
+import { Landing } from '../../src/ui/landing/landing';
 import { SETUP_PROMPT } from '../../src/ui/landing/setup-prompt';
 import privacyHtml from '../../privacy.html?raw';
 import sketchSheet from '../../src/assets/landing/sketches.svg?raw';
@@ -59,7 +61,9 @@ describe('the landing and connect screen', () => {
     expect(el.querySelector('.landing-begin')?.textContent).toMatch(
       /Nothing to import.*in your Dropbox\? Just open it.*YNAB4 still opens it/,
     );
-    expect(await pick('nYNAB')).toMatch(/Copy your plan over.*YNAB stays as it was.*targets and schedules/);
+    expect(await pick('nYNAB')).toMatch(
+      /Copy your plan over.*access token or a \.json file.*YNAB stays as it was.*targets and schedules/,
+    );
     expect(await pick('Actual Budget')).toMatch(/\.zip it exports.*Nothing changes in Actual/);
     expect(await pick('nothing yet')).toMatch(/starter budget.*bank file/);
     expect(await pick('an AI assistant')).toMatch(/bank statements.*Copy setup prompt/);
@@ -100,41 +104,28 @@ describe('the landing and connect screen', () => {
     expect(pictures).toEqual([expect.stringMatching(/brand\/icon\.svg$/)]);
   });
 
-  it('shows a person’s own numbers, YNAB4’s, nYNAB’s or Actual’s, so none reads as the only way', async () => {
+  it('says in the hero which apps it works with, and each goes to its own start', async () => {
     const el = await connectScreen();
-    const row = [...el.querySelectorAll('.landing-row')].find((r) =>
-      r.textContent?.includes('Keep the numbers you know'),
-    )!;
-    const seen = () =>
-      [
-        row.querySelector('.landing-numbers')?.textContent,
-        ...[...row.querySelectorAll('img[alt]')].map((i) => i.getAttribute('alt')),
-      ].join(' ');
-    expect(seen()).toMatch(/red arrow/);
-    expect(seen()).not.toMatch(/Ready to Assign/);
-    await act(() =>
-      [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'nYNAB')!.click(),
-    );
-    expect(seen()).toMatch(/Ready to Assign.*Credit Card Payments/);
-    expect(seen()).not.toMatch(/red arrow/);
-    await act(() =>
-      [...row.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'Actual Budget')!.click(),
-    );
-    expect(seen()).toMatch(/roll its overspending over.*arrow that keeps it in the category/);
-    expect(seen()).not.toMatch(/Ready to Assign/);
+    const row = el.querySelector('.landing-hero .landing-works')!;
+    expect(row.textContent!.trim()).toBe('Works with YNAB4 Imports from nYNAB and Actual Budget');
+    for (const name of ['nYNAB', 'Actual Budget', 'YNAB4']) {
+      const link = [...row.querySelectorAll('a')].find((a) => a.textContent === name)!;
+      expect(el.querySelector(`[id="${link.getAttribute('href')!.slice(1)}"]`)?.textContent).toBe(
+        'Start with the budget you have',
+      );
+      await act(() => link.click());
+      expect(el.querySelector('.landing-start .landing-have [aria-pressed="true"]')?.textContent).toBe(name);
+    }
   });
 
-  it('shows the same two months in each app’s numbers, so the pictures differ only in the numbers', async () => {
+  it('says whose numbers a budget keeps, and where the docs explain them', async () => {
     const el = await connectScreen();
-    const row = [...el.querySelectorAll('.landing-row')].find((r) =>
-      r.textContent?.includes('Keep the numbers you know'),
-    )!;
-    for (const button of row.querySelectorAll('button')) {
-      await act(() => button.click());
-      const alt = row.querySelector('.landing-shot-wide img')?.getAttribute('alt');
-      expect(alt).toMatch(/October.*November/);
-      expect(row.querySelector('.landing-numbers')?.textContent).not.toMatch(/side by side/);
-    }
+    const answer = [...el.querySelectorAll('.landing-questions details')]
+      .find((d) => d.querySelector('h3')?.textContent === 'Will my numbers change?')
+      ?.querySelector('p');
+    expect(answer?.textContent).toMatch(/YNAB4 budget keeps its numbers.*Actual takes YNAB4’s.*nYNAB keeps nYNAB’s/);
+    const page = answer?.querySelector('a')?.getAttribute('href')?.replace('/docs/', '');
+    expect(DOC_PAGES.map((d) => d.id)).toContain(page);
   });
 
   it('draws each thing it has a drawing for once, from the sheet, and leaves the sections that need none without', async () => {
@@ -143,21 +134,19 @@ describe('the landing and connect screen', () => {
       [...el.querySelectorAll('.landing-sketch use')].map((u) => u.getAttribute('href')!.split('#').at(-1)!);
     const flows = [...el.querySelectorAll<HTMLButtonElement>('.landing-flows fieldset button')];
     const names = new Set(seen().slice(1));
-    expect(names.size, 'four sections and six features').toBe(10);
+    expect(names.size, 'three sections and three features').toBe(6);
     // The one over the workflows is of whichever is chosen.
     for (const flow of flows) {
       await act(() => flow.click());
       names.add(seen()[0]);
     }
-    expect(names.size, 'no drawing stands for two things').toBe(10 + flows.length);
+    expect(names.size, 'no drawing stands for two things').toBe(6 + flows.length);
     const drawn = [...sketchSheet.matchAll(/<symbol id="([^"]+)"/g)].map((m) => m[1]);
     expect([...names].sort(), 'none missing from the sheet, none in it unused').toEqual(drawn.sort());
   });
 
-  it('says in the questions what the starts leave out: exports, bank files, a folder outside Dropbox', async () => {
+  it('says in the questions what the starts leave out: bank files, a folder outside Dropbox', async () => {
     const text = (await connectScreen()).textContent ?? '';
-    expect(text).toMatch(/import a plan from nYNAB with an access token or a \.json file/);
-    expect(text).toMatch(/Export your budget from Actual’s settings and import the \.zip file/);
     expect(text).toMatch(/CSV, QIF, OFX and QFX/);
     expect(text).toMatch(/only on your computer can’t be opened/);
   });
@@ -182,15 +171,16 @@ describe('the landing and connect screen', () => {
     expect(text).toMatch(/no Dollar Duty account|no account or server/i);
   });
 
-  it('leads with what it does for a person and that it is free, once, and asks again at the end', async () => {
+  it('leads with what it does and the demo, says what opening a budget asks for, and asks again at the end', async () => {
     const el = await connectScreen();
     const hero = el.querySelector('.landing-hero')!;
     expect(hero.textContent).toMatch(/Know what’s left before you spend it.*free/);
     expect(hero.textContent).not.toMatch(/No subscription|No card/);
     const asks = (part: Element) => [...part.querySelectorAll('.landing-actions > *')].map((b) => b.textContent);
-    expect(asks(hero)).toEqual(['Open or create a budget', 'Try the demo']);
+    expect(asks(hero)).toEqual(['Try the demo', 'Open or create a budget']);
+    expect(hero.textContent).toMatch(/Open or create a budget.*sign in with Dropbox.*beta.*try a copy/);
     // An AI assistant's way in is a line under the two, not a third of them.
-    expect(hero.textContent).toMatch(/Try the demo.*Have an AI assistant\? Copy setup prompt/);
+    expect(hero.textContent).toMatch(/Open or create a budget.*Have an AI assistant\? Copy setup prompt/);
     const last = [...el.querySelectorAll('main > section')].at(-1)!;
     expect(asks(last)).toEqual(asks(hero));
   });
@@ -222,9 +212,11 @@ describe('the landing and connect screen', () => {
     const el = await connectScreen();
     expect(el.textContent).toMatch(/free, with no Dollar Duty account/i);
     const answer = [...el.querySelectorAll('.landing-questions details')]
-      .find((d) => d.querySelector('h3')?.textContent === 'Is it open source?')
+      .find((d) => d.querySelector('h3')?.textContent === 'Is it free and open source?')
       ?.querySelector('p');
-    expect(answer?.textContent).toMatch(/^Yes\..*command line.*GNU Affero General Public License, version 3 or later/);
+    expect(answer?.textContent).toMatch(
+      /^Yes, both\..*command line.*GNU Affero General Public License, version 3 or later/,
+    );
     for (const file of ['package.json', 'npm/package.json'])
       expect(JSON.parse(readFileSync(resolve(__dirname, '../..', file), 'utf8')).license, file).toBe(
         'AGPL-3.0-or-later',
@@ -235,19 +227,16 @@ describe('the landing and connect screen', () => {
   it('adds the questions before the footer and explains how simultaneous edits merge', async () => {
     const text = (await connectScreen()).textContent ?? '';
     for (const q of [
-      'Is it free?',
+      'Is it free and open source?',
       'What if YNAB4 and Dollar Duty edit at the same time?',
-      'Does it work with nYNAB?',
-      'Where does my data go?',
-      'Does it work offline?',
+      'Can an AI assistant keep my budget?',
     ]) {
       expect(text).toContain(q);
     }
     expect(text).toMatch(/delete wins over an edit/i);
     expect(text).toMatch(/one version is kept, the same on every device/i);
     expect(text).not.toMatch(/sync back/i);
-    expect(text).toMatch(/No Dollar Duty server receives or stores your budget/i);
-    expect(text.indexOf('Where does my data go?')).toBeLessThan(text.indexOf('An independent project'));
+    expect(text.indexOf('Can an AI assistant keep my budget?')).toBeLessThan(text.indexOf('An independent project'));
   });
 
   it('leads to the docs from its bar and its footer', async () => {
@@ -275,10 +264,34 @@ describe('the landing and connect screen', () => {
     }
   });
 
+  it('goes from Features to the films of the app at work', async () => {
+    const el = await connectScreen();
+    const link = [...el.querySelectorAll<HTMLAnchorElement>('.landing-links a')].find(
+      (a) => a.textContent === 'Features',
+    )!;
+    const part = el.querySelector(`[id="${link.getAttribute('href')!.slice(1)}"]`);
+    expect(part?.querySelector('h2')?.textContent).toBe('What you’ll do with it');
+  });
+
+  it('leads with connecting again for someone Dropbox signed out, and leaves the pitch out', async () => {
+    host = document.body.appendChild(document.createElement('div'));
+    await act(() =>
+      render(
+        createElement(Landing, { onOpen() {}, onReconnect() {}, demoHref: '/demo', signedOutByDropbox: true }),
+        host!,
+      ),
+    );
+    const hero = host.querySelector('.landing-hero')!;
+    const [first, second] = hero.querySelectorAll('.landing-actions > *');
+    expect([first.textContent, second.textContent]).toEqual(['Connect Dropbox', 'Try the demo']);
+    expect(first.className).toContain('landing-btn-primary');
+    expect(hero.textContent).not.toMatch(/Works with|beta, so/);
+  });
+
   it('has a Privacy link in the footer, and leaves the maker’s own story out', async () => {
     const el = await connectScreen();
     expect(el.textContent).not.toMatch(/why I built/i);
-    expect(el.querySelector('a[href="/privacy"]')?.textContent).toBe('Privacy');
+    expect(el.querySelector('.landing-foot-links a[href="/privacy"]')?.textContent).toBe('Privacy');
     // No Feedback link until there is an address for it.
     expect(el.querySelector('a[href^="mailto:"]')).toBeNull();
   });

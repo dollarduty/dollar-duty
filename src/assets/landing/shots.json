@@ -10,17 +10,5 @@
   "carry-desktop": {
     "w": 992,
     "h": 408
-  },
-  "carry-phone": {
-    "w": 390,
-    "h": 180
-  },
-  "nynab-desktop": {
-    "w": 992,
-    "h": 408
-  },
-  "nynab-phone": {
-    "w": 390,
-    "h": 180
   }
 }

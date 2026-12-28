@@ -38,7 +38,7 @@ const STARTS: Start[] = [
     title: 'nYNAB',
     icon: nynab,
     heading: 'Copy your plan over',
-    line: 'YNAB stays as it was.',
+    line: 'With an access token or a .json file. YNAB stays as it was.',
     gets: [
       'Accounts, checked against YNAB’s balances',
       'Categories, targets and schedules',
@@ -78,7 +78,7 @@ const STARTS: Start[] = [
 ];
 
 /** Buttons that pick one of `of`, each with its app's icon; one that comes from no other app has this one's. */
-export const Picks = ({
+const Picks = ({
   of,
   id,
   onPick,

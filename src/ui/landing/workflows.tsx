@@ -37,7 +37,7 @@ export const PlayPause = ({ paused, onPress }: { paused: boolean; onPress: () =>
   </Round>
 );
 
-export function Workflows() {
+export function Workflows({ id }: { id: string }) {
   const row = useRef<HTMLElement>(null);
   const settling = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [on, setOn] = useState(0);
@@ -66,7 +66,7 @@ export function Workflows() {
     }, SETTLED);
   };
   return (
-    <section className="landing-flows">
+    <section className="landing-flows" id={id}>
       <div className="landing-wrap">
         <Sketch of={WORKFLOWS[on].sketch} />
         <h2 className="landing-start-title">What you’ll do with it</h2>

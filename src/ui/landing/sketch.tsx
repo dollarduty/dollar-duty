@@ -9,13 +9,9 @@ export type SketchName =
   | 'devices'
   | 'fill'
   | 'groceries'
-  | 'months'
   | 'moving'
-  | 'numbers'
   | 'private'
-  | 'reports'
   | 'scheduled'
-  | 'target'
   | 'trail'
   | 'undo';
 

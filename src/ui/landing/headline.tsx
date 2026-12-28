@@ -1,11 +1,11 @@
-// The landing page's headline. "Dollar" rolls once through the other money the app keeps and rests on dollar again:
+// The landing page's headline. "Dollar" rolls once through a few other moneys and rests on dollar again, soon enough to leave the words under it be:
 // the old letters rise out, the new ones rise in a beat apart, and the line's width glides. It holds while the pointer
 // is on the headline, and under reduced motion it stays on dollar. A screen reader hears "Every dollar has a job."
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import hat from '../../assets/brand/hat.svg';
 import { still } from './film';
 
-export const MONEY = ['dollar', 'euro', 'rupee', 'pound', 'yen', 'peso', 'krona', 'rand', 'real', 'franc'] as const;
+export const MONEY = ['dollar', 'euro', 'rupee', 'pound'] as const;
 /** How long dollar stands before the first turn, and each word after it. */
 const FIRST_MS = 1600;
 const EACH_MS = 2600;

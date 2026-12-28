@@ -7,18 +7,19 @@
 // say which app is meant and nothing more. Run it again after the app's look changes and the page shows the app as it is.
 //
 //   1. Sticky nav: mark + name, links, theme switch. Under 900px: hamburger, name, theme switch.
-//   2. Hero: headline, lead, Open or create a budget and Try the demo, what it costs, the setup prompt for
-//      an AI assistant, then the app on a desktop and a phone, with an agent looking over the top (peek.tsx). Behind it
-//      all, dollars at work: a background, one for a desktop's width and one for a phone's.
+//   2. Hero: headline, lead, the apps it works with or takes over from, Try the demo and Open or create a budget, what
+//      opening one asks for, the setup prompt for an AI assistant, then the app on a desktop and a phone, with an agent
+//      looking over the top (peek.tsx). Behind it all, dollars at work: a background, one for a desktop's width and one
+//      for a phone's. The demo leads: it asks for nothing, and opening a budget asks for a person's Dropbox.
 //   Below the hero, one rule: words are on paper, the app is on a panel of the hero's navy (`.landing-stage`), and a
 //   small drawing stands only where it says what the words beside it say (sketch.tsx). The page ends on the navy it began on, with the crew walking home.
 //   3. What you'll do with it: four workflows in a sideways row, each played in the app's own screens (workflows.tsx).
 //   4. "I have…": what you have now picks the one start shown, the app's own screen for it beside what comes across
 //      (starts.tsx).
-//   5. Two zig-zag rows, one look: where the budget is kept; whose numbers to keep, YNAB 4's or new YNAB's, each with its
-//      screen. One column on a phone. Then the desktop's reports, each drawing itself in turn (reports.tsx).
-//   6. Features, then questions, each opening in place, then the two buttons once more and the footer.
-import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
+//   5. Where the budget is kept, then the desktop's reports, each drawing itself in turn (reports.tsx).
+//   6. The few things the page hasn't shown by then, questions, each opening in place, then the two buttons once more
+//      and the footer. Whose numbers a budget keeps is the docs' to explain (docs-pages.tsx, "overspending").
+import { Fragment, type ReactNode, type RefObject, useEffect, useId, useRef, useState } from 'react';
 import actual from '../../assets/apps/actual.png';
 import dropbox from '../../assets/apps/dropbox.png';
 import nynab from '../../assets/apps/nynab.png';
@@ -31,7 +32,7 @@ import { FeedbackButton, FeedbackForm, type LandingFeedback, useFeedback } from 
 import { Peek } from './peek';
 import { Reports } from './reports';
 import { Sketch, type SketchName } from './sketch';
-import { Picks, Starts } from './starts';
+import { Starts } from './starts';
 import { Workflows } from './workflows';
 
 const FILES = import.meta.glob<string>('../../assets/landing/*.png', { eager: true, import: 'default', query: '?url' });
@@ -59,7 +60,7 @@ const shot = (name: keyof typeof sizes, alt: string): Pic => ({
 });
 
 /** Both themes' copies; the hidden one is display: none, so a screen reader meets the picture once. */
-const Picture = ({ pic, lazy }: { pic: Pic; lazy?: boolean }) => (
+const Picture = ({ pic }: { pic: Pic }) => (
   <>
     {(['light', 'dark'] as const).map((k) => (
       <img
@@ -69,34 +70,31 @@ const Picture = ({ pic, lazy }: { pic: Pic; lazy?: boolean }) => (
         alt={pic.alt}
         width={pic.w}
         height={pic.h}
-        loading={lazy ? 'lazy' : 'eager'}
         decoding="async"
       />
     ))}
   </>
 );
 
-/** A screenshot in a device frame, or a `crop` of a phone's screen with none. `kind` also picks where it shows (landing.css). */
-function Shot({ kind, pic, lazy }: { kind: 'desktop' | 'phone' | 'wide' | 'crop'; pic: Pic; lazy?: boolean }) {
+/** A screenshot in a device frame. `kind` also picks where it shows (landing.css). */
+function Shot({ kind, pic }: { kind: 'desktop' | 'phone'; pic: Pic }) {
   if (kind === 'phone') {
     return (
       <figure className="landing-shot landing-shot-phone">
         <div className="landing-phone-screen">
-          <Picture pic={pic} lazy={lazy} />
+          <Picture pic={pic} />
         </div>
       </figure>
     );
   }
   return (
     <figure className={`landing-shot landing-shot-${kind}`}>
-      {kind !== 'crop' && (
-        <div className="landing-win-bar" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
-      <Picture pic={pic} lazy={lazy} />
+      <div className="landing-win-bar" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+      <Picture pic={pic} />
     </figure>
   );
 }
@@ -144,98 +142,69 @@ const Way = ({ both }: { both?: boolean }) => (
   </span>
 );
 
-// Whose numbers a budget follows is chosen once, as it is made or imported (engine/budget/model/rules.ts), so neither is sold as
-// the only way.
-const CARRY = 'Dining out, overspent in October, with an arrow that keeps it in the category';
-const carry = {
-  wide: shot('carry-desktop', `${CARRY}, and November beside it`),
-  phone: shot('carry-phone', 'Dining out, overspent, with an arrow that keeps it in the category'),
-};
-// Actual's numbers are YNAB4's: overspending comes off next month unless a category rolls it over, with an arrow, and a
-// card is an account like any other (vendor/actual, "Rollover overspending"). So its budgets come in on YNAB4's
-// (engine/import/actual-convert.ts), and its picture is the same one.
-const NUMBERS = [
+/** The apps a budget can come from, said in the hero: each goes to its own start, further down. */
+const WORKS_WITH = [
+  { says: 'Works with', apps: [{ id: 'ynab4', title: 'YNAB4', icon: ynab4 }] },
   {
-    id: 'ynab4',
-    title: 'YNAB4',
-    icon: ynab4,
-    line: 'The red arrow: a category can stay overspent until you pay it back.',
-    ...carry,
-  },
-  {
-    id: 'nynab',
-    title: 'nYNAB',
-    icon: nynab,
-    line: 'Overspending comes out of next month’s Ready to Assign, and each card’s payment is set aside as you spend.',
-    wide: shot(
-      'nynab-desktop',
-      'October and November with Ready to Assign, and a Credit Card Payments group above the categories',
-    ),
-    phone: shot('nynab-phone', 'Ready to Assign, and the money set aside for the Visa under Credit Card Payments'),
-  },
-  {
-    id: 'actual',
-    title: 'Actual Budget',
-    icon: actual,
-    line: 'The same arrow: a category can roll its overspending over. Cards need no payment category.',
-    ...carry,
+    says: 'Imports from',
+    apps: [
+      { id: 'nynab', title: 'nYNAB', icon: nynab },
+      { id: 'actual', title: 'Actual Budget', icon: actual },
+    ],
   },
 ];
-/** The numbers a person already knows, YNAB4's, nYNAB's or Actual's: one app's screen at a time. */
-function Numbers() {
-  const [id, setId] = useState('ynab4');
-  const n = NUMBERS.find((x) => x.id === id) ?? NUMBERS[0];
-  return (
-    <div className="landing-wrap landing-row">
-      <div className="landing-row-text">
-        <Sketch of="numbers" />
-        <h2>Keep the numbers you know</h2>
-        <p>
-          Not every app counts overspending and cards the same way. Bring your budget in and keep the way you’re used
-          to.
-        </p>
-        <fieldset className="landing-have" aria-label="Whose numbers">
-          <Picks of={NUMBERS} id={id} onPick={setId} />
-        </fieldset>
-        <p className="landing-numbers" aria-live="polite">
-          {n.line}
-        </p>
-      </div>
-      <div className="landing-stage">
-        <div className="landing-show-shot" key={id}>
-          <Shot kind="wide" pic={n.wide} lazy />
-          <Shot kind="crop" pic={n.phone} lazy />
-        </div>
-      </div>
-    </div>
-  );
-}
+
+const WorksWith = ({ href, onPick }: { href: string; onPick: (id: string) => void }) => (
+  <p className="landing-works">
+    {WORKS_WITH.map(({ says, apps }) => (
+      <span key={says}>
+        {says}{' '}
+        {apps.map((app, n) => (
+          <Fragment key={app.id}>
+            {n > 0 && ' and '}
+            <a href={href} onClick={() => onPick(app.id)}>
+              <img src={app.icon} alt="" width={180} height={180} />
+              {app.title}
+            </a>
+          </Fragment>
+        ))}{' '}
+      </span>
+    ))}
+  </p>
+);
 
 /** The setup prompt as plain text, to read before handing it over. */
 const PROMPT_PAGE = '/setup-prompt.txt';
 
-// The alt texts name what each screen shows, never its figures: the figures are the demo budget's and change with it.
+// What the page above hasn't said, the doubts that stop a person first.
 const FAQ: { q: string; a: ReactNode }[] = [
-  {
-    q: 'Is it free?',
-    a: 'Yes. Dollar Duty is free, with no Dollar Duty account.',
-  },
-  {
-    q: 'Is it open source?',
-    a: (
-      <>
-        Yes. The app and its command line are <a href="https://github.com/dollarduty/dollar-duty">on GitHub</a>, under
-        the GNU Affero General Public License, version 3 or later.
-      </>
-    ),
-  },
   {
     q: 'Is it ready for my real budget?',
     a: 'Dollar Duty is in beta: it works, but it’s new and made by one person in their spare time. Beside YNAB4 it only adds its own files, and YNAB4 keeps its own backups. Try it on a copy of your budget first, and tell us if anything looks wrong.',
   },
   {
+    q: 'Is it free and open source?',
+    a: (
+      <>
+        Yes, both. Dollar Duty is free, with no Dollar Duty account. The app and its command line are{' '}
+        <a href="https://github.com/dollarduty/dollar-duty">on GitHub</a>, under the GNU Affero General Public License,
+        version 3 or later.
+      </>
+    ),
+  },
+  {
     q: 'What if Dollar Duty goes away?',
     a: 'Your budget stays in your Dropbox, and YNAB4 can still open it. If it uses nYNAB’s numbers, YNAB4 shows different ones. You can export your transactions as CSV or QIF, and your budget as CSV, whenever you like.',
+  },
+  {
+    q: 'Will my numbers change?',
+    a: (
+      <>
+        A YNAB4 budget keeps its numbers. One from Actual takes YNAB4’s, which count overspending the same way. A plan
+        from nYNAB keeps nYNAB’s; if they can’t be kept exactly, you’re told before anything is imported.{' '}
+        <a href="/docs/overspending">How each counts overspending and cards</a>.
+      </>
+    ),
   },
   {
     q: 'What if YNAB4 and Dollar Duty edit at the same time?',
@@ -257,14 +226,6 @@ const FAQ: { q: string; a: ReactNode }[] = [
     ),
   },
   {
-    q: 'Does it work with nYNAB?',
-    a: 'You can import a plan from nYNAB with an access token or a .json file.',
-  },
-  {
-    q: 'Can I move from Actual Budget?',
-    a: 'Yes. Export your budget from Actual’s settings and import the .zip file.',
-  },
-  {
     q: 'Can an AI assistant keep my budget?',
     a: (
       <>
@@ -273,16 +234,9 @@ const FAQ: { q: string; a: ReactNode }[] = [
       </>
     ),
   },
-  {
-    q: 'Where does my data go?',
-    a: 'Your device and your own Dropbox. No Dollar Duty server receives or stores your budget.',
-  },
-  {
-    q: 'Does it work offline?',
-    a: 'Yes. Transactions you enter wait on your device and upload when you’re back online, and the app shell is cached for offline use.',
-  },
 ];
 
+// The alt texts name what each screen shows, never its figures: the figures are the demo budget's and change with it.
 const HERO = [
   shot(
     'budget-desktop',
@@ -291,16 +245,14 @@ const HERO = [
   shot('budget-phone', 'Dollar Duty on a phone: the Budget tab, with the month’s Available to Budget'),
 ];
 
+/** Only what the films, the starts and the reports above haven't shown. */
 const FEATURES: { sketch: SketchName; title: string; body: string }[] = [
   {
     sketch: 'devices',
-    title: 'Phone and desktop',
-    body: 'One app for both, in light or dark. Add it to your Home Screen and it opens like any other app.',
+    title: 'With you, online or not',
+    body: 'Add it to your Home Screen like any other app. Transactions you add offline upload when you’re back online.',
   },
-  { sketch: 'target', title: 'Targets', body: 'Say what a category needs and see what’s still short.' },
   { sketch: 'scheduled', title: 'Scheduled transactions', body: 'Enter bills before they’re due.' },
-  { sketch: 'months', title: 'Several months at once', body: 'On a computer, see as many side by side as fit.' },
-  { sketch: 'reports', title: 'Reports', body: 'See where the money went, by category, group or payee.' },
   {
     sketch: 'undo',
     title: 'Undo and redo',
@@ -464,11 +416,11 @@ function LandingBar({
   );
 }
 
-function Features({ at }: { at: At }) {
+function Features() {
   return (
-    <section className="landing-features" id={at('features')}>
+    <section className="landing-features">
       <div className="landing-wrap">
-        <h2 className="landing-start-title">Everything for the daily budget</h2>
+        <h2 className="landing-start-title">The everyday things, too</h2>
         <ul className="landing-grid">
           {FEATURES.map((f) => (
             <li key={f.title}>
@@ -510,6 +462,41 @@ function Questions({ at }: { at: At }) {
   );
 }
 
+/** The two ways in. The demo leads, but for someone Dropbox signed out, who has a budget to go back to: every way in
+ *  reconnects them, as opening could make a second, starter budget. */
+function Actions({
+  signedOut,
+  onConnect,
+  canConnect,
+  demoHref,
+}: {
+  signedOut: boolean;
+  onConnect: () => void;
+  canConnect: boolean;
+  demoHref: string;
+}) {
+  const [demoKind, connectKind] = signedOut ? ['soft', 'primary'] : ['primary', 'soft'];
+  const demo = (
+    <a className={`landing-btn landing-btn-lg landing-btn-${demoKind}`} href={demoHref}>
+      Try the demo
+    </a>
+  );
+  return (
+    <div className="landing-actions">
+      {!signedOut && demo}
+      <button
+        type="button"
+        className={`landing-btn landing-btn-lg landing-btn-${connectKind}`}
+        disabled={!canConnect}
+        onClick={onConnect}
+      >
+        {signedOut ? 'Connect Dropbox' : 'Open or create a budget'}
+      </button>
+      {signedOut && demo}
+    </div>
+  );
+}
+
 export function Landing({
   onOpen,
   onReconnect,
@@ -548,21 +535,13 @@ export function Landing({
     { label: 'Docs', href: '/docs' },
     { label: 'Demo', href: demoHref },
   ];
-  // After Dropbox signed the device out, every way in reconnects: opening could make a second, starter budget.
-  const start = (cls: string, label: string, reconnect: string) => (
-    <button
-      type="button"
-      className={`landing-btn landing-btn-primary ${cls}`}
-      disabled={!canConnect}
-      onClick={signedOutByDropbox ? onReconnect : onOpen}
-    >
-      {signedOutByDropbox ? reconnect : label}
-    </button>
-  );
-  const demo = (
-    <a className="landing-btn landing-btn-lg landing-btn-soft" href={demoHref}>
-      Try the demo
-    </a>
+  const actions = (
+    <Actions
+      signedOut={signedOutByDropbox}
+      onConnect={signedOutByDropbox ? onReconnect : onOpen}
+      canConnect={canConnect}
+      demoHref={demoHref}
+    />
   );
   return (
     <div className="landing">
@@ -587,19 +566,22 @@ export function Landing({
               </p>
             ) : (
               <p className="landing-lead">
-                Know what’s left before you spend it. A free budget for your phone and computer, kept in your own
+                Know what’s left before you spend it. A free budget app for phone and computer, kept in your own
                 Dropbox.
               </p>
             )}
-            <div className="landing-actions">
-              {start('landing-btn-lg', 'Open or create a budget', 'Connect Dropbox')}
-              {demo}
-            </div>
+            {!signedOutByDropbox && <WorksWith href={`#${at('start')}`} onPick={setHave} />}
+            {actions}
             {/* Signed out by Dropbox, the budget is already made: there is nothing to set up. */}
             {!signedOutByDropbox && (
-              <p className="landing-assistant">
-                Have an AI assistant? <CopyPrompt line />
-              </p>
+              <>
+                <p className="landing-asks">
+                  You’ll sign in with Dropbox to open a budget. This is a beta, so try a copy of yours first.
+                </p>
+                <p className="landing-assistant">
+                  Have an AI assistant? <CopyPrompt line />
+                </p>
+              </>
             )}
             {keyField && <div className="landing-key">{keyField}</div>}
           </div>
@@ -611,13 +593,13 @@ export function Landing({
               {/* The mouse's second way to the demo: the button above is the one a keyboard and a screen reader meet. */}
               {/* biome-ignore lint/a11y/useAnchorContent: tabIndex -1 keeps the keyboard off it, and the same link is above */}
               <a className="landing-over" href={demoHref} tabIndex={-1} aria-hidden="true">
-                <span className="landing-btn landing-btn-lg landing-btn-soft">Try the demo</span>
+                <span className="landing-btn landing-btn-lg landing-btn-primary">Try the demo</span>
               </a>
             </div>
           </div>
         </section>
 
-        <Workflows />
+        <Workflows id={at('features')} />
 
         <section className="landing-start landing-from" aria-labelledby={at('start')}>
           <div className="landing-wrap landing-from-in">
@@ -636,7 +618,10 @@ export function Landing({
             <div className="landing-row-text">
               <Sketch of="private" />
               <h2>Your budget is none of our business</h2>
-              <p>It lives in your own Dropbox. No Dollar Duty server ever sees it.</p>
+              <p>
+                It lives in your own Dropbox. No Dollar Duty server ever sees it. <a href="/privacy">More on privacy</a>
+                .
+              </p>
             </div>
             <div className="landing-stage">
               <div className="landing-trip">
@@ -646,11 +631,10 @@ export function Landing({
               </div>
             </div>
           </div>
-          <Numbers />
           <Reports />
         </section>
 
-        <Features at={at} />
+        <Features />
 
         <Questions at={at} />
 
@@ -659,10 +643,7 @@ export function Landing({
             <h2 id={at('close')} className="landing-start-title">
               Give this month’s dollars something to do
             </h2>
-            <div className="landing-actions">
-              {start('landing-btn-lg', 'Open or create a budget', 'Connect Dropbox')}
-              {demo}
-            </div>
+            {actions}
           </div>
         </section>
       </main>

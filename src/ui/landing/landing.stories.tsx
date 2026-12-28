@@ -232,10 +232,10 @@ export const Questions: Story = {
         .filter((p) => p.checkVisibility({ contentVisibilityAuto: true }))
         .map((p) => p.textContent);
     await expect(open()).toEqual([]);
-    const question = within(list).getByText('Is it free?').closest('summary') as HTMLElement;
+    const question = within(list).getByText('Is it free and open source?').closest('summary') as HTMLElement;
     await expect(question.getBoundingClientRect().height).toBeGreaterThanOrEqual(44);
     await userEvent.click(question);
-    await waitFor(() => expect(open()).toEqual(['Yes. Dollar Duty is free, with no Dollar Duty account.']));
+    await waitFor(() => expect(open()).toEqual([expect.stringMatching(/^Yes, both\./)]));
     await userEvent.click(question);
     await waitFor(() => expect(open()).toEqual([]));
   },
@@ -247,7 +247,7 @@ export const PhoneMenuOpen: Story = {
   globals: { viewport: { value: 'iphone15', isRotated: false } },
 };
 
-/** Dropbox ended the session: the hero says so in place of its pitch, and both buttons connect again. */
+/** Dropbox ended the session: the hero says so in place of its pitch, and its first button connects again. */
 export const SignedOut: Story = {
   name: 'Signed out by Dropbox',
   args: { signedOutByDropbox: true },

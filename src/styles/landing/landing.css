@@ -211,11 +211,11 @@
 .landing .landing-btn-primary {
   color: var(--landing-on-ink);
 }
-.landing-btn-primary:disabled {
+.landing-btn:disabled {
   opacity: 0.4;
   cursor: default;
 }
-.landing-btn-primary:hover:enabled {
+.landing-btn-primary:hover:not(:disabled) {
   background: color-mix(in srgb, var(--landing-ink) 86%, var(--landing-behind));
 }
 /* The second button of a pair: the same pill, in a pale tint of what is behind it. */
@@ -223,7 +223,7 @@
   background: color-mix(in srgb, var(--landing-ink) 13%, var(--landing-behind));
   color: var(--landing-text);
 }
-.landing-btn-soft:hover {
+.landing-btn-soft:hover:not(:disabled) {
   background: color-mix(in srgb, var(--landing-ink) 22%, var(--landing-behind));
 }
 .landing-btn:active:not(:disabled) {
@@ -596,9 +596,6 @@
   margin: 20px auto 0;
   color: var(--landing-text-2);
   font-size: 17px;
-  text-wrap: pretty;
-}
-.landing-lead[role='status'] {
   text-wrap: balance;
 }
 .landing-lead strong {
@@ -620,6 +617,46 @@
   gap: 8px 16px;
   margin-block-start: 12px;
   font-size: 15px;
+}
+/* The apps a budget can come from, their icons as small as the words. */
+.landing .landing-works {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px 24px;
+  margin-block-start: 20px;
+  color: var(--landing-text-2);
+  font-size: 15px;
+}
+.landing-works > span,
+.landing-works a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0 6px;
+}
+.landing-works a {
+  min-height: 32px;
+  color: var(--landing-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.landing-works a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.landing-works img {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+}
+/* What opening a budget asks for, under the button that does. */
+.landing .landing-asks {
+  margin-block-start: 14px;
+  color: var(--landing-text-2);
+  font-size: 14px;
+  text-wrap: balance;
 }
 /* Copies the prompt for an AI assistant (copy-prompt.tsx). */
 .landing-copy {
@@ -1248,7 +1285,7 @@
   border-radius: calc(var(--stop) * 0.22);
 }
 /* The other apps' icons are made for a light page: in dark they step back a little. Ours has a dark one (brand-icon.css). */
-:root[data-theme='dark'] .landing :is(.landing-stop-pic img, .landing-have img, .landing-from-badge):not(.brand-icon) {
+:root[data-theme='dark'] .landing :is(.landing-stop-pic img, .landing-have img, .landing-works img, .landing-from-badge):not(.brand-icon) {
   filter: brightness(0.85);
 }
 /* As tall as the icons it runs between, so its line is level with their middles. */
@@ -1292,14 +1329,6 @@
 .landing-drawing .is-front {
   fill: var(--hero-bg);
 }
-.landing-row .landing-have {
-  justify-content: flex-start;
-  margin-block-start: 20px;
-}
-/* Room for the longer line, so a pick moves nothing below it. */
-.landing-row .landing-numbers {
-  min-height: 3lh;
-}
 
 /* ------------------------------------------------ zig-zag rows */
 /* Each row stands alone: the room between two is well over the room inside one, as on actualbudget.org (80px and up). */
@@ -1330,14 +1359,8 @@
   .landing-row > .landing-stage {
     min-height: 420px;
   }
-  .landing-row > .landing-stage:has(.landing-shot) {
-    padding: 28px;
-  }
   .landing-row.is-flip .landing-row-text {
     order: 2;
-  }
-  .landing-row .landing-numbers {
-    min-height: 2lh;
   }
 }
 
@@ -1403,23 +1426,6 @@
 @container landing (max-width: 639px) {
   .landing-reports p {
     min-height: 2lh;
-  }
-}
-
-/* As wide as its panel before its picture has arrived, so nothing moves when it does. */
-.landing-show-shot {
-  width: 100%;
-}
-/* The one shown is a desktop's on a wide page and a phone's on a phone. */
-.landing-show-shot .landing-shot-wide {
-  display: none;
-}
-@container landing (min-width: 640px) {
-  .landing-show-shot .landing-shot-wide {
-    display: block;
-  }
-  .landing-show-shot .landing-shot-crop {
-    display: none;
   }
 }
 
