@@ -2,6 +2,16 @@
   "next": [],
   "releases": [
     {
+      "version": "2026.12.28",
+      "changes": [
+        { "kind": "fixed", "text": "On desktop, a figure typed right after Tab or Enter keeps its first digit." },
+        { "kind": "fixed", "text": "On your phone, a page you close soon after another no longer stays open." },
+        { "kind": "fixed", "text": "On your phone, picking a search suggestion in Activity starts from the first results." },
+        { "kind": "fixed", "text": "An import from Actual Budget no longer stops when an account’s last reconcile date is damaged." },
+        { "kind": "fixed", "text": "An import with damaged dates or repeated transactions is refused, not brought in with parts missing." }
+      ]
+    },
+    {
       "version": "2026.12.26",
       "changes": [
         { "kind": "new", "text": "On your phone, the tab bar spans the full width, with the + above it." },
