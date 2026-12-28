@@ -12,6 +12,7 @@ storybook-static/
 /.claude
 /CLAUDE.local.md
 /opencode.json
+/touchup.config.json
 /.ui-notes
 /.local-budget
 /.local-budget-example
