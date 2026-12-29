@@ -36,7 +36,7 @@ export const table = css({
   '& .num': { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
   '& .none': { color: 'var(--d-muted)', fontStyle: 'italic' },
   '& .split': { color: 'var(--d-muted)', fontStyle: 'italic' },
-  '& tr:hover td': { backgroundColor: 'var(--d-hover)' },
+  '& tr:hover td': { backgroundColor: 'var(--d-row-hover)' },
   '& tr.selected td': { backgroundColor: 'var(--d-selected)' },
   '& tr.line td': { color: 'var(--d-text-2)' },
 });

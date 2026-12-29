@@ -1,7 +1,7 @@
 // Spending Trends, laid out as YNAB's Spending Trends: the report bar shared with Spending Breakdown, a card with the
 // average month and the total over a stacked month chart (a line joining the month totals over the groups' bars), then a
 // card listing each month newest first, its total and how far it is from the average. The figures are the report's own
-// (engine/budget/reports/reports.ts); this only draws them. No inspector: the page uses the desktop's whole width.
+// (engine/budget/reports/reports.ts); this only draws them. A part of a bar lists its transactions in the side panel.
 import {
   type CSSProperties,
   createContext,
@@ -29,8 +29,7 @@ import {
   YAxis,
 } from 'recharts';
 import { linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
-import { UNCATEGORIZED } from '../../engine/budget/model';
-import { reportNotes } from '../../engine/words/reports';
+import { roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
 import { useReads, useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';
 import { monthName, shortMonthName } from '../model/months';
@@ -47,12 +46,11 @@ import {
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { type ReportEntrance, REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { type ReportEntrance, REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportBar } from './SpendingReport';
-import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
-import { SliceTransactions, useBroughtIntoView, useEscapeClears } from './SliceTransactions';
+import { SlicePanel, useEscapeClears, useLeftOut, useLetsGo, WhatIfNote } from './SliceTransactions';
 import { type SlotMemory, slotsFor } from './SpendingRing';
 
 // A bar's fill by its slot: 0 is the grey of the rest, 1–7 the hues. Spelt out so each name can be checked against reports.css.
@@ -106,7 +104,7 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
   const reads = useReads();
   const view = useView();
   const { currency } = view;
-  const entrance = useReportEntrance(
+  const entrance = useOpeningEntrance(
     'trends',
     [
       filter.from,
@@ -131,40 +129,84 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
   pressRef.current = select;
   useEscapeClears(state.selected, () => select(null));
   const chosenPick = chosen ? state.selected : undefined;
-  const lines = useMemo(() => {
-    if (!chosen) return [];
+  const { lines, before } = useMemo(() => {
+    if (!chosen) return { lines: [], before: null };
     const accounts = new Map(choices.accounts.map((a) => [a.id, a.name]));
     const categories = new Map(choices.groups.flatMap((g) => g.categories.map((c) => [c.id, c.name] as const)));
-    return linesOf(trendItems(chosen, reads.reportItems('spending-by-category', filter)), {
-      account: (id) => accounts.get(id) ?? id,
-      category: (id) => (id && id !== UNCATEGORIZED ? (categories.get(id) ?? id) : 'Uncategorized'),
+    // The month before is read too, also when the report starts after it.
+    const prior = choices.months[choices.months.indexOf(chosen.month) - 1];
+    const items = reads.reportItems('spending-by-category', {
+      ...filter,
+      from: prior ?? chosen.month,
+      to: chosen.month,
     });
-  }, [reads, filter, chosen, choices]);
-  const panel = useBroughtIntoView(chosenPick);
+    const listed = (month: string) =>
+      linesOf(trendItems({ month, group: chosen.group }, items), {
+        account: (id) => accounts.get(id) ?? id,
+        category: (id) => (id && id !== UNCATEGORIZED ? (categories.get(id) ?? id) : 'Uncategorized'),
+      });
+    return {
+      lines: listed(chosen.month),
+      before: prior ? { month: monthName(prior, currency.dates, false), lines: listed(prior) } : null,
+    };
+  }, [reads, filter, chosen, choices, currency.dates]);
+  const leftOut = useLeftOut(chosenPick, lines, chosen && { month: chosen.month, key: chosen.group.key });
+  const { drawn, from } = leftOut;
+  const atMonth = from?.month;
+  const atKey = from?.key;
+  const shown = useMemo<TrendData>(() => {
+    if (drawn === 0 || atKey === undefined) return data;
+    return {
+      ...data,
+      points: data.points.map((p) =>
+        p.month === atMonth
+          ? {
+              ...p,
+              total: roundAmount(p.total - drawn, currency.digits),
+              values: { ...p.values, [atKey]: roundAmount((p.values[atKey] ?? 0) - drawn, currency.digits) },
+            }
+          : p,
+      ),
+    };
+  }, [data, drawn, atMonth, atKey, currency.digits]);
+  const realTotal = data.points.find((p) => p.month === chosen?.month)?.total ?? 0;
   // The part pointed at, or reached with Tab, and where its pop-up points.
   const [tip, setTip] = useState<PointedPart | null>(null);
-  const tipPart = tip && trendPart(data, tip.pick);
+  const tipPart = tip && trendPart(shown, tip.pick);
+  const docked = !!chosen;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the panel coming or going moves the bars from under the pop-up
+  useLayoutEffect(() => setTip(null), [docked]);
+  const held = useRef<string | null>(null);
   const parts = useMemo<Parts>(
-    () => ({ pressed: chosenPick, press: (pick) => pressRef.current(pick), point: setTip }),
+    () => ({ pressed: chosenPick, press: (pick) => pressRef.current(pick), point: setTip, held }),
     [chosenPick],
   );
-  const notes = reportNotes(report);
-  // A new range or filter replays the bars growing in, as YNAB redraws the chart when its controls change.
+  // A new range or filter draws the chart anew, with a quick fade (reports.css).
   const chartKey = `${entrance.run}:${filter.from}:${filter.to}:${listKey(filter, 'accounts')}:${listKey(filter, 'categories')}:${listKey(filter, 'payees')}`;
 
   const empty = report.months.length === 0;
+  const letGo = useLetsGo(state.selected, () => select(null));
 
   return (
     <ReportShell
       entrance={entrance}
-      onPointerDown={(e) => {
-        // Outside a bar and the list, a press lets the selection go, as on Income Breakdown.
-        if (
-          state.selected !== undefined &&
-          !(e.target instanceof Element && e.target.closest('[data-keeps-selection]'))
+      onPointerDown={letGo}
+      panel={
+        chosen &&
+        chosenPick && (
+          <SlicePanel
+            pick={chosenPick}
+            title={chosen.group.label}
+            subtitle={monthName(chosen.month, currency.dates)}
+            lines={lines}
+            total={chosen.value}
+            before={before}
+            leftOut={leftOut.ids}
+            onLeftOut={leftOut.set}
+            onClose={() => select(null)}
+          />
         )
-          select(null);
-      }}
+      }
       bar={<ReportBar choices={choices} filter={filter} go={go} filters={filters} exporter={exporter} />}
     >
       {empty ? (
@@ -211,35 +253,37 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
                 </span>
               </div>
             </div>
+            {chosen && leftOut.any && (
+              <WhatIfNote what="spending" month={chosen.month} cut={leftOut.cut} total={realTotal} />
+            )}
             <div className="dd-trends-chart" data-dim={chosen ? '' : undefined}>
               {anySpent ? (
                 <PartsContext.Provider value={parts}>
-                  <TrendChart key={chartKey} data={data} slotOf={slotOf} entrance={entrance} />
+                  <TrendChart
+                    key={chartKey}
+                    data={shown}
+                    real={data}
+                    slotOf={slotOf}
+                    entrance={entrance}
+                    play={entrance.play && !from}
+                  />
                 </PartsContext.Provider>
               ) : null}
               {tip && tipPart && (
                 <TrendTip
-                  name={tipPart.group.label}
+                  name={
+                    shown !== data && tipPart.month === atMonth
+                      ? `${tipPart.group.label} (what if)`
+                      : tipPart.group.label
+                  }
                   value={tipPart.value}
-                  total={data.points.find((p) => p.month === tipPart.month)?.total ?? 0}
+                  total={shown.points.find((p) => p.month === tipPart.month)?.total ?? 0}
                   x={tip.x}
                   y={tip.y}
                 />
               )}
             </div>
-            <ReportNotes notes={notes} />
           </section>
-          {chosen && (
-            <SliceTransactions
-              key={chosenPick}
-              panel={panel}
-              label={`${chosen.group.label}, ${monthName(chosen.month, currency.dates)}`}
-              lines={lines}
-              total={chosen.value}
-              categories
-              onClose={() => select(null)}
-            />
-          )}
           <MonthTable key={entrance.run} data={data} anySpent={anySpent} />
         </div>
       )}
@@ -249,51 +293,70 @@ export function TrendsReport({ state, report, choices, filter, filters, exporter
 
 /** What a part of a bar needs of the report. By context, since recharts draws every bar anew when the chart's props
  * change, and a bar replaced under the pointer or the focus loses the press and the focus. */
-interface Parts {
+export interface Parts {
   pressed: string | undefined;
   press: (pick: string) => void;
   point: Dispatch<SetStateAction<PointedPart | null>>;
+  /** The part a key was pressed on, until the focus is moved from it: drawn anew, it takes the focus back. */
+  held: { current: string | null };
 }
 interface PointedPart {
   pick: string;
   x: number;
   y: number;
 }
-const PartsContext = createContext<Parts>({ pressed: undefined, press: () => {}, point: () => {} });
+export const PartsContext = createContext<Parts>({
+  pressed: undefined,
+  press: () => {},
+  point: () => {},
+  held: { current: null },
+});
 
 /** The months' stacked bars under the line of their totals. Memoised: see Parts. */
 const TrendChart = memo(
   function TrendChart({
     data,
+    real,
     slotOf,
     entrance,
+    play,
   }: {
     data: TrendData;
+    /** The report's own figures, which `data` differs from while transactions are left out. */
+    real: TrendData;
     slotOf: Map<string, number>;
     entrance: ReportEntrance;
+    play: boolean;
   }) {
     const { currency } = useView();
     const rtl = useRtl();
     const uid = sheenUid(useId());
     const chartData = useMemo<ChartPoint[]>(
       () =>
-        data.points.map((p) => {
-          const row: ChartPoint = { month: p.month, label: shortMonthName(p.month, currency.dates), total: p.total };
+        data.points.map((p, at) => {
+          const row: ChartPoint = {
+            month: p.month,
+            label: shortMonthName(p.month, currency.dates),
+            total: p.total,
+            leftOut: Math.max(0, real.points[at].total - p.total),
+          };
           data.groups.forEach((g, i) => {
             row[groupKey(i)] = p.values[g.key] ?? 0;
           });
           return row;
         }),
-      [data, currency.dates],
+      [data, real, currency.dates],
     );
     const shownData = useMemo(() => (rtl ? [...chartData].reverse() : chartData), [chartData, rtl]);
-    const axis = useMemo(() => {
-      const values = shownData.flatMap((p) => [
-        Number(p.total),
-        ...data.groups.map((_, i) => Number(p[groupKey(i)] ?? 0)),
-      ]);
-      return niceAxis(values, 8);
-    }, [shownData, data.groups]);
+    // The real figures count too, so the axis holds still as transactions are left out.
+    const axis = useMemo(
+      () =>
+        niceAxis(
+          [...real.points, ...data.points].flatMap((p) => [p.total, ...data.groups.map((g) => p.values[g.key] ?? 0)]),
+          8,
+        ),
+      [real, data],
+    );
     return (
       <ResponsiveContainer width="100%" height={320}>
         <BarChart
@@ -335,12 +398,20 @@ const TrendChart = memo(
                 fill={sheenFill(uid, `s${slot}`)}
                 maxBarSize={80}
                 shape={(bar: BarShapeProps) => <TrendPart bar={bar} dataKey={groupKey(i)} group={g} />}
-                isAnimationActive={entrance.play}
+                isAnimationActive={play}
                 animationDuration={entrance.ms}
                 animationEasing={REPORT_ENTER_EASE}
               />
             );
           })}
+          <Bar
+            dataKey="leftOut"
+            name="Left out"
+            stackId="spending"
+            maxBarSize={80}
+            shape={LeftOutPart}
+            isAnimationActive={false}
+          />
           <Line
             type="linear"
             dataKey="total"
@@ -349,7 +420,7 @@ const TrendChart = memo(
             strokeWidth={1}
             dot={{ r: 5, fill: 'var(--d-card)', stroke: 'var(--d-text)', strokeWidth: 2 }}
             activeDot={false}
-            isAnimationActive={entrance.play}
+            isAnimationActive={play}
             animationDuration={entrance.ms}
             animationEasing={REPORT_ENTER_EASE}
             style={{ pointerEvents: 'none' }}
@@ -358,11 +429,17 @@ const TrendChart = memo(
       </ResponsiveContainer>
     );
   },
-  (a, b) => a.data === b.data && a.entrance.play === b.entrance.play,
+  (a, b) => a.data === b.data && a.real === b.real && a.play === b.play,
 );
 
+/** What was left out of a month, dashed on top of its bar: up to there is what was really spent. */
+export function LeftOutPart({ x, y, width, height }: BarShapeProps) {
+  if (!(height > 1)) return null;
+  return <rect className="dd-trends-left-out" x={x + 0.5} y={y + 0.5} width={width - 1} height={height - 1} />;
+}
+
 /** A group's part of a month's bar: a button that lists its transactions. */
-function TrendPart({
+export function TrendPart({
   bar,
   dataKey,
   group,
@@ -372,18 +449,24 @@ function TrendPart({
   group: TrendData['groups'][number];
 }) {
   const { currency } = useView();
-  const { pressed, press, point } = useContext(PartsContext);
+  const { pressed, press, point, held } = useContext(PartsContext);
   const row = bar.payload as ChartPoint;
   const month = String(row.month);
   const value = Number(row[dataKey] ?? 0);
-  if (value === 0) return null;
   const pick = trendPick(month, group.key);
+  const part = useRef<SVGGElement>(null);
+  // The side panel coming or going resizes the chart, and recharts then draws every bar anew.
+  useLayoutEffect(() => {
+    if (held.current === pick && document.activeElement === document.body) part.current?.focus({ preventScroll: true });
+  });
+  if (value === 0) return null;
   // A refund's part is drawn downwards, its height below nought.
   const enter = () => point({ pick, x: bar.x + bar.width / 2, y: Math.min(bar.y, bar.y + bar.height) });
   const leave = () => point((was) => (was?.pick === pick ? null : was));
   return (
     // biome-ignore lint/a11y/useSemanticElements: a part of a drawing, which no button element can be
     <g
+      ref={part}
       className="dd-trends-part"
       role="button"
       tabIndex={0}
@@ -392,14 +475,20 @@ function TrendPart({
       data-keeps-selection=""
       onClick={() => press(pick)}
       onKeyDown={(e) => {
-        if (e.key !== 'Enter' && e.key !== ' ') return;
+        if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Escape') return;
+        held.current = pick;
+        // Escape is the page's to act on (useEscapeClears).
+        if (e.key === 'Escape') return;
         e.preventDefault();
         press(pick);
       }}
       onMouseEnter={enter}
       onMouseLeave={leave}
       onFocus={enter}
-      onBlur={leave}
+      onBlur={() => {
+        held.current = null;
+        leave();
+      }}
     >
       <Rectangle {...bar} />
     </g>

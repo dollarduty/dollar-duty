@@ -16,7 +16,7 @@ import { niceAxis } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportShell } from './ReportShell';
 import { ReportBar } from './SpendingReport';
 import { useRtl } from './TrendsReport';
@@ -56,7 +56,7 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
   const [cumulative, setCumulative] = useState(true);
   const [averageOn, setAverageOn] = useState(false);
   const [averageMonths, setAverageMonths] = useState(3);
-  const entrance = useReportEntrance(
+  const entrance = useOpeningEntrance(
     'outflow-over-time',
     [
       filter.from,
@@ -201,7 +201,7 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
               </div>
               <div className="dd-oot-controls">
                 {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
-                <div className="dd-rows-control dd-oot-mode" role="group" aria-label="Outflow mode">
+                <div className="dd-rows-control dd-rows-tray dd-spend-lens" role="group" aria-label="Outflow mode">
                   <button type="button" aria-pressed={!cumulative} onClick={() => setCumulative(false)}>
                     Daily
                   </button>

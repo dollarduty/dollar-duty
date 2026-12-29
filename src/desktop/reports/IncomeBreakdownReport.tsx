@@ -1,7 +1,8 @@
 // Income Breakdown, laid out as Toolkit for YNAB's report in the restyled reports' page: the shared report bar with the
 // filters and Export, then a card with the range's totals over a Sankey of income payees and positive categories into
-// Budget, Budget into master categories and their subcategories, and Net loss or Net gain where income and spending
-// differ. Hovering a node or flow highlights what it connects, and pressing one lists its transactions under the chart; Display toggles the flows and keeps its choices in this
+// Budget, Budget into master categories, and Net loss or Net gain where income and spending differ. Hovering a node or
+// flow highlights what it connects, and pressing one lists its transactions under the chart; pressing a group also opens
+// its largest subcategories, the rest as one Other. Display toggles the flows and keeps its choices in this
 // browser. The figures and the graph are the engine's Income v. Expense report read by model/income-breakdown.ts; this
 // only draws it. No inspector: the page uses the desktop's whole width.
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -13,7 +14,7 @@ import {
   type ReportChoices,
   type ReportFilter,
 } from '../../engine/budget/reports';
-import { UNCATEGORIZED } from '../../engine/budget/model';
+import { roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { recalledOr, remember } from '../data/choices';
 import { useReads, useView } from '../data/context';
@@ -31,7 +32,7 @@ import { percentWords, toggleReportSelection } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { type ReportEntrance, useReportEntrance } from './motion';
+import { type ReportEntrance, useOpeningEntrance } from './motion';
 import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
@@ -51,6 +52,9 @@ export interface IncomeBreakdownProps {
   exporter: ReactNode;
   go: (next: Partial<ReportState>, how?: 'push' | 'replace') => void;
 }
+
+/** The Display menu before anything is chosen: groups only, each opened by pressing it. */
+const DISPLAY_DEFAULTS: IncomeBreakdownOptions = { ...INCOME_BREAKDOWN_DEFAULTS, showSubcategories: false };
 
 const OPTION_KEYS: Record<keyof IncomeBreakdownOptions, string> = {
   showIncome: 'dd.desktop.incomeBreakdown.showIncome',
@@ -100,12 +104,57 @@ function useWidth(): [number, (el: HTMLDivElement | null) => void] {
 
 type Graph = ReturnType<typeof incomeBreakdown>;
 
+/** How many of an open group's categories are drawn before the rest become one Other. */
+const OPEN_SHOWN = 7;
+/** What selects a group's Other, in the address. */
+const otherPick = (categoryKey: string | undefined) => `other:${categoryKey ?? ''}`;
+
+/**
+ * The graph with its groups closed, but for the one `selected` is or is in: that one shows its largest categories and
+ * one Other for the rest, which `selected` opens too when it is that Other or a category in it.
+ */
+function foldBreakdown(graph: Graph, selected: string | undefined, digits: number): Graph {
+  const open = graph.nodes.find(
+    (n) => n.categoryKey !== undefined && (n.pick === selected || otherPick(n.categoryKey) === selected),
+  )?.categoryKey;
+  const subs = open === undefined ? [] : graph.nodes.filter((n) => n.kind === 'sub' && n.categoryKey === open);
+  const rest = subs.length > OPEN_SHOWN + 1 ? subs.slice(OPEN_SHOWN) : [];
+  const small = selected === otherPick(open) || rest.some((n) => n.pick === selected) ? [] : rest;
+  const smallIds = new Set(small.map((n) => n.id));
+  const shown = new Set(subs.filter((n) => !smallIds.has(n.id)).map((n) => n.id));
+  const nodes = graph.nodes.filter((n) => n.kind !== 'sub' || shown.has(n.id));
+  const links = graph.links.filter((l) => l.kind !== 'sub' || shown.has(l.target));
+  const smallLinks = graph.links.filter((l) => smallIds.has(l.target));
+  if (open !== undefined && smallLinks.length) {
+    const id = `sub-other:${open}`;
+    const value = small.reduce((s, n) => roundAmount(s + n.value, digits), 0);
+    nodes.push({
+      id,
+      name: `Other (${small.length})`,
+      kind: 'sub',
+      column: 'sub',
+      value,
+      categoryKey: open,
+      rows: small.flatMap((n) => n.rows ?? []),
+      pick: otherPick(open),
+    });
+    links.push({
+      ...smallLinks[0],
+      id: `${smallLinks[0].source}->${id}`,
+      target: id,
+      value,
+      share: smallLinks.reduce((s, l) => s + l.share, 0),
+    });
+  }
+  return { ...graph, nodes, links };
+}
+
 /** The Display menu's choices, kept in this browser. */
 function useDisplayChoices(): [IncomeBreakdownOptions, (patch: Partial<IncomeBreakdownOptions>) => void] {
   const [options, setOptions] = useState<IncomeBreakdownOptions>(() => ({
     showIncome: recalledOr(OPTION_KEYS.showIncome, INCOME_BREAKDOWN_DEFAULTS.showIncome),
     showExpense: recalledOr(OPTION_KEYS.showExpense, INCOME_BREAKDOWN_DEFAULTS.showExpense),
-    showSubcategories: recalledOr(OPTION_KEYS.showSubcategories, INCOME_BREAKDOWN_DEFAULTS.showSubcategories),
+    showSubcategories: recalledOr(OPTION_KEYS.showSubcategories, DISPLAY_DEFAULTS.showSubcategories),
     showNet: recalledOr(OPTION_KEYS.showNet, INCOME_BREAKDOWN_DEFAULTS.showNet),
     groupPositive: recalledOr(OPTION_KEYS.groupPositive, INCOME_BREAKDOWN_DEFAULTS.groupPositive),
   }));
@@ -243,7 +292,9 @@ function Flows({
   const { currency } = useView();
   const uid = sheenUid(useId());
   const svgRef = useRef<SVGSVGElement>(null);
-  const [hover, setHover] = useState<Hover | null>(null);
+  const [pointed, setHover] = useState<Hover | null>(null);
+  // Opening or closing a group can take away what the pointer was on.
+  const hover = pointed && [...layout.nodes, ...layout.links].some((x) => x.id === pointed.id) ? pointed : null;
   const point = (e: React.MouseEvent) => {
     const box = svgRef.current?.getBoundingClientRect();
     return { x: e.clientX - (box?.left ?? 0), y: e.clientY - (box?.top ?? 0) };
@@ -314,6 +365,11 @@ function Flows({
                 onKeyDown: (e: KeyboardEvent) => {
                   if (e.key !== 'Enter' && e.key !== ' ') return;
                   e.preventDefault();
+                  // Other gives way to the categories in it: the focus goes to their group, not lost with it.
+                  if (node.pick === otherPick(node.categoryKey)) {
+                    const group = layout.nodes.find((n) => n.kind === 'expense' && n.categoryKey === node.categoryKey);
+                    svgRef.current?.querySelector<SVGGElement>(`[data-node="${group?.id}"]`)?.focus();
+                  }
                   onSelect(node.pick ?? null);
                 },
               })}
@@ -358,7 +414,7 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
   const { currency } = view;
   const rtl = useRtl();
   const [options, changeOptions] = useDisplayChoices();
-  const entrance = useReportEntrance(
+  const entrance = useOpeningEntrance(
     'income-breakdown',
     [
       filter.from,
@@ -373,7 +429,14 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
       options.groupPositive,
     ].join('|'),
   );
-  const graph = useMemo(() => incomeBreakdown(report, options, currency.digits), [report, options, currency.digits]);
+  const whole = useMemo(
+    () => incomeBreakdown(report, { ...options, showSubcategories: true }, currency.digits),
+    [report, options, currency.digits],
+  );
+  const graph = useMemo(
+    () => (options.showSubcategories ? whole : foldBreakdown(whole, state.selected, currency.digits)),
+    [whole, options.showSubcategories, state.selected, currency.digits],
+  );
   const [width, chartEl] = useWidth();
   const layout = useMemo(
     () => (width > 0 && graph.links.length ? layoutIncomeBreakdown(graph, width, rtl) : null),
@@ -390,7 +453,12 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
 
   // What is pressed: a payee, a category or a group, by the rows it stands for. Budget and Net have no transactions of
   // their own. The address may name one the graph no longer has (a filter, a Display choice): then nothing is.
-  const chosen = state.selected === undefined ? undefined : graph.nodes.find((n) => n.pick === state.selected);
+  // An opened Other is drawn as the categories in it, so its group is what is pressed.
+  const chosen =
+    state.selected === undefined
+      ? undefined
+      : (graph.nodes.find((n) => n.pick === state.selected) ??
+        graph.nodes.find((n) => n.kind === 'expense' && otherPick(n.categoryKey) === state.selected));
   const select = (pick: string | null) => go({ selected: toggleReportSelection(state.selected, pick) }, 'replace');
   useEscapeClears(state.selected, () => select(null));
   const listing = chosen !== undefined;
@@ -404,7 +472,8 @@ export function IncomeBreakdownReport({ state, report, choices, filter, filters,
       category: (id) => (id && id !== UNCATEGORIZED ? (categories.get(id) ?? id) : 'Uncategorized'),
     });
   }, [chosen, items, choices]);
-  const panel = useBroughtIntoView(chosen?.pick);
+  // A group opens in the chart, which stays in sight for it.
+  const panel = useBroughtIntoView(chosen?.kind === 'expense' ? undefined : chosen?.pick);
 
   const notes = reportNotes(report);
   const empty = report.months.length === 0;
@@ -494,7 +563,7 @@ function OptionsMenu({
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
   const keys = Object.keys(INCOME_BREAKDOWN_DEFAULTS) as (keyof IncomeBreakdownOptions)[];
-  const changed = keys.some((k) => options[k] !== INCOME_BREAKDOWN_DEFAULTS[k]);
+  const changed = keys.some((k) => options[k] !== DISPLAY_DEFAULTS[k]);
   const toggle = (key: keyof IncomeBreakdownOptions, label: string, disabled = false) => (
     <label style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
       <input

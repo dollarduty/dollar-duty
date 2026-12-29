@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 // The Spending Breakdown's selected slice lists its transactions in the ranked list's panel beside the ring, with the
 // slice's figure and total line, category only where it is not implied, and a way back to the list. Its rows open the
-// transaction in its account's register, selected.
+// transaction in its account's register, selected. Then what the other reports do when pressed: a bar's transactions in
+// the side panel, with what changed and any left out, Income Breakdown's groups opening, and what each report says.
 import '../support/dom';
 import { act, render } from '../support/render';
 import { createElement, useState } from 'react';
@@ -96,12 +97,12 @@ async function openBudget(io = sampleBudget()) {
   return { budget, device, open, choices, view };
 }
 
-async function renderSpending(initial: ReportState = {}, io = sampleBudget()) {
+async function renderSpending(initial: ReportState = {}, io = sampleBudget(), filter = FILTER) {
   const { budget, device, choices, view, open } = await openBudget(io);
   function Host() {
     const [state, setState] = useState<ReportState>(initial);
     const go = (next: Partial<ReportState>) => setState((s) => ({ ...s, ...next }));
-    return createElement(SpendingReport, { state, choices, filter: FILTER, filters: null, exporter: null, go });
+    return createElement(SpendingReport, { state, choices, filter, filters: null, exporter: null, go });
   }
   host = document.body.appendChild(document.createElement('div'));
   await act(() =>
@@ -254,6 +255,11 @@ describe('the Spending slice panel', () => {
       [...page.querySelectorAll<SVGGElement>('.dd-ib-node')].find(
         (n) => n.querySelector('.dd-ib-node-name')?.textContent === name,
       )!;
+    // Groups are drawn closed: pressing Everyday Expenses opens its categories, Groceries among them.
+    const group = () =>
+      [...page.querySelectorAll<SVGGElement>('.dd-ib-node')].find((n) =>
+        n.getAttribute('aria-label')?.startsWith('Everyday Expenses '),
+      )!;
     expect(panel()).toBeNull();
 
     const click = () => new MouseEvent('click', { bubbles: true });
@@ -261,6 +267,8 @@ describe('the Spending slice panel', () => {
       .report('income-expense', FILTER)!
       .rows.flatMap((r) => r.children)
       .find((r) => r.key === GROCERIES)!;
+    const openGroup = () => act(() => group().dispatchEvent(click()));
+    await openGroup();
     const flow = page.querySelector(`.dd-ib-link[data-link$="->${node('Groceries').dataset.node}"]`)!;
     await act(() => flow.dispatchEvent(click()));
     expect(panel()!.querySelector('h2')?.textContent).toBe('Groceries');
@@ -270,11 +278,13 @@ describe('the Spending slice panel', () => {
     await act(() => flow.dispatchEvent(click()));
     expect(panel()).toBeNull();
 
+    await openGroup();
     await act(() => node('Groceries').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
     expect(panel()).not.toBeNull();
     await act(() => panel()!.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!.click());
     expect(panel()).toBeNull();
 
+    await openGroup();
     await act(() => node('Groceries').dispatchEvent(click()));
     await act(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(panel()).toBeNull();
@@ -283,5 +293,195 @@ describe('the Spending slice panel', () => {
     expect(node('Budget').getAttribute('role')).toBeNull();
     await act(() => node('Budget').dispatchEvent(click()));
     expect(panel()).toBeNull();
+  });
+});
+
+/** The Reports page at `path`, drawn 1000px wide. */
+async function renderPage(path: string, io = sampleBudget()) {
+  const { budget, device, view, open } = await openBudget(io);
+  vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(1000);
+  history.replaceState(null, '', path);
+  host = document.body.appendChild(document.createElement('div'));
+  await act(() =>
+    render(createElement(DesktopProvider, { budgets: budget, device, children: createElement(ReportsPage) }), host!),
+  );
+  return { view, open, page: host };
+}
+
+/** The sample budget with money moved from Checking to the House, which is off budget. */
+function movedToTracking() {
+  const io = sampleBudget();
+  const from = desktopVersion();
+  const moved = {
+    entityType: 'transaction',
+    entityId: 'MOVED',
+    entityVersion: `A-${from + 1}`,
+    accountId: 'CHK',
+    targetAccountId: 'HOUSE',
+    date: '2026-10-10',
+    amount: -100,
+    categoryId: GROCERIES,
+    accepted: true,
+  };
+  io.files.set(
+    `${DESKTOP}/A-${from}_A-${from + 1}.ydiff`,
+    JSON.stringify({ shortDeviceId: 'A', startVersion: `A-${from}`, endVersion: `A-${from + 1}`, items: [moved] }),
+  );
+  return io;
+}
+
+const RANGE = 'from=2026-08&to=2026-10';
+const press = (el: Element) => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+const escape = () =>
+  act(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
+
+describe('the Spending report', () => {
+  it('lists the biggest spending first, with plain headings, whatever order an old address asks for', async () => {
+    const { host: page } = await renderSpending({ sort: 'name' });
+    const table = page.querySelector('.dd-spend-table')!;
+    expect(table.querySelectorAll('thead button')).toHaveLength(0);
+    const figures = [...table.querySelectorAll('tbody .dd-spend-figure')].map((el) =>
+      Number(el.textContent!.replace(/[^\d.]/g, '')),
+    );
+    expect(figures.length).toBeGreaterThan(2);
+    expect(figures).toEqual([...figures].sort((a, b) => b - a));
+  });
+
+  it('keeps its ring, findings and list in a month with nothing spent, the list saying why', async () => {
+    const { host: page, view } = await renderSpending({}, sampleBudget(), {
+      ...FILTER,
+      from: '2026-11',
+      to: '2026-11',
+    });
+    expect(page.querySelector('.dd-ring')).not.toBeNull();
+    expect(page.querySelector('[aria-label="Findings"]')).not.toBeNull();
+    const list = page.querySelector('[aria-label="Spending, ranked"]')!;
+    expect(list.querySelector('tbody')?.textContent).toContain('No spending in these months.');
+    expect(list.querySelector('tfoot .dd-spend-figure')?.textContent).toBe(view.currency.format(0));
+  });
+
+  it('has no button in the ring about money moved to tracking accounts', async () => {
+    const { host: page, open } = await renderSpending({}, movedToTracking());
+    expect(open.report('spending-by-category', FILTER)!.tracking).toHaveLength(1);
+    expect(page.querySelector('.dd-ring')).not.toBeNull();
+    expect(page.querySelector('[aria-label="What the total includes"]')).toBeNull();
+  });
+});
+
+describe('what a report says under its chart', () => {
+  it.each([
+    ['trends', 'spending-trends'],
+    ['income-expense', 'income-expense'],
+  ] as const)('%s says nothing about money moved to tracking accounts', async (tab, kind) => {
+    const { page, open } = await renderPage(`/reports/${tab}?${RANGE}`, movedToTracking());
+    expect(open.report(kind, FILTER)!.tracking).toHaveLength(1);
+    expect(page.querySelector('.dd-spend-page .dd-surface')).not.toBeNull();
+    expect(page.textContent).not.toContain('moved to tracking accounts');
+  });
+});
+
+describe('a Spending Trends bar’s side panel', () => {
+  /** The address of Trends with Groceries' group pressed in `month`. */
+  async function pressed(month: string) {
+    const { open } = await openBudget();
+    const group = open.reportItems('spending-by-category', FILTER).find((i) => i.key === GROCERIES)!.group!;
+    return renderPage(`/reports/trends?${new URLSearchParams(`${RANGE}&sel=${month}:${group}`)}`);
+  }
+  const panel = (page: HTMLElement) => page.querySelector<HTMLElement>('aside.dd-slice-panel');
+
+  it('says what changed since the month before, and shows the chart without what is left out', async () => {
+    const { page, view } = await pressed('2026-10');
+    const money = (n: number) => view.currency.format(n);
+    const changed = panel(page)!.querySelector('[aria-label="What changed"]')!;
+    expect(changed.querySelector('h2')?.textContent).toBe(`${money(105)} less than September`);
+    const total = () => panel(page)!.querySelector('.dd-slice-sum .dd-spend-tx-total')?.textContent;
+    const whatIf = () => page.querySelector('.dd-trends-what-if')?.textContent;
+    expect(total()).toBe(money(15));
+    expect(whatIf()).toBeUndefined();
+
+    // The largest comes first: Groceries' 10.
+    await press(panel(page)!.querySelector('button[aria-label^="Leave out"]')!);
+    expect(total()).toBe(money(5));
+    expect(whatIf()).toContain('What if, not your real spending');
+    expect(whatIf()).toContain(`would be ${money(5)} instead of ${money(15)}`);
+    expect(panel(page)!.querySelector('[role="status"]')?.textContent).toBe(`${money(115)} less than September`);
+
+    const back = [...panel(page)!.querySelectorAll('button')].find((b) => b.textContent === 'Put all back')!;
+    await act(() => back.click());
+    expect(total()).toBe(money(15));
+    expect(whatIf()).toBeUndefined();
+    await escape();
+    expect(panel(page)).toBeNull();
+  });
+
+  it('names each row’s category only when the part holds several', async () => {
+    const one = await pressed('2026-09');
+    const details = (page: HTMLElement) =>
+      [...panel(page)!.querySelectorAll('.dd-spend-tx-list .dd-spend-tx-detail')].map((d) => d.textContent);
+    expect(details(one.page)).toHaveLength(1);
+    expect(details(one.page)[0]).not.toContain('Groceries');
+    await act(() => render(null, host!));
+    host!.remove();
+    const several = await pressed('2026-10');
+    expect(details(several.page).some((d) => d?.includes('Groceries'))).toBe(true);
+  });
+});
+
+describe('Income v. Expense', () => {
+  const panel = (page: HTMLElement) => page.querySelector<HTMLElement>('aside.dd-slice-panel');
+
+  it('lists a bar’s transactions in the side panel, and shows the chart without what is left out', async () => {
+    const { page, view } = await renderPage(`/reports/income-expense?${RANGE}&sel=2026-08:expenses`);
+    const money = (n: number) => view.currency.format(n);
+    const total = () => panel(page)!.querySelector('.dd-slice-sum .dd-spend-tx-total')?.textContent;
+    expect(panel(page)!.querySelector('h2')?.textContent).toBe('Spending');
+    expect(total()).toBe(money(850));
+    await press(panel(page)!.querySelector('button[aria-label^="Leave out"]')!);
+    expect(total()).toBe(money(350));
+    const whatIf = page.querySelector('.dd-trends-what-if')?.textContent;
+    expect(whatIf).toContain('What if, not your real spending');
+    expect(whatIf).toContain(`would be ${money(350)} instead of ${money(850)}`);
+  });
+
+  it('adds up an income bar’s transactions to it', async () => {
+    const { page, view } = await renderPage(`/reports/income-expense?${RANGE}&sel=2026-08:income`);
+    expect(panel(page)!.querySelector('h2')?.textContent).toBe('Income');
+    expect(panel(page)!.querySelector('.dd-slice-sum .dd-spend-tx-total')?.textContent).toBe(view.currency.format(1000));
+  });
+
+  it('puts income’s payees straight under Income, and folds a section away', async () => {
+    const { page } = await renderPage(`/reports/income-expense?${RANGE}`);
+    const names = () => [...page.querySelectorAll('.dd-report-table tbody td:first-child')].map((td) => td.textContent);
+    expect(names()).not.toContain('All Income Sources');
+    expect(names()).not.toContain('Total All Income Sources');
+    expect(names().slice(0, 3)).toEqual(['Income', '[No Payee]', 'Total Income']);
+    const fold = [...page.querySelectorAll<HTMLButtonElement>('.dd-report-fold')].find(
+      (b) => b.textContent === 'Income',
+    )!;
+    await act(() => fold.click());
+    expect(fold.getAttribute('aria-expanded')).toBe('false');
+    expect(names().slice(0, 2)).toEqual(['Income', 'Total Income']);
+  });
+});
+
+describe('Income Breakdown’s groups', () => {
+  it('are closed until pressed, the smallest categories as one Other that opens in turn', async () => {
+    const { page } = await renderPage(`/reports/income-breakdown?${RANGE}`, manyCategories(9));
+    const subs = () => page.querySelectorAll('.dd-ib-node-bar[data-kind="sub"]').length;
+    const named = (name: string) =>
+      [...page.querySelectorAll<SVGGElement>('.dd-ib-node')].find(
+        (n) => n.querySelector('.dd-ib-node-name')?.textContent === name,
+      )!;
+    expect(subs()).toBe(0);
+    await press(named('More'));
+    // The group's seven largest, and Other for the two left.
+    expect(subs()).toBe(8);
+    const other = named('Other (2)');
+    other.focus();
+    await act(() => other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(subs()).toBe(9);
+    expect(document.activeElement).toBe(named('More'));
+    await escape();
+    expect(subs()).toBe(0);
   });
 });

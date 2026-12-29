@@ -24,7 +24,7 @@ import { netWorthData, niceAxis, percentWords, type NetWorthData, type NetWorthP
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
@@ -54,7 +54,7 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
   const { currency } = useView();
   const rtl = useRtl();
   const uid = sheenUid(useId());
-  const entrance = useReportEntrance(
+  const entrance = useOpeningEntrance(
     'net-worth',
     [
       filter.from,
@@ -82,7 +82,7 @@ export function NetWorthReport({ report, choices, filter, filters, exporter, go 
     return niceAxis(values, 8);
   }, [shownData]);
   const notes = reportNotes(report);
-  // A new range or filter replays the bars and line drawing in, as YNAB redraws the chart when its controls change.
+  // A new range or filter draws the chart anew, with a quick fade (reports.css).
   const chartKey = `${entrance.run}:${filter.from}:${filter.to}:${listKey(filter, 'accounts')}:${rtl ? 'rtl' : 'ltr'}`;
   const empty = report.months.length === 0;
   // By the sign the figure is drawn with, so a change that rounds to nothing is flat, not a gain.

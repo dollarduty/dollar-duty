@@ -8,7 +8,6 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { EntranceFigure } from './EntranceFigure';
 import { type ReportEntrance, useFlip, useMotion, useReportEntrance } from './motion';
-import { NoteWords } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SliceTransactions, useEscapeClears } from './SliceTransactions';
 import { REST, REST_LABEL, type Slice, type SlotMemory, SLOTS, SpendingRing, slotsFor } from './SpendingRing';
@@ -30,7 +29,6 @@ import {
   type Lens,
   type LensRow,
   lensRows,
-  listKey,
   type Period,
   rangeMonths,
   type ReportChoices,
@@ -38,10 +36,8 @@ import {
   type ReportItem,
   reportPresets,
   sliceLines,
-  type Sort,
   stepRange,
 } from '../../engine/budget/reports';
-import { reportNotes } from '../../engine/words/reports';
 import { useReads, useView } from '../data/context';
 import { dateFormat, monthName } from '../model/months';
 import { toggleReportSelection } from '../model/reports';
@@ -72,21 +68,11 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
   const view = useView();
   const { currency } = view;
   const by: Lens = state.by ?? 'category';
-  // Ranking by change is Spending Trends' now: an old address asking for it ranks by what was spent.
-  const sort: Sort = state.sort === 'change' || !state.sort ? 'spent' : state.sort;
+  // Always the biggest first, whatever order an old address asks for.
+  const sort = 'spent';
   const kind = by === 'payee' ? 'spending-by-payee' : 'spending-by-category';
-  const entrance = useReportEntrance(
-    'spending',
-    [
-      filter.from,
-      filter.to,
-      listKey(filter, 'accounts'),
-      listKey(filter, 'categories'),
-      listKey(filter, 'payees'),
-      by,
-      state.inside ?? '',
-    ].join('|'),
-  );
+  // The entrance plays when the report first opens; a change glides or fades, and never replays it.
+  const entrance = useReportEntrance('spending');
   const [moreOpen, setMoreOpen] = useState(false);
   // The row the pointer is on, in the ring or the list: the other lights it too.
   const [lit, setLit] = useState<string | null>(null);
@@ -245,13 +231,6 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
       n: inRange.filter((i) => i.amount !== 0 && (f.row.isGroup ? i.group === f.row.key : i.key === f.row.key)).length,
     }))
     .reduce<{ f: Figure; n: number } | null>((best, x) => (x.n > (best?.n ?? 0) ? x : best), null);
-  // What the TOTAL counts that is not plain spending (money moved to tracking accounts): the ring's centre says it.
-  const notes = reportNotes(data.range).map((note, i) => (
-    // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
-    <p key={i}>
-      <NoteWords note={note} />
-    </p>
-  ));
 
   return (
     <ReportShell
@@ -272,7 +251,7 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
                 onInclude={include}
               />
               {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
-              <div className="dd-rows-control dd-spend-lens" role="group" aria-label="List by">
+              <div className="dd-rows-control dd-rows-tray dd-spend-lens" role="group" aria-label="List by">
                 {LENSES.map((l) => (
                   <button
                     key={l.id}
@@ -285,48 +264,36 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
                 ))}
               </div>
             </div>
-            {slices.length > 0 && (
-              <SpendingRing
-                slices={slices}
-                total={figs.total}
-                lit={lit}
-                chosen={restChosen ? REST : (selected?.row.key ?? null)}
-                noun={noun}
-                notes={notes.length ? notes : null}
-                entrance={entrance}
-                onHover={setLit}
-                onSelect={(k) => {
-                  const f = figs.rows.find((x) => x.row.key === k);
-                  if (f) {
-                    const same = state.selected === f.row.key;
-                    select(f);
-                    if (!same) drill(f);
-                  } else if (k === REST) go({ selected: toggleReportSelection(state.selected, REST) }, 'replace');
-                }}
-              />
-            )}
-          </section>
-          {anySpent && (
-            <Findings
-              key={entrance.run}
+            <SpendingRing
+              key={`${by}:${inside?.key ?? ''}`}
+              slices={slices}
               total={figs.total}
-              period={period}
-              often={often}
-              largest={largest}
+              lit={lit}
+              chosen={restChosen ? REST : (selected?.row.key ?? null)}
               noun={noun}
-              onPick={(f) => select(f)}
+              entrance={entrance}
+              onHover={setLit}
+              onSelect={(k) => {
+                const f = figs.rows.find((x) => x.row.key === k);
+                if (f) {
+                  const same = state.selected === f.row.key;
+                  select(f);
+                  if (!same) drill(f);
+                } else if (k === REST) go({ selected: toggleReportSelection(state.selected, REST) }, 'replace');
+              }}
             />
-          )}
+          </section>
+          <Findings
+            key={entrance.run}
+            total={figs.total}
+            period={period}
+            often={often}
+            largest={largest}
+            noun={noun}
+            onPick={(f) => select(f)}
+          />
         </div>
-        {!anySpent && !out.size ? (
-          <div className="dd-surface dd-spend-card dd-empty dd-empty-small">
-            <p>No spending in these months.</p>
-            <p className="why">
-              Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter, may
-              find some.
-            </p>
-          </div>
-        ) : restChosen ? (
+        {restChosen ? (
           <SliceTransactions
             key={REST}
             label={REST_LABEL}
@@ -355,8 +322,9 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
           />
         ) : (
           <BarTable
-            key={entrance.run}
+            key={`${by}:${inside?.key ?? ''}:${entrance.run}`}
             entrance={entrance}
+            empty={!anySpent && !out.size}
             shown={listed ? listed.shown.filter((f) => !folded.has(f)) : shown}
             more={more}
             back={listed ? listed.back : back}
@@ -365,7 +333,6 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
             foldable={foldable}
             total={figs.total}
             by={by}
-            sort={sort}
             inside={inside}
             selected={selected}
             slotOf={slotOf}
@@ -376,7 +343,6 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
             onExclude={exclude}
             onInclude={includeOne}
             onUp={() => go({ inside: undefined, selected: inside?.key })}
-            onSort={(s) => go({ sort: s }, 'replace')}
             onMore={() => setMoreOpen(true)}
             onFewer={() => setMoreOpen(false)}
           />
@@ -596,36 +562,32 @@ function Findings({
   const { currency } = useView();
   const days = daysCounted(period);
   const counted = rangeMonths(period).counted.length;
-  const per = (n: number) => Math.round((total / n) * 10 ** currency.digits) / 10 ** currency.digits;
+  const per = (n: number) => (n > 0 ? Math.round((total / n) * 10 ** currency.digits) / 10 ** currency.digits : 0);
   return (
     <section className="dd-surface dd-spend-card dd-spend-findings-card" aria-label="Findings">
       <dl className="dd-spend-findings">
-        {counted > 0 && (
-          <div>
-            <dt>Average a month</dt>
-            <dd>
-              <Money amount={per(counted)} symbol />
-              <span className="dd-spend-finding-sub">
-                over {counted} {counted === 1 ? 'month' : 'months'}
-              </span>
-            </dd>
-          </div>
-        )}
-        {days > 0 && (
-          <div>
-            <dt>Average a day</dt>
-            <dd>
-              <Money amount={per(days)} symbol />
-              <span className="dd-spend-finding-sub">
-                over {days} {days === 1 ? 'day' : 'days'}
-              </span>
-            </dd>
-          </div>
-        )}
-        {often && (
-          <div>
-            <dt>Most frequent {noun}</dt>
-            <dd>
+        <div>
+          <dt>Average a month</dt>
+          <dd>
+            <Money amount={per(counted)} symbol />
+            <span className="dd-spend-finding-sub">
+              over {counted} {counted === 1 ? 'month' : 'months'}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Average a day</dt>
+          <dd>
+            <Money amount={per(days)} symbol />
+            <span className="dd-spend-finding-sub">
+              over {days} {days === 1 ? 'day' : 'days'}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Most frequent {noun}</dt>
+          <dd>
+            {often ? (
               <Button
                 variant="bare"
                 className="dd-spend-finding-link"
@@ -634,23 +596,23 @@ function Findings({
               >
                 <span className="dd-ellipsis">{often.f.row.label}</span>
               </Button>
-              <span className="dd-spend-finding-sub">
-                {often.n} {often.n === 1 ? 'transaction' : 'transactions'}
-              </span>
-            </dd>
-          </div>
-        )}
-        {largest && (
-          <div>
-            <dt>Largest outflow</dt>
-            <dd>
-              <span className="dd-ellipsis">{largest.payee ?? '(no payee)'}</span>
-              <span className="dd-spend-finding-sub">
-                <Money amount={largest.amount} symbol />
-              </span>
-            </dd>
-          </div>
-        )}
+            ) : (
+              <span>–</span>
+            )}
+            <span className="dd-spend-finding-sub">
+              {often?.n ?? 0} {often?.n === 1 ? 'transaction' : 'transactions'}
+            </span>
+          </dd>
+        </div>
+        <div>
+          <dt>Largest outflow</dt>
+          <dd>
+            <span className="dd-ellipsis">{largest ? (largest.payee ?? '(no payee)') : '–'}</span>
+            <span className="dd-spend-finding-sub">
+              <Money amount={largest?.amount ?? 0} symbol />
+            </span>
+          </dd>
+        </div>
       </dl>
     </section>
   );
@@ -669,6 +631,7 @@ export function shareWords(share: number): string {
  */
 function BarTable({
   entrance,
+  empty,
   shown,
   more,
   back,
@@ -677,7 +640,6 @@ function BarTable({
   foldable,
   total,
   by,
-  sort,
   inside,
   selected,
   slotOf,
@@ -688,11 +650,12 @@ function BarTable({
   onExclude,
   onInclude,
   onUp,
-  onSort,
   onMore,
   onFewer,
 }: {
   entrance: ReportEntrance;
+  /** Nothing spent: the reason, in the rows' place. */
+  empty: boolean;
   shown: Figure[];
   more: Figure[];
   back: Figure[];
@@ -702,7 +665,6 @@ function BarTable({
   foldable: boolean;
   total: number;
   by: Lens;
-  sort: Sort;
   inside: LensRow | undefined;
   selected: Figure | null;
   /** Each coloured row's slot; a row without one is drawn in the rest's grey. */
@@ -714,7 +676,6 @@ function BarTable({
   onExclude: (row: LensRow) => void;
   onInclude: (row: LensRow) => void;
   onUp: () => void;
-  onSort: (s: Sort) => void;
   onMore: () => void;
   onFewer: () => void;
 }) {
@@ -732,7 +693,7 @@ function BarTable({
   useEffect(() => {
     if (refocus.current) grid.current?.focus({ preventScroll: true });
     refocus.current = false;
-  }, [refocus]);
+  });
   const at = selected ? rows.indexOf(selected) : -1;
   const onKey = (e: React.KeyboardEvent) => {
     const step = (k: number) => {
@@ -893,34 +854,30 @@ function BarTable({
       >
         <thead>
           <tr>
-            <th
-              aria-sort={
-                sort === 'name' ? 'ascending' : sort === 'order' ? 'other' : sort === 'spent' ? 'descending' : undefined
-              }
-            >
+            <th>
               <span className="dd-spend-row-head">
-                <span className="dd-spend-heads">
-                  <button type="button" className="dd-sort" onClick={() => onSort(sort === 'name' ? 'spent' : 'name')}>
-                    {by === 'payee' ? 'Payees' : inside || by === 'category' ? 'Categories' : 'Groups'}
-                  </button>
-                  <button
-                    type="button"
-                    className="dd-sort dd-spend-order"
-                    aria-pressed={sort === 'order'}
-                    onClick={() => onSort(sort === 'order' ? 'spent' : 'order')}
-                  >
-                    Budget order
-                  </button>
-                </span>
-                <button type="button" className="dd-sort" onClick={() => onSort('spent')}>
-                  Total spending
-                </button>
+                <span>{by === 'payee' ? 'Payees' : inside || by === 'category' ? 'Categories' : 'Groups'}</span>
+                <span>Total spending</span>
               </span>
             </th>
           </tr>
         </thead>
         <tbody ref={flip} onMouseLeave={() => onHover(null)}>
-          {shown.map(line)}
+          {empty ? (
+            <tr className="dd-spend-none">
+              <td>
+                <div className="dd-empty dd-empty-small">
+                  <p>No spending in these months.</p>
+                  <p className="why">
+                    Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter,
+                    may find some.
+                  </p>
+                </div>
+              </td>
+            </tr>
+          ) : (
+            shown.map(line)
+          )}
           {more.length > 0 && (
             <tr
               className="dd-more"

@@ -214,6 +214,8 @@
   --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-i-31));
   --d-scheduled-row: var(--d-band);
   --d-hover: light-dark(var(--d-c-hover), var(--d-i-26));
+  --d-row-hover: light-dark(var(--d-c-hover), var(--d-i-31));
+  --d-band-hover: light-dark(var(--d-f-card-line), var(--d-i-31));
   --d-side-hover: light-dark(var(--d-v-wash), var(--d-i-26));
   --d-nav-active: light-dark(var(--d-i-90), var(--d-b-hover));
   /* The sidebar: nYNAB's navy in light, with cream text, a lighter navy under the pointer and on the chosen page, and the
@@ -405,6 +407,8 @@
     --d-scheduled-head: Canvas;
     --d-scheduled-row: Canvas;
     --d-hover: Canvas;
+    --d-row-hover: Canvas;
+    --d-band-hover: Canvas;
     --d-side-hover: Canvas;
     --d-nav-active: Canvas;
     --d-side-row: Canvas;

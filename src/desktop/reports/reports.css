@@ -6,6 +6,7 @@
 .dd-reports-head {
   padding: 6px 20px 0;
   flex-shrink: 0;
+  background: var(--d-card);
   border-bottom: 1px solid var(--d-line);
 }
 /* The title bar's line over the tabs is the same as the one under them, or the two read as different widths. */
@@ -130,22 +131,6 @@
   color: var(--d-text-2);
   border-bottom: 1px solid var(--d-line);
 }
-.dd-spend-heads {
-  display: inline-flex;
-  align-items: baseline;
-  gap: 12px;
-}
-.dd-spend-order {
-  font-size: var(--fs-caption);
-  padding: 2px 6px;
-  border-radius: 5px;
-}
-/* Marked as a chosen chip is, by its fill (kit.css .k-chip). */
-.dd-spend-order[aria-pressed='true'] {
-  background: var(--d-selected);
-  outline: 2px solid var(--d-mark);
-  outline-offset: -2px;
-}
 .dd-spend-table td {
   padding: 14px 24px;
   border-bottom: 1px solid var(--d-line);
@@ -232,7 +217,10 @@ tr:hover > td .dd-spend-exclude,
   cursor: pointer;
 }
 .dd-spend-table tbody tr:is(:hover, [data-lit]) td {
-  background: var(--d-hover);
+  background: var(--d-row-hover);
+}
+.dd-spend-table tbody tr.dd-spend-none:hover td {
+  background: none;
 }
 .dd-spend-table tr.selected td,
 .dd-spend-table tr.selected:hover td {
@@ -393,10 +381,10 @@ th[aria-sort='ascending'] > .dd-sort:first-child::after {
   justify-content: space-between;
   gap: 16px;
 }
-/* The lens: the plain switch (budget.css .dd-rows-control), with words where the budget's has icons. */
-.dd-spend-lens button {
+/* The lens, and Outflow Over Time's Daily and Cumulative: the budget's tray switch (budget.css .dd-rows-tray), with words
+   where the budget's has icons. */
+.dd-rows-control.dd-rows-tray.dd-spend-lens button {
   width: auto;
-  height: 30px;
   padding-inline: 16px;
   font-size: var(--fs-body);
 }
@@ -557,24 +545,6 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   pointer-events: none;
   text-align: center;
 }
-/* What the total includes besides plain spending, under the figure as YNAB's info mark. */
-.dd-ring-info {
-  pointer-events: auto;
-  color: var(--d-tool);
-}
-.dd-ring-notes {
-  max-inline-size: 340px;
-  padding: 12px 14px;
-  color: var(--d-text-2);
-  font-size: var(--fs-caption);
-  line-height: var(--lh-prose);
-}
-.dd-ring-notes p {
-  margin: 0;
-}
-.dd-ring-notes .money {
-  color: var(--d-text);
-}
 .dd-ring-centre-in {
   display: flex;
   flex-direction: column;
@@ -618,6 +588,18 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
 }
 [dir='rtl'] .dd-spend-bar-fill {
   transform-origin: right center;
+}
+/* A ring, list or chart drawn anew (another lens, other months or filters) fades in; no change replays the entrance.
+   Categories, Groups and Payees are different things, so their arcs do not glide one into another. */
+@keyframes dd-spend-lens-in {
+  from {
+    opacity: 0;
+  }
+}
+.dd-ring svg,
+.dd-spend-wrap .recharts-surface,
+.dd-spend-table tbody {
+  animation: dd-spend-lens-in var(--d-dur-quick) ease;
 }
 /* One entrance, shared by every report: motion.ts sets --dd-enter-ms and --dd-enter-ease on the report root while
    data-report-entering is present, so headline count-ups, charts and lists start and finish together. */
@@ -756,6 +738,86 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   font-weight: var(--fw-semibold);
 }
 
+/* The list in the side panel (SlicePanel): the panel's body scrolls, not the list. */
+.dd-slice-panel .dd-surface {
+  margin: 10px 14px;
+  /* Not hidden: that would keep the transactions' head from staying as they scroll. */
+  overflow: clip;
+}
+.dd-slice-sum {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  background: var(--d-card);
+}
+.dd-slice-note {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex: 0 0 100%;
+  min-height: 20px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+}
+.dd-slice-note .dd-link {
+  flex: none;
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  line-height: inherit;
+  color: var(--d-accent);
+}
+.dd-slice-changes {
+  list-style: none;
+  margin: 0;
+  padding: 6px 0;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-medium);
+}
+.dd-slice-changes li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 14px;
+}
+.dd-slice-panel .dd-spend-tx-list li {
+  display: flex;
+  align-items: center;
+  padding-inline-end: 6px;
+  border-bottom: 1px solid var(--d-line);
+}
+.dd-slice-panel .dd-spend-tx-list li:last-child {
+  border-bottom: 0;
+}
+.dd-slice-panel li > .dd-spend-tx-row {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 14px 6px;
+  border-bottom: 0;
+}
+.dd-slice-panel [data-left-out] :is(.dd-spend-label, .dd-spend-figure) {
+  color: var(--d-muted);
+  text-decoration: line-through;
+}
+.dd-slice-panel .dd-spend-tx-head {
+  padding: 12px 14px;
+}
+.dd-slice-panel .dd-spend-tx-list {
+  overflow: visible;
+}
+.dd-slice-changes .dd-spend-tx-detail {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+@media (hover: hover) {
+  .dd-slice-panel .dd-spend-tx-list li:not(:hover, :focus-within, [data-left-out]) > :not(.dd-spend-tx-row) {
+    opacity: 0;
+  }
+}
+
 /* ---- Spending Trends: the summary and stacked month chart in one card, then the month table in a second (YNAB's
    layout). The page shell, bar and palette above are shared with Spending Breakdown. ---- */
 .dd-trends {
@@ -764,6 +826,7 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   gap: 16px;
 }
 .dd-trends-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   padding: 24px;
@@ -802,6 +865,52 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   position: relative;
   height: 320px;
   margin-top: 16px;
+}
+/* Income v. Expense's, first in its card and lower. */
+.dd-ie-chart {
+  height: 300px;
+  margin-top: 0;
+}
+/* While transactions are left out: says the chart is a "what if". Under Income v. Expense's chart; on Spending Trends
+   beside the figures, so that nothing moves for it. */
+.dd-trends-what-if {
+  display: flex;
+  flex-direction: column;
+  align-self: flex-start;
+  gap: 4px;
+  margin: 8px 6px 4px;
+  padding: 10px 12px;
+  border: 1px dashed var(--d-text-2);
+  border-radius: 8px;
+  color: var(--d-text-2);
+  font-size: var(--fs-caption);
+  font-variant-numeric: tabular-nums;
+}
+.dd-trends-card > .dd-trends-what-if {
+  position: absolute;
+  top: 24px;
+  inset-inline-end: 24px;
+  max-width: 50%;
+  margin: 0;
+}
+.dd-trends-what-if strong {
+  color: var(--d-text);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-semibold);
+}
+.dd-trends-what-if-key::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 10px;
+  margin-inline-end: 6px;
+  border: 1px dashed var(--d-text-2);
+}
+.dd-trends-left-out {
+  fill: none;
+  stroke: var(--d-text-2);
+  stroke-dasharray: 4 3;
+  pointer-events: none;
 }
 /* A part of a bar is pressed for its transactions; the others step back while one is, as Income Breakdown's flows do. */
 .dd-trends-part {
@@ -883,6 +992,71 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   margin: 0;
 }
 
+/* Income v. Expense's table scrolls inside its card, so the months stay in view over its rows. */
+.dd-report-scroll {
+  flex-shrink: 0;
+  max-height: max(240px, calc(100cqh - 100px));
+  overflow: auto;
+  scroll-padding-top: 34px;
+}
+.dd-report-table thead th {
+  box-shadow: inset 0 -1px var(--d-line);
+}
+.dd-report-table tbody tr[data-row='header'] td {
+  height: 64px;
+  padding-block: 20px 0;
+  font-size: var(--fs-title);
+  font-weight: var(--fw-semibold);
+}
+.dd-report-table tbody tr[data-row='header']:first-child td {
+  height: 44px;
+  padding-block: 0;
+}
+.dd-report-table tbody tr[data-row='group'] td {
+  background: var(--d-group-band);
+  font-weight: var(--fw-semibold);
+}
+.dd-report-table tbody tr:is([data-row='summary'], [data-row='total']) td {
+  box-shadow: inset 0 1px var(--d-muted);
+  font-weight: var(--fw-semibold);
+}
+.dd-report-table tbody tr[data-row='total'] td {
+  background: var(--d-group-band);
+}
+.dd-report-table tbody tr:is([data-row='group'], [data-row='total']):hover td {
+  background: var(--d-band-hover);
+}
+.dd-report-fold {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 37px;
+  margin: 0;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.dd-report-fold:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-report-caret {
+  flex: none;
+  color: var(--d-text-2);
+  transition: rotate var(--d-dur-quick);
+}
+.dd-report-fold[aria-expanded='false'] .dd-report-caret {
+  rotate: -90deg;
+}
+:dir(rtl) .dd-report-fold[aria-expanded='false'] .dd-report-caret {
+  rotate: 90deg;
+}
+
 .dd-trends-table-card {
   overflow: hidden;
 }
@@ -908,7 +1082,7 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   transition: background-color var(--d-dur-quick) var(--d-ease-out);
 }
 .dd-trends-table tbody tr:hover td {
-  background: var(--d-hover);
+  background: var(--d-row-hover);
 }
 .dd-trends-table .dd-trends-num {
   width: 1%;
@@ -1621,14 +1795,9 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   gap: 8px 12px;
   margin-inline-start: auto;
 }
-.dd-oot-mode {
+/* A switch is at its line's far end elsewhere (budget.css); here it leads the controls. */
+.dd-oot-controls > .dd-rows-control {
   margin-inline-start: 0;
-}
-.dd-oot-mode button {
-  width: auto;
-  height: 30px;
-  padding-inline: 12px;
-  font-size: var(--fs-body);
 }
 .dd-oot-average {
   display: inline-flex;

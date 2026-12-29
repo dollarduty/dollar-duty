@@ -7,10 +7,13 @@ export function ReportShell({
   entrance,
   bar,
   onPointerDown,
+  panel,
   children,
 }: {
   entrance: ReportEntrance;
   bar?: ReactNode;
+  /** A side panel (ui/SidePanel.tsx) docked beside the page. */
+  panel?: ReactNode;
   onPointerDown?: (e: PointerEvent<HTMLDivElement>) => void;
   children: ReactNode;
 }) {
@@ -20,6 +23,7 @@ export function ReportShell({
         {bar}
         {children}
       </div>
+      {panel}
     </div>
   );
 }

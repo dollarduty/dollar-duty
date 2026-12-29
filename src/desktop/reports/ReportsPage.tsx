@@ -1,10 +1,11 @@
 // Actual's reports (reports/) on desktop's reports: a tab for each, the months and accounts it covers, a chart of the
 // report's own rows (model/reports.ts picks which), then desktop's table and Export. Colours are the validated two-slot
 // categorical pair, stepped for the dark theme; amounts and labels stay in text colours.
-import { type ReactNode, useId, useMemo, useRef, useState } from 'react';
+import { memo, type ReactNode, useId, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
+  type BarShapeProps,
   CartesianGrid,
   LabelList,
   Legend,
@@ -18,7 +19,9 @@ import {
 import { AGE_OF_MONEY_WORDS } from '../../engine/budget/view';
 import {
   type FilterList,
+  INCOME_SOURCES,
   isPayee,
+  linesOf,
   listKey,
   listLabel,
   payeeItems,
@@ -43,14 +46,26 @@ import { NoteWords } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 import { ReportBar, SpendingReport } from './SpendingReport';
-import { TrendsReport } from './TrendsReport';
+import { SlicePanel, useEscapeClears, useLeftOut, useLetsGo, WhatIfNote } from './SliceTransactions';
+import { LeftOutPart, type Parts, PartsContext, TrendPart, TrendsReport } from './TrendsReport';
+import { roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
 import { useOpenBudget, useReads, useView } from '../data/context';
-import { shortMonthName } from '../model/months';
+import { monthName, shortMonthName } from '../model/months';
+import { Money } from '../ui/Money';
 import { noTransactions, REPORTS_EMPTY, reportNotes } from '../../engine/words/reports';
-import { defaultFilter, monthly, RANKED, ranked } from '../model/reports';
+import {
+  defaultFilter,
+  monthly,
+  type MonthPoint,
+  niceAxis,
+  RANKED,
+  ranked,
+  toggleReportSelection,
+  type TrendGroup,
+} from '../model/reports';
 import { table } from '../ui/page-table';
 import { Button, Icon, Popover, Stack, Text } from '../kit';
-import { type ReportEntrance, REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { type ReportEntrance, REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 
 type Tab = NonNullable<ReportState['tab']>;
 /** The tabs: Spending Breakdown (desktop's Spending By Category and By Payee, as one report with a lens, named as YNAB
@@ -225,7 +240,15 @@ export function ReportsPage() {
       ) : tab === 'age-of-money' ? (
         <AgeOfMoneyReport />
       ) : (
-        <IncomeExpenseReport report={report} choices={choices} filter={f} filters={lists} exporter={exporter} go={go} />
+        <IncomeExpenseReport
+          selected={state.selected}
+          report={report}
+          choices={choices}
+          filter={f}
+          filters={lists}
+          exporter={exporter}
+          go={go}
+        />
       )}
     </Stack>
   );
@@ -233,6 +256,7 @@ export function ReportsPage() {
 
 /** Income v. Expense: the months and the shared filters over its income/spending bar chart and month table. */
 function IncomeExpenseReport({
+  selected,
   report,
   choices,
   filter,
@@ -240,6 +264,7 @@ function IncomeExpenseReport({
   exporter,
   go,
 }: {
+  selected: string | undefined;
   report: Report | null;
   choices: ReportChoices;
   filter: ReportFilter;
@@ -247,7 +272,7 @@ function IncomeExpenseReport({
   exporter: ReactNode;
   go: (next: Partial<ReportState>, how?: 'push' | 'replace') => void;
 }) {
-  const entrance = useReportEntrance(
+  const entrance = useOpeningEntrance(
     'income-expense',
     [
       filter.from,
@@ -257,16 +282,84 @@ function IncomeExpenseReport({
       listKey(filter, 'payees'),
     ].join('|'),
   );
+  const { currency } = useView();
+  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set());
+  const points = useMemo(() => (report ? monthly(report) : []), [report]);
+  const { chosen, lines, before } = useBarSlice(points, selected, choices, filter);
+  const chosenPick = chosen ? selected : undefined;
+  const select = (pick: string | null) => go({ selected: toggleReportSelection(selected, pick) }, 'replace');
+  const pressRef = useRef(select);
+  pressRef.current = select;
+  useEscapeClears(selected, () => select(null));
+  const letGo = useLetsGo(selected, () => select(null));
+  const held = useRef<string | null>(null);
+  const parts = useMemo<Parts>(
+    () => ({ pressed: chosenPick, press: (pick) => pressRef.current(pick), point: () => {}, held }),
+    [chosenPick],
+  );
+  const leftOut = useLeftOut(chosenPick, lines, chosen && { month: chosen.month, key: chosen.side.key });
+  const { drawn, from } = leftOut;
+  const atMonth = from?.month;
+  const atKey = from?.key;
+  const shown = useMemo<MonthPoint[]>(() => {
+    if (drawn === 0 || atKey === undefined) return points;
+    return points.map((p) =>
+      p.month === atMonth
+        ? {
+            ...p,
+            [atKey]: roundAmount(Number(p[atKey]) - drawn, currency.digits),
+            [`${atKey}Out`]: Math.max(0, drawn),
+            whatIf: atKey,
+          }
+        : p,
+    );
+  }, [points, drawn, atMonth, atKey, currency.digits]);
   return (
     <ReportShell
       entrance={entrance}
+      onPointerDown={letGo}
+      panel={
+        chosen &&
+        chosenPick && (
+          <SlicePanel
+            pick={chosenPick}
+            title={chosen.side.label}
+            subtitle={monthName(chosen.month, currency.dates)}
+            lines={lines}
+            total={chosen.value}
+            before={before}
+            leftOut={leftOut.ids}
+            onLeftOut={leftOut.set}
+            onClose={() => select(null)}
+          />
+        )
+      }
       bar={<ReportBar choices={choices} filter={filter} go={go} filters={filters} exporter={exporter} />}
     >
       {report && report.months.length > 0 ? (
         <>
           <Stack className="dd-surface" style={{ padding: '18px 14px 8px', marginBottom: 16, flexShrink: 0 }}>
-            <Chart report={report} entrance={entrance} />
-            {reportNotes(report).map((note, i) => (
+            <div className="dd-trends-chart dd-ie-chart" data-dim={chosen ? '' : undefined}>
+              <PartsContext.Provider value={parts}>
+                <Chart
+                  key={`${filter.from}:${filter.to}`}
+                  report={report}
+                  points={shown}
+                  entrance={entrance}
+                  play={entrance.play && !from}
+                />
+              </PartsContext.Provider>
+            </div>
+            {chosen && leftOut.any && (
+              <WhatIfNote
+                what={chosen.side.label.toLowerCase()}
+                month={chosen.month}
+                cut={leftOut.cut}
+                total={chosen.value}
+              />
+            )}
+            {/* Money moved to tracking accounts is not said here: its categories and the totals already count it. */}
+            {reportNotes({ ...report, tracking: undefined }).map((note, i) => (
               <Text
                 // biome-ignore lint/suspicious/noArrayIndexKey: the notes are in a fixed order
                 key={i}
@@ -282,7 +375,18 @@ function IncomeExpenseReport({
               </Text>
             ))}
           </Stack>
-          <ReportTable key={entrance.run} report={report} />
+          <ReportTable
+            key={entrance.run}
+            report={report}
+            folded={folded}
+            onFold={(name) =>
+              setFolded((was) => {
+                const next = new Set(was);
+                if (!next.delete(name)) next.add(name);
+                return next;
+              })
+            }
+          />
         </>
       ) : (
         <div className="dd-empty">
@@ -310,6 +414,52 @@ function IncomeExpenseReport({
       )}
     </ReportShell>
   );
+}
+
+/**
+ * The bar of Income v. Expense pressed, a month's income or its spending, with its transactions and the month before's.
+ * The address may name one that is not drawn: then nothing is.
+ */
+function useBarSlice(
+  points: MonthPoint[],
+  selected: string | undefined,
+  choices: ReportChoices,
+  filter: ReportFilter,
+) {
+  const reads = useReads();
+  const { currency } = useView();
+  const chosen = useMemo(() => {
+    const point = points.find((p) => p.month === selected?.slice(0, 7));
+    const side = SIDES.find((s) => s.key === selected?.slice(8));
+    const value = point && side ? Number(point[side.key]) : 0;
+    return point && side && value !== 0 ? { month: point.month, side, value } : null;
+  }, [points, selected]);
+  const { lines, before } = useMemo(() => {
+    if (!chosen) return { lines: [], before: null };
+    const accounts = new Map(choices.accounts.map((a) => [a.id, a.name]));
+    const categories = new Map(choices.groups.flatMap((g) => g.categories.map((c) => [c.id, c.name] as const)));
+    const prior = choices.months[choices.months.indexOf(chosen.month) - 1];
+    const items = reads.reportItems('income-expense', { ...filter, from: prior ?? chosen.month, to: chosen.month });
+    const income = chosen.side.key === 'income';
+    const listed = (month: string) => {
+      const mine = linesOf(
+        items.filter((i) => i.month === month && (i.group === INCOME_SOURCES) === income),
+        {
+          account: (id) => accounts.get(id) ?? id,
+          category: (id) => (id && id !== UNCATEGORIZED ? (categories.get(id) ?? id) : 'Uncategorized'),
+        },
+      );
+      // Income has no categories: what changed is told by who paid it.
+      return income
+        ? mine.map((l) => ({ ...l, amount: -l.amount || 0, categoryId: l.payee, category: l.payee }))
+        : mine;
+    };
+    return {
+      lines: listed(chosen.month),
+      before: prior ? { month: monthName(prior, currency.dates, false), lines: listed(prior) } : null,
+    };
+  }, [reads, filter, chosen, choices, currency.dates]);
+  return { chosen, lines, before };
 }
 
 /**
@@ -440,8 +590,30 @@ function ListFilter({
 
 const CHART_COLORS = { viz1: 'var(--d-viz-1)', viz2: 'var(--d-viz-2)' };
 
-function Chart({ report, entrance }: { report: Report; entrance: ReportEntrance }) {
+/** Income v. Expense's two bars a month, each pressed for its transactions. */
+const SIDES: TrendGroup[] = [
+  { key: 'income', label: 'Income' },
+  { key: 'expenses', label: 'Spending' },
+];
+
+/** `points`: the report's months as drawn, without what is left out. */
+function ReportChart({
+  report,
+  points,
+  entrance,
+  play,
+}: {
+  report: Report;
+  points: MonthPoint[];
+  entrance: ReportEntrance;
+  play: boolean;
+}) {
   const { currency } = useView();
+  // The real figures count too, so the axis holds still as transactions are left out.
+  const scale = useMemo(
+    () => niceAxis([...monthly(report), ...points].flatMap((p) => SIDES.map((s) => Number(p[s.key] ?? 0))), 5),
+    [report, points],
+  );
   const uid = sheenUid(useId());
   const money = (n: number) => currency.plain(n);
   // Stable for the showing: the entrance timer's one re-render must not hand Recharts a new data array.
@@ -450,8 +622,8 @@ function Chart({ report, entrance }: { report: Report; entrance: ReportEntrance 
     () =>
       RANKED.has(report.kind)
         ? []
-        : monthly(report).map((p) => ({ ...p, label: shortMonthName(p.month, currency.dates) })),
-    [report, currency],
+        : points.map((p) => ({ ...p, label: shortMonthName(p.month, currency.dates) })),
+    [report, points, currency],
   );
   const axis = { fill: 'var(--d-muted)', fontSize: 'var(--fs-caption)' };
   const tooltip = {
@@ -538,8 +710,22 @@ function Chart({ report, entrance }: { report: Report; entrance: ReportEntrance 
           <SheenDefs uid={uid} colors={CHART_COLORS} />
           {grid}
           {xAxis}
-          {yAxis}
-          <Tooltip {...tooltip} />
+          <YAxis
+            tick={axis}
+            axisLine={false}
+            tickLine={false}
+            width={80}
+            domain={scale.domain}
+            ticks={scale.ticks}
+            tickFormatter={(v: number) => money(v)}
+          />
+          <Tooltip
+            {...tooltip}
+            formatter={(v: unknown, name: unknown, item: { dataKey?: unknown; payload?: { whatIf?: string } }) => [
+              money(Number(v)),
+              item.payload?.whatIf === item.dataKey ? `${name} (what if)` : String(name),
+            ]}
+          />
           <Legend
             wrapperStyle={{ fontSize: 'var(--fs-caption)' }}
             formatter={(name: unknown) => <span style={{ color: 'var(--d-text)' }}>{String(name)}</span>}
@@ -547,23 +733,39 @@ function Chart({ report, entrance }: { report: Report; entrance: ReportEntrance 
           <Bar
             dataKey="income"
             name="Income"
+            stackId="income"
             fill={sheenFill(uid, 'viz1')}
             radius={[4, 4, 0, 0]}
             maxBarSize={28}
-            isAnimationActive={entrance.play}
+            shape={(bar: BarShapeProps) => <TrendPart bar={bar} dataKey="income" group={SIDES[0]} />}
+            isAnimationActive={play}
             animationDuration={entrance.ms}
             animationEasing={REPORT_ENTER_EASE}
           />
           <Bar
             dataKey="expenses"
             name="Spending"
+            stackId="expenses"
             fill={sheenFill(uid, 'viz2')}
             radius={[4, 4, 0, 0]}
             maxBarSize={28}
-            isAnimationActive={entrance.play}
+            shape={(bar: BarShapeProps) => <TrendPart bar={bar} dataKey="expenses" group={SIDES[1]} />}
+            isAnimationActive={play}
             animationDuration={entrance.ms}
             animationEasing={REPORT_ENTER_EASE}
           />
+          {SIDES.map((s) => (
+            <Bar
+              key={s.key}
+              dataKey={`${s.key}Out`}
+              stackId={s.key}
+              maxBarSize={28}
+              shape={LeftOutPart}
+              legendType="none"
+              tooltipType="none"
+              isAnimationActive={false}
+            />
+          ))}
         </BarChart>
       ) : (
         <BarChart key={entrance.run} {...common}>
@@ -588,19 +790,44 @@ function Chart({ report, entrance }: { report: Report; entrance: ReportEntrance 
   );
 }
 
+/** Memoised as Spending Trends' chart is, so that a bar pressed keeps the focus. */
+const Chart = memo(
+  ReportChart,
+  (a, b) => a.report === b.report && a.points === b.points && a.play === b.play && a.entrance.run === b.entrance.run,
+);
+
 /** Desktop's grid: a row per category, payee or account (with its group's), a column a month, then the average and total. */
-function ReportTable({ report }: { report: Report }) {
+function ReportTable({
+  report,
+  folded,
+  onFold,
+}: {
+  report: Report;
+  folded: ReadonlySet<string>;
+  onFold: (name: string) => void;
+}) {
   const { currency } = useView();
   const totals = report.columns.includes('Total');
-  const rows: { row: ReportRow; depth: number; key: string }[] = [];
-  const walk = (r: ReportRow, depth: number, key: string) => {
-    rows.push({ row: r, depth, key });
-    r.children.forEach((c, i) => {
-      walk(c, depth + 1, `${key}/${i}`);
-    });
-  };
+  const rows: { row: ReportRow; depth: number; key: string; fold?: string }[] = [];
+  let sectionFolded = false;
   report.rows.forEach((r, i) => {
-    walk(r, 0, String(i));
+    if (r.kind === 'header') {
+      const fold = `section:${r.label}`;
+      sectionFolded = folded.has(fold);
+      rows.push({ row: r, depth: 0, key: String(i), fold });
+      return;
+    }
+    if (r.kind === 'total') sectionFolded = false;
+    if (sectionFolded) return;
+    // Income's only group: the Income heading above and Total Income below say the same.
+    const onlyGroup = r.kind === 'group' && r.label === 'All Income Sources';
+    const fold = !onlyGroup && r.kind === 'group' && r.children.length > 0 ? `group:${r.key ?? r.label}` : undefined;
+    if (!onlyGroup) rows.push({ row: r, depth: 0, key: String(i), fold });
+    if (fold && folded.has(fold)) return;
+    r.children.forEach((c, k) => {
+      if (c.kind === 'summary' && onlyGroup) return;
+      rows.push({ row: c, depth: 1, key: `${i}/${k}` });
+    });
   });
   if (report.kind === 'net-worth' && report.assets && report.liabilities) {
     const sum = (label: string, values: number[]): ReportRow => ({
@@ -619,9 +846,8 @@ function ReportTable({ report }: { report: Report }) {
       { row: sum('Total Liabilities', report.liabilities), depth: 0, key: 'liabilities' },
     );
   }
-  const money = (n: number) => (currency.sign(n) === 0 ? currency.plain(0) : currency.plain(n));
   return (
-    <Stack className="dd-surface" style={{ overflowX: 'auto', flexShrink: 0 }}>
+    <div className="dd-surface dd-report-scroll">
       <table className={`${table} dd-report-table`} style={{ tableLayout: 'auto' }}>
         <thead>
           <tr>
@@ -636,24 +862,41 @@ function ReportTable({ report }: { report: Report }) {
           </tr>
         </thead>
         <tbody>
-          {rows.map(({ row, depth, key }) => (
-            <tr key={key} style={{ fontWeight: row.kind === 'line' ? undefined : 'var(--fw-semibold)' }}>
-              <td style={{ paddingInlineStart: 8 + depth * 16 }}>{row.label || '(no payee)'}</td>
-              {report.months.map((m, k) => (
-                <td key={m} className="num">
-                  {row.labelOnly ? '' : <span className="money">{money(row.values[k])}</span>}
+          {rows.map(({ row, depth, key, fold }) => {
+            const isFolded = fold !== undefined && folded.has(fold);
+            // A folded group has no total row left, so its own row says the figures.
+            const blank = row.labelOnly && !(row.kind === 'group' && isFolded);
+            const symbol = row.kind === 'summary' || row.kind === 'total' || isFolded;
+            const figure = (n: number) => (blank ? '' : <Money amount={n} symbol={symbol} zero="subdued" />);
+            return (
+              <tr key={key} data-row={row.kind === 'group' && !fold ? 'line' : row.kind}>
+                <td style={{ paddingInlineStart: fold ? 0 : 26 + depth * 16 }}>
+                  {fold ? (
+                    <button
+                      type="button"
+                      className="dd-report-fold"
+                      aria-expanded={!isFolded}
+                      onClick={() => onFold(fold)}
+                    >
+                      <Icon name="caret" size={8} className="dd-report-caret" />
+                      <span>{row.label}</span>
+                    </button>
+                  ) : (
+                    row.label || '(no payee)'
+                  )}
                 </td>
-              ))}
-              {totals && (
-                <td className="num">{row.labelOnly ? '' : <span className="money">{money(row.average)}</span>}</td>
-              )}
-              {totals && (
-                <td className="num">{row.labelOnly ? '' : <span className="money">{money(row.total)}</span>}</td>
-              )}
-            </tr>
-          ))}
+                {report.months.map((m, k) => (
+                  <td key={m} className="num">
+                    {figure(row.values[k])}
+                  </td>
+                ))}
+                {totals && <td className="num">{figure(row.average)}</td>}
+                {totals && <td className="num">{figure(row.total)}</td>}
+              </tr>
+            );
+          })}
         </tbody>
       </table>
-    </Stack>
+    </div>
   );
 }

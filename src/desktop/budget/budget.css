@@ -705,8 +705,8 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
   gap: 2px;
   justify-content: space-between;
   min-height: 28px;
-  /* Everything at the names' near edge starts 16px in: the budget's name, the first chip, Add group's + (which has 7px
-     of its button before it) and the chevrons. */
+  /* Everything at the names' near edge starts 16px in: the first chip, Add group's + (which has 7px of its button
+     before it) and the chevrons. */
   margin-inline: -3px -7px;
 }
 /* The names' column head: the chevron in the groups' chevrons' column (10px in, 20px wide), the box in the checkboxes'

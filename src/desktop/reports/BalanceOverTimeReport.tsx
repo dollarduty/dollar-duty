@@ -25,7 +25,7 @@ import { type BalanceOverTimeData, balanceOverTimeData, niceAxis } from '../mode
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { ReportBar } from './SpendingReport';
@@ -67,7 +67,7 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
   const rtl = useRtl();
   const [grouped, setGrouped] = useState(false);
   const [step, setStep] = useState(true);
-  const entrance = useReportEntrance(
+  const entrance = useOpeningEntrance(
     'balance-over-time',
     [
       filter.from,

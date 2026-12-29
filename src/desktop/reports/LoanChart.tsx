@@ -21,7 +21,7 @@ type ChartPoint = { month: string; base?: number; whatIf?: number };
 export function LoanChart({ accountId, balances }: { accountId: string; balances: LoanPlan['balances'] }) {
   const view = useView();
   // Once a session for each loan: what is typed moves the lines without replaying.
-  const entrance = useReportEntrance(`loan:${accountId}`, 'payoff');
+  const entrance = useReportEntrance(`loan:${accountId}`);
   const { currency } = view;
   const rtl = useRtl();
   const uid = sheenUid(useId());

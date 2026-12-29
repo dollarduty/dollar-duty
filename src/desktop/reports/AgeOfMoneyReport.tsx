@@ -26,7 +26,7 @@ import {
 import { useView } from '../data/context';
 import { shortMonthName } from '../model/months';
 import { EntranceFigure } from './EntranceFigure';
-import { REPORT_ENTER_EASE, useReportEntrance } from './motion';
+import { REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 import { useRtl } from './TrendsReport';
@@ -49,7 +49,7 @@ export function AgeOfMoneyReport() {
     [view.months, currentMonth],
   );
   const [windowId, setWindowId] = useState<AgeOfMoneyWindow['id']>('6m');
-  const entrance = useReportEntrance('age-of-money', windowId);
+  const entrance = useOpeningEntrance('age-of-money', windowId);
   const selected = data.windows.find((w) => w.id === windowId) ?? AGE_OF_MONEY_WINDOWS[0];
   const slice = useMemo(() => ageOfMoneySlice(data.points, selected.months), [data.points, selected.months]);
   const chartData = useMemo<ChartPoint[]>(() => slice.points, [slice.points]);

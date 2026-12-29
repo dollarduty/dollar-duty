@@ -2,12 +2,11 @@
 // surface between, a soft light-to-shade sheen over each, and the rest together in grey. It sweeps round on entrance,
 // morphs when the rows change, lifts the hovered arc out, and reads the row out in its centre. Hover and selection
 // are shared with the list beside it; the list is the keyboard's way to every row.
-import { type ReactNode, useId, useRef, useState } from 'react';
+import { useId } from 'react';
 import { useView } from '../data/context';
-import { IconButton, Popover } from '../kit';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';
-import { type ReportEntrance, type Span, useMorph, useMotion } from './motion';
+import { REPORT_MOVE_MS, type ReportEntrance, type Span, useMorph, useMotion } from './motion';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 
 /** How many rows have a colour of their own; the rest are drawn together as "Everything else", in grey. */
@@ -80,7 +79,6 @@ export function SpendingRing({
   lit,
   chosen,
   noun,
-  notes,
   entrance,
   onHover,
   onSelect,
@@ -90,16 +88,12 @@ export function SpendingRing({
   lit: string | null;
   chosen: string | null;
   noun: string;
-  /** What the total counts besides plain spending, behind the centre's info button. */
-  notes: ReactNode | null;
   entrance: ReportEntrance;
   onHover: (k: string | null) => void;
   onSelect: (k: string) => void;
 }) {
-  const { replay } = useMotion();
+  const { replay, speed } = useMotion();
   const { currency } = useView();
-  const info = useRef<HTMLButtonElement>(null);
-  const [reading, setReading] = useState(false);
   const uid = sheenUid(useId());
   const gross = slices.reduce((s, x) => s + x.spent, 0);
   // A share of the TOTAL (net of money back), as the list beside says it; the arcs divide the circle by what was spent.
@@ -110,7 +104,8 @@ export function SpendingRing({
     target[s.key] = [acc / gross, (acc + s.spent) / gross];
     acc += s.spent;
   }
-  const { spans, settled } = useMorph(target, entrance.play ? entrance.ms : 0, replay + entrance.run);
+  const enterMs = entrance.active ? entrance.ms : 0;
+  const { spans, settled } = useMorph(target, enterMs, replay + entrance.run, REPORT_MOVE_MS * speed);
   const r = SIZE / 2 - 10;
   const inner = r * 0.64;
   const c = SIZE / 2;
@@ -141,13 +136,13 @@ export function SpendingRing({
       <svg
         viewBox={`${-PAD} 0 ${WIDE} ${SIZE}`}
         role="img"
-        aria-label={`Spending by ${noun}: ${said}`}
+        aria-label={`Spending by ${noun}: ${said || 'none'}`}
         data-dim={lit ? '' : undefined}
       >
         <SheenDefs uid={uid} colors={RING_COLORS} />
         <circle
           className="dd-ring-track"
-          data-out={settled || undefined}
+          data-out={(settled && slices.length > 0) || undefined}
           cx={c}
           cy={c}
           r={(r + inner) / 2}
@@ -180,7 +175,8 @@ export function SpendingRing({
         {slices
           .filter((s) => s.spent / gross >= 0.08)
           .map((s) => {
-            const mid = angle((target[s.key][0] + target[s.key][1]) / 2);
+            const [f0, f1] = (settled && spans[s.key]) || target[s.key];
+            const mid = angle((f0 + f1) / 2);
             const x = c + Math.cos(mid) * (r + 14);
             const y = c + Math.sin(mid) * (r + 14);
             return (
@@ -205,7 +201,7 @@ export function SpendingRing({
             );
           })}
       </svg>
-      {/* The centre repeats what the hero and the list say, for the eye; only its info button is for everyone. */}
+      {/* The centre repeats what the hero and the list say, for the eye. */}
       <div className="dd-ring-centre">
         <div key={focus?.key ?? 'all'} className="dd-ring-centre-in">
           {focus ? (
@@ -231,28 +227,6 @@ export function SpendingRing({
             </>
           )}
         </div>
-        {/* Outside the keyed centre, so hovering an arc never takes the open note away. */}
-        {notes && (
-          <>
-            <IconButton
-              ref={info}
-              icon="info-fill"
-              size={16}
-              label="What the total includes"
-              className="dd-ring-info"
-              onPress={() => setReading(true)}
-            />
-            <Popover
-              triggerRef={info}
-              isOpen={reading}
-              onOpenChange={setReading}
-              placement="bottom"
-              className="dd-ring-notes"
-            >
-              {notes}
-            </Popover>
-          </>
-        )}
       </div>
     </div>
   );

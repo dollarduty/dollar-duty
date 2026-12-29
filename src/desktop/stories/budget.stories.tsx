@@ -103,6 +103,21 @@ function toned<T>(figure: HTMLElement, tone: string, read: (el: HTMLElement) => 
   return said;
 }
 
+/** The budget's name is where it is on every page: the budget's month strip does not move it. */
+export const NameStaysPut: Story = {
+  // It ends on Reports, whose sums the money audit does not know.
+  parameters: { moneyAudit: false },
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const left = async () => (await found(doc, '.dd-titlebar .dd-budget-name')).getBoundingClientRect().left;
+    await found(doc, '.dd-strip');
+    const onBudget = await left();
+    await userEvent.click(within(canvasElement).getByRole('link', { name: 'Reports' }));
+    await waitFor(() => expect(doc.querySelector('.dd-strip')).toBeNull());
+    await expect(await left()).toBe(onBudget);
+  },
+};
+
 /** As the months go by, every date is as wide as the next and a figure as tall whatever its sign, so nothing shifts; a
  *  month gone by keeps a box at rest; and Today stands clear of the next month's arrow. */
 export const MonthCardsHoldStill: Story = {

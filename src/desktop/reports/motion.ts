@@ -1,7 +1,7 @@
 // The reports' motion: one speed for everything (0 is off; reduced motion is off too), one shared entrance duration and
-// easing for every report's headline, chart and list, played once per session for each view shown (a module-level map
-// remembers what has played, so returning to a report is instant and only changing what it shows replays), the ring's
-// morph that carries each row's arc from where it was to where it now is, and FLIP for rows that move.
+// easing for every report's headline, chart and list, played once per session when a report first opens (a module-level
+// set remembers what has played, so returning to a report is instant, and changing what it shows never replays it), the
+// ring's morph that carries each row's arc from where it was to where it now is, and FLIP for rows that move.
 import {
   createContext,
   useContext,
@@ -29,6 +29,9 @@ export function useMotion(): Motion {
 
 /** The one duration of every report entrance, in ms, before the motion speed scales it. */
 export const REPORT_ENTER_MS = 700;
+/** How long the ring's arcs and a chart's bars glide to new figures once the report is open, in ms, before the motion
+ * speed scales it. */
+export const REPORT_MOVE_MS = 250;
 /** The one ease of every report entrance, for Recharts and reports.css; the same curve runs the count-ups. */
 export const REPORT_ENTER_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
 
@@ -47,8 +50,8 @@ export function easeReport(p: number): number {
   return 3 * u * u - 2 * u * u * u;
 }
 
-/** The view each report last showed in this session; a full page reload starts afresh. */
-const seen = new Map<string, string>();
+/** The reports that have played in this session; a full page reload starts afresh. */
+const seen = new Set<string>();
 
 /** Forget what has played, as a full page reload does (tests). */
 export function resetReportMotion(): void {
@@ -56,11 +59,11 @@ export function resetReportMotion(): void {
 }
 
 export interface ReportEntrance {
-  /** Goes up when the report starts a new entrance: changing its view replays, and the same view does not. */
+  /** Goes up when the report starts a new entrance: on Replay. */
   run: number;
   /** The shared entrance duration in ms, already scaled; 0 when this showing is already settled. */
   ms: number;
-  /** True when this showing animates (first showing or changed view, with motion on), and stays true once settled. */
+  /** True when this showing animates (the first, with motion on), and stays true once settled. */
   play: boolean;
   /** True while the entrance runs; reports.css keys its entrance off it. */
   active: boolean;
@@ -69,22 +72,22 @@ export interface ReportEntrance {
 }
 
 /**
- * A report's entrance, once per session for each view it shows: first showing plays, coming back to the same view is
- * instant, changing the view replays, and background data updates keep the same view. State captures whether to play
- * before effects run, so React StrictMode's double effect does not mark a report seen before it has animated.
+ * A report's entrance, once per session: its first showing plays and coming back to it is instant. State captures
+ * whether to play before effects run, so React StrictMode's double effect does not mark a report seen before it has
+ * animated.
  */
-export function useReportEntrance(id: string, view: string): ReportEntrance {
+export function useReportEntrance(id: string): ReportEntrance {
   const { speed, replay } = useMotion();
-  const token = `${id}\0${view}\0${replay}`;
+  const token = `${id}\0${replay}`;
   const [entry, setEntry] = useState(() => {
-    const play = seen.get(id) !== view;
+    const play = !seen.has(id);
     return { token, run: 0, play, running: play };
   });
   const cur = entry.token === token ? entry : { token, run: entry.run + 1, play: true, running: true };
   if (entry.token !== token) setEntry(cur);
   useEffect(() => {
-    seen.set(id, view);
-  }, [id, view]);
+    seen.add(id);
+  }, [id]);
   const ms = cur.play ? REPORT_ENTER_MS * speed : 0;
   const active = cur.running && ms > 0;
   useEffect(() => {
@@ -101,6 +104,18 @@ export function useReportEntrance(id: string, view: string): ReportEntrance {
   return { run: cur.run, ms, play: ms > 0, active, style };
 }
 
+/**
+ * useReportEntrance for a report whose charts are drawn anew when its view (months, filters, options) changes: from the
+ * first change on they stand at their values.
+ */
+export function useOpeningEntrance(id: string, view: string): ReportEntrance {
+  const entrance = useReportEntrance(id);
+  const [first] = useState(view);
+  const [changed, setChanged] = useState(false);
+  if (!changed && view !== first) setChanged(true);
+  return changed || view !== first ? { ...entrance, ms: 0, play: false, active: false } : entrance;
+}
+
 /** A figure that counts from nothing with its report's entrance, and sits at its value once settled. */
 export function useEntranceTween(target: number, entrance: ReportEntrance): number {
   const ms = entrance.active ? entrance.ms : 0;
@@ -109,35 +124,37 @@ export function useEntranceTween(target: number, entrance: ReportEntrance): numb
 
 export type Span = [number, number];
 /**
- * Each key's span of the whole (0–1), moved from where it was to `target` over `ms`. On mount and on each replay every
- * span starts at nothing at the ring's start, so the ring sweeps round; a key that is new starts as nothing at its own
- * start, so it opens in place; a key that went is dropped.
+ * Each key's span of the whole (0–1), moved from where it was to `target`. During an entrance (`enterMs` above 0) every
+ * span starts at nothing at the ring's start, so the ring sweeps round; after it, a change glides over `moveMs` and stays
+ * settled. A key that is new starts as nothing at its own start, so it opens in place; a key that went is dropped.
  */
 export function useMorph(
   target: Record<string, Span>,
-  ms: number,
+  enterMs: number,
   replay: number,
+  moveMs: number,
 ): { spans: Record<string, Span>; settled: boolean } {
   const zero = () => Object.fromEntries(Object.keys(target).map((k) => [k, [0, 0] as Span]));
-  const [shown, setShown] = useState<Record<string, Span>>(() => (ms > 0 ? zero() : target));
-  const [settled, setSettled] = useState(ms <= 0);
+  const [shown, setShown] = useState<Record<string, Span>>(() => (enterMs > 0 ? zero() : target));
+  const [settled, setSettled] = useState(enterMs <= 0);
   const from = useRef(shown);
   const lastReplay = useRef(replay);
   const key = JSON.stringify(target);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for target's contents
+  // biome-ignore lint/correctness/useExhaustiveDependencies: `key` stands for target's contents; the entrance's end must not start a move
   useEffect(() => {
+    const ms = enterMs > 0 ? enterMs : moveMs;
     const restart = lastReplay.current !== replay;
     lastReplay.current = replay;
     const begin: Record<string, Span> = restart
       ? zero()
       : Object.fromEntries(Object.entries(target).map(([k, t]) => [k, from.current[k] ?? ([t[0], t[0]] as Span)]));
-    if (ms <= 0) {
+    if (ms <= 0 || (!restart && JSON.stringify(from.current) === key)) {
       from.current = target;
       setShown(target);
       setSettled(true);
       return;
     }
-    setSettled(false);
+    if (enterMs > 0) setSettled(false);
     let raf = 0;
     let t0 = 0;
     const step = (t: number) => {
@@ -157,7 +174,7 @@ export function useMorph(
     };
     raf = requestAnimationFrame(step);
     return () => cancelAnimationFrame(raf);
-  }, [key, ms, replay]);
+  }, [key, replay]);
   return { spans: shown, settled };
 }
 

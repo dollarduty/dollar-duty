@@ -9,22 +9,46 @@ const meta = { title: 'Desktop/Reports', ...STATES.typical, parameters: { moneyA
 export default meta;
 type Story = StoryObj;
 
-export const IncomeVExpense: Story = { render: desktopAt({ hash: '#/reports/income-expense' }) };
+/** The Income heading sits right under the months, with no space above it, and the months stay while the rows scroll. */
+export const IncomeVExpense: Story = {
+  render: desktopAt({ hash: '#/reports/income-expense' }),
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const height = (name: string) => page.getByRole('button', { name }).closest('tr')!.getBoundingClientRect().height;
+    await page.findByRole('button', { name: 'Income' }, { timeout: 10_000 });
+    await expect(height('Income')).toBeLessThan(height('Expenses'));
+    const scroller = canvasElement.querySelector<HTMLElement>('.dd-report-scroll')!;
+    const body = scroller.querySelector('tbody')!;
+    // As many made-up rows as a long budget has.
+    for (let i = 0; i < 60; i++) body.append(body.lastElementChild!.cloneNode(true));
+    const month = scroller.querySelector('thead th')!;
+    const top = month.getBoundingClientRect().top;
+    scroller.scrollTop = 300;
+    await expect(scroller.scrollTop).toBe(300);
+    await expect(Math.abs(month.getBoundingClientRect().top - top)).toBeLessThan(2);
+  },
+};
 export const AgeOfMoneyDark: Story = {
   globals: { theme: 'dark' },
   render: desktopAt({ hash: '#/reports/age-of-money' }),
 };
 
-/** A press on a flow, or Enter on a category, opens what is behind it under the chart, far enough in to be seen. */
+/** A press on a group opens its categories. A press on a flow, or Enter on a category, opens what is behind it under the
+ *  chart, far enough in to be seen. */
 export const IncomeBreakdown: Story = {
   render: desktopAt({ hash: '#/reports/income-breakdown' }),
   play: async ({ canvasElement }) => {
     const page = within(canvasElement);
-    const groceries = await page.findByRole(
-      'button',
-      { name: /^🛒 Groceries .*show transactions/ },
-      { timeout: 10_000 },
-    );
+    const groups = () =>
+      [...canvasElement.querySelectorAll('.dd-ib-node rect[data-kind="expense"]')].map((bar) => bar.closest('g')!);
+    await waitFor(() => expect(groups().length).toBeGreaterThan(0), { timeout: 10_000 });
+    await expect(canvasElement.querySelector('.dd-ib-link[data-kind="sub"]')).toBeNull();
+    const sub = () => page.queryByRole('button', { name: /^🛒 Groceries .*show transactions/ });
+    for (let i = 0; !sub() && i < groups().length; i++) {
+      await userEvent.click(groups()[i]);
+      await waitFor(() => expect(groups()[i]).toHaveAttribute('aria-pressed', 'true'));
+    }
+    const groceries = sub()!;
     groceries.focus();
     await userEvent.keyboard('{Enter}');
     const list = await page.findByRole('region', { name: 'Transactions' });
@@ -35,13 +59,15 @@ export const IncomeBreakdown: Story = {
     );
     await userEvent.click(within(list).getByRole('button', { name: 'Close' }));
     await expect(page.queryByRole('region', { name: 'Transactions' })).toBeNull();
-    const flow = canvasElement.querySelector('.dd-ib-link[data-kind="sub"]')!;
+    const flow = canvasElement.querySelector('.dd-ib-link[data-kind="expense"]')!;
     await userEvent.click(flow);
     await expect(await page.findByRole('region', { name: 'Transactions' })).toBeVisible();
+    await expect(canvasElement.querySelector('.dd-ib-link[data-kind="sub"]')).not.toBeNull();
   },
 };
 
-/** A part of a Trends bar has its pop-up over itself, its arrow on it, and a press lists what is behind it. */
+/** A part of a Trends bar has its pop-up over itself, its arrow on it, and a press lists what is behind it beside the
+ *  chart, without scrolling the page. */
 export const SpendingTrends: Story = {
   render: desktopAt({ hash: '#/reports/trends' }),
   play: async ({ canvasElement }) => {
@@ -66,10 +92,28 @@ export const SpendingTrends: Story = {
     await userEvent.click(last);
     const list = await page.findByRole('region', { name: 'Transactions' });
     await expect(within(list).getAllByRole('link').length).toBeGreaterThan(0);
-    await expect(last).toBeInTheDocument();
-    await expect(last).toHaveAttribute('aria-pressed', 'true');
+    const card = canvasElement.querySelector('.dd-trends-card')!;
+    await waitFor(() =>
+      expect(list.getBoundingClientRect().left).toBeGreaterThanOrEqual(card.getBoundingClientRect().right),
+    );
+    await expect(canvasElement.querySelector('.dd-spend-page')!.scrollTop).toBe(0);
+    // The narrower chart is drawn anew, so the part is found again by its name.
+    const name = last.getAttribute('aria-label')!;
+    const part = () => page.getByRole('button', { name });
+    await waitFor(() => expect(last).not.toBeInTheDocument());
+    await waitFor(() => expect(part()).toHaveAttribute('aria-pressed', 'true'));
+    const narrow = part();
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(page.queryByRole('region', { name: 'Transactions' })).toBeNull());
+    await waitFor(() => expect(narrow).not.toBeInTheDocument());
+    // From the keyboard, the focus stays on the part as the panel comes and goes.
+    part().focus();
+    for (const key of ['{Enter}', '{Escape}']) {
+      const was = part();
+      await userEvent.keyboard(key);
+      await waitFor(() => expect(was).not.toBeInTheDocument());
+      await waitFor(() => expect(part()).toHaveFocus());
+    }
   },
 };
 
@@ -208,7 +252,7 @@ export const AllExcluded: Story = {
     await userEvent.click(within(canvasElement).getByRole('button', { name: 'Groups' }));
     const next = () =>
       canvasElement.querySelector<HTMLElement>('.dd-spend-table tbody tr[aria-selected] .dd-spend-exclude');
-    await waitFor(() => expect(canvasElement.querySelector('.dd-sort')).toHaveTextContent('Groups'));
+    await waitFor(() => expect(canvasElement.querySelector('.dd-spend-table thead')).toHaveTextContent('Groups'));
     const count = canvasElement.querySelectorAll('.dd-spend-table tbody tr[data-flip]').length;
     for (let button = next(); button; button = next()) {
       const out = canvasElement.querySelectorAll('.dd-spend-out').length;
