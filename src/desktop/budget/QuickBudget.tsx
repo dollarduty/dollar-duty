@@ -10,13 +10,14 @@ import {
   autoAssignMonthLabel,
   autoAssignOptions,
   autoAssignQuestion,
+  type QuickBudgetFill,
+  quickBudgetFills,
   TARGET_WORDS,
 } from '../../engine/budget/plan';
 import { addUp } from '../../engine/budget/totals';
 import { autoAssignChange, quickBudgetChange, underfundedChange } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
 import { monthName } from '../model/months';
-import { type Fill, quickBudgetFills } from '../model/quick-budget';
 import { Button, Confirm, Dialog, Icon, Menu, Paragraph, Popover, Stack, Tooltip } from '../kit';
 
 export function QuickBudget(props: { month: Month; compact?: boolean }) {
@@ -102,14 +103,16 @@ function YnabQuickBudget({ month, compact = false }: { month: Month; compact?: b
   const { currency } = view;
   const trigger = useRef<HTMLButtonElement>(null);
   const [menu, setMenu] = useState(false);
-  const [asking, setAsking] = useState<Fill | null>(null);
+  const [asking, setAsking] = useState<QuickBudgetFill | null>(null);
   // New YNAB's Auto-Assign "Underfunded": every target's shortfall this month, offered first while any falls short.
   const [askingUnderfunded, setAskingUnderfunded] = useState(false);
   const underfunded = menu || askingUnderfunded ? underfundedChange(month) : null;
   const shortBy = underfunded && 'underfunded' in underfunded ? Object.values(underfunded.underfunded) : [];
-  const fills = menu ? quickBudgetFills(view.months, month.month, view.today, currency) : [];
+  const fills = menu
+    ? quickBudgetFills(view.months, month.month, view.today, currency, (m) => monthName(m, currency.dates))
+    : [];
   const named = monthName(month.month, currency.dates);
-  const everyZero = (f: Fill) => f.kind === 'zero';
+  const everyZero = (f: QuickBudgetFill) => f.kind === 'zero';
   return (
     <>
       {compact ? (

@@ -9,9 +9,8 @@ import {
   autoAssignMonthLabel,
   autoAssignOptions,
   autoAssignQuestion,
-  fromMonths,
-  historyMonths,
   type QuickBudget,
+  quickBudgetFills,
   TARGET_WORDS,
 } from '../../../engine/budget/plan';
 import type { BudgetView, Saved } from '../../../engine/budget/session';
@@ -142,56 +141,21 @@ function YnabQuickBudgetSheet({
   const zero = view.currency.plain(0);
   const named = (m: string) => formatMonth(m, view.currency.dates);
   const moneyWords = useMoneyWords(view.currency.format);
-  const history = useMemo(
-    () => historyMonths(fromMonths(view.months, view.currency.digits), month, view.today),
+  const fills = useMemo(
+    () => quickBudgetFills(view.months, month, view.today, view.currency, (m) => formatMonth(m, view.currency.dates)),
     [view.months, view.currency, month, view.today],
   );
-
-  // The averages are offered only with the months to work them out.
-  const fills: { kind: QuickBudget; label: string }[] = [
-    { kind: 'budgeted-last-month', label: 'Budget values used last month' },
-    { kind: 'outflows-last-month', label: 'Outflows last month' },
-    ...(history > 1
-      ? [{ kind: 'average' as const, label: `Average outflows for the last ${Math.min(3, history)} months` }]
-      : []),
-    ...(history > 3
-      ? [
-          {
-            kind: 'average-year' as const,
-            label: `Average outflows for the last year${history === 12 ? '' : ` (only ${history} months available)`}`,
-          },
-        ]
-      : []),
-    { kind: 'scheduled', label: 'Total scheduled outflows this month' },
-    { kind: 'balance-to-zero', label: `Balance to ${zero}` },
-  ];
-  // Desktop's question for each.
   // New YNAB's Auto-Assign Underfunded, first as desktop lists it: what every target still short this month needs.
   const shown = view.months.find((m) => m.month === month);
   const underfunded = shown ? underfundedChange(shown) : null;
   const shortBy = underfunded && 'underfunded' in underfunded ? Object.values(underfunded.underfunded) : [];
   const shortSum = addUp(shortBy, view.currency.digits);
   const shortTotal = view.currency.format(shortSum);
-  const question = (kind: QuickBudget | 'underfunded'): string => {
-    switch (kind) {
-      case 'underfunded':
-        return TARGET_WORDS.fillQuestion(shortBy.length, named(month), moneyWords(shortSum));
-      case 'budgeted-last-month':
-        return `Fill in empty budget cells with the amounts budgeted in ${named(addMonths(month, -1))}?`;
-      case 'outflows-last-month':
-        return `Fill in empty budget cells with the outflows from ${named(addMonths(month, -1))}?`;
-      case 'average':
-        return `Fill in empty budget cells with average outflows for the last ${Math.min(3, history)} months?`;
-      case 'average-year':
-        return 'Fill in empty budget cells with average outflows for the last year?';
-      case 'scheduled':
-        return `Fill in empty budget cells with the total scheduled outflows for ${named(month)}?`;
-      case 'balance-to-zero':
-        return 'Fill in empty budget cells to bring the category balance to 0?';
-      case 'zero':
-        return `Budget ${zero} for every category this month? This replaces every budgeted amount in ${named(month)}.`;
-    }
-  };
+  const question = (kind: QuickBudget | 'underfunded') =>
+    kind === 'underfunded'
+      ? TARGET_WORDS.fillQuestion(shortBy.length, named(month), moneyWords(shortSum))
+      : fills.find((f) => f.kind === kind)?.question;
+  const emptyFills = fills.filter((f) => f.kind !== 'zero');
   const fill = (quickBudget: QuickBudget | 'underfunded') => {
     const c = quickBudget === 'underfunded' ? underfunded : quickBudgetChange(quickBudget, month, view.today);
     if (c) {
@@ -222,7 +186,7 @@ function YnabQuickBudgetSheet({
               </Section>
             )}
             <Section title={`Fill in all empty budget cells in ${named(month)} with`}>
-              {fills.map((f) => (
+              {emptyFills.map((f) => (
                 <button type="button" key={f.kind} className="ios-row tinted" onClick={() => setAsking(f.kind)}>
                   {f.label}
                 </button>

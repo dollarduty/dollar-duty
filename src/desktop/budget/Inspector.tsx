@@ -25,6 +25,8 @@ import {
   autoAssignQuestion,
   cardOfPayment,
   describeTarget,
+  fillAdds,
+  quickBudgetFills,
   TARGET_WORDS,
 } from '../../engine/budget/plan';
 import { addUp, cellOf, overspentTotal, pickedTotals, upcomingTotal } from '../../engine/budget/totals';
@@ -34,7 +36,6 @@ import { CardTitle, FoldCard, Line } from './insp-parts';
 import { useChange, useOpenBudget, useView } from '../data/context';
 import type { PickedFrom } from '../model/selection';
 import { monthName, monthOf } from '../model/months';
-import { fillAdds, quickBudgetFills } from '../model/quick-budget';
 import {
   autoAssignChange,
   budgetTo,
@@ -429,7 +430,14 @@ function QuickBudgetCard({
   // The categories a month's fill reads: those the page lists (hidden ones aside, as YNAB 4's), or the picked among them.
   const listed = view.groups.flatMap((g) => g.categories).map((c) => c.id);
   const ids = categoryIds ? listed.filter((id) => categoryIds.includes(id)) : listed;
-  const fills = quickBudgetFills(view.months, month.month, view.today, currency, categoryIds && ids.length);
+  const fills = quickBudgetFills(
+    view.months,
+    month.month,
+    view.today,
+    currency,
+    (m) => monthName(m, currency.dates),
+    categoryIds && ids.length,
+  );
   // New YNAB's Auto-Assign "Underfunded", first while a target falls short (QuickBudget.tsx's menu offers it too).
   const whole = underfundedChange(month);
   const short: Record<string, number> =

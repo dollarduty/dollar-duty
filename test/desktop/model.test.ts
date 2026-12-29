@@ -14,6 +14,7 @@ import {
   overspendingChange as overspending,
   toAvailable,
 } from '../../src/engine/edit';
+import { quickBudgetFills } from '../../src/engine/budget/plan';
 import { cellOf, groupTotals } from '../../src/engine/budget/totals';
 import {
   clampFirstMonth,
@@ -25,7 +26,6 @@ import {
   tableMinWidth,
   visibleMonths,
 } from '../../src/desktop/model/budget-grid';
-import { quickBudgetFills } from '../../src/desktop/model/quick-budget';
 import { DESKTOP_PAGES, hrefOf, isDesktopPath, parseRoute } from '../../src/desktop/model/routes';
 import { redoTarget, undoTarget } from '../../src/desktop/model/undo';
 
@@ -216,7 +216,7 @@ describe('the budget grid', () => {
   });
 
   test('Quick Budget offers the averages only with the months to work them out', () => {
-    const kinds = quickBudgetFills([month('2026-11')], '2026-11', '2026-11-05', usd).map((f) => f.kind);
+    const kinds = quickBudgetFills([month('2026-11')], '2026-11', '2026-11-05', usd, (m) => m).map((f) => f.kind);
     expect(kinds).toEqual(['budgeted-last-month', 'outflows-last-month', 'scheduled', 'balance-to-zero', 'zero']);
   });
 });

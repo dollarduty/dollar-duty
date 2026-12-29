@@ -59,6 +59,7 @@ export {
   type QuickBudget,
   type Suggestion,
 } from './quick-budget';
+export { fillAdds, type QuickBudgetFill, quickBudgetFills } from './quick-budget-fills';
 export { summaryLines, summaryPart } from './summary';
 export {
   barWeeks,

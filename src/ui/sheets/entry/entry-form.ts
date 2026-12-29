@@ -4,7 +4,7 @@
 import type { Autofill } from '../../../engine/budget/changes';
 import type { BudgetView } from '../../../engine/budget/session';
 import type { CardPayment } from '../../../engine/budget/plan';
-import { type CategoryGuess, guessCategory } from '../../../engine/budget/view';
+import { type CategoryGuess, payeeCategory, payeeFill } from '../../../engine/budget/view';
 import type { Draft, Frequency, PayeeSuggestion, Scheduled, Transaction } from '../../../engine/budget/model';
 import {
   amountText as amountTextOf,
@@ -240,16 +240,12 @@ export function prefillSuggestedPayee(
   if (!suggestion || f.payee) return f;
   const known = lists.payees.find((p) => p.id === suggestion.id);
   if (!known) return f;
-  const usual = known.autoFillCategoryId ? lists.categories.find((c) => c.id === known.autoFillCategoryId) : undefined;
-  const guess =
-    !usual && known.categorization !== 'none' && f.kind !== 'transfer' && !f.lines
-      ? guessCategory(known.name, lists, known.id)
-      : null;
-  const fill = usual
-    ? { categoryId: usual.id, income: usual.income, guess: { categoryId: usual.id, why: 'usual' } as CategoryGuess }
-    : guess
-      ? { categoryId: guess.categoryId, income: false, guess }
-      : null;
+  const found = payeeCategory(known, lists, f.kind !== 'transfer' && !f.lines);
+  const fill = found && {
+    categoryId: found.id,
+    income: found.income,
+    guess: found.guess ?? ({ categoryId: found.id, why: 'usual' } as CategoryGuess),
+  };
   if (f.categoryId) {
     if (!fill || fill.categoryId !== f.categoryId) return f;
     return { ...f, payee: { id: known.id, name: known.name }, payeeSuggested: true };
@@ -368,37 +364,31 @@ export function entryReducer(f: EntryForm, a: EntryAction): EntryForm {
       return i < 0 ? f : { ...f, pages: f.pages.slice(0, i) };
     }
     case 'pickPayee': {
-      // What desktop's applyToNew fills in: only what is still blank, a category only where the account is on budget.
-      // A category suggested for the payee before stays with the new payee, unless that payee has a category of its own.
-      const p = a.payee;
-      const known = p.id ? a.lists.payees.find((x) => x.id === p.id) : undefined;
-      const own = known?.autoFillCategoryId
-        ? a.lists.categories.find((c) => c.id === known.autoFillCategoryId)
-        : undefined;
-      // A payee set to never fill one in gets none, guessed or left from the payee before.
-      const never = known?.categorization === 'none';
-      const next: EntryForm = {
-        ...f,
-        payee: p,
-        ...(f.payeeSuggested && { payeeSuggested: false }),
-        ...(f.categoryGuess && (own || never) && { categoryId: '', categoryGuess: null }),
-      };
-      if (known && a.fresh && a.autofill.memo && !f.memo.trim() && known.autoFillMemo) next.memo = known.autoFillMemo;
-      if (known && a.fresh && a.autofill.amount && !f.lines && !Number(f.amountText) && known.autoFillAmount) {
-        next.amountText = String(Math.abs(known.autoFillAmount));
-        if (f.kind !== 'transfer') next.kind = known.autoFillAmount > 0 ? 'in' : 'out';
+      const fill = payeeFill(
+        {
+          accountId: f.accountId,
+          categoryId: f.categoryId || null,
+          suggested: Boolean(f.categoryGuess),
+          memo: a.fresh && !f.memo.trim(),
+          amount: a.fresh && !f.lines && !Number(f.amountText),
+          guesses: f.kind !== 'transfer' && !f.lines,
+        },
+        a.payee,
+        a.lists,
+        a.autofill,
+      );
+      const next: EntryForm = { ...f, payee: a.payee, ...(f.payeeSuggested && { payeeSuggested: false }) };
+      if (fill.memo) next.memo = fill.memo;
+      if (fill.amount) {
+        next.amountText = String(Math.abs(fill.amount));
+        if (f.kind !== 'transfer') next.kind = fill.amount > 0 ? 'in' : 'out';
       }
-      const onBudget = a.lists.accounts.find((x) => x.id === f.accountId)?.onBudget !== false;
-      if (next.categoryId || !a.autofill.category || !onBudget) return next;
-      const usual = own;
-      if (usual) {
-        next.categoryId = usual.id;
-        if (usual.income && turnsToInflow(next)) next.kind = 'in';
-        return next;
+      if (fill.category) {
+        next.categoryId = fill.category.id ?? '';
+        next.categoryGuess = fill.category.guess;
+        if (fill.category.income && turnsToInflow(next)) next.kind = 'in';
       }
-      // None of its own: a guess, never for a transfer or a split, marked Suggested on the form.
-      const guess = f.kind === 'transfer' || f.lines || never ? null : guessCategory(p.name, a.lists, p.id);
-      return guess ? { ...next, categoryId: guess.categoryId, categoryGuess: guess } : next;
+      return next;
     }
     case 'pickCategory':
       return {

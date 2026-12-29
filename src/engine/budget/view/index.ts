@@ -31,6 +31,7 @@ export { type Ledger, ledgerOf, type LedgerTransaction, type RecordState } from 
 export { type Figures, figuresOf, type Moved, whatMoved } from './moved';
 export { enteredLinePayees, type LinePayees, linePayeesOf, type WaitingLinePayees, withWaiting } from './line-payees';
 export { outlineOf } from './outline';
+export { payeeCategory, payeeFill } from './payee-fill';
 export { guessPayee } from './payee-prefill';
 export { importedReminders, liveReminders, REMINDER_WORDS, reminderEntry } from './reminders';
 export {

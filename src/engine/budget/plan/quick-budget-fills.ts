@@ -1,32 +1,30 @@
-// The month menu's Quick Budget fills and their confirmations, worded as the phone's Quick Budget sheet words them
-// (src/ui/tabs/budget/quick-budget-sheet.tsx, after desktop's MonthColumnTitle). The averages are offered only with the
-// months to work them out.
-import { addMonths, type Currency, type Month, roundAmount } from '../../engine/budget/model';
-import { fromMonths, historyMonths, monthFill, type QuickBudget } from '../../engine/budget/plan';
-import { monthName } from './months';
+// A whole month's Quick Budget fills and the question each asks first, one list for the phone's sheet and the desktop's
+// menu and inspector. The averages are offered only with the months to work them out.
+import { addMonths, type Currency, type Month, roundAmount } from '../model';
+import { fromMonths, historyMonths, monthFill, type QuickBudget } from './quick-budget';
 
-export interface Fill {
+export interface QuickBudgetFill {
   kind: QuickBudget;
   label: string;
   question: string;
 }
 
 /**
- * With `among` (how many categories are picked), each question asks about the picked ones alone, as the fill then
+ * `named` writes a yyyy-mm month as the screen does. With `among` (how many categories are picked), each question asks about the picked ones alone, as the fill then
  * touches only those (the Quick Budget change's categoryIds).
  */
 export function quickBudgetFills(
   months: Month[],
   month: string,
   today: string,
-  currency: Pick<Currency, 'digits' | 'plain' | 'dates'>,
+  currency: Pick<Currency, 'digits' | 'plain'>,
+  named: (month: string) => string,
   among?: number,
-): Fill[] {
+): QuickBudgetFill[] {
   const history = historyMonths(fromMonths(months, currency.digits), month, today);
   const zero = currency.plain(0);
-  const named = (m: string) => monthName(m, currency.dates);
   const avg = Math.min(3, history);
-  const fills: (Fill | false)[] = [
+  const fills: (QuickBudgetFill | false)[] = [
     {
       kind: 'budgeted-last-month',
       label: 'Budget values used last month',
@@ -63,7 +61,7 @@ export function quickBudgetFills(
       question: `Budget ${zero} for every category this month? This replaces every budgeted amount in ${named(month)}.`,
     },
   ];
-  const shown = fills.filter((f): f is Fill => !!f);
+  const shown = fills.filter((f): f is QuickBudgetFill => !!f);
   if (among === undefined) return shown;
   const these = among === 1 ? 'the category picked' : `the ${among} categories picked`;
   return shown.map((f) => ({
@@ -80,7 +78,7 @@ export function quickBudgetFills(
 
 /**
  * What a fill would change: how many categories, and what it adds to their budgeted amounts (less, for zero), worked out
- * as the change itself works it out (engine/budget/plan/quick-budget.ts monthFill) over the categories the page lists.
+ * as the change itself works it out (monthFill) over the categories the page lists.
  */
 export function fillAdds(
   months: Month[],

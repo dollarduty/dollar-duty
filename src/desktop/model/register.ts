@@ -6,7 +6,7 @@ import type { Account, Category, Currency, Payee, Transaction } from '../../engi
 import type { Autofill, Change } from '../../engine/budget/changes';
 import type { BudgetView } from '../../engine/budget/session';
 import type { CardPayment } from '../../engine/budget/plan';
-import { type CategoryGuess, guessCategory } from '../../engine/budget/view';
+import { type CategoryGuess, payeeFill } from '../../engine/budget/view';
 import { findAll, findCategories, findScore } from '../../engine/words/find';
 import {
   amountLeft as engineAmountLeft,
@@ -106,34 +106,36 @@ export function rowSplit(row: NewRow, currency: Pick<Currency, 'parse'>): SplitD
 }
 
 /**
- * Picking a payee for a new transaction fills in what is still blank, as desktop's applyToNew does (and the phone's
- * pickPayee): the payee's category where the account is on budget, its memo and amount when those boxes are on.
+ * Picking a payee for a new transaction fills in what is still blank, by the rules the phone's form uses too
+ * (engine/budget/view/payee-fill.ts).
  */
 export function pickPayee(row: NewRow, pick: PayeePick, lists: RegisterLists, autofill: Autofill): NewRow {
-  // A category suggested for the payee before stays with the new payee, unless that payee has a category of its own
-  // (or the pick is a transfer, which takes no category).
-  const known = 'payee' in pick && pick.payee.id ? lists.payees.find((p) => p.id === pick.payee.id) : undefined;
-  const own = known?.autoFillCategoryId ? lists.categories.find((c) => c.id === known.autoFillCategoryId) : undefined;
-  // A payee set to never fill one in gets none, guessed or left from the payee before.
-  const never = known?.categorization === 'none';
-  const next: NewRow = {
-    ...row,
-    payee: pick,
-    ...(row.categoryGuess && (own || never || !('payee' in pick)) && { categoryId: null, categoryGuess: null }),
-  };
-  if (!('payee' in pick)) return next;
-  if (known && autofill.memo && !row.memo.trim() && known.autoFillMemo) next.memo = known.autoFillMemo;
-  if (known && autofill.amount && !row.outflow.trim() && !row.inflow.trim() && known.autoFillAmount) {
-    const text = amountText(Math.abs(known.autoFillAmount), lists.currency);
-    if (known.autoFillAmount > 0) next.inflow = text;
+  const payee = 'payee' in pick ? pick.payee : null;
+  const fill = payeeFill(
+    {
+      accountId: row.accountId,
+      categoryId: row.categoryId,
+      suggested: Boolean(row.categoryGuess),
+      memo: !row.memo.trim(),
+      amount: !row.outflow.trim() && !row.inflow.trim(),
+      guesses: !row.lines,
+    },
+    payee,
+    lists,
+    autofill,
+  );
+  const next: NewRow = { ...row, payee: pick };
+  if (fill.memo) next.memo = fill.memo;
+  if (fill.amount) {
+    const text = amountText(Math.abs(fill.amount), lists.currency);
+    if (fill.amount > 0) next.inflow = text;
     else next.outflow = text;
   }
-  const onBudget = lists.accounts.find((a) => a.id === row.accountId)?.onBudget !== false;
-  if (next.categoryId || !autofill.category || !onBudget) return next;
-  if (own) return { ...next, categoryId: own.id };
-  // None of its own: a guess, never for a split, marked Suggested in the row.
-  const guess = row.lines || never ? null : guessCategory(pick.payee.name, lists, pick.payee.id);
-  return guess ? { ...next, categoryId: guess.categoryId, categoryGuess: guess } : next;
+  if (fill.category) {
+    next.categoryId = fill.category.id;
+    next.categoryGuess = fill.category.guess;
+  }
+  return next;
 }
 
 /** The words for why the new row can't be added yet. */
