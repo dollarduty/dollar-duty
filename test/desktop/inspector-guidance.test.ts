@@ -134,6 +134,13 @@ const allShort = month('2026-12', 0, {
 } as unknown as Partial<Month>);
 
 describe('with nothing picked', () => {
+  it('has no line under the month’s name, which a picked category does', async () => {
+    const under = () => [...host!.querySelectorAll('.dd-panel-head span')].map((s) => s.textContent);
+    const { again } = await show([]);
+    expect(under()).toEqual([]);
+    await again(['food']);
+    expect(under()).toEqual(['December 2026']);
+  });
   it('lists the summary, Auto-Assign, the short categories, then future months', async () => {
     await show([], { months: [now, month('2027-01', 100)] });
     const cards = [...host!.querySelectorAll('.dd-insp-card')].map((c) => c.getAttribute('aria-label'));
@@ -191,6 +198,8 @@ describe('the cards', () => {
     const cat = { ...category, note: 'Ask about the discount' };
     await show(['food'], { cat });
     expect(heading('Note')!.getAttribute('aria-expanded')).toBe('true');
+    // No state layer (kit.css): the heading never fills under the pointer or a press.
+    expect(heading('Note')!.matches('.k-layer, .k-btn')).toBe(false);
     await act(() => heading('Note')!.click());
     expect(card('Note')!.textContent).toBe('Note');
     await act(() => render(null, host!));

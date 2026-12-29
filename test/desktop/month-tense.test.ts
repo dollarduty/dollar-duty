@@ -1,5 +1,6 @@
-// 2026-12-04: with several months shown, months gone by step back, their Available to Budget out of the lime box;
-// months ahead draw it as this month does (2026-12-05; it was an outline). Picked in the month tense playground (src/desktop/stories).
+// 2026-12-04: months gone by step back, their Available to Budget out of the lime box (shown alone too, since
+// 2026-12-29; their rows only beside other months); months ahead draw it as this month does (2026-12-05; it was an
+// outline). Picked in the month tense playground (src/desktop/stories).
 import { describe, expect, test } from 'vitest';
 import { monthTense, pastShown } from '../../src/desktop/model/budget-grid';
 

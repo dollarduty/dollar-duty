@@ -103,6 +103,7 @@ export function BudgetCorner({
           className="dd-corner-add"
           aria-label="Add group"
           aria-expanded={addingGroup}
+          data-open={addingGroup || undefined}
           onPress={onAddGroup}
         >
           <Icon name="add" size={16} />

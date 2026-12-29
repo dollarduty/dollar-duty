@@ -1,6 +1,6 @@
 // The side panel docked at the reading end beside the page, under the title bar: the
 // budget's inspector (budget/Inspector.tsx) or a loan's payoff (accounts/LoanPanel.tsx). One frame for both: its head
-// (a title, a line under it, any actions, ✕), its scrolling body, and its edge, which drags it wider
+// (a title, a line under it if it has one, any actions, ✕), its scrolling body, and its edge, which drags it wider
 // or narrower (PanelEdge.tsx). Both share one width, kept in this browser, so the panel keeps its size whichever it
 // shows. ✕ or Escape shuts it; a new ask brings focus to its title, so the keyboard is where the eyes went.
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
@@ -100,7 +100,7 @@ export function SidePanel({
           <h2 id={titleId} ref={head} tabIndex={-1}>
             {title}
           </h2>
-          <span>{subtitle}</span>
+          {subtitle && <span>{subtitle}</span>}
         </Stack>
         {actions}
         <IconButton icon="close" label={`Close ${label.toLowerCase()}`} size={14} onPress={onClose} />

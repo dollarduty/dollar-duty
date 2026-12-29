@@ -230,6 +230,7 @@ export function NameNote({ id, name, note = '' }: { id: string; name: string; no
           data-note={note ? '' : undefined}
           aria-label={note ? `Note, ${name}` : `Add a note, ${name}`}
           aria-description={note || undefined}
+          aria-haspopup="dialog"
           aria-expanded={open}
           onPress={() => setOpen(true)}
         >

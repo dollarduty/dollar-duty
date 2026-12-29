@@ -273,7 +273,7 @@ function Skeleton() {
                     colSpan={3}
                     className="dd-month-head"
                     data-month={m}
-                    data-tense={count > 1 ? monthTense(m, thisMonth) : undefined}
+                    data-tense={monthTense(m, thisMonth)}
                   >
                     <section
                       className="dd-month-card"
@@ -416,7 +416,6 @@ function Skeleton() {
           <div className="dd-panel-head">
             <Stack style={{ flex: 1, minWidth: 0, gap: 2 }}>
               <h2>{monthName(inspected, dates)}</h2>
-              <span>Select a category to see or set its target.</span>
             </Stack>
             <IconButton icon="close" label="Close inspector" size={14} />
           </div>

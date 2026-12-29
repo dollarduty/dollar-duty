@@ -177,7 +177,7 @@ export function CategoryTable({
               colSpan={MONEY}
               className="dd-month-head"
               data-month={m.month}
-              data-tense={months.length > 1 ? monthTense(m.month, thisMonth) : undefined}
+              data-tense={monthTense(m.month, thisMonth)}
             >
               {monthHead(m)}
             </td>

@@ -67,7 +67,7 @@ export function FoldCard({
     <section className="dd-insp-card" aria-label={name} data-folded={folded || undefined}>
       {!headless && (
         <h3>
-          <button type="button" className="dd-insp-fold k-layer" aria-expanded={!folded} onClick={fold}>
+          <button type="button" className="dd-insp-fold" aria-expanded={!folded} onClick={fold}>
             <Icon name={icon} size={12} />
             <span>{title}</span>
             <Icon name="caret" size={8} className="dd-insp-caret" />

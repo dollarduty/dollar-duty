@@ -525,10 +525,6 @@ button.dd-acct.head {
   font-weight: var(--fw-semibold);
   text-align: start;
 }
-/* Open is a group's resting state, not a menu held open: the kit's pressed layer for aria-expanded is taken off. */
-button.dd-acct.head[aria-expanded='true']:not(:hover, :active) {
-  --d-layer: 0%;
-}
 /* Folded over the open account: the head is where you are until the group opens. */
 button.dd-acct.head.holds {
   background-color: var(--d-side-chosen);

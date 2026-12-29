@@ -141,7 +141,7 @@
   font-weight: var(--fw-medium);
   color: var(--d-text-2);
 }
-/* With more than one month shown (CategoryTable's data-tense), a month gone by keeps its figure quiet, in the secondary
+/* However many months are shown (CategoryTable's data-tense), a month gone by keeps its figure quiet, in the secondary
    ink on a grey box: a record, its money already carried into the next month. A month ahead draws it as this month does,
    the lime box: money to plan with. Overbudgeted keeps its red in every month. */
 .dd-month-head[data-tense='past'] .dd-atb-figure:not(.neg) {
@@ -219,7 +219,7 @@ button.dd-atb:hover {
   transition-duration: 0s;
 }
 button.dd-atb:active,
-button.dd-atb[aria-expanded='true'] {
+button.dd-atb[aria-haspopup][aria-expanded='true'] {
   --d-layer: var(--d-layer-press);
 }
 /* Its lime box, where one is drawn (not a month gone by), deepens as a category's pill does instead: the same
@@ -1584,9 +1584,6 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
 .dd-insp-card[data-folded] .dd-insp-fold {
   border-radius: 9px;
 }
-.dd-insp-card .dd-insp-fold[aria-expanded='true']:not(:hover, :active) {
-  --d-layer: 0%;
-}
 .dd-insp-fold:focus-visible {
   outline: 2px solid var(--d-focus);
   outline-offset: -2px;
@@ -1594,11 +1591,9 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
 .dd-insp-caret {
   transition: rotate var(--d-dur-quick);
 }
-/* Open is a card's resting state, so forced colours draw it no line either, where the kit lines a pressed control. */
-@media (forced-colors: active) {
-  .dd-insp-card button.dd-insp-fold[aria-expanded='true']:not(:hover, :active, :focus-visible) {
-    outline: 0;
-  }
+/* Under the pointer only the arrow darkens: the heading takes no state layer (kit.css), pressed or not. */
+.dd-insp-card .dd-insp-fold:hover .dd-insp-caret {
+  color: var(--d-text);
 }
 .dd-insp-fold[aria-expanded='false'] .dd-insp-caret {
   rotate: -90deg;

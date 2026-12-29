@@ -42,8 +42,9 @@ export type Tense = 'past' | 'now' | 'ahead';
 export const monthTense = (month: string, thisMonth: string): Tense =>
   month < thisMonth ? 'past' : month === thisMonth ? 'now' : 'ahead';
 
-/** How many of the shown months lead as months gone by, where more than one month shows; with one month on the page
- *  none is, as one month alone in the quieter ink reads as disabled rather than as gone by. */
+/** How many of the shown months lead as months gone by, for their rows' quieter ink, where more than one month shows;
+ *  with one month on the page none is, as its rows alone in that ink read as disabled rather than as gone by. Its
+ *  card's Available to Budget goes quiet either way (budget.css). */
 export const pastShown = (shown: readonly Pick<Month, 'month'>[], thisMonth: string): number =>
   shown.length < 2 ? 0 : shown.filter((m) => m.month < thisMonth).length;
 

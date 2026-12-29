@@ -87,6 +87,11 @@ describe('only the layer draws a state', () => {
   it('no layered control sets the background shorthand or `all`, which would wipe the layer', () => {
     expect(wipes).toEqual([]);
   });
+  it('an open fold hovers as a folded one does: only what opens a popup (aria-haspopup) is layered while open', () => {
+    const drawn = STYLE.filter((r) => r.declarations.some((d) => d.prop === '--d-layer')).map((r) => r.selector);
+    expect(drawn.some((s) => s.includes("[aria-haspopup][aria-expanded='true']"))).toBe(true);
+    expect(drawn.filter((s) => /(?<!\[aria-haspopup\])\[aria-expanded/.test(s))).toEqual([]);
+  });
 });
 
 /** `fg` laid at `pct` over the surface `on` (an opaque base, then any fills over it). */

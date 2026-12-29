@@ -170,7 +170,7 @@ export function Inspector({
       label="Inspector"
       titleId="dd-insp-title"
       title={category ? category.name : named}
-      subtitle={category ? named : 'Select a category to see or set its target.'}
+      subtitle={category && named}
       actions={
         category && (
           <Button variant="bare" onPress={() => onPick(null)}>

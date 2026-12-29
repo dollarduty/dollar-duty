@@ -228,6 +228,12 @@ describe('the months', () => {
     expect(host.querySelectorAll('.dd-month-card[data-month]')).toHaveLength(3);
     expect(capped()).toEqual(['2026-10']);
   });
+  it('mark a month gone by as past even shown alone, so its Available to Budget goes quiet', async () => {
+    const tense = () => $('.dd-month-head[data-month]')?.dataset.tense;
+    expect(tense()).toBe('now');
+    await key({ key: 'ArrowLeft' });
+    expect(tense()).toBe('past');
+  });
   it('are paged without scrolling the page up or down', async () => {
     const scrolled = vi.spyOn(Element.prototype, 'scrollIntoView').mockImplementation(() => {});
     const before = $('.dd-month-card[data-month]')?.dataset.month;
