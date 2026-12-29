@@ -699,12 +699,17 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   background-clip: padding-box;
   background-color: var(--d-scroll-thumb);
 }
+/* Between the list, which holds its scrollbar's width, and the row, which reads it. */
+.dd-spend-tx-list > li {
+  --dd-own-scrollbar: inherit;
+}
 .dd-spend-tx-row {
   display: flex;
   flex-direction: column;
   gap: 2px;
   padding: 10px 20px;
   /* The scrollbar comes out of the padding, so the figures end where the total does (scrollbar-inset.ts). */
+  --dd-own-scrollbar: inherit;
   padding-inline-end: calc(20px - var(--dd-own-scrollbar, 0px));
   border-bottom: 1px solid var(--d-line);
   color: var(--d-text);

@@ -37,8 +37,10 @@ export function useScrollEdges(page: RefObject<HTMLElement | null>): void {
       const corner = scroller.querySelector('.dd-corner');
       const names = corner ? corner.getBoundingClientRect().width : 0;
       const bar = Math.max(0, scroller.offsetHeight - scroller.clientHeight);
+      const sideways = scroller.scrollWidth > scroller.clientWidth;
       read();
-      set('--dd-names-edge', `${names}px`);
+      // The table inherits it, so writing it restyles every cell; only a page that scrolls sideways shows what reads it.
+      if (sideways) set('--dd-names-edge', `${names}px`);
       set('--dd-hbar', `${bar}px`);
     };
     size();

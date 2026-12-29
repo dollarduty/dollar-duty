@@ -510,6 +510,7 @@ table.dd-budget td.num > .dd-avail {
   scrollbar-gutter: stable;
   /* A row moved to by the keyboard stops below the pinned header, never under it (--dd-pinned, CategoryTable), as YNAB's
      does; sideways, past the pinned names (BudgetPage's scroll-padding-inline-start). */
+  --dd-pinned: inherit;
   scroll-padding-block-start: var(--dd-pinned, 0px);
 }
 /* The scrollbar is YNAB's: a track the table's full height, from the title bar's
@@ -533,6 +534,7 @@ table.dd-budget thead.dd-head .dd-month-head:last-child .dd-month-card {
 /* YNAB 4's: the track starts at the first category row, under the pinned header (--dd-pinned,
    CategoryTable), so the scrollbar runs beside the rows alone. */
 .dd-budget-page::-webkit-scrollbar-track:vertical {
+  --dd-pinned: inherit;
   margin-top: var(--dd-pinned, 0px);
   border-inline-start: 1px solid var(--d-card-line);
 }
@@ -566,6 +568,9 @@ table.dd-budget thead.dd-head .dd-month-head:last-child .dd-month-card {
   inset-inline-end: 0;
   z-index: 4;
   box-sizing: border-box;
+  --dd-gutter: inherit;
+  --dd-own-scrollbar: inherit;
+  --dd-pinned: inherit;
   width: var(--dd-gutter, var(--dd-own-scrollbar, 0px));
   height: var(--dd-pinned, 0px);
   border-inline-start: 1px solid var(--d-card-line);
@@ -584,6 +589,9 @@ table.dd-budget thead.dd-head .dd-month-head:last-child .dd-month-card {
 .dd-edge-shade {
   position: absolute;
   top: 0;
+  --dd-gutter: inherit;
+  --dd-own-scrollbar: inherit;
+  --dd-hbar: inherit;
   bottom: var(--dd-hbar, 0px);
   z-index: 4;
   width: 10px;

@@ -28,6 +28,31 @@
   initial-value: 0%;
 }
 
+/* Sizes measured by script and set on a pane or its scroller (budget/use-head-lift.ts, budget/scroll-edges.ts,
+   app/scrollbar-inset.ts). Not inherited, so writing one restyles the few parts that read it and not every cell of the
+   table under it, 10ms a write. A part that reads one its parent holds says `inherit`. No initial value: unset, a var()'s
+   own fallback stands. --dd-names-edge (scroll-edges.ts) is left out: Safari's sideways scrollbar lost it. */
+@property --dd-pinned {
+  syntax: '*';
+  inherits: false;
+}
+@property --dd-gutter {
+  syntax: '*';
+  inherits: false;
+}
+@property --dd-head-lift {
+  syntax: '*';
+  inherits: false;
+}
+@property --dd-hbar {
+  syntax: '*';
+  inherits: false;
+}
+@property --dd-own-scrollbar {
+  syntax: '*';
+  inherits: false;
+}
+
 :root {
   color-scheme: light;
 

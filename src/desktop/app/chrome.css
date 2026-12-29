@@ -1178,6 +1178,7 @@ button.dd-side-add:focus-visible {
   padding-block: 10px 8px;
   /* The close button's ✕ ends on the cards' edge: 14px in, past the body's own scrollbar when it shows one
      (--dd-own-scrollbar, scrollbar-inset.ts), less the button's 10px of border, padding and the glyph's own margin. */
+  --dd-own-scrollbar: inherit;
   padding-inline: 14px calc(4px + var(--dd-own-scrollbar, 0px));
   border-bottom: 1px solid var(--d-card-line);
 }

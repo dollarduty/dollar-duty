@@ -34,8 +34,6 @@ export function useHeadLift() {
       if (scroller && pane) {
         const risen = short.matches ? Math.min(lift, scroller.scrollTop) : 0;
         set(pane, '--dd-pinned', `${box.height - risen}px`);
-        // The column names' row, whose lines the box carries on (budget.css).
-        set(pane, '--dd-names', `${names ? names.getBoundingClientRect().height : 0}px`);
         // The box's width: from the table's edge to the page's, so its line sits on the track's at any zoom. The
         // scrollbar's measured width (--dd-own-scrollbar) is whole pixels, half a pixel out at 90% or 110%. A table
         // wider than the page, scrolled sideways, has no edge there; the measured width does then.
