@@ -126,13 +126,18 @@ textarea,
   align-items: center;
   padding-inline: 20px 10px;
 }
+/* The app's name (Wordmark.tsx): its capitals 17px tall at the default text size, and larger with the reader's. */
 .dd-side-name {
-  flex: 1;
+  flex: 0 1 auto;
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-weight: var(--fw-semibold);
+  height: 1.674rem;
+  fill: none;
+  stroke: var(--d-side-text);
+  stroke-width: 26;
+  stroke-linecap: round;
+}
+.dd-side-name-duty {
+  stroke: var(--d-side-brand);
 }
 /* In a tab the sidebar's button is at the head's end, after the name. */
 [data-frame='tab'] .dd-side-head {

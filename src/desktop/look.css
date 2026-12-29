@@ -249,6 +249,8 @@
   --d-side-chosen: light-dark(var(--d-b-chosen-lift), var(--d-b-chosen));
   --d-side-line: light-dark(var(--d-b-line), var(--d-u-31));
   --d-side-text: light-dark(var(--d-n-97), var(--d-n-97));
+  /* Duty, in the app's name at the head: the brand's orange. */
+  --d-side-brand: light-dark(var(--d-o-68), var(--d-o-68));
   --d-side-text-2: light-dark(var(--d-n-89), var(--d-n-84));
   /* A command in the sidebar (Add account, a fold arrow, the pencil): the accent, but in light, where the accent is the
      sidebar's own navy, its cream text. */
@@ -440,6 +442,7 @@
     --d-side-chosen: Canvas;
     --d-side-line: CanvasText;
     --d-side-text: CanvasText;
+    --d-side-brand: CanvasText;
     --d-side-text-2: CanvasText;
     --d-side-press: LinkText;
     --d-side-neg-pill: Canvas;

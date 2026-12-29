@@ -391,6 +391,12 @@ describe('the sidebar and title bar read', () => {
         const bg = layers.reduce((under, top) => over(top, under), base);
         expect(ratio(over(rgba(fg, t), bg), bg)).toBeGreaterThanOrEqual(4.5);
       });
+    // The app's name at the head: Dollar in the sidebar's text, Duty in the brand's orange, both large (3:1).
+    for (const fg of ['--d-side-text', '--d-side-brand'])
+      check(`the app's name, ${fg}, is at least 3:1, ${theme}`, () => {
+        const t = desktop[theme];
+        expect(ratio(rgba(fg, t), rgba('--d-side', t))).toBeGreaterThanOrEqual(3);
+      });
     // A page's icon: the quiet one on the sidebar and a hovered row, the chosen one on its fill (WCAG 1.4.11, 3:1).
     for (const [fg, bg] of [
       ['--d-side-text-2', '--d-side'],

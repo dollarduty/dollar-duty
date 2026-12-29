@@ -27,6 +27,7 @@ import { fingerDrag, useFingerTarget } from '../ui/finger-drag';
 import { followLink, hrefFor, hrefOf, navigate, type Route } from '../ui/router';
 import { Dialog, Icon, type IconName, Menu, Popover } from '../kit';
 import { AccountMenu } from './AccountMenu';
+import { Wordmark } from './Wordmark';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -134,7 +135,7 @@ export function Sidebar({
   return (
     <nav data-dd-sidebar className="dd-side" aria-label="Sidebar">
       <div className="dd-side-head">
-        <span className="dd-side-name">Dollar Duty</span>
+        <Wordmark />
       </div>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the keys move between the links and buttons inside it */}
       <div ref={scroller} className="dd-side-scroll" onKeyDown={onSideKeys}>
