@@ -36,6 +36,7 @@ import { useUnsyncedGuard } from './unsynced-guard';
 import { Reading } from './Reading';
 import { useReadingHold } from './useReadingHold';
 import { useBarLeast } from '../ui/bar-least';
+import { pictureMove } from '../ui/picture-move';
 import { Centered } from './Centered';
 
 // The pages read less often load when first opened, so the budget and registers come up sooner; Reports brings recharts.
@@ -291,8 +292,8 @@ function Frame({
   // Folded, the sidebar is a rail of its icons (chrome.css); kept in this browser.
   const [folded, setFolded] = useState(() => recalled(FOLD_KEY));
   const fold = (on: boolean) => {
-    setFolded(on);
     remember(FOLD_KEY, on);
+    pictureMove('sideMove', () => setFolded(on));
   };
   // The sidebar's width, from its edge (SidebarEdge); kept when the drag ends, not on every move.
   const [sideWidth, setSideWidth] = useState(keptWidth);
@@ -352,6 +353,7 @@ function Frame({
   const sidebar = (
     <div className="dd-side-wrap" data-folded={folded || undefined}>
       <div className="dd-side-slide">
+        {!own && <SidebarToggle folded={folded} corner />}
         <Sidebar route={route} attention={attention} onSignOut={onSignOut} />
         {!folded && <SidebarEdge onWidth={resize} onFold={() => fold(true)} onReset={() => resize(null)} />}
       </div>
@@ -362,6 +364,7 @@ function Frame({
     // would fade them again at every step.
     <Stack
       ref={area}
+      data-dd-page=""
       className={settled && !read ? 'dd-arrive' : undefined}
       onAnimationEnd={(e) => e.animationName === 'dd-arrive' && setRead(true)}
       style={{ flex: 1, minWidth: 0, minHeight: 0, overflow: 'hidden' }}
@@ -397,7 +400,6 @@ function Frame({
         </Stack>
       ) : (
         <>
-          <SidebarToggle folded={folded} corner />
           {sidebar}
           {/* Beside the pinned sidebar: the frame, never narrower than its title bar needs (bar-least.ts); in a narrower
               window it scrolls sideways as a whole, title bar and page together. */}

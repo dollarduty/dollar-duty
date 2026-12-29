@@ -134,19 +134,22 @@ textarea,
   white-space: nowrap;
   font-weight: var(--fw-semibold);
 }
-/* In a tab the sidebar's button stays in the corner, before the name. */
+/* In a tab the sidebar's button is at the head's end, after the name. */
 [data-frame='tab'] .dd-side-head {
-  padding-inline-start: 50px;
+  padding-inline-end: 50px;
 }
-/* The sidebar's button in a tab (SidebarToggle.tsx): over the window's top corner, above the sidebar, so it never
-   moves; centred 28px in, over the pages' icons. */
+/* The sidebar's button in a tab (SidebarToggle.tsx): at the sidebar's end, moving with its edge as it opens; on the
+   folded rail centred 28px in, over the pages' icons. */
 .k-btn[data-dd-side-toggle='side'] {
-  position: fixed;
-  z-index: 1501;
+  position: absolute;
+  z-index: 6;
   inset-block-start: 3px;
-  inset-inline-start: 13px;
+  inset-inline-end: 10px;
   --d-focus: var(--d-side-focus);
   color: var(--d-side-text);
+}
+.dd-side-wrap[data-folded] .k-btn[data-dd-side-toggle='side'] {
+  inset-inline: 13px auto;
 }
 /* On the folded rail it is our icon, which turns into the sidebar's under the pointer or the keyboard's focus. */
 .dd-side-toggle-brand > img {
@@ -975,11 +978,58 @@ button.dd-side-add:focus-visible {
 .dd-side-wrap[data-folded] .dd-nav-text {
   opacity: 0;
 }
-.dd-side-wrap[data-folded] :is(.dd-side-name, .dd-side-scroll > :not(.dd-nav, .dd-side-rule), .dd-account-text, .dd-account-caret) {
+.dd-side-wrap[data-folded] :is(.dd-side-name, .dd-side-scroll > :not(.dd-nav), .dd-account-text, .dd-account-caret) {
   display: none;
+}
+.dd-side-wrap[data-folded] .dd-side-foot {
+  border-top-color: transparent;
 }
 .dd-side-wrap[data-folded] .dd-account {
   padding: 0 6px;
+}
+/* While it folds or opens (App.tsx fold): the page takes its new place at once, and pictures of the sidebar, the title
+   bar's parts and the page move there, each cut to its box, not stretched. */
+:root[data-side-move] :is(.dd-side-wrap, .dd-side-slide) {
+  transition: none;
+}
+:root[data-side-move] .dd-side-slide {
+  view-transition-name: dd-side;
+}
+:root[data-side-move] .dd-titlebar-start {
+  view-transition-name: dd-bar-start;
+}
+:root[data-side-move] .dd-titlebar-page {
+  view-transition-name: dd-bar-page;
+}
+:root[data-side-move] :is(.dd-budget-pane, [data-dd-page]:not(:has(.dd-budget-pane))) {
+  view-transition-name: dd-page;
+}
+:root[data-side-move]::view-transition-group(*) {
+  animation-duration: calc(var(--d-dur-move) * 2);
+  animation-timing-function: var(--d-ease-out);
+}
+:root[data-side-move]::view-transition-old(*),
+:root[data-side-move]::view-transition-new(*) {
+  animation-duration: var(--d-dur-move);
+}
+:root[data-side-move]::view-transition-group(dd-side) {
+  z-index: 1;
+  overflow: clip;
+  background: var(--d-side);
+  box-shadow: 1px 0 0 var(--d-side-line);
+}
+:root[data-side-move]::view-transition-group(dd-page) {
+  overflow: clip;
+  background: var(--d-page);
+}
+:root[data-side-move]::view-transition-old(dd-side),
+:root[data-side-move]::view-transition-new(dd-side),
+:root[data-side-move]::view-transition-old(dd-page),
+:root[data-side-move]::view-transition-new(dd-page) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
 }
 .dd-side-edge {
   position: absolute;

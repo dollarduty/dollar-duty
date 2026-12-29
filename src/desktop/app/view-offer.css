@@ -13,10 +13,6 @@
   box-sizing: border-box;
   padding-block-start: var(--offer-room);
 }
-/* What is fixed to the window's top moves with the page: the sidebar's button. */
-[data-view-offer] .k-btn[data-dd-side-toggle='side'] {
-  margin-block-start: var(--offer-room);
-}
 .dd-view-offer {
   position: fixed;
   inset-block-start: 0;

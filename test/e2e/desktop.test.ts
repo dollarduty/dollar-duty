@@ -315,14 +315,18 @@ it('Collapse sidebar leaves a rail of the pages’ icons, which still go to them
   expect(errors).toEqual([]);
 }, 60_000);
 
-it('one button folds the sidebar and opens it again, at one place, and ⌘\\ does the same', async () => {
+it('one button at the sidebar’s end folds it and opens it again, and ⌘\\ does the same', async () => {
   const toggle = (name: string) => page.getByRole('button', { name, exact: true });
   const drawn = (name: string) =>
     toggle(name).evaluate((e) => ({ x: e.getBoundingClientRect().x, y: e.getBoundingClientRect().y }));
   const was = await drawn('Collapse sidebar');
+  // At the sidebar's end, open; on the rail when it is folded, as high as before.
+  expect(was.x).toBeGreaterThan((await sideWide()) / 2);
   await foldSidebar('Collapse sidebar');
   await expect.poll(pageAt).toBe(RAIL);
-  expect(await drawn('Expand sidebar')).toEqual(was);
+  const folded = await drawn('Expand sidebar');
+  expect(folded.y).toBe(was.y);
+  expect(folded.x).toBeLessThan(RAIL);
   expect(await toggle('Expand sidebar').count()).toBe(1);
   expect(await page.evaluate(() => document.activeElement?.getAttribute('aria-label'))).toBe('Expand sidebar');
   await toggle('Expand sidebar').click();

@@ -1,5 +1,5 @@
-// The one button that folds the sidebar to a rail of its icons and opens it again, at one place whether it is folded or
-// not. In a tab it sits over the window's top corner, above the sidebar (App.tsx); on the folded rail it is our icon there,
+// The one button that folds the sidebar to a rail of its icons and opens it again. In a tab it
+// sits at the end of the sidebar's head (App.tsx); on the folded rail it is our icon over the pages' icons,
 // which turns into the sidebar's under the pointer, as ChatGPT's does. In the installed window it follows Back and Forward
 // in the title bar, which runs above the sidebar.
 import ours from '../../assets/brand/icon.svg';
