@@ -62,6 +62,7 @@ The demo needs no account. To sign in to Dropbox, [make a Dropbox app](https://w
 | `src/engine/budget/changes` | Every change a person can make, and undo |
 | `src/engine/budget/view` | What the screens read, search included |
 | `src/engine/budget/reports` | The reports and exports |
+| `src/engine/budget/charts` | The figures the reports' charts draw |
 | `src/engine/budget/session` | An open budget on this device, and its syncs |
 | `src/engine/import` | Bringing in budgets from nYNAB and Actual Budget |
 | `src/engine/agent` | Every command, as data: its name, its input, what it does |

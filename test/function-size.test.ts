@@ -19,7 +19,7 @@ const LONGER: Record<string, number> = {
   'src/desktop/app/Reading.tsx Skeleton': 320,
   'src/desktop/app/SettingsWindow.tsx Cards': 235,
   'src/desktop/budget/BudgetedCell.tsx BudgetedCell': 212,
-  'src/desktop/model/income-breakdown.ts incomeBreakdown': 219,
+  'src/engine/budget/charts/income-breakdown.ts incomeBreakdown': 219,
   'src/desktop/reports/BalanceOverTimeReport.tsx BalanceOverTimeReport': 206,
   'src/desktop/reports/NetWorthReport.tsx NetWorthReport': 223,
   'src/desktop/reports/OutflowOverTimeReport.tsx OutflowOverTimeReport': 286,

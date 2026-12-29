@@ -3,9 +3,20 @@
 // Budget, Budget into master categories, and Net loss or Net gain where income and spending differ. Hovering a node or
 // flow highlights what it connects, and pressing one lists its transactions under the chart; pressing a group also opens
 // its largest subcategories, the rest as one Other. Display toggles the flows and keeps its choices in this
-// browser. The figures and the graph are the engine's Income v. Expense report read by model/income-breakdown.ts; this
-// only draws it. No inspector: the page uses the desktop's whole width.
+// browser. The figures and the graph are the engine's (engine/budget/charts/income-breakdown.ts), placed by
+// model/income-breakdown.ts; this only draws them. No inspector: the page uses the desktop's whole width.
 import { type KeyboardEvent, type ReactNode, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  type BreakdownNode,
+  foldBreakdown,
+  INCOME_BREAKDOWN_DEFAULTS,
+  type IncomeBreakdown,
+  incomeBreakdown,
+  type IncomeBreakdownOptions,
+  itemsBehind,
+  nodeOfLink,
+  otherPick,
+} from '../../engine/budget/charts';
 import {
   INCOME_SOURCES,
   linesOf,
@@ -14,20 +25,12 @@ import {
   type ReportChoices,
   type ReportFilter,
 } from '../../engine/budget/reports';
-import { roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
+import { UNCATEGORIZED } from '../../engine/budget/model';
 import { reportNotes } from '../../engine/words/reports';
 import { recalledOr, remember } from '../data/choices';
 import { useReads, useView } from '../data/context';
 import { Button, Icon, Popover, Stack } from '../kit';
-import {
-  type BreakdownNode,
-  INCOME_BREAKDOWN_DEFAULTS,
-  type IncomeBreakdownOptions,
-  incomeBreakdown,
-  itemsBehind,
-  layoutIncomeBreakdown,
-  nodeOfLink,
-} from '../model/income-breakdown';
+import { layoutIncomeBreakdown } from '../model/income-breakdown';
 import { percentWords, toggleReportSelection } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
@@ -100,53 +103,6 @@ function useWidth(): [number, (el: HTMLDivElement | null) => void] {
     return () => observer.disconnect();
   }, [el]);
   return [width, setEl];
-}
-
-type Graph = ReturnType<typeof incomeBreakdown>;
-
-/** How many of an open group's categories are drawn before the rest become one Other. */
-const OPEN_SHOWN = 7;
-/** What selects a group's Other, in the address. */
-const otherPick = (categoryKey: string | undefined) => `other:${categoryKey ?? ''}`;
-
-/**
- * The graph with its groups closed, but for the one `selected` is or is in: that one shows its largest categories and
- * one Other for the rest, which `selected` opens too when it is that Other or a category in it.
- */
-function foldBreakdown(graph: Graph, selected: string | undefined, digits: number): Graph {
-  const open = graph.nodes.find(
-    (n) => n.categoryKey !== undefined && (n.pick === selected || otherPick(n.categoryKey) === selected),
-  )?.categoryKey;
-  const subs = open === undefined ? [] : graph.nodes.filter((n) => n.kind === 'sub' && n.categoryKey === open);
-  const rest = subs.length > OPEN_SHOWN + 1 ? subs.slice(OPEN_SHOWN) : [];
-  const small = selected === otherPick(open) || rest.some((n) => n.pick === selected) ? [] : rest;
-  const smallIds = new Set(small.map((n) => n.id));
-  const shown = new Set(subs.filter((n) => !smallIds.has(n.id)).map((n) => n.id));
-  const nodes = graph.nodes.filter((n) => n.kind !== 'sub' || shown.has(n.id));
-  const links = graph.links.filter((l) => l.kind !== 'sub' || shown.has(l.target));
-  const smallLinks = graph.links.filter((l) => smallIds.has(l.target));
-  if (open !== undefined && smallLinks.length) {
-    const id = `sub-other:${open}`;
-    const value = small.reduce((s, n) => roundAmount(s + n.value, digits), 0);
-    nodes.push({
-      id,
-      name: `Other (${small.length})`,
-      kind: 'sub',
-      column: 'sub',
-      value,
-      categoryKey: open,
-      rows: small.flatMap((n) => n.rows ?? []),
-      pick: otherPick(open),
-    });
-    links.push({
-      ...smallLinks[0],
-      id: `${smallLinks[0].source}->${id}`,
-      target: id,
-      value,
-      share: smallLinks.reduce((s, l) => s + l.share, 0),
-    });
-  }
-  return { ...graph, nodes, links };
 }
 
 /** The Display menu's choices, kept in this browser. */
@@ -226,7 +182,7 @@ function Tip({ hover, layout }: { hover: Hover; layout: Layout }) {
 }
 
 /** The range's income, spending and net, over the chart. */
-function Totals({ graph, entrance }: { graph: Graph; entrance: ReportEntrance }) {
+function Totals({ graph, entrance }: { graph: IncomeBreakdown; entrance: ReportEntrance }) {
   const stat = (label: string, value: number, colored = false) => (
     <div className="dd-ib-stat">
       <span className="dd-ib-stat-label">{label}</span>
@@ -283,7 +239,7 @@ function Flows({
   slotFor,
   onSelect,
 }: {
-  graph: Graph;
+  graph: IncomeBreakdown;
   layout: Layout;
   chosen: BreakdownNode | undefined;
   slotFor: (key: string | undefined) => number | undefined;

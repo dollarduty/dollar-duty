@@ -14,9 +14,9 @@ export const LAYERS: Record<string, Rule> = {
   'engine/kv': { may: [] },
   'engine/sync': { may: [] },
   'engine/prefs': { may: ['engine/kv'], types: ['engine/bank'] },
-  // A budget, in six parts. Each stands only on those above it here, so what a change writes can't come to depend on a
+  // A budget, in seven parts. Each stands only on those above it here, so what a change writes can't come to depend on a
   // report, nor a report on the sync.
-  // Its rows, figures and values: the shapes the other five are written in.
+  // Its rows, figures and values: the shapes the other six are written in.
   'engine/budget/model': { door: true, may: ['engine/core'], types: ['engine/sync'] },
   // What its plan asks and offers: targets, loans, Quick Budget, Auto-Assign, the Budget screen's filters and views.
   'engine/budget/plan': { door: true, may: ['engine/core', 'engine/budget/model'], types: ['engine/sync'] },
@@ -37,6 +37,8 @@ export const LAYERS: Record<string, Rule> = {
     may: ['engine/core', 'engine/budget/changes', 'engine/budget/view'],
     types: ['engine/sync', 'engine/budget/model'],
   },
+  // The figures the reports' charts draw, worked out from a report's rows.
+  'engine/budget/charts': { door: true, may: ['engine/core', 'engine/budget/reports'] },
   // A budget open on this device: what the device keeps, its syncs, and OpenBudget. Only what starts the app (the roots,
   // the command line, the adapters) runs it; the screens are handed one, and know its types.
   'engine/budget/session': {
@@ -268,7 +270,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/words',
       'engine/edit',
     ],
-    types: ['engine/budget/session'],
+    types: ['engine/budget/charts', 'engine/budget/session'],
   },
   'desktop/data': {
     may: ['engine/prefs', 'engine/budget/plan', 'desktop/model'],
@@ -350,6 +352,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/budget/plan',
       'engine/budget/view',
       'engine/budget/reports',
+      'engine/budget/charts',
       'engine/words',
       'views',
       'desktop/data',

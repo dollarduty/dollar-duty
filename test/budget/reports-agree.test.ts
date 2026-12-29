@@ -3,7 +3,7 @@
 // balances moved by. A new report that counts something the others don't fails here. Made-up figures only.
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { incomeBreakdown } from '../../src/desktop/model/income-breakdown';
+import { incomeBreakdown } from '../../src/engine/budget/charts/income-breakdown';
 import { emptyLog } from '../../src/engine/budget/changes/log';
 import { outflowOverTime } from '../../src/engine/budget/reports/outflow-over-time';
 import {
