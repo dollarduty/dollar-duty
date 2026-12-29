@@ -4,7 +4,7 @@
 import { emptyLog } from '../changes';
 import type { PhoneRecord } from './journal';
 import type { BudgetView, LetterUsage, Status } from './types';
-import { livePayeeModes, type Payee, payeeFill } from '../model';
+import { type BudgetData, livePayeeModes, type Payee, payeeFill } from '../model';
 import { linePayeesIn, liveReminders, notSentIn, readBudget } from '../view';
 import { liveLoans, liveTargets, liveViews } from '../plan';
 import { liveFlagNames } from '../../core/flag-names';
@@ -33,9 +33,12 @@ export interface ViewInputs {
 
 const NO_DEVICES: LetterUsage = { used: 0, limit: LETTER_LIMIT, level: 'ok', devices: [] };
 
-/** The view of the budget for these inputs. */
-export function viewOf(i: ViewInputs): BudgetView {
-  const budget = readBudget(
+/** What `budgetOf` reads of the inputs: a budget read stays good until one of these changes. */
+export type BudgetInputs = Pick<ViewInputs, 'synced' | 'rec' | 'defaultAccount' | 'today'>;
+
+/** The budget itself, every figure worked out: the slow part of the view, which grows with the budget. */
+export function budgetOf(i: BudgetInputs): BudgetData {
+  return readBudget(
     i.synced ?? new Map(),
     i.rec?.log ?? emptyLog(),
     { defaultAccountId: i.defaultAccount, lastAccountId: i.rec?.lastAccountId },
@@ -44,6 +47,10 @@ export function viewOf(i: ViewInputs): BudgetView {
     liveTargets(i.rec?.targets, i.rec?.rules ?? 'ynab4'),
     i.today,
   );
+}
+
+/** The view of the budget for these inputs; `budget` when it is already read from the same ones. */
+export function viewOf(i: ViewInputs, budget: BudgetData = budgetOf(i)): BudgetView {
   const modes = livePayeeModes(i.rec?.payees);
   const reminders = liveReminders(i.rec?.schedules);
   const shown = new Set(budget.categories.map((c) => c.id));

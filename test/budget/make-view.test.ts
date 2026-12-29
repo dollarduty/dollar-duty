@@ -42,6 +42,17 @@ describe('an open budget’s view', () => {
     expect(budget.view()).not.toBe(before);
   });
 
+  it('keeps the budget it read when only the status changes', () => {
+    const { state, budget } = setup();
+    const before = budget.view();
+    state.status = { kind: 'syncing', problem: null };
+    const after = budget.view();
+    expect(after.status.kind).toBe('syncing');
+    expect(after.months).toBe(before.months);
+    state.text = 'record-2';
+    expect(budget.view().months).not.toBe(before.months);
+  });
+
   it('is a new one when the record changes', () => {
     const { state, budget } = setup();
     const before = budget.view();

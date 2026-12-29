@@ -2,7 +2,8 @@
 // object until one of the things it is made from changes: then the next view is made, and the screens redraw.
 import type { PhoneRecord } from './journal';
 import type { BudgetView, Status } from './types';
-import { viewOf } from './view-of';
+import { budgetOf, type ViewInputs, viewOf } from './view-of';
+import type { BudgetData } from '../model';
 import { budgetName, type Entity } from '../../sync';
 
 /** What the view is made from; a new view only when one of these differs from the last. */
@@ -21,6 +22,9 @@ interface Selection {
 }
 const sameSelection = (a: Selection, b: Selection) =>
   (Object.keys(a) as (keyof Selection)[]).every((k) => a[k] === b[k]);
+/** Whether the budget read for `a` is `b`'s too. The rest of a selection, a sync's status above all, is only shown beside it. */
+const sameBudget = (a: Selection, b: Selection) =>
+  a.text === b.text && a.synced === b.synced && a.defaultAccount === b.defaultAccount && a.today === b.today;
 const IDLE = { kind: 'idle', problem: null } as const;
 
 /**
@@ -51,7 +55,7 @@ export interface ViewReads {
 /** The view of the budget at `at`, made from `deps`: the same object until one of its inputs changes. */
 export function makeView(at: string, deps: ViewReads): () => BudgetView {
   /** The view last shown, and the selection it was made from. */
-  let shown: { selected: Selection; view: BudgetView } | null = null;
+  let shown: { selected: Selection; budget: BudgetData; view: BudgetView } | null = null;
   return (): BudgetView => {
     const waitingElsewhere = deps.waitingElsewhere(at);
     const earlier = deps.earlier();
@@ -69,22 +73,23 @@ export function makeView(at: string, deps: ViewReads): () => BudgetView {
       waiting: JSON.stringify(waitingElsewhere),
       today: deps.today(),
     };
-    if (!shown || !sameSelection(shown.selected, selected))
-      shown = {
-        selected,
-        view: viewOf({
-          path: at,
-          name: selected.name,
-          synced: selected.synced,
-          rec: at ? deps.record(at) : null,
-          defaultAccount: selected.defaultAccount,
-          status: selected.status,
-          device: selected.device,
-          earlier,
-          waitingElsewhere,
-          today: selected.today,
-        }),
+    if (!shown || !sameSelection(shown.selected, selected)) {
+      const inputs: ViewInputs = {
+        path: at,
+        name: selected.name,
+        synced: selected.synced,
+        rec: at ? deps.record(at) : null,
+        defaultAccount: selected.defaultAccount,
+        status: selected.status,
+        device: selected.device,
+        earlier,
+        waitingElsewhere,
+        today: selected.today,
       };
+      // A sync changes its status several times; the figures are read again only when the budget may differ.
+      const budget = shown && sameBudget(shown.selected, selected) ? shown.budget : budgetOf(inputs);
+      shown = { selected, budget, view: viewOf(inputs, budget) };
+    }
     return shown.view;
   };
 }
