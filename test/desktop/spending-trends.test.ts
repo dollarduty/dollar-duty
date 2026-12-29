@@ -4,7 +4,8 @@ import { describe, expect, test } from 'vitest';
 import { emptyLog } from '../../src/engine/budget/changes/log';
 import { buildReport, reportItems } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
-import { niceAxis, trendData, trendItems, trendPart, trendPick } from '../../src/desktop/model/reports';
+import { trendData, trendItems, trendPart, trendPick } from '../../src/engine/budget/charts';
+import { niceAxis } from '../../src/desktop/model/reports';
 
 const E = [
   {

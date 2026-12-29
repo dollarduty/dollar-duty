@@ -4,7 +4,8 @@
 // balance is the sidebar's All accounts total to the last minor unit.
 import '../support/dom';
 import { describe, expect, test } from 'vitest';
-import { categoryLabel, registerBalances } from '../../src/desktop/model/register';
+import { categoryLabel } from '../../src/desktop/model/register';
+import { registerBalances } from '../../src/engine/budget/totals';
 import type { BudgetView } from '../../src/engine/budget/session';
 import type { Transaction } from '../../src/engine/budget/model';
 import { adversarialPhone, SETS } from '../../src/ui/fixtures/adversarial';

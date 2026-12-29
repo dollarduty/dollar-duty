@@ -59,6 +59,7 @@ The demo needs no account. To sign in to Dropbox, [make a Dropbox app](https://w
 | `src/engine/sync` | YNAB 4's files, and merging the changes of several devices |
 | `src/engine/budget/model` | A budget's rows, figures and values: the shapes the parts below share |
 | `src/engine/budget/plan` | Targets, loans, Quick Budget, Auto-Assign, filters and views |
+| `src/engine/budget/totals` | What the figures add up to, for every screen |
 | `src/engine/budget/changes` | Every change a person can make, and undo |
 | `src/engine/budget/view` | What the screens read, search included |
 | `src/engine/budget/reports` | The reports and exports |

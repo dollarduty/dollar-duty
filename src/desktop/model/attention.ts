@@ -3,7 +3,7 @@
 // to approve or to give a category, each a button that finds them with desktop's own search terms. Every count is
 // worked out from the engine's figures by the same test that lists the rows, so a count never disagrees with its list.
 import type { Currency, Month, Transaction } from '../../engine/budget/model';
-import { cellOf } from './budget-grid';
+import { cellOf } from '../../engine/budget/totals';
 
 /** Desktop's register search for the transactions to approve: entered by the scheduler or an import, not yet approved. */
 export const TO_APPROVE = 'Is:Unapproved';

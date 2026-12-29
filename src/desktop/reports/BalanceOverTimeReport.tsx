@@ -16,12 +16,13 @@ import {
   YAxis,
 } from 'recharts';
 import type { TooltipContentProps } from 'recharts';
+import { type BalanceOverTimeData, balanceOverTimeData } from '../../engine/budget/charts';
 import { listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
 import { useView } from '../data/context';
 import { Button, Icon } from '../kit';
 import { monthOf, shortMonthName } from '../model/months';
-import { type BalanceOverTimeData, balanceOverTimeData, niceAxis } from '../model/reports';
+import { niceAxis } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';

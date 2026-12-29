@@ -4,7 +4,8 @@
 import { describe, expect, test } from 'vitest';
 import { type CategoryGroup, type Month, UNCATEGORIZED } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
-import { cellOf, groupTotals, showsUncategorized } from '../../src/desktop/model/budget-grid';
+import { cellOf, groupTotals } from '../../src/engine/budget/totals';
+import { showsUncategorized } from '../../src/desktop/model/budget-grid';
 
 const inr = currencyOf('hi_IN', null, 'en_IN');
 
@@ -44,8 +45,16 @@ describe('the Uncategorized row on the desktop Budget page', () => {
 
   test('so the rows listed add up to the header’s Available', () => {
     const listed =
-      groups.reduce((n, g) => n + groupTotals(nov, g, inr).available, 0) +
-      (showsUncategorized([nov], inr) ? cellOf(nov, UNCATEGORIZED)[2] : 0);
+      groups.reduce(
+        (n, g) =>
+          n +
+          groupTotals(
+            nov,
+            g.categories.map((c) => c.id),
+            inr,
+          ).available,
+        0,
+      ) + (showsUncategorized([nov], inr) ? cellOf(nov, UNCATEGORIZED)[2] : 0);
     expect(listed).toBe(nov.remaining);
   });
 

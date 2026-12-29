@@ -13,9 +13,9 @@ import {
 } from '../../engine/budget/view';
 import { balanceKind, type Month, type Rules, toBudgetHeading, toBudgetWord } from '../../engine/budget/model';
 import { futureWarningWords, summaryLines, summaryPart } from '../../engine/budget/plan';
+import { cellOf } from '../../engine/budget/totals';
 import { useChange, useView } from '../data/context';
 import { coverOverbudget, fromAvailable } from '../../engine/edit';
-import { cellOf } from '../model/budget-grid';
 import { monthName, numericDate } from '../model/months';
 import { useChanged } from '../ui/changed';
 import { NoteEditor } from '../ui/NoteEditor';

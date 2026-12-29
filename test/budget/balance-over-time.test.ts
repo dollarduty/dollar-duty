@@ -4,7 +4,7 @@ import { describe, expect, test } from 'vitest';
 import { emptyLog } from '../../src/engine/budget/changes/log';
 import { buildReport, exportReport } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
-import { balanceOverTimeData } from '../../src/desktop/model/reports';
+import { balanceOverTimeData } from '../../src/engine/budget/charts';
 
 const E = [
   {

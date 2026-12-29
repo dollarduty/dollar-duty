@@ -1,6 +1,7 @@
 // The register as YNAB's web one is: a column head sorts it (newest first to begin with, amounts largest first, words
 // A to Z, the same head again turns it round), and a shift-click ticks every row from the last one ticked.
 import { describe, expect, it } from 'vitest';
+import { addUp } from '../../src/engine/budget/totals';
 import type { Transaction } from '../../src/engine/budget/model';
 import {
   isNewestFirst,
@@ -8,7 +9,6 @@ import {
   rangeBetween,
   registerOrder,
   SORTABLE,
-  selectedTotal,
   sortedBy,
   validSort,
 } from '../../src/desktop/model/register-sort';
@@ -70,9 +70,9 @@ describe('sorting the register by a column head', () => {
 
 describe('the selection’s helpers, as YNAB4’s register has them', () => {
   it('adds the selected rows to the cent (Selected Total)', () => {
-    expect(selectedTotal([{ amount: 0.1 }, { amount: 0.2 }, { amount: -0.3 }])).toBe(0);
-    expect(selectedTotal([{ amount: -1200 }, { amount: 2400.5 }])).toBe(1200.5);
-    expect(selectedTotal([])).toBe(0);
+    expect(addUp([0.1, 0.2, -0.3], 2)).toBe(0);
+    expect(addUp([-1200, 2400.5], 2)).toBe(1200.5);
+    expect(addUp([], 2)).toBe(0);
   });
 });
 

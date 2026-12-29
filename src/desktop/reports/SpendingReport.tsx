@@ -38,6 +38,7 @@ import {
   sliceLines,
   stepRange,
 } from '../../engine/budget/reports';
+import { addUp } from '../../engine/budget/totals';
 import { useReads, useView } from '../data/context';
 import { dateFormat, monthName } from '../model/months';
 import { toggleReportSelection } from '../model/reports';
@@ -62,6 +63,13 @@ export interface SpendingProps {
   exporter: ReactNode;
   go: (next: Partial<ReportState>, how?: 'push' | 'replace') => void;
 }
+
+/** What was spent in the rows, added up. */
+const spentIn = (rows: readonly Figure[], digits: number): number =>
+  addUp(
+    rows.map((f) => f.spent),
+    digits,
+  );
 
 export function SpendingReport({ state, choices, filter, filters, exporter, go }: SpendingProps) {
   const reads = useReads();
@@ -200,10 +208,7 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
     `${by}:${inside?.key ?? ''}`,
   );
   const restRows = bySpent.slice(SLOTS);
-  const restSum = roundAmount(
-    restRows.reduce((s, f) => s + f.spent, 0),
-    currency.digits,
-  );
+  const restSum = spentIn(restRows, currency.digits);
   // Everything else is chosen as any slice is; with no such slice in these months, nothing is.
   const restChosen = state.selected === REST && restSum > 0;
   const accountNames = new Map(choices.accounts.map((a) => [a.id, a.name]));
@@ -220,7 +225,7 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
       .map((f) => ({ key: f.row.key, label: f.row.label, spent: f.spent, slot: slotOf.get(f.row.key) ?? 0 })),
     ...(restSum > 0 ? [{ key: REST, label: REST_LABEL, spent: restSum, slot: 0 }] : []),
   ];
-  const moneyBack = roundAmount(-back.reduce((s, f) => s + f.spent, 0), currency.digits);
+  const moneyBack = 0 - spentIn(back, currency.digits);
   const inRange = items.filter((i) => i.month >= filter.from && i.month <= filter.to);
   const largest = inRange.reduce<ReportItem | null>((m, i) => (i.amount > (m?.amount ?? 0) ? i : m), null);
   const anySpent = figs.rows.some((f) => f.spent !== 0);
@@ -684,10 +689,7 @@ function BarTable({
   const isIn = (f: Figure) => !out.has(f.row.key);
   const rows = [...shown, ...back].filter(isIn);
   const scale = Math.max(...shown.filter(isIn).map((f) => f.spent), ...more.map((f) => f.spent), 0) || 1;
-  const moreSum = roundAmount(
-    more.reduce((s, f) => s + f.spent, 0),
-    currency.digits,
-  );
+  const moreSum = spentIn(more, currency.digits);
   const flip = useFlip<HTMLTableSectionElement>(320 * speed, shown.map((f) => f.row.key).join());
   const grid = useRef<HTMLTableElement>(null);
   useEffect(() => {

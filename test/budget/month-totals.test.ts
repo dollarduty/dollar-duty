@@ -1,7 +1,7 @@
 // The inspector's Toolkit totals: overspending among the categories read (Available below zero), and what their
 // schedules take out this month (Month.upcoming, the engine's signed scheduled net). Made-up fixture figures only.
 import { describe, expect, test } from 'vitest';
-import { overspentTotal, upcomingTotal } from '../../src/desktop/model/inspector-totals';
+import { overspentTotal, upcomingTotal } from '../../src/engine/budget/totals';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Month } from '../../src/engine/budget/model';
 

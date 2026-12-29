@@ -1,10 +1,10 @@
 // The category table beside YNAB's, as an expert reviewing it found it (2026-11-29), and what changed:
 // - overspent pills told cash from credit by colour alone; each now says it in words;
 // - Uncategorized's yellow pill said "overspent on a credit card", which no category was; it now says what it is;
-// - the inspector's month figures ignored a filter; under one they add up the categories it lists (selection.ts).
+// - the inspector's month figures ignored a filter; under one they add up the categories it lists (pickedTotals).
 import { describe, expect, it } from 'vitest';
 import { CASH_OVERSPENT_TIP, pillTip, UNCATEGORIZED_CREDIT_TIP } from '../../src/desktop/model/pill';
-import { pickedTotals } from '../../src/desktop/model/selection';
+import { pickedTotals } from '../../src/engine/budget/totals';
 import { currencyOf } from '../../src/engine/core/currency';
 import { type Month, UNCATEGORIZED } from '../../src/engine/budget/model';
 

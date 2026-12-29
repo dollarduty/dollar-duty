@@ -1,7 +1,7 @@
 // A closed account's register can be read, and All Accounts lists its rows, as desktop's holds every transaction
 // (Account.as:137-143: the all-accounts account takes the context's transactions, closed accounts' included).
 import { expect, it } from 'vitest';
-import { registerBalances } from '../../src/desktop/model/register';
+import { registerBalances } from '../../src/engine/budget/totals';
 import { emptyLog } from '../../src/engine/budget/changes/log';
 import { olderRows, readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';

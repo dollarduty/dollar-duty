@@ -16,6 +16,7 @@ import {
 } from '../../../engine/budget/plan';
 import type { BudgetView, Saved } from '../../../engine/budget/session';
 import type { Change } from '../../../engine/budget/changes';
+import { addUp } from '../../../engine/budget/totals';
 import { autoAssignChange, quickBudgetChange, underfundedChange } from '../../../engine/edit';
 import { failureWords } from '../../../engine/words/problem';
 import { ActionSheet, type IosSheet, Section, useElementEvent, CloseButton } from '../../kit';
@@ -169,11 +170,12 @@ function YnabQuickBudgetSheet({
   const shown = view.months.find((m) => m.month === month);
   const underfunded = shown ? underfundedChange(shown) : null;
   const shortBy = underfunded && 'underfunded' in underfunded ? Object.values(underfunded.underfunded) : [];
-  const shortTotal = view.currency.format(shortBy.reduce((a, b) => a + b, 0));
+  const shortSum = addUp(shortBy, view.currency.digits);
+  const shortTotal = view.currency.format(shortSum);
   const question = (kind: QuickBudget | 'underfunded'): string => {
     switch (kind) {
       case 'underfunded':
-        return TARGET_WORDS.fillQuestion(shortBy.length, named(month), moneyWords(shortBy.reduce((a, b) => a + b, 0)));
+        return TARGET_WORDS.fillQuestion(shortBy.length, named(month), moneyWords(shortSum));
       case 'budgeted-last-month':
         return `Fill in empty budget cells with the amounts budgeted in ${named(addMonths(month, -1))}?`;
       case 'outflows-last-month':

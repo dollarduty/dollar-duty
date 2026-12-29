@@ -12,11 +12,12 @@ import {
   VIEW_WORDS,
   viewCategories,
 } from '../../engine/budget/plan';
+import { cellOf } from '../../engine/budget/totals';
 import { foldAllShuts } from '../../engine/budget/view';
 import { remember } from '../data/choices';
 import { useBudgetFilter } from '../data/progress-bars';
 import { overspentCount } from '../model/attention';
-import { cellOf, showsUncategorized } from '../model/budget-grid';
+import { showsUncategorized } from '../model/budget-grid';
 import { categoryMatches, narrowedWords } from '../model/category-search';
 import { hiddenArrow, hiddenListedOpen, rowOpenAfterFoldAll } from '../model/hidden-row';
 import { shownFilter } from './BudgetFilter';

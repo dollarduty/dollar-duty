@@ -14,12 +14,14 @@ export const LAYERS: Record<string, Rule> = {
   'engine/kv': { may: [] },
   'engine/sync': { may: [] },
   'engine/prefs': { may: ['engine/kv'], types: ['engine/bank'] },
-  // A budget, in seven parts. Each stands only on those above it here, so what a change writes can't come to depend on a
+  // A budget, in eight parts. Each stands only on those above it here, so what a change writes can't come to depend on a
   // report, nor a report on the sync.
-  // Its rows, figures and values: the shapes the other six are written in.
+  // Its rows, figures and values: the shapes the other seven are written in.
   'engine/budget/model': { door: true, may: ['engine/core'], types: ['engine/sync'] },
   // What its plan asks and offers: targets, loans, Quick Budget, Auto-Assign, the Budget screen's filters and views.
   'engine/budget/plan': { door: true, may: ['engine/core', 'engine/budget/model'], types: ['engine/sync'] },
+  // What its figures add up to: a group's month, a card's, a register's balances. One place, so every view's totals agree.
+  'engine/budget/totals': { door: true, may: ['engine/core', 'engine/budget/plan'], types: ['engine/budget/model'] },
   // Every change a person can make, and the log that keeps, undoes and sends them.
   'engine/budget/changes': {
     door: true,
@@ -38,7 +40,7 @@ export const LAYERS: Record<string, Rule> = {
     types: ['engine/sync', 'engine/budget/model'],
   },
   // The figures the reports' charts draw, worked out from a report's rows.
-  'engine/budget/charts': { door: true, may: ['engine/core', 'engine/budget/reports'] },
+  'engine/budget/charts': { door: true, may: ['engine/core', 'engine/budget/totals', 'engine/budget/reports'] },
   // A budget open on this device: what the device keeps, its syncs, and OpenBudget. Only what starts the app (the roots,
   // the command line, the adapters) runs it; the screens are handed one, and know its types.
   'engine/budget/session': {
@@ -182,6 +184,7 @@ export const LAYERS: Record<string, Rule> = {
     may: [
       'engine/budget/model',
       'engine/budget/plan',
+      'engine/budget/totals',
       'engine/budget/changes',
       'engine/budget/view',
       'engine/budget/reports',
@@ -264,6 +267,7 @@ export const LAYERS: Record<string, Rule> = {
       'engine/prefs',
       'engine/budget/model',
       'engine/budget/plan',
+      'engine/budget/totals',
       'engine/budget/changes',
       'engine/budget/view',
       'engine/budget/reports',
@@ -292,6 +296,7 @@ export const LAYERS: Record<string, Rule> = {
     may: [
       'engine/budget/model',
       'engine/budget/plan',
+      'engine/budget/totals',
       'engine/budget/changes',
       'engine/budget/view',
       'engine/edit',
@@ -308,6 +313,7 @@ export const LAYERS: Record<string, Rule> = {
     may: [
       'engine/budget/model',
       'engine/budget/plan',
+      'engine/budget/totals',
       'engine/budget/changes',
       'engine/budget/view',
       'engine/words',
@@ -350,6 +356,7 @@ export const LAYERS: Record<string, Rule> = {
     may: [
       'engine/budget/model',
       'engine/budget/plan',
+      'engine/budget/totals',
       'engine/budget/view',
       'engine/budget/reports',
       'engine/budget/charts',

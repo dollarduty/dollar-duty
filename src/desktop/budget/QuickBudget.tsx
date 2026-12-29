@@ -12,6 +12,7 @@ import {
   autoAssignQuestion,
   TARGET_WORDS,
 } from '../../engine/budget/plan';
+import { addUp } from '../../engine/budget/totals';
 import { autoAssignChange, quickBudgetChange, underfundedChange } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
 import { monthName } from '../model/months';
@@ -137,7 +138,7 @@ function YnabQuickBudget({ month, compact = false }: { month: Month; compact?: b
                   {
                     name: 'underfunded',
                     text: TARGET_WORDS.fill,
-                    figure: currency.plain(shortBy.reduce((a, b) => a + b, 0)),
+                    figure: currency.plain(addUp(shortBy, currency.digits)),
                   },
                   Menu.line,
                 ] as const)
@@ -173,11 +174,7 @@ function YnabQuickBudget({ month, compact = false }: { month: Month; compact?: b
       {askingUnderfunded && (
         <Confirm
           triggerRef={trigger}
-          message={TARGET_WORDS.fillQuestion(
-            shortBy.length,
-            named,
-            currency.format(shortBy.reduce((a, b) => a + b, 0)),
-          )}
+          message={TARGET_WORDS.fillQuestion(shortBy.length, named, currency.format(addUp(shortBy, currency.digits)))}
           onConfirm={() => {
             if (underfunded) change(underfunded);
             setAskingUnderfunded(false);

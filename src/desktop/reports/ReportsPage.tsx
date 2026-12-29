@@ -1,5 +1,5 @@
 // Actual's reports (reports/) on desktop's reports: a tab for each, the months and accounts it covers, a chart of the
-// report's own rows (model/reports.ts picks which), then desktop's table and Export. Colours are the validated two-slot
+// report's own rows (engine/budget/charts picks which), then desktop's table and Export. Colours are the validated two-slot
 // categorical pair, stepped for the dark theme; amounts and labels stay in text colours.
 import { memo, type ReactNode, useId, useMemo, useRef, useState } from 'react';
 import {
@@ -17,6 +17,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AGE_OF_MONEY_WORDS } from '../../engine/budget/view';
+import { monthly, type MonthPoint, RANKED, ranked, type TrendGroup } from '../../engine/budget/charts';
 import {
   type FilterList,
   INCOME_SOURCES,
@@ -53,16 +54,7 @@ import { useOpenBudget, useReads, useView } from '../data/context';
 import { monthName, shortMonthName } from '../model/months';
 import { Money } from '../ui/Money';
 import { noTransactions, REPORTS_EMPTY, reportNotes } from '../../engine/words/reports';
-import {
-  defaultFilter,
-  monthly,
-  type MonthPoint,
-  niceAxis,
-  RANKED,
-  ranked,
-  toggleReportSelection,
-  type TrendGroup,
-} from '../model/reports';
+import { defaultFilter, niceAxis, toggleReportSelection } from '../model/reports';
 import { table } from '../ui/page-table';
 import { Button, Icon, Popover, Stack, Text } from '../kit';
 import { type ReportEntrance, REPORT_ENTER_EASE, useOpeningEntrance } from './motion';

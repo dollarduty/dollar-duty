@@ -15,12 +15,13 @@ import {
   YAxis,
 } from 'recharts';
 import type { TooltipContentProps } from 'recharts';
+import { type NetWorthData, netWorthData, type NetWorthPoint } from '../../engine/budget/charts';
 import { listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { reportNotes } from '../../engine/words/reports';
 import { useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';
 import { monthName, shortMonthName } from '../model/months';
-import { netWorthData, niceAxis, percentWords, type NetWorthData, type NetWorthPoint } from '../model/reports';
+import { niceAxis, percentWords } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';

@@ -1,8 +1,9 @@
 // A category's row: its name with its bar, and each month's Assigned, Activity and Available.
 import { memo, useEffect } from 'react';
 import { type Category, type Month, MONEY_WORDS, toBudgetWord } from '../../engine/budget/model';
+import { cellOf } from '../../engine/budget/totals';
 import { useView } from '../data/context';
-import { cellOf, openedMonth } from '../model/budget-grid';
+import { openedMonth } from '../model/budget-grid';
 import { useChanged } from '../ui/changed';
 import { Money } from '../ui/Money';
 import { ActivityPopover } from './ActivityPopover';

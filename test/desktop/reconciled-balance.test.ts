@@ -10,7 +10,7 @@ import type { BudgetView } from '../../src/engine/budget/session';
 import { hasTerm, RECONCILED } from '../../src/engine/budget/view';
 import { readBudget } from '../../src/engine/budget/view/view';
 import type { Entity } from '../../src/engine/sync';
-import { registerBalances } from '../../src/desktop/model/register';
+import { registerBalances } from '../../src/engine/budget/totals';
 import { AccountRegisterView } from '../../src/ui/tabs/accounts/accounts-view';
 import type { Searcher } from '../../src/ui/sheets/entry/register-search';
 import { currency } from '../support/plan';

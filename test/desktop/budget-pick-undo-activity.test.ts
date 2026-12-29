@@ -2,7 +2,8 @@
 // Activity popover lists a category's transactions in (model/activity.ts).
 import { describe, expect, test } from 'vitest';
 import type { Month, Transaction } from '../../src/engine/budget/model';
-import { groupBoxPicks, groupState, pickedTotals, withAll } from '../../src/desktop/model/selection';
+import { groupBoxPicks, groupState, withAll } from '../../src/desktop/model/selection';
+import { pickedTotals } from '../../src/engine/budget/totals';
 import { undoButtonText } from '../../src/desktop/model/undo';
 import { newestFirst } from '../../src/desktop/model/activity';
 

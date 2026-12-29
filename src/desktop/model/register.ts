@@ -2,14 +2,7 @@
 // field ({ edit, set }); the new-transaction row is one { add }. The meaning is the phone's entry form's
 // (src/ui/sheets/entry/entry-form.ts), which test/desktop/register.test.ts holds this to: the same act makes the same
 // budget. Amounts are typed as Actual's Payment and Deposit (Outflow and Inflow here), each a sum the currency rounds.
-import {
-  type Account,
-  type Category,
-  type Currency,
-  type Payee,
-  roundAmount,
-  type Transaction,
-} from '../../engine/budget/model';
+import type { Account, Category, Currency, Payee, Transaction } from '../../engine/budget/model';
 import type { Autofill, Change } from '../../engine/budget/changes';
 import type { BudgetView } from '../../engine/budget/session';
 import type { CardPayment } from '../../engine/budget/plan';
@@ -333,43 +326,6 @@ export function lineEdit(
   const last = index === d.lines.length - 1;
   const newAmount = set.amount !== undefined && currency.sign(set.amount - d.lines[index].amount) !== 0;
   return last && newAmount && !balanced(next, currency) ? addLine(next) : next;
-}
-
-/** The figures over a register, as YNAB shows them: Cleared + Uncleared = Working, and the Reconciled part of Cleared. */
-export interface RegisterBalances {
-  cleared: number;
-  uncleared: number;
-  working: number;
-  reconciled: number;
-}
-
-/**
- * One account's own balances, or (null) All accounts': the open accounts' added up in whole minor units, off budget
- * too, closed ones not. All accounts' working balance is the engine's total, the figure the sidebar shows beside it.
- */
-export function registerBalances(
-  view: Pick<BudgetView, 'accounts' | 'hiddenAccounts' | 'accountTotals' | 'currency'>,
-  account: Account | null,
-): RegisterBalances {
-  if (account)
-    return {
-      cleared: account.cleared,
-      uncleared: account.uncleared,
-      working: account.balance,
-      reconciled: account.reconciled,
-    };
-  // All accounts lists the closed ones' transactions, so its balances count them.
-  const sum = (pick: (a: Account) => number) =>
-    roundAmount(
-      [...view.accounts, ...view.hiddenAccounts].reduce((s, a) => s + pick(a), 0),
-      view.currency.digits,
-    );
-  return {
-    cleared: sum((a) => a.cleared),
-    uncleared: sum((a) => a.uncleared),
-    working: roundAmount(view.accountTotals.all + view.accountTotals.hidden, view.currency.digits),
-    reconciled: sum((a) => a.reconciled),
-  };
 }
 
 /** YNAB 4's prompt in a category field a transaction doesn't need : a tracking account's own transactions. A transfer says Transfer. */

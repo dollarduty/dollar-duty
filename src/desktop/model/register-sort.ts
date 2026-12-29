@@ -70,12 +70,6 @@ export function registerOrder(rows: Transaction[], sort: RegisterSort): Transact
   });
 }
 
-/** What the selected rows add up to, summed in whole cents (paise) so the figure is exact: YNAB 4's Selected Total. */
-export const selectedTotal = (rows: { amount: number }[], digits = 2): number => {
-  const scale = 10 ** digits;
-  return rows.reduce((sum, t) => sum + Math.round(t.amount * scale), 0) / scale || 0;
-};
-
 /** Shift-click: every row from `anchor` to `to` in the order shown, both ends in; just `to` when the anchor isn't listed. */
 export function rangeBetween(ids: string[], anchor: string | null, to: string): string[] {
   const a = anchor === null ? -1 : ids.indexOf(anchor);

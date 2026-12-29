@@ -1,8 +1,8 @@
 // The category table's bodies: each master category with its categories, the hidden ones, and Uncategorized.
 import { Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { type Category, type CategoryGroup, type Month, UNCATEGORIZED } from '../../engine/budget/model';
+import { cellOf, groupTotals } from '../../engine/budget/totals';
 import { useChange, useView } from '../data/context';
-import { cellOf, groupTotals } from '../model/budget-grid';
 import { Money } from '../ui/Money';
 import { Icon } from '../kit';
 import { dragProps, useDrop } from './drag';
@@ -126,7 +126,11 @@ export function GroupBody({
         {months.map((m) => {
           // The whole group's totals, whatever a search or filter leaves out: a filter chooses rows, never a figure (as the
           // phone's visibleGroups keeps them).
-          const t = groupTotals(m, { categories: all }, currency);
+          const t = groupTotals(
+            m,
+            all.map((c) => c.id),
+            currency,
+          );
           return (
             <Fragment key={m.month}>
               <td className="num m-start">
@@ -218,7 +222,11 @@ export function HiddenBody({
           </GroupHeader>
         </th>
         {months.map((m) => {
-          const t = groupTotals(m, { categories: hiddenCategories }, currency);
+          const t = groupTotals(
+            m,
+            hiddenCategories.map((c) => c.id),
+            currency,
+          );
           // Shut, the row draws Available alone: money left in categories out of sight is the one figure to see; Budgeted
           // and Activity come with the categories when it is opened.
           return (

@@ -1,21 +1,7 @@
-// What the desktop Budget page lays out: the months side by side, and per master category its categories and their
-// totals. Every number is one the engine worked out (src/engine/budget/view/view.ts); the only sums here are a master
-// category's, as YNAB 4 desktop shows them, added up and rounded to the currency's decimals so they never drift.
-import {
-  addMonths,
-  type CategoryGroup,
-  type CategoryMonth,
-  type Currency,
-  type Month,
-  roundAmount,
-  UNCATEGORIZED,
-} from '../../engine/budget/model';
-
-export interface GroupTotals {
-  budgeted: number;
-  activity: number;
-  available: number;
-}
+// What the desktop Budget page lays out: the months side by side, its columns' widths and its month strip. Its figures are
+// the engine's (src/engine/budget/view), and so are their totals (src/engine/budget/totals).
+import { addMonths, type Currency, type Month, UNCATEGORIZED } from '../../engine/budget/model';
+import { cellOf } from '../../engine/budget/totals';
 
 /** The months shown from `first` on, as many as `count` that the budget has. */
 export function visibleMonths(months: Month[], first: string, count: number): Month[] {
@@ -116,13 +102,6 @@ export function monthStep(from: string, to: string, shown: number): { way: 'next
   return { way: by > 0 ? 'next' : 'before', months: Math.min(Math.abs(by), Math.max(1, shown)) };
 }
 
-const ZERO: CategoryMonth = [0, 0, 0];
-
-/** A category's numbers in a month: zeros for a category the month doesn't list. */
-export function cellOf(month: Month, categoryId: string): CategoryMonth {
-  return month.categories[categoryId] ?? ZERO;
-}
-
 /**
  * Whether the page lists desktop's Uncategorized row: while any month
  * shown has uncategorised activity or money, the phone's rule (budget-view.ts uncategorizedGroup). Without it the rows
@@ -133,28 +112,6 @@ export function showsUncategorized(months: Month[], currency: Pick<Currency, 'si
     const [, activity, available] = cellOf(m, UNCATEGORIZED);
     return currency.sign(activity) !== 0 || currency.sign(available) !== 0;
   });
-}
-
-/** A master category's totals in a month: the sums of its categories' numbers, rounded as the currency rounds. */
-export function groupTotals(
-  month: Month,
-  group: Pick<CategoryGroup, 'categories'>,
-  currency: Pick<Currency, 'digits'>,
-): GroupTotals {
-  let budgeted = 0;
-  let activity = 0;
-  let available = 0;
-  for (const c of group.categories) {
-    const [b, a, v] = cellOf(month, c.id);
-    budgeted += b;
-    activity += a;
-    available += v;
-  }
-  return {
-    budgeted: roundAmount(budgeted, currency.digits),
-    activity: roundAmount(activity, currency.digits),
-    available: roundAmount(available, currency.digits),
-  };
 }
 
 /** The names column's least width beside the months, before its filter chips ask for more (namesWidth). */

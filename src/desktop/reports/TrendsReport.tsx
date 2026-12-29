@@ -28,21 +28,13 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { type TrendData, trendData, trendItems, trendPart, trendPick } from '../../engine/budget/charts';
 import { linesOf, listKey, type Report, type ReportChoices, type ReportFilter } from '../../engine/budget/reports';
 import { roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
 import { useReads, useView } from '../data/context';
 import { Button, Icon, IconButton, Tooltip } from '../kit';
 import { monthName, shortMonthName } from '../model/months';
-import {
-  niceAxis,
-  percentWords,
-  toggleReportSelection,
-  trendData,
-  type TrendData,
-  trendItems,
-  trendPart,
-  trendPick,
-} from '../model/reports';
+import { niceAxis, percentWords, toggleReportSelection } from '../model/reports';
 import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { EntranceFigure } from './EntranceFigure';

@@ -3,7 +3,9 @@
 // changed since the month before, and any of them can be left out to see the chart without it.
 import { type PointerEvent, type Ref, useEffect, useMemo, useRef, useState } from 'react';
 import { roundAmount } from '../../engine/budget/model';
+import { sliceChanges, sliceTotal } from '../../engine/budget/charts';
 import type { SliceLine } from '../../engine/budget/reports';
+import { addUp } from '../../engine/budget/totals';
 import { useTween } from '../../views/tween';
 import { useView } from '../data/context';
 import { Button, Icon, IconButton } from '../kit';
@@ -124,12 +126,6 @@ function SliceRows({
   });
 }
 
-const sliceTotal = (list: readonly SliceLine[], digits: number): number =>
-  roundAmount(
-    list.reduce((s, l) => s + l.amount, 0),
-    digits,
-  );
-
 /**
  * A press outside the chart's parts and the side panel lets the selection go. Only once the press is over: the page
  * widens as the panel goes, and would move a button out from under it.
@@ -192,20 +188,6 @@ export function WhatIfNote({ what, month, cut, total }: { what: string; month: s
   );
 }
 
-/** Each category whose spending differs between two months' transactions, the biggest change first, up or down. */
-function sliceChanges(now: readonly SliceLine[], was: readonly SliceLine[], digits: number) {
-  const names = new Map([...was, ...now].map((l) => [l.categoryId ?? '', l.category] as const));
-  return [...names]
-    .map(([key, label]) => {
-      const mine = (l: SliceLine) => (l.categoryId ?? '') === key;
-      const a = sliceTotal(now.filter(mine), digits);
-      const b = sliceTotal(was.filter(mine), digits);
-      return { key, label, now: a, was: b, by: roundAmount(a - b, digits) };
-    })
-    .filter((c) => c.by !== 0)
-    .sort((a, b) => Math.abs(b.by) - Math.abs(a.by));
-}
-
 /** How far a figure is from the month before's, in words: "$73.00 more than October". */
 function Compared({ by, month }: { by: number; month: string }) {
   const { currency } = useView();
@@ -263,8 +245,8 @@ function SliceChanges({ lines, total, before }: { lines: SliceLine[]; total: num
             <span className="dd-spend-row-head">
               <span className="dd-spend-label dd-muted">{rest.length} smaller changes</span>
               {delta(
-                roundAmount(
-                  rest.reduce((s, c) => s + c.by, 0),
+                addUp(
+                  rest.map((c) => c.by),
                   currency.digits,
                 ),
               )}

@@ -1,7 +1,7 @@
 // The desktop's model (src/desktop/model): what each action sends the engine, the master category totals, which entry
 // Cmd-Z takes, and the pages in the URL. These are the desktop's only own arithmetic and choices; the numbers are the engine's.
 import { describe, expect, test } from 'vitest';
-import type { CategoryGroup, Month } from '../../src/engine/budget/model';
+import type { Month } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import {
   budgetChange as budgetCell,
@@ -14,12 +14,11 @@ import {
   overspendingChange as overspending,
   toAvailable,
 } from '../../src/engine/edit';
+import { cellOf, groupTotals } from '../../src/engine/budget/totals';
 import {
-  cellOf,
   clampFirstMonth,
   FIGURE_MIN,
   figureWidth,
-  groupTotals,
   inspectedMonth,
   keptFirstMonth,
   shownMonths,
@@ -158,21 +157,16 @@ describe("the budgeted cell's menu", () => {
 });
 
 describe('the budget grid', () => {
-  const group: CategoryGroup = {
-    id: 'g',
-    name: 'Bills',
-    debt: false,
-    categories: ['a', 'b', 'c'].map((id) => ({ id, name: id, group: 'Bills', income: false })),
-  };
+  const ids = ['a', 'b', 'c'];
 
   test("a master category's totals add its categories without float drift", () => {
     const m = month('2026-11', { a: [0.1, -0.2, 0.3], b: [0.2, -0.1, 0.6] });
-    expect(groupTotals(m, group, usd)).toEqual({ budgeted: 0.3, activity: -0.3, available: 0.9 });
+    expect(groupTotals(m, ids, usd)).toEqual({ budgeted: 0.3, activity: -0.3, available: 0.9 });
   });
 
   test('a category a month does not list counts as zeros', () => {
     expect(cellOf(month('2026-11'), 'x')).toEqual([0, 0, 0]);
-    expect(groupTotals(month('2026-11'), group, usd)).toEqual({ budgeted: 0, activity: 0, available: 0 });
+    expect(groupTotals(month('2026-11'), ids, usd)).toEqual({ budgeted: 0, activity: 0, available: 0 });
   });
 
   test('the months shown stay within the budget', () => {

@@ -1,11 +1,10 @@
 // The register's header: the account's name, when it was reconciled, and its balances.
 import { type ReactNode, useEffect, useRef } from 'react';
 import type { Account, Transaction } from '../../engine/budget/model';
+import { addUp, registerBalances } from '../../engine/budget/totals';
 import { CLEARED, UNCLEARED } from '../../engine/budget/view';
 import { useView } from '../data/context';
 import { localToday, reconciledLabel } from '../model/reconciled';
-import { registerBalances } from '../model/register';
-import { selectedTotal } from '../model/register-sort';
 import { Icon } from '../kit';
 import { ClearedMark } from './ClearedMark';
 import type { RegisterFilter } from './use-register-filter';
@@ -62,7 +61,10 @@ export function RegisterHeader({
         {chosen.length > 1 && (
           <Figure
             className="selected"
-            amount={selectedTotal(chosen, view.currency.digits)}
+            amount={addUp(
+              chosen.map((t) => t.amount),
+              view.currency.digits,
+            )}
             caption={`Selected Total (${chosen.length})`}
             pressed={false}
             what="the selected transactions"

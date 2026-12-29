@@ -1,8 +1,6 @@
 // The categories picked on the budget page, as new YNAB picks them: a click on a name picks it alone, its checkbox adds or
 // takes it away, a group's checkbox all of the group's at once. One picked, the inspector shows it; more, what they
-// add up to (Inspector.tsx SelectionInspector). Kept in the order picked, so the first stays first.
-import { type Currency, type Month, roundAmount } from '../../engine/budget/model';
-import { groupTotals } from './budget-grid';
+// add up to (engine/budget/totals pickedTotals). Kept in the order picked, so the first stays first.
 
 /** Every one of `ids` added (on) or taken away (off). */
 export function withAll(picked: readonly string[], ids: readonly string[], on: boolean): string[] {
@@ -35,10 +33,4 @@ export type PickedFrom = 'name' | 'figure' | 'available' | 'box';
  */
 export function picksOpenInspector(from: PickedFrom): boolean {
   return from === 'name';
-}
-
-/** What the picked categories add up to in `month`, each figure the engine's, added as a group's are (groupTotals). */
-export function pickedTotals(month: Month, picked: readonly string[], currency: Pick<Currency, 'digits'>) {
-  const t = groupTotals(month, { categories: picked.map((id) => ({ id })) as never }, currency);
-  return { ...t, start: roundAmount(t.available - t.budgeted - t.activity, currency.digits) };
 }

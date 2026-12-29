@@ -27,13 +27,12 @@ import {
   describeTarget,
   TARGET_WORDS,
 } from '../../engine/budget/plan';
+import { addUp, cellOf, overspentTotal, pickedTotals, upcomingTotal } from '../../engine/budget/totals';
 import { CardPanel } from './CardPanel';
 import { BalancePill } from './BalancePill';
 import { CardTitle, FoldCard, Line } from './insp-parts';
 import { useChange, useOpenBudget, useView } from '../data/context';
-import { cellOf } from '../model/budget-grid';
-import { overspentTotal, upcomingTotal } from '../model/inspector-totals';
-import { type PickedFrom, pickedTotals } from '../model/selection';
+import type { PickedFrom } from '../model/selection';
 import { monthName, monthOf } from '../model/months';
 import { fillAdds, quickBudgetFills } from '../model/quick-budget';
 import {
@@ -437,10 +436,7 @@ function QuickBudgetCard({
     whole && 'underfunded' in whole
       ? Object.fromEntries(Object.entries(whole.underfunded).filter(([id]) => !categoryIds || ids.includes(id)))
       : {};
-  const shortBy = roundAmount(
-    Object.values(short).reduce((a, b) => a + b, 0),
-    currency.digits,
-  );
+  const shortBy = addUp(Object.values(short), currency.digits);
   const shortCount = Object.keys(short).length;
   const asked = asking ? fills.find((f) => f.kind === asking) : undefined;
   const apply = () => {
@@ -940,8 +936,8 @@ function FutureCard({ month }: { month: Month }) {
   const { currency } = view;
   if (view.rules !== 'nynab') return null;
   const later = view.months.filter((m) => m.month > month.month && currency.sign(m.budgeted) !== 0);
-  const total = roundAmount(
-    later.reduce((n, m) => n + m.budgeted, 0),
+  const total = addUp(
+    later.map((m) => m.budgeted),
     currency.digits,
   );
   if (currency.sign(total) === 0) return null;
@@ -966,15 +962,21 @@ function MonthTargets({ month, inView, onPick }: { month: Month; inView?: InView
   const targets = Object.entries(month.targets ?? {});
   // Under a filter or search, the targets of what it lists, as the figures above them are.
   const entries = inView ? targets.filter(([id]) => inView.ids.includes(id)) : targets;
-  const need = entries.reduce((n, [, t]) => n + t.asks, 0);
+  const need = addUp(
+    entries.map(([, t]) => t.asks),
+    view.currency.digits,
+  );
   const short = entries.filter(([, t]) => t.state === 'underfunded');
-  const shortBy = short.reduce((n, [, t]) => n + t.underfunded, 0);
+  const shortBy = addUp(
+    short.map(([, t]) => t.underfunded),
+    view.currency.digits,
+  );
   const future = <FutureCard month={month} />;
   const autoAssign = <FillCard month={month} />;
   // No category picked: the whole month's categories, or the ones a filter or search leaves in the table (inView).
   const totalsFor = inView ? inView.ids : [UNCATEGORIZED, ...all.map((c) => c.id)];
   // The month's own figures, the engine's totals for it, so they add up as each category's do.
-  // Under a filter or search, the categories it lists, added up (selection.ts pickedTotals), and said so in its heading.
+  // Under a filter or search, the categories it lists, added up (pickedTotals), and said so in its heading.
   const viewed = inView && pickedTotals(month, inView.ids, view.currency);
   const more = (
     <>

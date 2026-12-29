@@ -5,7 +5,8 @@ import { emptyLog } from '../../src/engine/budget/changes/log';
 import { buildReport, reportChoices } from '../../src/engine/budget/reports/reports';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Entity } from '../../src/engine/sync';
-import { defaultFilter, monthly, ranked } from '../../src/desktop/model/reports';
+import { monthly, ranked } from '../../src/engine/budget/charts';
+import { defaultFilter } from '../../src/desktop/model/reports';
 
 const usd = currencyOf('en_US', 'USD', 'en_US');
 const E = [

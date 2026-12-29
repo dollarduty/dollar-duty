@@ -8,7 +8,6 @@ import {
   type CategoryMonth,
   type Currency,
   type Month,
-  roundAmount,
   type TargetProgress,
   UNCATEGORIZED,
 } from '../../../engine/budget/model';
@@ -21,6 +20,7 @@ import {
   TARGET_FILTERS,
   type ViewChoice,
 } from '../../../engine/budget/plan';
+import { cellOf, groupTotals } from '../../../engine/budget/totals';
 import type { TabChoices } from './tab-choices';
 
 export { type FilterId, FILTERS, passesFilter, TARGET_FILTERS };
@@ -99,7 +99,12 @@ export function visibleGroups<C extends { id: string; name?: string }>(
   const searching = search.trim() !== '';
   return groups
     .map(([group, cats]) => {
-      const all = cats.map((c) => ({ c, v: categories[c.id] ?? ([0, 0, 0] as CategoryMonth) }));
+      const all = cats.map((c) => ({ c, v: cellOf({ categories }, c.id) }));
+      const total = groupTotals(
+        { categories },
+        cats.map((c) => c.id),
+        currency,
+      );
       return {
         group,
         rows: all.filter(
@@ -109,19 +114,9 @@ export function visibleGroups<C extends { id: string; name?: string }>(
               : passesFilter(filter, r.v, currency, targets?.[r.c.id], owed[r.c.id], bills?.[r.c.id]?.short)) &&
             categoryMatches(search, group, r.c.name ?? ''),
         ),
-        // Rounded as the engine rounds a month's sums, so a group never shows a floating-point remainder (UI-34).
-        budgeted: roundAmount(
-          all.reduce((sum, r) => sum + r.v[0], 0),
-          currency.digits,
-        ),
-        outflows: roundAmount(
-          all.reduce((sum, r) => sum + r.v[1], 0),
-          currency.digits,
-        ),
-        available: roundAmount(
-          all.reduce((sum, r) => sum + r.v[2], 0),
-          currency.digits,
-        ),
+        budgeted: total.budgeted,
+        outflows: total.activity,
+        available: total.available,
         overspent: all.filter((r) => passesFilter('overspent', r.v, currency)).length,
       };
     })

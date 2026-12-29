@@ -4,7 +4,8 @@ import { describe, expect, test } from 'vitest';
 import { emptyLog } from '../../src/engine/budget/changes/log';
 import { buildReport } from '../../src/engine/budget/reports/reports';
 import type { Entity } from '../../src/engine/sync';
-import { netWorthData, percentWords } from '../../src/desktop/model/reports';
+import { netWorthData } from '../../src/engine/budget/charts';
+import { percentWords } from '../../src/desktop/model/reports';
 
 const E = [
   {
