@@ -19,7 +19,7 @@ export function SearchBox({
   suggest,
   width = 250,
   onDismiss,
-  pill = false,
+  corner = false,
   onBackspaceEmpty,
 }: {
   register: string;
@@ -36,8 +36,8 @@ export function SearchBox({
   width?: number | string;
   /** Escape with no drop-down showing and nothing typed: the budget's corner folds the field away. */
   onDismiss?: () => void;
-  /** A quiet pill, 28px, as the budget's month strip's controls are: a soft fill, its edge drawn only on hover or focus. */
-  pill?: boolean;
+  /** The budget corner's field: 28px high, its magnifier the size and place of the icon it grows out of. */
+  corner?: boolean;
   /** Backspace in the empty field: the register takes its last filter chip off, as a token field does. */
   onBackspaceEmpty?: () => void;
 }) {
@@ -61,13 +61,13 @@ export function SearchBox({
       {/* Centred on the field's height, at its start in either direction. */}
       <Icon
         name="search"
-        size={14}
+        size={corner ? 16 : 14}
         style={{
           position: 'absolute',
-          insetInlineStart: pill ? 10 : 8,
+          insetInlineStart: corner ? 7 : 8,
           top: '50%',
           transform: 'translateY(-50%)',
-          color: 'var(--d-muted)',
+          color: corner ? 'var(--d-tool)' : 'var(--d-muted)',
         }}
       />
       <input
@@ -114,7 +114,7 @@ export function SearchBox({
           e.preventDefault();
         }}
         className={css(
-          pill
+          corner
             ? {
                 font: 'inherit',
                 boxSizing: 'border-box',
@@ -123,7 +123,7 @@ export function SearchBox({
                 paddingBlock: 0,
                 // Clear of the icon at its start and the corner's close button at its end.
                 paddingInline: 30,
-                borderRadius: 'var(--d-radius-pill)',
+                borderRadius: 8,
                 border: '1px solid var(--d-card-line)',
                 background: 'var(--d-chip)',
                 color: 'var(--d-text)',
@@ -151,12 +151,12 @@ export function SearchBox({
           role="listbox"
           aria-label="Search filters"
           // Keeps the field focused while a row is clicked. It hangs from the field's end in the register's toolbar, at the
-          // window's end, and from its start in the budget's corner (the pill), at the window's start.
+          // window's end, and from its start in the budget's corner, at the window's start.
           onMouseDown={(e) => e.preventDefault()}
           className={css({
             position: 'absolute',
             top: '100%',
-            ...(pill ? { insetInlineStart: 0 } : { insetInlineEnd: 0 }),
+            ...(corner ? { insetInlineStart: 0 } : { insetInlineEnd: 0 }),
             marginTop: 2,
             minWidth: '100%',
             maxWidth: 380,

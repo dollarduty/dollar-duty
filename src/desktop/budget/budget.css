@@ -101,7 +101,7 @@
   gap: 0;
   min-width: 0;
   max-width: 100%;
-  padding: 2px 6px;
+  padding: 6px;
   border-radius: 8px;
   background-color: transparent;
   box-shadow: none;
@@ -131,9 +131,10 @@
   color: var(--d-neg-text);
 }
 /* Centred on its card, not on a column's edge: in dark its pill's padding widens the card rather than being pulled back
-   by the red figure's negative margin (end of this file), which would leave the card a pill too narrow and cut it. */
+   by the red figure's negative margin (end of this file), which would leave the card a pill too narrow and cut it. Its
+   1px over and under is pulled back, so an overbudgeted month's figure is no taller than another's. */
 :root[data-theme='dark'] .dd-atb-figure.neg .amount {
-  margin-inline: 0;
+  margin: -1px 0;
 }
 .dd-atb-figure .label {
   font-size: var(--fs-small);
@@ -141,10 +142,11 @@
   color: var(--d-text-2);
 }
 /* With more than one month shown (CategoryTable's data-tense), a month gone by keeps its figure quiet, in the secondary
-   ink with no box: a record, its money already carried into the next month. A month ahead draws it as this month does,
+   ink on a grey box: a record, its money already carried into the next month. A month ahead draws it as this month does,
    the lime box: money to plan with. Overbudgeted keeps its red in every month. */
-.dd-month-head[data-tense='past'] .dd-atb-figure.pos {
-  background-color: transparent;
+.dd-month-head[data-tense='past'] .dd-atb-figure:not(.neg) {
+  padding: 6px 18px;
+  background-color: color-mix(in oklch, currentColor var(--d-layer-hover), transparent);
 }
 .dd-month-head[data-tense='past'] .dd-atb-figure:not(.neg) :is(.amount, .label) {
   color: var(--d-text-2);
@@ -981,6 +983,7 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   padding: 0 8px;
 }
 .dd-strip .dd-strip-today {
+  margin-inline-start: 6px;
   padding: 0 10px;
   font-weight: var(--fw-medium);
 }
@@ -1075,7 +1078,7 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   width: 4px;
   height: 4px;
   border-radius: 50%;
-  background: var(--d-text);
+  background: var(--d-accent-fill);
 }
 /* Forced colours drop the fills and the ink: a line says which months are shown, an underline which is today, and the
    dot takes the text's colour. */
@@ -1170,6 +1173,8 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
   justify-content: center;
   align-self: stretch;
   flex-shrink: 0;
+  /* As wide for every month's name, so the figure beside it stays put from month to month. */
+  min-width: calc(2.8 * var(--fs-title));
   line-height: var(--lh-tight);
 }
 /* Quieter than Available to Budget beside it, which leads the card: the year's ink, a step under bold. */
@@ -1526,14 +1531,81 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   border: 1px solid var(--d-card-line);
   border-radius: 10px;
 }
+/* A card's heading: a strip across its top, a hairline under it. */
 .dd-insp-card h3 {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 0;
-  font-size: var(--fs-caption);
+  margin: -10px -12px 4px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--d-card-line);
+  font-size: inherit;
   font-weight: var(--fw-semibold);
-  color: var(--d-muted);
+  color: var(--d-text);
+}
+.dd-insp-card.dd-target-form h3 {
+  margin: -12px -12px 0;
+}
+.dd-insp-card h3 .k-icon {
+  color: var(--d-text-2);
+}
+.dd-insp-card h3:has(> .dd-insp-fold) {
+  padding: 0;
+}
+.dd-insp-card[data-folded] h3 {
+  margin-block-end: -10px;
+  border-bottom: 0;
+}
+/* The heading is the button that folds its card, as a sidebar group's head is. */
+.dd-insp-fold {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 9px 9px 0 0;
+  background-color: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+.dd-insp-card[data-folded] .dd-insp-fold {
+  border-radius: 9px;
+}
+.dd-insp-card .dd-insp-fold[aria-expanded='true']:not(:hover, :active) {
+  --d-layer: 0%;
+}
+.dd-insp-fold:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+}
+.dd-insp-caret {
+  transition: rotate var(--d-dur-quick);
+}
+/* Open is a card's resting state, so forced colours draw it no line either, where the kit lines a pressed control. */
+@media (forced-colors: active) {
+  .dd-insp-card button.dd-insp-fold[aria-expanded='true']:not(:hover, :active, :focus-visible) {
+    outline: 0;
+  }
+}
+.dd-insp-fold[aria-expanded='false'] .dd-insp-caret {
+  rotate: -90deg;
+}
+:dir(rtl) .dd-insp-fold[aria-expanded='false'] .dd-insp-caret {
+  rotate: 90deg;
+}
+/* A second set of figures in one card: what the month's targets ask, under what is available. */
+.dd-insp-part {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--d-line);
 }
 .dd-insp-line {
   display: flex;
@@ -1659,6 +1731,24 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* The name is what you press, in the accent; its amount reads as every other amount. */
+.dd-insp-pick:not([data-disabled]) > .money {
+  color: var(--d-text);
+}
+.dd-insp-pick + .dd-insp-pick {
+  margin-block-start: -4px;
+}
+/* A filled bar assigns money; a plain row only opens something. */
+.dd-insp-assign {
+  margin-inline: 0;
+  padding-inline: 9px;
+}
+.dd-insp-assign:not([data-disabled]) {
+  background-color: var(--d-zero-pill);
+}
+.dd-insp-lead + .dd-insp-pick {
+  margin-block-start: 2px;
 }
 /* The figure at the end keeps its width; a line that is one text alone (a note) wraps or is cut instead. */
 .dd-insp-pick > :last-child:not(:first-child) {
@@ -1915,12 +2005,12 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   accent-color: var(--d-accent);
 }
 /* In light an empty box is a soft grey outline, so it does not compete with the name beside it. High contrast keeps the
-   system's own box: this grey is its colour for a control that is off. */
+   system's own box. */
 @media not (forced-colors: active) {
   :root:not([data-theme='dark']) .dd-pick:not(:checked, :indeterminate) {
     appearance: none;
     box-sizing: border-box;
-    border: 1px solid var(--d-disabled);
+    border: 1px solid color-mix(in oklab, var(--d-chip-line) 80%, var(--d-text));
     border-radius: 3px;
     background: var(--d-card);
   }
@@ -2103,21 +2193,35 @@ td.num:has(:focus-visible) [data-budgeted]:has(> .dd-moves-mark) > [data-budget-
 
 /* The budget's search, open: Add group, Undo, Redo and Recent Moves stay, and the field grows out of the search icon's
    place over the rest of the line (BudgetPage corner). Add group keeps its words while they and the field both fit. */
+/* What steps aside narrows and fades as the field grows. Coming back it takes its full width at once and only fades: the
+   names column's least is measured then (BudgetCorner), and a width still moving would move the table. */
+.dd-corner-actions-line :is(.dd-add-text, .dd-corner-undo) {
+  /* More than either is wide, at any text size: only there to have a width to narrow from. */
+  max-width: 10em;
+  transition: opacity var(--d-dur-move) var(--d-ease-out);
+}
+.dd-corner-actions-line[data-searching] :is(.dd-add-text, .dd-corner-undo) {
+  transition:
+    max-width var(--d-dur-enter) var(--d-ease-out),
+    opacity var(--d-dur-quick) var(--d-ease-out),
+    visibility var(--d-dur-enter);
+}
 @container dd-names-head (max-width: 380px) {
   .dd-corner-actions-line[data-searching] .dd-add-text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
+    max-width: 0;
+    margin-inline-start: -3px;
     overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
+    opacity: 0;
   }
 }
 /* Narrow (the inspector beside, or several months), Undo, Redo and Recent Moves step aside while the field is open, so it
    has the room to say what it searches; ⌘Z and the Edit menu still undo. Add group stays. */
 @container dd-names-head (max-width: 320px) {
-  .dd-corner-undo[data-searching] {
-    display: none;
+  .dd-corner-actions-line .dd-corner-undo[data-searching] {
+    max-width: 0;
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;
   }
 }
 /* Its own close button, which clears it too, stands where the browser's clear button would. */
@@ -2130,39 +2234,93 @@ td.num:has(:focus-visible) [data-budgeted]:has(> .dd-moves-mark) > [data-budget-
   inset-inline-end: 2px;
   display: flex;
   align-items: center;
+  opacity: var(--dd-search-words);
 }
-/* Folded: the pill shrinks back into the icon, and is unseen after. */
+.dd-corner-search input::placeholder {
+  color: var(--d-muted);
+  opacity: var(--dd-search-words);
+}
+/* Folded: the field shrinks back into the icon, its words and close mark fading and its magnifier riding home; unseen
+   after. */
 .dd-corner-find[data-folded] {
   position: relative;
   isolation: isolate;
 }
-.dd-corner-find[data-folded]::before {
-  content: '';
+.dd-corner-find-ghost {
   position: absolute;
   z-index: -1;
   inset-block: 0;
   inset-inline-end: 0;
-  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   width: 100%;
+  padding-inline: 29px 8px;
+  overflow: hidden;
   border: 1px solid var(--d-card-line);
-  border-radius: var(--d-radius-pill);
+  border-radius: 8px;
   background: var(--d-chip);
-  opacity: 0;
+  color: var(--d-muted);
+  font-size: var(--fs-body);
+  white-space: nowrap;
+  visibility: hidden;
   pointer-events: none;
-  animation: dd-search-fold var(--d-dur-enter) var(--d-ease-out);
+  animation: dd-search-fold var(--d-dur-move) var(--d-ease-out);
+}
+.dd-corner-find-ghost > * {
+  flex-shrink: 0;
+  opacity: 0;
+  animation: dd-search-words-out var(--d-dur-quick) var(--d-ease-out);
+}
+.dd-corner-find[data-folded] > svg {
+  position: relative;
+  inset-inline-end: 0;
+  animation: dd-search-home var(--d-dur-move) var(--d-ease-out);
 }
 @keyframes dd-search-fold {
   from {
     width: var(--dd-search-was);
+    visibility: visible;
+  }
+  60% {
     opacity: 1;
+  }
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes dd-search-words-out {
+  from {
+    opacity: 1;
+  }
+}
+/* The icon's button is 30px wide. */
+@keyframes dd-search-home {
+  from {
+    inset-inline-end: calc(var(--dd-search-was) - 30px);
+  }
+}
+/* The field's words and its close button, seen once it has the room for them. */
+@property --dd-search-words {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+@keyframes dd-search-words-in {
+  from,
+  40% {
+    --dd-search-words: 0;
   }
 }
 .dd-corner-search {
   position: relative;
-  flex: 1 1 28px;
+  flex: 1 1 30px;
   min-width: 0;
   margin-inline-start: 4px;
-  animation: dd-search-open var(--d-dur-move) var(--d-ease-out);
+  animation:
+    dd-search-open var(--d-dur-enter) var(--d-ease-out),
+    dd-search-words-in var(--d-dur-enter) var(--d-ease-out);
 }
 /* From the icon's own width, its far edge still, to all the line has. */
 @keyframes dd-search-open {

@@ -418,21 +418,11 @@ function Skeleton() {
               <h2>{monthName(inspected, dates)}</h2>
               <span>Select a category to see or set its target.</span>
             </Stack>
-            <IconButton icon="close" label="Close inspector" size={12} />
+            <IconButton icon="close" label="Close inspector" size={14} />
           </div>
           <div className="dd-panel-body" data-scrollbar-in-padding="">
             <Stack style={{ gap: 12, padding: '10px 14px' }}>
-              {/* The month's summary: its lines are always these words; only the figures are the budget's. */}
-              <section className="dd-insp-card">
-                {['Left over from last month', `${budgeted ?? 'Budgeted'} this month`, 'Activity', 'Available'].map(
-                  (label, k) => (
-                    <div key={label} className="dd-insp-line" data-strong={k === 3 || undefined}>
-                      <span>{k === 1 && !budgeted ? <Bar w="130px" /> : label}</span>
-                      <Bar w={k === 3 ? '72px' : '60px'} />
-                    </div>
-                  ),
-                )}
-              </section>
+              <SummarySkeleton budgeted={budgeted} />
               {[2, 5].map((n, c) => (
                 <section key={n} className="dd-insp-card">
                   <Bar w={c ? '96px' : '128px'} h={10} />
@@ -466,6 +456,25 @@ function Skeleton() {
         </div>
       </InTitlebar>
     </div>
+  );
+}
+
+/** The month's summary card: its heading and lines are always these words; only the figures are the budget's. */
+function SummarySkeleton({ budgeted }: { budgeted: string | null | undefined }) {
+  return (
+    <section className="dd-insp-card">
+      <h3>
+        <Icon name="budget" size={12} />
+        <span>Summary</span>
+        <Icon name="caret" size={8} />
+      </h3>
+      {['Left over from last month', `${budgeted ?? 'Budgeted'} this month`, 'Activity', 'Available'].map((label, k) => (
+        <div key={label} className="dd-insp-line" data-strong={k === 3 || undefined}>
+          <span>{k === 1 && !budgeted ? <Bar w="130px" /> : label}</span>
+          <Bar w={k === 3 ? '72px' : '60px'} />
+        </div>
+      ))}
+    </section>
   );
 }
 

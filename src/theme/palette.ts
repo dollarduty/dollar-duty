@@ -222,14 +222,13 @@ function shades(brand: Brand, money: Money, more: More) {
     /** A pale lavender wash of the accent: light's --d-side-hover. */
     desktopPick: { wash: shade(accent, 0.86, 0.15, 6) }, // #e4e6fb
     /**
-     * The desktop's light frame (the f steps; the phone keeps desktopLight's). `band`, the budget's group rows, and
-     * `cardLine`, the lines, are a faint cool grey that sits with the grey page (desktopLight.page); `line`, the zero
-     * fill, is a barely warm grey; `scheduledHead` is the Scheduled Transactions heading's beige, and the phone's bar
-     * track and zero pill. `page` is the desktop's launch screen and window bar, white as its title bar.
+     * The desktop's light frame (the f steps; the phone keeps desktopLight's). `cardLine`, the lines, is a faint cool
+     * grey that sits with the grey page (desktopLight.page); `line`, the zero fill, is a barely warm grey;
+     * `scheduledHead` is the Scheduled Transactions heading's beige, and the phone's bar track and zero pill. `page` is
+     * the desktop's launch screen and window bar, white as its title bar.
      */
     desktopFrame: {
       page: more.white,
-      band: shade(stone, 0.95, 0.27, 165), // #f5f7fa
       sideHover: shade(stone, 0.917, 0.225, -14.6), // #f3f1ef
       line: shade(stone, 0.886, 0.226, -14.6), // #eeecea
       cardLine: shade(stone, 0.836, 0.4, 165), // #e1e5e8

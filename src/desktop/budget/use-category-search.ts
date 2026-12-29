@@ -22,11 +22,16 @@ export function useCategorySearch() {
     });
   }, []);
 
-  // How wide the field was as it folded: its pill shrinks from there into the icon (budget.css dd-search-fold).
+  // How wide the field was as it folded: it shrinks from there into the icon (budget.css dd-search-fold).
   const [foldedFrom, setFoldedFrom] = useState(0);
+  const [foldedWords, setFoldedWords] = useState('');
   const fold = useCallback(() => {
     const field = document.querySelector<HTMLElement>('.dd-corner-search');
-    if (field) setFoldedFrom(field.offsetWidth);
+    if (field) {
+      const input = field.querySelector('input');
+      setFoldedFrom(field.offsetWidth);
+      setFoldedWords(input?.value || input?.placeholder || '');
+    }
     setSearchOpen(false);
   }, []);
 
@@ -49,6 +54,8 @@ export function useCategorySearch() {
     openSearch,
     foldSearch,
     foldedFrom,
+    /** What the field said as it folded: fades as it shrinks. */
+    foldedWords,
     /** Left empty, the field folds away. */
     leaveSearch: () => search === '' && fold(),
   };

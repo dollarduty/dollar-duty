@@ -8,7 +8,7 @@ import { askPayment } from '../model/start-payment';
 import { Button, Text } from '../kit';
 import { Money } from '../ui/Money';
 import { navigate } from '../ui/router';
-import { CardTitle, Line } from './insp-parts';
+import { FoldCard, Line } from './insp-parts';
 
 export function CardPanel({ month, categoryId, cardId }: { month: Month; categoryId: string; cardId: string }) {
   const view = useView();
@@ -36,8 +36,7 @@ export function CardPanel({ month, categoryId, cardId }: { month: Month; categor
     view.currency,
   );
   return (
-    <section className="dd-insp-card" aria-label="Payment">
-      <CardTitle icon="card">Payment</CardTitle>
+    <FoldCard name="Payment" icon="card">
       <Line label="Prior balance" amount={prior} />
       <Line label="Spending" amount={spending} />
       <Line label="Payments" amount={payments} />
@@ -58,6 +57,6 @@ export function CardPanel({ month, categoryId, cardId }: { month: Month; categor
           Record payment
         </Button>
       </div>
-    </section>
+    </FoldCard>
   );
 }

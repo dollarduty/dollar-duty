@@ -52,6 +52,8 @@ afterEach(async () => {
   if (host) await act(() => render(null, host!));
   host?.remove();
   host = undefined;
+  // The cards folded are kept there.
+  localStorage.clear();
 });
 
 async function show(
@@ -61,21 +63,23 @@ async function show(
     months?: Month[];
     rules?: string;
     accounts?: unknown[];
-    cat?: typeof category;
+    cat?: typeof category & { note?: string };
+    cats?: (typeof category)[];
     targets?: object;
+    inView?: { ids: string[]; name: string };
   } = {},
 ) {
   const shown = options.shown ?? options.months?.[0] ?? now;
-  const { months = [shown], rules = 'nynab', accounts = [], cat = category } = options;
+  const { months = [shown], rules = 'nynab', accounts = [], cat = category, cats = [cat], inView } = options;
   const { targets = { food: { type: 'NEED', amount: 45, every: 'month' } } } = options;
   const view = {
     rules,
     currency: usd,
     today: '2026-12-10',
     months,
-    groups: [{ id: 'g', name: 'Everyday', categories: [cat] }],
+    groups: [{ id: 'g', name: 'Everyday', categories: cats }],
     hiddenCategories: [],
-    categories: [cat],
+    categories: cats,
     accounts,
     hiddenAccounts: [],
     targets,
@@ -86,11 +90,15 @@ async function show(
   const budgets = { watch: () => () => {}, opened: () => open } as unknown as Budgets;
   host = document.createElement('div');
   document.body.append(host);
-  const inspector = createElement(Inspector, { month: shown, picked, asked: 0, onPick: () => {}, onClose: () => {} });
-  await act(() =>
-    render(createElement(DesktopProvider, { budgets, device: {} as Device, children: inspector }), host!),
-  );
-  return { change, setTarget, text: () => host!.textContent ?? '' };
+  const draw = (now: string[]) => {
+    const props = { month: shown, picked: now, asked: 0, inView, onPick: () => {}, onClose: () => {} };
+    const inspector = createElement(Inspector, props);
+    return act(() =>
+      render(createElement(DesktopProvider, { budgets, device: {} as Device, children: inspector }), host!),
+    );
+  };
+  await draw(picked);
+  return { change, setTarget, again: draw, text: () => host!.textContent ?? '' };
 }
 
 const buttonSaying = (words: string) => [...host!.querySelectorAll('button')].find((b) => b.textContent === words);
@@ -110,6 +118,102 @@ describe('a short target', () => {
     expect(text()).not.toContain('60% funded');
     expect(text()).not.toContain('more this month');
     expect(text()).not.toContain('Available after upcoming');
+  });
+});
+
+const card = (name: string) => host!.querySelector<HTMLElement>(`section[aria-label="${name}"]`);
+const heading = (name: string) => card(name)?.querySelector<HTMLButtonElement>('h3 button');
+
+/** Seven categories, each with a target short by its own amount: 1 to 7. */
+const seven = Array.from({ length: 7 }, (_, i) => ({ ...category, id: `c${i}`, name: `Category ${i + 1}` }));
+const allShort = month('2026-12', 0, {
+  categories: Object.fromEntries(seven.map((c) => [c.id, [0, 0, 0]])),
+  targets: Object.fromEntries(
+    seven.map((c, i) => [c.id, { state: 'underfunded', asks: 10, underfunded: i + 1, percent: 0 }]),
+  ),
+} as unknown as Partial<Month>);
+
+describe('with nothing picked', () => {
+  it('lists the summary, Auto-Assign, the short categories, then future months', async () => {
+    await show([], { months: [now, month('2027-01', 100)] });
+    const cards = [...host!.querySelectorAll('.dd-insp-card')].map((c) => c.getAttribute('aria-label'));
+    expect(cards).toEqual(['Summary', 'Auto-Assign', 'Categories still short', 'Assigned in Future Months']);
+  });
+  it('lists five short categories until Show all', async () => {
+    await show([], { shown: allShort, cats: seven, targets: {} });
+    const rows = () => card('Categories still short')!.querySelectorAll('.dd-insp-pick').length;
+    expect(rows()).toBe(5);
+    await act(() => buttonSaying('Show all 7')!.click());
+    expect(rows()).toBe(7);
+    await act(() => buttonSaying('Show fewer')!.click());
+    expect(rows()).toBe(5);
+  });
+  it('puts what the targets ask in the summary', async () => {
+    await show([], { shown: allShort, cats: seven, targets: {} });
+    expect(card('Summary')!.textContent).toContain('Asked for by targets$70.00');
+    expect(card('Summary')!.textContent).toContain('Still needed$28.00');
+  });
+  it('under a filter, counts and lists only what the filter does', async () => {
+    await show([], { shown: allShort, cats: seven, targets: {}, inView: { ids: ['c1'], name: 'Snoozed' } });
+    expect(card('Summary')!.textContent).toContain('Asked for by targets$10.00');
+    expect(card('Summary')!.textContent).toContain('Still needed$2.00');
+    expect(card('Categories still short')!.textContent).toContain('Category 2');
+    expect(card('Categories still short')!.textContent).not.toContain('Category 1');
+  });
+});
+
+describe('the cards', () => {
+  it('say Total overspent only when something is', async () => {
+    const { text } = await show(['food'], { shown: month('2026-12', 27) });
+    expect(text()).not.toContain('Total overspent');
+    await act(() => render(null, host!));
+    host!.remove();
+    const over = await show(['food'], { shown: month('2026-12', 10, { categories: { food: [10, -15, -5] } }) });
+    expect(over.text()).toContain('Total overspent−$5.00');
+  });
+  it('show one category’s Available in its row’s pill, and a whole month’s plain', async () => {
+    await show(['food']);
+    expect(card('Summary')!.querySelector('.dd-avail')?.textContent).toBe('$26.50');
+    await act(() => render(null, host!));
+    host!.remove();
+    await show([]);
+    expect(heading('Summary')).toBeTruthy();
+    expect(card('Summary')!.querySelector('.dd-avail')).toBeNull();
+  });
+  it('say a short amount once, above the main button', async () => {
+    const short = { ...now.targets!.food, funded: 0, left: 45, underfunded: 45 };
+    const { text } = await show(['food'], { shown: month('2026-12', 0, { targets: { food: short } }) });
+    expect(text()).not.toContain('Needed this month');
+    expect(text()).not.toContain('To go');
+    expect(buttonSaying('Assign $45.00 more this month')!.className).toContain('k-btn-primary');
+  });
+  it('fold by their headings, a note’s too, and stay folded', async () => {
+    const cat = { ...category, note: 'Ask about the discount' };
+    await show(['food'], { cat });
+    expect(heading('Note')!.getAttribute('aria-expanded')).toBe('true');
+    await act(() => heading('Note')!.click());
+    expect(card('Note')!.textContent).toBe('Note');
+    await act(() => render(null, host!));
+    host!.remove();
+    await show(['food'], { cat });
+    expect(heading('Note')!.getAttribute('aria-expanded')).toBe('false');
+    expect(card('Note')!.textContent).toBe('Note');
+  });
+  it('open a folded note card whose note is removed, so a note can still be added', async () => {
+    const cat = { ...category, note: 'Ask about the discount' };
+    const { again } = await show(['food'], { cat });
+    await act(() => heading('Note')!.click());
+    cat.note = '';
+    await again(['food']);
+    expect(card('Note')!.textContent).toBe('Add a note');
+  });
+  it('start from the top when something else is picked', async () => {
+    const { again } = await show([]);
+    const body = host!.querySelector<HTMLElement>('.dd-panel-body')!;
+    body.scrollTop = 200;
+    await again(['food']);
+    expect(host!.querySelector('.dd-panel-body')).toBe(body);
+    expect(body.scrollTop).toBe(0);
   });
 });
 

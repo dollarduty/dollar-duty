@@ -2,6 +2,8 @@
 // press is a colour and not text, nothing else wears it, and what is chosen shows, keeps to the sidebar's chosen colour
 // and never looks like money. On the tokens as look.css writes them; the Desktop/Theme roles story runs the same rules
 // on the colours the browser draws.
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseColour, rgbaToOklch } from '../../src/theme/colour';
 import { checkLook, type Look, ROLES } from '../../src/theme/look-rules';
@@ -61,6 +63,53 @@ describe('in dark, no fill outshines the text', () => {
   // The yellow pill is YNAB's own, as bright as the secondary text (2026-12-26): it stays under the text itself.
   const under = (fill: string) => (fill === '--d-credit-bg' ? '--d-text' : '--d-text-2');
   for (const fill of fills) check(fill, () => expect(lightness(fill)).toBeLessThan(lightness(under(fill))));
+});
+
+// A group's row was a barely grey white in light, lost beside its categories' white rows on a dim screen (2026-12-29).
+it("in light, a group's row stands at least as far off a category's as the page does off a card", () => {
+  const light = tokens('light');
+  const lightness = (name: string) => rgbaToOklch(rgba(name, light))[0];
+  expect(lightness('--d-group-band')).toBeLessThanOrEqual(lightness('--d-page'));
+  expect(lightness('--d-page')).toBeLessThan(lightness('--d-card'));
+});
+
+// Light's lines are cool greys, as its page is: a beige outline on buttons, chips and fields looked yellowed beside them
+// (2026-12-29). The sidebar's own lines are left out: cream on its navy.
+describe('in light, no line is beige', () => {
+  const light = tokens('light');
+  const beige = (value: string) =>
+    [...value.matchAll(/oklch\([^()]*\)/g)].some(([colour]) => {
+      const [L, C, H] = rgbaToOklch(rgba(colour, {}));
+      return L > 0.7 && C > 0.008 && C < 0.05 && H > 40 && H < 130;
+    });
+  const DIR = join(ROOT, 'src/desktop');
+  const files = readdirSync(DIR, { recursive: true, encoding: 'utf8' }).filter((name) => /\.(?:css|tsx)$/.test(name));
+  const drawn = files.flatMap((name) => {
+    const text = readFileSync(join(DIR, name), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const lines = name.endsWith('.css')
+      ? text.matchAll(/(?<![\w-])(?:border|outline|box-shadow)[\w-]*\s*:[^;{}]*/g)
+      : text.matchAll(/\b(?:border|outline|boxShadow)\w*:[^,;\n]*/g);
+    return [...lines].flatMap(([line]) =>
+      [...line.matchAll(/var\((--d-[\w-]+)/g)].map(([, token]) => ({ name, token })),
+    );
+  });
+
+  it('the line roles', () => {
+    // The measure itself first: it knows the old outline from a cool grey.
+    expect(beige('oklch(82.8% 0.023 87.2)')).toBe(true);
+    expect(beige('oklch(92% 0.006 239.8)')).toBe(false);
+    const roles = ['--d-card-line', '--d-line', '--d-chip-line', '--d-input-line', '--d-scroll-thumb', '--d-col-rule'];
+    for (const role of roles) expect(light[role], role).toMatch(/oklch\(/);
+    expect(roles.filter((role) => beige(light[role] ?? ''))).toEqual([]);
+  });
+  it('every border, outline and ring a component draws', () => {
+    expect(drawn.map((x) => x.token)).toContain('--d-chip-line');
+    expect(
+      drawn
+        .filter(({ token }) => !token.startsWith('--d-side') && beige(light[token] ?? ''))
+        .map(({ name, token }) => `${name} ${token}`),
+    ).toEqual([]);
+  });
 });
 
 // The rules catch what they are for: the navy accent's dark side (2026-12-04), and the dark red figures, which drawn

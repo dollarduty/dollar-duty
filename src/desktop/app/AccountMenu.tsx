@@ -132,8 +132,8 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => {
-          setOpen(true);
-          if (problem) showProblem();
+          setOpen(!open);
+          if (!open && problem) showProblem();
         }}
       >
         {/* The initial is drawn by the stylesheet (data-initial), not written: a letter in the button would be visible text
@@ -167,6 +167,7 @@ export function AccountMenu({ onSignOut }: { onSignOut: () => void }) {
         onOpenChange={setOpen}
         placement="top start"
         style={{ minWidth: 240 }}
+        toggles
       >
         <Menu
           label="Account"

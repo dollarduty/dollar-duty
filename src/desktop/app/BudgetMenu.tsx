@@ -69,7 +69,7 @@ export function BudgetName({
       <Button
         ref={trigger}
         variant="bare"
-        onPress={() => setOpen(true)}
+        onPress={() => setOpen(!open)}
         aria-label={`${[...folders, name].join(' / ')} menu`}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -80,7 +80,7 @@ export function BudgetName({
         </span>
         <Icon name="caret" size={8} style={{ marginInlineStart: 5, flexShrink: 0 }} />
       </Button>
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom">
+      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom" toggles>
         <Menu
           items={items}
           onMenuSelect={(n) => {

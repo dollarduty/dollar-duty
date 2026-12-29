@@ -4,7 +4,7 @@
 // are counted without it (BudgetPage measures the page beside it). Opened from the inspector button over the names, by clicking a category's
 // name, or from a category's menu (Target…); ✕ or Escape shuts it. Targets are kept beside the budget, never in YNAB 4's
 // files (engine/sync/entries-file.ts), so YNAB 4 shows none of this.
-import { createContext, useContext, useRef, useState } from 'react';
+import { createContext, type ReactNode, useContext, useRef, useState } from 'react';
 import {
   addMonths,
   type Category,
@@ -28,7 +28,8 @@ import {
   TARGET_WORDS,
 } from '../../engine/budget/plan';
 import { CardPanel } from './CardPanel';
-import { CardTitle, Line } from './insp-parts';
+import { BalancePill } from './BalancePill';
+import { CardTitle, FoldCard, Line } from './insp-parts';
 import { useChange, useOpenBudget, useView } from '../data/context';
 import { cellOf } from '../model/budget-grid';
 import { overspentTotal, upcomingTotal } from '../model/inspector-totals';
@@ -127,6 +128,7 @@ export function Inspector({
           </Button>
         }
         asked={asked}
+        shows={picked.join()}
         onClose={onClose}
       >
         <Stack style={{ gap: 12, padding: '10px 14px' }}>
@@ -135,8 +137,9 @@ export function Inspector({
             budgeted={budgeted}
             activity={activity}
             available={available}
-          />
-          <TotalsCard month={month} ids={[UNCATEGORIZED]} />
+          >
+            <TotalsLines month={month} ids={[UNCATEGORIZED]} />
+          </AvailableCard>
         </Stack>
       </SidePanel>
     );
@@ -155,6 +158,7 @@ export function Inspector({
           </Button>
         }
         asked={asked}
+        shows={picked.join()}
         onClose={onClose}
       >
         <SelectionInspector month={month} categories={chosen} />
@@ -175,6 +179,7 @@ export function Inspector({
         )
       }
       asked={asked}
+      shows={picked.join()}
       onClose={onClose}
     >
       {category ? (
@@ -200,8 +205,9 @@ function SelectionInspector({ month, categories }: { month: Month; categories: C
   return (
     <Stack style={{ gap: 12, padding: '10px 14px' }}>
       <Text className="dd-insp-names">{categories.map((c) => c.name).join(', ')}</Text>
-      <AvailableCard start={t.start} budgeted={t.budgeted} activity={t.activity} available={t.available} />
-      <TotalsCard month={month} ids={categories.map((c) => c.id)} />
+      <AvailableCard start={t.start} budgeted={t.budgeted} activity={t.activity} available={t.available}>
+        <TotalsLines month={month} ids={categories.map((c) => c.id)} />
+      </AvailableCard>
       <CoverCard month={month} categoryIds={categories.map((c) => c.id)} />
       <FillCard month={month} categoryIds={categories.map((c) => c.id)} />
     </Stack>
@@ -230,8 +236,25 @@ function CategoryInspector({ month, category }: { month: Month; category: Catego
         : undefined;
   return (
     <Stack style={{ gap: 12, padding: '10px 14px' }}>
-      <AvailableCard start={start} budgeted={budgeted} activity={activity} available={available} about={about} />
-      <TotalsCard month={month} ids={[category.id]} after={after} />
+      <AvailableCard
+        start={start}
+        budgeted={budgeted}
+        activity={activity}
+        available={available}
+        about={about}
+        pill={
+          <BalancePill
+            available={available}
+            carry={month.categories[category.id]?.[3] === 'carry'}
+            credit={month.categories[category.id]?.[3] === 'credit'}
+            target={progress}
+            cardShort={month.cardShort?.[category.id]}
+            bills={month.bills?.[category.id]}
+          />
+        }
+      >
+        <TotalsLines month={month} ids={[category.id]} after={after} />
+      </AvailableCard>
       {cardId && <CardPanel month={month} categoryId={category.id} cardId={cardId} />}
       <TargetCard month={month} category={category} target={target} progress={progress} />
       <FillCard month={month} categoryId={category.id} />
@@ -247,8 +270,7 @@ function NoteCard({ category }: { category: Category }) {
   const [open, setOpen] = useState(false);
   const note = category.note ?? '';
   return (
-    <section className="dd-insp-card" aria-label="Note">
-      {note && <CardTitle icon="note">Note</CardTitle>}
+    <FoldCard name="Note" icon="note" headless={!note}>
       <Button
         ref={trigger}
         variant="bare"
@@ -273,7 +295,7 @@ function NoteCard({ category }: { category: Category }) {
           onClose={() => setOpen(false)}
         />
       )}
-    </section>
+    </FoldCard>
   );
 }
 
@@ -288,6 +310,8 @@ function AvailableCard({
   available,
   heading,
   about,
+  pill,
+  children,
 }: {
   start: number;
   budgeted: number;
@@ -295,36 +319,47 @@ function AvailableCard({
   available: number;
   heading?: string;
   about?: string;
+  /** One category's Available, in the pill its row has; a sum is plain, as a group's is in the table. */
+  pill?: ReactNode;
+  children?: ReactNode;
 }) {
   const view = useView();
   return (
-    <section className="dd-insp-card" aria-label={heading ?? 'Available'}>
-      {heading && <CardTitle icon="filter">{heading}</CardTitle>}
+    <FoldCard name="Summary" icon={heading ? 'filter' : 'budget'} title={heading}>
       <Line label="Left over from last month" amount={start} />
       <Line label={`${MONEY_WORDS[view.rules ?? 'ynab4'].budgeted} this month`} amount={budgeted} />
       <Line label="Activity" amount={activity} />
-      <Line label="Available" amount={available} strong />
+      {pill ? (
+        <div className="dd-insp-line" data-strong style={{ alignItems: 'center' }}>
+          <span>Available</span>
+          {pill}
+        </div>
+      ) : (
+        <Line label="Available" amount={available} strong />
+      )}
       {about && <Text style={{ color: 'var(--d-muted)' }}>{about}</Text>}
-    </section>
+      {children}
+    </FoldCard>
   );
 }
 
 /**
  * The inspector's two Toolkit for YNAB figures, read from the engine's Month: what the categories it reads (picked, or
- * all when none) are overspent, and what their schedules will do this month, signed as Activity. Shown only when nonzero for upcoming,
- * as Toolkit adds it only for a category with upcoming transactions; total overspent stays, as Toolkit's does, at zero.
+ * all when none) are overspent, and what their schedules will do this month, signed as Activity. Each shown only when
+ * nonzero.
  */
-function TotalsCard({ month, ids, after }: { month: Month; ids: readonly string[]; after?: number }) {
+function TotalsLines({ month, ids, after }: { month: Month; ids: readonly string[]; after?: number }) {
   const view = useView();
   const overspent = overspentTotal(month, ids, view.currency);
   const upcoming = upcomingTotal(month, ids, view.currency);
   const name = monthName(month.month, view.currency.dates, false);
+  if (overspent === 0 && upcoming === 0 && after === undefined) return null;
   return (
-    <section className="dd-insp-card" aria-label="Overspent and upcoming">
-      <Line label="Total overspent" amount={overspent} colored />
+    <div className="dd-insp-part">
+      {overspent !== 0 && <Line label="Total overspent" amount={overspent} colored />}
       {upcoming !== 0 && <Line label={`Upcoming in ${name}`} amount={upcoming} />}
       {after !== undefined && <Line label="Available after upcoming" amount={after} colored />}
-    </section>
+    </div>
   );
 }
 
@@ -366,7 +401,7 @@ function QuickBudgetCard({
         buttons.current.set(name, b);
       }}
       variant="bare"
-      className="dd-insp-pick"
+      className={`dd-insp-pick dd-insp-assign${name === 'underfunded' ? ' dd-insp-lead' : ''}`}
       isDisabled={disabled}
       onPress={onPress}
     >
@@ -378,8 +413,7 @@ function QuickBudgetCard({
     const fills = cellFills(view.months, month.month, categoryId, view.today, currency, month.targets?.[categoryId]);
     const now = month.categories[categoryId]?.[0] ?? 0;
     return (
-      <section className="dd-insp-card" aria-label="Quick budget">
-        <CardTitle icon="bolt">Quick budget</CardTitle>
+      <FoldCard name="Quick budget" icon="bolt">
         {fills.length ? (
           fills.map((f) =>
             button(f.kind, f.label, f.amount, false, () => {
@@ -390,7 +424,7 @@ function QuickBudgetCard({
         ) : (
           <Text className="dd-insp-names">Nothing to fill in.</Text>
         )}
-      </section>
+      </FoldCard>
     );
   }
   // The categories a month's fill reads: those the page lists (hidden ones aside, as YNAB 4's), or the picked among them.
@@ -416,8 +450,7 @@ function QuickBudgetCard({
     setAsking(null);
   };
   return (
-    <section className="dd-insp-card" aria-label="Quick budget">
-      <CardTitle icon="bolt">Quick budget</CardTitle>
+    <FoldCard name="Quick budget" icon="bolt">
       {shortCount > 0 && button('underfunded', TARGET_WORDS.fill, shortBy, false, () => setAsking('underfunded'))}
       {fills.map((f) => {
         const { categories, adds } = fillAdds(view.months, f.kind, month.month, ids, view.today, currency.digits);
@@ -436,7 +469,7 @@ function QuickBudgetCard({
           onCancel={() => setAsking(null)}
         />
       )}
-    </section>
+    </FoldCard>
   );
 }
 
@@ -456,9 +489,8 @@ function CoverCard({ month, categoryIds }: { month: Month; categoryIds: readonly
   if (!overspent.length || !cover) return null;
   const n = overspent.length === 1 ? 'the overspent category' : `the ${overspent.length} overspent categories`;
   return (
-    <section className="dd-insp-card" aria-label="Cover overspending">
-      <CardTitle icon="plus-circle">Cover overspending</CardTitle>
-      <Button ref={trigger} variant="bare" className="dd-insp-pick" onPress={() => setAsking(true)}>
+    <FoldCard name="Cover overspending" icon="plus-circle">
+      <Button ref={trigger} variant="bare" className="dd-insp-pick dd-insp-assign" onPress={() => setAsking(true)}>
         <span>From the others picked</span>
         <Money amount={covered} symbol />
       </Button>
@@ -475,7 +507,7 @@ function CoverCard({ month, categoryIds }: { month: Month; categoryIds: readonly
           onCancel={() => setAsking(false)}
         />
       )}
-    </section>
+    </FoldCard>
   );
 }
 
@@ -516,8 +548,7 @@ function AutoAssignCard({
     if (c) change(c);
   };
   return (
-    <section className="dd-insp-card" aria-label="Auto-Assign">
-      <CardTitle icon="bolt">Auto-Assign</CardTitle>
+    <FoldCard name="Auto-Assign" icon="bolt">
       {options.map((o) => (
         <Button
           key={o.kind}
@@ -525,7 +556,7 @@ function AutoAssignCard({
             buttons.current.set(o.kind, b);
           }}
           variant="bare"
-          className="dd-insp-pick"
+          className={`dd-insp-pick dd-insp-assign${o.kind === 'underfunded' ? ' dd-insp-lead' : ''}`}
           isDisabled={!Object.keys(o.assign).length}
           onPress={() => (categoryId ? apply(o) : setAsking(o))}
         >
@@ -550,7 +581,7 @@ function AutoAssignCard({
           onCancel={() => setAsking(null)}
         />
       )}
-    </section>
+    </FoldCard>
   );
 }
 
@@ -597,13 +628,12 @@ function TargetCard({
         onCancel={() => setEditing(false)}
       />
     ) : (
-      <section className="dd-insp-card" aria-label="Target">
-        <CardTitle icon="target">Target</CardTitle>
+      <FoldCard name="Target" icon="target">
         <Text style={{ color: 'var(--d-muted)' }}>
           How much does {category.name} need? A target says what to budget each month to get there.
         </Text>
         <Button onPress={() => setEditing(true)}>Create target</Button>
-      </section>
+      </FoldCard>
     );
   const snoozed = target.snoozed === month.month;
   const percent = progress?.percent ?? 0;
@@ -614,9 +644,11 @@ function TargetCard({
       ? autoAssignOption('underfunded', { ...autoAssignInputs(view, month.month), categoryIds: [category.id] }, false)
       : undefined;
   const fillChange = fill && autoAssignChange(fill, month.month);
+  // While it falls short, a line that would only say the short amount again is left out.
+  const repeats = (n: number) =>
+    progress?.state === 'underfunded' && currency.sign(roundAmount(n - progress.underfunded, currency.digits)) === 0;
   return (
-    <section className="dd-insp-card" aria-label="Target">
-      <CardTitle icon="target">Target</CardTitle>
+    <FoldCard name="Target" icon="target">
       <Text style={{ fontWeight: 'var(--fw-semibold)' }}>
         {describeTarget(
           target,
@@ -641,7 +673,7 @@ function TargetCard({
               <Text style={{ color: 'var(--d-muted)' }}>{percent}% funded</Text>
             )}
           </div>
-          {target.type !== 'TB' && <Line label="Needed this month" amount={progress.asks} />}
+          {target.type !== 'TB' && !repeats(progress.asks) && <Line label="Needed this month" amount={progress.asks} />}
           {progress.balance === undefined ? (
             <Line label="Funded" amount={progress.funded} />
           ) : (
@@ -653,9 +685,9 @@ function TargetCard({
               />
             </>
           )}
-          <Line label="To go" amount={progress.left} strong />
+          {!repeats(progress.left) && <Line label="To go" amount={progress.left} strong />}
           {fill && fillChange && (
-            <Button onPress={() => change(fillChange)}>
+            <Button variant="primary" onPress={() => change(fillChange)}>
               <span>
                 Assign <Money amount={fill.figure} symbol /> more this month
               </span>
@@ -697,7 +729,7 @@ function TargetCard({
           onCancel={() => setRemoving(null)}
         />
       )}
-    </section>
+    </FoldCard>
   );
 }
 
@@ -914,21 +946,26 @@ function FutureCard({ month }: { month: Month }) {
   );
   if (currency.sign(total) === 0) return null;
   return (
-    <section className="dd-insp-card" aria-label={RULES_WORDS.assignedLater}>
-      <CardTitle icon="calendar">{RULES_WORDS.assignedLater}</CardTitle>
+    <FoldCard name={RULES_WORDS.assignedLater} icon="calendar">
       {later.map((m) => (
         <Line key={m.month} label={monthName(m.month, currency.dates)} amount={m.budgeted} />
       ))}
       <Line label="Total" amount={total} strong />
-    </section>
+    </FoldCard>
   );
 }
 
-/** With no category selected: the month's figures, then its targets, what they ask and what is still short, each short one a way in. */
+/** How many short categories are listed before Show all. */
+const SHORT_SHOWN = 5;
+
+/** With no category selected: the month's figures and what its targets ask, what fills them, then each short one, a way in. */
 function MonthTargets({ month, inView, onPick }: { month: Month; inView?: InView; onPick: (id: string) => void }) {
   const view = useView();
   const all: Category[] = [...view.groups.flatMap((g) => g.categories), ...view.hiddenCategories];
-  const entries = Object.entries(month.targets ?? {});
+  const [allShort, setAllShort] = useState(false);
+  const targets = Object.entries(month.targets ?? {});
+  // Under a filter or search, the targets of what it lists, as the figures above them are.
+  const entries = inView ? targets.filter(([id]) => inView.ids.includes(id)) : targets;
   const need = entries.reduce((n, [, t]) => n + t.asks, 0);
   const short = entries.filter(([, t]) => t.state === 'underfunded');
   const shortBy = short.reduce((n, [, t]) => n + t.underfunded, 0);
@@ -939,6 +976,20 @@ function MonthTargets({ month, inView, onPick }: { month: Month; inView?: InView
   // The month's own figures, the engine's totals for it, so they add up as each category's do.
   // Under a filter or search, the categories it lists, added up (selection.ts pickedTotals), and said so in its heading.
   const viewed = inView && pickedTotals(month, inView.ids, view.currency);
+  const more = (
+    <>
+      <TotalsLines month={month} ids={totalsFor} />
+      {entries.length > 0 && (
+        <div className="dd-insp-part">
+          {/* What the targets ask of this month, added up: not "Needed this month" beside YNAB's "November's Targets", a
+              total YNAB counts differently (its API doesn't say how), which read as a wrong number. */}
+          <Line label="Asked for by targets" amount={need} />
+          {/* Not "Underfunded": Auto-Assign's, below, also covers overspending and what the cards owe. */}
+          <Line label="Still needed" amount={shortBy} />
+        </div>
+      )}
+    </>
+  );
   const summary = viewed ? (
     <AvailableCard
       start={viewed.start}
@@ -946,56 +997,54 @@ function MonthTargets({ month, inView, onPick }: { month: Month; inView?: InView
       activity={viewed.activity}
       available={viewed.available}
       heading={`${inView.name}: ${inView.ids.length} ${inView.ids.length === 1 ? 'category' : 'categories'}`}
-    />
+    >
+      {more}
+    </AvailableCard>
   ) : (
     <AvailableCard
       start={month.remaining - month.budgeted - month.outflows}
       budgeted={month.budgeted}
       activity={month.outflows}
       available={month.remaining}
-    />
+    >
+      {more}
+    </AvailableCard>
   );
-  if (!entries.length)
+  if (!targets.length)
     return (
       <Stack style={{ gap: 12, padding: '10px 14px' }}>
         {summary}
-        <TotalsCard month={month} ids={totalsFor} />
-        {future}
+        {autoAssign}
         <div className="dd-empty dd-empty-small">
           <p>No targets this month.</p>
           <p className="why">
             Click a category’s name to give it one: how much it needs each week, month or year, or by a date.
           </p>
         </div>
-        {autoAssign}
+        {future}
       </Stack>
     );
   return (
     <Stack style={{ gap: 12, padding: '10px 14px' }}>
       {summary}
-      <TotalsCard month={month} ids={totalsFor} />
-      {future}
-      <section className="dd-insp-card" aria-label="Targets this month">
-        <CardTitle icon="target">Targets this month</CardTitle>
-        {/* What the targets ask of this month, added up: not "Needed this month" beside YNAB's "November's Targets", a
-            total YNAB counts differently (its API doesn't say how), which read as a wrong number. */}
-        <Line label="Asked for" amount={need} />
-        {/* Not "Underfunded": Auto-Assign's, below, also covers overspending and what the cards owe. */}
-        <Line label="Still needed" amount={shortBy} strong />
-      </section>
+      {autoAssign}
       {short.length > 0 && (
-        <section className="dd-insp-card" aria-label="Still needed">
-          <CardTitle icon="plus-circle">Still needed</CardTitle>
-          {short.map(([id, t]) => (
+        <FoldCard name="Categories still short" icon="target">
+          {(allShort ? short : short.slice(0, SHORT_SHOWN)).map(([id, t]) => (
             <Button key={id} variant="bare" className="dd-insp-pick" onPress={() => onPick(id)}>
               <span>{all.find((c) => c.id === id)?.name ?? 'A deleted category'}</span>
-              {/* The amount alone, as Auto-Assign's below: the card's heading already says it is still needed. */}
+              {/* The amount alone, as Auto-Assign's above: the card's heading already says it is short. */}
               <Money amount={t.underfunded} symbol />
             </Button>
           ))}
-        </section>
+          {short.length > SHORT_SHOWN && (
+            <Button variant="bare" onPress={() => setAllShort(!allShort)}>
+              {allShort ? 'Show fewer' : `Show all ${short.length}`}
+            </Button>
+          )}
+        </FoldCard>
       )}
-      {autoAssign}
+      {future}
     </Stack>
   );
 }

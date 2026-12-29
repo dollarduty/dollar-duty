@@ -138,13 +138,7 @@ function PickerPopover({
     if (open) setYear(shown.slice(0, 4));
   }, [open, shown]);
   return (
-    <Popover
-      triggerRef={triggerRef}
-      isOpen={open}
-      onOpenChange={setOpen}
-      placement="bottom"
-      shouldCloseOnInteractOutside={(el) => !triggerRef.current?.contains(el)}
-    >
+    <Popover triggerRef={triggerRef} isOpen={open} onOpenChange={setOpen} placement="bottom" toggles>
       <MonthGrid
         month={shown}
         count={count}
@@ -187,6 +181,38 @@ function YearButton({
     >
       {year}
       <Icon name="caret" size={8} style={{ marginInlineStart: 6 }} />
+    </Button>
+  );
+}
+
+/** The strip's Today, after the next arrow: hidden while this month is shown, not gone, so its room is kept. */
+function TodayButton({
+  away,
+  current,
+  strip,
+  onSelect,
+}: {
+  away: boolean;
+  current: string;
+  strip: RefObject<HTMLElement | null>;
+  onSelect: (month: string, reveal?: string) => void;
+}) {
+  return (
+    <Button
+      variant="normal"
+      className="dd-strip-today"
+      data-away={away || undefined}
+      title="This month (0)"
+      onPress={(e) => {
+        onSelect(current, current);
+        // The button hides once pressed: a keyboard's place moves to the month it went to, not to the page's top.
+        if (e.pointerType === 'keyboard' || e.pointerType === 'virtual')
+          requestAnimationFrame(() =>
+            strip.current?.querySelector<HTMLElement>('.dd-strip-month[aria-current]')?.focus(),
+          );
+      }}
+    >
+      Today
     </Button>
   );
 }
@@ -255,10 +281,14 @@ export function MonthStrip({
       const gap = year ? Number.parseFloat(getComputedStyle(year).marginInlineEnd) || 0 : 0;
       // As the roomier forms draw them, whichever is drawn now, so the form never feeds back into the measure.
       const saved = nav.dataset.form === 'tight' ? STRIP_TIGHT_SAVES : 0;
-      const today = Math.ceil(nav.querySelector(':scope > .dd-strip-today')?.getBoundingClientRect().width ?? 0);
+      // Today with its margin after the next arrow, so both are counted, and left out of the least (tight) together.
+      const button = nav.querySelector(':scope > .dd-strip-today');
+      const buttonGap = button ? Number.parseFloat(getComputedStyle(button).marginInlineStart) || 0 : 0;
+      const today = Math.ceil(button ? width(button) + buttonGap : 0);
       const fixed = Math.ceil(
         saved +
           gap +
+          buttonGap +
           nav.offsetWidth -
           nav.clientWidth +
           [
@@ -364,23 +394,7 @@ export function MonthStrip({
       >
         <Icon name="chevron-right" size={14} />
       </Button>
-      {/* Hidden, not gone: see above. */}
-      <Button
-        variant="bare"
-        className="dd-strip-today"
-        data-away={away || undefined}
-        title="This month (0)"
-        onPress={(e) => {
-          onSelect(current, current);
-          // The button hides once pressed: a keyboard's place moves to the month it went to, not to the page's top.
-          if (e.pointerType === 'keyboard' || e.pointerType === 'virtual')
-            requestAnimationFrame(() =>
-              strip.current?.querySelector<HTMLElement>('.dd-strip-month[aria-current]')?.focus(),
-            );
-        }}
-      >
-        Today
-      </Button>
+      <TodayButton away={away} current={current} strip={strip} onSelect={onSelect} />
       <PickerPopover
         triggerRef={picker}
         shown={first}

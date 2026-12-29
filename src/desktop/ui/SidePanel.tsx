@@ -3,7 +3,7 @@
 // (a title, a line under it, any actions, ✕), its scrolling body, and its edge, which drags it wider
 // or narrower (PanelEdge.tsx). Both share one width, kept in this browser, so the panel keeps its size whichever it
 // shows. ✕ or Escape shuts it; a new ask brings focus to its title, so the keyboard is where the eyes went.
-import { type ReactNode, useEffect, useRef, useSyncExternalStore } from 'react';
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
 import { SIDE_PANEL_WIDTH_KEY, storedPanelWidth } from '../model/side-panel-width';
 import { IconButton, Stack } from '../kit';
 import { PanelEdge } from './PanelEdge';
@@ -51,6 +51,7 @@ export function SidePanel({
   subtitle,
   actions,
   asked,
+  shows,
   onClose,
   children,
 }: {
@@ -64,6 +65,8 @@ export function SidePanel({
   actions?: ReactNode;
   /** Counts up with each ask while open; each brings focus to the title. */
   asked: number;
+  /** What it is about: when this changes, its body starts from the top again. */
+  shows?: string;
   onClose: () => void;
   children: ReactNode;
 }) {
@@ -74,6 +77,10 @@ export function SidePanel({
   useEffect(() => {
     if (asked) head.current?.focus();
   }, [asked]);
+  const body = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (shows !== undefined && body.current) body.current.scrollTop = 0;
+  }, [shows]);
   return (
     <aside
       className={`dd-panel ${className}`}
@@ -96,11 +103,11 @@ export function SidePanel({
           <span>{subtitle}</span>
         </Stack>
         {actions}
-        <IconButton icon="close" label={`Close ${label.toLowerCase()}`} size={12} onPress={onClose} />
+        <IconButton icon="close" label={`Close ${label.toLowerCase()}`} size={14} onPress={onClose} />
       </div>
       {/* Its scrollbar is its own, not the page's: marked, so the title bar's controls stay put as it comes and goes
           (scrollbar-inset.ts). */}
-      <div className="dd-panel-body" data-scrollbar-in-padding>
+      <div ref={body} className="dd-panel-body" data-scrollbar-in-padding>
         {children}
       </div>
     </aside>

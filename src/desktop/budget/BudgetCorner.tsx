@@ -32,8 +32,8 @@ interface CornerProps {
 
 /**
  * Two lines with a line between: the filter's chips on the first, those that don't fit going into More; under it Add
- * group, Undo, Redo and Recent Moves at the start and the search's icon at the end. An open search takes the second line,
- * a quiet pill. On a short window the corner scrolls away with the cards.
+ * group, Undo, Redo and Recent Moves at the start and the search's icon at the end. An open search takes what room the
+ * second line has, a quiet field. On a short window the corner scrolls away with the cards.
  */
 export function BudgetCorner({
   list,
@@ -163,13 +163,13 @@ export function BudgetCorner({
               placeholder="Search categories"
               suggest={false}
               width="100%"
-              pill
+              corner
               onDismiss={find.foldSearch}
             />
             <span className="dd-corner-search-close">
               <Tooltip text="Close search">
                 <Button variant="bare" className="dd-tool" aria-label="Close search" onPress={find.foldSearch}>
-                  <Icon name="close" size={10} />
+                  <Icon name="close" size={12} />
                 </Button>
               </Tooltip>
             </span>
@@ -184,6 +184,12 @@ export function BudgetCorner({
               style={{ '--dd-search-was': `${find.foldedFrom}px` } as CSSProperties}
               onPress={find.openSearch}
             >
+              {find.foldedFrom > 0 && (
+                <span className="dd-corner-find-ghost" aria-hidden="true">
+                  <span>{find.foldedWords}</span>
+                  <Icon name="close" size={12} />
+                </span>
+              )}
               <Icon name="search" size={16} />
             </Button>
           </Tooltip>

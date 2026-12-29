@@ -170,7 +170,6 @@
   --d-p-bar-stripe: oklch(91% 0.043 25.1);
   --d-v-wash: oklch(93% 0.028 281.5);
   --d-f-page: oklch(100% 0 0);
-  --d-f-band: oklch(97.5% 0.005 258.3);
   --d-f-side-hover: oklch(95.9% 0.003 67.8);
   --d-f-line: oklch(94.4% 0.003 67.8);
   --d-f-card-line: oklch(92% 0.006 239.8);
@@ -199,8 +198,8 @@
   /* Roles: light-dark(the light theme's step, the dark theme's). */
 
   /* Surfaces: the page, the sidebar beside it, a card on the page, a band, the budget's group rows, a row under the
-     pointer, the sidebar's hover and the chosen page. Light is white cards on a pale cool-grey page, with bands of that
-     grey, fainter group rows, cool grey lines (the f ramp, palette.ts desktopFrame) and a navy sidebar; dark is
+     pointer, the sidebar's hover and the chosen page. Light is white cards on a pale cool-grey page, with bands and
+     group rows of that grey, cool grey lines (the f ramp, palette.ts desktopFrame) and a navy sidebar; dark is
      midnight navy: the page, sidebar and cards one darkness, bands and lines a step over it, at about the lightness of
      the phone's greys. --d-side-hover and --d-nav-active are the page's own hover and chosen fills (a bare button, the
      month strip); the sidebar's are --d-side-row and -chosen. */
@@ -208,8 +207,8 @@
   --d-side: light-dark(var(--d-b-side), var(--d-i-18));
   --d-card: light-dark(var(--d-n-white), var(--d-i-18));
   --d-band: light-dark(var(--d-c-page), var(--d-i-26));
-  /* A group's row in the budget's table: lighter than the band in light, so it stays quieter than the money. */
-  --d-group-band: light-dark(var(--d-f-band), var(--d-i-26));
+  /* A group's row in the budget's table: a band, a clear step off the rows in both themes. */
+  --d-group-band: var(--d-band);
   /* A register's Scheduled Transactions group: its heading on YNAB web's warm beige (measured, #f3eee2) and each
      schedule on the band; dark lifts the heading a step over the band. */
   --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-i-31));
@@ -243,7 +242,10 @@
   --d-card-line: light-dark(var(--d-f-card-line), var(--d-u-31));
   --d-line: light-dark(var(--d-f-card-line), var(--d-u-31));
   --d-chip: var(--d-card);
-  --d-chip-line: light-dark(var(--d-c-chip-line), var(--d-u-44));
+  /* A chip's edge is the card line shaded a little toward the text in light; dark takes its own step unmixed. */
+  --d-chip-edge: light-dark(var(--d-f-card-line), var(--d-u-44));
+  --d-chip-shade: light-dark(var(--d-c-text), var(--d-u-44));
+  --d-chip-line: color-mix(in oklab, var(--d-chip-edge) 88%, var(--d-chip-shade));
   --d-input-line: var(--d-chip-line);
   /* A scrollbar's thumb (the budget's rows): a chip's edge, quiet on the page and seen in both themes. */
   --d-scroll-thumb: var(--d-chip-line);
@@ -300,7 +302,7 @@
      The same grey as an unassigned Assigned figure, so every column's zeros match. */
   --d-zero-text: var(--d-text-2);
   /* The dotted rules between a month's columns: a row line's colour, so the grid reads as rows (light only). */
-  --d-col-rule: light-dark(var(--d-c-line), var(--d-u-31));
+  --d-col-rule: light-dark(var(--d-f-card-line), var(--d-u-31));
   --d-inflow: light-dark(var(--d-g-48), var(--d-g-84));
   --d-on-inflow: light-dark(var(--d-n-white), var(--d-g-18));
   /* The register's cleared mark and reconciled padlock: a step lighter than inflow in light and a step dimmer in dark,
@@ -400,7 +402,6 @@
     --d-side: Canvas;
     --d-card: Canvas;
     --d-band: Canvas;
-    --d-group-band: Canvas;
     --d-scheduled-head: Canvas;
     --d-scheduled-row: Canvas;
     --d-hover: Canvas;
@@ -419,6 +420,8 @@
     --d-side-focus: Highlight;
     --d-card-line: CanvasText;
     --d-line: CanvasText;
+    --d-chip-edge: CanvasText;
+    --d-chip-shade: CanvasText;
     --d-chip-line: CanvasText;
     --d-mark: Highlight;
     --d-text: CanvasText;

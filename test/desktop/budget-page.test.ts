@@ -131,6 +131,8 @@ describe('the corner', () => {
     expect($('.dd-corner input[type="search"]')).toBeNull();
     expect($('tr[data-category-row="C2"]')).not.toBeNull();
     expect($('.dd-corner-find')?.style.getPropertyValue('--dd-search-was')).toBe('240px');
+    // What was typed goes with the shrinking field, unread.
+    expect($('.dd-corner-find [aria-hidden="true"]:not(svg)')?.textContent).toBe('rent');
     expect(document.activeElement).toBe($('.dd-corner-find'));
     // The icon is in the pinned header: a focus that scrolls moved the table up each time.
     expect(given).toEqual([[{ preventScroll: true }]]);

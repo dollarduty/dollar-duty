@@ -624,7 +624,7 @@ export function deriveDesktop(p: Palette): Tokens {
   t.set('--d-n-white', step(lch(white)));
   for (const [what, lift] of Object.entries(DARK_LIFT))
     t.set(`--d-n-${what}`, step(clip([Math.min(1, a.navy[0] + lift), navyC, navyH, 1])));
-  const light = [g.page, g.band, g.hover, g.chosen, white, F.band, F.sideHover];
+  const light = [g.page, g.band, g.hover, g.chosen, white, F.sideHover];
   named('c', {
     ...g,
     text: text('desktop text', g.text, light),
@@ -636,7 +636,7 @@ export function deriveDesktop(p: Palette): Tokens {
     ...lime,
     pillInk: text('a green pill', lime.pillInk, [lime.pill]),
     pillInkDark: text('a green pill in dark', lime.pillInkDark, [lime.bar]),
-    pillText: text('a green figure', lime.pillText, [white, F.band, lime.atb]),
+    pillText: text('a green figure', lime.pillText, [white, lime.atb]),
   });
   named('y', {
     ...yellow,

@@ -68,7 +68,7 @@ export function HelpMenu({ page }: { page: string }) {
           aria-haspopup="menu"
           aria-expanded={open}
           aria-keyshortcuts="?"
-          onPress={() => setOpen(true)}
+          onPress={() => setOpen(!open)}
         />
       </Tooltip>
       <Popover
@@ -77,6 +77,7 @@ export function HelpMenu({ page }: { page: string }) {
         onOpenChange={setOpen}
         placement="bottom end"
         style={{ minWidth: 200 }}
+        toggles
       >
         <Menu
           label={HELP_WORDS.help}

@@ -80,6 +80,82 @@ export const GroupBoxMixedClears: Story = {
   },
 };
 
+const found = (root: ParentNode, selector: string) =>
+  waitFor(() => {
+    const el = root.querySelector<HTMLElement>(selector);
+    if (!el) throw new Error(`no ${selector}`);
+    return el;
+  });
+/** The background of an element given none, as the browser says it. */
+function noFill(doc: Document): string {
+  const bare = doc.body.appendChild(doc.createElement('i'));
+  const fill = getComputedStyle(bare).backgroundColor;
+  bare.remove();
+  return fill;
+}
+/** What `read` says of a month's figure drawn with `tone` (pos, zero or neg), then drawn as it was. */
+function toned<T>(figure: HTMLElement, tone: string, read: (el: HTMLElement) => T): T {
+  const was = figure.className;
+  figure.classList.remove('pos', 'zero', 'neg');
+  figure.classList.add(tone);
+  const said = read(figure);
+  figure.className = was;
+  return said;
+}
+
+/** As the months go by, every date is as wide as the next and a figure as tall whatever its sign, so nothing shifts; a
+ *  month gone by keeps a box at rest; and Today stands clear of the next month's arrow. */
+export const MonthCardsHoldStill: Story = {
+  render: desktopAt({ hash: '#/budget', months: 3 }),
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const body = within(doc.body);
+    await found(doc, '.dd-month-card[data-month] .dd-atb-figure');
+    const next = body.getByRole('button', { name: 'Next month' }).getBoundingClientRect();
+    const today = (await found(doc, '.dd-strip-today')).getBoundingClientRect();
+    await expect(today.left - next.right).toBeGreaterThan(1);
+    const widths = new Set<number>();
+    for (let i = 0; i < 12; i++) {
+      for (const date of doc.querySelectorAll('.dd-month-card[data-month] .dd-month-date'))
+        widths.add(Math.round(date.getBoundingClientRect().width));
+      await userEvent.click(body.getByRole('button', { name: 'Previous month' }));
+    }
+    await expect([...widths]).toHaveLength(1);
+    const past = await found(doc, ".dd-month-head[data-tense='past'] .dd-atb-figure");
+    const heights = ['pos', 'zero', 'neg'].map((tone) =>
+      toned(past, tone, (el) => Math.round(el.getBoundingClientRect().height)),
+    );
+    await expect(new Set(heights).size).toBe(1);
+    await expect(toned(past, 'pos', (el) => getComputedStyle(el).backgroundColor)).not.toBe(noFill(doc));
+  },
+};
+export const MonthCardsHoldStillDark: Story = { ...MonthCardsHoldStill, globals: { theme: 'dark' } };
+
+/** The inspector's ✕ is centred on its title and the line under it; and only an option that can be pressed has a bar. */
+export const InspectorCloseAndBars: Story = {
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    await userEvent.click(await found(doc, 'tr[data-category-row] .dd-name'));
+    const panel = await found(doc, 'aside.dd-inspector');
+    const middle = (el: Element) => el.getBoundingClientRect().top + el.getBoundingClientRect().height / 2;
+    const close = within(panel).getByRole('button', { name: 'Close inspector' });
+    const titles = await found(panel, '.dd-panel-head > :first-child');
+    await expect(Math.abs(middle(close) - middle(titles))).toBeLessThan(1.5);
+    // The month's options: there whatever the category's history is.
+    await userEvent.click(within(panel).getByRole('button', { name: 'All targets' }));
+    const option = await found(panel, '.dd-insp-assign');
+    const off = option.hasAttribute('data-disabled');
+    const fill = (disabled: boolean) => {
+      option.toggleAttribute('data-disabled', disabled);
+      return getComputedStyle(option).backgroundColor;
+    };
+    const [pressable, unpressable] = [fill(false), fill(true)];
+    fill(off);
+    await expect(unpressable).toBe(noFill(doc));
+    await expect(pressable).not.toBe(noFill(doc));
+  },
+};
+
 export const InspectorCreatesATarget: Story = {
   play: async ({ canvasElement }) => {
     const name = await waitFor(() =>

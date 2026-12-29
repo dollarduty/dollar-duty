@@ -16,7 +16,7 @@ const LONGER: Record<string, number> = {
   'src/desktop/app/BudgetChooser.tsx BudgetChooser': 225,
   'src/desktop/app/ImportBudget.tsx ChooseSource': 242,
   'src/desktop/app/Notifications.tsx Notifications': 262,
-  'src/desktop/app/Reading.tsx Skeleton': 330,
+  'src/desktop/app/Reading.tsx Skeleton': 320,
   'src/desktop/app/SettingsWindow.tsx Cards': 235,
   'src/desktop/budget/BudgetedCell.tsx BudgetedCell': 212,
   'src/desktop/model/income-breakdown.ts incomeBreakdown': 219,

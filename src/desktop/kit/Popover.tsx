@@ -9,7 +9,12 @@
 import { type ComponentPropsWithoutRef, type RefObject, useCallback, useContext, useEffect, useRef } from 'react';
 import { Popover as AriaPopover, OverlayTriggerStateContext, PopoverContext } from 'react-aria-components';
 
-type Props = Omit<ComponentPropsWithoutRef<typeof AriaPopover>, 'className'> & { className?: string; modal?: boolean };
+type Props = Omit<ComponentPropsWithoutRef<typeof AriaPopover>, 'className'> & {
+  className?: string;
+  modal?: boolean;
+  /** Its trigger opens and shuts it: a press there is left to the trigger, or the card would shut and open again. */
+  toggles?: boolean;
+};
 
 /** An open light card: its element, the control that opened it, and how to close it. Oldest first. */
 type Layer = { el: HTMLElement; trigger: () => Element | null | undefined; close: () => void };
@@ -92,7 +97,14 @@ function LightPopover(props: ComponentPropsWithoutRef<typeof AriaPopover>) {
   return <AriaPopover {...props} isNonModal ref={ref} />;
 }
 
-export function Popover({ className, placement = 'bottom end', offset = 2, modal = false, ...props }: Props) {
+export function Popover({
+  className,
+  placement = 'bottom end',
+  offset = 2,
+  modal = false,
+  toggles = false,
+  ...props
+}: Props) {
   // One never opened draws nothing: a table has several in every row, and react-aria's costs as much shut as open. Once
   // opened it stays, so it can fade as it shuts.
   const opened = useRef(false);
@@ -103,6 +115,9 @@ export function Popover({ className, placement = 'bottom end', offset = 2, modal
     placement,
     offset,
     ...props,
+    ...(toggles && {
+      shouldCloseOnInteractOutside: (el: Element) => !props.triggerRef?.current?.contains(el),
+    }),
     className: className ? `k-popover ${className}` : 'k-popover',
   };
   // A card given isNonModal (the import tour) stays open until its own buttons close it.
