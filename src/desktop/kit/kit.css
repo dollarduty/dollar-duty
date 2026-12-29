@@ -110,7 +110,7 @@
 }
 
 /* Chips: one choice of a few (Chips.tsx), and a chip that opens a menu (a Button with .k-chip). A pill with a hairline;
-   the chosen one filled with the hairline's own tint (navy in light, sage in dark), its fill growing in. Colours never animate, only the fill's scale
+   the chosen one filled with the hairline's own tint (lavender in light, periwinkle in dark), its fill growing in. Colours never animate, only the fill's scale
    and opacity. */
 .k-chips {
   display: flex;
@@ -208,7 +208,7 @@
   box-sizing: border-box;
   border-radius: var(--d-radius-pill);
   /* A step darker than a band: the chips and buttons it sits on are white (a card in dark), where --d-band all but vanished. */
-  background: light-dark(var(--d-f-card-line), var(--d-n-edge));
+  background: light-dark(var(--d-f-card-line), var(--d-u-31));
   color: var(--d-text-2);
   font-size: var(--fs-caption);
   font-weight: var(--fw-semibold);

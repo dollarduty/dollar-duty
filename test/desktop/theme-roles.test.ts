@@ -75,8 +75,8 @@ describe('the rules catch the looks they were written against', () => {
       expect.arrayContaining(['pressable is a colour', 'pressable is not text']),
     );
   });
-  it("the dark lavender picked row is not the dark sidebar's chosen sage", () => {
-    expect(at({ '--d-pick-bg': step('oklch(33.6% 0.065 277.6)') })).toContain("chosen is the sidebar's chosen colour");
+  it("a sage picked row is not the dark sidebar's chosen periwinkle", () => {
+    expect(at({ '--d-pick-bg': step('oklch(31% 0.028 141.5)') })).toContain("chosen is the sidebar's chosen colour");
   });
   it("the old orange accent's peach pick sits on a warning's fill", () => {
     expect(

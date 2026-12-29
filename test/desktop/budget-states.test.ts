@@ -1,5 +1,5 @@
 // A picked row on the Plan screen, measured against YNAB's (2026-11-28): the tint alone marks it, and the pointer deepens
-// it. Its text reads in both, and the tint is not the hue of an overspent pill or of the accent.
+// it. Its text reads in both, and the tint is not the hue of an overspent or amber pill.
 import { describe, expect, it } from 'vitest';
 import { definitions, parse, parseSelectors, readStyles, type Rule, resolveTokens } from '../support/css.mjs';
 import { over, ratio, rgba, scheme } from '../support/contrast';
@@ -54,11 +54,10 @@ for (const theme of ['light', 'dark'] as const)
       const h = max === R ? ((G - B) / d) % 6 : max === G ? (B - R) / d + 2 : (R - G) / d + 4;
       return (h * 60 + 360) % 360;
     };
-    // Light: YNAB's lavender wash. Dark: the sidebar's chosen sage (look.css), green well apart from the accent.
-    const [lo, hi, what] = theme === 'light' ? [200, 290, 'a blue-violet'] : [80, 170, 'a sage green'];
-    it(`is ${what}, well apart from the red, amber and accent hues`, () => {
+    // Lavender in light, a deep periwinkle in dark: both of the accent's family (look.css).
+    it('is a blue-violet, well apart from the red and amber hues', () => {
       const h = hue(rgba('--d-pick-bg', t));
-      expect(h).toBeGreaterThan(lo);
-      expect(h).toBeLessThan(hi);
+      expect(h).toBeGreaterThan(200);
+      expect(h).toBeLessThan(290);
     });
   });

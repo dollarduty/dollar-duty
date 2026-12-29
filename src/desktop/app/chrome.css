@@ -667,8 +667,9 @@ button.dd-side-add:focus-visible {
      sharp, and its middle is the bar's. */
   height: 37px;
   /* A hairline under the bar, so the frame's controls read apart from the page and the side panel's top edge carries
-     on across it. The cards' line, not --d-line: on the light page --d-line is all but the page's own colour. */
+     on across it. The bar is white in light; in dark it shows the page. */
   border-bottom: 1px solid var(--d-card-line);
+  background-color: light-dark(var(--d-card), transparent);
   /* 12px at each end, and every control at either end has 8px inside it, so the first control's word starts and
      Sync's word ends where the page's content does (20px in); past the page's scrollbar at the end, as the content is. */
   padding-inline: 12px calc(12px + var(--dd-scrollbar, 0px));

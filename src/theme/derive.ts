@@ -203,7 +203,7 @@ function phoneTheme(p: Palette, theme: Theme, more: boolean): Tokens {
   const fill = light ? at(dk.band, 0.511, 1.88) : at(navy, 0.668, 1.09);
   const fillSecondary = alpha(fill, light ? 0.18 : 0.3);
   const fillTertiary = alpha(fill, light ? 0.11 : 0.18);
-  const tintSoft = light ? mix(WHITE, accent, 0.17) : mix(raised, sage, 0.16); // dark picks in Note Sage, as the desktop's does
+  const tintSoft = light ? mix(WHITE, accent, 0.17) : mix(raised, sage, 0.16); // dark picks in Note Sage
 
   // Text.
   const label = solve('label', (L) => at(ink, L), ink[0], away, [
@@ -460,7 +460,7 @@ function phoneTheme(p: Palette, theme: Theme, more: boolean): Tokens {
   // Ready to Assign's box: in light new YNAB's own lime, paler than a pill's; in dark the green pill's fill.
   set('--pr-box-lime', light ? lch(lime.atb) : posBg);
   set('--pr-atb-bg', 'var(--pr-box-lime)');
-  // A zero Available: in light new YNAB's warm beige (the desktop's zero pill); in dark the grey fill.
+  // A zero Available: in light new YNAB's warm beige; in dark the grey fill.
   set('--pr-zero-bg', light ? lch(p.fixed.desktopFrame.scheduledHead) : 'var(--ios-fill)');
   set('--pr-atb-fg', light ? label : 'var(--pr-pos-fg)');
   set('--ios-glass-on', light ? tintSoft : alpha(cream, 0.1));

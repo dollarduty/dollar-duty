@@ -39,6 +39,7 @@ const SURFACES = [
     '--d-card',
     '--d-card',
     '--d-band',
+    '--d-group-band',
     '--d-accent-soft',
     '--d-selected',
     '--d-pick-bg',
@@ -113,6 +114,20 @@ const DESKTOP = 'src/desktop/theme.css';
 /** The pills and the primary button: their text on their own fill (a pill's is --dd-pill, which .dd-avail paints), both themes. */
 describe("the Budget page's pills read", () => {
   const check = listed('every one holds');
+  // A met target's mark is a disc in the pill's ink with its tick cut out of it (BalancePill.tsx TargetMark): the tick
+  // is a symbol, so 3:1 on the disc (WCAG 1.4.11). Cut in the card's colour it vanished in dark, where both are dark.
+  check("a met target's tick shows on its disc, in every pill and both themes", () => {
+    const source = readFileSync(`${ROOT}src/desktop/budget/BalancePill.tsx`, 'utf8');
+    const tick = /stroke="var\((--[\w-]+)\)"/.exec(source)?.[1] ?? '';
+    for (const theme of ['light', 'dark'] as const)
+      for (const kind of ['pos', 'zero', 'under']) {
+        const t = desktop[theme];
+        const selector = `.dd-avail.${kind}`;
+        const paint = tick === '--dd-pill' ? drawn(DESKTOP, selector, '--dd-pill') : tick;
+        const disc = rgba(drawn(DESKTOP, selector, 'color'), t);
+        expect(ratio(rgba(paint, t), disc), `${kind}, ${theme}`).toBeGreaterThanOrEqual(3);
+      }
+  });
   const pairs: [string, string][] = [
     // An overspent Available is a pill, and a positive one too (lime in light; in dark its fill is the card's, below).
     ['.dd-avail.neg', 'an overspent Available pill'],

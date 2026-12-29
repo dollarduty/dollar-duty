@@ -1,7 +1,8 @@
 // A category's progress bar matches new YNAB's, measured off app.ynab.com on 2026-12-11 (.ynab-new-budget-bar-v2):
 // 4px high with round ends, a warm beige track rgb(243,238,226) ringed 1px in rgb(236,231,218), a funded fill
 // rgb(119,186,33), an underfunded one rgb(246,201,29), spending in each one's paler tint with a 1-in-6px stripe, an
-// overspent fill rgb(191,46,59), and a weekly target's weeks 4px apart. The same on phone and desktop.
+// overspent fill rgb(191,46,59), and a weekly target's weeks 4px apart. The fills are the same on phone and desktop;
+// the desktop's light track is its page's cool grey instead, with no second shade in it, and the phone keeps the beige.
 import { describe, expect, it } from 'vitest';
 import { parseColour, rgbaToOklch } from '../../src/theme/colour';
 import { derivePhone } from '../../src/theme/derive';
@@ -18,9 +19,12 @@ const rootDecls = new Map(
     r.declarations.map((d) => [d.prop, d.value] as const),
   ),
 );
-/** A desktop role's light side, as the ramp step it names. */
-const lightSide = (role: string) => {
-  const m = /^light-dark\(var\((--[\w-]+)\),/.exec(rootDecls.get(role) ?? '');
+/** A desktop role's light side, as the ramp step it names; a role that is another's name follows it. */
+const lightSide = (role: string): string | undefined => {
+  const value = rootDecls.get(role) ?? '';
+  const alias = /^var\((--[\w-]+)\)$/.exec(value);
+  if (alias) return lightSide(alias[1]);
+  const m = /^light-dark\(var\((--[\w-]+)\),/.exec(value);
   return m ? rootDecls.get(m[1]) : undefined;
 };
 const near = (a: string | null | undefined, b: string) => {
@@ -39,10 +43,12 @@ const near = (a: string | null | undefined, b: string) => {
 const phone = resolveTokens(Object.fromEntries(derivePhone(PALETTE).light));
 
 describe("the category bar matches nYNAB's", () => {
-  it("paints YNAB's colours in light", () => {
+  it("paints YNAB's fills in light, on a desktop track of one even grey, what a target still needs included", () => {
+    for (const role of ['--d-bar-track', '--d-bar-ring', '--d-bar-needed'])
+      expect(lightSide(role), role).toBe(lightSide('--d-page'));
+    expect(near(phone['--pr-bar-track'], '#f3eee2')).toBeLessThan(0.01);
+    expect(near(phone['--pr-bar-ring'], '#ece7da')).toBeLessThan(0.01);
     const pairs: [string, string, string][] = [
-      ['--d-bar-track', '--pr-bar-track', '#f3eee2'],
-      ['--d-bar-ring', '--pr-bar-ring', '#ece7da'],
       ['--d-bar-spent', '--pr-bar-fill', '#77ba21'],
       ['--d-bar-spent-soft', '--pr-bar-spent', '#aee865'],
       ['--d-bar-short', '--pr-bar-short', '#f6c91d'],

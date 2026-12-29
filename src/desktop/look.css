@@ -1,10 +1,10 @@
 /*
  * The desktop's design tokens: the only file in the desktop that writes a colour. In light, a
- * nYNAB user's frame: a navy sidebar, a white page and cards with warm stone-grey bands and lines,
- * lime and salmon money pills; in dark, Ink Black. Thin progress lines and one accent for all you can press: navy in
+ * nYNAB user's frame: a navy sidebar, white cards on a pale cool-grey page with cool grey lines,
+ * lime and salmon money pills; in dark, midnight navy. Thin progress lines and one accent for all you can press: navy in
  * light, a periwinkle in dark (full enough in colour not to pass for text). Duty Orange for warnings in light, amber in dark; dark's red figures
  * sit on their pill, apart from the accent. What is chosen (a picked row, a selected one, a chip that is on) is lavender
- * in light and Note Sage in dark, as each theme's sidebar marks its chosen page.
+ * in light and a deep periwinkle on night navy in dark, as each theme's sidebar marks its chosen page.
  * test/desktop/theme-roles.test.ts holds these apart, and the Desktop/Theme roles story shows them. Desktop
  * only: the phone keeps its tokens (src/styles/tokens-shared.css); the words stay the same in both.
  *
@@ -170,10 +170,10 @@
   --d-p-bar-stripe: oklch(91% 0.043 25.1);
   --d-v-wash: oklch(93% 0.028 281.5);
   --d-f-page: oklch(100% 0 0);
-  --d-f-band: oklch(97.4% 0.003 67.8);
+  --d-f-band: oklch(97.5% 0.005 258.3);
   --d-f-side-hover: oklch(95.9% 0.003 67.8);
   --d-f-line: oklch(94.4% 0.003 67.8);
-  --d-f-card-line: oklch(92% 0.005 78.3);
+  --d-f-card-line: oklch(92% 0.006 239.8);
   --d-f-scheduled-head: oklch(95% 0.017 88);
   --d-viz-0: light-dark(oklch(82.8% 0.023 87.2), oklch(48.5% 0.017 264.4));
   --d-viz-1: light-dark(oklch(57.5% 0.163 255.4), oklch(62.2% 0.161 255.1));
@@ -198,27 +198,30 @@
 
   /* Roles: light-dark(the light theme's step, the dark theme's). */
 
-  /* Surfaces: the page, the sidebar beside it, a card on the page, a band, a row under the pointer, the sidebar's hover
-     and the chosen page (a quiet sage in dark). Light is one white sheet: a white page and white cards, warm stone-grey
-     bands and lines (the f ramp, palette.ts desktopFrame) and a navy sidebar; dark is Ink Black, in the phone's own greys (derive.ts): the page, the cards a step over it. --d-side-hover and --d-nav-active are the
-     page's own hover and chosen fills (a bare button, the month strip); the sidebar's are --d-side-row and -chosen. */
-  --d-page: light-dark(var(--d-f-page), var(--d-n-page));
-  --d-side: light-dark(var(--d-b-side), var(--d-n-side));
-  --d-card: light-dark(var(--d-n-white), var(--d-n-card));
-  --d-band: light-dark(var(--d-f-band), var(--d-n-band));
-  /* A register's Scheduled Transactions group, as YNAB web draws it (measured): its heading on a warm beige
-     band (#f3eee2) and each schedule on the frame's band (YNAB's #f8f6f2), a step apart; dark lifts the heading a step
-     over the band. */
-  --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-n-line));
+  /* Surfaces: the page, the sidebar beside it, a card on the page, a band, the budget's group rows, a row under the
+     pointer, the sidebar's hover and the chosen page. Light is white cards on a pale cool-grey page, with bands of that
+     grey, fainter group rows, cool grey lines (the f ramp, palette.ts desktopFrame) and a navy sidebar; dark is
+     midnight navy: the page, sidebar and cards one darkness, bands and lines a step over it, at about the lightness of
+     the phone's greys. --d-side-hover and --d-nav-active are the page's own hover and chosen fills (a bare button, the
+     month strip); the sidebar's are --d-side-row and -chosen. */
+  --d-page: light-dark(var(--d-c-page), var(--d-u-18));
+  --d-side: light-dark(var(--d-b-side), var(--d-i-18));
+  --d-card: light-dark(var(--d-n-white), var(--d-i-18));
+  --d-band: light-dark(var(--d-c-page), var(--d-i-26));
+  /* A group's row in the budget's table: lighter than the band in light, so it stays quieter than the money. */
+  --d-group-band: light-dark(var(--d-f-band), var(--d-i-26));
+  /* A register's Scheduled Transactions group: its heading on YNAB web's warm beige (measured, #f3eee2) and each
+     schedule on the band; dark lifts the heading a step over the band. */
+  --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-i-31));
   --d-scheduled-row: var(--d-band);
-  --d-hover: light-dark(var(--d-c-hover), var(--d-n-side));
-  --d-side-hover: light-dark(var(--d-f-side-hover), var(--d-n-band));
-  --d-nav-active: light-dark(var(--d-c-chosen), var(--d-s-31));
+  --d-hover: light-dark(var(--d-c-hover), var(--d-i-26));
+  --d-side-hover: light-dark(var(--d-v-wash), var(--d-i-26));
+  --d-nav-active: light-dark(var(--d-i-90), var(--d-b-hover));
   /* The sidebar: nYNAB's navy in light, with cream text, a lighter navy under the pointer and on the chosen page, and the
-     chosen page's icon in a light orange; dark keeps the page's own (its text, hover and sage). */
-  --d-side-row: light-dark(var(--d-b-hover), var(--d-n-band));
-  --d-side-chosen: light-dark(var(--d-b-chosen-lift), var(--d-s-36));
-  --d-side-line: light-dark(var(--d-b-line), var(--d-n-line));
+     chosen page's icon in a light orange; dark is that navy at night. */
+  --d-side-row: light-dark(var(--d-b-hover), var(--d-i-26));
+  --d-side-chosen: light-dark(var(--d-b-chosen-lift), var(--d-b-chosen));
+  --d-side-line: light-dark(var(--d-b-line), var(--d-u-31));
   --d-side-text: light-dark(var(--d-n-97), var(--d-n-97));
   --d-side-text-2: light-dark(var(--d-n-89), var(--d-n-84));
   /* A command in the sidebar (Add account, a fold arrow, the pencil): the accent, but in light, where the accent is the
@@ -237,10 +240,10 @@
      text; dark's is the accent's own. */
   --d-side-focus: light-dark(var(--d-n-97), var(--d-u-68));
   /* Lines: a card's edge, the light line between rows inside it, a chip's and a field's edge. */
-  --d-card-line: light-dark(var(--d-f-card-line), var(--d-n-line));
-  --d-line: light-dark(var(--d-f-line), var(--d-n-line));
+  --d-card-line: light-dark(var(--d-f-card-line), var(--d-u-31));
+  --d-line: light-dark(var(--d-f-card-line), var(--d-u-31));
   --d-chip: var(--d-card);
-  --d-chip-line: light-dark(var(--d-c-chip-line), var(--d-n-edge));
+  --d-chip-line: light-dark(var(--d-c-chip-line), var(--d-u-44));
   --d-input-line: var(--d-chip-line);
   /* A scrollbar's thumb (the budget's rows): a chip's edge, quiet on the page and seen in both themes. */
   --d-scroll-thumb: var(--d-chip-line);
@@ -250,14 +253,14 @@
   /* Text: primary, secondary, a caption; a control that is off (exempt from contrast, still has to look off). */
   --d-text: light-dark(var(--d-c-text), var(--d-n-97));
   --d-text-2: light-dark(var(--d-c-text-2), var(--d-n-84));
-  --d-muted: light-dark(var(--d-c-muted), var(--d-n-80));
-  --d-disabled: light-dark(var(--d-n-72), var(--d-n-off));
+  --d-muted: light-dark(var(--d-c-text-2), var(--d-n-80));
+  --d-disabled: light-dark(var(--d-n-72), var(--d-u-44));
 
   /* The accent, everything you can press: --d-accent for text and edges, --d-accent-fill under --d-on-accent for a
      primary button. Navy in light; its periwinkle relative in dark. --d-tool is a plain icon's or small tool's ink: the
      accent in light, the quiet text's in dark, where colour is kept for buttons, links and what is on. */
-  --d-tool: light-dark(var(--d-i-52), var(--d-n-84));
-  --d-accent: light-dark(var(--d-i-52), var(--d-u-79));
+  --d-tool: light-dark(var(--d-i-48), var(--d-n-84));
+  --d-accent: light-dark(var(--d-i-48), var(--d-u-79));
   --d-accent-fill: light-dark(var(--d-i-56), var(--d-u-79));
   --d-on-accent: light-dark(var(--d-n-white), var(--d-u-18));
   /* A filled button's state layer: a dark ink over the fill in both themes. A white one (the label's own colour, in
@@ -266,12 +269,13 @@
   /* The accent's soft tint: the halo round a focused field, a figure's flash as it changes. Never what is chosen. */
   --d-accent-soft: light-dark(var(--d-i-95), var(--d-u-26));
   /* What is chosen: a selected row (register, reports), the row being entered, a chip or option that is on, the shown
-     months, a toggle that is on. The navy's soft tint in light; in dark Note Sage, as the dark sidebar's chosen page. */
-  --d-selected: light-dark(var(--d-i-95), var(--d-s-36));
-  /* A picked row in the budget's table: YNAB's lavender wash in light, the sidebar's navy, never a peach, which beside
-     the red and amber pills reads as overspent; dark's chosen sage. Under the pointer its layer is the pick's ink, so the
-     wash moves. */
-  --d-pick-bg: light-dark(var(--d-v-wash), var(--d-s-31));
+     months, a toggle that is on. A lavender tint of the navy in light; in dark a deep periwinkle, as the dark sidebar's
+     chosen page. */
+  --d-selected: light-dark(var(--d-i-90), var(--d-b-hover));
+  /* A picked row in the budget's table: the lavender of anything chosen (YNAB washes its checked rows so), never a
+     peach, which beside the red and amber pills reads as overspent; dark's chosen periwinkle. Under the pointer its layer
+     is the pick's ink, so the wash moves. */
+  --d-pick-bg: light-dark(var(--d-i-90), var(--d-b-hover));
   --d-pick-ink: light-dark(var(--d-b-hover), var(--d-n-97));
   --d-focus: var(--d-accent-fill);
   /* A switch or checkbox that is on: the accent's fill (a switch's knob is --d-knob). */
@@ -288,22 +292,24 @@
   --d-credit-bg: light-dark(var(--d-y-pill), var(--d-y-bar));
   --d-credit-ink: light-dark(var(--d-y-pill-ink), var(--d-y-pill-ink-dark));
   --d-credit-fg: light-dark(var(--d-a-32), var(--d-a-95));
-  --d-zero-bg: light-dark(var(--d-f-line), var(--d-n-band));
-  /* A zero Available pill: new YNAB's warm beige in light, the zero fill in dark. */
-  --d-zero-pill: light-dark(var(--d-f-scheduled-head), var(--d-n-band));
+  --d-zero-bg: light-dark(var(--d-f-line), var(--d-u-31));
+  /* A zero Available pill: the page's cool grey in light, the zero fill in dark. */
+  --d-zero-pill: light-dark(var(--d-c-page), var(--d-u-31));
   --d-zero-fg: var(--d-text-2);
   /* A zero figure in the budget grid: the second text colour, as YNAB greys its zeros, so rows of ₹0.00 carry less ink.
      The same grey as an unassigned Assigned figure, so every column's zeros match. */
   --d-zero-text: var(--d-text-2);
   /* The dotted rules between a month's columns: a row line's colour, so the grid reads as rows (light only). */
-  --d-col-rule: light-dark(var(--d-c-line), var(--d-n-line));
+  --d-col-rule: light-dark(var(--d-c-line), var(--d-u-31));
   --d-inflow: light-dark(var(--d-g-48), var(--d-g-84));
   --d-on-inflow: light-dark(var(--d-n-white), var(--d-g-18));
   /* The register's cleared mark and reconciled padlock: a step lighter than inflow in light and a step dimmer in dark,
      so the column of marks sits back from the green figures beside it (the phone's --ios-cleared, solved the same way). */
   --d-cleared: light-dark(var(--d-g-52), var(--d-g-74));
   --d-on-cleared: light-dark(var(--d-n-white), var(--d-g-18));
-  --d-neg-text: light-dark(var(--d-p-text), var(--d-r-84));
+  /* Light's is a shade under new YNAB's red (--d-p-text), which falls short of 4.5:1 on a picked row's lavender under
+     the pointer. */
+  --d-neg-text: light-dark(var(--d-r-48), var(--d-r-84));
   --d-atb-bg: light-dark(var(--d-l-atb), var(--d-g-26));
   --d-atb-fg: light-dark(var(--d-c-text), var(--d-g-84));
   /* Ready to Assign's ink (--d-atb-fg) is the text's in light, as new YNAB's is, and green in dark.
@@ -314,23 +320,24 @@
   --d-avail-neg-bg: light-dark(var(--d-p-pill), var(--d-p-bar));
   --d-avail-neg-ink: light-dark(var(--d-p-pill-text), var(--d-n-white));
   --d-avail-pos-fg: light-dark(var(--d-l-pill-text), var(--d-g-84));
-  --d-atb-figure-bg: light-dark(var(--d-l-atb), var(--d-n-band));
+  --d-atb-figure-bg: light-dark(var(--d-l-atb), var(--d-i-26));
   /* A warning: a sync that needs you, a file that will not read. Duty Orange in light; amber in dark. */
   --d-warn-bg: light-dark(var(--d-o-95), var(--d-a-32));
   --d-warn-fg: light-dark(var(--d-o-44), var(--d-a-90));
   --d-warn-line: light-dark(var(--d-o-74), var(--d-a-70));
 
   /* Progress: a grey track; money green, or yellow while a target falls short, each with a soft partner its spent part
-     is striped with; red past what there was money for; what a target still needs outlined in yellow. */
-  /* A category's bar: in light new YNAB's own (measured off app.ynab.com), a warm beige track ringed a
-     step darker, its green and its yellow, and each one's paler tint for what was spent from it. */
-  --d-bar-track: light-dark(var(--d-f-scheduled-head), var(--d-n-line));
-  --d-bar-ring: light-dark(var(--d-c-track), var(--d-n-line));
+     is striped with; red past what there was money for; what a target still needs washed in yellow in dark and left as
+     bare track in light. */
+  /* A category's bar: in light new YNAB's green and yellow (measured off app.ynab.com) and each one's paler tint for
+     what was spent from it, on the page's cool grey. The track has no ring of its own shade: forced colours draw one. */
+  --d-bar-track: light-dark(var(--d-c-page), var(--d-u-31));
+  --d-bar-ring: light-dark(var(--d-c-page), var(--d-u-31));
   --d-bar-spent: light-dark(var(--d-l-bar), var(--d-g-68));
   --d-bar-spent-soft: light-dark(var(--d-l-pill), var(--d-g-44));
   --d-bar-short: light-dark(var(--d-y-bar), var(--d-a-70));
   --d-bar-short-soft: light-dark(var(--d-y-bar-spent), var(--d-a-42));
-  --d-bar-needed: light-dark(var(--d-y-bar), var(--d-a-70));
+  --d-bar-needed: light-dark(var(--d-c-page), var(--d-a-70));
   --d-bar-over: light-dark(var(--d-p-bar), var(--d-r-68));
   --d-bar-over-soft: light-dark(var(--d-p-bar-stripe), var(--d-r-44));
 
@@ -393,6 +400,7 @@
     --d-side: Canvas;
     --d-card: Canvas;
     --d-band: Canvas;
+    --d-group-band: Canvas;
     --d-scheduled-head: Canvas;
     --d-scheduled-row: Canvas;
     --d-hover: Canvas;

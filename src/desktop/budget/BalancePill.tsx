@@ -106,7 +106,7 @@ function TargetMark({ target }: { target: TargetProgress }) {
           <path
             d="M3.4 6.2l1.8 1.8 3.4-3.6"
             fill="none"
-            stroke="var(--d-card)"
+            stroke="var(--dd-pill)"
             strokeWidth="1.5"
             strokeLinecap="round"
             strokeLinejoin="round"

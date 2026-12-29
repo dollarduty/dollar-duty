@@ -21,11 +21,11 @@ export const BRAND = {
    *  something you can press in light, whose accent is navy, nor in dark, whose accent is a periwinkle. */
   orange: '#e2531b',
   /** The accent, in both views: everything you can press, the focus ring and a control that is on. Dark
-   *  takes MORE.darkAccent instead, in both views. What is chosen is a soft fill of it in light, Note Sage in dark
-   *  (--d-selected, --d-pick-bg).
+   *  takes MORE.darkAccent instead, in both views. What is chosen is a soft fill of it in light; in dark, the
+   *  desktop's is a deep periwinkle (--d-selected, --d-pick-bg) and the phone's Note Sage.
    *  A brighter tint of the sidebar's navy, as YNAB's one blue: apart from the red and amber money pills. Links and buttons take a deeper or lighter step of its hue that reads. */
   accent: '#4b4fcc',
-  /** Note Sage: quiet fills only, never text (the desktop's chosen page in its sidebar). */
+  /** Note Sage: quiet fills only, never text (what is chosen on the phone in dark). */
   sage: '#8da18a',
 } as const;
 
@@ -219,25 +219,20 @@ function shades(brand: Brand, money: Money, more: More) {
       bar: shade(red, -0.094, 0.918, -5.6), // #bf2e3b
       barStripe: shade(red, 0.78, 0.22, -2), // #fdd7d3
     },
-    /**
-     * A picked row in the budget's table in light (--d-pick-bg): YNAB's lavender wash for its checked rows, a tint of the
-     * accent, well apart from the red and amber pills, so a picked row never reads as overspent (an orange
-     * accent's peach would). Dark picks in Note Sage, as its sidebar marks the chosen page (a dark lavender reads
-     * as a muddy purple).
-     */
+    /** A pale lavender wash of the accent: light's --d-side-hover. */
     desktopPick: { wash: shade(accent, 0.86, 0.15, 6) }, // #e4e6fb
     /**
-     * The desktop's light frame (the f steps; the phone keeps desktopLight's): one white sheet, as a document is drawn. The
-     * page behind the table and the inspector is white like the cards, and the bands, lines, zero pills and the page's
-     * bare-button hover are one warm stone grey, less cream than desktopLight's. A cool grey page's
-     * blue would fight the cream.
+     * The desktop's light frame (the f steps; the phone keeps desktopLight's). `band`, the budget's group rows, and
+     * `cardLine`, the lines, are a faint cool grey that sits with the grey page (desktopLight.page); `line`, the zero
+     * fill, is a barely warm grey; `scheduledHead` is the Scheduled Transactions heading's beige, and the phone's bar
+     * track and zero pill. `page` is the desktop's launch screen and window bar, white as its title bar.
      */
     desktopFrame: {
       page: more.white,
-      band: shade(stone, 0.95, 0.22, -15), // #f8f6f4
+      band: shade(stone, 0.95, 0.27, 165), // #f5f7fa
       sideHover: shade(stone, 0.917, 0.225, -14.6), // #f3f1ef
       line: shade(stone, 0.886, 0.226, -14.6), // #eeecea
-      cardLine: shade(stone, 0.836, 0.301, -4.1), // #e6e4e1
+      cardLine: shade(stone, 0.836, 0.4, 165), // #e1e5e8
       scheduledHead: shade(stone, 0.9, 1.1, 6), // #f3eee2
     },
     /** The pen lines on the landing page's navy hero: a pale tint of the navy itself, so they sit in it. Never text. */

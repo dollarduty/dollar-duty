@@ -240,7 +240,7 @@ table.dd-register td.num {
   text-overflow: clip;
 }
 
-/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), as YNAB web draws it: a beige band naming it in the rows' type, semibold, then each schedule on the frame's band in grey upright
+/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), as YNAB web draws it: a beige band naming it in the rows' type, semibold, then each schedule on the band in grey upright
    type with its repeat mark after its date, and a 4px beige gap before the transactions. */
 .dd-register tr.dd-scheduled-head {
   cursor: pointer;

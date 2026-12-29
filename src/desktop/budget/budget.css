@@ -251,8 +251,8 @@ button.dd-atb[aria-expanded='true'] {
 /* A category's bar under its name (CategoryTable CategoryBar), its parts side by side, each as long as its money (flex-grow,
    so it reads from the line's start in either direction): what was left solid in the tone's colour, spent in its paler
    tint with a fine stripe, overspent red with the same stripe; what a target still needs this month a faint wash of its
-   yellow; the rest of what it asks bare track. New YNAB's bar (measured): 4px, a round-ended capsule on a
-   warm track ringed a step darker, its weeks cut 4px apart. The stripes are shapes, so no part is told by hue alone. */
+   yellow in dark and bare track in light; the rest of what it asks bare track. New YNAB's bar (measured): 4px, a
+   round-ended capsule, its weeks cut 4px apart. The stripes are shapes, so no part is told by hue alone. */
 .dd-bar {
   --dd-fill: var(--d-bar-spent);
   --dd-fill-soft: var(--d-bar-spent-soft);
@@ -300,8 +300,9 @@ button.dd-atb[aria-expanded='true'] {
 .dd-bar-over:dir(rtl) {
   background: repeating-linear-gradient(45deg, var(--d-bar-over) 0 5px, var(--d-bar-over-soft) 5px 6px);
 }
-/* What to fill this month: the track washed with the target's yellow, quieter than any money in the bar, so the eye
-   finds the month's goal without a box drawn round it (YNAB shows no such stretch). */
+/* What to fill this month: in dark the track washed with the target's yellow, quieter than any money in the bar, so
+   the eye finds the month's goal without a box drawn round it (YNAB shows no such stretch); in light --d-bar-needed is
+   the track itself, so an empty target never looks partly filled. */
 .dd-bar-needed {
   background: color-mix(in oklab, var(--d-bar-needed) 28%, var(--d-bar-track));
 }
@@ -400,7 +401,7 @@ table.dd-budget > tbody > tr > :is(td, th) {
 table.dd-budget tr.dd-group > :is(td, th) {
   height: 40px;
   padding: 0;
-  background: var(--d-band);
+  background: var(--d-group-band);
   border-bottom: 1px solid var(--d-line);
   color: var(--d-text);
   font-weight: var(--fw-semibold);
@@ -473,7 +474,7 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
 /* A group's name sits on its band, as its figures do, so the band runs the row's full width, as YNAB's does. The
    band is opaque, so the figures still slide under it. */
 table.dd-budget tr.dd-group > :is(td, th).dd-name {
-  background-color: var(--d-band);
+  background-color: var(--d-group-band);
 }
 /* Hidden categories: dimmed as a whole. */
 tbody.dd-hidden > tr {
@@ -726,16 +727,16 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
 .dd-rows-control.dd-rows-tray {
   padding: 2px;
   border-radius: 8px;
-  background: var(--d-chip-line);
+  background: var(--d-band);
+}
+.dd-rows-control.dd-rows-tray button:hover:not(:disabled, [aria-pressed='true']) {
+  background: var(--d-line);
 }
 .dd-rows-control.dd-rows-tray button {
   width: 28px;
   height: 28px;
   border-radius: 6px;
   color: var(--d-text-2);
-}
-.dd-rows-control.dd-rows-tray button:focus-visible {
-  outline-color: var(--d-text-2);
 }
 .dd-rows-control.dd-rows-tray button[aria-pressed='true'] {
   background: var(--d-card);
@@ -920,8 +921,8 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
 .dd-corner-box .k-chips {
   --k-chip-font: var(--fs-caption);
 }
-/* Each chip keeps the kit's hairline, as YNAB's filter pills have; the chosen one is filled. More keeps its caret to say
-   it opens a menu. */
+/* In light a chip not chosen is a quiet grey fill with no line; in dark it keeps the kit's hairline. The chosen one is
+   filled with the kit's tint. More keeps its caret to say it opens a menu. */
 /* The chips take the line over Add group (BudgetFilter's CHIP_LINES): More flows after the last chip, since the group
    lends its chips to the row (display: contents). The chips that don't fit whole go into More (chipsShown); a chip
    still wider than the line cuts its text with an ellipsis. */
@@ -930,6 +931,10 @@ table.dd-budget tr[data-fresh] > :is(td, th) {
 }
 .dd-corner-box .k-chips-group {
   display: contents;
+}
+.dd-corner-box .k-chips .k-chip {
+  border-color: light-dark(transparent, var(--k-chip-tint));
+  background-color: light-dark(var(--d-band), transparent);
 }
 .dd-corner-box .k-chips-group .k-chip {
   flex: 0 1 auto;
@@ -1436,7 +1441,7 @@ table.dd-budget:not([data-months='1']) tr.dd-cat:has(:focus-visible) > :is(td, t
   --d-layer: var(--d-layer-hover);
   transition-duration: 0s;
 }
-/* A picked category is tinted (YNAB's lavender in light, sage in dark) from its name to its last month, as YNAB tints its checked rows, so what
+/* A picked category is tinted (lavender in light, deep periwinkle in dark) from its name to its last month, as YNAB tints its checked rows, so what
    the inspector adds up is plain in the table, and never in a hue a pill uses for money. The tint alone marks it at rest;
    under the pointer its layer is the pick's own ink (--d-pick-ink), so the tint moves rather than greying, and picked-and-pointed differs
    from picked. */
@@ -1908,6 +1913,17 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   height: 14px;
   margin: 0;
   accent-color: var(--d-accent);
+}
+/* In light an empty box is a soft grey outline, so it does not compete with the name beside it. High contrast keeps the
+   system's own box: this grey is its colour for a control that is off. */
+@media not (forced-colors: active) {
+  :root:not([data-theme='dark']) .dd-pick:not(:checked, :indeterminate) {
+    appearance: none;
+    box-sizing: border-box;
+    border: 1px solid var(--d-disabled);
+    border-radius: 3px;
+    background: var(--d-card);
+  }
 }
 /* The picked categories' names in the inspector, over what they add up to. */
 .dd-insp-names {

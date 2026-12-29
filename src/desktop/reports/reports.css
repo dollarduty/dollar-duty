@@ -1,5 +1,5 @@
 /* The Reports page (ReportsPage.tsx) and its Spending report (SpendingReport.tsx): as YNAB's Spending Breakdown, white
-   cards on a warm page, a large ring and its findings beside one ranked list, each row its name and figure over its bar
+   cards on the page, a large ring and its findings beside one ranked list, each row its name and figure over its bar
    and share, over the page's whole width. Bars grow from the reading start and every side is a logical one, so
    right-to-left mirrors it. Amounts are tabular and end-aligned. */
 /* The one line under the tabs, as wide as the page: the open tab's underline sits on it. */
@@ -21,9 +21,7 @@
   min-width: 0;
   overflow-x: auto;
   overflow-y: hidden;
-  /* As YNAB's Reflect: white cards on a warm band in light; dark's cards already stand a step over its page. */
-  --dd-spend-page: light-dark(var(--d-band), var(--d-page));
-  background: var(--dd-spend-page);
+  background: var(--d-page);
 }
 .dd-spend-page {
   flex: 1;
@@ -42,7 +40,7 @@
   align-items: center;
   gap: 8px;
   padding-block: 12px 16px;
-  background: var(--dd-spend-page);
+  background: var(--d-page);
 }
 /* Between the months and the filters, as YNAB divides them. */
 .dd-spend-bar-rule {
@@ -761,7 +759,6 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
 /* ---- Spending Trends: the summary and stacked month chart in one card, then the month table in a second (YNAB's
    layout). The page shell, bar and palette above are shared with Spending Breakdown. ---- */
 .dd-trends {
-  --dd-trend-line: light-dark(var(--d-c-chip-line), var(--d-n-off));
   display: flex;
   flex-direction: column;
   gap: 16px;

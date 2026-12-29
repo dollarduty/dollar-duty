@@ -1,8 +1,8 @@
 // What the desktop's colour roles (src/desktop/look.css) must keep apart, in each theme, beyond text contrast: a
 // change of accent or of a fill can pass every contrast check and still break a look. A navy accent,
-// lightened to read on Ink Black, is a pale lavender that passes for text, and a picked row in dark lavender reads as a
-// muddy purple beside the dark sidebar's sage: these rules fail on both. Dark's accent is a fuller periwinkle, which passes. Dark's
-// red figures sit on their pill (PILLED_IN_DARK).
+// lightened to read on a dark page, is a pale lavender that passes for text, and a picked row in another hue than the
+// sidebar's chosen page looks like a second meaning of "chosen": these rules fail on both. Dark's accent is a fuller
+// periwinkle, which passes. Dark's red figures sit on their pill (PILLED_IN_DARK).
 //
 // One set of rules, run twice: test/desktop/theme-roles.test.ts on the tokens as written, and the Desktop/Theme roles
 // story on the colours the browser draws, both themes side by side. Plain functions on colours, no imports but the maths.

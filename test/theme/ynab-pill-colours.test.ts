@@ -1,7 +1,8 @@
 // Money pills in light match new YNAB's, measured off app.ynab.com on 2026-12-11: Ready to Assign's figure and label
 // in black ink (not our dark green) on its lime box, a funded pill rgb(174,232,101), an underfunded one rgb(248,214,85),
 // and a zero one warm beige rgb(243,238,226). The red pill, every pill in dark and the figures on them are new YNAB's
-// iPhone app's (its Display Options screen, 2026-12-26, read as sRGB). The same on phone and desktop.
+// iPhone app's (its Display Options screen, 2026-12-26, read as sRGB). The same on phone and desktop, but for the zero
+// pill in light: the desktop's is its page's cool grey.
 import { describe, expect, it } from 'vitest';
 import { parseColour, rgbaToOklch } from '../../src/theme/colour';
 import { derivePhone } from '../../src/theme/derive';
@@ -58,13 +59,13 @@ describe("light money pills match nYNAB's", () => {
     expect(near(phone['--pr-box-lime'], '#c2f680')).toBeLessThan(0.01);
   });
 
-  it("fills funded, underfunded and zero pills in YNAB's colours", () => {
+  it("fills funded and underfunded pills in YNAB's colours, and a zero one in the desktop's grey", () => {
     expect(near(lightSide('--d-avail-pos-bg'), '#aee865')).toBeLessThan(0.01);
     expect(near(phone['--pr-pos-bg'], '#aee865')).toBeLessThan(0.01);
     expect(near(lightSide('--d-credit-bg'), '#f8d655')).toBeLessThan(0.01);
     expect(near(phone['--pr-credit-bg'], '#f8d655')).toBeLessThan(0.01);
     expect(decl('.dd-avail.zero', '--dd-pill')).toBe('var(--d-zero-pill)');
-    expect(near(lightSide('--d-zero-pill'), '#f3eee2')).toBeLessThan(0.01);
+    expect(lightSide('--d-zero-pill')).toBe(lightSide('--d-page'));
     expect(near(phone['--pr-zero-bg'], '#f3eee2')).toBeLessThan(0.01);
   });
 });
