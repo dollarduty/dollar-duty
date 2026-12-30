@@ -1,6 +1,6 @@
 {
   "name": "dollar-duty",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "description": "Keep your Dollar Duty budget from the command line, or let your AI assistant do it. Your budget stays on your computer and in your own Dropbox.",
   "keywords": ["budget", "budgeting", "ynab", "ynab4", "actual-budget", "cli", "ai-assistant"],
   "homepage": "https://dollarduty.org",
