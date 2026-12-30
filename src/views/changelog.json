@@ -1,12 +1,22 @@
 {
-  "next": [
-    { "kind": "fixed", "text": "On desktop, All accounts lists a transaction as soon as you add it, not only once it has synced." },
-    { "kind": "fixed", "text": "When two syncs in a row fail, a change that already reached Dropbox no longer shows twice or looks undone." },
-    { "kind": "fixed", "text": "Payees you hid in nYNAB stay hidden after an import." },
-    { "kind": "new", "text": "Each line of a split can have its own payee. An nYNAB import brings yours, search finds them, and reports count each line under its own payee." },
-    { "kind": "new", "text": "You can name your flags: choose Edit flags where you pick one. Names show in menus and filters, search finds them, and an nYNAB import brings yours." }
-  ],
+  "next": [],
   "releases": [
+    {
+      "version": "2026.12.30",
+      "changes": [
+        { "kind": "fixed", "text": "On desktop, All accounts lists a transaction as soon as you add it, not only once it has synced." },
+        { "kind": "fixed", "text": "When two syncs in a row fail, a change that already reached Dropbox no longer shows twice or looks undone." },
+        { "kind": "fixed", "text": "Payees you hid in nYNAB stay hidden after an import." },
+        { "kind": "new", "text": "Each line of a split can have its own payee. An nYNAB import brings yours, search finds them, and reports count each line under its own payee." },
+        { "kind": "new", "text": "You can name your flags: choose Edit flags where you pick one. Names show in menus and filters, search finds them, and an nYNAB import brings yours." },
+        { "kind": "new", "text": "On desktop, Edit Account adjusts an account’s balance and closes or reopens it. Right-click an account in the sidebar to open it." },
+        { "kind": "new", "text": "On desktop, click a bar in Spending Trends or Income v. Expense to see its transactions and monthly changes, and try leaving some out." },
+        { "kind": "new", "text": "On desktop, the Income v. Expense table has clearer totals, groups that fold and months that stay in view." },
+        { "kind": "new", "text": "On desktop, reports reopen as you left them until you reload, and Payees and Schedules stay sorted as you left them." },
+        { "kind": "new", "text": "Dark mode has a softer blue accent in place of coral." },
+        { "kind": "fixed", "text": "On desktop, the Budget page opens faster and the sidebar folds more smoothly." }
+      ]
+    },
     {
       "version": "2026.12.28-5",
       "changes": [
