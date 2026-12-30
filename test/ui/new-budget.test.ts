@@ -62,13 +62,18 @@ afterEach(async () => {
   host?.remove();
 });
 
-async function show(create: (b: unknown) => Promise<string>, choices: Choice[] = [], listing = true) {
-  const settings = createSettings(store() as never, { prefix: 't.', defaultAppKey: '' });
+async function show(
+  create: (b: unknown) => Promise<string>,
+  choices: Choice[] = [],
+  listing = true,
+  { usual = 'ynab4', kept = store() } = {},
+) {
+  const settings = createSettings(kept as never, { prefix: 't.', defaultAppKey: '' });
   const account = { signedIn: () => true, email: async () => 'new@example.com' } as unknown as Account;
   const budget = {
     find: () => (listing ? Promise.resolve({ choices, problem: '' }) : new Promise(() => {})),
     create: vi.fn(create),
-    newBudgetRules: async () => 'ynab4',
+    newBudgetRules: async () => usual,
   } as unknown as Budget;
   const onPick = vi.fn();
   host = document.body.appendChild(document.createElement('div'));
@@ -93,8 +98,8 @@ const button = (text: string) =>
 const field = () => host!.querySelector('input[aria-label="Budget name"]') as HTMLInputElement;
 const select = (label: string) => host!.querySelector(`select[aria-label="${label}"]`) as HTMLSelectElement;
 
-async function openForm(choices: Choice[] = []) {
-  const shown = await show(async () => '/YNAB/My Budget~ABCDEF12.ynab4', choices);
+async function openForm(choices: Choice[] = [], from?: Parameters<typeof show>[3]) {
+  const shown = await show(async () => '/YNAB/My Budget~ABCDEF12.ynab4', choices, true, from);
   const way = () => button('New budget…');
   await vi.waitFor(() => expect(way()).toBeTruthy());
   await act(() => way()!.click());
@@ -169,6 +174,33 @@ describe('the New Budget page', () => {
     );
     expect(host!.textContent).not.toMatch(/Starting Categories|YNAB4 on a computer/);
     expect(settings.section(NEW_BUDGET_CHOICES.name, NEW_BUDGET_CHOICES.defaults).get().dateLocale).toBe('de_DE');
+  });
+
+  it('starts on the rules that fit their budgets, then on the ones last picked', async () => {
+    const kept = store();
+    const chosen = () => host!.querySelector('[role="radio"][aria-checked="true"]')?.textContent;
+    const again = async (usual: string) => {
+      if (host) await act(() => render(null, host!));
+      host?.remove();
+      return openForm([], { usual, kept });
+    };
+    const create = async ({ budget, onPick }: Awaited<ReturnType<typeof openForm>>) => {
+      await act(() => button('Create Budget')!.click());
+      await vi.waitFor(() => expect(onPick).toHaveBeenCalled());
+      return (vi.mocked(budget.create).mock.calls[0][0] as { rules: string }).rules;
+    };
+    // Untouched, a budget made keeps nothing: the next form looks at their budgets again.
+    const first = await again('ynab4');
+    await vi.waitFor(() => expect(chosen()).toBe('YNAB4'));
+    expect(await create(first)).toBe('ynab4');
+    const second = await again('nynab');
+    await vi.waitFor(() => expect(chosen()).toBe('nYNAB'));
+    await act(() => button('YNAB4')!.click());
+    expect(chosen()).toBe('YNAB4');
+    expect(await create(second)).toBe('ynab4');
+    const third = await again('nynab');
+    expect(chosen()).toBe('YNAB4');
+    expect(await create(third)).toBe('ynab4');
   });
 
   it('says why a create failed, and opens nothing', async () => {

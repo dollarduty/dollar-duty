@@ -95,8 +95,33 @@ describe('a budget from nothing, with no budget argument', () => {
 
   it('dry-run makes no budget', async () => {
     const { run } = setUp(false);
-    expect(await run('create-budget', 'Test', '--dry-run')).toContain('Dry run');
+    const said = await run('create-budget', 'Test', '--dry-run');
+    expect(said).toContain('Dry run');
+    expect(said).toContain('YNAB4’s numbers');
     expect(await run('budgets')).toContain('No budgets yet');
+  });
+});
+
+describe('create-budget --rules', () => {
+  it('makes the budget on the rules asked for, over the ones it would pick', async () => {
+    const { run } = setUp(false);
+    const made = async (name: string, ...more: string[]) =>
+      (JSON.parse(await run('create-budget', name, ...more, '--json')) as { rules: string }).rules;
+    expect(await made('First', '--rules', 'new-ynab')).toBe('nynab');
+    expect(await made('Second', '--rules', 'ynab4')).toBe('ynab4');
+    expect(await made('Third')).toBe('nynab');
+  });
+
+  it('refuses rules it does not know, and makes nothing', async () => {
+    const { run } = setUp(false);
+    await expect(run('create-budget', 'Test', '--rules', 'other')).rejects.toThrow(/Rules must be ynab4 or new-ynab/);
+    expect(await run('budgets')).toContain('No budgets yet');
+  });
+
+  it('is what the guide and the skill have assistants ask the person about', () => {
+    expect(GUIDE).toContain('Are you used to budgeting in');
+    for (const text of [GUIDE, skillText()]) expect(text).toContain('--rules new-ynab');
+    expect(skillText()).toContain('used to budgeting in nYNAB');
   });
 });
 

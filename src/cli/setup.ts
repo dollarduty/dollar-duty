@@ -68,7 +68,8 @@ at a time, never joined with \`&&\`. Start with
 \`${RUN} guide\`: it is the full playbook (how to import a budget or a statement, budget, reconcile and undo).
 \`${RUN} help\` lists every command and its options.
 
-- \`${RUN} budgets\` lists the person's budgets; \`create-budget "<name>" --currency <ISO>\` makes a new one, and
+- \`${RUN} budgets\` lists the person's budgets; \`create-budget "<name>" --currency <ISO>\` makes a new one (ask
+  first whether they are used to budgeting in nYNAB: if so, add \`--rules new-ynab\`, as it can't be changed later), and
   \`use <name>\` picks which one commands work on. Commands then need no budget argument.
 - Coming from another app? \`import <file>\` takes an Actual Budget export (.zip) or an nYNAB plan (.json), and
   \`import --ynab --token-clipboard\` reads a plan straight from nYNAB. It needs an access token: the guide has the steps

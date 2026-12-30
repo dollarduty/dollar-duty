@@ -79,7 +79,7 @@ Importing a whole budget (nYNAB and Actual Budget):
   import is refused unless every account's cleared and uncleared balance comes out as the other app has it.
 - Then stop. Tell the person, in plain words, the accounts and balances it found, what it lists as left out, and why
   Available to Budget differs when it does (the two apps count it differently). Ask "Shall I bring it over?" and import only after they
-  say yes, even when nothing is left out. This is the one place to ask before a write: undo can't take an import back.
+  say yes, even when nothing is left out. Ask before this write: undo can't take an import back.
   Don't "fix" the difference by moving money.
 - Afterwards check \`accounts\` against what the other app shows, then \`budget <this month>\`.
 
@@ -141,10 +141,14 @@ From nothing (bank files, PDF statements, screenshots, or a chat):
 Read PDFs and screenshots yourself and write their rows as JSON; \`diff-statement\` reads CSV, QIF, OFX and QFX files itself.
 A screenshot often cuts off rows, or leaves out the year or the sign: check the rows against a balance it shows, and ask for the
 missing part rather than guess an amount.
-1. \`budgets\` lists the budgets in the person's Dropbox. With none, \`create-budget "<name>" --currency <ISO>\` makes
+1. \`budgets\` lists the budgets in the person's Dropbox. With none, first ask the person: "Are you used to budgeting in
+   nYNAB (the web and phone YNAB)?" If yes, pass --rules new-ynab, for the numbers they know, with card payment
+   categories. If not, or they have no preference, pass --rules ynab4. Ask even if you could guess: a budget keeps its
+   rules for good. Don't ask again if they have already said.
+   Then \`create-budget "<name>" --currency <ISO> --rules <new-ynab|ynab4>\` makes
    one with a short set of starting categories, to change with the person to fit them, and makes it the one every
-   command uses (\`use <name>\` switches). Its numbers follow nYNAB's rules, or those of the budget in use when there
-   is one, and that is for good. Commands then need no budget argument.
+   command uses (\`use <name>\` switches). Without --rules its numbers follow YNAB4's rules, or nYNAB's when
+   the person already has a budget on those. Commands then need no budget argument.
 2. \`add-account "<name>" --type <checking|savings|cash|credit-card|line-of-credit|loan|mortgage|investment|asset>
    --balance <amount> --date <YYYY-MM-DD>\` for each account, with its balance on the day before the first statement
    row you will add (for a card or loan, what was owed). Loans and investments are tracked off budget by default;

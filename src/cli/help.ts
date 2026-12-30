@@ -28,7 +28,7 @@ export function usage(commands: readonly Command[]): string {
     '  sign-in --finish <code>       (sign-in --paste does both, waiting for the code)',
     '  sign-out',
     '  budgets                       the budgets in your Dropbox',
-    '  create-budget <name> [--currency ISO]',
+    '  create-budget <name> [--currency ISO] [--rules new-ynab|ynab4]',
     '  import <file> [--name N] [--dry-run]     a whole budget from another app: an Actual Budget export (.zip) or a new',
     '              YNAB plan (.json). For Actual: [--currency ISO] [--types JSON|file]; for nYNAB: [--rules new-ynab|ynab4]',
     '  import --ynab --token-clipboard [--plan <name>] [--name N] [--rules new-ynab|ynab4] [--dry-run]',

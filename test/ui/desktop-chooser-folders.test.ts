@@ -32,7 +32,7 @@ async function show(options: { lists?: Record<string, Choice[]>; current?: strin
     Promise.resolve({ choices: byPath[path ?? 'root'] ?? [], problem: null as never }),
   );
   const open = vi.fn(async () => undefined);
-  const budgets = { find, open } as unknown as Budgets;
+  const budgets = { find, open, newBudgetRules: async () => 'ynab4' } as unknown as Budgets;
   // New Budget starts from the choices kept on this device: none here, so the defaults.
   const settings = { section: (_name: string, defaults: unknown) => ({ get: () => defaults, set: () => {} }) };
   host = document.body.appendChild(document.createElement('div'));

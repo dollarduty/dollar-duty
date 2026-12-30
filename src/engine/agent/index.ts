@@ -9,5 +9,5 @@ export type { Plugin, PluginBudget, PluginCommand } from './plugin';
 export { pluginGuide } from './plugin-guide';
 export { guide } from './guide-command';
 export { budgetVersion, requireVersion } from './version';
-export { prepareImport, readImport, readYnabPlan } from './import';
+export { prepareImport, readImport, readYnabPlan, rulesOf } from './import';
 export { newBudgetSettings } from './new-budget';

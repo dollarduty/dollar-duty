@@ -29,7 +29,7 @@ const LONGER: Record<string, number> = {
   'src/engine/agent/reconcile.ts reconcile': 223,
   'src/engine/budget/changes/categories.ts categoryFacts': 234,
   'src/engine/budget/session/open-budget.ts openBudget': 205,
-  'src/engine/budget/session/session.ts createBudgets': 221,
+  'src/engine/budget/session/session.ts createBudgets': 213,
   'src/engine/budget/view/view.ts readBudget': 228,
   'src/engine/core/math-nynab.ts computeNynab': 255,
   'src/theme/derive.ts phoneTheme': 339,

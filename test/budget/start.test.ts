@@ -121,7 +121,7 @@ describe('starting with nothing open, having asked for a budget', () => {
       loaded: true,
       status: { kind: 'ok' },
       accounts: [],
-      rules: 'nynab',
+      rules: 'ynab4',
       currency: { locale: 'en_GB' },
     });
     expect((await openFolder(io, found!.path, { as: 'desktop' })).opens).toBe(true);

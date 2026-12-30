@@ -4,7 +4,15 @@ import { readFileSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { createNodeEnv } from '../adapters/node';
-import { guide, newBudgetSettings, pluginGuide, prepareImport, readImport, readYnabPlan } from '../engine/agent';
+import {
+  guide,
+  newBudgetSettings,
+  pluginGuide,
+  prepareImport,
+  readImport,
+  readYnabPlan,
+  rulesOf,
+} from '../engine/agent';
 import { dayAt } from '../engine/budget/model';
 import { type Options, required } from './args';
 import { readClipboard, tokenFrom } from './clipboard';
@@ -243,10 +251,11 @@ async function createBudget({ rest, options, state, folder, fetch, json, dryRun,
     language: Intl.DateTimeFormat().resolvedOptions().locale,
     ...(options.currency !== undefined && { currency: String(options.currency) }),
   });
-  // On the numbers of the budget the commands use, while it is still there; new YNAB's with none, as in the app.
+  // The rules asked for; else YNAB 4's, or new YNAB's when a budget here is on them, as in the app.
   const current = savedBudget(state);
   const inUse = current && (await listBudgets(here)).some((b) => b.path === current) ? current : '';
-  const rules = await here.newBudgetRules(inUse);
+  const asked = textOf(options, 'rules');
+  const rules = asked === undefined ? await here.newBudgetRules(inUse) : rulesOf(asked);
   const about = `${rules === 'nynab' ? 'nYNAB’s' : 'YNAB4’s'} numbers, money as ${settings.currencyLocale}, dates as ${settings.dateLocale}`;
   if (dryRun) {
     out(`Dry run: would create the budget “${name}” (${about}). Nothing written.`);

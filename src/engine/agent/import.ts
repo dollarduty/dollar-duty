@@ -128,7 +128,8 @@ export async function readYnabPlan(token: string, plan: string | undefined, fetc
   return { plan: await getPlan(token, found[0].id, fetchFn) };
 }
 
-function rulesOf(text: string): Rules {
+/** The rules a typed --rules names. */
+export function rulesOf(text: string): Rules {
   const k = text
     .trim()
     .toLowerCase()
