@@ -8,6 +8,7 @@
 
 .dd-reg-head {
   padding: 14px 20px 16px;
+  background-color: light-dark(var(--d-card), transparent);
   flex-shrink: 0;
 }
 .dd-reg-head h1 {
@@ -94,19 +95,7 @@
   flex-shrink: 0;
 }
 
-/* The table: YNAB's quiet capitals over the columns, a light line under each row, no stripes. A row's own head (the
-   budget's category and group names, th scope=row) is not a column's; the budget's toolbar cells over the columns are. */
-table.dd-register th:where(:not([scope='row'])),
-table.dd-register thead td {
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-medium);
-  letter-spacing: var(--ls-caps);
-  text-transform: uppercase;
-  color: var(--d-text-2);
-  background: var(--d-band);
-  border-bottom: 0;
-  height: 34px;
-}
+/* The table: its headings are every page table's (ui/page-table.ts), a light line under each row, no stripes. */
 table.dd-register th,
 table.dd-register td {
   padding: 0 8px;
@@ -240,15 +229,15 @@ table.dd-register td.num {
   text-overflow: clip;
 }
 
-/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), as YNAB web draws it: a beige band naming it in the rows' type, semibold, then each schedule on the band in grey upright
-   type with its repeat mark after its date, and a 4px beige gap before the transactions. */
+/* The Scheduled Transactions group above the transactions (ScheduledRows.tsx), headed like the budget's groups: their band naming it in the rows' type, semibold, then each schedule on the card in grey upright
+   type with its repeat mark after its date, and a 4px gap of the band before the transactions. */
 .dd-register tr.dd-scheduled-head {
   cursor: pointer;
 }
 .dd-register tr.dd-scheduled-head td,
 .dd-register tr.dd-scheduled-head:hover td,
 .dd-register tr.dd-scheduled-gap td {
-  background: var(--d-scheduled-head);
+  background: var(--d-group-band);
 }
 .dd-register tr.dd-scheduled-head button {
   all: unset;
@@ -275,20 +264,12 @@ table.dd-register td.num {
   height: 4px;
   padding: 0;
 }
-/* A scheduled row opens its schedule; under the pointer it stays on its band, as YNAB's does. */
+/* A scheduled row opens its schedule. */
 .dd-register tr.dd-scheduled {
   cursor: pointer;
 }
-.dd-register tr.dd-scheduled td,
-.dd-register tr.dd-scheduled:hover td {
-  color: var(--d-text-2);
-  background: var(--d-scheduled-row);
-}
-/* Inside the group the rows' line is a card's edge: the light line between rows is the band's own colour in dark, and
-   would be lost on it. */
-.dd-register tr.dd-scheduled-head td,
 .dd-register tr.dd-scheduled td {
-  border-bottom-color: var(--d-card-line);
+  color: var(--d-text-2);
 }
 .dd-register tr.dd-scheduled td.inflow {
   color: var(--d-inflow);
@@ -325,6 +306,15 @@ table.dd-register td.num {
 .dd-register th.dd-flag-col > svg {
   vertical-align: middle;
   color: var(--d-muted);
+}
+/* An icon head (Flag, Cleared) is centred over its marks: its arrow takes no room. */
+.dd-register th:is(.dd-flag-col, :has(.dd-cleared)) > .dd-sort-head {
+  position: relative;
+}
+.dd-register th:is(.dd-flag-col, :has(.dd-cleared)) > .dd-sort-head .dd-sort-arrow {
+  position: absolute;
+  inset-inline-start: 100%;
+  margin-inline-start: 1px;
 }
 /* The date, then the repeat mark at the cell's far side, as YNAB sets it. */
 .dd-register tr.dd-scheduled td.when {

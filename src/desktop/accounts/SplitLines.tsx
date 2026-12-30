@@ -356,7 +356,7 @@ export function AmountLeft({
           </Text>
           <Text style={{ color: 'var(--d-neg-fg)', marginLeft: 10 }}>Not saved until the lines add up.</Text>
           <Stack style={{ flex: 1 }} />
-          <Button variant="bare" onPress={onDiscard}>
+          <Button variant="bare" className="k-btn-medium" onPress={onDiscard}>
             Discard
           </Button>
           <Button variant="normal" onPress={onDistribute}>

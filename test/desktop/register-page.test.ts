@@ -77,6 +77,16 @@ describe('the header', () => {
     expect(host.querySelector('.dd-reg-head .dd-reg-meta')?.textContent).toMatch(/Reconciled/);
     expect(host.querySelector('.dd-balances')?.textContent).not.toMatch(/Reconciled/);
   });
+  it('is the only place that says it: the reconcile popup does not say it again', async () => {
+    await open(FEW);
+    await click(button(/Reconcile$/));
+    const ask = document.querySelector('[data-reconcile-ask]')!;
+    expect(ask.textContent).toContain('Is your current balance');
+    expect(ask.textContent).not.toMatch(/reconciled/i);
+    await click([...ask.querySelectorAll('button')].find((b) => b.textContent === 'No'));
+    const form = document.querySelector('[aria-label="Statement balance"]')!.closest('form')!;
+    expect(form.textContent).not.toMatch(/reconciled/i);
+  });
   it('adds up the ticked rows once there are two', async () => {
     await open(FEW);
     await click(box('T1'));

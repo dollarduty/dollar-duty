@@ -88,12 +88,12 @@ export function RegisterTools({
       {problem && <Text style={{ color: 'var(--d-neg-fg)', marginLeft: 10 }}>{problem}</Text>}
       <Stack style={{ flex: 1 }} />
       {loan && (
-        <Button variant="bare" className="dd-tool" aria-pressed={loan.shown} onPress={loan.toggle}>
+        <Button variant="bare" className="dd-tool k-btn-medium" aria-pressed={loan.shown} onPress={loan.toggle}>
           <Icon name="calculator" size={16} /> Loan
         </Button>
       )}
       {account && isCard && (
-        <Button variant="bare" className="dd-tool" isDisabled={newRow.adding} onPress={newRow.startPayment}>
+        <Button variant="bare" className="dd-tool k-btn-medium" isDisabled={newRow.adding} onPress={newRow.startPayment}>
           <Icon name="card" size={16} /> Record payment
         </Button>
       )}

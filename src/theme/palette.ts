@@ -224,8 +224,8 @@ function shades(brand: Brand, money: Money, more: More) {
     /**
      * The desktop's light frame (the f steps; the phone keeps desktopLight's). `cardLine`, the lines, is a faint cool
      * grey that sits with the grey page (desktopLight.page); `line`, the zero fill, is a barely warm grey;
-     * `scheduledHead` is the Scheduled Transactions heading's beige, and the phone's bar track and zero pill. `page` is
-     * the desktop's launch screen and window bar, white as its title bar.
+     * `scheduledHead` is a beige, the phone's bar track and zero pill. `page` is the desktop's launch screen and window
+     * bar, white as its title bar.
      */
     desktopFrame: {
       page: more.white,

@@ -261,9 +261,6 @@ tr:hover > td .dd-spend-exclude,
   align-items: center;
   white-space: nowrap;
 }
-.dd-sort:hover {
-  text-decoration: underline;
-}
 .dd-sort:focus-visible {
   outline: 2px solid var(--d-focus);
 }
@@ -999,9 +996,6 @@ svg[data-dim] .dd-ring-label[data-in]:not([data-lit]) {
   max-height: max(240px, calc(100cqh - 100px));
   overflow: auto;
   scroll-padding-top: 34px;
-}
-.dd-report-table thead th {
-  box-shadow: inset 0 -1px var(--d-line);
 }
 .dd-report-table tbody tr[data-row='header'] td {
   height: 64px;

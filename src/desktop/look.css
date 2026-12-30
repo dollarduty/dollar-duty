@@ -234,10 +234,6 @@
   --d-band: light-dark(var(--d-c-page), var(--d-i-26));
   /* A group's row in the budget's table: a band, a clear step off the rows in both themes. */
   --d-group-band: var(--d-band);
-  /* A register's Scheduled Transactions group: its heading on YNAB web's warm beige (measured, #f3eee2) and each
-     schedule on the band; dark lifts the heading a step over the band. */
-  --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-i-31));
-  --d-scheduled-row: var(--d-band);
   --d-hover: light-dark(var(--d-c-hover), var(--d-i-26));
   /* A table's row under the pointer: the wash the budget's rows take (budget.css), over whatever the row sits on. */
   --d-row-hover: color-mix(in oklch, var(--d-text) var(--d-layer-hover), transparent);
@@ -432,8 +428,6 @@
     --d-side: Canvas;
     --d-card: Canvas;
     --d-band: Canvas;
-    --d-scheduled-head: Canvas;
-    --d-scheduled-row: Canvas;
     --d-hover: Canvas;
     --d-row-hover: Canvas;
     --d-band-hover: Canvas;

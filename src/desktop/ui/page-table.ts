@@ -17,7 +17,10 @@ export const table = css({
     letterSpacing: 'var(--ls-caps)',
     textTransform: 'uppercase',
     color: 'var(--d-text-2)',
-    background: 'var(--d-band)',
+    // White as the tools over it, so a line marks where the headings end. Forced colours drop shadows: a border there.
+    background: 'var(--d-card)',
+    boxShadow: 'inset 0 -1px 0 var(--d-line)',
+    '@media (forced-colors: active)': { borderBottom: '1px solid var(--d-line)' },
   },
   '& td': {
     padding: '0 10px',

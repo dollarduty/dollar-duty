@@ -57,6 +57,28 @@ export const BalanceFilters: Story = {
   },
 };
 
+/** The Flag and Cleared heads sit centred over the marks in their columns: their sort arrow takes no room. */
+export const IconHeadsOverTheirMarks: Story = {
+  play: async ({ canvasElement }) => {
+    const middle = (selector: string) =>
+      waitFor(
+        () => {
+          const found = canvasElement.querySelector(selector);
+          if (!found) throw new Error(`no ${selector} yet`);
+          const box = found.getBoundingClientRect();
+          return box.left + box.width / 2;
+        },
+        { timeout: 10_000 },
+      );
+    const flagHead = await middle('.dd-register thead .dd-flag-col .dd-sort-head > svg:not(.dd-sort-arrow)');
+    const flag = await middle('.dd-register tr[data-split-of] .dd-flag-col svg');
+    await expect(Math.abs(flagHead - flag)).toBeLessThan(1);
+    const clearedHead = await middle('.dd-register thead .dd-cleared');
+    const cleared = await middle('.dd-register tr[data-split-of] .dd-cleared');
+    await expect(Math.abs(clearedHead - cleared)).toBeLessThan(1);
+  },
+};
+
 /** A register nobody has changed shows its reconciled transactions, on new YNAB's rules too (its own register hides
  *  them): rows left out unasked look like missing data. Hidden from the menu, a chip says so and brings them back. */
 export const ReconciledShown: Story = {

@@ -653,7 +653,7 @@ table.dd-budget > thead.dd-head {
     top: calc(-1 * var(--dd-head-lift));
   }
 }
-/* The header's cells are the page's colour, between the cards, not the register's band. */
+/* The header's cells are the page's colour, between the cards, not drawn as a register's headings. */
 table.dd-budget thead.dd-head :is(th, td) {
   height: auto;
   padding: 0;

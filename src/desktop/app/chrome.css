@@ -779,17 +779,6 @@ button.dd-side-add:focus-visible {
   border-top: 1px solid var(--d-card-line);
   overflow: hidden;
 }
-/* White as the tools over it, not the other tables' band, so a line marks where the headings end. */
-.dd-page-table table thead th {
-  background: var(--d-card);
-  box-shadow: inset 0 -1px 0 var(--d-line);
-}
-/* Forced colours drop shadows: the line is a border there. */
-@media (forced-colors: active) {
-  .dd-page-table table thead th {
-    border-bottom: 1px solid var(--d-line);
-  }
-}
 /* The rows' lines and fills run to the edges, but their words keep the page's 20px gutter: each row's first and last cell
    (a full-width band's one cell too) is inset as far as the tools over the table, so a column's text lines up with them.
    --dd-edge is what that adds to a cell's own padding (the register's 8px, the other tables' 10px); the edge columns

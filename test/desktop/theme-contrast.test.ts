@@ -301,29 +301,24 @@ it("the strip's shown months keep the other months' ink: their fill alone tells 
   expect(drawn(DESKTOP, '.dd-strip-month[data-shown]', 'color')).toBe(drawn(DESKTOP, '.dd-strip-month', 'color'));
 });
 
-/** The register's own text, both themes: its header on the page, and the C marker on every row it sits on. */
+/** The register's own text, both themes: its header (on the card in light, the page in dark), and the C marker on every
+ * row it sits on. */
 describe("the register's own text reads", () => {
   const check = listed('every one holds');
   const ROWS = ['--d-card', '--d-hover', '--d-accent-soft'];
+  const HEADER: [string, string][] = [
+    ['the account name', '.dd-reg-head h1'],
+    ['a header balance', '.dd-balances .fig strong'],
+    ['a negative header balance', '.dd-balances .fig strong.neg'],
+    ['a positive header balance', '.dd-balances .fig strong.pos'],
+    ["a balance's caption", '.dd-balances .cap'],
+  ];
   const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
-    { name: 'the account name', fg: drawn(DESKTOP, '.dd-reg-head h1', 'color'), on: ['--d-page'] },
-    { name: 'a header balance', fg: drawn(DESKTOP, '.dd-balances .fig strong', 'color'), on: ['--d-page'] },
-    {
-      name: 'a negative header balance',
-      fg: drawn(DESKTOP, '.dd-balances .fig strong.neg', 'color'),
-      on: ['--d-page'],
-    },
-    {
-      name: 'a positive header balance',
-      fg: drawn(DESKTOP, '.dd-balances .fig strong.pos', 'color'),
-      on: ['--d-page'],
-    },
-    { name: "a balance's caption", fg: drawn(DESKTOP, '.dd-balances .cap', 'color'), on: ['--d-page'] },
-    {
-      name: 'a column heading',
-      fg: drawn(DESKTOP, "table.dd-register th:where(:not([scope='row'])), table.dd-register thead td", 'color'),
-      on: [drawn(DESKTOP, "table.dd-register th:where(:not([scope='row'])), table.dd-register thead td", 'background')],
-    },
+    ...HEADER.flatMap(([name, selector]) =>
+      ['--d-page', '--d-card'].map((bg) => ({ name: `${name} on ${bg}`, fg: drawn(DESKTOP, selector, 'color'), on: [bg] })),
+    ),
+    // Every page table's headings (ui/page-table.ts): the second text colour on the card.
+    { name: 'a column heading', fg: '--d-text-2', on: ['--d-card'] },
     ...ROWS.flatMap((row) => [
       { name: `an uncleared C on ${row}`, fg: drawn(DESKTOP, '.dd-cleared', 'color'), on: [row] },
       {

@@ -5,7 +5,7 @@
 // in new YNAB: a clear that balances the account part-way through shouldn't lock anything. Adjust balance is desktop's
 // own (AccountBalanceDialog), in the account's menu. Find matches is Toolkit for YNAB's Reconciliation Assistance
 // (reconcile-assistant): the uncleared transactions that add up to what is missing, one match at a time, to clear.
-import { type ReactNode, type RefObject, useMemo, useRef, useState } from 'react';
+import { type RefObject, useMemo, useRef, useState } from 'react';
 import type { Account } from '../../engine/budget/model';
 import type { Change } from '../../engine/budget/changes';
 import { UNCLEARED } from '../../engine/budget/view';
@@ -63,11 +63,6 @@ export function ReconcileMenu({
   const view = useView();
   const cleared = clearedThrough(account, view.today, view.currency);
   const [asking, setAsking] = useState(true);
-  const since = (
-    <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>
-      {account.lastReconciled ? `Reconciled ${view.currency.longDate(account.lastReconciled)}` : 'Not yet reconciled'}
-    </Text>
-  );
   return (
     <Popover
       modal
@@ -99,25 +94,16 @@ export function ReconcileMenu({
               Yes
             </Button>
           </Stack>
-          {since}
         </Stack>
       ) : (
-        <StatementForm account={account} onReconcile={onReconcile} since={since} />
+        <StatementForm account={account} onReconcile={onReconcile} />
       )}
     </Popover>
   );
 }
 
 /** No: the statement's date and balance, for the bar over the register. */
-function StatementForm({
-  account,
-  onReconcile,
-  since,
-}: {
-  account: Account;
-  onReconcile: (s: Statement) => void;
-  since: ReactNode;
-}) {
+function StatementForm({ account, onReconcile }: { account: Account; onReconcile: (s: Statement) => void }) {
   const view = useView();
   const [date, setDate] = useState(view.today);
   const { balance, input, liability } = useBalanceField(account, clearedThrough(account, view.today, view.currency));
@@ -143,7 +129,6 @@ function StatementForm({
         <Button type="submit" variant="primary" isDisabled={!valid}>
           Reconcile
         </Button>
-        {since}
       </Stack>
     </form>
   );

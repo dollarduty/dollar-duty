@@ -14,7 +14,7 @@ export function MonthsButton() {
     <Tooltip text="Months shown">
       <Button
         variant="bare"
-        className="dd-quiet dd-bar-btn dd-months-btn"
+        className="dd-quiet dd-bar-btn dd-months-btn k-btn-medium"
         aria-label={`Months shown: ${most}`}
         onPress={() => choose(next)}
       >

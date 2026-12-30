@@ -92,6 +92,11 @@
 .k-btn-bare {
   padding: 5px;
 }
+/* A worded bare button in the medium weight: a register's Loan and Record payment, a split's Discard, and the title
+   bar's months button. */
+.k-btn-medium {
+  font-weight: var(--fw-medium);
+}
 .k-btn[data-disabled] {
   color: var(--d-disabled);
   box-shadow: none;

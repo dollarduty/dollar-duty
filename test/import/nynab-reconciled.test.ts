@@ -1,5 +1,5 @@
 // An account YNAB reconciled comes over with that reconciliation, as YNAB 4 keeps one: the day, and the balance its
-// reconciled transactions add up to. The register then says when it was last reconciled instead of "Not yet reconciled".
+// reconciled transactions add up to. The register then says under the account's name when it was last reconciled.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
