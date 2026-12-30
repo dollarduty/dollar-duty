@@ -56,10 +56,10 @@ export const CategoryRow = memo(function CategoryRow({
       {...(hidden ? {} : drop)}
       className="dd-cat"
     >
-      {/* A click on the name, not on its menu or field, picks the category, opens the inspector on it and opens its
-          Budgeted figure to type in, as YNAB's one click does; ⌘ or Shift with it adds it to those picked, as its box
-          does. A right-click opens its menu. From the keyboard: its box, its figure, and its menu's Target…. */}
-      {/* The keyboard's ways are the checkbox, the Budgeted figure and the menu */}
+      {/* A click here picks the category and opens the inspector on it. On the name it also opens the name's card; beside
+          the name, its Budgeted figure to type in, as YNAB's does. ⌘ or Shift with it adds it to those picked, as its box
+          does. A right-click opens the name's card. */}
+      {/* The keyboard's ways are the checkbox, the Budgeted figure and the name */}
       <th
         scope="row"
         className="dd-name"
@@ -71,13 +71,15 @@ export const CategoryRow = memo(function CategoryRow({
           if (e.metaKey || e.ctrlKey) return pickFrom(e.currentTarget, false);
           setPickAnchor(e.currentTarget, category.id);
           select(category.id, 'name');
-          if (!hidden) openBudgeted(e.currentTarget.parentElement, month);
+          // The name itself opens its own card (CategoryNames EditName), so no figure opens under it.
+          const onName = (e.target as HTMLElement).closest('[data-name-edit]');
+          if (!hidden && !onName) openBudgeted(e.currentTarget.parentElement, month);
         }}
         onContextMenu={(e) => {
-          const menu = e.currentTarget.querySelector<HTMLElement>('button[aria-haspopup="menu"]');
-          if (!menu || (e.target as HTMLElement).closest('input')) return;
+          const edit = e.currentTarget.querySelector<HTMLElement>('[data-name-edit]');
+          if (!edit || (e.target as HTMLElement).closest('input,[role="dialog"]')) return;
           e.preventDefault();
-          menu.click();
+          edit.click();
         }}
       >
         <div
@@ -215,7 +217,7 @@ function HiddenMonthCells({ month, category }: { month: Month; category: Categor
   );
 }
 
-/** A name's click opens its row's Budgeted figure: the inspected month's while it is in view, else the first in view (openedMonth). */
+/** A click beside a name opens its row's Budgeted figure: the inspected month's while it is in view, else the first in view (openedMonth). */
 function openBudgeted(row: Element | null, month: string | undefined) {
   const cells = [...(row?.querySelectorAll<HTMLElement>('[data-budget-cell]') ?? [])];
   const page = row?.closest('.dd-budget-page');

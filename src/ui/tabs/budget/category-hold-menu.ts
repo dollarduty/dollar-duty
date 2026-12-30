@@ -72,7 +72,7 @@ export function categoryHoldMenu(
       },
       { label: 'Edit Category', icon: icons.edit, onSelect: () => onSheet({ kind: 'editCategory', id: c.id }) },
     ],
-    // As desktop's name menu ends: out of sight, or gone. A card's payment category is its account's, so it can't be deleted.
+    // As desktop's name card offers: out of sight, or gone. A card's payment category is its account's, so it can't be deleted.
     [
       {
         label: isHidden ? 'Show Category' : HIDE_CATEGORY,

@@ -37,7 +37,7 @@ export const newNameOnLeave = (name: string): 'close' | 'stay' => (name.trim() ?
  */
 export const newNameAfterAdd = (_kind: NewKind, saved: boolean): 'close' | 'keep' => (saved ? 'close' : 'keep');
 
-/** Whether a group takes new categories (its ⊕ and its menu's Add category…): Pre-YNAB Debt's are its accounts'. Uncategorized and Income aren't groups here. */
+/** Whether a group takes new categories (its ⊕, and its name's card with Delete and a name to type over): Pre-YNAB Debt's are its accounts'. Uncategorized and Income aren't groups here. */
 export const takesCategories = (group: { debt: boolean }): boolean => !group.debt;
 
 /** What the last add made: the one id in `after` that wasn't in `before`, so the page can show where it went. */

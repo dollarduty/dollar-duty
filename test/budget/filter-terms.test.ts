@@ -1,4 +1,4 @@
-// The register's filters are its search text (filter-terms.ts): the header's balances, the Filter menu and the chips all
+// The register's filters are its search text (filter-terms.ts): the header's balances, the View panel and the chips all
 // add and remove its terms, so they never disagree with the rows.
 import { describe, expect, it } from 'vitest';
 import {

@@ -82,14 +82,12 @@ export function GroupBody({
     const t = setTimeout(() => setFreshCategory(null), 1600);
     return () => clearTimeout(t);
   }, [freshCategory]);
-  // Closed, focus goes back to what opened it: the ⊕ after the group's name, or the group's menu.
+  // Closed, focus goes back to what opened it: the ⊕ after the group's name, or the name if that has gone.
   const addedWith = useRef<HTMLElement | null>(null);
   const closeAdding = () => {
     setAdding(false);
     const back = addedWith.current;
-    focusBack(() =>
-      back?.isConnected ? back : row.current?.querySelector<HTMLElement>('button[aria-haspopup="menu"]'),
-    );
+    focusBack(() => (back?.isConnected ? back : row.current?.querySelector<HTMLElement>('[data-name-edit]')));
   };
   return (
     <tbody>
@@ -193,7 +191,7 @@ export function GroupBody({
   );
 }
 
-/** Hidden categories, shown on request at the end as Actual shows them: dimmed, their amounts read only, Show or Delete in the menu. */
+/** Hidden categories, shown on request at the end as Actual shows them: dimmed, their amounts read only, Show or Delete in the name's card. */
 export function HiddenBody({
   categories,
   months,
@@ -321,7 +319,7 @@ export function UncategorizedBody({ months }: { months: Month[] }) {
   );
 }
 
-/** A master category's row: the chevron opens or shuts it (as does a click on the name; ⌥ with either, every group), its menu is on the name's hover. */
+/** A master category's row: the chevron opens or shuts it (as does a click beside the name; ⌥ with either, every group), and the name opens its card. */
 function GroupHeader({
   name,
   collapsed,
@@ -342,7 +340,11 @@ function GroupHeader({
     <div
       data-name-row=""
       {...dragProps(dragged)}
-      onClick={(e) => (e.target as HTMLElement).closest('button,input,textarea,[role="dialog"]') || onToggle(e.altKey)}
+      onClick={(e) => {
+        const t = e.target as HTMLElement;
+        if (t.closest('button,input,textarea,[role="dialog"]') || (!e.altKey && t.closest('[data-name-edit]'))) return;
+        onToggle(e.altKey);
+      }}
       className={groupHeadBox}
     >
       {/* A fixed 20px column at the table's left edge, so every group's chevron sits in one line. */}

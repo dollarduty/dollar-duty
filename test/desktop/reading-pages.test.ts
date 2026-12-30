@@ -89,7 +89,7 @@ describe('while the budget is read', () => {
       (host) => [...host.querySelectorAll('.dd-reg-tools .dd-tool')].map((b) => b.textContent?.trim()),
     );
     // The last is the account's menu, an icon alone.
-    expect(loaded).toEqual(['Filter', 'Reconcile', 'Import', 'View', '']);
+    expect(loaded).toEqual(['Reconcile', 'Import', 'View', '']);
     expect(reading).toEqual(loaded);
   });
 

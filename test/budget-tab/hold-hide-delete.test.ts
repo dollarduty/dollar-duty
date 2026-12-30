@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-// A category's touch-and-hold menu hides it or deletes it, as desktop's name menu does; deleting asks first.
+// A category's touch-and-hold menu hides it or deletes it, as desktop's name card does; deleting asks first.
 import { act } from '../support/render';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../support/dom';

@@ -71,7 +71,7 @@ export function monthOfCell(index: number, monthCard: boolean): number | null {
 }
 
 /**
- * The month whose Budgeted figure a name's click opens: the inspected one while its figure is in view, else the first
+ * The month whose Budgeted figure a click beside a name opens: the inspected one while its figure is in view, else the first
  * month whose figure is wholly in view, so a click while reading a month scrolled to never carries the page off to
  * another (without this, with October in view, a click opened December's and scrolled there). `cells` are each shown
  * month's figure, `view` the part of the page not under the names; edges in px, either direction.
