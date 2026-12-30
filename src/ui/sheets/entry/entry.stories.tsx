@@ -131,11 +131,10 @@ export const PayeeOfALine: Story = {
     await settled();
     await waitFor(() => expect(body(root).getAllByRole('button', { name: /^Payee/ })[0]).toHaveTextContent('Florist'));
     await expect(body(root).getAllByRole('button', { name: /^Payee/ })[1]).toHaveTextContent('None');
-    // Back is the page stack's own button, in its shadow root.
-    root.ownerDocument
-      .querySelector('ios-sheet ios-nav-stack')
-      ?.shadowRoot?.querySelector<HTMLElement>('.back')
-      ?.click();
+    // Back is the page stack's own button, in its shadow root. The stack takes no Back while a page is sliding away.
+    const stack = root.ownerDocument.querySelector('ios-sheet ios-nav-stack');
+    await waitFor(() => expect(stack).not.toHaveAttribute('popping'));
+    stack?.shadowRoot?.querySelector<HTMLElement>('.back')?.click();
     await settled();
     await body(root).findByRole('button', { name: 'Save' });
     await save(root);
