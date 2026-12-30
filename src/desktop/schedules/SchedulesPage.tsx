@@ -9,6 +9,7 @@ import { useChange, useView } from '../data/context';
 import { numericDate } from '../model/months';
 import { Money } from '../ui/Money';
 import { table } from '../ui/page-table';
+import { useTableSort } from '../ui/table-sort';
 import { moveTargets } from '../model/move-targets';
 import { ScheduleEditor } from './ScheduleEditor';
 import { Button, Confirm, Icon, Menu, nextSort, Popover, type Sort, SortHead, sortRows, Stack } from '../kit';
@@ -20,7 +21,7 @@ export function SchedulesPage() {
   const view = useView();
   const [editing, setEditing] = useState<Scheduled | 'new' | null>(null);
   const [filter, setFilter] = useState('');
-  const [sort, setSort] = useState<Sort>(null);
+  const [sort, setSort] = useTableSort('schedules');
   const q = filter.trim().toLowerCase();
   const matching = view.scheduled.filter(
     (s) => !q || [s.payee, s.accountName, s.category, s.memo ?? ''].some((t) => t.toLowerCase().includes(q)),

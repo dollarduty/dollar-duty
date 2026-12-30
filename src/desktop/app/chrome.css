@@ -607,7 +607,7 @@ button.dd-acct.head[aria-expanded='false'] .dd-acct-caret {
   outline: 2px solid var(--d-focus);
   outline-offset: -2px;
 }
-/* The account a right-click (or Shift+F10) opened the menu on: ringed while its menu is open, as a Mac list rings it. */
+/* The account whose Edit Account is open: ringed while it is, as a Mac list rings the row it was opened on. */
 .dd-side a[data-targeted] {
   outline: 2px solid var(--d-side-text-2);
   outline-offset: -2px;
@@ -986,6 +986,10 @@ button.dd-side-add:focus-visible {
 .dd-side-wrap[data-folded] .dd-nav :is(a, button) {
   overflow: hidden;
   white-space: nowrap;
+}
+/* The rule between the two lists is hidden on the rail, so they meet: the same gap there as within each. */
+.dd-side-wrap[data-folded] .dd-nav ~ .dd-nav {
+  margin-block-start: 2px;
 }
 .dd-side-wrap[data-folded] .dd-nav-text {
   opacity: 0;

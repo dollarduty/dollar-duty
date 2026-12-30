@@ -80,7 +80,7 @@ export function EmptyRegister({
             <p>No transactions yet.</p>
             <p className="why">
               {account?.hidden
-                ? 'This account is closed, so it takes no new transactions. Reopen it from the account menu to add some.'
+                ? 'This account is closed, so it takes no new transactions. Reopen it in Edit account to add some.'
                 : all
                   ? 'No account in this budget has a transaction yet. Add Transaction starts the first one.'
                   : `${name} has no transactions yet. Add Transaction starts the first one.`}

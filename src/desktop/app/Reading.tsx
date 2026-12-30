@@ -7,8 +7,9 @@
 // control and title-bar button is where the page's will be to the pixel. It fades in over that time
 // (reading.css), so a read from this computer's copy never flashes a hard placeholder, and once up it stays a
 // moment (useReadingHold). No figure is drawn that is not the budget's. Past 5 s it says it is still reading and
-// offers a way out. Reduce Motion stills the shimmer (reading.css).
-import { type CSSProperties, Fragment, useEffect, useRef, useState } from 'react';
+// offers a way out. Reduce Motion stills the shimmer (reading.css). A register, Payees, Schedules and Reports are drawn
+// the same way, in their pages' own classes; a change to one of those pages' heads or tabs is made here too.
+import { type CSSProperties, Fragment, type ReactNode, useEffect, useRef, useState } from 'react';
 import { FILTERS, type FilterId, type ViewChoice } from '../../engine/budget/plan';
 import type { Problem } from '../../engine/budget/session';
 import { problemWords } from '../../engine/words/problem';
@@ -41,7 +42,18 @@ import {
   type SkeletonRow,
   skeletonRows,
 } from '../model/reading-skeleton';
-import { Button, Icon, IconButton, Paragraph, Stack } from '../kit';
+import { amountColumnWidth } from '../model/register';
+import type { ReportState } from '../model/routes';
+import { useNarrowWindow } from '../ui/narrow';
+import { table } from '../ui/page-table';
+import { useRoute } from '../ui/router';
+import { SearchBox } from '../ui/SearchBox';
+import { ClearedMark } from '../accounts/ClearedMark';
+import { drawn, useRegisterColumns } from '../accounts/columns';
+import { RegisterHead } from '../accounts/RegisterHead';
+import { useRegisterSort } from '../accounts/saved-sort';
+import { useTableSort } from '../ui/table-sort';
+import { Button, Icon, IconButton, Paragraph, SortHead, Stack } from '../kit';
 import { BudgetFilter } from '../budget/BudgetFilter';
 import { caretBox, groupHeadBox, nameBox, pickedBox } from '../budget/table-look';
 import { ROW_MODES } from '../budget/BudgetCorner';
@@ -55,7 +67,7 @@ const SLOW_MS = 5000;
 const MONTHS_KEY = 'dd.desktop.budgetMonths';
 const INSPECTOR_KEY = 'dd.desktop.inspector';
 const COMPACT_KEY = 'dd.desktop.budgetCompact';
-/** Rows drawn: more than a tall window shows; the foot fades out. */
+/** Rows drawn: more than a tall window shows. */
 const ROW_COUNT = 30;
 
 /** `idle`: nothing is being read (no budget is open yet), so it never says one is. */
@@ -97,8 +109,10 @@ export function Reading({
         <Skeleton />
       ) : page === 'reports' ? (
         <ReportsSkeleton />
+      ) : page === 'payees' || page === 'schedules' ? (
+        <ListSkeleton kind={page} />
       ) : (
-        <TableSkeleton kind={page === 'payees' || page === 'schedules' ? page : 'accounts'} />
+        <RegisterSkeleton />
       )}
       {slow && (
         <div className="dd-reading-slow">
@@ -510,198 +524,404 @@ const Figure = ({ w = 40, tall = false }: { w?: number; tall?: boolean }) => (
   </span>
 );
 
-/** What a cell holds when it is not a bar: a tick box, a round mark, a flag's room, a "…" menu, a cleared ring. */
-type Mark = 'box' | 'dot' | 'none' | 'dots' | 'ring';
-/** A list's or register's columns, as the page draws them: the heads' words (they never change), each column's share of the width, which end its figures sit at, and its marks. */
-const TABLES: Record<
-  'payees' | 'schedules' | 'accounts',
-  { heads: string[]; flex: number[]; end: number[]; tall: number; marks: Record<number, Mark> }
+const nothing = () => {};
+
+/** A word's bar in a row, of unequal widths as words are. */
+const cellBar = (i: number, c: number) => <Bar w={`${36 + ((i * 7 + c * 9) % 5) * 9}%`} />;
+
+/** An account's register as AccountPage draws it: its header, toolbar and column heads, in the page's own classes. */
+function RegisterSkeleton() {
+  const route = useRoute();
+  const accountId = route.page === 'accounts' ? route.accountId : 'all';
+  const all = accountId === 'all';
+  const narrow = useNarrowWindow();
+  const [settings] = useRegisterColumns(accountId);
+  const [sort] = useRegisterSort(accountId);
+  const columns = drawn(settings, all, narrow);
+  const extra = ((columns.check ? 130 : 0) + (columns.balance ? 150 : 0)) * 1.5;
+  const words = [all, true, columns.check, true, true, columns.memo].filter(Boolean).length;
+  return (
+    <div className="dd-skel-page" aria-hidden="true" inert>
+      <div className="dd-reg-head">
+        <h1>{all ? 'All accounts' : <Bar w="170px" h={18} />}</h1>
+        <div className="dd-balances">
+          <Balance caption="Cleared" mark={<ClearedMark cleared />} />
+          <span className="op">+</span>
+          <Balance caption="Uncleared" mark={<ClearedMark cleared={false} />} />
+          <span className="op">=</span>
+          <Balance caption="Working Balance" />
+        </div>
+      </div>
+      <div className="dd-reg-card">
+        <div className="dd-reg-tools">
+          <Button variant="primary" style={{ marginRight: 6 }}>
+            <Icon name="add" size={10} style={{ marginRight: 4 }} /> Add Transaction
+          </Button>
+          <Button variant="bare" className="dd-tool">
+            <Icon name="filter" size={16} /> Filter
+          </Button>
+          <Stack style={{ flex: 1 }} />
+          {!all && (
+            <Button variant="bare" className="dd-tool">
+              <Icon name="lock" size={16} /> Reconcile
+            </Button>
+          )}
+          <Button variant="bare" className="dd-tool" style={{ marginRight: 6 }}>
+            <Icon name="more" size={16} />
+          </Button>
+          <SearchBox register={accountId} query="" onQuery={nothing} suggest={false} />
+        </div>
+        <div className="dd-skel-scroll">
+          <table className={`${table} dd-register`} style={{ '--dd-reg-extra': `${extra}px` } as CSSProperties}>
+            <RegisterHead
+              all={all}
+              columns={columns}
+              sort={sort}
+              onSort={nothing}
+              selection={{ chosen: [], all: nothing, clear: nothing }}
+              count={0}
+              amountWidth={amountColumnWidth(['$100,000.00'])}
+            />
+            <tbody>
+              {Array.from({ length: ROW_COUNT }, (_, i) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing
+                <tr key={i}>
+                  <td>
+                    <input type="checkbox" readOnly />
+                  </td>
+                  <td className="dd-info-col" />
+                  {columns.flag && (
+                    <td className="dd-flag-col">
+                      <Icon name="flag-outline" size={16} className="dd-pennant dd-skel-flag" />
+                    </td>
+                  )}
+                  {Array.from({ length: words }, (_, c) => (
+                    // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing
+                    <td key={c}>{cellBar(i, c)}</td>
+                  ))}
+                  <td className="num">{i % 4 !== 0 && <Bar w="62%" />}</td>
+                  <td className="num">{i % 4 === 0 && <Bar w="62%" />}</td>
+                  {columns.balance && (
+                    <td className="num">
+                      <Bar w="60%" />
+                    </td>
+                  )}
+                  {columns.cleared && (
+                    <td style={{ textAlign: 'center' }}>
+                      <span className="dd-skel dd-skel-ring" />
+                    </td>
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** One of the header's balances: its figure's bar over its own word. */
+const Balance = ({ caption, mark }: { caption: string; mark?: ReactNode }) => (
+  <span className="fig">
+    <span className="cap">
+      {mark && <span style={{ display: 'inline-flex' }}>{mark}</span>}
+      <span>{caption}</span>
+    </span>
+    <strong>
+      <Bar w="104px" h={14} />
+    </strong>
+  </span>
+);
+
+/** The lists' columns, as their pages head them (PayeesPage, SchedulesPage). */
+const LISTS: Record<
+  'payees' | 'schedules',
+  { find: string; natural: string; heads: { id: string; word: string; width?: string | number; num?: boolean }[] }
 > = {
   payees: {
-    heads: ['Name', 'Category', 'Rules', ''],
-    flex: [671, 346, 170, 50],
-    end: [],
-    tall: 38,
-    marks: { 3: 'dots' },
+    find: 'Filter payees…',
+    natural: 'name',
+    heads: [
+      { id: 'name', word: 'Name' },
+      { id: 'category', word: 'Category', width: '28%' },
+      { id: 'rules', word: 'Rules', width: 170 },
+    ],
   },
   schedules: {
-    heads: ['Payee', 'Account', 'Category', 'Next date', 'Repeats', 'Amount', ''],
-    flex: [275, 200, 366, 110, 140, 110, 50],
-    end: [5],
-    tall: 38,
-    marks: { 6: 'dots' },
-  },
-  accounts: {
-    heads: ['', '', '', 'Date', 'Payee', 'Category', 'Memo', 'Outflow', 'Inflow', ''],
-    flex: [48, 28, 40, 116, 198, 322, 228, 101, 101, 56],
-    end: [7, 8],
-    tall: 42,
-    marks: { 0: 'box', 1: 'dot', 2: 'none', 9: 'ring' },
+    find: 'Filter schedules…',
+    natural: 'date',
+    heads: [
+      { id: 'payee', word: 'Payee', width: '22%' },
+      { id: 'account', word: 'Account', width: '16%' },
+      { id: 'category', word: 'Category' },
+      { id: 'date', word: 'Next date', width: '6.875rem' },
+      { id: 'repeats', word: 'Repeats', width: '8.75rem' },
+      { id: 'amount', word: 'Amount', width: '6.875rem', num: true },
+    ],
   },
 };
 
-/** A cell's mark. */
-function MarkCell({ mark }: { mark: Mark }) {
-  if (mark === 'none') return null;
-  return <span className={`dd-skel dd-skel-${mark}`} />;
-}
-
-/** An account's head: its name and status over the three balances, each with its own word. */
-function AccountHead() {
+/** Payees or Schedules as its page draws it: the tools, the column heads, and each row's menu. */
+function ListSkeleton({ kind }: { kind: keyof typeof LISTS }) {
+  const { find, natural, heads } = LISTS[kind];
+  const [sort] = useTableSort(kind);
   return (
-    <>
-      <div className="dd-skel-acchead">
-        <Bar w="190px" h={22} />
-        <Bar w="150px" h={10} />
-        <span className="dd-skel-balances">
-          {['Cleared', '+', 'Uncleared', '=', 'Working Balance'].map((w) =>
-            w === '+' || w === '=' ? (
-              <span key={w} className="dd-skel-op">
-                {w}
-              </span>
-            ) : (
-              <span key={w} className="dd-skel-balance">
-                <Bar w="92px" h={18} />
-                <span className="dd-skel-word">{w}</span>
-              </span>
-            ),
-          )}
-        </span>
+    <div className="dd-skel-page" aria-hidden="true" inert>
+      <Stack className="dd-page-tools" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {kind === 'payees' ? (
+          <label
+            style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--d-text-2)', whiteSpace: 'nowrap' }}
+          >
+            <input type="checkbox" readOnly /> Show hidden payees
+          </label>
+        ) : (
+          <Button variant="primary">
+            <Icon name="add" size={10} style={{ marginRight: 4 }} /> Add new schedule
+          </Button>
+        )}
+        <Stack style={{ flex: 1 }} />
+        <SearchBox register="all" query="" onQuery={nothing} placeholder={find} suggest={false} />
+      </Stack>
+      <div className="dd-page-table dd-skel-scroll">
+        <table className={`${table} dd-${kind}-table`}>
+          <thead>
+            <tr>
+              {heads.map((h) => (
+                <SortHead
+                  key={h.id}
+                  id={h.id}
+                  sort={sort}
+                  natural={{ key: natural, dir: 'asc' }}
+                  onSort={nothing}
+                  className={h.num ? 'num' : undefined}
+                  style={{ width: h.width }}
+                >
+                  {h.word}
+                </SortHead>
+              ))}
+              <th style={{ width: 'calc(40px + var(--dd-edge, 0px))' }} />
+            </tr>
+          </thead>
+          <tbody>
+            {Array.from({ length: ROW_COUNT }, (_, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing
+              <tr key={i}>
+                {heads.map((h, c) => (
+                  <td key={h.id} className={h.num ? 'num' : undefined}>
+                    {cellBar(i, c)}
+                  </td>
+                ))}
+                <td style={{ textAlign: 'center', padding: 0 }}>
+                  <Button variant="bare" style={{ padding: 6 }}>
+                    <Icon name="more" size={14} />
+                  </Button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
-      <div className="dd-skel-bar dd-skel-accbar">
-        <span className="dd-skel-btn dd-skel-primary">+ Add Transaction</span>
-        <span className="dd-skel-word">Filter</span>
-        <span className="dd-skel dd-skel-chip" style={{ width: 130, height: 26 }} />
-        <span className="dd-skel dd-skel-chip" style={{ width: 96, height: 26 }} />
-        <span className="dd-skel-word dd-skel-end">Reconcile</span>
-        <span className="dd-skel dd-skel-tool" style={{ width: 240, height: 28 }} />
-      </div>
-    </>
+    </div>
   );
 }
 
-/** A register or list (Accounts, Payees, Schedules): its toolbar, the columns' heads in their own words, and the rows. */
-function TableSkeleton({ kind }: { kind: keyof typeof TABLES }) {
-  const t = TABLES[kind];
-  const rows = skeletonRows(24, 1);
+/** Reports' tabs, in their own words (ReportsPage TABS, which loads with the charts). */
+const REPORT_TABS: [NonNullable<ReportState['tab']>, string][] = [
+  ['spending', 'Spending Breakdown'],
+  ['trends', 'Spending Trends'],
+  ['outflow-over-time', 'Outflow Over Time'],
+  ['income-expense', 'Income v. Expense'],
+  ['income-breakdown', 'Income Breakdown'],
+  ['net-worth', 'Net Worth'],
+  ['balance-over-time', 'Balance Over Time'],
+  ['age-of-money', 'Age of Money'],
+];
+
+/** Reports as its page draws it: the tabs, the report's bar, and the open report's cards. */
+function ReportsSkeleton() {
+  const route = useRoute();
+  const state: ReportState = route.page === 'reports' ? route : {};
+  const tab = state.tab ?? 'spending';
   return (
-    <div
-      className="dd-skel-page dd-skel-table"
-      data-kind={kind}
-      aria-hidden="true"
-      style={{ '--dd-row': `${t.tall - 1}px` } as React.CSSProperties}
-    >
-      <div className="dd-skel-pane">
-        {kind === 'accounts' ? (
-          <AccountHead />
-        ) : (
-          <div className="dd-skel-bar dd-skel-listbar">
-            {kind === 'payees' ? (
-              <>
-                <span className="dd-skel dd-skel-box" />
-                <span className="dd-skel-word">Show hidden payees</span>
-              </>
-            ) : (
-              <span className="dd-skel dd-skel-chip" style={{ width: 132, height: 28, borderRadius: 7 }} />
-            )}
-            <span className="dd-skel dd-skel-tool dd-skel-end" style={{ width: 240, height: 28 }} />
-          </div>
-        )}
-        <div className="dd-skel-heads dd-skel-tablehead">
-          {t.flex.map((w, i) => (
-            <span
-              // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
-              key={`${t.heads[i]}${i}`}
-              className="dd-skel-cell"
-              data-end={t.end.includes(i) || undefined}
-              style={{ flex: `${w} 1 ${w}px` }}
-            >
-              <span className="dd-skel-label">{t.heads[i]}</span>
-            </span>
+    <div className="dd-skel-page" aria-hidden="true" inert>
+      <div className="dd-reports-head">
+        <div className="dd-tabs">
+          {REPORT_TABS.map(([id, word]) => (
+            <button key={id} type="button" className="dd-tab" aria-pressed={id === tab}>
+              {word}
+            </button>
           ))}
         </div>
-        <div className="dd-skel-rows-area">
-          {rows.map((r, i) => (
-            // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing
-            <div key={i} className="dd-skel-row dd-skel-tablerow">
-              {t.flex.map((w, c) => (
-                <span
-                  // biome-ignore lint/suspicious/noArrayIndexKey: a fixed drawing; two columns can share a width
-                  key={`${t.heads[c]}${c}`}
-                  className="dd-skel-cell"
-                  data-end={t.end.includes(c) || undefined}
-                  style={{ flex: `${w} 1 ${w}px` }}
-                >
-                  {t.marks[c] ? (
-                    <MarkCell mark={t.marks[c]} />
-                  ) : (
-                    <Bar w={`${t.end.includes(c) ? 40 + ((i + c) % 3) * 12 : 38 + ((r.name + c * 9) % 5) * 11}%`} />
-                  )}
-                </span>
+      </div>
+      <div className="dd-spend-wrap">
+        <div className="dd-spend-page dd-skel-scroll">
+          {tab !== 'age-of-money' && <ReportBarSkeleton state={state} tab={tab} />}
+          {tab === 'spending' ? <SpendingSkeleton by={state.by ?? 'category'} /> : <ChartSkeleton />}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** The report's bar: the months, the filters and Export. A filter that is on is the budget's own words: a bar. */
+function ReportBarSkeleton({ state, tab }: { state: ReportState; tab: string }) {
+  const accountsOnly = tab === 'net-worth' || tab === 'balance-over-time';
+  const menu = (word: string | null) => (
+    <Button key={word} variant="normal" className="dd-filter-menu">
+      <span className="dd-filter-label">{word ?? <Bar w="84px" />}</span>
+      <Icon name="caret" size={8} />
+    </Button>
+  );
+  const listed = (list: 'accounts' | 'categories' | 'payees', word: string) =>
+    menu(state[list] || state.without?.[list] ? null : word);
+  return (
+    <div className="dd-spend-bar">
+      <div className="dd-period">
+        <Button variant="normal" className="dd-bar-button dd-period-step">
+          <Icon name="chevron-left" size={14} className="dd-mirror" />
+        </Button>
+        {menu(tab === 'spending' && !state.months ? 'This Month' : null)}
+        <Button variant="normal" className="dd-bar-button dd-period-step" isDisabled>
+          <Icon name="chevron-right" size={14} className="dd-mirror" />
+        </Button>
+      </div>
+      <span className="dd-spend-bar-rule" />
+      {listed('accounts', accountsOnly ? 'All accounts' : 'Budget accounts')}
+      {!accountsOnly && listed('categories', 'All categories')}
+      {!accountsOnly && listed('payees', 'All payees')}
+      <span style={{ flex: 1 }} />
+      {tab !== 'outflow-over-time' && (
+        <Button variant="normal" className="dd-bar-button">
+          Export
+        </Button>
+      )}
+    </div>
+  );
+}
+
+const LENSES = [
+  ['category', 'Categories'],
+  ['group', 'Groups'],
+  ['payee', 'Payees'],
+] as const;
+
+/** Spending Breakdown (SpendingReport): the ring's card, the findings under it, and the ranked list beside them. */
+function SpendingSkeleton({ by }: { by: 'category' | 'group' | 'payee' }) {
+  return (
+    <div className="dd-spend-grid">
+      <div className="dd-spend-main">
+        <section className="dd-surface dd-spend-card dd-spend-ring-card">
+          <div className="dd-spend-card-head">
+            <Hero word="Total spending" />
+            <div className="dd-rows-control dd-rows-tray dd-spend-lens">
+              {LENSES.map(([id, word]) => (
+                <button key={id} type="button" aria-pressed={id === by}>
+                  {word}
+                </button>
               ))}
             </div>
-          ))}
-        </div>
+          </div>
+          <div className="dd-ring">
+            {/* SpendingRing's own track, before its arcs. */}
+            <svg viewBox="-80 0 408 248" aria-hidden="true">
+              <circle className="dd-ring-track" cx={124} cy={124} r={93.48} strokeWidth={41.04} fill="none" />
+            </svg>
+            <div className="dd-ring-centre">
+              <span className="dd-ring-centre-label">Total spending</span>
+              <span className="dd-ring-centre-figure">
+                <Bar w="120px" h={22} />
+              </span>
+            </div>
+          </div>
+        </section>
+        <section className="dd-surface dd-spend-card dd-spend-findings-card">
+          <dl className="dd-spend-findings">
+            {['Average a month', 'Average a day', `Most frequent ${by}`, 'Largest outflow'].map((word) => (
+              <div key={word}>
+                <dt>{word}</dt>
+                <dd>
+                  <span>
+                    <Bar w="96px" h={14} />
+                  </span>
+                  <span className="dd-spend-finding-sub">
+                    <Bar w="80px" />
+                  </span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </section>
       </div>
+      <section className="dd-surface dd-spend-card dd-spend-table">
+        <table>
+          <thead>
+            <tr>
+              <th>
+                <span className="dd-spend-row-head">
+                  <span>{LENSES.find(([id]) => id === by)?.[1]}</span>
+                  <span>Total spending</span>
+                </span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {[78, 62, 51, 40, 31, 24, 17, 11].map((w, i) => (
+              <tr key={w}>
+                <td>
+                  <span className="dd-spend-row-head">
+                    <span className="dd-spend-label">
+                      <Bar w={`${96 + ((i * 7) % 5) * 16}px`} />
+                    </span>
+                    <span className="dd-spend-figure">
+                      <Bar w="64px" />
+                    </span>
+                  </span>
+                  <span className="dd-spend-barline">
+                    <span className="dd-skel dd-skel-hbar" style={{ width: `${w}%` }} />
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+          <tfoot>
+            <tr>
+              <td>
+                <span className="dd-spend-row-head">
+                  <span>Total</span>
+                  <span className="dd-spend-figure">
+                    <Bar w="72px" />
+                  </span>
+                </span>
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </section>
     </div>
   );
 }
 
-/** Reports: the tabs in their own words, the filter chips, the chart's bars, and the side panel's cards. */
-const REPORT_TABS = [
-  'Spending Breakdown',
-  'Spending Trends',
-  'Outflow Over Time',
-  'Income v. Expense',
-  'Income Breakdown',
-  'Net Worth',
-  'Balance Over Time',
-  'Age of Money',
-];
-function ReportsSkeleton() {
+/** A report's headline: its word over its figure's bar. */
+const Hero = ({ word }: { word?: string }) => (
+  <div className="dd-spend-hero">
+    <span className="dd-spend-hero-label">{word ?? <Bar w="110px" />}</span>
+    <span className="dd-spend-hero-figure">
+      <Bar w="150px" h={24} />
+    </span>
+  </div>
+);
+
+/** The other reports: a headline over a chart, in the page's card. */
+function ChartSkeleton() {
   return (
-    <div className="dd-skel-page" aria-hidden="true">
-      <div className="dd-skel-pane dd-skel-report">
-        <div className="dd-skel-tabs">
-          {REPORT_TABS.map((t, i) => (
-            <span key={t} className="dd-skel-tab" data-first={i === 0 || undefined}>
-              {t}
-            </span>
-          ))}
-        </div>
-        <div className="dd-skel-chips dd-skel-filters">
-          {[28, 112, 96, 84, 64, 56].map((w) => (
-            <span key={w} className="dd-skel dd-skel-chip" style={{ width: w }} />
-          ))}
-        </div>
-        <div className="dd-skel-chart">
-          {[92, 74, 61, 49, 38, 30, 22, 16].map((w) => (
-            <span key={w} className="dd-skel-barrow">
-              <Bar w="96px" h={9} />
-              <span className="dd-skel dd-skel-hbar" style={{ width: `${w}%` }} />
-            </span>
-          ))}
-        </div>
+    <section className="dd-surface dd-trends-card">
+      <Hero />
+      <div className="dd-skel-chart">
+        {[46, 62, 38, 74, 55, 88, 67, 49, 80, 58, 70, 43].map((h) => (
+          <span key={h} className="dd-skel" style={{ height: `${h}%` }} />
+        ))}
       </div>
-      <div className="dd-skel-panel">
-        <div className="dd-skel-panel-head">
-          <Bar w="46%" h={16} />
-          <Bar w="30%" h={9} />
-        </div>
-        <div className="dd-skel-insp">
-          <Bar w="38%" h={22} />
-          <Bar w="62%" h={9} />
-        </div>
-        <div className="dd-skel-insp">
-          <Bar w="52%" h={10} />
-          {[0, 1, 2].map((k) => (
-            <span key={k} className="dd-skel-line">
-              <Bar w={`${40 + k * 12}%`} />
-              <Bar w="44px" />
-            </span>
-          ))}
-        </div>
-      </div>
-    </div>
+    </section>
   );
 }

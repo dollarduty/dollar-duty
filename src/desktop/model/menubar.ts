@@ -173,7 +173,7 @@ export function shortcuts(mac: boolean): { where: string; keys: string; what: st
     { where: 'Date field', keys: 'y Y', what: 'The first or last day of the year' },
     { where: 'Sidebar', keys: '↑ ↓ Home End', what: 'Move between pages, groups and accounts' },
     { where: 'Sidebar', keys: '← →', what: 'Fold or open a group of accounts' },
-    { where: 'Sidebar', keys: '⇧F10', what: "An account's menu (Edit, Close)" },
+    { where: 'Sidebar', keys: '⇧F10', what: 'Edit the account' },
     { where: 'Sidebar edge', keys: '← → Home End', what: 'Make the sidebar narrower or wider' },
     { where: 'Sidebar edge', keys: 'Enter or double-click', what: 'Back to the default width' },
   ];

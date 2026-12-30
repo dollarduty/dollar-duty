@@ -9,6 +9,7 @@ import { useChange, useOpenBudget, useView } from '../data/context';
 import { renameOf } from '../../engine/edit';
 import { CategoryCell, TextCell } from '../ui/cell-editors';
 import { table } from '../ui/page-table';
+import { useTableSort } from '../ui/table-sort';
 import { PayeeRules } from './PayeeRules';
 import { failureWords } from '../model/sync-note';
 import { Button, Confirm, Icon, Menu, nextSort, Popover, type Sort, SortHead, sortRows, Stack, Text } from '../kit';
@@ -21,7 +22,7 @@ export function PayeesPage() {
   const [filter, setFilter] = useState('');
   const [showHidden, setShowHidden] = useState(false);
   const [rules, setRules] = useState<string | null>(null);
-  const [sort, setSort] = useState<Sort>(null);
+  const [sort, setSort] = useTableSort('payees');
   const [problem, setProblem] = useState('');
   const q = filter.trim().toLowerCase();
   const filtered = [

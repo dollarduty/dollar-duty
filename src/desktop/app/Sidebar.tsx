@@ -26,7 +26,7 @@ import { lastReports } from '../model/routes';
 import { type SideRow, sideKey } from '../model/sidebar-keys';
 import { fingerDrag, useFingerTarget } from '../ui/finger-drag';
 import { followLink, hrefFor, hrefOf, navigate, type Route } from '../ui/router';
-import { Dialog, Icon, IconButton, type IconName, Menu, Popover, Tooltip } from '../kit';
+import { Dialog, Icon, IconButton, type IconName, Tooltip } from '../kit';
 import { AccountMenu } from './AccountMenu';
 import { Wordmark } from './Wordmark';
 
@@ -36,8 +36,8 @@ const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator
 const ROWS = 'a[href], .dd-nav button,button.dd-acct.head, button.dd-side-add';
 
 /**
- * The sidebar's keys (model/sidebar-keys.ts): ↑ ↓ Home End move, ← → fold and open a group, Shift+F10 opens an account's
- * menu. A key it takes is not the page's too (the budget's ← → step the month).
+ * The sidebar's keys (model/sidebar-keys.ts): ↑ ↓ Home End move, ← → fold and open a group, Shift+F10 opens Edit
+ * Account. A key it takes is not the page's too (the budget's ← → step the month).
  */
 function onSideKeys(e: KeyboardEvent<HTMLDivElement>) {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -119,17 +119,11 @@ export function Sidebar({
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
-  // YNAB's account menu (right-click, or the keyboard's menu key, on an account): Edit account, Close or Reopen account.
-  const [menu, setMenu] = useState<Account | null>(null);
-  const [editing, setEditing] = useState<Account | null>(null);
-  const anchor = useRef<Element | null>(null);
-  const change = useChange();
-  const openMenu = (a: Account, e: { preventDefault: () => void; currentTarget: Element }) => {
-    e.preventDefault();
-    anchor.current = e.currentTarget;
-    setMenu(a);
-  };
-  const group = { route, attention, onMenu: openMenu, onEdit: setEditing, menuFor: menu?.id };
+  // Right-click, or the keyboard's menu key, on an account opens Edit Account, as its pencil does. The id is kept and
+  // the account read afresh, so the popup's balance follows a change that arrives while it is open.
+  const [editingId, setEditingId] = useState<string>();
+  const editing = [...view.accounts, ...view.hiddenAccounts].find((a) => a.id === editingId);
+  const group = { route, attention, onEdit: (a: Account) => setEditingId(a.id), editingId };
   const scroller = useRef<HTMLDivElement>(null);
   useGutter(scroller);
 
@@ -210,36 +204,14 @@ export function Sidebar({
       </div>
       {searching && <SearchEverything onClose={() => setSearching(false)} onAddAccount={() => setAdding(true)} />}
       {adding && <AddAccount onClose={() => setAdding(false)} />}
-      <Popover
-        triggerRef={anchor}
-        isOpen={menu !== null}
-        onOpenChange={(o) => !o && setMenu(null)}
-        placement="bottom start"
-      >
-        {menu && (
-          <Menu
-            label={`${menu.name} menu`}
-            items={[
-              { name: 'edit', text: 'Edit account…' },
-              { name: 'close', text: menu.hidden ? 'Reopen account' : 'Close account' },
-            ]}
-            onMenuSelect={(n) => {
-              const a = menu;
-              setMenu(null);
-              if (n === 'edit') setEditing(a);
-              else change({ editAccount: a.id, set: { hidden: !a.hidden } });
-            }}
-          />
-        )}
-      </Popover>
       {editing && (
         <EditAccount
           account={editing}
-          onClose={() => setEditing(null)}
+          onClose={() => setEditingId(undefined)}
           onDeleted={() => {
             if (route.page === 'accounts' && route.accountId === editing.id)
               navigate({ page: 'accounts', accountId: 'all' });
-            setEditing(null);
+            setEditingId(undefined);
           }}
         />
       )}
@@ -282,9 +254,8 @@ function AccountGroup({
   accounts,
   route,
   attention,
-  onMenu,
   onEdit,
-  menuFor,
+  editingId,
   flag = false,
 }: {
   fold: string;
@@ -293,9 +264,8 @@ function AccountGroup({
   accounts: Account[];
   route: Route;
   attention?: Attention;
-  onMenu: (a: Account, e: MouseEvent<HTMLElement>) => void;
   onEdit: (a: Account) => void;
-  menuFor?: string;
+  editingId?: string;
   flag?: boolean;
 }) {
   const [folded, setFolded] = useState(() => isFolded(fold));
@@ -321,7 +291,7 @@ function AccountGroup({
         {accounts.map((a) => {
           const to: Route = { page: 'accounts', accountId: a.id };
           // YNAB's pencil on the row under the pointer opens Edit account. A sibling of the link, not inside it (a
-          // button in a link is invalid); out of the tab order, since the keyboard's menu key opens the same menu.
+          // button in a link is invalid); out of the tab order, since the keyboard's menu key opens the same popup.
           return (
             <div key={a.id} className="dd-acct-item">
               <AccountRow
@@ -332,8 +302,11 @@ function AccountGroup({
                 active={route.page === 'accounts' && route.accountId === a.id}
                 count={attention?.accounts.get(a.id)}
                 flag={flag && !a.hidden}
-                targeted={menuFor === a.id}
-                onContextMenu={(e) => onMenu(a, e)}
+                targeted={editingId === a.id}
+                onContextMenu={(e) => {
+                  e.preventDefault();
+                  onEdit(a);
+                }}
               />
               <button
                 type="button"

@@ -102,7 +102,6 @@ export function RegisterTools({
         columns={columns}
         searching={Boolean(list.searched)}
         importing={importing}
-        keep={keep}
         onReconcile={onReconcile}
         keepReconcile={keepReconcile}
       />

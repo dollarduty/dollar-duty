@@ -3,15 +3,13 @@
 // to a date, so its date too); then a bar over the register says what the cleared balance needs to match it as
 // transactions are cleared, with Finish once it does, or an adjustment and Finish. Finish stays a press of its own, as
 // in new YNAB: a clear that balances the account part-way through shouldn't lock anything. Adjust balance is desktop's
-// own (AccountBalanceDialog), in the account's menu. Find matches is Toolkit for YNAB's Reconciliation Assistance
+// own (AccountBalanceDialog), in Edit Account. Find matches is Toolkit for YNAB's Reconciliation Assistance
 // (reconcile-assistant): the uncleared transactions that add up to what is missing, one match at a time, to clear.
 import { type RefObject, useMemo, useRef, useState } from 'react';
 import type { Account } from '../../engine/budget/model';
-import type { Change } from '../../engine/budget/changes';
 import { UNCLEARED } from '../../engine/budget/view';
 import { useReads, useView } from '../data/context';
 import {
-  adjustBalanceChange,
   clearedThrough,
   editText,
   isDay,
@@ -27,15 +25,28 @@ import { Money } from '../ui/Money';
 import { Button, DayField, Icon, IconButton, MoneyField, Popover, Stack, Text } from '../kit';
 
 /** A balance typed for the account, with "Overpaid" for a liability (whose balance is entered as owed). */
-function useBalanceField(account: Account, initial: number) {
+export function useBalanceField(account: Account, initial: number, autoFocus = true) {
   const { currency } = useView();
   const liability = isLiability(account);
-  const [text, setText] = useState(editText(liability ? Math.abs(initial) : initial, currency));
-  const [overpaid, setOverpaid] = useState(liability && currency.sign(initial) > 0);
+  const [first] = useState(() => ({
+    text: editText(liability ? Math.abs(initial) : initial, currency),
+    overpaid: liability && currency.sign(initial) > 0,
+  }));
+  const [text, setText] = useState(first.text);
+  const [overpaid, setOverpaid] = useState(first.overpaid);
   const balance = typedBalance(account, text, overpaid, currency);
-  const input = (label: string) => (
+  const touched = text !== first.text || overpaid !== first.overpaid;
+  const input = (label: string, className?: string) => (
     <>
-      <MoneyField autoFocus signed aria-label={label} currency={currency} value={text} onChange={setText} />
+      <MoneyField
+        autoFocus={autoFocus}
+        signed
+        aria-label={label}
+        className={className}
+        currency={currency}
+        value={text}
+        onChange={setText}
+      />
       {liability && (
         <label style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--d-text-2)' }}>
           <input type="checkbox" checked={overpaid} onChange={(e) => setOverpaid(e.target.checked)} /> Overpaid
@@ -43,7 +54,7 @@ function useBalanceField(account: Account, initial: number) {
       )}
     </>
   );
-  return { balance, input, liability };
+  return { balance, input, liability, touched };
 }
 
 /** New YNAB's first question: is today's cleared balance the bank's? Yes finishes with it; No asks for the statement. */
@@ -323,52 +334,6 @@ function MatchesCard({
       {found.partial && (
         <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>{MATCH_WORDS.partial}</Text>
       )}
-    </Popover>
-  );
-}
-
-export function AdjustBalance({
-  account,
-  triggerRef,
-  onAdjust,
-  onClose,
-}: {
-  account: Account;
-  triggerRef: RefObject<HTMLElement | null>;
-  onAdjust: (change: Change) => void;
-  onClose: () => void;
-}) {
-  const view = useView();
-  const { balance, input, liability } = useBalanceField(account, account.balance);
-  const change = adjustBalanceChange(account, balance, view.today, view.currency);
-  const valid = change !== null;
-  return (
-    <Popover
-      modal
-      triggerRef={triggerRef}
-      isOpen
-      onOpenChange={(o) => !o && onClose()}
-      placement="bottom end"
-      style={{ width: 275, padding: '5px 8px' }}
-    >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          if (change) onAdjust(change);
-        }}
-      >
-        <Stack style={{ gap: 7, margin: '5px 0' }}>
-          <Text>{liability ? 'What is owed now:' : 'The working balance now:'}</Text>
-          {input(liability ? 'Owed now' : 'Working balance')}
-          <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>
-            YNAB currently has <Money amount={account.balance} symbol />. Saving adds a cleared adjustment for the
-            difference, dated today.
-          </Text>
-          <Button type="submit" variant="primary" isDisabled={!valid}>
-            Adjust balance
-          </Button>
-        </Stack>
-      </form>
     </Popover>
   );
 }

@@ -11,7 +11,7 @@ interface HeadProps {
   columns: ReturnType<typeof drawn>;
   sort: RegisterSort;
   onSort: (sort: RegisterSort) => void;
-  selection: RegisterSelection;
+  selection: Pick<RegisterSelection, 'chosen' | 'all' | 'clear'>;
   /** How many rows there are to tick. */
   count: number;
   amountWidth: string;

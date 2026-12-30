@@ -73,10 +73,15 @@
   outline: 2px solid var(--d-focus);
   outline-offset: 1px;
 }
-.k-btn-normal {
+.k-btn-normal,
+.k-btn-danger {
   background-color: var(--d-card);
   border-color: var(--d-chip-line);
   box-shadow: var(--d-elevation-1);
+}
+/* A normal button with its words in the red of a negative amount: what removes or closes something. */
+.k-btn-danger {
+  color: var(--d-neg-text);
 }
 .k-btn-primary {
   /* Its state layer is a dark ink, deeper, so its white label (in light) keeps 4.5:1 (look.css, --d-accent-layer). */

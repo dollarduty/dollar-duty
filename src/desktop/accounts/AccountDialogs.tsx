@@ -1,12 +1,15 @@
 // Adding and editing an account, as Actual's CreateLocalAccountModal and account menu lay them out, with desktop's
-// fields (CreateAccountDialog, the account editor): name, type, budget or off budget, and the balance today for a new
-// one (a liability's as owed); a note; closing (hiding) and reopening; deleting one with no transactions, which asks
-// first and can't be undone. The rules and words are the phone's (engine/budget/changes/account-names.ts).
+// fields (CreateAccountDialog, the account editor): name, type, budget or off budget, and the balance (a liability's as
+// owed): today's for a new one, and for an open one a changed figure adds an adjustment; a note; closing (hiding) and
+// reopening; deleting one with no transactions, which asks first and can't be undone. The rules and words are the
+// phone's (engine/budget/changes/account-names.ts).
 import { useRef, useState } from 'react';
 import { ACCOUNT_TYPES, type Account, type AccountType, MONEY_WORDS } from '../../engine/budget/model';
 import { accountNameProblem, TYPE_NAMES } from '../../engine/budget/changes';
-import { addAccountChange } from '../../engine/edit';
+import { addAccountChange, adjustBalanceChange } from '../../engine/edit';
 import { useChange, useView } from '../data/context';
+import { Money } from '../ui/Money';
+import { useBalanceField } from './Reconcile';
 import { Button, Confirm, Dialog, MoneyField, Stack, Text, TextField } from '../kit';
 import { failureWords } from '../../engine/words/problem';
 
@@ -126,14 +129,23 @@ export function EditAccount({
   const [problem, setProblem] = useState('');
   const deleteButton = useRef<HTMLButtonElement>(null);
   const nameProblem = accountNameProblem(name, taken([...view.accounts, ...view.hiddenAccounts], account.id));
+  const { balance, input, liability, touched } = useBalanceField(account, account.balance, false);
+  const adjustment = touched ? adjustBalanceChange(account, balance, view.today, view.currency) : null;
+  const valid = !nameProblem && (!touched || balance !== null);
+  const balanceLabel = liability ? 'Owed now' : 'Working balance';
   return (
     <Dialog title="Edit Account" width={480} onClose={onClose}>
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (nameProblem) return;
+          if (!valid) return;
           const saved = change({ editAccount: account.id, set: { name: name.trim(), type, note, onBudget } });
           if (!saved.saved) return setProblem(failureWords(saved.problem));
+          // After the edit: the adjustment's category follows the type and Off budget as they are saved.
+          if (adjustment) {
+            const adjusted = change(adjustment);
+            if (!adjusted.saved) return setProblem(failureWords(adjusted.problem));
+          }
           onClose();
         }}
       >
@@ -157,22 +169,43 @@ export function EditAccount({
               style={{ height: 'auto', padding: 8, resize: 'vertical' }}
             />
           </Labeled>
+          {!account.hidden && (
+            <Labeled label={balanceLabel}>
+              {/* `money`: blurred with every other figure while amounts are hidden, until it is typed in. */}
+              {input(balanceLabel, 'money')}
+              <Text style={{ color: 'var(--d-muted)', fontSize: 'var(--fs-small)' }}>
+                {adjustment && balance !== null ? (
+                  <>
+                    Adds a cleared adjustment of {balance > account.balance ? '+' : ''}
+                    <Money amount={balance - account.balance} symbol />, dated today.
+                  </>
+                ) : (
+                  'Changing this adds an adjustment for the difference.'
+                )}
+              </Text>
+            </Labeled>
+          )}
           {name.trim() && nameProblem && <Text style={{ color: 'var(--d-neg-fg)' }}>{nameProblem}</Text>}
           {problem && <Text style={{ color: 'var(--d-neg-fg)' }}>{problem}</Text>}
           <Stack style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Button
+              variant={account.hidden ? 'normal' : 'danger'}
+              onPress={() => {
+                const saved = change({ editAccount: account.id, set: { hidden: !account.hidden } });
+                if (!saved.saved) return setProblem(failureWords(saved.problem));
+                onClose();
+              }}
+            >
+              {account.hidden ? 'Reopen account' : 'Close account'}
+            </Button>
             {account.deletable && (
-              <Button
-                ref={deleteButton}
-                variant="bare"
-                style={{ color: 'var(--d-neg-fg)' }}
-                onPress={() => setDeleting(true)}
-              >
+              <Button ref={deleteButton} variant="danger" onPress={() => setDeleting(true)}>
                 Delete account
               </Button>
             )}
             <Stack style={{ flex: 1 }} />
             <Button onPress={onClose}>Cancel</Button>
-            <Button type="submit" variant="primary" isDisabled={Boolean(nameProblem)}>
+            <Button type="submit" variant="primary" isDisabled={!valid}>
               Save
             </Button>
           </Stack>

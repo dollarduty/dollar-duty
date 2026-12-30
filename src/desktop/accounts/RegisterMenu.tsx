@@ -7,7 +7,7 @@ import { reconcileChange, type Statement } from '../../engine/edit';
 import { navigate } from '../ui/router';
 import { Button, Icon, Menu, Popover } from '../kit';
 import { EditAccount } from './AccountDialogs';
-import { AdjustBalance, ReconcileMenu } from './Reconcile';
+import { ReconcileMenu } from './Reconcile';
 import { CHOOSABLE, type useRegisterColumns } from './columns';
 import type { useImport } from './use-import';
 
@@ -17,7 +17,6 @@ interface MenuProps {
   /** A search lists the reconciled transactions whatever the setting. */
   searching: boolean;
   importing: ReturnType<typeof useImport>;
-  keep: (change: Change) => boolean;
   onReconcile: (statement: Statement) => void;
   keepReconcile: (change: Change | null) => void;
 }
@@ -27,14 +26,13 @@ export function RegisterMenu({
   columns: [settings, setSettings, everyRegister],
   searching,
   importing,
-  keep,
   onReconcile,
   keepReconcile,
 }: MenuProps) {
   const all = !account;
   const lock = useRef<HTMLButtonElement>(null);
   const more = useRef<HTMLButtonElement>(null);
-  const [popup, setPopup] = useState<'reconcile' | 'menu' | 'adjust' | 'edit' | null>(null);
+  const [popup, setPopup] = useState<'reconcile' | 'menu' | 'edit' | null>(null);
   return (
     <>
       {account && !account.hidden && (
@@ -60,16 +58,9 @@ export function RegisterMenu({
       >
         <Menu
           items={[
-            ...((account && !account.hidden
-              ? [{ name: 'reconcile', text: 'Reconcile' }, { name: 'adjust', text: 'Adjust balance' }, Menu.line]
-              : []) as Parameters<typeof Menu>[0]['items']),
-            ...((account
-              ? [
-                  { name: 'edit', text: 'Edit account' },
-                  { name: 'close', text: account.hidden ? 'Reopen account' : 'Close account' },
-                  Menu.line,
-                ]
-              : []) as Parameters<typeof Menu>[0]['items']),
+            ...((account ? [{ name: 'edit', text: 'Edit account' }, Menu.line] : []) as Parameters<
+              typeof Menu
+            >[0]['items']),
             // Desktop's columns menu: the columns that can be turned off, then "apply to all".
             ...((!account?.hidden
               ? [
@@ -106,10 +97,7 @@ export function RegisterMenu({
             } else if (n === 'every') {
               setPopup(null);
               everyRegister();
-            } else if (n === 'close' && account) {
-              setPopup(null);
-              keep({ editAccount: account.id, set: { hidden: !account.hidden } });
-            } else setTimeout(() => setPopup(n as 'reconcile' | 'adjust' | 'edit'), 0);
+            } else setTimeout(() => setPopup('edit'), 0);
           }}
         />
       </Popover>
@@ -137,17 +125,6 @@ export function RegisterMenu({
               onDeleted={() => {
                 navigate({ page: 'accounts', accountId: 'all' });
               }}
-            />
-          )}
-          {popup === 'adjust' && (
-            <AdjustBalance
-              account={account}
-              triggerRef={more}
-              onAdjust={(c) => {
-                keep(c);
-                setPopup(null);
-              }}
-              onClose={() => setPopup(null)}
             />
           )}
         </>

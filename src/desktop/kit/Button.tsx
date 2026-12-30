@@ -1,11 +1,11 @@
-// Buttons: normal is a card-coloured chip with a hairline, primary is the accent, bare sits on whatever
-// is under it and only shows itself under the pointer. react-aria's Button, so press, focus and disabled behave alike
-// with mouse, keyboard and touch. kit.css draws them.
+// Buttons: normal is a card-coloured chip with a hairline, danger is that chip with red words, primary is the accent,
+// bare sits on whatever is under it and only shows itself under the pointer. react-aria's Button, so press, focus and
+// disabled behave alike with mouse, keyboard and touch. kit.css draws them.
 import { type ComponentPropsWithoutRef, forwardRef } from 'react';
 import { Button as AriaButton } from 'react-aria-components';
 import { Icon, type IconName } from './icons';
 
-export type ButtonVariant = 'normal' | 'primary' | 'bare';
+export type ButtonVariant = 'normal' | 'primary' | 'bare' | 'danger';
 
 type AriaProps = ComponentPropsWithoutRef<typeof AriaButton>;
 // react-aria passes the global DOM attributes through (filterDOMProps global), a tooltip's title among them; its types leave it out.

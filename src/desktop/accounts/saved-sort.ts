@@ -2,21 +2,13 @@
 // Kept in this browser beside the register's columns (columns.ts), not in the budget.
 import { useState } from 'react';
 import { NEWEST_FIRST, type RegisterSort, validSort } from '../model/register-sort';
+import { readSaved } from '../ui/table-sort';
 
 const KEY = 'dd.desktop.registerSort';
 
-function read(): Record<string, unknown> {
-  try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? '{}');
-    return saved && typeof saved === 'object' && !Array.isArray(saved) ? saved : {};
-  } catch {
-    return {};
-  }
-}
-
 /** A register's sort, and a way to change it; newest first until it is given another. */
 export function useRegisterSort(register: string): [RegisterSort, (next: RegisterSort) => void] {
-  const [saved, setSaved] = useState(read);
+  const [saved, setSaved] = useState(() => readSaved(KEY));
   const set = (next: RegisterSort) => {
     const all = { ...saved, [register]: next };
     setSaved(all);

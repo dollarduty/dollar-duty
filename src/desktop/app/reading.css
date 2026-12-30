@@ -1,4 +1,4 @@
-/* While a budget is read (Reading.tsx): the budget page's shape in grey bars, the sidebar's figures as bars too, and a
+/* While a budget is read (Reading.tsx): the open page's shape in grey bars, the sidebar's figures as bars too, and a
    short fade when the budget arrives. Every colour is a look.css role. Logical properties throughout, for right to
    left. Reduce Motion stills the shimmer and the fade; the slow note still says it. */
 
@@ -42,14 +42,25 @@
   animation-direction: reverse;
 }
 
-/* ---------- The page: the budget's own layout, drawn ---------- */
+/* ---------- The page: its own layout, drawn ---------- */
 
 .dd-skel-page {
-  --dd-row: 41px;
   flex: 1;
   min-width: 0;
   display: flex;
+  flex-direction: column;
   overflow: hidden;
+}
+/* Where the page scrolls: its scrollbar's room kept, and none drawn. */
+.dd-skel-page .dd-skel-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+/* A report's scrollbar comes out of its page's padding (reports.css). */
+.dd-skel-page .dd-spend-page {
+  scrollbar-gutter: auto;
 }
 /* Drawn from the first frame, beside the sidebar's bars; it fades in, so a quick read never flashes it hard. */
 /* Not at once: a read that ends within 150 ms shows none of it, and a longer one fades it in (ease-out, as a thing
@@ -65,121 +76,12 @@
     opacity: 0;
   }
 }
-/* The page beside the inspector's frame: the page's width is what is left, so months past its edge are cut off by it. */
-.dd-skel-pane {
-  flex: 1 1 0;
-  /* As the page's (--dd-page-least, from the page's own sizing): never under the names and one whole month; narrower,
-     the frame is cut off at its edge, where the page scrolls. */
-  min-width: var(--dd-page-least, 670px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-/* Every line of the page is the same flex row: the names, then a box per month. */
-.dd-skel-heads,
-.dd-skel-row {
-  display: flex;
-}
-.dd-skel-chips {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  overflow: hidden;
-}
-.dd-skel-chip {
-  flex: none;
-  height: 24px;
-  border-radius: 12px;
-}
-.dd-skel-tool {
-  flex: none;
-  width: 24px;
-  height: 20px;
-  border-radius: 6px;
-}
-
-/* A list's column heads, in their own words. */
-.dd-skel-heads {
-  height: 32px;
-  align-items: stretch;
-  background: var(--d-card);
-  border-block: 1px solid var(--d-card-line);
-}
-.dd-skel-label {
-  white-space: nowrap;
-  font-size: var(--fs-caption);
-  font-weight: var(--fw-medium);
-  text-transform: uppercase;
-  letter-spacing: var(--ls-caps);
-  color: var(--d-text-2);
-}
-.dd-skel-box {
-  width: 14px;
-  height: 14px;
-  border-radius: 3px;
-}
-
-/* The rows run past the window's foot and fade out, so the page reads as full, not cut off. */
-.dd-skel-rows-area {
-  flex: 1;
-  min-height: 0;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, black 55%, transparent);
-}
-.dd-skel-row {
-  height: calc(var(--dd-row) + 1px);
-  align-items: center;
-  border-bottom: 1px solid var(--d-card-line);
-}
 /* Available: a pill, as the page's. */
 .dd-skel-pill {
   width: 54px;
   height: 21px;
   margin-inline-end: 1px;
   border-radius: 999px;
-}
-
-/* The inspector's frame, docked at its width (chrome.css .dd-panel): never over the page. */
-.dd-skel-panel {
-  flex: none;
-  width: 340px;
-  min-width: 300px;
-  max-width: min(22.5rem, 50%);
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px;
-  border-inline-start: 1px solid var(--d-card-line);
-  overflow: hidden;
-}
-@media (max-width: 900px) {
-  .dd-skel-panel {
-    width: 300px;
-  }
-}
-.dd-skel-panel-head {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding-block: 4px 6px;
-}
-.dd-skel-insp {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px;
-  background: var(--d-card);
-  border: 1px solid var(--d-card-line);
-  border-radius: 10px;
-}
-.dd-skel-word {
-  font-size: var(--fs-caption);
-  color: var(--d-text-2);
-}
-.dd-skel-line {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
 }
 
 /* ---------- The budget: the page's own table (budget.css), with bars where its figures will be ---------- */
@@ -233,150 +135,34 @@
   display: contents;
 }
 
-/* ---------- Registers, lists and cards ---------- */
+/* ---------- Registers, lists and reports: the pages' own classes, with these where the budget's words will be ---------- */
 
-.dd-skel-balances {
-  display: flex;
-  gap: 20px;
-}
-.dd-skel-bar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 0 16px 10px;
-}
-.dd-skel-bar .dd-skel-end {
-  margin-inline-start: auto;
-}
-.dd-skel-tablehead,
-.dd-skel-tablerow {
-  padding-inline: 16px;
-}
-.dd-skel-cell {
-  box-sizing: border-box;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  padding-inline: 8px;
-}
-.dd-skel-cell[data-end] {
-  justify-content: flex-end;
-}
-/* A list's toolbar: its first control at the start, the filter field at the end. */
-.dd-skel-listbar {
-  min-height: 52px;
-  padding-block: 0;
-  padding-inline: 16px;
-}
-.dd-skel-listbar .dd-skel-box {
-  margin-inline-end: 2px;
-}
-/* An account's head: its name, status and the three balances. */
-.dd-skel-acchead {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 16px 20px 10px;
-  /* White in light, as the header it stands in for (register.css .dd-reg-head). */
-  background-color: light-dark(var(--d-card), transparent);
-}
-.dd-skel-acchead .dd-skel-balances {
-  gap: 14px;
-  align-items: flex-start;
-}
-.dd-skel-balance {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.dd-skel-op {
-  padding-top: 1px;
-  font-size: var(--fs-heading);
-  color: var(--d-text-2);
-}
-.dd-skel-accbar {
-  min-height: 48px;
-  padding: 0 20px;
-  border-top: 1px solid var(--d-card-line);
-  gap: 14px;
-}
-.dd-skel-accbar .dd-skel-end {
-  margin-inline-start: auto;
-}
-.dd-skel-accbar .dd-skel-end + .dd-skel-tool {
-  margin-inline-start: 8px;
-}
-.dd-skel-btn {
-  display: inline-flex;
-  align-items: center;
-  height: 28px;
-  padding-inline: 12px;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  border-radius: 7px;
-}
-.dd-skel-primary {
-  color: var(--d-text-2);
-  background: var(--dd-skel-base, color-mix(in oklch, var(--d-text) 9%, var(--d-card)));
-}
-.dd-skel-dot {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-}
 .dd-skel-ring {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  margin-inline: auto;
 }
-.dd-skel-dots {
-  width: 16px;
-  height: 6px;
-  margin-inline-start: auto;
+.dd-skel-flag {
+  vertical-align: middle;
+  color: var(--d-tool);
 }
-/* Reports: the tabs' words over the chips, the chart's bars under them. */
-.dd-skel-report {
-  min-width: 420px;
+/* A ranked row's bar, as the report's (reports.css .dd-spend-bar-fill). */
+.dd-skel-hbar {
+  height: 14px;
+  border-radius: 3px;
 }
-.dd-skel-tabs {
-  display: flex;
-  gap: 18px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--d-card-line);
-}
-.dd-skel-tab {
-  padding-block: 9px;
-  font-size: var(--fs-small);
-  font-weight: var(--fw-medium);
-  color: var(--d-text-2);
-  border-bottom: 2px solid transparent;
-}
-.dd-skel-tab[data-first] {
-  color: var(--d-text);
-  border-bottom-color: var(--d-text-2);
-}
-.dd-skel-filters {
-  padding: 14px 16px 10px;
-}
+/* A chart's columns, standing on its foot. */
 .dd-skel-chart {
   display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding: 24px 16px;
+  align-items: flex-end;
+  gap: 4%;
+  height: 300px;
+  margin-top: 24px;
+  border-bottom: 1px solid var(--d-line);
 }
-.dd-skel-barrow {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.dd-skel-barrow > :first-child {
-  flex: none;
-}
-.dd-skel-hbar {
-  height: 18px;
-  border-radius: 4px;
+.dd-skel-chart > .dd-skel {
+  flex: 1;
+  border-radius: 4px 4px 0 0;
 }
 
 /* ---------- Slow: a card low in the page, so the shape stays seen ---------- */
@@ -415,12 +201,14 @@
 
 /* ---------- The budget arriving: a short fade over the placeholder's place ---------- */
 
-/* The budget page's placeholder is the page itself, every line and control in place, so only what was a bar fades in:
-   the rows, the month's figure and the inspector's cards. Fading the whole page would blink the controls already there. */
+/* A page's placeholder is the page itself, every line and control in place, so only what was a bar fades in: the rows,
+   the figures and the cards. Fading the whole page would blink the controls already there. */
 @media (prefers-reduced-motion: no-preference) {
   .dd-reading-slow,
-  .dd-arrive:not(:has(.dd-budget)),
-  .dd-arrive :is(.dd-budget tbody, .dd-month-hero, .dd-panel-body) {
+  .dd-arrive:not(:has(.dd-budget, .dd-reg-card, .dd-page-table, .dd-spend-page)),
+  .dd-arrive :is(.dd-budget tbody, .dd-month-hero, .dd-panel-body),
+  .dd-arrive :is(.dd-reg-head h1, .dd-balances strong, .dd-reg-card tbody, .dd-page-table tbody),
+  .dd-arrive .dd-spend-page > :not(.dd-spend-bar) {
     animation: dd-arrive 220ms ease-out both;
   }
 }
@@ -438,12 +226,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* A register's rows run edge to edge, as its table does; its marks sit centred in their narrow columns. */
-.dd-skel-table[data-kind='accounts'] :is(.dd-skel-tablehead, .dd-skel-tablerow) {
-  padding-inline: 0;
-}
-.dd-skel-cell:has(> :is(.dd-skel-box, .dd-skel-dot, .dd-skel-ring)) {
-  justify-content: center;
 }
