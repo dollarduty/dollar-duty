@@ -92,7 +92,7 @@
   align-items: center;
   gap: 4px;
 }
-/* The report's quick choices are the budget's filter chips, wrapped to the popover. */
+/* Quick choices of dates (a report's, the register's View panel) are the budget's filter chips, wrapped to the popover. */
 .dd-preset-chips .k-chips-group {
   flex: 1 1 auto;
   min-width: 0;

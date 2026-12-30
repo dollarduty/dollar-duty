@@ -16,11 +16,11 @@ export interface Columns {
   memo: boolean;
   /** The Running Balance column; an account's register only, as desktop offers it. */
   balance: boolean;
-  /** Reconciled transactions are shown. Not a column: desktop's toolbar toggle, kept with them. */
+  /** Reconciled transactions are shown. Not a column: a View panel choice, kept with them. */
   reconciled: boolean;
 }
 
-/** The columns the register menu turns on and off, in the order it lists them, desktop's. */
+/** The columns the register's View panel turns on and off, in the order it lists them, desktop's. */
 export const CHOOSABLE: { key: Exclude<keyof Columns, 'reconciled'>; name: string; accountOnly?: true }[] = [
   { key: 'flag', name: 'Flag' },
   { key: 'cleared', name: 'Cleared' },

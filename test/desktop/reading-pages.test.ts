@@ -81,6 +81,18 @@ describe('while the budget is read', () => {
     expect(reading).toEqual(loaded);
   });
 
+  it('a register has its own toolbar buttons', async () => {
+    window.location.hash = '#/accounts/CHK';
+    const [reading, loaded] = await both(
+      'accounts',
+      createElement(AccountPage, { accountId: 'CHK', loanChart: () => null, scheduleEditor: () => null }),
+      (host) => [...host.querySelectorAll('.dd-reg-tools .dd-tool')].map((b) => b.textContent?.trim()),
+    );
+    // The last is the account's menu, an icon alone.
+    expect(loaded).toEqual(['Filter', 'Reconcile', 'Import', 'View', '']);
+    expect(reading).toEqual(loaded);
+  });
+
   it.each([
     { name: 'payees', page: PayeesPage },
     { name: 'schedules', page: SchedulesPage },

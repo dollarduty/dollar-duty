@@ -2443,7 +2443,7 @@ mark.dd-found {
 }
 
 /* New and Edit Custom View (ViewDialogs.tsx): the categories in a box of their own that scrolls, groups bold, their
-   categories under them. */
+   categories under them. The register's View panel (RegisterMenu.tsx) has the same labels and ticked rows. */
 .dd-view-label {
   font-weight: var(--fw-semibold);
 }

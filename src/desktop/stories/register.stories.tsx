@@ -79,8 +79,26 @@ export const IconHeadsOverTheirMarks: Story = {
   },
 };
 
+/** View's panel holds all it offers with no sideways scroll: its quick choices of dates wrap. */
+export const ViewPanel: Story = {
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await page.findByRole('button', { name: 'View' }, { timeout: 10_000 }));
+    const panel = await body.findByRole('dialog', { name: 'View' });
+    const card = panel.closest<HTMLElement>('.k-popover')!;
+    await expect(card.scrollWidth).toBeLessThanOrEqual(card.clientWidth);
+    const edge = card.getBoundingClientRect();
+    for (const choice of panel.querySelectorAll('.k-chip, .k-select, .dd-view-check')) {
+      const box = choice.getBoundingClientRect();
+      await expect(box.left).toBeGreaterThanOrEqual(edge.left);
+      await expect(box.right).toBeLessThanOrEqual(edge.right);
+    }
+  },
+};
+
 /** A register nobody has changed shows its reconciled transactions, on new YNAB's rules too (its own register hides
- *  them): rows left out unasked look like missing data. Hidden from the menu, a chip says so and brings them back. */
+ *  them): rows left out unasked look like missing data. Hidden from View, a chip says so and brings them back. */
 export const ReconciledShown: Story = {
   render: desktopAt({ hash: '#/accounts/DEMO-A1' }),
   loaders: [
@@ -108,10 +126,12 @@ export const ReconciledShown: Story = {
     const body = within(canvasElement.ownerDocument.body);
     await page.findByLabelText('Reconciled', {}, { timeout: 10_000 });
     await expect(page.queryByText('Reconciled hidden')).toBeNull();
-    await userEvent.click(page.getByRole('button', { name: 'Account menu' }));
-    await userEvent.click(await body.findByRole('menuitem', { name: 'Hide reconciled transactions' }));
+    await userEvent.click(page.getByRole('button', { name: 'View' }));
+    await userEvent.click(await body.findByRole('checkbox', { name: 'Show reconciled transactions' }));
     await page.findByText('Reconciled hidden');
     await waitFor(() => expect(page.queryByLabelText('Reconciled')).toBeNull());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(body.queryByRole('dialog', { name: 'View' })).toBeNull());
     await userEvent.click(page.getByRole('button', { name: 'Show reconciled transactions' }));
     await page.findByLabelText('Reconciled');
     await expect(page.queryByText('Reconciled hidden')).toBeNull();

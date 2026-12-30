@@ -6,7 +6,7 @@ import { useRef, useState } from 'react';
 import { type ChipWords, chipWords, CLEARED, RECONCILED, UNCLEARED } from '../../engine/budget/view';
 import { FLAGS, flagLabel } from '../../engine/budget/model';
 import { useOpenBudget, useView } from '../data/context';
-import { monthName, monthsBetween } from '../model/months';
+import { monthName, monthOptions } from '../model/months';
 import { NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';
 import type { Months } from '../model/routes';
 import { FLAG_COLORS } from '../ui/flags';
@@ -149,11 +149,7 @@ function DateRange({
     setWas(isOpen);
     if (isOpen) setDraft(range ?? { from: bounds.to, to: bounds.to });
   }
-  const all = monthsBetween(
-    range && range.from < bounds.from ? range.from : bounds.from,
-    range && range.to > bounds.to ? range.to : bounds.to,
-  );
-  const options = all.map((m) => [m, monthName(m, currency.dates)] as const);
+  const options = monthOptions(bounds, range ?? bounds, currency.dates);
   return (
     <Popover triggerRef={trigger} isOpen={isOpen} onOpenChange={onOpenChange} placement="bottom start">
       <Stack style={{ padding: 12, gap: 10, width: 260 }}>

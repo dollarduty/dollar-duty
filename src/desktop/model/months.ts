@@ -1,6 +1,6 @@
 // Month names as the desktop's headers show them, in the budget's date locale.
 import { dayKey, dayPlaceholder, numericDate, typedDay } from '../../engine/edit';
-import { shortMonthWord } from '../../engine/budget/reports';
+import { datePresets, monthsOf, presetOf, shortMonthWord } from '../../engine/budget/reports';
 
 export { dayKey, dayPlaceholder, numericDate, typedDay };
 
@@ -54,4 +54,28 @@ export function monthsBetween(from: string, to: string): string[] {
     if (m === 0) [y, m] = [y - 1, 12];
   }
   return out;
+}
+
+/**
+ * A register's quick choices of dates, each within its months (`bounds`), and the name of the one `range` matches, if
+ * any. No range is All Dates.
+ */
+export function quickDates(
+  bounds: { from: string; to: string },
+  range: { from: string; to: string } | null,
+  today: string,
+) {
+  const presets = datePresets(monthsOf(bounds), today);
+  return { presets, chosen: range ? (presetOf(range, presets)?.label ?? null) : 'All Dates' };
+}
+
+/** What a register's From and To offer:its months (`bounds`), widened to hold a `range` outside them, each named. */
+export function monthOptions(
+  bounds: { from: string; to: string },
+  range: { from: string; to: string },
+  dates: string,
+): (readonly [string, string])[] {
+  const from = range.from < bounds.from ? range.from : bounds.from;
+  const to = range.to > bounds.to ? range.to : bounds.to;
+  return monthsBetween(from, to).map((m) => [m, monthName(m, dates)] as const);
 }

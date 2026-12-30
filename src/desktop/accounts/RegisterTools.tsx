@@ -1,5 +1,5 @@
-// The register's toolbar: Add Transaction, what acts on the ticked rows, the filters, what the register asks about, and the
-// account's own actions.
+// The register's toolbar: Add Transaction, what acts on the ticked rows, the filters, what the register asks about, the
+// account's own actions, Import and View.
 import { type ReactNode, useMemo } from 'react';
 import type { Account, Transaction } from '../../engine/budget/model';
 import { cardPayment } from '../../engine/budget/plan';
@@ -104,6 +104,7 @@ export function RegisterTools({
       )}
       <RegisterMenu
         account={account}
+        filter={filter}
         columns={columns}
         searching={Boolean(list.searched)}
         importing={importing}

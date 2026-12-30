@@ -287,7 +287,71 @@ describe('a change to the ticked rows', () => {
   });
 });
 
-describe('the register menu’s columns', () => {
+describe('Import, View and the account’s menu', () => {
+  const menuItems = () =>
+    [...document.querySelectorAll('[role="menuitem"]')].map((i) =>
+      (i.querySelector('.k-menu-text') ?? i).textContent?.trim(),
+    );
+  const accountMenu = () => host.querySelector('button[aria-label="Account menu"]');
+  const importButton = () => button(/^\s*Import\s*$/);
+  const view = () => click(button(/^\s*View\s*$/));
+  const quick = (name: string) =>
+    [...document.querySelectorAll('.dd-preset-chips label')]
+      .find((l) => l.textContent?.trim() === name)
+      ?.querySelector('input');
+  const reconciled = () =>
+    [...document.querySelectorAll('.dd-view-check')]
+      .find((l) => l.textContent?.trim() === 'Show reconciled transactions')!
+      .querySelector('input')!;
+
+  it('brings transactions in from a button of its own', async () => {
+    await open(FEW);
+    await click(importButton());
+    expect(menuItems()).toEqual(['Import transactions…', 'Import from bank…']);
+  });
+  it('leaves the account’s menu to the account alone', async () => {
+    await open(FEW);
+    await click(accountMenu());
+    expect(menuItems()).toEqual(['Edit account']);
+  });
+  it('has no account menu in All accounts, only View', async () => {
+    host = await openPage(
+      FEW,
+      createElement(AccountPage, { accountId: 'all', loanChart: () => null, scheduleEditor: () => null }),
+    );
+    expect(accountMenu()).toBeNull();
+    expect(host.querySelector('button[aria-label="Register menu"]')).toBeNull();
+    expect(importButton()).toBeDefined();
+    expect(button(/^\s*View\s*$/)).toBeDefined();
+  });
+  it('offers a closed account View and no Import', async () => {
+    await open(FEW.map((e) => (e.entityType === 'account' ? { ...e, hidden: true } : e)));
+    expect(importButton()).toBeUndefined();
+    expect(button(/^\s*View\s*$/)).toBeDefined();
+  });
+  it('shows the dates chosen in View at once, with nothing to apply', async () => {
+    await open([...FEW, tx('OLD', '2025-03-10', -1)]);
+    await view();
+    expect(quick('All Dates')?.checked).toBe(true);
+    await click(quick('This Month'));
+    expect(ids()).toEqual(['T4', 'T3', 'T2', 'T1']);
+    expect(quick('This Month')?.checked).toBe(true);
+    await click(quick('All Dates'));
+    expect(ids()).toContain('OLD');
+  });
+  it('hides reconciled transactions from View, and cannot while dates are chosen', async () => {
+    await open([...FEW, tx('R1', '2026-10-05', -1, { cleared: 'Reconciled' })]);
+    await view();
+    await click(reconciled());
+    expect(ids()).not.toContain('R1');
+    await click(quick('This Month'));
+    expect(ids()).toContain('R1');
+    expect(reconciled().disabled).toBe(true);
+    expect(reconciled().checked).toBe(true);
+  });
+});
+
+describe('the register’s View columns', () => {
   const SAVINGS = [
     { ...BUDGET[0], entityId: 'SAV', accountName: 'Savings', sortableIndex: 1 },
     tx('V1', '2026-10-05', -3, { accountId: 'SAV', checkNumber: '77' }),
@@ -306,9 +370,16 @@ describe('the register menu’s columns', () => {
     await act(() => show(accountId));
     await settle();
   };
+  /** The View panel's columns are ticked boxes, and "Use these columns in every account" a button in it. */
   const choose = async (words: string) => {
-    await click(host.querySelector('button[aria-label="Account menu"]'));
-    await click([...document.querySelectorAll('[role="menuitem"]')].find((i) => i.textContent?.trim() === words));
+    await click(button(/^\s*View\s*$/));
+    const column = /^(?:Show|Hide) (.+) column$/.exec(words)?.[1];
+    if (column) {
+      const label = [...document.querySelectorAll('.dd-view-check')].find((l) => l.textContent?.trim() === column);
+      await click(label?.querySelector('input'));
+    } else {
+      await click([...document.querySelectorAll('button')].find((b) => b.textContent?.trim() === words));
+    }
   };
   /** The width of the table in columns, in its head and in each of its rows. */
   const widths = () => [...host.querySelectorAll('thead tr, tr[data-split-of]')].map((tr) => tr.children.length);

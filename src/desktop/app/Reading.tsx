@@ -568,9 +568,17 @@ function RegisterSkeleton() {
               <Icon name="lock" size={16} /> Reconcile
             </Button>
           )}
-          <Button variant="bare" className="dd-tool" style={{ marginRight: 6 }}>
-            <Icon name="more" size={16} />
+          <Button variant="bare" className="dd-tool">
+            <Icon name="arrow-down" size={16} /> Import <Icon name="caret" size={8} />
           </Button>
+          <Button variant="bare" className="dd-tool" style={{ marginInlineEnd: all ? 6 : undefined }}>
+            <Icon name="eye" size={16} /> View <Icon name="caret" size={8} />
+          </Button>
+          {!all && (
+            <Button variant="bare" className="dd-tool" style={{ marginInlineEnd: 6 }}>
+              <Icon name="more" size={16} />
+            </Button>
+          )}
           <SearchBox register={accountId} query="" onQuery={nothing} suggest={false} />
         </div>
         <div className="dd-skel-scroll">
