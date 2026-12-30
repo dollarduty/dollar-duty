@@ -32,7 +32,6 @@ export function SortHead({
   const state = shown ? (sort ? 'sorted' : 'natural') : undefined;
   const dir = shown?.dir ?? 'asc';
   return (
-    // biome-ignore lint/a11y/useKeyWithClickEvents: the button inside takes the keyboard, and its click reaches here
     <th
       className={className}
       style={style}

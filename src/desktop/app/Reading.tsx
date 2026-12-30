@@ -481,12 +481,14 @@ function SummarySkeleton({ budgeted }: { budgeted: string | null | undefined }) 
         <span>Summary</span>
         <Icon name="caret" size={8} />
       </h3>
-      {['Left over from last month', `${budgeted ?? 'Budgeted'} this month`, 'Activity', 'Available'].map((label, k) => (
-        <div key={label} className="dd-insp-line" data-strong={k === 3 || undefined}>
-          <span>{k === 1 && !budgeted ? <Bar w="130px" /> : label}</span>
-          <Bar w={k === 3 ? '72px' : '60px'} />
-        </div>
-      ))}
+      {['Left over from last month', `${budgeted ?? 'Budgeted'} this month`, 'Activity', 'Available'].map(
+        (label, k) => (
+          <div key={label} className="dd-insp-line" data-strong={k === 3 || undefined}>
+            <span>{k === 1 && !budgeted ? <Bar w="130px" /> : label}</span>
+            <Bar w={k === 3 ? '72px' : '60px'} />
+          </div>
+        ),
+      )}
     </section>
   );
 }

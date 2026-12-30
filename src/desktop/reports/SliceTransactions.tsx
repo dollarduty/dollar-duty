@@ -146,11 +146,7 @@ const NONE_OUT: ReadonlySet<string> = new Set();
  * them. `drawn` is their sum as the chart takes it off, gliding as it changes, and `from` the part it comes off: the one
  * last changed, so that it can glide back once it is no longer pressed.
  */
-export function useLeftOut(
-  pick: string | undefined,
-  lines: SliceLine[],
-  part: { month: string; key: string } | null,
-) {
+export function useLeftOut(pick: string | undefined, lines: SliceLine[], part: { month: string; key: string } | null) {
   const { currency } = useView();
   const { speed } = useMotion();
   const [out, setOut] = useState<{ pick: string; ids: ReadonlySet<string> } | null>(null);
@@ -180,8 +176,8 @@ export function WhatIfNote({ what, month, cut, total }: { what: string; month: s
     <div className="dd-trends-what-if">
       <strong>What if, not your real {what}</strong>
       <span>
-        {monthName(month, currency.dates)} would be{' '}
-        <Money amount={roundAmount(total - cut, currency.digits)} symbol /> instead of <Money amount={total} symbol />
+        {monthName(month, currency.dates)} would be <Money amount={roundAmount(total - cut, currency.digits)} symbol />{' '}
+        instead of <Money amount={total} symbol />
       </span>
       {cut > 0 && <span className="dd-trends-what-if-key">Left out</span>}
     </div>

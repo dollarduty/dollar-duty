@@ -60,7 +60,9 @@ const menuItems = () =>
 const openMenu = () => click(host.querySelector('button[aria-label="Account menu"]'));
 const edit = async () => {
   await openMenu();
-  await click([...document.querySelectorAll('[role="menuitem"]')].find((i) => i.textContent?.trim() === 'Edit account'));
+  await click(
+    [...document.querySelectorAll('[role="menuitem"]')].find((i) => i.textContent?.trim() === 'Edit account'),
+  );
 };
 const button = (words: string, within: ParentNode | null = popup()) =>
   [...(within?.querySelectorAll('button') ?? [])].find((b) => b.textContent?.trim() === words);
@@ -74,7 +76,9 @@ const type = async (input: HTMLInputElement, text: string) => {
 };
 const save = async () => {
   await act(() =>
-    popup()!.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
+    popup()!
+      .querySelector('form')!
+      .dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })),
   );
   await settle();
 };

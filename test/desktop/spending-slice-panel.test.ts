@@ -333,7 +333,7 @@ function movedToTracking() {
 
 const RANGE = 'from=2026-08&to=2026-10';
 const press = (el: Element) => act(() => el.dispatchEvent(new MouseEvent('click', { bubbles: true })));
-const escape = () =>
+const pressEscape = () =>
   act(() => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
 
 describe('the Spending report', () => {
@@ -457,7 +457,7 @@ describe('a Spending Trends bar’s side panel', () => {
     await act(() => back.click());
     expect(total()).toBe(money(15));
     expect(whatIf()).toBeUndefined();
-    await escape();
+    await pressEscape();
     expect(panel(page)).toBeNull();
   });
 
@@ -493,7 +493,9 @@ describe('Income v. Expense', () => {
   it('adds up an income bar’s transactions to it', async () => {
     const { page, view } = await renderPage(`/reports/income-expense?${RANGE}&sel=2026-08:income`);
     expect(panel(page)!.querySelector('h2')?.textContent).toBe('Income');
-    expect(panel(page)!.querySelector('.dd-slice-sum .dd-spend-tx-total')?.textContent).toBe(view.currency.format(1000));
+    expect(panel(page)!.querySelector('.dd-slice-sum .dd-spend-tx-total')?.textContent).toBe(
+      view.currency.format(1000),
+    );
   });
 
   it('puts income’s payees straight under Income, and folds a section away', async () => {
@@ -528,7 +530,7 @@ describe('Income Breakdown’s groups', () => {
     await act(() => other.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
     expect(subs()).toBe(9);
     expect(document.activeElement).toBe(named('More'));
-    await escape();
+    await pressEscape();
     expect(subs()).toBe(0);
   });
 });

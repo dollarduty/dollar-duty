@@ -93,7 +93,12 @@ export function RegisterTools({
         </Button>
       )}
       {account && isCard && (
-        <Button variant="bare" className="dd-tool k-btn-medium" isDisabled={newRow.adding} onPress={newRow.startPayment}>
+        <Button
+          variant="bare"
+          className="dd-tool k-btn-medium"
+          isDisabled={newRow.adding}
+          onPress={newRow.startPayment}
+        >
           <Icon name="card" size={16} /> Record payment
         </Button>
       )}

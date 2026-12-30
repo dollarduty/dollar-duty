@@ -4,7 +4,11 @@ import { expect, waitFor } from 'storybook/test';
 import { desktopAt } from './host';
 import { STATES } from './states';
 
-const meta = { title: 'Desktop/Page tables', render: desktopAt({ hash: '#/schedules' }), ...STATES.typical } satisfies Meta;
+const meta = {
+  title: 'Desktop/Page tables',
+  render: desktopAt({ hash: '#/schedules' }),
+  ...STATES.typical,
+} satisfies Meta;
 export default meta;
 type Story = StoryObj;
 

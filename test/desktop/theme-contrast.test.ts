@@ -315,7 +315,11 @@ describe("the register's own text reads", () => {
   ];
   const pairs: { name: string; fg: string; on: string[]; min?: number }[] = [
     ...HEADER.flatMap(([name, selector]) =>
-      ['--d-page', '--d-card'].map((bg) => ({ name: `${name} on ${bg}`, fg: drawn(DESKTOP, selector, 'color'), on: [bg] })),
+      ['--d-page', '--d-card'].map((bg) => ({
+        name: `${name} on ${bg}`,
+        fg: drawn(DESKTOP, selector, 'color'),
+        on: [bg],
+      })),
     ),
     // Every page table's headings (ui/page-table.ts): the second text colour on the card.
     { name: 'a column heading', fg: '--d-text-2', on: ['--d-card'] },

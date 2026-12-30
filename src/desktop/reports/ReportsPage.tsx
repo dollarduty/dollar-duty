@@ -440,12 +440,7 @@ function IncomeExpenseReport({
  * The bar of Income v. Expense pressed, a month's income or its spending, with its transactions and the month before's.
  * The address may name one that is not drawn: then nothing is.
  */
-function useBarSlice(
-  points: MonthPoint[],
-  selected: string | undefined,
-  choices: ReportChoices,
-  filter: ReportFilter,
-) {
+function useBarSlice(points: MonthPoint[], selected: string | undefined, choices: ReportChoices, filter: ReportFilter) {
   const reads = useReads();
   const { currency } = useView();
   const chosen = useMemo(() => {
@@ -631,7 +626,11 @@ function ReportChart({
   const { currency } = useView();
   // The real figures count too, so the axis holds still as transactions are left out.
   const scale = useMemo(
-    () => niceAxis([...monthly(report), ...points].flatMap((p) => SIDES.map((s) => Number(p[s.key] ?? 0))), 5),
+    () =>
+      niceAxis(
+        [...monthly(report), ...points].flatMap((p) => SIDES.map((s) => Number(p[s.key] ?? 0))),
+        5,
+      ),
     [report, points],
   );
   const uid = sheenUid(useId());
@@ -640,9 +639,7 @@ function ReportChart({
   const rankedData = useMemo(() => (RANKED.has(report.kind) ? ranked(report, 12, currency) : []), [report, currency]);
   const monthlyData = useMemo(
     () =>
-      RANKED.has(report.kind)
-        ? []
-        : points.map((p) => ({ ...p, label: shortMonthName(p.month, currency.dates) })),
+      RANKED.has(report.kind) ? [] : points.map((p) => ({ ...p, label: shortMonthName(p.month, currency.dates) })),
     [report, points, currency],
   );
   const axis = { fill: 'var(--d-muted)', fontSize: 'var(--fs-caption)' };
