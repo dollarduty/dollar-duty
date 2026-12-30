@@ -3,9 +3,10 @@
 //
 // By default it is light: Escape closes it, and so does a press anywhere outside it, and that press still does what it
 // was aimed at (a row is selected, another cell's card opens), as new YNAB's menus behave. One press closes every card
-// it lands outside of, so a category list and the Move card it opened from close together. `modal` keeps react-aria's
-// own: the page under it can't be used, and a press outside only closes it. Confirmations and cards holding typed work
-// (a note, a reconcile balance) stay modal, so a stray press can't throw that work away.
+// it lands outside of, so a category list and the Move card it opened from close together. A second press on the button
+// that opened it only closes it. `modal` keeps react-aria's own: the page under it can't be used, and a press outside
+// only closes it. Confirmations and cards holding typed work (a note, a reconcile balance) stay modal, so a stray press
+// can't throw that work away.
 import { type ComponentPropsWithoutRef, type RefObject, useCallback, useContext, useEffect, useRef } from 'react';
 import { Popover as AriaPopover, OverlayTriggerStateContext, PopoverContext } from 'react-aria-components';
 
@@ -17,8 +18,31 @@ type Props = Omit<ComponentPropsWithoutRef<typeof AriaPopover>, 'className'> & {
 };
 
 /** An open light card: its element, the control that opened it, and how to close it. Oldest first. */
-type Layer = { el: HTMLElement; trigger: () => Element | null | undefined; close: () => void };
+type Layer = {
+  el: HTMLElement;
+  trigger: () => Element | null | undefined;
+  /** The button whose second press only shuts the card: none while it fades, or when its opener toggles it itself. */
+  shutter: () => Element | null | undefined;
+  close: () => void;
+};
 const layers: Layer[] = [];
+
+/** Keeps the rest of this press from the opener, which would open its card again. A keyboard's click is let through. */
+function swallowClick(opener: Element) {
+  const stop = () => {
+    document.removeEventListener('click', onClick, true);
+    document.removeEventListener('pointerdown', stop, true);
+  };
+  const onClick = (e: MouseEvent) => {
+    stop();
+    if (e.detail === 0 || !(e.target instanceof Node) || !opener.contains(e.target)) return;
+    e.preventDefault();
+    e.stopPropagation();
+  };
+  document.addEventListener('click', onClick, true);
+  // The next press is its own. Added after this one's dispatch, which would call it at once.
+  setTimeout(() => document.addEventListener('pointerdown', stop, { capture: true, once: true }), 0);
+}
 
 /**
  * The cards a press on `target` closes: every card above the newest one it lands in, except one whose own opener it
@@ -35,9 +59,17 @@ export function closedBy(open: readonly Pick<Layer, 'el' | 'trigger'>[], target:
 }
 
 function onPress(e: PointerEvent) {
-  if (!(e.target instanceof Node)) return;
-  // Close every card first, then let the press go on to what it landed on: nothing here stops it.
-  for (const i of closedBy(layers, e.target)) layers[i]?.close();
+  const { target } = e;
+  if (!(target instanceof Node)) return;
+  const plain = e.button === 0 && !(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
+  const again = plain ? layers.find((l) => l.shutter()?.contains(target)) : undefined;
+  const opener = again?.shutter();
+  // Close every card first, then let the press go on to what it landed on, unless that is the opener of an open card.
+  for (const i of closedBy(layers, target)) layers[i]?.close();
+  if (!again || !opener) return;
+  again.close();
+  e.stopPropagation();
+  swallowClick(opener);
 }
 
 function add(layer: Layer) {
@@ -54,13 +86,13 @@ function remove(layer: Layer) {
   if (layers.length === 0) document.removeEventListener('pointerdown', onPress, true);
 }
 
-function LightPopover(props: ComponentPropsWithoutRef<typeof AriaPopover>) {
+function LightPopover({ toggles, ...props }: ComponentPropsWithoutRef<typeof AriaPopover> & { toggles: boolean }) {
   const state = useContext(OverlayTriggerStateContext);
   const context = useContext(PopoverContext) as { triggerRef?: RefObject<Element | null> } | null;
   const own = props.isOpen != null;
   // Read at press time, so the card always closes through the props it was last drawn with.
-  const live = useRef({ props, state, context, own });
-  live.current = { props, state, context, own };
+  const live = useRef({ props, state, context, own, toggles });
+  live.current = { props, state, context, own, toggles };
   const layer = useRef<Layer | null>(null);
 
   const ref = useCallback((el: HTMLElement | null) => {
@@ -73,6 +105,12 @@ function LightPopover(props: ComponentPropsWithoutRef<typeof AriaPopover>) {
     layer.current = {
       el,
       trigger: () => (live.current.props.triggerRef ?? live.current.context?.triggerRef)?.current,
+      shutter: () => {
+        const now = live.current;
+        const opener = now.props.isOpen && !now.toggles ? now.props.triggerRef?.current : null;
+        // Not a row or link a right-click menu hangs from: a press there still does its own work.
+        return opener instanceof Element && opener.matches('button, [aria-haspopup]') ? opener : null;
+      },
       close: () => (live.current.own ? live.current.props.onOpenChange?.(false) : live.current.state?.close()),
     };
     add(layer.current);
@@ -121,5 +159,5 @@ export function Popover({
     className: className ? `k-popover ${className}` : 'k-popover',
   };
   // A card given isNonModal (the import tour) stays open until its own buttons close it.
-  return modal || props.isNonModal ? <AriaPopover {...all} /> : <LightPopover {...all} />;
+  return modal || props.isNonModal ? <AriaPopover {...all} /> : <LightPopover {...all} toggles={toggles} />;
 }

@@ -61,12 +61,19 @@ describe('a sortable column head', () => {
     expect(css).toMatch(/th\[data-sort='natural'\] > \.dd-sort-head \.dd-sort-arrow\s*\{[^}]*opacity: 1/);
     expect(css).toMatch(/th\[data-sort='sorted'\] > \.dd-sort-head \.dd-sort-arrow\s*\{[^}]*opacity: 1/);
     expect(css).toMatch(
-      /\.dd-sort-head:hover \.dd-sort-arrow,\s*\.dd-sort-head:focus-visible \.dd-sort-arrow\s*\{[^}]*opacity: 0\.45/,
+      /th:hover > \.dd-sort-head \.dd-sort-arrow,\s*\.dd-sort-head:focus-visible \.dd-sort-arrow\s*\{[^}]*opacity: 0\.45/,
     );
     expect(css).toMatch(/\.rtl-mirror:dir\(rtl\)\s*\{\s*scale: -1 1/);
   });
 
-  it('flips a natural ascending column to descending on the first click, then ascends and returns to natural', () => {
+  it('sorts on a press anywhere in the head, not only on its words', () => {
+    const { heads } = mount();
+    const [, category] = heads;
+    flushSync(() => category.click());
+    expect(category.getAttribute('aria-sort')).toBe('ascending');
+  });
+
+  it('flips a natural ascending column to descending on the first click, then turns it with each click', () => {
     const { heads, buttons } = mount();
     const [name, category] = heads;
     click(buttons[0]);
@@ -76,8 +83,8 @@ describe('a sortable column head', () => {
     expect(name.getAttribute('aria-sort')).toBe('ascending');
     expect(name.dataset.sort).toBe('sorted');
     click(buttons[0]);
-    expect(name.getAttribute('aria-sort')).toBe('ascending');
-    expect(name.dataset.sort).toBe('natural');
+    expect(name.getAttribute('aria-sort')).toBe('descending');
+    expect(name.dataset.sort).toBe('sorted');
     click(buttons[1]);
     expect(category.getAttribute('aria-sort')).toBe('ascending');
     expect(name.hasAttribute('aria-sort')).toBe(false);
@@ -91,6 +98,9 @@ describe('a sortable column head', () => {
       key: 'date',
       dir: 'desc',
     });
-    expect(nextSort({ key: 'date', dir: 'desc' }, 'date', { key: 'date', dir: 'desc' })).toBeNull();
+    expect(nextSort({ key: 'date', dir: 'desc' }, 'date', { key: 'date', dir: 'desc' })).toEqual({
+      key: 'date',
+      dir: 'asc',
+    });
   });
 });

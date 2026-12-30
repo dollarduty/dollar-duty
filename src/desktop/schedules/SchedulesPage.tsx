@@ -25,24 +25,26 @@ export function SchedulesPage() {
   const matching = view.scheduled.filter(
     (s) => !q || [s.payee, s.accountName, s.category, s.memo ?? ''].some((t) => t.toLowerCase().includes(q)),
   );
-  const rows = sortRows(matching, sort, {
-    payee: (s) => s.payee,
-    account: (s) => s.accountName,
-    category: (s) => s.category,
-    date: (s) => s.date,
-    repeats: (s) => FREQUENCY_NAMES[s.frequency],
-    amount: (s) => s.amount,
-  });
+  const rows = sortRows(
+    matching,
+    sort,
+    {
+      payee: (s) => s.payee,
+      account: (s) => s.accountName,
+      category: (s) => s.category,
+      date: (s) => s.date,
+      repeats: (s) => FREQUENCY_NAMES[s.frequency],
+      amount: (s) => s.amount,
+    },
+    true,
+  );
   const by = (k: string) => setSort(nextSort(sort, k, NATURAL));
   return (
     <Stack style={{ flex: 1, overflow: 'hidden' }}>
       {/* The sidebar and the window's title already name the page: the name is for screen readers. */}
       <h1 className="dd-visually-hidden">Schedules</h1>
       {/* The page's main action first, then the filter, as the register's toolbar has them. */}
-      <Stack
-        className="dd-page-tools"
-        style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10, gap: 10 }}
-      >
+      <Stack className="dd-page-tools" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Button variant="primary" onPress={() => setEditing('new')} isDisabled={view.accounts.length === 0}>
           <Icon name="add" size={10} style={{ marginRight: 4 }} /> Add new schedule
         </Button>

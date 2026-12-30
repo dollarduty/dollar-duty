@@ -17,10 +17,11 @@ import { DesktopProvider } from '../../src/desktop/data/context';
 import type { ReportState } from '../../src/desktop/model/routes';
 import { ReportsPage } from '../../src/desktop/reports/ReportsPage';
 import { SpendingReport } from '../../src/desktop/reports/SpendingReport';
+import { navigate } from '../../src/desktop/ui/router';
 import { createBudget } from '../support/one-budget';
 import { Origin } from '../support/origin';
 import { DESKTOP } from '../support/fixture';
-import { desktopVersion, GROCERIES, sampleBudget } from '../support/sample-budget';
+import { desktopVersion, GROCERIES, RENT, sampleBudget } from '../support/sample-budget';
 
 const FILTER = { from: '2026-08', to: '2026-10', accounts: null, categories: null, payees: null };
 
@@ -365,6 +366,52 @@ describe('the Spending report', () => {
     expect(open.report('spending-by-category', FILTER)!.tracking).toHaveLength(1);
     expect(page.querySelector('.dd-ring')).not.toBeNull();
     expect(page.querySelector('[aria-label="What the total includes"]')).toBeNull();
+  });
+});
+
+/** The sample budget with a refund of Groceries larger than what was spent on it: money back. */
+function refunded() {
+  const io = sampleBudget();
+  const from = desktopVersion();
+  const refund = {
+    entityType: 'transaction',
+    entityId: 'REFUND',
+    entityVersion: `A-${from + 1}`,
+    accountId: 'CHK',
+    date: '2026-10-10',
+    amount: 1000,
+    categoryId: GROCERIES,
+    accepted: true,
+  };
+  io.files.set(
+    `${DESKTOP}/A-${from}_A-${from + 1}.ydiff`,
+    JSON.stringify({ shortDeviceId: 'A', startVersion: `A-${from}`, endVersion: `A-${from + 1}`, items: [refund] }),
+  );
+  return io;
+}
+
+describe('the Reports page’s filters', () => {
+  const query = () => new URLSearchParams(location.search);
+  const button = (page: HTMLElement, words: string) =>
+    [...page.querySelectorAll('button')].find((b) => b.textContent === words);
+
+  it('are cleared by one button among them, the head saying the total alone', async () => {
+    const { page } = await renderPage(`/reports?${RANGE}&xcat=${RENT}`, refunded());
+    expect(page.querySelector('.dd-spend-hero')!.textContent).not.toMatch(/Excludes|money back/);
+    await act(() => button(page, 'Clear filters')!.click());
+    expect(query().get('xcat')).toBeNull();
+    expect(query().get('from')).toBe('2026-08');
+    expect(button(page, 'Clear filters')).toBeUndefined();
+    expect(document.activeElement?.classList.contains('dd-filter-menu')).toBe(true);
+  });
+
+  it('stay from report to report, while each report keeps its own months', async () => {
+    const { page } = await renderPage(`/reports/trends?from=2026-09&to=2026-09&xcat=${RENT}`);
+    await act(() => navigate({ page: 'reports', months: FILTER, without: { categories: [RENT] } }));
+    await act(() => button(page, 'Spending Trends')!.click());
+    expect([query().get('from'), query().get('to'), query().get('xcat')]).toEqual(['2026-09', '2026-09', RENT]);
+    await act(() => button(page, 'Spending Breakdown')!.click());
+    expect([query().get('from'), query().get('to'), query().get('xcat')]).toEqual(['2026-08', '2026-10', RENT]);
   });
 });
 

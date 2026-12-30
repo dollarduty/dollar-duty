@@ -1,7 +1,14 @@
 // The Reports page's state in the address (model/routes.ts): every view, filter and selection survives a reload and a
 // shared link, defaults are left out, and none of it rides along to another page.
 import { describe, expect, test } from 'vitest';
-import { hrefOf, parseRoute, type Route } from '../../src/desktop/model/routes';
+import {
+  hrefOf,
+  lastReportMonths,
+  lastReports,
+  parseRoute,
+  rememberReports,
+  type Route,
+} from '../../src/desktop/model/routes';
 
 const round = (r: Route) => {
   const [path, query] = hrefOf(r).split('?');
@@ -53,6 +60,18 @@ describe('report routes', () => {
 
   test('bad values fall back to the defaults', () => {
     expect(parseRoute('/reports/nope', 'from=2026-13&to=2026-01&by=x&vs=y&sort=z')).toEqual({ page: 'reports' });
+  });
+
+  test('each budget’s reports reopen as they were left, less the row selected', () => {
+    const month = { from: '2026-11', to: '2026-11' };
+    const half = { from: '2026-06', to: '2026-11' };
+    expect(lastReports('/a')).toEqual({ page: 'reports' });
+    rememberReports('/a', { months: month, accounts: ['A1'], selected: 'X' });
+    rememberReports('/a', { tab: 'trends', months: half, accounts: ['A1'] });
+    expect(hrefOf(lastReports('/a'))).toBe('/reports/trends?from=2026-06&to=2026-11&acc=A1');
+    expect(lastReportMonths('/a', 'spending')).toEqual(month);
+    expect(lastReportMonths('/a', 'trends')).toEqual(half);
+    expect(lastReports('/b')).toEqual({ page: 'reports' });
   });
 
   test('a report’s keys never ride along to another page', () => {

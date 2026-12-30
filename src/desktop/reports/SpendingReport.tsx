@@ -11,14 +11,12 @@ import { type ReportEntrance, useFlip, useMotion, useReportEntrance } from './mo
 import { ReportShell } from './ReportShell';
 import { SliceTransactions, useEscapeClears } from './SliceTransactions';
 import { REST, REST_LABEL, type Slice, type SlotMemory, SLOTS, SpendingRing, slotsFor } from './SpendingRing';
-import { addMonths, roundAmount, UNCATEGORIZED } from '../../engine/budget/model';
+import { addMonths, UNCATEGORIZED } from '../../engine/budget/model';
 import {
   arrange,
   byDay,
   datesLabel,
   daysCounted,
-  type Excluded,
-  excludedFrom,
   excludeRow,
   type Figure,
   figures,
@@ -93,27 +91,9 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
   const data = useMemo(() => {
     const wide = { ...filter, from: histFrom };
     const history = reads.report(kind, wide);
-    const range = reads.report(kind, filter);
     const items = reads.reportItems(kind, wide);
-    return history && range ? { history, range, items } : null;
+    return history ? { history, items } : null;
   }, [reads, kind, filter, histFrom]);
-
-  // The group opened, when the report still has it: its total leaves out only its own categories.
-  const opened =
-    by === 'group' && state.inside && data?.range.rows.some((r) => r.key === state.inside) ? state.inside : null;
-  const excluded = useMemo(
-    () =>
-      data &&
-      excludedFrom(
-        filter,
-        choices,
-        data.range,
-        (f) => reads.report(kind, f),
-        (n) => roundAmount(n, currency.digits),
-        opened,
-      ),
-    [data, filter, choices, reads, kind, currency.digits, opened],
-  );
 
   // The same months with nothing excluded, for the names and places of the rows that are.
   const whole = useMemo(
@@ -187,7 +167,6 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
       selected: undefined,
       ...(row.key === state.inside && { inside: undefined }),
     });
-  const include = () => go({ without: includeAll(filter).without, selected: undefined });
   const includeOne = (row: LensRow) =>
     go({ without: includeRow(filter, row, by, choices).without, selected: undefined });
   const drill = (f: Figure) => {
@@ -225,7 +204,6 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
       .map((f) => ({ key: f.row.key, label: f.row.label, spent: f.spent, slot: slotOf.get(f.row.key) ?? 0 })),
     ...(restSum > 0 ? [{ key: REST, label: REST_LABEL, spent: restSum, slot: 0 }] : []),
   ];
-  const moneyBack = 0 - spentIn(back, currency.digits);
   const inRange = items.filter((i) => i.month >= filter.from && i.month <= filter.to);
   const largest = inRange.reduce<ReportItem | null>((m, i) => (i.amount > (m?.amount ?? 0) ? i : m), null);
   const anySpent = figs.rows.some((f) => f.spent !== 0);
@@ -247,14 +225,7 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
         <div className="dd-spend-main">
           <section className="dd-surface dd-spend-card dd-spend-ring-card" aria-label="Spending at a glance">
             <div className="dd-spend-card-head">
-              <Hero
-                total={figs.total}
-                moneyBack={moneyBack}
-                period={period}
-                entrance={entrance}
-                excluded={excluded}
-                onInclude={include}
-              />
+              <Hero total={figs.total} period={period} entrance={entrance} />
               {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
               <div className="dd-rows-control dd-rows-tray dd-spend-lens" role="group" aria-label="List by">
                 {LENSES.map((l) => (
@@ -501,22 +472,8 @@ function soFar(p: Period, dates: string): string {
   return ` to ${dateFormat(dates.replace('_', '-'), { day: 'numeric', month: 'short', timeZone: 'UTC' }).format(Date.UTC(y, m - 1, d))}`;
 }
 
-/** The card's head, as YNAB's: what was spent, counting up to its figure, and the money back the TOTAL is after. */
-function Hero({
-  total,
-  moneyBack,
-  period,
-  entrance,
-  excluded,
-  onInclude,
-}: {
-  total: number;
-  moneyBack: number;
-  period: Period;
-  entrance: ReportEntrance;
-  excluded: Excluded | null;
-  onInclude: () => void;
-}) {
+/** The card's head, as YNAB's: what was spent, counting up to its figure. */
+function Hero({ total, period, entrance }: { total: number; period: Period; entrance: ReportEntrance }) {
   const { currency } = useView();
   return (
     <div className="dd-spend-hero">
@@ -527,22 +484,6 @@ function Hero({
       <span className="dd-spend-hero-figure">
         <EntranceFigure value={total} entrance={entrance} format={(n) => <Money amount={n} symbol />} />
       </span>
-      {moneyBack > 0 && (
-        <span className="dd-spend-hero-line">
-          After <Money amount={moneyBack} symbol /> money back
-        </span>
-      )}
-      {excluded && (
-        <span className="dd-spend-hero-line">
-          Excludes <bdi>{excluded.names}</bdi> <Money amount={excluded.amount} symbol />{' '}
-          <span className="dd-spend-line-end">
-            ·{' '}
-            <Button variant="bare" className="dd-link dd-spend-line-link" onPress={onInclude}>
-              {excluded.count > 1 ? 'Include all' : 'Include'}
-            </Button>
-          </span>
-        </span>
-      )}
     </div>
   );
 }
@@ -870,10 +811,7 @@ function BarTable({
               <td>
                 <div className="dd-empty dd-empty-small">
                   <p>No spending in these months.</p>
-                  <p className="why">
-                    Nothing was spent from the accounts, categories and payees chosen. More months, or All in a filter,
-                    may find some.
-                  </p>
+                  <p className="why">Try more months or fewer filters.</p>
                 </div>
               </td>
             </tr>

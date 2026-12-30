@@ -1,7 +1,7 @@
 // Actual's reports (reports/) on desktop's reports: a tab for each, the months and accounts it covers, a chart of the
 // report's own rows (engine/budget/charts picks which), then desktop's table and Export. Colours are the validated two-slot
 // categorical pair, stepped for the dark theme; amounts and labels stay in text colours.
-import { memo, type ReactNode, useId, useMemo, useRef, useState } from 'react';
+import { memo, type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Bar,
   BarChart,
@@ -36,7 +36,7 @@ import {
   toggleAll,
   toggleShown,
 } from '../../engine/budget/reports';
-import type { ReportState } from '../model/routes';
+import { lastReportMonths, rememberReports, type ReportState } from '../model/routes';
 import { navigate, replaceRoute, useRoute } from '../ui/router';
 import { AgeOfMoneyReport } from './AgeOfMoneyReport';
 import { BalanceOverTimeReport } from './BalanceOverTimeReport';
@@ -84,10 +84,15 @@ export function ReportsPage() {
   const kind: ReportKind =
     TABS.find((t) => t.id === tab)?.kind ?? (state.by === 'payee' ? 'spending-by-payee' : 'spending-by-category');
   const go = (next: Partial<ReportState>, how: 'push' | 'replace' = 'push') => {
-    const to = { ...state, ...next, page: 'reports' as const };
+    // Each report keeps its own months; the other filters are shared.
+    const months = next.tab && next.tab !== tab ? { months: lastReportMonths(view.path, next.tab) } : {};
+    const to = { ...state, ...months, ...next, page: 'reports' as const };
     if (how === 'replace') replaceRoute(to);
     else navigate(to);
   };
+  useEffect(() => {
+    if (route.page === 'reports') rememberReports(view.path, route);
+  }, [view.path, route]);
   // The filter is kept while only the selection or the lens changes, so the report is not read again for those.
   const filterKey = JSON.stringify([state.months, state.accounts, state.categories, state.payees, state.without]);
   // biome-ignore lint/correctness/useExhaustiveDependencies: filterKey stands for the parts of state the filter reads
@@ -126,6 +131,8 @@ export function ReportsPage() {
       Export
     </Button>
   );
+  const drawnLists: FilterList[] = allAccounts ? ['accounts'] : ['accounts', 'categories', 'payees'];
+  const filtered = drawnLists.some((list) => f[list] || f.without?.[list]);
   const lists = (
     <>
       <ListFilter
@@ -159,6 +166,27 @@ export function ReportsPage() {
             onFilter={setFilter}
           />
         </>
+      )}
+      {filtered && (
+        <Button
+          variant="bare"
+          className="dd-report-clear"
+          onPress={(e) => {
+            // The button goes with the filters: the keyboard is left on the filter menu before it.
+            let before = e.target.previousElementSibling;
+            while (before && !before.matches('.dd-filter-menu')) before = before.previousElementSibling;
+            (before as HTMLElement | null)?.focus();
+            go({
+              accounts: undefined,
+              categories: undefined,
+              payees: undefined,
+              without: undefined,
+              selected: undefined,
+            });
+          }}
+        >
+          Clear filters
+        </Button>
       )}
     </>
   );

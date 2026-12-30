@@ -39,6 +39,22 @@ export interface ReportState {
   sort?: 'spent' | 'change' | 'name' | 'order';
 }
 
+/** Where each budget's reports were left, and each report's own months, until the page is loaded again. */
+const reportsLeft = new Map<string, { state: ReportState; months: Map<string, Months | undefined> }>();
+
+export function rememberReports(budget: string, state: ReportState): void {
+  const months = reportsLeft.get(budget)?.months ?? new Map<string, Months | undefined>();
+  months.set(state.tab ?? 'spending', state.months);
+  reportsLeft.set(budget, { state: { ...state, selected: undefined }, months });
+}
+
+/** The reports as they were left, or as they first open. */
+export const lastReports = (budget: string): Route => ({ ...reportsLeft.get(budget)?.state, page: 'reports' });
+
+/** The months last chosen on one report, or undefined for its own default. */
+export const lastReportMonths = (budget: string, tab: string): Months | undefined =>
+  reportsLeft.get(budget)?.months.get(tab);
+
 export type Route =
   | { page: 'budget' }
   | { page: 'accounts'; accountId: string | 'all'; search?: string; months?: Months; txn?: string }

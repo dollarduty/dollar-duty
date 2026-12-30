@@ -36,7 +36,9 @@ export const table = css({
   '& .num': { textAlign: 'right', fontVariantNumeric: 'tabular-nums' },
   '& .none': { color: 'var(--d-muted)', fontStyle: 'italic' },
   '& .split': { color: 'var(--d-muted)', fontStyle: 'italic' },
-  '& tr:hover td': { backgroundColor: 'var(--d-row-hover)' },
-  '& tr.selected td': { backgroundColor: 'var(--d-selected)' },
+  // The row under the pointer is lit as the budget's is (budget.css): in at once, fading out. A selection is at once.
+  '& :where(tbody) td': { transition: 'background-color var(--d-dur-quick) var(--d-ease-out)' },
+  '& :where(tbody) tr:hover td': { backgroundColor: 'var(--d-row-hover)', transitionDuration: '0s' },
+  '& tr.selected td': { backgroundColor: 'var(--d-selected)', transitionDuration: '0s' },
   '& tr.line td': { color: 'var(--d-text-2)' },
 });

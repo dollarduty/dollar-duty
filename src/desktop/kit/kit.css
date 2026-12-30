@@ -529,9 +529,10 @@
   scale: -1 1;
 }
 
-/* A sortable table's column head (kit/sort.tsx): its arrow sits at the inline end (mirrored right to left), full ink for
-   the column the list is sorted by, muted for the table's own natural order, and faint on hover or keyboard focus on the
-   other heads. The reports draw their own arrow over .dd-sort (reports.css), so this head's arrow replaces their ::after. */
+/* A sortable table's column head (kit/sort.tsx), pressed anywhere in its cell: its arrow sits at the inline end
+   (mirrored right to left), full ink for the column the list is sorted by, muted for the table's own natural order, and
+   faint under the pointer or on keyboard focus on the other heads. The reports draw their own arrow over .dd-sort
+   (reports.css), so this head's arrow replaces their ::after. */
 .dd-sort-head {
   gap: 4px;
 }
@@ -543,7 +544,10 @@ th[aria-sort] > .dd-sort.dd-sort-head:first-child::after {
   opacity: 0;
   transition: opacity var(--d-dur-quick) var(--d-ease-out);
 }
-.dd-sort-head:hover .dd-sort-arrow,
+th:has(> .dd-sort-head) {
+  cursor: pointer;
+}
+th:hover > .dd-sort-head .dd-sort-arrow,
 .dd-sort-head:focus-visible .dd-sort-arrow {
   opacity: 0.45;
 }

@@ -239,7 +239,8 @@
   --d-scheduled-head: light-dark(var(--d-f-scheduled-head), var(--d-i-31));
   --d-scheduled-row: var(--d-band);
   --d-hover: light-dark(var(--d-c-hover), var(--d-i-26));
-  --d-row-hover: light-dark(var(--d-c-hover), var(--d-i-31));
+  /* A table's row under the pointer: the wash the budget's rows take (budget.css), over whatever the row sits on. */
+  --d-row-hover: color-mix(in oklch, var(--d-text) var(--d-layer-hover), transparent);
   --d-band-hover: light-dark(var(--d-f-card-line), var(--d-i-31));
   --d-side-hover: light-dark(var(--d-v-wash), var(--d-i-26));
   --d-nav-active: light-dark(var(--d-i-90), var(--d-b-hover));

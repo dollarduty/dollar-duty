@@ -276,7 +276,6 @@ th[aria-sort='ascending'] > .dd-sort:first-child::after {
 /* A worded action in the list (All spending, N more, Show fewer) and the findings' pick: the kit's bare button,
    in the accent, with its state layer, sized to the line it sits on. */
 .dd-spend-table .dd-link,
-.dd-spend-line-link,
 .dd-spend-finding-link {
   justify-content: flex-start;
   padding: 0;
@@ -407,14 +406,11 @@ th[aria-sort='ascending'] > .dd-sort:first-child::after {
   letter-spacing: var(--ls-title);
   font-variant-numeric: tabular-nums;
 }
-.dd-spend-hero-line {
-  color: var(--d-text-2);
-  font-size: var(--fs-caption);
-}
-
-/* The line's action wraps with the dot before it. */
-.dd-spend-line-end {
-  white-space: nowrap;
+/* Clear filters, after the report bar's filter menus: words alone, as tall as they are. Its own name, apart from the
+   register's "Clear all" (.dd-filter-clear). */
+.k-btn.dd-report-clear {
+  padding: 3px 8px;
+  font-weight: var(--fw-medium);
 }
 
 .dd-spend-findings-card {

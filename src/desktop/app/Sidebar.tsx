@@ -22,10 +22,11 @@ import { useChange, useOpenBudget, useView } from '../data/context';
 import { accountDrop } from '../model/reorder';
 import { parseSidebarShape, SIDEBAR_SHAPE_KEY, type SidebarShape } from '../model/reading-skeleton';
 import { keyLabel } from '../model/menubar';
+import { lastReports } from '../model/routes';
 import { type SideRow, sideKey } from '../model/sidebar-keys';
 import { fingerDrag, useFingerTarget } from '../ui/finger-drag';
 import { followLink, hrefFor, hrefOf, navigate, type Route } from '../ui/router';
-import { Dialog, Icon, type IconName, Menu, Popover } from '../kit';
+import { Dialog, Icon, IconButton, type IconName, Menu, Popover, Tooltip } from '../kit';
 import { AccountMenu } from './AccountMenu';
 import { Wordmark } from './Wordmark';
 
@@ -60,9 +61,9 @@ function onSideKeys(e: KeyboardEvent<HTMLDivElement>) {
 }
 
 /**
- * The whole sidebar. At its head the app's name, beside the button that folds the sidebar to a rail of its icons
- * (SidebarToggle.tsx); ⌘\ and the edge fold it too. At its foot, the account's
- * menu (Settings among it).
+ * The whole sidebar. At its head the app's name and the search, and in a tab the button that folds the sidebar to a
+ * rail of its icons (SidebarToggle.tsx); ⌘\ and the edge fold it too. At its foot, the account's menu (Settings among
+ * it).
  */
 export function Sidebar({
   route,
@@ -136,32 +137,20 @@ export function Sidebar({
     <nav data-dd-sidebar className="dd-side" aria-label="Sidebar">
       <div className="dd-side-head">
         <Wordmark />
+        <Tooltip text={`Search  ${keyLabel('K', MAC)}`} placement="bottom">
+          <IconButton
+            icon="search"
+            label="Search"
+            size={16}
+            className="dd-side-search"
+            aria-haspopup="dialog"
+            onPress={() => setSearching(true)}
+          />
+        </Tooltip>
       </div>
       {/* biome-ignore lint/a11y/noStaticElementInteractions: the keys move between the links and buttons inside it */}
       <div ref={scroller} className="dd-side-scroll" onKeyDown={onSideKeys}>
-        {/* The pages used day to day; Settings waits in the account's menu at the foot. */}
-        <div className="dd-nav">
-          <Item title="Budget" icon="budget" route={{ page: 'budget' }} active={at({ page: 'budget' })} />
-          <Item title="Reports" icon="reports" route={{ page: 'reports' }} active={at({ page: 'reports' })} />
-          <Item title="Schedules" icon="calendar" route={{ page: 'schedules' }} active={at({ page: 'schedules' })} />
-          <Item title="Payees" icon="payees" route={{ page: 'payees' }} active={at({ page: 'payees' })} />
-          <button
-            type="button"
-            className="k-layer"
-            title="Search"
-            aria-haspopup="dialog"
-            onClick={() => setSearching(true)}
-          >
-            <Icon name="search" size={16} style={{ color: 'var(--d-side-text-2)' }} />
-            <span className="dd-nav-text">Search</span>
-            <kbd
-              className="k-menu-key dd-nav-text"
-              style={{ marginInlineStart: 'auto', color: 'var(--d-side-text-2)' }}
-            >
-              {keyLabel('K', MAC)}
-            </kbd>
-          </button>
-        </div>
+        <PageLinks route={route} at={at} onSearch={() => setSearching(true)} />
         <div className="dd-side-rule" />
         {/* A page like the others, as YNAB lists it beside Plan and Reflect. No figure: neither YNAB shows one here. Its
             register's header gives the working balance of every account. */}
@@ -551,6 +540,36 @@ function AccountRow({
   );
 }
 
+/** The pages used day to day (Settings waits in the account's menu at the foot), and on the folded rail the search. */
+function PageLinks({ route, at, onSearch }: { route: Route; at: (r: Route) => boolean; onSearch: () => void }) {
+  const view = useView();
+  return (
+    <div className="dd-nav">
+      <Item title="Budget" icon="budget" route={{ page: 'budget' }} active={at({ page: 'budget' })} />
+      {/* Back to the report and filters that were left. */}
+      <Item
+        title="Reports"
+        icon="reports"
+        route={route.page === 'reports' ? route : lastReports(view.path)}
+        active={at({ page: 'reports' })}
+      />
+      <Item title="Schedules" icon="calendar" route={{ page: 'schedules' }} active={at({ page: 'schedules' })} />
+      <Item title="Payees" icon="payees" route={{ page: 'payees' }} active={at({ page: 'payees' })} />
+      {/* On the folded rail only: open, the search is in the head. */}
+      <button
+        type="button"
+        className="k-layer dd-rail-search"
+        title={`Search  ${keyLabel('K', MAC)}`}
+        aria-haspopup="dialog"
+        onClick={onSearch}
+      >
+        <Icon name="search" size={16} style={{ color: 'var(--d-side-text-2)' }} />
+        <span className="dd-nav-text">Search</span>
+      </button>
+    </div>
+  );
+}
+
 /** A page's link: its icon and name. */
 function Item({
   title,
@@ -602,7 +621,7 @@ function SearchEverything({ onClose, onAddAccount }: { onClose: () => void; onAd
       type: 'Pages',
       rows: [
         page('Budget', 'budget', { page: 'budget' }),
-        page('Reports', 'reports', { page: 'reports' }),
+        page('Reports', 'reports', lastReports(view.path)),
         page('Schedules', 'calendar', { page: 'schedules' }),
         page('Payees', 'payees', { page: 'payees' }),
         page('All accounts', 'accounts', { page: 'accounts', accountId: 'all' }),

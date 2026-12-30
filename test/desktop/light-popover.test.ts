@@ -113,6 +113,42 @@ test('a press inside the card closes only the list', async () => {
   expect(document.querySelector('.card')).not.toBeNull();
 });
 
+/** A button that only ever opens its card, as most do. */
+function Opener() {
+  const opener = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+  return createElement(
+    'div',
+    null,
+    createElement('button', { type: 'button', id: 'opener', ref: opener, onClick: () => setOpen(true) }, 'Open'),
+    createElement(
+      Popover,
+      { triggerRef: opener, isOpen: open, onOpenChange: setOpen, className: 'card' },
+      createElement('div', null, 'Card'),
+    ),
+  );
+}
+
+test('a second press on the button that opened a card only closes it', async () => {
+  const host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+  flushSync(() => root?.render(createElement(Opener)));
+  const opener = document.getElementById('opener') as HTMLElement;
+  // A mouse's press and the click that follows it (detail 1; a keyboard's click has none).
+  const mouse = async () => {
+    press(opener);
+    opener.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+    await frame();
+  };
+  await mouse();
+  expect(document.querySelector('.card')).not.toBeNull();
+  await mouse();
+  expect(document.querySelector('.card')).toBeNull();
+  // The press after that is its own again.
+  await mouse();
+  expect(document.querySelector('.card')).not.toBeNull();
+});
+
 test('a closing card gives focus back only when nothing else took it', async () => {
   const opener = document.body.appendChild(document.createElement('button'));
   const other = document.body.appendChild(document.createElement('button'));

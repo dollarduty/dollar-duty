@@ -365,8 +365,10 @@ it('Search finds a page, an account, a category and a payee by name, and goes th
   await page.keyboard.press('Enter');
   await search.waitFor({ state: 'detached' });
   await expect.poll(() => new URL(page.url()).pathname).toBe('/schedules');
-  // From the sidebar's row, folded too; a category opens its transactions.
+  // From the folded rail's slot too; a category opens its transactions.
   await foldSidebar('Collapse sidebar');
+  // The fold draws a frame later: until then the button found is the head's search, which the fold hides.
+  await expect.poll(sideWide).toBe(RAIL);
   await page
     .locator('.dd-side')
     .getByRole('button', { name: /^Search/ })

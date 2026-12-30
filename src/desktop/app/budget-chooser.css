@@ -199,7 +199,7 @@
 }
 .dd-file:hover,
 .dd-file[data-pin='hover'] {
-  background: var(--d-hover);
+  background: var(--d-row-hover);
 }
 .dd-file:active,
 .dd-file[data-pin='press'],

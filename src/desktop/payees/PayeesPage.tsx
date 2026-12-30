@@ -41,7 +41,7 @@ export function PayeesPage() {
     <Stack style={{ flex: 1, overflow: 'hidden' }}>
       {/* The sidebar and the window's title already name the page: the name is for screen readers. */}
       <h1 className="dd-visually-hidden">Payees</h1>
-      <Stack className="dd-page-tools" style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 8, gap: 10 }}>
+      <Stack className="dd-page-tools" style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <label
           style={{ display: 'flex', alignItems: 'center', gap: 6, color: 'var(--d-text-2)', whiteSpace: 'nowrap' }}
         >

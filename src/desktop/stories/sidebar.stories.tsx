@@ -1,6 +1,7 @@
 // The desktop's sidebar, the real one, in every state the design loop looks at. Drawn on the
 // Budget page, as it always sits beside one.
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { desktopAt } from './host';
 import { STATES } from './states';
 
@@ -9,6 +10,24 @@ export default meta;
 type Story = StoryObj;
 
 export const Typical: Story = {};
+/** The search is an icon in the head, before the button that folds the sidebar; folded, it has a slot under Payees. */
+export const SearchInTheHead: Story = {
+  play: async ({ canvasElement }) => {
+    const page = within(canvasElement);
+    const side = within(await page.findByRole('navigation', { name: 'Sidebar' }, { timeout: 10_000 }));
+    const box = (el: Element) => el.getBoundingClientRect();
+    // One at a time: the other is hidden.
+    const search = () => side.getByRole('button', { name: /^Search/ });
+    const fold = page.getByRole('button', { name: 'Collapse sidebar' });
+    await expect(box(search()).right).toBeLessThanOrEqual(box(fold).left);
+    await expect(Math.abs(box(search()).top - box(fold).top)).toBeLessThan(6);
+    await userEvent.click(fold);
+    const payees = side.getByRole('link', { name: 'Payees' });
+    await waitFor(() => expect(box(search()).top).toBeGreaterThanOrEqual(box(payees).bottom));
+    // Left open, as the other stories find it.
+    await userEvent.click(page.getByRole('button', { name: 'Expand sidebar' }));
+  },
+};
 export const Empty: Story = { ...STATES.empty };
 /** Forty accounts more. */
 export const Dense: Story = { ...STATES.dense };

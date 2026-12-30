@@ -139,9 +139,19 @@ textarea,
 .dd-side-name-duty {
   stroke: var(--d-side-brand);
 }
-/* In a tab the sidebar's button is at the head's end, after the name. */
+/* The search at the head's end; on the folded rail it is a slot among the pages' icons instead. */
+.k-btn.dd-side-search {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--d-side-text);
+}
+.dd-side-wrap[data-folded] .dd-side-search,
+.dd-side-wrap:not([data-folded]) .dd-nav .dd-rail-search {
+  display: none;
+}
+/* In a tab the sidebar's button is at the head's end, after the name and the search. */
 [data-frame='tab'] .dd-side-head {
-  padding-inline-end: 50px;
+  padding-inline-end: 42px;
 }
 /* The sidebar's button in a tab (SidebarToggle.tsx): at the sidebar's end, moving with its edge as it opens; on the
    folded rail centred 28px in, over the pages' icons. */
@@ -760,13 +770,25 @@ button.dd-side-add:focus-visible {
 /* A page that is one table (Schedules, Payees): its tools over it, and the table filling the page end to end, as the
    register's (.dd-reg-card) and the budget's do. */
 .dd-page-tools {
-  padding: 12px 20px 0;
+  padding: 8px 20px;
+  background: var(--d-card);
   flex-shrink: 0;
 }
 .dd-page-table {
   background: var(--d-card);
   border-top: 1px solid var(--d-card-line);
   overflow: hidden;
+}
+/* White as the tools over it, not the other tables' band, so a line marks where the headings end. */
+.dd-page-table table thead th {
+  background: var(--d-card);
+  box-shadow: inset 0 -1px 0 var(--d-line);
+}
+/* Forced colours drop shadows: the line is a border there. */
+@media (forced-colors: active) {
+  .dd-page-table table thead th {
+    border-bottom: 1px solid var(--d-line);
+  }
 }
 /* The rows' lines and fills run to the edges, but their words keep the page's 20px gutter: each row's first and last cell
    (a full-width band's one cell too) is inset as far as the tools over the table, so a column's text lines up with them.
