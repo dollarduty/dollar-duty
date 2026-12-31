@@ -166,20 +166,71 @@ function importKey(row: AddTransactionRow, accountId: string, date: string, amou
 }
 
 /** The hand-entered transactions a new row may be the bank's copy of. */
-function possibleDuplicatesOf(draft: Draft, report: AddedRowReport, book: RowsBook): PossibleDuplicate[] {
+function handEnteredMatches(draft: Draft, book: RowsBook): LedgerTransaction[] {
   const { digits } = book.view.currency;
-  const matches = book.ledger.transactions
-    .filter(
-      (t) =>
-        t.accountId === draft.accountId &&
-        t.enteredByHand &&
-        unitsOf(t.amount, digits) === unitsOf(draft.amount, digits) &&
-        Math.abs(daysBetween(t.date, draft.date)) <= 3,
-    )
-    .map((t) => ({ id: t.id, date: t.date, payee: t.payee, amount: t.amount, category: t.category }));
-  if (!matches.length) return [];
-  const found =
-    matches.length === 1 ? `hand-entered transaction ${matches[0].id}` : `${matches.length} hand-entered transactions`;
+  return book.ledger.transactions.filter(
+    (t) =>
+      t.accountId === draft.accountId &&
+      t.enteredByHand &&
+      unitsOf(t.amount, digits) === unitsOf(draft.amount, digits) &&
+      Math.abs(daysBetween(t.date, draft.date)) <= 3,
+  );
+}
+
+/** Under a month, so that an ordinary monthly payment is not flagged. */
+const REPEAT_DAYS = 25;
+
+/** The account a transfer's money goes to; null when it is no transfer. */
+function receivingAccount(t: Pick<Draft, 'accountId' | 'transferAccountId' | 'amount'>): string | null {
+  if (!t.transferAccountId) return null;
+  return t.amount < 0 ? t.transferAccountId : t.accountId;
+}
+
+function samePayee(draft: Draft, t: LedgerTransaction): boolean {
+  const { id, name } = draft.payee ?? { id: null, name: '' };
+  if (id !== null && id === t.payeeId) return true;
+  return name !== '' && name.toLowerCase() === t.payee.toLowerCase();
+}
+
+/**
+ * Transactions, in any account, that may be the same payment made or entered before: the same amount within REPEAT_DAYS,
+ * and either a transfer to the same account or, when neither is a transfer, the same payee. The equal sign picks one side
+ * of a transfer.
+ */
+function repeatMatches(draft: Draft, book: RowsBook): LedgerTransaction[] {
+  const { digits } = book.view.currency;
+  const receiving = receivingAccount(draft);
+  return book.ledger.transactions.filter(
+    (t) =>
+      unitsOf(t.amount, digits) === unitsOf(draft.amount, digits) &&
+      Math.abs(daysBetween(t.date, draft.date)) <= REPEAT_DAYS &&
+      (receiving ? receivingAccount(t) === receiving : !t.transfer && samePayee(draft, t)),
+  );
+}
+
+/** Why a row is flagged, naming the rule each match was found by. */
+function duplicateReason(draft: Draft, hand: LedgerTransaction[], repeats: LedgerTransaction[]): string {
+  const clauses: string[] = [];
+  if (hand.length) {
+    const found =
+      hand.length === 1 ? `hand-entered transaction ${hand[0].id}` : `${hand.length} hand-entered transactions`;
+    clauses.push(`same account, amount and date within 3 days of ${found}`);
+  }
+  if (repeats.length) {
+    const shared = draft.transferAccountId ? 'same receiving account' : 'same payee';
+    const ids = repeats.map((t) => t.id).join(', ');
+    clauses.push(
+      `same amount, ${shared} and date within ${REPEAT_DAYS} days of transaction${plural(repeats.length)} ${ids}`,
+    );
+  }
+  return `${clauses.join('; ')} (not skipped)`;
+}
+
+/** What a new row may repeat: it is added all the same, and flagged. */
+function possibleDuplicatesOf(draft: Draft, report: AddedRowReport, book: RowsBook): PossibleDuplicate[] {
+  const hand = handEnteredMatches(draft, book);
+  const repeats = repeatMatches(draft, book).filter((t) => !hand.includes(t));
+  if (!hand.length && !repeats.length) return [];
   return [
     {
       row: report.row,
@@ -187,8 +238,14 @@ function possibleDuplicatesOf(draft: Draft, report: AddedRowReport, book: RowsBo
       date: draft.date,
       payee: report.payee,
       amount: draft.amount,
-      reason: `same account, amount and date within 3 days of ${found} (not skipped)`,
-      matches,
+      reason: duplicateReason(draft, hand, repeats),
+      matches: [...hand, ...repeats].map((t) => ({
+        id: t.id,
+        date: t.date,
+        payee: t.payee,
+        amount: t.amount,
+        category: t.category,
+      })),
     },
   ];
 }
@@ -331,8 +388,7 @@ function addedSummary(
     ...skipped.map((s) => `  skipped row ${s.row}: ${s.reason}`),
     ...possible.flatMap((d) =>
       d.matches.map(
-        (m) =>
-          `  possible duplicate row ${d.row}: matches hand-entered ${m.id} ${m.date} ${m.payee} ${f(m.amount)} (not skipped)`,
+        (m) => `  possible duplicate row ${d.row}: ${m.date} ${m.payee} ${f(m.amount)} [${m.id}] — ${d.reason}`,
       ),
     ),
   ];
