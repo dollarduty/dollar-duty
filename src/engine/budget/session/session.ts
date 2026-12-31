@@ -72,7 +72,7 @@ export function createBudgets(host: Env): Budgets {
       while (edits.drafting()) await edits.drafting();
       if (g !== generation()) return;
       lastTried.set(at, env.clock());
-      await upload(at, { env, key: storage.key, statuses, generation, emit, sendPorts });
+      if (!(await upload(at, { env, key: storage.key, statuses, generation, emit, sendPorts }))) return;
       const schedules = await sideFiles.refreshAll(at);
       // Not known which schedules only remind: none is entered until it is, as one entered wrongly changes a balance.
       if (!schedules) return;

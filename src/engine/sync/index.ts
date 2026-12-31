@@ -6,7 +6,7 @@ export { join, StoreFailure } from './io';
 export type { Choice } from './find';
 export type { DeviceKind, LetterUsage } from './letters';
 export { budgetName, findBudgets } from './find';
-export { exchange } from './exchange';
+export { exchange, OlderFolderError, type Reached } from './exchange';
 export { UnreadableBudgetError } from './load';
 export { SNAPSHOT_EVERY_MS } from './snapshot';
 export { type Adoptable, adoptDevice, ChooseDeviceError, ReplacedError } from './adopt';

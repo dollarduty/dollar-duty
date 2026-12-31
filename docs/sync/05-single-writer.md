@@ -51,8 +51,15 @@ Tests: `test/budget/session.test.ts`, `test/budget/device-identity.test.ts`, `te
 - **I2.** Nothing is published while the load left anything out: an unreadable device file or diff, or a diff that arrived before
   the one it follows. The sync says Dropbox is still syncing, and tries again next time.
 - **I3.** Nothing is published from a load that reaches less far than this device's own file says it had.
+- **I4.** Nothing is published to a folder older than what this device already sent. Its own file there is just as old, so I3
+  can't tell. After each sync the device keeps, with its identity (E1), the data folder's name and its highest change there.
+  A folder of that name whose changes from this device stop short of it, or that lacks this device, is refused before
+  anything is written, and entries wait until it catches up. Such a folder comes from Dropbox's app not having caught up, or
+  from an older copy put in its place. Another data folder's name (Compact Budget, Fresh Start, a restored backup) starts
+  again, as E3 says, and so does a device whose letter another device holds. With nothing kept yet, I1 to I3 alone apply.
 
-Tests: `test/budget/incomplete-folder.test.ts`, `test/sync/exchange.test.ts`.
+Tests: `test/budget/incomplete-folder.test.ts`, `test/budget/older-folder.test.ts`, `test/agent/older-folder.test.ts`,
+`test/sync/exchange.test.ts`.
 
 ## W. Show how many device letters are used
 

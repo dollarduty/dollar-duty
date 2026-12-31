@@ -1,5 +1,6 @@
 // One sync of a budget: it takes the sync lock, sends what waits on the phone, and leaves the budget's status saying how it
 // went. A sign-out during it stops it, and what it would have written back is not written.
+import { OlderFolderError } from '../../sync';
 import type { Env, Receipt } from './types';
 import type { budgetKeys } from './journal';
 import { problemOf } from './problem';
@@ -20,12 +21,18 @@ export interface UploadDeps {
 /** A sync stopped because the person signed out meanwhile. */
 class SignedOutError extends Error {}
 
-/** Sends what waits in `at` and says how it went; the watchers of `at` are told, with the receipts of the sync. */
+/**
+ * Sends what waits in `at` and says how it went; the watchers of `at` are told, with the receipts of the sync. False when
+ * the folder is older than what this device already sent: nothing else is to be read from it or written to it either.
+ */
 export async function upload(
   at: string,
   { env, key, statuses, generation, emit, sendPorts }: UploadDeps,
-): Promise<void> {
-  if (!env.network.online()) return statuses.set(at, { kind: 'error', problem: { kind: 'offline' } });
+): Promise<boolean> {
+  if (!env.network.online()) {
+    statuses.set(at, { kind: 'error', problem: { kind: 'offline' } });
+    return true;
+  }
   // Signing out (here, or in another tab, which removes the record) ends this sync's right to write on the phone:
   // what it would write back is what the person chose to drop. Taken as the sync is asked for, not when it gets
   // the lock.
@@ -37,6 +44,7 @@ export async function upload(
   };
   statuses.set(at, { kind: 'syncing', problem: null });
   let received: Receipt[] = [];
+  let current = true;
   try {
     const done = await env.exclusive(
       () => send(at, stillSignedIn, sendPorts),
@@ -51,8 +59,10 @@ export async function upload(
       done.drained ? { kind: 'ok', problem: null } : { kind: 'error', problem: { kind: 'still-waiting' } },
     );
   } catch (e) {
+    current = !(e instanceof OlderFolderError);
     if (e instanceof SignedOutError) statuses.delete(at);
     else statuses.set(at, { kind: 'error', problem: problemOf(e, env.network.online()) });
   }
   emit(at, received);
+  return current;
 }

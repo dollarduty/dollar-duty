@@ -3,7 +3,7 @@
 import type { DeviceFile } from './formats';
 import type { Entity } from './model';
 import type { Editing, Replica } from './replica';
-import { formatVV, Knowledge, parseStamp, parseVV } from './vv';
+import { formatStamp, formatVV, get, Knowledge, parseStamp, parseVV } from './vv';
 import type { BrowseIO, SyncIO } from './io';
 import { restoreArchives } from './archive';
 import { type FolderState, readFolder } from './folder-state';
@@ -28,6 +28,8 @@ export interface Exchanged<T> {
   edited: T;
   /** This device's own changes that lost to a concurrent change in this exchange: each one's stamp and entity. */
   lost: { stamp: string; entityId: string }[];
+  /** How far this device's own changes are in the folder now, to keep for the next exchange. */
+  reached: Reached;
   /** The claim this browser holds on its device (adopt.ts), to keep for the next exchange: 0 for the browser that registered it. */
   claim: number;
   /** What became of this device's full file, when one was asked for (snapshot.ts); null when not. */
@@ -36,6 +38,14 @@ export interface Exchanged<T> {
   cleanup: CleanupOutcome | null;
   /** Diffs this exchange put back from this device's archives, because the load could not start from a full file covering them. */
   restored: string[];
+}
+
+/** How far a device's own changes are known to have reached a budget's folder. */
+export interface Reached {
+  /** The data folder's name: a budget moved to another one (Compact Budget, Fresh Start, a restore) starts again. */
+  dataFolder: string;
+  /** The device's id and its highest change there ("0-6"). */
+  stamp: string;
 }
 
 /** Who this browser is in a budget, as far as it knows. */
@@ -56,6 +66,8 @@ export interface Joining {
   ask?: boolean;
   /** The claim this browser holds on device `deviceGUID` (adopt.ts): 0, or none, for the browser that registered it. */
   claim?: number;
+  /** How far device `deviceGUID` had come when it last synced, as that exchange said; none if it wasn't kept. */
+  reached?: Reached;
 }
 
 /**
@@ -63,8 +75,9 @@ export interface Joining {
  * lets `edit` change the replica, publishes that as one diff and keeps the device file's knowledge
  * honest. The first exchange registers the device under the first free letter, and takes the next one
  * if another device took that letter meanwhile. Safe to repeat after any interruption, as long as
- * `edit` gives what it creates the same ids each time. Rejects when the folder can't be reached, or
- * when the budget has no device letter left. `clock` dates the diff's publishTime.
+ * `edit` gives what it creates the same ids each time. Rejects when the folder can't be reached, when it is
+ * older than what this device already sent (`me.reached`), or when the budget has no device letter left.
+ * `clock` dates the diff's publishTime.
  * With `digitIds`, a new device registers as 0..9 instead of one of YNAB 4's 26 letters (letters.ts pickNewDeviceId), and
  * never asks which device it is. With all ten held, it takes over the one of this app's digit devices idle longest, once
  * it has written nothing for RECLAIM_IDLE_MS (adopt.ts): a claim stops the browser that had it before that one writes again.
@@ -99,6 +112,11 @@ export async function exchange<T>(
     const byGUID = (guid: string | null) =>
       guid ? state.devices.find((d) => d.device.deviceGUID === guid)?.device : undefined;
     const mine = byGUID(who.deviceGUID) ?? byGUID(newGUID);
+    const reached = who.reached?.dataFolder === dataFolderOf(state) ? parseStamp(who.reached.stamp) : null;
+    // A data folder never loses a device, so one without this device is from before it registered. Unless another device
+    // holds its letter: then the two registered at once, this one's file gave way, and it registers again.
+    if (reached && !mine && !state.devices.some((d) => d.device.shortDeviceId === reached.device))
+      throw new OlderFolderError(formatStamp(reached), null);
     // A device file desktop can't read still holds its letter.
     for (const d of state.devices) taken.add(d.device.shortDeviceId);
     for (const d of state.unreadableDevices) taken.add(d.file.slice(0, -'.ydevice'.length));
@@ -123,7 +141,7 @@ export async function exchange<T>(
         );
       const claim = await nextClaim(io, state.dataPath, idle.deviceGUID, who.friendlyName, clock());
       // Another browser took it first; look again.
-      if (claim !== null) who = { ...who, deviceGUID: idle.deviceGUID, claim };
+      if (claim !== null) who = { ...who, deviceGUID: idle.deviceGUID, claim, reached: undefined };
       continue;
     }
     if (!shortDeviceId) {
@@ -138,6 +156,15 @@ export async function exchange<T>(
       checkRewrite: !!options.snapshot,
       onProgress: options.onProgress,
     });
+    // Numbers the load spent settling conflicts are in no file: they don't count as reached.
+    const inFolder = replica.ownCounter() - replica.stampedByImport;
+    const checkReached = (counter: number) => {
+      if (reached && mine?.deviceGUID === who.deviceGUID && counter < reached.counter)
+        throw new OlderFolderError(formatStamp(reached), formatStamp({ device: shortDeviceId, counter }));
+    };
+    // Before the archives write anything back. A device file that is not behind means the folder isn't old, only that
+    // the load fell short, which the archives may mend.
+    checkReached(Math.max(inFolder, get(parseVV(mine?.knowledge) ?? new Map(), shortDeviceId)));
     // This device's full file, missing or unreadable: the diffs its archives took out go back before anything else, and
     // the next full file is written anew, whatever knowledge the device file names.
     const ownFailed = report.attempts.some((a) => a.device === shortDeviceId);
@@ -161,6 +188,7 @@ export async function exchange<T>(
       fullFile: mine?.hasFullKnowledge && !ownFailed ? mine.knowledgeInFullBudgetFile : null,
     };
     assertWhole(state, report, replica, mine);
+    checkReached(inFolder);
     // Before registering, never before the load: a budget that cannot be loaded says so, not this.
     if (ours.length) throw new ChooseDeviceError(ours);
     const lost = lostStamps(report, shortDeviceId);
@@ -197,6 +225,10 @@ export async function exchange<T>(
       devices,
       edited,
       lost,
+      reached: {
+        dataFolder: dataFolderOf(state),
+        stamp: formatStamp({ device: shortDeviceId, counter: replica.ownCounter() }),
+      },
       claim: who.claim ?? 0,
       snapshot: full?.outcome ?? null,
       cleanup,
@@ -207,6 +239,22 @@ export async function exchange<T>(
 
 /** Why an exchange published nothing: the folder, as loaded, is not the whole budget. Nothing was written. */
 export class IncompleteFolderError extends Error {}
+
+/**
+ * The folder is an older copy than the one this device last synced with: `there` is this device's last change in it, or
+ * null when it lacks the device. Publishing to it would use this device's version stamps a second time, for other
+ * changes, and every device that has the first ones would skip the second as already known.
+ */
+export class OlderFolderError extends IncompleteFolderError {
+  constructor(sent: string, there: string | null) {
+    super(
+      `The budget folder is older than what this device already sent (${sent}, the folder has ${there ?? 'nothing from this device'}). Nothing was sent. Let the folder finish syncing, then sync again; anything waiting on this device goes up then.`,
+    );
+  }
+}
+
+/** The name of the folder's data folder, as Budget.ymeta gives it. */
+const dataFolderOf = (state: FolderState) => state.dataPath.split('/').filter(Boolean).pop() ?? '';
 
 /**
  * The stamps of this device's changes that lost to a concurrent change, from an import's conflicts: for each entity,
