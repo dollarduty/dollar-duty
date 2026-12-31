@@ -55,6 +55,35 @@ export const Open: Story = {
   },
 };
 
+/** A sheet's title bar and page round their own top corners as the sheet does, wherever they reach them. */
+export const BarAndPageKeepTheSheetsCorners: Story = {
+  render: () => (
+    <ios-sheet label="Example Sheet">
+      <ios-nav-stack>
+        <ios-page heading="Example">
+          <div className="ios-page-body">
+            <p>A page under a title bar.</p>
+          </div>
+        </ios-page>
+      </ios-nav-stack>
+    </ios-sheet>
+  ),
+  play: async ({ canvasElement }) => {
+    const sheet = canvasElement.querySelector('ios-sheet') as HTMLElement;
+    const stack = sheet.querySelector('ios-nav-stack') as HTMLElement;
+    const layers = [stack.shadowRoot?.querySelector('.bar'), stack.querySelector('ios-page')] as Element[];
+    const corner = (el: Element) => getComputedStyle(el).borderTopLeftRadius;
+    const dialog = dialogOf(canvasElement);
+    for (const layer of layers) await expect(corner(layer)).toBe(corner(dialog));
+    // Below a status bar deeper than the corner, they start under the curve and stay square.
+    sheet.style.setProperty('--safe-top', '59px');
+    for (const layer of layers) await expect(corner(layer)).toBe('0px');
+    // At half height the sheet has no status bar to stand below.
+    sheet.setAttribute('detent', 'medium');
+    for (const layer of layers) await expect(corner(layer)).toBe(corner(dialog));
+  },
+};
+
 export const DragPastThirtyPercentDismisses: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);

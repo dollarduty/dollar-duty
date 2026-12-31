@@ -72,7 +72,8 @@ describe('the update-waiting notice', () => {
 
     const phone = document.body.appendChild(document.createElement('div'));
     await act(async () => render(createElement(UpdateNotice), phone));
-    expect(phone.textContent).toContain(UPDATE_READY_WORDS);
+    // Short enough for a phone: the Reopen button says the rest.
+    expect(phone.textContent).toBe('Update readyReopen');
     expect([...phone.querySelectorAll('button')].some((b) => b.textContent === 'Reopen')).toBe(true);
 
     // Closed, it stays away, also after Settings has been over it (which unmounts it).

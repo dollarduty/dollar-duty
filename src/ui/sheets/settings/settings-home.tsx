@@ -269,7 +269,7 @@ function HelpSection({ push }: { push: Push }) {
       </div>
       {updateReady && (
         <p className="ios-section-footer">
-          {UPDATE_READY_WORDS}{' '}
+          {UPDATE_READY_WORDS}.{' '}
           <button type="button" className="link" onClick={reopenApp}>
             {UPDATE_REOPEN_LABEL}
           </button>

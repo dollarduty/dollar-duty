@@ -52,6 +52,15 @@ const SPINNER_TOP = 10;
 /** Frames the list keeps still, no finger on it, before the original takes the bar back. */
 const SETTLE = 4;
 
+/** `el`'s box at rest. Flung back to the top, the search is still shrunk by the last frame of its scroll-away animation. */
+function restingBox(el: HTMLElement) {
+  const shrinks = el.classList.contains('budget-search');
+  if (shrinks) el.style.setProperty('transform', 'none', 'important');
+  const box = el.getBoundingClientRect();
+  if (shrinks) el.style.removeProperty('transform');
+  return box;
+}
+
 /**
  * Pulling the list down past its top refreshes. The month's Available to Budget, and the search and any note above it,
  * hold still while the list under them is pulled, so the space opens below Available to Budget, and the spinner sits in
@@ -142,7 +151,7 @@ export function usePullToRefresh(
     };
     const hold = () => {
       held = heads().map((el) => {
-        const r = el.getBoundingClientRect();
+        const r = restingBox(el);
         // Held only at the top or pulled past it, so where it rests is where it is, less the pull.
         const at = { top: r.top - pulled, left: r.left, width: r.width, height: r.height };
         const copy = copyOf(el, at);

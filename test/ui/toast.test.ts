@@ -6,6 +6,7 @@ import { act, render } from '../support/render';
 import { createElement } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { BudgetView, Changed, Receipt } from '../../src/engine/budget/session';
+import { currencyOf } from '../../src/engine/core/currency';
 import { offerOf, receiptWords, Toast, unsyncedWords } from '../../src/ui/shell/toast';
 
 const AT = '/YNAB/Home~11111111.ynab4';
@@ -123,6 +124,48 @@ describe('the toast', () => {
     await act(() => host.querySelector<HTMLButtonElement>('.toast-action')!.click());
     expect(f.undoOrRedo).toHaveBeenCalledWith('h1');
     expect(host.querySelector('.toast')).toBeNull();
+  });
+
+  it('keeps a loan offer’s amount out of the words it trims, so a long account name never cuts it', async () => {
+    const row = (id: string, date: string, amount: number) => ({
+      id,
+      date,
+      amount,
+      transferAccountId: 'checking',
+      payee: '',
+      cleared: true,
+    });
+    const owed = row('start', '2025-12-01', -100_000);
+    const loan = {
+      id: 'loan',
+      name: 'Home Loan',
+      type: 'Mortgage',
+      onBudget: false,
+      hidden: false,
+      balance: -100_000,
+      transactions: [owed],
+    };
+    const view = {
+      loaded: true,
+      today: '2026-12-31',
+      accounts: [loan],
+      loans: { loan: { kind: 'mortgage', rates: { '2026-01-01': 6 }, payments: {}, escrow: {} } },
+      currency: currencyOf('en_US', null, 'en_US'),
+      months: [],
+      categories: [],
+      hiddenCategories: [],
+      rules: 'ynab4',
+    };
+    const f = fakeBudget();
+    const open = { ...f.open, view: () => view as unknown as BudgetView };
+    const host = document.body.appendChild(document.createElement('div'));
+    await act(() => render(createElement(Toast, { budgets: f.budgets, open }), host));
+    loan.transactions = [owed, row('payment', '2026-01-05', 1000)];
+    loan.balance = -99_000;
+    // A change that says nothing of its own, so the offer it brings in is what shows.
+    await act(() => f.say({ kind: 'recorded', done: 'category-moved', entry: 'h1' }));
+    expect(host.querySelector('.toast')?.textContent).toContain('Add interest to Home Loan? $500.00');
+    expect(host.querySelector('.toast .money')?.closest('.toast-words')).toBeNull();
   });
 
   it('has a close button, also on one that would go by itself', async () => {

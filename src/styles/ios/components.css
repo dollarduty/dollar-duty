@@ -22,6 +22,12 @@ ios-sheet ios-nav-stack {
   --bar-fill: linear-gradient(color-mix(in srgb, var(--ios-white) 14%, transparent), color-mix(in srgb, var(--ios-white) 4%, transparent));
   --bar-blur: blur(24px) saturate(1.8);
   --bar-rule: 1;
+  /* iOS Safari can stop clipping the bar and page to the sheet's corners once its slide ends, so they round their own.
+     Below a status bar as deep as the corner there is none to round. */
+  --stack-radius: max(0px, var(--ios-sheet-radius) - var(--safe-top, env(safe-area-inset-top)));
+}
+ios-sheet[detent='medium']:not([expanded]) ios-nav-stack {
+  --stack-radius: var(--ios-sheet-radius);
 }
 ios-page {
   -webkit-overflow-scrolling: touch;

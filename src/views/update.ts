@@ -3,8 +3,8 @@
 // person's tap, never automatic, so nothing being typed is lost.
 import { useSyncExternalStore } from 'react';
 
-/** The one sentence both views show when an update waits, with the phone and desktop keeping the same words. */
-export const UPDATE_READY_WORDS = 'Update ready. Reopen the app to finish.';
+/** What both views show when an update waits, short enough for one line beside Reopen on a phone. */
+export const UPDATE_READY_WORDS = 'Update ready';
 /** The notice's action, which reloads the page to hand over to the waiting build. */
 export const UPDATE_REOPEN_LABEL = 'Reopen';
 

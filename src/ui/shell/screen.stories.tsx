@@ -37,6 +37,49 @@ export const Tabs: Story = {
   },
 };
 
+/** The + stands at the menu bar's end, on its line, and the chosen tab's capsule keeps one gap to the bar's edge. */
+export const Dock: Story = {
+  play: async ({ canvasElement }) => {
+    const add = await waitFor(() => {
+      const button = canvasElement.querySelector<HTMLElement>('.dock .add-fab');
+      if (!button) throw new Error('no +');
+      return button;
+    });
+    const box = (selector: string) => (canvasElement.querySelector(selector) as HTMLElement).getBoundingClientRect();
+    const [bar, plus, chosen] = [box('.tabbar'), add.getBoundingClientRect(), box('.tabbar button.on')];
+    await expect(plus.left).toBeGreaterThan(bar.right);
+    await expect(plus.top).toBeCloseTo(bar.top, 0);
+    await expect(plus.height).toBeCloseTo(bar.height, 0);
+    const gap = chosen.top - bar.top;
+    await expect(chosen.left - bar.left).toBeCloseTo(gap, 0);
+    await expect(bar.bottom - chosen.bottom).toBeCloseTo(gap, 0);
+  },
+};
+
+/** On a wide window a long message is no wider than the menu bar and its +, and stops at two lines until tapped. */
+export const LongToast: Story = {
+  globals: { viewport: { value: 'desktop', isRotated: false } },
+  play: async ({ canvasElement, loaded }) => {
+    const { budgets } = loaded.app as Loaded;
+    await within(canvasElement).findAllByText('Available to Budget');
+    budgets.opened().change({ note: 'Story note', month: budgets.opened().view().today.slice(0, 7), categoryId: null });
+    const words = await waitFor(() => {
+      const w = canvasElement.querySelector<HTMLElement>('.toast-words');
+      if (!w) throw new Error('no toast');
+      return w;
+    });
+    const oneLine = words.getBoundingClientRect().height;
+    words.textContent = 'A message that goes on and on. '.repeat(12);
+    await expect(words.getBoundingClientRect().height).toBeCloseTo(2 * oneLine, 0);
+    const width = (selector: string) =>
+      (canvasElement.querySelector(selector) as HTMLElement).getBoundingClientRect().width;
+    await expect(width('.toast')).toBeLessThanOrEqual(width('.dock'));
+    // A tap gives the toast the focus, and all of the message shows.
+    (canvasElement.querySelector('.toast') as HTMLElement).focus();
+    await expect(words.getBoundingClientRect().height).toBeGreaterThan(2.5 * oneLine);
+  },
+};
+
 export const ToastAndUndo: Story = {
   play: async ({ canvasElement, loaded }) => {
     const canvas = within(canvasElement);

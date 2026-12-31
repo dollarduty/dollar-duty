@@ -67,6 +67,19 @@ it('a finger landing on a list already scrolled holds nothing', () => {
   expect(standIns()).toBe(0);
 });
 
+it('a search still shrunk by its scroll-away is stood in for at its full size', () => {
+  const search = scroller.querySelector<HTMLElement>('.budget-search')!;
+  // Flung back to the top: the animation's last frame still shrinks it, unless something stronger holds it at rest.
+  search.getBoundingClientRect = () => {
+    const atRest = search.style.getPropertyPriority('transform') === 'important' && search.style.transform === 'none';
+    return new DOMRect(16, 100, atRest ? 361 : 339, atRest ? 44 : 31);
+  };
+  touch('touchstart', 300);
+  const standIn = document.querySelector<HTMLElement>('.budget-search.pull-stand-in')!;
+  expect([standIn.style.width, standIn.style.height]).toEqual(['361px', '44px']);
+  expect(search.style.transform).toBe('');
+});
+
 it('a pull holds the search still as well as the pill, and hands both back once scrolled', () => {
   touch('touchstart', 300);
   touch('touchmove', 340);

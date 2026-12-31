@@ -250,14 +250,13 @@ h3 {
   will-change: translate;
 }
 
-/* The dock at the foot of the screen: the floating tab bar across the content column, like the YNAB iPhone app's, and
-   the + lifted above its end, set apart as iOS 26 sets a tab bar's one action apart. It shrinks and expands with the
+/* The dock at the foot of the screen: the floating tab bar, like the YNAB iPhone app's, and the + at its end on the
+   same line and as tall, set apart as iOS 26 sets a tab bar's one action apart. It shrinks and expands with the
    screen: a 57px bar with 10.5px labels and 22px icons at 320px, growing to 70px with 13px labels and 26px icons. */
 .screen,
 .dock,
 .app:has(.tabbar) {
   --dock-h: clamp(57px, calc(7.5vw + 30.5px), 70px);
-  --dock-plus: clamp(48px, calc(7.5vw + 24.5px), 64px);
   --dock-gap: 10px;
 }
 .dock {
@@ -270,10 +269,9 @@ h3 {
   width: min(calc(100vw - 32px), calc(var(--ios-column) - 32px));
   z-index: 20;
   display: flex;
-  flex-direction: column-reverse;
-  align-items: flex-end;
+  align-items: center;
   gap: var(--dock-gap);
-  /* The room beside the lifted + belongs to the rows under it. */
+  /* The gap before the + belongs to the rows under it. */
   pointer-events: none;
   transition: transform var(--ios-duration-medium) var(--ios-spring);
 }
@@ -295,14 +293,14 @@ h3 {
   }
 }
 .tabbar {
-  flex: 0 0 auto;
-  align-self: stretch;
+  flex: 1 1 0;
   min-width: 0;
   height: var(--dock-h);
   box-sizing: border-box;
   display: flex;
   gap: clamp(2px, calc(5vw - 14px), 6px);
-  padding: 4px clamp(4px, calc(5vw - 12px), 8px);
+  /* The same all round, so the chosen tab's capsule follows the bar's edge. */
+  padding: var(--thumb-inset);
   border-radius: var(--ios-radius-capsule);
 }
 /* The glass of the tab bar, and of the + beside it */
@@ -357,11 +355,7 @@ h3 {
   --thumb-shadow: none;
 }
 .app:has(.tabbar) {
-  padding-bottom: calc(env(safe-area-inset-bottom) + var(--dock-h) - 2px + var(--dock-lift, 0px));
-}
-/* Where the screen has a +, what stands above the dock and the list's end clear it too. */
-.app:has(.dock .add-fab) {
-  --dock-lift: calc(var(--dock-plus) + var(--dock-gap));
+  padding-bottom: calc(env(safe-area-inset-bottom) + var(--dock-h) - 2px);
 }
 
 /* The Budget list's groups, rows and pills: src/styles/budget-tab/plan-rows.css. */
@@ -384,10 +378,10 @@ h3 {
 .toast {
   position: fixed;
   left: 50%;
-  bottom: calc(max(10px, env(safe-area-inset-bottom) - 12px) + var(--dock-h, 57px) + var(--dock-lift, 0px) + 12px);
+  bottom: calc(max(10px, env(safe-area-inset-bottom) - 12px) + var(--dock-h, 57px) + 12px);
   transform: translateX(-50%);
   width: max-content;
-  max-width: calc(100vw - 24px);
+  max-width: min(calc(100vw - 24px), calc(var(--ios-column) - 32px));
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -491,7 +485,7 @@ h3 {
   user-select: none;
   -webkit-touch-callout: none;
 }
-/* The update-waiting notice above the dock (shell/update-notice.tsx): the toast's glass, wrapping its sentence, with
+/* The update-waiting notice above the dock (shell/update-notice.tsx): the toast's glass and words, with
    its Reopen action. It gives way while a shorter transaction toast is showing. */
 .toast.update-ready {
   z-index: 49;
@@ -512,7 +506,25 @@ h3 {
   align-items: center;
   gap: 10px;
 }
+/* Two lines at most, then an ellipsis. A tap on the toast, or the keyboard's focus in it, shows the rest. */
 .toast-words {
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+.toast:focus .toast-words,
+.toast:has(:focus-visible) .toast-words {
+  -webkit-line-clamp: none;
+  line-clamp: none;
+}
+/* A question and its amount, side by side while they fit: only the words are ever cut. */
+.toast-ask {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.25em;
   min-width: 0;
 }
 /* Two answers: the words take a line of their own when the buttons leave them no room. */

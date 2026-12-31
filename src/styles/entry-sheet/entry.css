@@ -517,13 +517,13 @@ ios-sheet .ios-row.tinted .ios-row-icon {
   opacity: 1;
   transition-duration: 0s;
 }
-/* In the dock the + sits above the tab bar's end (shell.css); its glass is the tab bar's */
+/* In the dock the + sits beside the tab bar's end, as tall as it (shell.css); its glass is the tab bar's */
 .dock .add-fab {
   position: relative;
   inset: auto;
   flex: 0 0 auto;
-  width: var(--dock-plus);
-  height: var(--dock-plus);
+  width: var(--dock-h);
+  height: var(--dock-h);
 }
 .dock .add-fab svg {
   width: clamp(26px, calc(2.5vw + 17px), 30px);

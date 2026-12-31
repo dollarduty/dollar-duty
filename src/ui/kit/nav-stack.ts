@@ -58,6 +58,7 @@ const css = `
 :host { position: relative; display: block; overflow: hidden; --ios-bar-top: 10px; --ios-bar-h: calc(58px + var(--ios-bar-top)); }
 .bar {
   position: absolute; z-index: 3; top: 0; left: 0; right: 0; height: var(--ios-bar-h);
+  border-radius: var(--stack-radius, 0px) var(--stack-radius, 0px) 0 0;
   display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
   padding: var(--ios-bar-top) 16px 6px; box-sizing: border-box; pointer-events: none; -webkit-user-select: none; user-select: none;
   /* Tabs fade the page colour into the content; a sheet sets --bar-fill, --bar-blur and --bar-rule to frost it (components.css). */
@@ -88,6 +89,7 @@ const css = `
 ::slotted(ios-page) {
   position: absolute; inset: 0; display: block; box-sizing: border-box; overflow-x: hidden; overflow-y: auto;
   padding-top: var(--ios-bar-h); background: var(--page-bg, var(--ios-sheet-bg));
+  border-radius: var(--stack-radius, 0px) var(--stack-radius, 0px) 0 0;
 }
 ::slotted(ios-page:not(:first-of-type)) { box-shadow: calc(-1px * var(--flow)) 0 20px color-mix(in srgb, var(--ios-black) 8%, transparent); animation: push var(--ios-spring-duration) var(--ios-spring); }
 ::slotted(ios-page:not(:last-of-type)) { visibility: hidden; }

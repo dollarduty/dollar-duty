@@ -152,6 +152,8 @@ export function Toast({
         <div
           key={shown.at}
           className={`toast ${moved.length ? 'has-figures' : ahead ? 'has-two' : ''}`}
+          // A tap focuses it, which shows words cut at two lines (shell.css).
+          tabIndex={-1}
           onPointerEnter={() => hold(true)}
           onPointerLeave={() => hold(false)}
           onFocus={() => hold(true)}
@@ -248,13 +250,15 @@ function ChargeToast({
     // biome-ignore lint/a11y/noStaticElementInteractions: not a control; a pointer over it or focus inside it holds the toast up
     <div
       className="toast"
+      tabIndex={-1}
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
       onBlur={() => setHeld(false)}
     >
-      <span className="toast-words">
-        {LOAN_WORDS.offerCharge(offer.escrow, offer.accountName)}{' '}
+      {/* The amount stands outside the words that are trimmed, so a long account name never cuts it. */}
+      <span className="toast-ask">
+        <span className="toast-words">{LOAN_WORDS.offerCharge(offer.escrow, offer.accountName)}</span>{' '}
         <span className="money">{currency.format(offer.amount)}</span>
       </span>
       <button
