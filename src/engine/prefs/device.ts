@@ -8,6 +8,8 @@ import type { DeviceView } from './view';
 
 /** The phone's Dropbox account, where the budget folders are. Signing in and out is the shell's, not the budget's. */
 export interface Account {
+  /** The self-hosted server's account (src/adapters/browser/server.ts): signIn takes its password, not an app key, and stays on this page. */
+  byPassword?: true;
   /** Whether this phone is signed in to Dropbox. */
   signedIn(): boolean;
   /** Whether Dropbox ended this device’s session (refresh or token refused), rather than the person signing out. */

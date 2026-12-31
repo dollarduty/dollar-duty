@@ -77,12 +77,17 @@ The demo needs no account. To sign in to Dropbox, [make a Dropbox app](https://w
 | `service-worker` | The offline worker: it keeps the app working with no signal |
 | `public` | Files served as they are |
 | `worker` | The site's server: it takes the feedback people send |
+| `server` | The self-hosted server: the app, and the budgets in a folder |
 | `npm` | The npm package of the command line |
 | `tools` | Makes the theme's files: `npm run theme` |
 | `build` | The Vite plugins |
 | `test` | The tests: `npm test`, `npm run test:stories`, `npm run test:e2e` |
 | `plugins` | Example plugins |
 | `docs` | What the engine must do, in plain rules |
+
+## Host it yourself
+
+To keep your budgets on a computer of your own rather than in Dropbox, run the server in `server`: [docs/self-hosting.md](docs/self-hosting.md).
 
 ## Extend it
 

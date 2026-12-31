@@ -42,14 +42,15 @@ Nothing else is promised: not the order of `list`, not a folder's own `modified`
 Where a storage keeps a cache (Dropbox's downloaded files) it is that storage's business, and it may be wrong as long as a
 read is still right.
 
-## The two storages
+## The three storages
 
 | Storage | Where | Who uses it | `write` | `create` |
 |---|---|---|---|---|
 | Dropbox | `src/adapters/dropbox` | the phone (`src/adapters/browser`) and the command line | an overwriting upload | an upload in Dropbox's `add` mode, which Dropbox refuses with `409 path/conflict/file` |
 | a folder on this computer | `src/adapters/local` | the command line, `status --folder <dir>` | a temp file beside the target, synced and renamed over it | a temp file beside the target, synced and hard-linked to its name; `link` fails with `EEXIST` if the name is taken |
+| the self-hosted server | `server/` and `src/adapters/browser/server.ts` | the phone and the desktop, in a build it serves (`docs/self-hosting.md`) | the local folder's, asked for over HTTP | the local folder's: one server process is every device's way to the folder, so its file system decides |
 
-Both are held to the contract in this repository: `test/storage/dropbox.contract.test.ts` runs it through the real Dropbox
+All are held to the contract in this repository: `test/storage/dropbox.contract.test.ts` runs it through the real Dropbox
 client, with `test/support/fake-dropbox.ts` answering that client's HTTP requests from a temp folder, so no network is
 needed. `test/storage/local.contract.test.ts` runs it on a real temp folder, and adds what only a folder can be held to: its
 temp files stay out of listings, a path that climbs out of the folder is refused, no temp file is left behind, and two
@@ -69,7 +70,8 @@ Desktop YNAB 4 has the same exposure when its budget lives in one of those folde
 not try to: closing it would need a compare-and-swap the file system does not have. What it means for a person is that the
 folder should have finished syncing before a new device is added on another machine, and that a letter spent twice in a
 conflicted copy is cleaned up by compacting the budget in YNAB 4 on the computer. The storage that does keep the guarantee
-across machines is Dropbox, because Dropbox's own server does the `add`.
+across machines is Dropbox, because Dropbox's own server does the `add`. The
+self-hosted server keeps it too, among the devices that go through it.
 
 ## Adding a third storage
 

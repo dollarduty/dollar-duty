@@ -6,6 +6,7 @@ import { useDevice } from '../context';
 import { Landing } from '../landing/landing';
 import { landingFeedback } from '../sheets/settings/feedback-page';
 import { HomeScreenHint, homeScreenHintPending } from '../sheets/settings/ios-install';
+import { ServerSignIn } from './server-sign-in';
 import { useDark } from './use-dark';
 
 /**
@@ -21,6 +22,12 @@ export const demoHref = (view: View, site: Site, desktopServed: boolean) =>
  * for Dropbox's sign-in page with the app key; a build without a built-in key asks for one first.
  */
 export function Connect({ onSignIn }: { onSignIn: (appKey: string) => void }) {
+  const { account } = useDevice();
+  // A self-hosted server's own page: whoever reaches it has the app already, and needs only its password.
+  return account?.byPassword ? <ServerSignIn account={account} /> : <DropboxConnect onSignIn={onSignIn} />;
+}
+
+function DropboxConnect({ onSignIn }: { onSignIn: (appKey: string) => void }) {
   const device = useDevice();
   const [appKey, setAppKey] = useState(device.settings.prefs.get().appKey);
   const [hintOpen, setHintOpen] = useState(false);

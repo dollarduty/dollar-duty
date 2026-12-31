@@ -80,6 +80,8 @@ function fixFor(p: Problem, sync: () => void): Note['offer'] {
     case 'signed-out':
       return { label: 'Sign in', run: () => window.location.assign('/') };
     case 'no-space':
+      // The self-hosted server's disk is the person's own: there is no page to open.
+      if (import.meta.env.VITE_SELF_HOST === '1') return { label: 'Try again', run: sync };
       return { label: 'Open Dropbox', run: () => window.open('https://www.dropbox.com/', '_blank', 'noopener') };
     case 'still-waiting':
       return { label: 'Sync now', run: sync };

@@ -62,6 +62,10 @@ it("keeps the desktop's react-aria off the phone's page", () => {
   expect(linked(read('desktop/index.html')).some((u) => /react-aria/.test(u))).toBe(true);
 });
 
+it('precaches no file the build does not have, which would stop the worker installing', () => {
+  for (const file of precache()) expect(existsSync(join(out, file)), file).toBe(true);
+});
+
 it("precaches both pages, every file they link and the demo budget's, but no source map", () => {
   const kept = new Set(precache());
   expect(kept.has('./')).toBe(true);

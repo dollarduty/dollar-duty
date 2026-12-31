@@ -24,6 +24,11 @@ export const DEMO_NYNAB = import.meta.env.DEV && DEMO && new URLSearchParams(loc
 /** "?demo&budget=showcase" opens the showcase budget (demo-showcase.ts), for the landing page's pictures. Dev only, so no build has it. */
 export const DEMO_SHOWCASE =
   import.meta.env.DEV && DEMO && new URLSearchParams(location.search).get('budget') === 'showcase';
+/**
+ * A build served by the self-hosted server (npm run build:server; server/), which keeps the budgets instead of Dropbox. The
+ * site's own build never has it, so none of the server's client is in it.
+ */
+export const SELF_HOST = import.meta.env.VITE_SELF_HOST === '1';
 /** What this app's keys in localStorage start with. */
 export const STORAGE_PREFIX = 'dollar-duty.';
 /** Whether the app ships with its own Dropbox app key (VITE_DROPBOX_APP_KEY at build time). */

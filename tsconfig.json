@@ -11,5 +11,5 @@
     "isolatedModules": true,
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "test", "worker", "tools", "build", "vite.config.ts", "vite.cli.config.ts", "vitest.config.ts", "vitest.e2e.config.ts", ".storybook", ".storybook-desktop"]
+  "include": ["src", "test", "worker", "server", "tools", "build", "vite.config.ts", "vite.cli.config.ts", "vite.server.config.ts", "vitest.config.ts", "vitest.e2e.config.ts", ".storybook", ".storybook-desktop"]
 }

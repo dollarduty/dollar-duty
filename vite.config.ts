@@ -8,6 +8,7 @@ import { demoDropbox } from './build/demo-dropbox';
 import { firstPaintValues } from './build/first-paint';
 import { releaseKey } from './build/release-key';
 import { serviceWorker } from './build/service-worker';
+import { serverWords } from './build/server-words';
 import { touchIcons } from './build/touch-icon';
 
 // One app, one build, one dev server: the phone's page (index.html, src/main.tsx) at / and the desktop's
@@ -69,7 +70,16 @@ export default defineConfig({
     __APP_COMMIT__: JSON.stringify(commit),
     __APP_BUILT__: JSON.stringify(new Date().toISOString().slice(0, 10)),
   },
-  plugins: [releaseKey(), desktopPages(), demoDropbox(), react(), firstPaintValues(), touchIcons(), serviceWorker()],
+  plugins: [
+    releaseKey(),
+    desktopPages(),
+    demoDropbox(),
+    serverWords(),
+    react(),
+    firstPaintValues(),
+    touchIcons(),
+    serviceWorker(),
+  ],
   experimental: {
     renderBuiltUrl: (filename: string, { hostId, hostType }: { hostId: string; hostType: string }) =>
       hostType === 'html' && ROOTED.some((page) => hostId.replaceAll('\\', '/').endsWith(page))

@@ -15,6 +15,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "build:cli": "vite build --config vite.cli.config.ts",
+    "build:server": "VITE_SELF_HOST=1 vite build --outDir dist-server/app --emptyOutDir && vite build --config vite.server.config.ts",
     "build:npm": "RELEASE=1 npm run build:cli && cp dist/cli/duty.mjs npm/duty.mjs",
     "test:stories": "vitest run --project storybook --project storybook-desktop",
     "test:e2e": "vitest run --config vitest.e2e.config.ts",

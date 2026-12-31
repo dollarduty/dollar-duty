@@ -10,6 +10,7 @@ import { THEME_COLOR } from '../src/ui/shell/appearance';
 import { FITS, LAUNCH_SCREEN_ENABLED } from '../src/ui/shell/launch/launch-state';
 import { stillHtml } from '../src/ui/shell/launch/still';
 import { TOKEN_KEY } from '../src/adapters/dropbox';
+import { SERVER_KEY } from '../src/adapters/browser/server';
 
 const VALUES: Record<string, string> = {
   __APPEARANCE_KEY__: APPEARANCE_KEY,
@@ -18,7 +19,8 @@ const VALUES: Record<string, string> = {
   __VIEW_KEY__: VIEW_KEY,
   __DESKTOP_MIN_SCREEN__: String(DESKTOP_MIN_SCREEN),
   __DESKTOP_MIN_WINDOW__: String(DESKTOP_MIN_WINDOW),
-  __TOKEN_KEY__: TOKEN_KEY,
+  // What says this browser is signed in: the self-hosted build's is its own.
+  __TOKEN_KEY__: process.env.VITE_SELF_HOST === '1' ? SERVER_KEY : TOKEN_KEY,
   __LAUNCH_WIDEST__: String(FITS.widest),
   __LAUNCH_TALL_PER_WIDE__: String(FITS.tallPerWide),
   __LAUNCH_PLUS__: String(FITS.plus),

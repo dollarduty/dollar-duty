@@ -1,0 +1,19 @@
+# Only what the self-hosted server is built from (Dockerfile): no key, budget or note can be copied in by accident.
+*
+!package.json
+!package-lock.json
+!tsconfig.json
+!vite.config.ts
+!vite.server.config.ts
+!index.html
+!privacy.html
+!docs.html
+!build
+!desktop
+!public
+!server
+!service-worker
+!src
+!worker
+**/.env*
+**/.DS_Store

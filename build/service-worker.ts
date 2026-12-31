@@ -15,12 +15,17 @@ export function serviceWorker(): Plugin {
   return {
     name: 'service-worker',
     apply: 'build',
+    // After Vite's own plugins, which drop the empty scripts of pages that are only styles: a file listed here that the
+    // build doesn't have stops the worker installing, wherever a missing path is answered with 404.
+    enforce: 'post',
     generateBundle(_options, bundle) {
       const publicDir = new URL('../public/', import.meta.url);
       const sources = new Map<string, string | Uint8Array>();
       for (const [name, file] of Object.entries(bundle)) {
         // The source maps are for a person debugging, who is online.
         if (name.endsWith('.map')) continue;
+        // The pages are kept by the addresses they are answered at, below.
+        if (name.endsWith('.html')) continue;
         // The demo budget's files (src/adapters/browser/demo-budget, some 13 KB) are kept too: left out, a demo opened
         // offline, or after a release renamed them, could not read its budget and stalled on "Still reading".
         // The landing page's pictures (some 3 MB) show to someone not signed in, online; a signed-in phone never needs

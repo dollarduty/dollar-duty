@@ -10,9 +10,19 @@ import { scopedKeyValue } from '../../engine/kv';
 import type { Phone } from './phone';
 import type { Env, Journal } from '../../engine/budget/session';
 import { browserBank } from './bank';
-import { DEFAULT_APP_KEY, DEMO, SITE, STORAGE_PREFIX, builtInAppKey } from './config';
+import { DEFAULT_APP_KEY, DEMO, SELF_HOST, SITE, STORAGE_PREFIX, builtInAppKey } from './config';
 import { createDemoEnv } from './demo';
-import { accessEnded, accountEmail, completeSignIn, dropboxFolder, isSignedIn, signOut, startSignIn } from './dropbox';
+import {
+  accessEnded,
+  accountEmail,
+  completeSignIn,
+  dropboxFolder,
+  idbKept,
+  isSignedIn,
+  signOut,
+  startSignIn,
+} from './dropbox';
+import { createServerClient } from './server';
 import { DATABASES, idbStore } from './idb';
 import { keptStorage, requestPersistence } from './persist';
 import { createPhoneStorage } from './storage';
@@ -60,7 +70,17 @@ const SYNC_LOCK = 'dollar-duty-sync';
  * storage and nothing to listen to: the budget is simply empty.
  */
 export function createBrowserEnv(): Phone {
-  const folder = dropboxFolder();
+  // The self-hosted build's budgets are on the server that served this page; every other build's are in Dropbox.
+  const server = SELF_HOST
+    ? createServerClient({
+        keys: phoneStorage,
+        store: idbKept(),
+        name: globalThis.location?.host ?? '',
+        // The phone's page sends a computer on to the desktop (index.html), as after any sign-in.
+        arrive: () => location.replace(SITE.phone.app),
+      })
+    : null;
+  const folder = server?.folder ?? dropboxFolder();
   const settings = createSettings(phoneStorage, { prefix: STORAGE_PREFIX, defaultAppKey: DEFAULT_APP_KEY });
   const scoped = scopedKeyValue(phoneStorage, STORAGE_PREFIX);
   // The budget's keys, under this app's prefix. Every change of a key of this app is passed on; the budget keeps its own.
@@ -106,6 +126,7 @@ export function createBrowserEnv(): Phone {
     finishSignIn: completeSignIn,
     email: accountEmail,
     signOut,
+    ...server?.account,
     forgetBrowser: () => wipeBrowser(),
   };
   // Outside a browser there is no screen to read: the phone, as a device with no pointer would get (browserScreen).
