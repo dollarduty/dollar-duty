@@ -1,0 +1,93 @@
+{
+ "name": "sync-transfer-category",
+ "from": "Two~D293CE43.ynab4",
+ "phoneWrites": {
+  "name": "Golden transfer category phone",
+  "seed": 216,
+  "changes": [
+   {
+    "addAccount": {
+     "name": "Golden Fund",
+     "type": "InvestmentAccount",
+     "onBudget": false
+    },
+    "balance": 50,
+    "date": "2025-11-01"
+   },
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": "$created:account:1",
+     "date": "2025-11-20",
+     "amount": -33.33,
+     "payee": null,
+     "categoryId": null,
+     "memo": "categorized after",
+     "cleared": false,
+     "flag": null
+    }
+   },
+   {
+    "edit": "$created:transaction:2",
+    "set": {
+     "categoryId": "A16"
+    }
+   },
+   {
+    "add": {
+     "accountId": "$created:account:1",
+     "transferAccountId": "015C6BE1-E9DA-07E6-CDDB-4EC57045BBD9",
+     "date": "2025-11-21",
+     "amount": -12.5,
+     "payee": null,
+     "categoryId": null,
+     "memo": "from the fund",
+     "cleared": false,
+     "flag": null
+    }
+   },
+   {
+    "edit": "$created:transaction:4",
+    "set": {
+     "categoryId": "A17"
+    }
+   },
+   {
+    "add": {
+     "accountId": "3192A8BB-0172-7830-F16F-9A65B6B6911B",
+     "transferAccountId": "$created:account:1",
+     "date": "2025-11-22",
+     "amount": -7.01,
+     "payee": null,
+     "categoryId": "A16",
+     "memo": "changed, then none",
+     "cleared": false,
+     "flag": null
+    }
+   },
+   {
+    "edit": "$created:transaction:6",
+    "set": {
+     "categoryId": "A9"
+    }
+   },
+   {
+    "selection": [
+     "$created:transaction:6"
+    ],
+    "set": {
+     "categoryId": null
+    }
+   }
+  ]
+ },
+ "month": "2025-11",
+ "today": "2026-10-27",
+ "madeBy": {
+  "commit": "7ca70543e6658e1cd77ae9a8f9c4ee71e5e2a1ad",
+  "date": "2026-12-31",
+  "oracleSha256": "8f7413b6202ddded36ca4814bbd61bb151b562a2caf34d1a44ed114ac9339716",
+  "ynab4Sha256": "873da8d51ef87a757709879fe318add3788ec9fe9e2905c1f5452ed8250706b6",
+  "flexSha256": "17fda7ac8d3e476cad3127f345455ef316acfb87c6f4322e5897bd8d9b09388e"
+ }
+}

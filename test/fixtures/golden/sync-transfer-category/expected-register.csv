@@ -1,0 +1,17 @@
+﻿"Account","Flag","Check Number","Date","Payee","Category","Master Category","Sub Category","Memo","Outflow","Inflow","Cleared","Running Balance"
+"Test Account",,,08/16/2019,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$0.00,C,$0.00
+"Test Account",,,09/18/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$123.45,$0.00,U,-$123.45
+"Test Account",,,10/05/2025,"Phone Co","Monthly Bills:Phone","Monthly Bills","Phone",,$35.00,$0.00,U,-$158.45
+"Test Account",,,10/09/2025,"Cafe",,,,,$12.90,$0.00,U,-$171.35
+"Test Account",,,11/20/2025,"Transfer : Golden Fund","Everyday Expenses:Groceries","Everyday Expenses","Groceries","categorized after",$33.33,$0.00,U,-$204.68
+"Test Account",,,11/22/2025,"Transfer : Golden Fund",,,,"changed, then none",$7.01,$0.00,U,-$211.69
+"Savings",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$1000.00,C,$1000.00
+"Savings",,,10/03/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$64.10,$0.00,U,$935.90
+"Wallet",,,08/16/2025,"Starting Balance","Income:Available this month","Income","Available this month",,$0.00,$250.50,C,$250.50
+"Wallet",,,09/20/2025,"Petrol Pump","Everyday Expenses:Fuel","Everyday Expenses","Fuel",,$80.75,$0.00,U,$169.75
+"Wallet",,,11/02/2025,"Corner Market","Everyday Expenses:Groceries","Everyday Expenses","Groceries",,$210.05,$0.00,U,-$40.30
+"Wallet",,,11/21/2025,"Transfer : Golden Fund","Everyday Expenses:Fuel","Everyday Expenses","Fuel","from the fund",$0.00,$12.50,U,-$27.80
+"Golden Fund",,,11/01/2025,"Starting Balance",,,,,$0.00,$50.00,C,$50.00
+"Golden Fund",,,11/20/2025,"Transfer : Test Account",,,,"categorized after",$0.00,$33.33,U,$83.33
+"Golden Fund",,,11/21/2025,"Transfer : Wallet",,,,"from the fund",$12.50,$0.00,U,$70.83
+"Golden Fund",,,11/22/2025,"Transfer : Test Account",,,,"changed, then none",$0.00,$7.01,U,$77.84

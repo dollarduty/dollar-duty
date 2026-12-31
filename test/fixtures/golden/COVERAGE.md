@@ -47,6 +47,7 @@ switched off.
 |---|---|---|
 | On-budget ↔ on-budget | `desktop-register` | `two-sync`, `sync-register` |
 | On-budget ↔ off-budget | `desktop-register` | `sync-register` |
+| On-budget ↔ off-budget, its category picked, changed or removed afterwards, from either side | missing — only Dollar Duty's write is judged | `sync-transfer-category` |
 | Edit one side | `desktop-register` | `sync-register` |
 | Delete | `desktop-register` | `sync-register` |
 | Inside a split | same gap as above | impossible — see above |
