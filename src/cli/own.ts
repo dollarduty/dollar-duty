@@ -1,6 +1,6 @@
 // The commands about this computer and its budgets, rather than what is in one: signing in, the assistants' skill, and
 // listing, choosing, making and importing budgets. The rest are engine/agent's.
-import { readFileSync, rmSync } from 'node:fs';
+import { existsSync, readFileSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { createNodeEnv } from '../adapters/node';
@@ -22,14 +22,16 @@ import {
   hasBudget,
   hostFor,
   listBudgets,
+  MUSE_CONNECTOR,
   type NodeFetch,
   savedBudget,
+  savedConnector,
   savedFolder,
   savedPlanFile,
   savedToWords,
   saveBudget,
-  saveFolder,
   savePlan,
+  saveStorage,
 } from './host';
 import { pluginFiles, pluginFolder } from './plugins';
 import { installSkill, nodeProblem, RUN, skillHomes, skillText } from './setup';
@@ -53,6 +55,8 @@ export interface Session {
   readStdin(): Promise<string>;
   /** This computer's clipboard. */
   clipboard?: () => string;
+  /** Where an assistant's connector is looked for: Muse's. */
+  connectorAt?: string;
 }
 
 const asJson = (value: unknown) => JSON.stringify(value, null, 2);
@@ -80,13 +84,14 @@ function appKey(options: Options): string {
 }
 
 /**
- * After a sign-in, commands go back to Dropbox from a remembered folder. The budget picked in the folder stays picked only
+ * After a sign-in, commands go back to Dropbox from a remembered folder or connector. The budget picked there stays picked only
  * when Dropbox has it too.
  */
 async function backToDropbox({ state, fetch, out }: Session): Promise<void> {
   const folder = savedFolder(state);
-  if (folder === undefined) return;
-  saveFolder(state, undefined);
+  const connector = savedConnector(state);
+  if (folder === undefined && connector === undefined) return;
+  saveStorage(state, {});
   const current = savedBudget(state);
   if (current) {
     let there = false;
@@ -97,7 +102,7 @@ async function backToDropbox({ state, fetch, out }: Session): Promise<void> {
     }
     if (!there) saveBudget(state, undefined);
   }
-  out(`Commands now use Dropbox, not the folder ${folder}.`);
+  out(`Commands now use Dropbox, not ${folder === undefined ? `the connector ${connector}` : `the folder ${folder}`}.`);
 }
 
 /**
@@ -155,7 +160,8 @@ async function signInToDropbox({ command, options, state, fetch, json, out }: Se
 }
 
 /**
- * `duty setup`: signs in to Dropbox when it isn't, or with --folder takes a budget folder on this disk and remembers it;
+ * `duty setup`: signs in to Dropbox when it isn't, or with --folder takes a budget folder on this disk, or with --connector
+ * an assistant's own Dropbox connector (in Muse, without being asked), and remembers it;
  * gives the assistants on this computer the skill, and says what is next. Safe to run again: each step it finds done is
  * skipped. When the person's browser is on another computer it stops after printing the page to open; --finish <code>
  * does the rest.
@@ -164,21 +170,35 @@ async function setup(session: Session): Promise<void> {
   const { options, state, fetch, out } = session;
   const tooOld = nodeProblem();
   if (tooOld) throw new Error(tooOld);
+  if (options.folder !== undefined && options.connector !== undefined)
+    throw new Error('Give --folder or --connector, not both.');
   const kept = savedFolder(state);
+  const keptConnector = savedConnector(state);
+  const connectorAt = session.connectorAt ?? MUSE_CONNECTOR;
   // Asking to sign in is asking for Dropbox, whatever folder is remembered.
   const signingIn = Boolean(options.start || options.paste) || options.finish !== undefined;
   let folder: string | undefined;
-  if (options.folder === true) {
+  let connector: string | undefined;
+  if (options.connector !== undefined)
+    connector = options.connector === true ? connectorAt : resolve(String(options.connector));
+  else if (options.folder === true) {
     const found = dropboxFolder();
     folder = found.folder;
     out(`Found your ${found.account} Dropbox folder: ${folder}`);
   } else if (options.folder !== undefined) {
     folder = session.folder;
     if (session.note) out(session.note);
-  } else if (!signingIn) folder = kept;
-  if (folder === undefined) {
+  } else if (!signingIn) {
+    folder = kept;
+    connector = keptConnector;
+    // Muse's network refuses a sign-in of duty's own, so plain `setup` there takes its connector.
+    if (folder === undefined && connector === undefined && existsSync(connectorAt)) {
+      if (!createNodeEnv({ state: resolve(state) }).dropbox.signedIn()) connector = connectorAt;
+    }
+  }
+  if (folder === undefined && connector === undefined) {
     const { dropbox } = createNodeEnv({ state: resolve(state) });
-    if (dropbox.signedIn() && !(signingIn && kept !== undefined))
+    if (dropbox.signedIn() && !(signingIn && (kept ?? keptConnector) !== undefined))
       out(`Signed in to Dropbox as ${await dropbox.email()}.`);
     else if (!(await signIn(session))) return;
   }
@@ -189,21 +209,26 @@ async function setup(session: Session): Promise<void> {
       ? `Gave the Dollar Duty skill to: ${skills.join(', ')}. Start a new chat for your assistant to see it.`
       : `No Claude Code or Codex found; for another assistant, give it the text of: ${RUN} skill`,
   );
-  const { budgets } = hostFor({ state, folder, fetch });
+  const { budgets } = hostFor({ state, folder, connector, fetch });
   // Not `kept`, when the sign-in above has cleared it.
-  const before = savedFolder(state);
+  const before = savedFolder(state) ?? savedConnector(state);
   if (folder !== undefined) {
-    saveFolder(state, folder);
+    saveStorage(state, { folder });
     out(
       folder === before
         ? `Commands use the budget folder ${folder}. For another folder: ${RUN} setup --folder <dir>. For Dropbox: ${RUN} sign-in`
         : `Commands now use the budget folder ${folder}, with no --folder needed. Let it finish syncing before you first use the budget from another computer.`,
     );
   }
+  // Through a connector, listing them is what shows it works: it is remembered only then.
   const all = await listBudgets(budgets);
+  if (connector !== undefined) {
+    saveStorage(state, { connector });
+    out(`Commands use the Dropbox connector ${connector}, with no sign-in here. For a sign-in instead: ${RUN} sign-in`);
+  }
   let current = savedBudget(state);
   // A budget picked in another storage and not in this one would leave every command looking for it.
-  if (current && folder !== before && !(await hasBudget(budgets, current))) {
+  if (current && (folder ?? connector) !== before && !(await hasBudget(budgets, current))) {
     saveBudget(state, undefined);
     current = null;
   }
@@ -363,7 +388,10 @@ async function createBudget(session: Session): Promise<void> {
 export const OWN: Readonly<Record<string, (session: Session) => Promise<void> | void>> = {
   setup,
   'sign-in': async (session) => void (await signIn(session)),
-  'sign-out': ({ state }) => createNodeEnv({ state: resolve(state) }).dropbox.signOut(),
+  'sign-out'({ state }) {
+    createNodeEnv({ state: resolve(state) }).dropbox.signOut();
+    if (savedConnector(state) !== undefined) saveStorage(state, {});
+  },
   skill: ({ out }) => out(skillText()),
   guide: ({ json, out }) => out(json ? asJson(guide()) : guide().summary),
   plugins({ state, json, out }) {

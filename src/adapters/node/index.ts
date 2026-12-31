@@ -2,7 +2,7 @@
 // browser. It is the second host of the app, beside src/adapters/browser, and the composition root (src/cli/main.ts) makes the
 // budget from it through createBudgets. The budget is reached through the same Dropbox client the phone uses (src/adapters/dropbox),
 // so the two are refused alike by Dropbox when they would overwrite each other, or, when the caller gives a folder, through the
-// local folder storage (src/adapters/local) with no Dropbox at all. The state file keeps the phone's keys and the Dropbox token
+// local folder storage (src/adapters/local) with no Dropbox at all, or through an assistant's connector (src/adapters/connector). The state file keeps the phone's keys and the Dropbox token
 // between runs, so the device registered in a budget stays the same device on the next run.
 import './older-node';
 import { closeSync, existsSync, mkdirSync, openSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
@@ -10,6 +10,7 @@ import { dirname } from 'node:path';
 import { budgetKeys, type Env, type Journal, phoneChoices } from '../../engine/budget/session';
 import type { KeyValue } from '../../engine/kv';
 import type { Entity } from '../../engine/sync';
+import { connectorFolder } from '../connector';
 import { createDropbox, type Dropbox, type Fetch, memoryKept } from '../dropbox';
 import { localFolder } from '../local';
 
@@ -21,6 +22,8 @@ export interface NodeOptions {
   state: string;
   /** A budget folder on this computer to use instead of Dropbox; without it, the budget is in Dropbox. */
   folder?: string;
+  /** An assistant's Dropbox connector to reach the budget through, when there is no folder; and where it keeps copies. */
+  connector?: { program: string; copies: string };
   /** Where the sync takes its lock while it runs: a file next to the state file by default. */
   lock?: string;
   /** Name written to this device's .ydevice file (friendlyName). */
@@ -100,11 +103,13 @@ export function createNodeEnv(options: NodeOptions): NodeHost {
       load: async (path) => snapshot.get(path) ?? null,
       save: async (path, entities) => void snapshot.set(path, entities),
     },
-    // Without a folder the budget is in Dropbox; with one it is on this disk, and no token is asked for or used.
+    // With a folder the budget is on this disk, and with a connector the assistant's host signs in: neither uses a token.
     folder:
-      options.folder === undefined
-        ? dropbox.folder({ store: memoryKept(), fetch: options.fetch })
-        : localFolder(options.folder),
+      options.folder !== undefined
+        ? localFolder(options.folder)
+        : options.connector
+          ? connectorFolder(options.connector)
+          : dropbox.folder({ store: memoryKept(), fetch: options.fetch }),
     // In turn within this command, as Env promises: making the budgets starts a sync of the one in use, and an import or
     // a new budget asked for meanwhile waits for it.
     exclusive: (fn) => {

@@ -3,7 +3,7 @@
  * (copy-prompt.tsx). Short on purpose: what to do on a computer whose browser is
  * elsewhere is said by setup itself (src/cli), and how to keep the budget by the guide.
  */
-export const SETUP_PROMPT = `Set up Dollar Duty, my budget app, by running \`npx -y dollar-duty@latest setup\`. I'll approve the Dropbox sign-in.
+export const SETUP_PROMPT = `Set up Dollar Duty, my budget app, by running \`npx -y dollar-duty@latest setup\`. I'll approve the Dropbox sign-in, or your own Dropbox connector if setup uses that.
 
 If Node 18 or newer is missing, install it and resume setup.
 

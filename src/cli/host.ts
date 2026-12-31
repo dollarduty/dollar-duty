@@ -1,6 +1,6 @@
 // The budget a command works on: this computer's storage (Dropbox, or with --folder a folder on this disk), which of its
 // budgets, and that budget opened as the engine/agent commands take it.
-import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createNodeEnv } from '../adapters/node';
@@ -12,6 +12,9 @@ import { RUN } from './setup';
 
 export const DEFAULT_STATE = join(homedir(), '.dollar-duty', 'cli-state.json');
 
+/** Where Muse keeps its Dropbox connector. */
+export const MUSE_CONNECTOR = '/opt/hatch/bin/dropbox';
+
 export type NodeFetch = NonNullable<Parameters<typeof createNodeEnv>[0]['fetch']>;
 
 /** Where this computer keeps its sign-in and settings, and where its budgets are. */
@@ -20,6 +23,8 @@ export interface Place {
   state?: string;
   /** The budget folder on this computer, instead of the budget in Dropbox. */
   folder?: string;
+  /** An assistant's Dropbox connector (a program), instead of signing in; the remembered one by default. */
+  connector?: string;
   /** Dropbox's network, for tests. */
   fetch?: NodeFetch;
 }
@@ -33,21 +38,27 @@ export function hostFor(options: Place) {
     throw new Error(
       `The budget folder ${resolve(options.folder)} isn’t there: is its drive connected? Nothing was read or written. For another folder: ${RUN} setup --folder <dir>. For Dropbox: ${RUN} sign-in`,
     );
+  const state = options.state ?? DEFAULT_STATE;
+  const program = options.folder === undefined ? (options.connector ?? savedConnector(state)) : undefined;
   const { env, dropbox } = createNodeEnv({
-    state: resolve(options.state ?? DEFAULT_STATE),
+    state: resolve(state),
     fetch: options.fetch,
     folder: options.folder === undefined ? undefined : resolve(options.folder),
+    connector: program === undefined ? undefined : { program, copies: copiesFolder(state) },
   });
-  // A folder on this computer needs no account, and must not touch the Dropbox token to find out that it doesn't.
-  if (options.folder === undefined && !dropbox.signedIn())
-    throw new Error(`Not signed in to Dropbox. Run: ${RUN} sign-in`);
+  // A folder or a connector needs no account, and must not touch the Dropbox token to find out that it doesn't.
+  if (options.folder === undefined && program === undefined && !dropbox.signedIn())
+    throw new Error(
+      `Not signed in to Dropbox. Run: ${RUN} ${existsSync(MUSE_CONNECTOR) ? 'setup --connector' : 'sign-in'}`,
+    );
   return { env, budgets: createBudgets(env) };
 }
 
-/** The settings beside the state file: the budget commands use when none is named, and the folder setup remembered. */
+/** The settings beside the state file: the budget commands use when none is named, and the folder or connector setup remembered. */
 interface Settings {
   budget?: string;
   folder?: string;
+  connector?: string;
 }
 
 function settingsFile(state: string): string {
@@ -58,10 +69,11 @@ function settingsFile(state: string): string {
 function settings(state: string): Settings {
   const file = settingsFile(state);
   try {
-    const { budget, folder } = JSON.parse(readFileSync(file, 'utf8'));
+    const { budget, folder, connector } = JSON.parse(readFileSync(file, 'utf8'));
     return {
       ...(typeof budget === 'string' && budget && { budget }),
       ...(typeof folder === 'string' && folder && { folder }),
+      ...(typeof connector === 'string' && connector && { connector }),
     };
   } catch (e) {
     if ((e as NodeJS.ErrnoException).code === 'ENOENT') return {};
@@ -82,7 +94,16 @@ function saveSettings(state: string, change: Settings): void {
 export const savedBudget = (state: string): string | null => settings(state).budget ?? null;
 export const saveBudget = (state: string, budget: string | undefined) => saveSettings(state, { budget });
 export const savedFolder = (state: string): string | undefined => settings(state).folder;
-export const saveFolder = (state: string, folder: string | undefined) => saveSettings(state, { folder });
+export const savedConnector = (state: string): string | undefined => settings(state).connector;
+
+/** Where a connector's downloads are kept between runs. */
+const copiesFolder = (state: string) => join(dirname(resolve(state)), 'connector-files');
+
+/** Remembers where the budgets are: a folder, a connector, or with neither, Dropbox. Copies made through a connector go with it. */
+export function saveStorage(state: string, to: { folder?: string; connector?: string }): void {
+  saveSettings(state, { folder: to.folder, connector: to.connector });
+  if (to.connector === undefined) rmSync(copiesFolder(state), { recursive: true, force: true });
+}
 
 /**
  * Where a dry run keeps the plan it read from YNAB, so the import after it makes exactly what was shown and needs the

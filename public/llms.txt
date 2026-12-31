@@ -4,6 +4,8 @@
 
 To set it up for someone, run `npx -y dollar-duty@latest setup`; they approve the Dropbox sign-in. It needs Node 18 or newer and a Dropbox account. When their browser is on another computer than yours, run `npx -y dollar-duty@latest setup --start`, give them the link it prints, and finish with the code they send back: `npx -y dollar-duty@latest setup --finish <code>`.
 
+In Muse, run only `setup`, never `--start` or `sign-in`: Muse's network refuses a sign-in, and setup uses Muse's own Dropbox connector instead, which the person allows.
+
 Then run `npx -y dollar-duty@latest guide` and follow it: it says how to import, add transactions, assign money and undo.
 
 ## Docs

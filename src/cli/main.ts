@@ -53,6 +53,8 @@ export interface CliDeps {
   fetch?: NodeFetch;
   /** This computer's clipboard, for tests. */
   clipboard?: () => string;
+  /** Where an assistant's connector is looked for, for tests. */
+  connectorAt?: string;
   /** What went wrong beside the command itself, such as a plugin that couldn’t be loaded. */
   warn?: (text: string) => void;
 }
@@ -115,6 +117,7 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
       out,
       readStdin,
       clipboard: deps.clipboard,
+      connectorAt: deps.connectorAt,
     };
     await OWN[name](session);
     return;

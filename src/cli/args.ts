@@ -15,6 +15,7 @@ const OWN_FLAGS = ['json', 'dry-run', 'help', 'ynab', 'token-clipboard', 'paste'
 const OWN_VALUES = [
   'state',
   'folder',
+  'connector',
   'budget',
   'expect',
   'app-key',
@@ -64,8 +65,12 @@ export function parseArgs(args: string[], commands: readonly Command[]): ParsedA
       }
       if (!values.has(name)) throw new Error(`Unknown option: --${rawName}`);
       let value: string;
-      // `setup --folder` may stand alone, to find the Dropbox app's folder; which command it is, is known only at the end.
-      if (name === 'folder' && eq < 0 && (i + 1 >= args.length || args[i + 1].startsWith('--'))) {
+      // `setup --folder` and `setup --connector` may stand alone, to find it; which command it is, is known only at the end.
+      if (
+        (name === 'folder' || name === 'connector') &&
+        eq < 0 &&
+        (i + 1 >= args.length || args[i + 1].startsWith('--'))
+      ) {
         options[name] = true;
         continue;
       }
@@ -75,13 +80,15 @@ export function parseArgs(args: string[], commands: readonly Command[]): ParsedA
         value = args[++i];
       }
       // An empty folder would mean the one the command is run in.
-      if (name === 'folder' && !value) throw new Error(`Option --${rawName} needs a value.`);
+      if ((name === 'folder' || name === 'connector') && !value) throw new Error(`Option --${rawName} needs a value.`);
       options[name] = value;
       continue;
     }
     positionals.push(a);
   }
   if (options.folder === true && positionals[0] !== 'setup') throw new Error('Option --folder needs a value.');
+  if (options.connector !== undefined && positionals[0] !== 'setup')
+    throw new Error('Option --connector goes with setup.');
   return { positionals, options };
 }
 

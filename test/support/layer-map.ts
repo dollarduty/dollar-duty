@@ -99,6 +99,7 @@ export const LAYERS: Record<string, Rule> = {
 
   'adapters/dropbox': { may: ['engine/sync'], types: ['engine/kv'] },
   'adapters/local': { may: ['engine/sync'], packages: ['node:'] },
+  'adapters/connector': { may: ['engine/sync'], packages: ['node:'] },
   'adapters/browser': {
     may: [
       'engine/kv',
@@ -111,13 +112,13 @@ export const LAYERS: Record<string, Rule> = {
     ],
   },
   'adapters/node': {
-    may: ['engine/budget/session', 'adapters/dropbox', 'adapters/local'],
+    may: ['engine/budget/session', 'adapters/dropbox', 'adapters/local', 'adapters/connector'],
     types: ['engine/kv', 'engine/sync'],
     packages: ['node:'],
   },
 
   // The `duty` command line: the composition root of the second host. It reads the arguments, makes the
-  // budget from this Mac's Env (adapters/node: Dropbox or a local folder), runs an engine/agent command and prints it.
+  // budget from this Mac's Env (adapters/node: Dropbox, a local folder or an assistant's connector), runs an engine/agent command and prints it.
   // It holds no budget rules of its own: those live in engine/agent, where a future MCP server reaches them too.
   cli: {
     may: ['engine/budget/model', 'engine/budget/session', 'engine/words', 'engine/agent', 'adapters/node'],

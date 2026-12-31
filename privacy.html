@@ -73,7 +73,7 @@
                 The <code>duty</code> command line (<a href="https://www.npmjs.com/package/dollar-duty">dollar-duty on npm</a>) runs on your computer and talks to Dropbox directly, as the app does. It signs in the same way:
                 Dropbox sends the browser back to this site with a one-time code, and the site&rsquo;s Worker passes it straight on to the command line waiting on your own computer
                 (<code>127.0.0.1</code>), keeping nothing. The code can&rsquo;t be used without a secret only that command line holds. The token is kept in
-                <code>~/.dollar-duty</code>, readable only by you. If your assistant runs in the cloud, that folder is on its computer, not yours. Whatever your assistant reads of your budget goes to the company that runs it.
+                <code>~/.dollar-duty</code>, readable only by you. If your assistant runs in the cloud, that folder is on its computer, not yours. In an assistant that can&rsquo;t sign in to Dropbox itself (Muse), the command line uses the assistant&rsquo;s own Dropbox connector instead, with the access you give that connector, and keeps copies of the budget files it downloads in the same folder until you sign out there. Whatever your assistant reads of your budget goes to the company that runs it.
               </p>
 
               <h3>What stays on this device</h3>

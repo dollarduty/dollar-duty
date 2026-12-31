@@ -11,7 +11,7 @@ Needs Node 18 or newer and a Dropbox account. More at [dollarduty.org](https://d
 ## What setup does
 
 1. Opens Dropbox in your browser, where you click Allow. The sign-in is kept in `~/.dollar-duty`. When your browser is on another computer, or the assistant runs in the cloud, run `setup --start` instead: it prints a link to open anywhere, and `npx -y dollar-duty@latest setup --finish <code>` does the rest with the one-time code Dropbox shows.
-2. Adds a `dollar-duty` skill for each assistant it finds: Claude Code (`~/.claude/skills`) and Codex (`~/.codex/skills`). For another assistant, `npx -y dollar-duty@latest skill` prints the text to give it. In Claude Code the skill lets the assistant run this package, at the version that ran setup, without asking each time.
+2. Adds a `dollar-duty` skill for each assistant it finds: Claude Code (`~/.claude/skills`) and Codex (`~/.codex/skills`). For another assistant, Muse among them, `npx -y dollar-duty@latest skill` prints the text to give it. In Claude Code the skill lets the assistant run this package, at the version that ran setup, without asking each time.
 
 On a computer or server you keep using, installing makes each command start faster. Run setup again afterwards, so your assistant uses the installed `duty`:
 
@@ -33,6 +33,16 @@ npx -y dollar-duty@latest setup --folder
 That takes the folder the Dropbox app reports. For another one, `setup --folder <dir>`: the folder that contains `YNAB/`. Setup remembers it, so later commands need no `--folder`. `sign-in` switches back to Dropbox.
 
 The limit: let the folder finish syncing before you first use the budget from another computer. The command line can't tell whether the upload has finished.
+
+## In Muse
+
+Muse's computer can't finish a Dropbox sign-in of its own, so the command line uses Muse's Dropbox connector instead:
+
+```sh
+npx -y dollar-duty@latest setup
+```
+
+Setup finds the connector by itself; `setup --connector <program>` names another. Muse asks you to allow the connector to read, write, move and delete. It has no permission for one folder only: what you allow holds for your whole Dropbox. Files it downloads are kept on Muse's computer, in `~/.dollar-duty/connector-files`, until you run `sign-out` or `sign-in`, or set up a folder. Each command takes longer than with a sign-in.
 
 ## What it can do
 

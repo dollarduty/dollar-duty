@@ -63,6 +63,17 @@ Transactions, for \`add-transactions <file.json|->\` (a JSON list) and the plan 
 - splits: lines of category, amount, memo and transferTo, adding up to the amount.
 - importId: the bank's own reference for the row.
 
+In Muse: your network refuses \`sign-in\`, so don't try it, and never carry a Dropbox token or code in another way. \`setup\` takes
+your own Dropbox connector instead, and remembers it (\`setup --connector\` asks for it by name).
+- The person allows the connector to read, write, move and delete. Say before they do that Muse can't limit this to one
+  folder. Without a lasting yes to downloads, ask again when it runs out; a scheduled run would stop there.
+- Reach the budget only through duty. Never open, upload, move or delete anything in a \`.ynab4\` folder with the connector
+  yourself: its upload replaces files other devices wrote.
+- Every call to the connector takes over a second, and a budget's first run is the slowest. Wait for a command to finish, run
+  one at a time, and put reads in one \`read\` and changes in one \`apply\`.
+- If a command is stopped or says it isn't known whether something was done, read the budget again before repeating it.
+- Keep the text of \`skill\` as a custom skill of yours, in place of any older one for Dollar Duty.
+
 Setting up a budget: which way depends on what the person has.
 - A YNAB4 budget: nothing to import. Its .ynab4 folder goes in their Dropbox; then \`budgets\` and \`use <name>\`.
   Signing in to Dropbox is the recommended way; \`setup --folder [<dir>]\` instead works on a synced folder on this computer

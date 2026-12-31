@@ -81,6 +81,8 @@ at a time, never joined with \`&&\`. Start with
   \`setup --folder <dir>\` on another folder that contains \`YNAB/\`. It is remembered: then there is no sign-in to ask for,
   and \`sign-in\` switches back to Dropbox. The folder has to finish syncing before the budget is first used from another
   computer.
+- In Muse, never sign in: its network refuses that. \`${RUN} setup\` uses Muse's own Dropbox connector instead. The
+  guide's part on Muse has the rest.
 - Several things to look up? Ask for them together: \`${RUN} read "accounts" "budget 2026-12"\`, each command in
   quotes. It syncs once, so it is far faster than one command each.
 - Several changes at once go in one JSON plan, \`${RUN} apply <plan.json>\`: far faster than one command each.

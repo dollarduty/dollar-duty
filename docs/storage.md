@@ -7,10 +7,10 @@ than no second storage at all.
 
 Dollar Duty never touches those files directly. It goes through one storage behind the `BrowseIO` port in
 `src/engine/sync/io.ts`; the sync, the budget and the screens above it know nothing about which storage that is. This page
-says what a storage has to promise, which two exist, and how to add a third.
+says what a storage has to promise, which ones exist, and how to add another.
 
-**The promises are tests, not prose.** `test/support/storage-contract.ts` states each one as an `it`, and both storages
-run it. If this page and that file disagree, the file is right.
+**The promises are tests, not prose.** `test/support/storage-contract.ts` states each one as an `it`, and every storage
+runs it. If this page and that file disagree, the file is right.
 
 ## What a storage must promise
 
@@ -42,13 +42,14 @@ Nothing else is promised: not the order of `list`, not a folder's own `modified`
 Where a storage keeps a cache (Dropbox's downloaded files) it is that storage's business, and it may be wrong as long as a
 read is still right.
 
-## The three storages
+## The four storages
 
 | Storage | Where | Who uses it | `write` | `create` |
 |---|---|---|---|---|
 | Dropbox | `src/adapters/dropbox` | the phone (`src/adapters/browser`) and the command line | an overwriting upload | an upload in Dropbox's `add` mode, which Dropbox refuses with `409 path/conflict/file` |
 | a folder on this computer | `src/adapters/local` | the command line, after `setup --folder`, or with `--folder <dir>` | a temp file beside the target, synced and renamed over it | a temp file beside the target, synced and hard-linked to its name; `link` fails with `EEXIST` if the name is taken |
 | the self-hosted server | `server/` and `src/adapters/browser/server.ts` | the phone and the desktop, in a build it serves (`docs/self-hosting.md`) | the local folder's, asked for over HTTP | the local folder's: one server process is every device's way to the folder, so its file system decides |
+| an assistant's Dropbox connector | `src/adapters/connector` | the command line, after `setup --connector` | an overwriting upload by the connector's program | an upload under a temp name beside the target, then a move with `autorename: false`, which Dropbox refuses when the name is taken |
 
 All are held to the contract in this repository: `test/storage/dropbox.contract.test.ts` runs it through the real Dropbox
 client, with `test/support/fake-dropbox.ts` answering that client's HTTP requests from a temp folder, so no network is
@@ -77,7 +78,19 @@ conflicted copy is cleaned up by compacting the budget in YNAB 4 on the computer
 across machines is Dropbox, because Dropbox's own server does the `add`. The
 self-hosted server keeps it too, among the devices that go through it.
 
-## Adding a third storage
+## An assistant's connector
+
+Some assistants run on a computer that can't sign in to Dropbox, but have a Dropbox connector: a program whose sign-in only
+their host holds. Muse's was tried on 2026-12-31: two moves to one name at the same moment, 20 times, had one winner each
+time. The loser hears `to/conflict` or `from_write/conflict`, and only from `check_job_status`: the program itself says it
+succeeded. A move with no answer in time is a failure, though the file may be there, as with any dropped connection.
+
+A call takes about a second and a half, so a budget's folder is listed whole in one, and asked for again after
+any write of its own, and after five seconds. Downloads are kept beside the state file under the id, time
+and size Dropbox lists, but not when the file changed within the last minute: Dropbox's times are to the second.
+`test/support/fake-connector.ts` says which of its answers were seen and which are assumed.
+
+## Adding another storage
 
 1. **Implement `BrowseIO`** in `src/adapters/<name>/index.ts`, keeping every promise above as `src/engine/sync/io.ts` words
    them. Import nothing above the engine: a storage may use `engine/sync` (for `StoreFailure` and its types) and its
