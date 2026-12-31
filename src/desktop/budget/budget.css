@@ -2018,18 +2018,6 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--d-accent);
-}
-/* In light an empty box is a soft grey outline, so it does not compete with the name beside it. High contrast keeps the
-   system's own box. */
-@media not (forced-colors: active) {
-  :root:not([data-theme='dark']) .dd-pick:not(:checked, :indeterminate) {
-    appearance: none;
-    box-sizing: border-box;
-    border: 1px solid color-mix(in oklab, var(--d-chip-line) 80%, var(--d-text));
-    border-radius: 3px;
-    background: var(--d-card);
-  }
 }
 /* The picked categories' names in the inspector, over what they add up to. */
 .dd-insp-names {

@@ -273,6 +273,10 @@
   --d-chip-shade: light-dark(var(--d-c-text), var(--d-u-44));
   --d-chip-line: color-mix(in oklab, var(--d-chip-edge) 88%, var(--d-chip-shade));
   --d-input-line: var(--d-chip-line);
+  /* An empty checkbox's edge: a soft grey in light, so it does not compete with the name beside it. */
+  --d-check-edge: light-dark(var(--d-f-card-line), var(--d-u-60));
+  --d-check-shade: light-dark(var(--d-c-text), var(--d-u-60));
+  --d-check-line: color-mix(in oklab, var(--d-check-edge) 70%, var(--d-check-shade));
   /* A scrollbar's thumb (the budget's rows): a chip's edge, quiet on the page and seen in both themes. */
   --d-scroll-thumb: var(--d-chip-line);
   /* A state shown by a fill alone, drawn as a line where fills are dropped (forced colours); none otherwise. */
@@ -379,14 +383,19 @@
 
   /* Motion (step e.5, begun): three durations by what moves, one ease-out for movement, and a small overshoot kept for
      something appearing (a count). Colours never animate, but for a control's state fading out (kit.css): a theme
-     change, or a check reading colours, sees them settled.
+     change, or a check reading colours, sees them settled. What is chosen glides to the new choice (ui/sliding.ts) on
+     the phone's critically damped spring (src/styles/ios/tokens.css), a little quicker: it sets off fast, lands softly
+     and never overshoots.
      Reduce Motion makes every duration all but nothing, below. */
   --d-dur-quick: 120ms; /* a press, a hover's movement */
   --d-dur-move: 200ms; /* a selection moving, a row folding */
+  --d-dur-slide: 320ms; /* the mark of what is chosen, gliding to the new choice */
   --d-dur-enter: 260ms; /* something appearing: a popover, a count */
+  --d-dur-play: 640ms; /* an icon acting out what it stands for, once, under the pointer */
   --d-dur-settle: 900ms; /* a mark that a figure just changed, fading */
   --d-ease-out: cubic-bezier(0.2, 0, 0, 1);
   --d-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --d-ease-slide: linear(0, 0.0902 5%, 0.2642 10%, 0.4422 15%, 0.594 20%, 0.7127 25%, 0.8009 30%, 0.8641 35%, 0.9084 40%, 0.9389 45%, 0.9596 50%, 0.9734 55%, 0.9826 60%, 0.9887 65%, 0.9927 70%, 0.997 80%, 0.9988 90%, 1);
 
   /* Shape: a chip or a count is a pill. */
   --d-radius-pill: 999px;
@@ -406,7 +415,9 @@
   :root {
     --d-dur-quick: 1ms;
     --d-dur-move: 1ms;
+    --d-dur-slide: 1ms;
     --d-dur-enter: 1ms;
+    --d-dur-play: 1ms;
     --d-dur-settle: 1ms;
     --d-ease-spring: var(--d-ease-out);
   }
@@ -450,6 +461,9 @@
     --d-chip-edge: CanvasText;
     --d-chip-shade: CanvasText;
     --d-chip-line: CanvasText;
+    --d-check-edge: CanvasText;
+    --d-check-shade: CanvasText;
+    --d-check-line: CanvasText;
     --d-mark: Highlight;
     --d-text: CanvasText;
     --d-text-2: CanvasText;

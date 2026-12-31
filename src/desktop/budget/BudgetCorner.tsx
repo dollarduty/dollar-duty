@@ -13,6 +13,7 @@ import type { MovesPopover } from './RecentMoves';
 import type { CategorySearch } from './use-category-search';
 import type { Listed } from './use-listed';
 import type { ViewDialog } from './ViewDialogs';
+import { slidePressed } from '../ui/sliding';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -211,7 +212,7 @@ export const ROW_MODES = [
 export function RowsControl({ mode, onMode }: { mode: RowMode; onMode: (mode: RowMode) => void }) {
   return (
     // biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset
-    <div className="dd-rows-control dd-rows-tray" role="group" aria-label="Rows">
+    <div className="dd-rows-control dd-rows-tray" ref={slidePressed} role="group" aria-label="Rows">
       {ROW_MODES.map(([m, icon, label]) => (
         <button
           key={m}

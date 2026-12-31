@@ -58,6 +58,7 @@ import { defaultFilter, niceAxis, toggleReportSelection } from '../model/reports
 import { table } from '../ui/page-table';
 import { Button, Icon, Popover, Stack, Text } from '../kit';
 import { type ReportEntrance, REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
+import { slidePressed } from '../ui/sliding';
 
 type Tab = NonNullable<ReportState['tab']>;
 /** The tabs: Spending Breakdown (desktop's Spending By Category and By Payee, as one report with a lens, named as YNAB
@@ -196,7 +197,7 @@ export function ReportsPage() {
       <div className="dd-reports-head" data-least-row="">
         {/* The sidebar and the window's title already name the page: its tabs come first, the name is for screen readers. */}
         <h1 className="dd-visually-hidden">Reports</h1>
-        <div className="dd-tabs">
+        <div className="dd-tabs" ref={slidePressed}>
           {TABS.map((t) => (
             <button
               key={t.id}

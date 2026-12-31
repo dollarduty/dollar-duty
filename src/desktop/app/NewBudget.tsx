@@ -16,6 +16,7 @@ import { useBudgets, useDevice } from '../data/context';
 import { Button, TextField } from '../kit';
 import { failureWords } from '../../engine/words/problem';
 import { FormatFields, Labelled } from './FormatFields';
+import { slidePressed } from '../ui/sliding';
 
 export function NewBudget({ onCancel }: { onCancel: () => void }) {
   const budgets = useBudgets();
@@ -83,6 +84,7 @@ export function NewBudget({ onCancel }: { onCancel: () => void }) {
           <span>{RULES_WORDS.pick.label}</span>
           {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset */}
           <div
+            ref={slidePressed}
             className="dd-rows-control dd-rows-tray dd-rules-switch"
             role="group"
             aria-label={RULES_WORDS.pick.label}

@@ -284,6 +284,18 @@ describe("the Budget page's own text reads", () => {
       on: [drawn(DESKTOP, 'table.dd-budget thead.dd-head :is(th, td).dd-col-head', 'background')],
     },
   ];
+  // An empty checkbox is its edge alone: 3:1 (WCAG 1.4.11) in dark. Light's edge is soft on purpose (look.css), so there
+  // only a ticked box is held to it. Dark's line is its edge step unmixed.
+  check("an empty checkbox's edge is at least 3:1 on a card, dark", () => {
+    const t = desktop.dark;
+    expect(ratio(rgba('--d-check-edge', t), rgba('--d-card', t))).toBeGreaterThanOrEqual(3);
+  });
+  for (const theme of ['light', 'dark'] as const)
+    check(`a ticked checkbox and its tick are at least 3:1, ${theme}`, () => {
+      const t = desktop[theme];
+      expect(ratio(rgba('--d-control-on', t), rgba('--d-card', t))).toBeGreaterThanOrEqual(3);
+      expect(ratio(rgba('--d-on-accent', t), rgba('--d-control-on', t))).toBeGreaterThanOrEqual(3);
+    });
   for (const theme of ['light', 'dark'] as const)
     for (const { name, fg, on, min = 4.5 } of pairs)
       check(`${name} is at least ${min}:1, ${theme}`, () => {

@@ -63,6 +63,7 @@ import { Button, Confirm, MoneyField, Select, Stack, Text } from '../kit';
 import { SidePanel } from '../ui/SidePanel';
 import { failureWords } from '../model/sync-note';
 import { UNCATEGORIZED_GROUP_NAME } from './uncategorized';
+import { slidePressed } from '../ui/sliding';
 
 /**
  * The categories picked, in the order picked (model/selection.ts), and how a row picks: `select` one alone (a click on
@@ -798,7 +799,12 @@ function TargetEditor({
     >
       <CardTitle icon="target">{target ? 'Edit target' : 'Create target'}</CardTitle>
       {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset */}
-      <div className="dd-rows-control dd-rows-tray dd-target-often" role="group" aria-label="How often">
+      <div
+        className="dd-rows-control dd-rows-tray dd-target-often"
+        ref={slidePressed}
+        role="group"
+        aria-label="How often"
+      >
         {OFTEN.map(([every, label]) => (
           <button
             key={every}

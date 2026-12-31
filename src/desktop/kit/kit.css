@@ -268,7 +268,7 @@
 /* Where a card comes from. A popover or menu grows out of the control that opened it (react-aria's
    --trigger-anchor-point: the trigger's edge, on the side it opened from) and shrinks back into it when it closes, so
    the eye sees which control it belongs to. Short and without overshoot, as a Mac menu: it must never make a person
-   wait to read it. A tooltip only fades, as it says something and points at nothing new. React-aria marks the
+   wait to read it. A tooltip slides out from the control it names, growing a little, and fades where it stands. React-aria marks the
    frames it is coming or going (data-entering, data-exiting) and keeps a closing card drawn until its animation ends.
    Reduced motion makes these 1ms (look.css). */
 .k-popover {
@@ -286,11 +286,30 @@
     transform: scale(0.96);
   }
 }
+.k-tooltip {
+  --from: 0 -6px;
+}
+.k-tooltip[data-placement='top'] {
+  --from: 0 6px;
+}
+.k-tooltip[data-placement='right'] {
+  --from: -6px 0;
+}
+.k-tooltip[data-placement='left'] {
+  --from: 6px 0;
+}
 .k-tooltip[data-entering] {
-  animation: k-fade var(--d-dur-quick) var(--d-ease-out);
+  animation: k-tip var(--d-dur-move) var(--d-ease-out);
 }
 .k-tooltip[data-exiting] {
   animation: k-fade var(--d-dur-quick) var(--d-ease-out) reverse;
+}
+@keyframes k-tip {
+  from {
+    opacity: 0;
+    translate: var(--from);
+    scale: 0.95;
+  }
 }
 @keyframes k-fade {
   from {
@@ -489,7 +508,7 @@
    highlight is its hover. Controls outside the kit take it by adding .k-layer; react-aria's (data-rac) report their own
    states, so touch stays theirs, and native ones use :hover and :active. A state never sets a background, a shadow or a
    transform of its own (test/desktop/state-layer.test.ts), and a layered control sets background-color, never the
-   shorthand. */
+   shorthand. A button also gives under the press (Press, below). */
 :is(.k-btn, .k-chip, .k-menu-item, .k-layer) {
   background-image: linear-gradient(color-mix(in oklch, var(--k-layer-ink, currentColor) var(--d-layer), transparent), color-mix(in oklch, var(--k-layer-ink, currentColor) var(--d-layer), transparent));
   transition:
@@ -504,6 +523,115 @@
 :is(.k-btn, .k-chip, .k-menu-item, .k-layer):is([data-pressed], :not([data-rac]):active, [aria-haspopup][aria-expanded='true'], [data-open]) {
   --d-layer: var(--d-layer-press);
   transition-duration: 0s;
+}
+
+/* Press: a button gives a little under the pointer and springs back when let go. One with a face of its own shrinks whole;
+   a bare one has no face to shrink, so its icon does. One that opens something stays put, as what it opens is placed
+   by its edges. */
+.k-btn:is(.k-btn-normal, .k-btn-primary, .k-btn-danger):not([aria-haspopup]) {
+  transition:
+    --d-layer var(--d-dur-quick) var(--d-ease-out),
+    color var(--d-dur-quick) var(--d-ease-out),
+    scale var(--d-dur-enter) var(--d-ease-spring);
+}
+.k-btn-bare > .k-icon {
+  transition: scale var(--d-dur-enter) var(--d-ease-spring);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .k-btn:is(.k-btn-normal, .k-btn-primary, .k-btn-danger):not([aria-haspopup])[data-pressed] {
+    scale: 0.97;
+    transition-duration: 0s, 0s, var(--d-dur-quick);
+  }
+  .k-btn-bare[data-pressed] > .k-icon {
+    scale: 0.86;
+    transition-duration: var(--d-dur-quick);
+  }
+}
+
+/* What is chosen, gliding from the old choice to the new (ui/sliding.ts): the chosen button's fill, shadow or underline is
+   drawn by a ghost behind the whole row while it moves, and by the button itself again once there. */
+[data-sliding] {
+  isolation: isolate;
+}
+[data-sliding] [data-slid] {
+  position: relative;
+  /* biome-ignore-start lint/complexity/noImportantStyles: it must beat the chosen look of whichever control this is */
+  background-color: transparent !important;
+  border-bottom-color: transparent !important;
+  box-shadow: none !important;
+  /* biome-ignore-end lint/complexity/noImportantStyles: the chosen look comes back with the end of the glide */
+}
+[data-sliding] [data-slid='ghost']::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  box-sizing: border-box;
+  left: var(--slide-left);
+  top: var(--slide-top);
+  width: var(--slide-width);
+  height: var(--slide-height);
+  border-bottom: var(--slide-line);
+  border-radius: var(--slide-radius);
+  background-color: var(--slide-fill);
+  box-shadow: var(--slide-shadow);
+  pointer-events: none;
+}
+
+/* Checkboxes: one box for every table, menu and form, its tick popping in as it is set. A switch (launch.css .dd-switch)
+   draws itself, and high contrast keeps the system's own box. */
+@media not (forced-colors: active) {
+  input[type='checkbox']:not(.dd-switch) {
+    appearance: none;
+    position: relative;
+    flex: none;
+    box-sizing: border-box;
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--d-check-line);
+    border-radius: 4px;
+    background-color: var(--d-card);
+    transition: scale var(--d-dur-enter) var(--d-ease-spring);
+  }
+  input[type='checkbox']:not(.dd-switch):is(:checked, :indeterminate) {
+    border-color: var(--d-control-on);
+    background-color: var(--d-control-on);
+  }
+  input[type='checkbox']:not(.dd-switch)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    box-sizing: border-box;
+    width: 5px;
+    height: 9px;
+    translate: 0 -1px;
+    border: solid var(--d-on-accent);
+    border-width: 0 2px 2px 0;
+    rotate: 45deg;
+    scale: 0;
+    /* It leaves at once and comes in with a spring. */
+    transition: none;
+  }
+  /* Some of a group's: a dash, not a tick. */
+  input[type='checkbox']:not(.dd-switch):indeterminate::before {
+    width: 8px;
+    height: 2px;
+    translate: none;
+    border-width: 0 0 2px;
+    rotate: none;
+  }
+  input[type='checkbox']:not(.dd-switch):is(:checked, :indeterminate)::before {
+    scale: 1;
+    transition: scale var(--d-dur-enter) var(--d-ease-spring);
+  }
+  input[type='checkbox']:not(.dd-switch):disabled {
+    opacity: 0.5;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    input[type='checkbox']:not(.dd-switch):active:not(:disabled) {
+      scale: 0.88;
+    }
+  }
 }
 
 /* Forced colours drop shadows and fills: the item under the keyboard or pointer gets an outline instead, and a
@@ -567,4 +695,118 @@ th[data-sort='natural'] > .dd-sort-head .dd-sort-arrow {
 th[data-sort='sorted'] > .dd-sort-head .dd-sort-arrow {
   color: currentColor;
   opacity: 1;
+}
+
+/* An icon acting out what it stands for, once, when the pointer comes to its row (ui/play-icon.ts puts data-play on it and
+   takes it off when every part has come to rest, so it always finishes). Lengths are in the icon's own 24 units. Each move
+   ends where the still icon is drawn. */
+@media (prefers-reduced-motion: no-preference) {
+  .k-icon[data-play] :is(.i-lens, .i-clasp, .i-note, .i-head, .i-number, .i-bar, .i-page, .i-rings) {
+    animation: var(--d-dur-play) ease-in-out both;
+  }
+  .k-icon[data-play] .i-second {
+    animation-delay: 70ms;
+  }
+  .k-icon[data-play] .i-third {
+    animation-delay: 140ms;
+  }
+  /* Search: the lens turns over on its handle, as a coin does. */
+  .k-icon[data-play] .i-lens {
+    transform-origin: 11px 11px;
+    animation-name: i-turn;
+  }
+  /* Budget: a note goes into the wallet, the next takes its place, and the clasp gives. */
+  .k-icon[data-play] .i-note {
+    animation-name: i-pocket;
+  }
+  .k-icon[data-play] .i-clasp {
+    animation-name: i-clasp;
+  }
+  /* Reports: the bars sink and grow again from their feet. */
+  .k-icon[data-play] .i-bar {
+    transform-origin: 12px 17px;
+    animation-name: i-grow;
+  }
+  /* Schedules: a page is turned, its top edge drawn down the sheet, and the next one's comes in under the rings. */
+  .k-icon[data-play] .i-page {
+    transform-origin: 12px 10px;
+    animation-name: i-page;
+  }
+  .k-icon[data-play] .i-rings {
+    animation-name: i-dip;
+  }
+  /* Payees: one nods, then the other. */
+  .k-icon[data-play] .i-head {
+    animation-name: i-dip;
+  }
+  /* All accounts: the card's number is written again. */
+  .k-icon[data-play] .i-number {
+    transform-origin: 5.5px 15px;
+    animation-name: i-write;
+  }
+}
+@keyframes i-turn {
+  from {
+    transform: rotate(45deg) scaleY(1) rotate(-45deg);
+  }
+  50% {
+    transform: rotate(45deg) scaleY(-1) rotate(-45deg);
+  }
+  to {
+    transform: rotate(45deg) scaleY(1) rotate(-45deg);
+  }
+}
+@keyframes i-pocket {
+  40% {
+    transform: translateY(6.5px);
+    opacity: 1;
+  }
+  41% {
+    transform: translateY(6.5px);
+    opacity: 0;
+  }
+  42% {
+    transform: translateY(-3px);
+    opacity: 0;
+  }
+}
+@keyframes i-clasp {
+  30% {
+    transform: none;
+  }
+  55% {
+    transform: translateX(-3px);
+  }
+}
+@keyframes i-grow {
+  30% {
+    transform: scaleY(0.1);
+  }
+  75% {
+    transform: scaleY(1.12);
+  }
+}
+@keyframes i-page {
+  50% {
+    transform: translateY(11px) scaleX(0.75);
+  }
+  50.1% {
+    transform: translateY(-5px) scaleX(0.75);
+  }
+}
+@keyframes i-dip {
+  35% {
+    transform: translateY(2.5px);
+  }
+  70% {
+    transform: translateY(-1px);
+  }
+}
+@keyframes i-write {
+  30% {
+    transform: scaleX(0.1);
+  }
+  75% {
+    transform: scaleX(2.2);
+  }
 }

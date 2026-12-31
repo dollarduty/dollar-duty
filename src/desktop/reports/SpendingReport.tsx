@@ -44,6 +44,7 @@ import type { ReportState } from '../model/routes';
 import { Money } from '../ui/Money';
 import { Button, Chips, Icon, IconButton, Popover, Select, Stack, Text } from '../kit';
 import { nearestDelta } from '../ui/reveal-sideways';
+import { TraySwitch } from './TraySwitch';
 
 const LENSES: { id: Lens; label: string }[] = [
   { id: 'category', label: 'Categories' },
@@ -226,19 +227,12 @@ export function SpendingReport({ state, choices, filter, filters, exporter, go }
           <section className="dd-surface dd-spend-card dd-spend-ring-card" aria-label="Spending at a glance">
             <div className="dd-spend-card-head">
               <Hero total={figs.total} period={period} entrance={entrance} />
-              {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
-              <div className="dd-rows-control dd-rows-tray dd-spend-lens" role="group" aria-label="List by">
-                {LENSES.map((l) => (
-                  <button
-                    key={l.id}
-                    type="button"
-                    aria-pressed={by === l.id}
-                    onClick={() => l.id !== by && go({ by: l.id, inside: undefined, selected: undefined })}
-                  >
-                    {l.label}
-                  </button>
-                ))}
-              </div>
+              <TraySwitch
+                label="List by"
+                options={LENSES}
+                value={by}
+                onChange={(id) => go({ by: id, inside: undefined, selected: undefined })}
+              />
             </div>
             <SpendingRing
               key={`${by}:${inside?.key ?? ''}`}

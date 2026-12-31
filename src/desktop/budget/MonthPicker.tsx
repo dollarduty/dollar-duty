@@ -16,6 +16,7 @@ import {
 } from '../model/budget-grid';
 import { monthName, narrowMonthName, shortMonthName } from '../model/months';
 import { Button, Icon, Popover, Stack } from '../kit';
+import { slideShown } from '../ui/sliding';
 
 /**
  * The month picker's face: the year with its arrows, and the year's twelve months, marked as the strip marks them
@@ -349,7 +350,7 @@ export function MonthStrip({
         <Icon name="chevron-left" size={14} />
       </Button>
       <YearButton year={anchor.slice(0, 4)} open={picking} setOpen={setPicking} triggerRef={picker} />
-      <div className="dd-strip-months" onPointerLeave={() => setPointed(null)}>
+      <div ref={slideShown} className="dd-strip-months" onPointerLeave={() => setPointed(null)}>
         {run.map((m, i) => {
           const year = m.slice(0, 4);
           const kind = kindOf(m);
