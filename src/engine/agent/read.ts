@@ -233,14 +233,16 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
     throw new Error(`The budget does not show ${month}${first ? ` (shown: ${first} to ${last})` : ''}.`);
   }
   const hidden = view.hiddenCategories;
+  // The row's fourth element says how overspending would be handled, not whether there is any.
+  const overspent = (available: number) => view.currency.sign(available) < 0;
   const groups = [
     ...view.groups.map((g) => ({
       id: g.id,
       name: g.name,
       debt: g.debt,
       categories: g.categories.map((c) => {
-        const [budgeted, activity, available, over] = budgetRow(m, c.id);
-        return { id: c.id, name: c.name, budgeted, activity, available, overspent: Boolean(over) || available < 0 };
+        const [budgeted, activity, available] = budgetRow(m, c.id);
+        return { id: c.id, name: c.name, budgeted, activity, available, overspent: overspent(available) };
       }),
     })),
     ...(hidden.length
@@ -250,14 +252,14 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
             name: 'Hidden Categories',
             debt: false,
             categories: hidden.map((c) => {
-              const [budgeted, activity, available, over] = budgetRow(m, c.id);
+              const [budgeted, activity, available] = budgetRow(m, c.id);
               return {
                 id: c.id,
                 name: c.name,
                 budgeted,
                 activity,
                 available,
-                overspent: Boolean(over) || available < 0,
+                overspent: overspent(available),
               };
             }),
           },
@@ -276,10 +278,12 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
   const lines = [`${month}  ${label}: ${f(m.availableToBudget)}  Budgeted ${f(m.budgeted)}  Activity ${f(m.outflows)}`];
   for (const g of groups) {
     lines.push(`${g.name}`);
-    for (const c of g.categories)
+    for (const c of g.categories) {
+      const mark = budgetRow(m, c.id)[3] === 'carry' ? ' (overspent, carried)' : ' (overspent)';
       lines.push(
-        `  ${c.name}: Budgeted ${f(c.budgeted)}, Activity ${f(c.activity)}, Available ${f(c.available)}${c.overspent ? ' (overspent)' : ''}`,
+        `  ${c.name}: Budgeted ${f(c.budgeted)}, Activity ${f(c.activity)}, Available ${f(c.available)}${c.overspent ? mark : ''}`,
       );
+    }
   }
   if (overspending.length)
     lines.push(`Overspending: ${overspending.map((o) => `${o.category} ${f(o.available)}`).join(', ')}`);
