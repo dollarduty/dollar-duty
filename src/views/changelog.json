@@ -2,6 +2,12 @@
   "next": [],
   "releases": [
     {
+      "version": "2026.12.31-3",
+      "changes": [
+        { "kind": "fixed", "text": "A category you pick later for a transfer to or from an off-budget account is now kept." }
+      ]
+    },
+    {
       "version": "2026.12.31",
       "changes": [
         { "kind": "fixed", "text": "If the budget’s folder in Dropbox is an older copy, syncing now stops and says why, and your changes wait." },
