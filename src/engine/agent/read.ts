@@ -1,5 +1,6 @@
 // Read-only agent commands: every figure comes from the budget's own view, every row from its ledger.
 import { type Account, type Category, type Month, UNCATEGORIZED, roundAmount, toBudgetWord } from '../budget/model';
+import type { BudgetView } from '../budget/session';
 import { HIDDEN_MASTER } from '../core';
 import { needsCategory } from '../edit';
 import type { AgentContext } from './types';
@@ -193,14 +194,20 @@ export interface BudgetResult {
   budgeted: number;
   activity: number;
   remaining: number;
+  /** The month's own note. */
+  note?: string;
   overspending: { categoryId: string; category: string; group: string; available: number; kind: string | null }[];
   groups: {
     id: string;
     name: string;
     debt: boolean;
+    note?: string;
+    monthNote?: string;
     categories: {
       id: string;
       name: string;
+      note?: string;
+      monthNote?: string;
       budgeted: number;
       activity: number;
       available: number;
@@ -210,12 +217,33 @@ export interface BudgetResult {
   categories: {
     id: string;
     name: string;
+    note?: string;
+    monthNote?: string;
     group: string;
     budgeted: number;
     activity: number;
     available: number;
     overspent: boolean;
   }[];
+}
+
+/** The note keys of a category or group: none when it has no notes, so the JSON is as it was. */
+function noteKeys(note?: string, monthNote?: string): { note?: string; monthNote?: string } {
+  return { ...(note && { note }), ...(monthNote && { monthNote }) };
+}
+
+/** Gives each group and category of a month's budget its own note and that month's. */
+function addNotes(groups: BudgetResult['groups'], view: BudgetView, m: Month): void {
+  const listed = [...view.groups, ...view.groups.flatMap((g) => g.categories), ...view.hiddenCategories];
+  const own = new Map(listed.map((x) => [x.id, x.note]));
+  for (const g of groups)
+    for (const x of [g, ...g.categories]) Object.assign(x, noteKeys(own.get(x.id), m.notes[x.id]));
+}
+
+/** Each note on a line of its own, to go under what it is on; `month` names the month of a `monthNote`. */
+function noteLines(x: { note?: string; monthNote?: string }, month?: string): string[] {
+  const line = (label: string, note: string) => `    ${label}: ${note.replace(/\r\n|\r|\n/g, ' ')}`;
+  return [...(x.note ? [line('note', x.note)] : []), ...(x.monthNote ? [line(`note for ${month}`, x.monthNote)] : [])];
 }
 
 function budgetRow(month: Month, id: string): [number, number, number, string?] {
@@ -235,7 +263,7 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
   const hidden = view.hiddenCategories;
   // The row's fourth element says how overspending would be handled, not whether there is any.
   const overspent = (available: number) => view.currency.sign(available) < 0;
-  const groups = [
+  const groups: BudgetResult['groups'] = [
     ...view.groups.map((g) => ({
       id: g.id,
       name: g.name,
@@ -266,6 +294,7 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
         ]
       : []),
   ];
+  addNotes(groups, view, m);
   const categories = groups.flatMap((g) => g.categories.map((c) => ({ ...c, group: g.name })));
   const overspending = categories
     .filter((c) => c.overspent)
@@ -276,12 +305,14 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
   const f = view.currency.format;
   const label = toBudgetWord(view.rules, m.availableToBudget < 0);
   const lines = [`${month}  ${label}: ${f(m.availableToBudget)}  Budgeted ${f(m.budgeted)}  Activity ${f(m.outflows)}`];
+  lines.push(...noteLines({ monthNote: m.note }, month));
   for (const g of groups) {
-    lines.push(`${g.name}`);
+    lines.push(`${g.name}`, ...noteLines(g, month));
     for (const c of g.categories) {
       const mark = budgetRow(m, c.id)[3] === 'carry' ? ' (overspent, carried)' : ' (overspent)';
       lines.push(
         `  ${c.name}: Budgeted ${f(c.budgeted)}, Activity ${f(c.activity)}, Available ${f(c.available)}${c.overspent ? mark : ''}`,
+        ...noteLines(c, month),
       );
     }
   }
@@ -298,6 +329,7 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
     budgeted: m.budgeted,
     activity: m.outflows,
     remaining: m.remaining,
+    ...(m.note && { note: m.note }),
     overspending,
     groups,
     categories,
@@ -306,22 +338,28 @@ export function budget(ctx: AgentContext, input: { month: string }): BudgetResul
 
 export interface CategoriesResult {
   summary: string;
-  groups: { id: string; name: string; debt: boolean; categories: { id: string; name: string; hidden: boolean }[] }[];
-  categories: { id: string; name: string; group: string; income: boolean; hidden: boolean }[];
+  groups: {
+    id: string;
+    name: string;
+    debt: boolean;
+    note?: string;
+    categories: { id: string; name: string; hidden: boolean; note?: string }[];
+  }[];
+  categories: { id: string; name: string; group: string; income: boolean; hidden: boolean; note?: string }[];
 }
 
 export function categories(ctx: AgentContext): CategoriesResult {
   const view = requireView(ctx);
   const hidden = view.hiddenCategories;
   const income = view.categories.filter((c) => c.income);
-  const groups = [
+  const groups: CategoriesResult['groups'] = [
     ...(income.length
       ? [
           {
             id: '__income__',
             name: 'Income',
             debt: false,
-            categories: income.map((c) => ({ id: c.id, name: c.name, hidden: false })),
+            categories: income.map((c) => ({ id: c.id, name: c.name, hidden: false, ...noteKeys(c.note) })),
           },
         ]
       : []),
@@ -329,7 +367,8 @@ export function categories(ctx: AgentContext): CategoriesResult {
       id: g.id,
       name: g.name,
       debt: g.debt,
-      categories: g.categories.map((c) => ({ id: c.id, name: c.name, hidden: false })),
+      ...noteKeys(g.note),
+      categories: g.categories.map((c) => ({ id: c.id, name: c.name, hidden: false, ...noteKeys(c.note) })),
     })),
     ...(hidden.length
       ? [
@@ -337,18 +376,33 @@ export function categories(ctx: AgentContext): CategoriesResult {
             id: HIDDEN_MASTER,
             name: 'Hidden Categories',
             debt: false,
-            categories: hidden.map((c) => ({ id: c.id, name: c.name, hidden: true })),
+            categories: hidden.map((c) => ({ id: c.id, name: c.name, hidden: true, ...noteKeys(c.note) })),
           },
         ]
       : []),
   ];
   const flat = [
-    ...view.categories.map((c) => ({ id: c.id, name: c.name, group: c.group, income: c.income, hidden: false })),
-    ...hidden.map((c) => ({ id: c.id, name: c.name, group: 'Hidden Categories', income: false, hidden: true })),
+    ...view.categories.map((c) => ({
+      id: c.id,
+      name: c.name,
+      group: c.group,
+      income: c.income,
+      hidden: false,
+      ...noteKeys(c.note),
+    })),
+    ...hidden.map((c) => ({
+      id: c.id,
+      name: c.name,
+      group: 'Hidden Categories',
+      income: false,
+      hidden: true,
+      ...noteKeys(c.note),
+    })),
   ];
   const lines = groups.flatMap((g) => [
     g.name,
-    ...g.categories.map((c) => `  ${c.name} [${c.id}]${c.hidden ? ' (hidden)' : ''}`),
+    ...noteLines(g),
+    ...g.categories.flatMap((c) => [`  ${c.name} [${c.id}]${c.hidden ? ' (hidden)' : ''}`, ...noteLines(c)]),
   ]);
   return { summary: lines.join('\n'), groups, categories: flat };
 }

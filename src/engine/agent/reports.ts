@@ -434,6 +434,7 @@ export interface GoalsResult {
     categoryId: string;
     category: string;
     group: string;
+    note?: string;
     target: string;
     progress: Record<string, unknown> | null;
   }[];
@@ -452,6 +453,7 @@ export function goals(ctx: AgentContext): GoalsResult {
       categoryId,
       category: cat?.name ?? categoryId,
       group: cat?.group ?? '',
+      ...(cat?.note && { note: cat.note }),
       target: describeTarget(target, f, (m) => m),
       progress: progress as unknown as Record<string, unknown> | null,
     };
