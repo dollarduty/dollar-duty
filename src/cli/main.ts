@@ -1,11 +1,12 @@
 // Dollar Duty on the command line: the composition root of the second host. It makes the budget from this Mac's Env
-// through createNodeEnv (Dropbox, or a local folder with --folder), opens one budget, runs one of engine/agent's commands or
+// through createNodeEnv (Dropbox, or a local folder: --folder, or the one setup remembered), opens one budget, runs one of engine/agent's commands or
 // a plugin's, and prints its summary (or full JSON with --json). It holds no budget rules of its own.
 // The budget is the one `use` (or create-budget) picked, the only one there is, or one named with --budget; a path
 // (/YNAB/Name~1234.ynab4) as the first argument still works.
 // Built into one file for people (npm run build:cli; on npm as dollar-duty, and at dollarduty.org/cli/duty.mjs); npm run duty in the repository.
 import { ALL_COMMANDS, budgetVersion, requireVersion, usageOf } from '../engine/agent';
 import { inputsOf, parseArgs } from './args';
+import { budgetRoot } from './folder';
 import { usage } from './help';
 import {
   DEFAULT_STATE,
@@ -15,6 +16,8 @@ import {
   type NodeFetch,
   openBudget,
   type Place,
+  savedFolder,
+  savedToWords,
   whichBudget,
 } from './host';
 import { OWN, type Session } from './own';
@@ -79,7 +82,6 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
   for (const problem of problems) (deps.warn ?? console.error)(problem);
   const { positionals, options } = parseArgs(args, commands);
   const [name, ...rest] = positionals;
-  const folder = options.folder === undefined ? undefined : String(options.folder);
   const json = Boolean(options.json);
   const dryRun = Boolean(options['dry-run']);
   if (!name || name === 'help' || options.help) {
@@ -94,6 +96,11 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
     );
     return;
   }
+  // Where the budgets are: the folder this command names, else the one setup remembered, else Dropbox.
+  const given = typeof options.folder === 'string' ? budgetRoot(options.folder) : undefined;
+  const folder = given?.folder ?? savedFolder(state);
+  // Setup says it among its own lines; here it stays out of --json's output.
+  if (given?.note && name !== 'setup') (deps.warn ?? console.error)(given.note);
   if (Object.hasOwn(OWN, name)) {
     const session: Session = {
       command: name,
@@ -101,6 +108,7 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
       options,
       state,
       folder,
+      note: given?.note,
       fetch: deps.fetch,
       json,
       dryRun,
@@ -115,7 +123,7 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
     const reads = await readsOf(rest, commands, readStdin);
     const host = hostFor({ state, folder, fetch: deps.fetch });
     const named = options.budget === undefined ? undefined : String(options.budget);
-    const ctx = await openBudget(await whichBudget(host.budgets, named, state), host, folder);
+    const ctx = await openBudget(await whichBudget(host.budgets, named, state, folder), host, folder);
     const results = await runReads(ctx, reads);
     const version = budgetVersion(ctx);
     out(
@@ -141,7 +149,7 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
   const input = command ? await inputsOf(command, rest, options, readStdin) : {};
   // One host for the whole command: two would each take the sync's lock.
   const host = hostFor({ state, folder, fetch: deps.fetch });
-  const budget = await whichBudget(host.budgets, named, state);
+  const budget = await whichBudget(host.budgets, named, state, folder);
   if (!command) {
     const lines = await status({ budget, category: rest.join(' ') || undefined, state, folder }, host);
     out(json ? JSON.stringify(lines, null, 2) : lines.join('\n'));
@@ -153,7 +161,13 @@ export async function runCli(args: string[], deps: CliDeps = {}): Promise<void> 
   const result = await command.run(ctx, command.writes ? { ...input, dryRun } : input);
   // Every result carries the budget's version after the command.
   const version = budgetVersion(ctx);
-  out(json ? JSON.stringify({ ...result, version }, null, 2) : `${result.summary}\nVersion: ${version}`);
+  // A write that changed the budget has an undo batch.
+  const savedTo = command.writes && !dryRun && 'batch' in result ? folder : undefined;
+  out(
+    json
+      ? JSON.stringify({ ...result, ...(savedTo && { savedTo }), version }, null, 2)
+      : [result.summary, ...(savedTo ? [savedToWords(savedTo)] : []), `Version: ${version}`].join('\n'),
+  );
 }
 
 if (!process.env.VITEST) {

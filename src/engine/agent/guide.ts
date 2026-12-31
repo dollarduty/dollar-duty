@@ -65,6 +65,8 @@ Transactions, for \`add-transactions <file.json|->\` (a JSON list) and the plan 
 
 Setting up a budget: which way depends on what the person has.
 - A YNAB4 budget: nothing to import. Its .ynab4 folder goes in their Dropbox; then \`budgets\` and \`use <name>\`.
+  Signing in to Dropbox is the recommended way; \`setup --folder [<dir>]\` instead works on a synced folder on this computer
+  (one that contains \`YNAB/\`), which must finish syncing before the budget is first used from another computer.
 - nYNAB (new YNAB, the web and phone app): \`import --ynab\`, or \`import <plan.json>\`. See "From nYNAB".
 - Actual Budget: \`import <export.zip>\`. See "From Actual Budget".
 - Bank files (CSV, QIF, OFX, QFX), PDF statements, screenshots, or just what they tell you: see "From nothing".
