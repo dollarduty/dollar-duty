@@ -29,6 +29,9 @@ import { followLink, hrefFor, hrefOf, navigate, type Route } from '../ui/router'
 import { Dialog, Icon, IconButton, type IconName, Tooltip } from '../kit';
 import { AccountMenu } from './AccountMenu';
 import { Wordmark } from './Wordmark';
+import { useSidebarFolded } from '../ui/commands';
+import { playIcons } from '../ui/play-icon';
+import { slidePressed } from '../ui/sliding';
 
 const MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
@@ -128,7 +131,7 @@ export function Sidebar({
   useGutter(scroller);
 
   return (
-    <nav data-dd-sidebar className="dd-side" aria-label="Sidebar">
+    <nav ref={playIcons} data-dd-sidebar className="dd-side" aria-label="Sidebar">
       <div className="dd-side-head">
         <Wordmark />
         <Tooltip text={`Search  ${keyLabel('K', MAC)}`} placement="bottom">
@@ -516,6 +519,7 @@ function AccountRow({
 /** The pages used day to day (Settings waits in the account's menu at the foot), and on the folded rail the search. */
 function PageLinks({ route, at, onSearch }: { route: Route; at: (r: Route) => boolean; onSearch: () => void }) {
   const view = useView();
+  const folded = useSidebarFolded();
   return (
     <div className="dd-nav">
       <Item title="Budget" icon="budget" route={{ page: 'budget' }} active={at({ page: 'budget' })} />
@@ -529,21 +533,17 @@ function PageLinks({ route, at, onSearch }: { route: Route; at: (r: Route) => bo
       <Item title="Schedules" icon="calendar" route={{ page: 'schedules' }} active={at({ page: 'schedules' })} />
       <Item title="Payees" icon="payees" route={{ page: 'payees' }} active={at({ page: 'payees' })} />
       {/* On the folded rail only: open, the search is in the head. */}
-      <button
-        type="button"
-        className="k-layer dd-rail-search"
-        title={`Search  ${keyLabel('K', MAC)}`}
-        aria-haspopup="dialog"
-        onClick={onSearch}
-      >
-        <Icon name="search" size={16} style={{ color: 'var(--d-side-text-2)' }} />
-        <span className="dd-nav-text">Search</span>
-      </button>
+      <Tooltip text={`Search  ${keyLabel('K', MAC)}`} placement="end" plain off={!folded}>
+        <button type="button" className="k-layer dd-rail-search" aria-haspopup="dialog" onClick={onSearch}>
+          <Icon name="search" size={16} style={{ color: 'var(--d-side-text-2)' }} />
+          <span className="dd-nav-text">Search</span>
+        </button>
+      </Tooltip>
     </div>
   );
 }
 
-/** A page's link: its icon and name. */
+/** A page's link: its icon and name. On the folded rail the name is a tooltip beside it. */
 function Item({
   title,
   icon,
@@ -555,18 +555,20 @@ function Item({
   route: Route;
   active: boolean;
 }): ReactNode {
+  const folded = useSidebarFolded();
   return (
-    <a
-      href={hrefFor(route)}
-      title={title}
-      onClick={followLink(route)}
-      className="k-layer"
-      aria-current={active ? 'page' : undefined}
-    >
-      {/* The page you are on in the sidebar's white, as its name; the others quieter. */}
-      <Icon name={icon} size={16} style={{ color: active ? 'var(--d-side-text)' : 'var(--d-side-text-2)' }} />
-      <span className="dd-nav-text">{title}</span>
-    </a>
+    <Tooltip text={title} placement="end" plain off={!folded}>
+      <a
+        href={hrefFor(route)}
+        onClick={followLink(route)}
+        className="k-layer"
+        aria-current={active ? 'page' : undefined}
+      >
+        {/* The page you are on in the sidebar's white, as its name; the others quieter. */}
+        <Icon name={icon} size={16} style={{ color: active ? 'var(--d-side-text)' : 'var(--d-side-text-2)' }} />
+        <span className="dd-nav-text">{title}</span>
+      </a>
+    </Tooltip>
   );
 }
 
@@ -706,7 +708,7 @@ function SearchEverything({ onClose, onAddAccount }: { onClose: () => void; onAd
           }}
           onKeyDown={onKeyDown}
         />
-        <div className="dd-find-types">
+        <div ref={slidePressed} className="dd-find-types">
           {FIND_TYPES.map((t) => (
             <button key={t} type="button" className="k-layer" aria-pressed={t === type} onClick={() => show(t)}>
               {t}

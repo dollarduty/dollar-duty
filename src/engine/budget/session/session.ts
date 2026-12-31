@@ -1,14 +1,15 @@
 // The budget as the screens use it, one per tab. This is where the phone's parts meet: what they share (desk.ts), the syncs
 // that send the log's waiting steps up, the person's edits, what is done to a budget's folder, and which budget is open.
 // Everything outside the tab comes in through one Env, so tests can run several tabs of one origin.
-import { dayAt, type Rules } from '../../core/math';
-import { findBudgets, readRules } from '../../sync';
+import { dayAt } from '../../core/math';
+import { findBudgets } from '../../sync';
 import { createDesk } from './desk';
 import { createEarlier } from './earlier';
 import { createEdits } from './edits';
 import { createFolders } from './folders';
 import { budgetKeys } from './journal';
 import { createMaking } from './making';
+import { rulesForNew } from './new-rules';
 import { openBudget, type Parts } from './open-budget';
 import { problemOf } from './problem';
 import { wakeSyncs } from './pull';
@@ -71,7 +72,7 @@ export function createBudgets(host: Env): Budgets {
       while (edits.drafting()) await edits.drafting();
       if (g !== generation()) return;
       lastTried.set(at, env.clock());
-      await upload(at, { env, key: storage.key, statuses, generation, emit, sendPorts });
+      if (!(await upload(at, { env, key: storage.key, statuses, generation, emit, sendPorts }))) return;
       const schedules = await sideFiles.refreshAll(at);
       // Not known which schedules only remind: none is entered until it is, as one entered wrongly changes a balance.
       if (!schedules) return;
@@ -105,14 +106,6 @@ export function createBudgets(host: Env): Budgets {
     emit(next);
     await syncTimer.now(next);
     return opened;
-  }
-
-  async function newBudgetRules(at = path): Promise<Rules> {
-    if (!at) return 'nynab';
-    const found = await readRules(env.folder, at);
-    if ('unknown' in found)
-      throw new Error('The open budget was made by a later version of Dollar Duty. Reload the app to update it.');
-    return found.rules;
   }
 
   /** The one start of this page (`start`): asked again while it runs, or after it opened a budget, it is the same. */
@@ -243,7 +236,7 @@ export function createBudgets(host: Env): Budgets {
     find,
     create: async (budget) => (await making.make(budget)).path,
     importBudget: making.importBudget,
-    newBudgetRules,
+    newBudgetRules: (at = path) => rulesForNew(env.folder, at),
     start,
     rename,
     remove,

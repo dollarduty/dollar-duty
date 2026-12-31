@@ -31,6 +31,7 @@ import { ReportNotes } from './ReportNotes';
 import { ReportShell } from './ReportShell';
 import { ReportBar } from './SpendingReport';
 import { useRtl } from './TrendsReport';
+import { slidePressed } from '../ui/sliding';
 
 export interface BalanceOverTimeProps {
   report: Report;
@@ -177,7 +178,7 @@ export function BalanceOverTimeReport({ report, choices, filter, filters, export
               </div>
               <div className="dd-bal-options">
                 {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
-                <div className="dd-rows-control dd-bal-type" role="group" aria-label="Chart type">
+                <div className="dd-rows-control dd-bal-type" ref={slidePressed} role="group" aria-label="Chart type">
                   <button type="button" aria-pressed={step} onClick={() => setStep(true)}>
                     Step
                   </button>

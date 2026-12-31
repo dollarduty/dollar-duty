@@ -1,12 +1,13 @@
 // The budget a command works on: this computer's storage (Dropbox, or with --folder a folder on this disk), which of its
 // budgets, and that budget opened as the engine/agent commands take it.
-import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { createNodeEnv } from '../adapters/node';
 import type { AgentContext } from '../engine/agent';
 import { type Budgets, createBudgets } from '../engine/budget/session';
 import { problemWords } from '../engine/words/problem';
+import { isFolder } from './folder';
 import { RUN } from './setup';
 
 export const DEFAULT_STATE = join(homedir(), '.dollar-duty', 'cli-state.json');
@@ -27,6 +28,11 @@ export type Host = ReturnType<typeof hostFor>;
 
 /** The budgets of this computer's storage: Dropbox, or with --folder a folder on this disk. */
 export function hostFor(options: Place) {
+  // Looked for first: a folder that is gone (an unmounted drive) would read as empty, and a write would make it anew.
+  if (options.folder !== undefined && !isFolder(options.folder))
+    throw new Error(
+      `The budget folder ${resolve(options.folder)} isn’t there: is its drive connected? Nothing was read or written. For another folder: ${RUN} setup --folder <dir>. For Dropbox: ${RUN} sign-in`,
+    );
   const { env, dropbox } = createNodeEnv({
     state: resolve(options.state ?? DEFAULT_STATE),
     fetch: options.fetch,
@@ -38,21 +44,45 @@ export function hostFor(options: Place) {
   return { env, budgets: createBudgets(env) };
 }
 
-/** The settings beside the state file: which budget commands use when none is named. */
+/** The settings beside the state file: the budget commands use when none is named, and the folder setup remembered. */
+interface Settings {
+  budget?: string;
+  folder?: string;
+}
+
 function settingsFile(state: string): string {
   return join(dirname(resolve(state)), 'settings.json');
 }
-export function savedBudget(state: string): string | null {
+
+/** A file that is there and can't be read is an error: read as empty, a remembered folder would give way to Dropbox. */
+function settings(state: string): Settings {
+  const file = settingsFile(state);
   try {
-    const budget = JSON.parse(readFileSync(settingsFile(state), 'utf8')).budget;
-    return typeof budget === 'string' && budget ? budget : null;
-  } catch {
-    return null;
+    const { budget, folder } = JSON.parse(readFileSync(file, 'utf8'));
+    return {
+      ...(typeof budget === 'string' && budget && { budget }),
+      ...(typeof folder === 'string' && folder && { folder }),
+    };
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return {};
+    throw new Error(`${file} can’t be read: ${e instanceof Error ? e.message : String(e)}. Fix or delete it.`);
   }
 }
-export function saveBudget(state: string, budget: string): void {
-  writeFileSync(settingsFile(state), JSON.stringify({ budget }, null, 2), { mode: 0o600 });
+
+/** Changes what is given and keeps the rest; `undefined` forgets. Replaced as a whole, so never left half written. */
+function saveSettings(state: string, change: Settings): void {
+  const file = settingsFile(state);
+  const next = { ...settings(state), ...change };
+  mkdirSync(dirname(file), { recursive: true });
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeFileSync(tmp, JSON.stringify(next, null, 2), { mode: 0o600 });
+  renameSync(tmp, file);
 }
+
+export const savedBudget = (state: string): string | null => settings(state).budget ?? null;
+export const saveBudget = (state: string, budget: string | undefined) => saveSettings(state, { budget });
+export const savedFolder = (state: string): string | undefined => settings(state).folder;
+export const saveFolder = (state: string, folder: string | undefined) => saveSettings(state, { folder });
 
 /**
  * Where a dry run keeps the plan it read from YNAB, so the import after it makes exactly what was shown and needs the
@@ -73,12 +103,20 @@ export function savePlan(state: string, plan: unknown): string {
 /** A budget path as the storage names it (/YNAB/Name~1234.ynab4), rather than a budget's name. */
 export const isBudgetPath = (text: string) => text.startsWith('/') && /\.ynab4\/?$/i.test(text);
 
+/** What is said after a write to a folder: whether it has been uploaded can't be known from here. */
+export const savedToWords = (folder: string) =>
+  `Saved to the folder ${folder}. An app that syncs it uploads it from there: this can’t tell when that is done.`;
+
 export async function listBudgets(budgets: Budgets) {
   const found = await budgets.find();
   if (found.problem && !found.choices.length)
     throw new Error(problemWords(found.problem) || 'The budgets could not be listed.');
   return found.choices.filter((c) => c.kind === 'budget');
 }
+
+/** Whether the budget at `path` is one of this storage's. */
+export const hasBudget = async (budgets: Budgets, path: string) =>
+  (await listBudgets(budgets)).some((b) => b.path.toLowerCase() === path.toLowerCase());
 
 /** The budget a name or path means: a path as it is, a name by the budgets there are (case ignored). */
 export async function budgetNamed(budgets: Budgets, text: string): Promise<string> {
@@ -95,17 +133,27 @@ export async function budgetNamed(budgets: Budgets, text: string): Promise<strin
   );
 }
 
-/** Which budget a command is for: the one named, the one picked with `use`, else the only one. */
-export async function whichBudget(budgets: Budgets, named: string | undefined, state: string): Promise<string> {
+/**
+ * Which budget a command is for: the one named, the one picked with `use`, else the only one. In a folder given for this
+ * command alone, while another is remembered, the one picked counts only if it is there too.
+ */
+export async function whichBudget(
+  budgets: Budgets,
+  named: string | undefined,
+  state: string,
+  folder?: string,
+): Promise<string> {
   if (named !== undefined) return budgetNamed(budgets, named);
   const saved = savedBudget(state);
-  if (saved) return saved;
+  const kept = savedFolder(state);
+  const elsewhere = kept !== undefined && folder !== kept;
+  if (saved && (!elsewhere || (await hasBudget(budgets, saved)))) return saved;
   const all = await listBudgets(budgets);
   if (all.length === 1) return all[0].path;
   if (!all.length)
     throw new Error(`There is no budget yet. Make one: ${RUN} create-budget "<name>" --currency <ISO code>`);
   throw new Error(
-    `There are ${all.length} budgets: ${all.map((b) => b.name).join(', ')}. Pick one: ${RUN} use "<name>"`,
+    `There are ${all.length} budgets: ${all.map((b) => b.name).join(', ')}. Pick one: ${elsewhere ? 'add --budget "<name>"' : `${RUN} use "<name>"`}`,
   );
 }
 

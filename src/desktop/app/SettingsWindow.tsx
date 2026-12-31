@@ -21,6 +21,7 @@ import { download } from '../ui/download';
 import { navigate } from '../ui/router';
 import { FieldSelect, FormatFields } from './FormatFields';
 import { keptTour, markTour } from './import-tour-store';
+import { slideCurrent } from '../ui/sliding';
 
 type Backups = Awaited<ReturnType<ReturnType<typeof useOpenBudget>['backups']>>;
 
@@ -122,7 +123,7 @@ export function SettingsWindow({
   return (
     <Dialog title="Settings" width={940} className="dd-settings" onClose={onClose}>
       <div className="dd-settings-parts">
-        <nav className="dd-settings-nav" aria-label="Settings sections">
+        <nav ref={slideCurrent} className="dd-settings-nav" aria-label="Settings sections">
           <SearchField label="Search settings" placeholder="Search" value={find} onChange={search} />
           {SETTINGS_GROUPS.map((group) => (
             <div key={group[0].id} className="dd-settings-group">

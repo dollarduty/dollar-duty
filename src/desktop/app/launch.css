@@ -192,6 +192,16 @@
   color: var(--d-neg-fg);
 }
 
+/* Whose numbers a new budget follows: the rows' switch's tray across the form, with words, as the target editor's. */
+.dd-rows-control.dd-rules-switch {
+  margin: 0;
+}
+.dd-rows-control.dd-rules-switch button {
+  flex: 1 1 0;
+  width: auto;
+  color: var(--d-text);
+}
+
 /* New Budget and the import's steps: the heading over a hairline from edge to edge, then the fields and the buttons at the end. */
 .dd-launch-form h2 {
   margin: -4px -24px 18px;

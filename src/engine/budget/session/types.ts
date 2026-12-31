@@ -462,9 +462,10 @@ export interface Budgets {
    */
   create(budget: NewBudget & { name: string; rules?: Rules; look?: NumberLook }): Promise<string>;
   /**
-   * The rules a new budget is made on, which nobody is asked: the open budget's, so a YNAB 4 user's next one is on YNAB 4's
-   * too, and new YNAB's with none open. `at` is the budget in use where none is open (the command line's). Read from its own file, as this device may not have synced it yet and
-   * the rules are for good. Rejects when that can't be read.
+   * The rules a new budget is made on when the person hasn't picked: YNAB 4's, unless the person already has a budget on new
+   * YNAB's (one imported from there), in the YNAB folder or open. `at` is the budget in use where none is open (the command
+   * line's). Read from the budgets' own files, as this device may not have synced them yet and the rules are for good.
+   * Rejects when they can't be read.
    */
   newBudgetRules(at?: string): Promise<Rules>;
   /**

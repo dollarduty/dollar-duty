@@ -30,6 +30,7 @@ import { REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportShell } from './ReportShell';
 import { SheenDefs, sheenFill, sheenUid } from './Sheen';
 import { useRtl } from './TrendsReport';
+import { slidePressed } from '../ui/sliding';
 
 type ChartPoint = { month: string; days: number };
 const AOM_COLORS = { area: 'var(--dd-aom-area)' };
@@ -98,7 +99,7 @@ export function AgeOfMoneyReport() {
               </div>
               {data.windows.length > 0 && (
                 // biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset
-                <div className="dd-rows-control dd-aom-windows" role="group" aria-label="Timeframe">
+                <div className="dd-rows-control dd-aom-windows" ref={slidePressed} role="group" aria-label="Timeframe">
                   {data.windows.map((w) => (
                     <button
                       key={w.id}

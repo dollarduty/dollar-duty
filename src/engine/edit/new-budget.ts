@@ -8,16 +8,25 @@ import type { Formats } from './formats';
 /** What was chosen last time, kept on this device (`Device.settings`). */
 export const NEW_BUDGET_CHOICES = {
   name: 'new-budget',
-  defaults: { type: '', currencyLocale: '', dateLocale: '', look: {} as Partial<Formats['look']> },
+  // `rules` is named though unset, as only the keys named here are read back (engine/prefs).
+  defaults: { type: '', currencyLocale: '', dateLocale: '', look: {}, rules: undefined } as {
+    type: string;
+    currencyLocale: string;
+    dateLocale: string;
+    look: Partial<Formats['look']>;
+    rules?: string;
+  },
 };
 
 export interface NewBudgetChoices extends Formats {
   type: BudgetType;
+  /** Whose numbers, once the person has picked: until then the form shows Budgets.newBudgetRules's answer. */
+  rules?: Rules;
 }
 
 /** The choices to start from: the last ones, when YNAB 4 still has them, else the culture nearest `language`. */
 export function newBudgetChoices(
-  saved: { type: string; currencyLocale: string; dateLocale: string; look?: unknown },
+  saved: { type: string; currencyLocale: string; dateLocale: string; look?: unknown; rules?: string },
   language: string,
 ): NewBudgetChoices {
   const near = desktopCultureFor(language).name;
@@ -28,6 +37,7 @@ export function newBudgetChoices(
     currencyLocale,
     look: (known && readLook(saved.look)) || lookOfCulture(currencyLocale),
     dateLocale: saved.dateLocale && desktopCulture(saved.dateLocale) ? saved.dateLocale : near,
+    ...((saved.rules === 'ynab4' || saved.rules === 'nynab') && { rules: saved.rules }),
   };
 }
 
@@ -41,7 +51,7 @@ export const STARTER_CATEGORIES: NonNullable<NewBudget['categories']> = [
   ['Wants', ['🍽️ Dining out', '🍿 Entertainment', '🏝️ Vacation', '❗️ Stuff I forgot to plan for']],
 ];
 
-/** What New Budget makes: the name and formats chosen, on `rules` (Budgets.newBudgetRules), with the categories every one starts with. */
+/** What New Budget makes: the name and formats chosen, on `rules`, with the categories every one starts with. */
 export const newBudget = (name: string, formats: Formats, rules: Rules) => ({
   ...formats,
   type: 'Personal' as const,
@@ -50,6 +60,6 @@ export const newBudget = (name: string, formats: Formats, rules: Rules) => ({
   rules,
 });
 
-/** The budget made for someone who asked for one and has none (Budgets.start), so on new YNAB's rules, as New Budget with none open. */
+/** The budget made for someone who asked for one and has none (Budgets.start), so on YNAB 4's rules, as New Budget with no other budget. */
 export const starterBudget = (saved: Parameters<typeof newBudgetChoices>[0], language: string) =>
-  newBudget(STARTER_NAME, newBudgetChoices(saved, language), 'nynab');
+  newBudget(STARTER_NAME, newBudgetChoices(saved, language), 'ynab4');

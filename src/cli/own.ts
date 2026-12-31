@@ -4,18 +4,31 @@ import { readFileSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { createNodeEnv } from '../adapters/node';
-import { guide, newBudgetSettings, pluginGuide, prepareImport, readImport, readYnabPlan } from '../engine/agent';
+import {
+  guide,
+  newBudgetSettings,
+  pluginGuide,
+  prepareImport,
+  readImport,
+  readYnabPlan,
+  rulesOf,
+} from '../engine/agent';
 import { dayAt } from '../engine/budget/model';
 import { type Options, required } from './args';
 import { readClipboard, tokenFrom } from './clipboard';
+import { dropboxFolder } from './folder';
 import {
   budgetNamed,
+  hasBudget,
   hostFor,
   listBudgets,
   type NodeFetch,
   savedBudget,
+  savedFolder,
   savedPlanFile,
+  savedToWords,
   saveBudget,
+  saveFolder,
   savePlan,
 } from './host';
 import { pluginFiles, pluginFolder } from './plugins';
@@ -29,7 +42,10 @@ export interface Session {
   rest: string[];
   options: Options;
   state: string;
+  /** The budget folder this command works on: --folder's, or the remembered one. Without it, Dropbox. */
   folder?: string;
+  /** Said by setup when --folder was taken to mean another folder than the one typed. */
+  note?: string;
   fetch?: NodeFetch;
   json: boolean;
   dryRun: boolean;
@@ -63,8 +79,51 @@ function appKey(options: Options): string {
   return key;
 }
 
+/**
+ * After a sign-in, commands go back to Dropbox from a remembered folder. The budget picked in the folder stays picked only
+ * when Dropbox has it too.
+ */
+async function backToDropbox({ state, fetch, out }: Session): Promise<void> {
+  const folder = savedFolder(state);
+  if (folder === undefined) return;
+  saveFolder(state, undefined);
+  const current = savedBudget(state);
+  if (current) {
+    let there = false;
+    try {
+      there = await hasBudget(hostFor({ state, fetch }).budgets, current);
+    } catch {
+      // Dropbox could not be listed: the budget is forgotten, to be picked again.
+    }
+    if (!there) saveBudget(state, undefined);
+  }
+  out(`Commands now use Dropbox, not the folder ${folder}.`);
+}
+
+/**
+ * Keeps `path` as the budget commands use. False, keeping nothing, when it is in a folder given for this command alone
+ * while another is remembered.
+ */
+function pick({ state, folder }: Session, path: string): boolean {
+  const kept = savedFolder(state);
+  if (kept !== undefined && folder !== kept) return false;
+  saveBudget(state, path);
+  return true;
+}
+
+const picked = (session: Session, path: string) =>
+  pick(session, path)
+    ? 'Commands now use it.'
+    : `It is in ${session.folder}, given for this command only: commands still use ${savedFolder(session.state)}.`;
+
 /** Signs in; false when it only printed the page to open, and the person's code is still to come. */
-async function signIn({ command, options, state, fetch, json, out }: Session): Promise<boolean> {
+async function signIn(session: Session): Promise<boolean> {
+  const done = await signInToDropbox(session);
+  if (done) await backToDropbox(session);
+  return done;
+}
+
+async function signInToDropbox({ command, options, state, fetch, json, out }: Session): Promise<boolean> {
   const { dropbox: signing } = createNodeEnv({ state: resolve(state), fetch });
   if (options.start || (options.finish === undefined && !options.paste && browserIsElsewhere())) {
     const url = await startSignIn({ dropbox: signing, appKey: appKey(options), state });
@@ -96,17 +155,31 @@ async function signIn({ command, options, state, fetch, json, out }: Session): P
 }
 
 /**
- * `duty setup`: signs in to Dropbox when it isn't, gives the
- * assistants on this computer the skill, and says what is next. Safe to run again: each step it finds done is skipped.
- * When the person's browser is on another computer it stops after printing the page to open; --finish <code> does the rest.
+ * `duty setup`: signs in to Dropbox when it isn't, or with --folder takes a budget folder on this disk and remembers it;
+ * gives the assistants on this computer the skill, and says what is next. Safe to run again: each step it finds done is
+ * skipped. When the person's browser is on another computer it stops after printing the page to open; --finish <code>
+ * does the rest.
  */
 async function setup(session: Session): Promise<void> {
-  const { state, folder, fetch, out } = session;
+  const { options, state, fetch, out } = session;
   const tooOld = nodeProblem();
   if (tooOld) throw new Error(tooOld);
+  const kept = savedFolder(state);
+  // Asking to sign in is asking for Dropbox, whatever folder is remembered.
+  const signingIn = Boolean(options.start || options.paste) || options.finish !== undefined;
+  let folder: string | undefined;
+  if (options.folder === true) {
+    const found = dropboxFolder();
+    folder = found.folder;
+    out(`Found your ${found.account} Dropbox folder: ${folder}`);
+  } else if (options.folder !== undefined) {
+    folder = session.folder;
+    if (session.note) out(session.note);
+  } else if (!signingIn) folder = kept;
   if (folder === undefined) {
     const { dropbox } = createNodeEnv({ state: resolve(state) });
-    if (dropbox.signedIn()) out(`Signed in to Dropbox as ${await dropbox.email()}.`);
+    if (dropbox.signedIn() && !(signingIn && kept !== undefined))
+      out(`Signed in to Dropbox as ${await dropbox.email()}.`);
     else if (!(await signIn(session))) return;
   }
   const homes = skillHomes();
@@ -117,8 +190,23 @@ async function setup(session: Session): Promise<void> {
       : `No Claude Code or Codex found; for another assistant, give it the text of: ${RUN} skill`,
   );
   const { budgets } = hostFor({ state, folder, fetch });
+  // Not `kept`, when the sign-in above has cleared it.
+  const before = savedFolder(state);
+  if (folder !== undefined) {
+    saveFolder(state, folder);
+    out(
+      folder === before
+        ? `Commands use the budget folder ${folder}. For another folder: ${RUN} setup --folder <dir>. For Dropbox: ${RUN} sign-in`
+        : `Commands now use the budget folder ${folder}, with no --folder needed. Let it finish syncing before you first use the budget from another computer.`,
+    );
+  }
   const all = await listBudgets(budgets);
-  const current = savedBudget(state);
+  let current = savedBudget(state);
+  // A budget picked in another storage and not in this one would leave every command looking for it.
+  if (current && folder !== before && !(await hasBudget(budgets, current))) {
+    saveBudget(state, undefined);
+    current = null;
+  }
   if (!all.length)
     out(
       `No budgets yet. Next: ${RUN} guide, then bring one over from nYNAB or Actual Budget (import), or start one: ${RUN} create-budget "<name>" --currency <ISO code>`,
@@ -199,11 +287,15 @@ async function importBudget(session: Session): Promise<void> {
   const { budgets } = hostFor({ state, folder, fetch: session.fetch });
   const made = await budgets.importBudget(source);
   rmSync(savedPlanFile(state), { force: true });
-  saveBudget(state, made);
+  const now = picked(session, made);
   out(
     json
-      ? asJson({ ...preview, path: made })
-      : `Imported to ${made}. Commands now use it. Nothing changed in ${preview.from}.\n${preview.summary}`,
+      ? asJson({ ...preview, path: made, ...(folder !== undefined && { savedTo: folder }) })
+      : [
+          `Imported to ${made}. ${now} Nothing changed in ${preview.from}.`,
+          ...(folder === undefined ? [] : [savedToWords(folder)]),
+          preview.summary,
+        ].join('\n'),
   );
 }
 
@@ -225,14 +317,15 @@ async function budgets({ state, folder, fetch, json, out }: Session): Promise<vo
     );
 }
 
-async function use({ rest, state, folder, fetch, out }: Session): Promise<void> {
+async function use(session: Session): Promise<void> {
+  const { rest, state, folder, fetch, out } = session;
   const name = required(rest.join(' ').trim(), 'budget name');
   const path = await budgetNamed(hostFor({ state, folder, fetch }).budgets, name);
-  saveBudget(state, path);
-  out(`Commands now use ${path}.`);
+  out(pick(session, path) ? `Commands now use ${path}.` : `Not changed. ${path}: ${picked(session, path)}`);
 }
 
-async function createBudget({ rest, options, state, folder, fetch, json, dryRun, out }: Session): Promise<void> {
+async function createBudget(session: Session): Promise<void> {
+  const { rest, options, state, folder, fetch, json, dryRun, out } = session;
   const { budgets: here } = hostFor({ state, folder, fetch });
   const name = required(rest.join(' ').trim(), 'name for the new budget');
   if (options.type !== undefined)
@@ -243,21 +336,26 @@ async function createBudget({ rest, options, state, folder, fetch, json, dryRun,
     language: Intl.DateTimeFormat().resolvedOptions().locale,
     ...(options.currency !== undefined && { currency: String(options.currency) }),
   });
-  // On the numbers of the budget the commands use, while it is still there; new YNAB's with none, as in the app.
+  // The rules asked for; else YNAB 4's, or new YNAB's when a budget here is on them, as in the app.
   const current = savedBudget(state);
   const inUse = current && (await listBudgets(here)).some((b) => b.path === current) ? current : '';
-  const rules = await here.newBudgetRules(inUse);
+  const asked = textOf(options, 'rules');
+  const rules = asked === undefined ? await here.newBudgetRules(inUse) : rulesOf(asked);
   const about = `${rules === 'nynab' ? 'nYNAB’s' : 'YNAB4’s'} numbers, money as ${settings.currencyLocale}, dates as ${settings.dateLocale}`;
   if (dryRun) {
     out(`Dry run: would create the budget “${name}” (${about}). Nothing written.`);
     return;
   }
   const path = await here.create({ name, ...settings, rules });
-  saveBudget(state, path);
+  const now = picked(session, path);
+  const { currencyLocale, dateLocale } = settings;
   out(
     json
-      ? asJson({ path, rules, currencyLocale: settings.currencyLocale, dateLocale: settings.dateLocale })
-      : `Created the budget “${name}” at ${path} (${about}). Commands now use it.`,
+      ? asJson({ path, rules, currencyLocale, dateLocale, ...(folder !== undefined && { savedTo: folder }) })
+      : [
+          `Created the budget “${name}” at ${path} (${about}). ${now}`,
+          ...(folder === undefined ? [] : [savedToWords(folder)]),
+        ].join('\n'),
   );
 }
 

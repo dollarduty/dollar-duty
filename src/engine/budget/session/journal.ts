@@ -6,7 +6,7 @@ import { emptyLog, type Log } from '../changes';
 import type { WaitingLinePayees } from '../view';
 import type { WaitingSettings } from './kept-settings';
 import type { Rules } from '../../core/math';
-import type { Entries } from '../../sync';
+import type { Entries, Reached } from '../../sync';
 import { type KeyValue, readJSON as readFrom } from '../../kv';
 
 /** The part of localStorage the store uses. */
@@ -164,6 +164,8 @@ export interface KnownDevice {
   joining?: string;
   /** The claim this browser holds on the device it took back (sync/adopt.ts); none for one it registered. */
   claim?: number;
+  /** How far the device's own changes had reached the folder at the last sync: an older folder is not written to (sync/exchange.ts). */
+  reached?: Reached;
   /** The person chose that this browser is a new device, so it registers without asking. */
   isNew?: boolean;
 }
@@ -185,17 +187,32 @@ export function deviceIdentity(journal: KeyValue, keyName: string, newGUID: () =
       writeAll({ ...readAll(), [at]: { ...known, joining: guid } });
       return guid;
     },
-    /** Records the device a sync found this browser to be in `at`, and the claim it holds on it when the sync says (it may have taken an idle one over). */
-    remember(at: string, device: { deviceGUID: string; shortDeviceId: string }, held?: number): void {
+    /**
+     * Records the device a sync found this browser to be in `at`, the claim it holds on it when the sync says (it may have
+     * taken an idle one over), and how far its changes reached.
+     */
+    remember(
+      at: string,
+      device: { deviceGUID: string; shortDeviceId: string },
+      held?: number,
+      reached?: Reached,
+    ): void {
       const known = readAll()[at] ?? {};
       const claim = held ?? (known.deviceGUID === device.deviceGUID ? known.claim : undefined);
       writeAll({
         ...readAll(),
-        [at]: { deviceGUID: device.deviceGUID, shortDeviceId: device.shortDeviceId, ...(claim ? { claim } : {}) },
+        [at]: {
+          deviceGUID: device.deviceGUID,
+          shortDeviceId: device.shortDeviceId,
+          ...(claim ? { claim } : {}),
+          ...(reached && { reached }),
+        },
       });
     },
     /** The claim this browser holds on its device in `at`, if it took the device back. */
     claim: (at: string): number | undefined => readAll()[at]?.claim,
+    /** How far its device's changes had reached the folder at the last sync of `at`; none before one that kept it. */
+    reached: (at: string): Reached | undefined => readAll()[at]?.reached,
     /** Whether a browser with no device in `at` must ask the person before it registers. */
     asks: (at: string): boolean => !readAll()[at]?.deviceGUID && !readAll()[at]?.isNew,
     /** This browser is the device it took back in `at`. */

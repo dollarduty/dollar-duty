@@ -19,10 +19,7 @@ export function groupBoxPicks(state: 'all' | 'some' | 'none'): boolean {
   return state === 'none';
 }
 
-/**
- * Where a category is picked from: its name, its Budgeted figure, its Available pill, or a checkbox. Its menu's Target…
- * always opens the inspector, and takes the focus to it (BudgetPage inspect).
- */
+/** Where a category is picked from: its name, its Budgeted figure, its Available pill, or a checkbox. */
 export type PickedFrom = 'name' | 'figure' | 'available' | 'box';
 
 /**

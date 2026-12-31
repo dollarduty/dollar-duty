@@ -1,5 +1,5 @@
-// The register's toolbar: Add Transaction, what acts on the ticked rows, the filters, what the register asks about, the
-// account's own actions, Import and View.
+// The register's toolbar: Add Transaction, what acts on the ticked rows, what the register asks about, the account's own
+// actions, Import, View (where the filters are chosen) and the search.
 import { type ReactNode, useMemo } from 'react';
 import type { Account, Transaction } from '../../engine/budget/model';
 import { cardPayment } from '../../engine/budget/plan';
@@ -11,7 +11,6 @@ import { attentionLabel, NEEDS_CATEGORY, TO_APPROVE } from '../model/attention';
 import { SearchBox } from '../ui/SearchBox';
 import { Button, Icon, Stack, Text } from '../kit';
 import type { useRegisterColumns } from './columns';
-import { FilterButton } from './FilterBar';
 import { RegisterMenu } from './RegisterMenu';
 import { SelectionMenu } from './SelectionMenu';
 import { useImport } from './use-import';
@@ -69,16 +68,6 @@ export function RegisterTools({
       {chosen.length > 0 && (
         <SelectionMenu chosen={chosen} accountId={accountId} keep={keep} onClear={onClearSelection} />
       )}
-      <FilterButton
-        accountId={accountId}
-        range={filter.months}
-        onRange={filter.setMonths}
-        onTerm={filter.toggle}
-        isOn={filter.isOn}
-        onStart={(t) => filter.typeIn(t)}
-        dateOpen={filter.dateOpen}
-        onDateOpen={filter.setDateOpen}
-      />
       {list.hiding && (
         <Chip clear="Show reconciled transactions" onClear={() => setSettings({ ...settings, reconciled: true })}>
           Reconciled hidden

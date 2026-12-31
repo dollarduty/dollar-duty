@@ -559,9 +559,6 @@ function RegisterSkeleton() {
           <Button variant="primary" style={{ marginRight: 6 }}>
             <Icon name="add" size={10} style={{ marginRight: 4 }} /> Add Transaction
           </Button>
-          <Button variant="bare" className="dd-tool">
-            <Icon name="filter" size={16} /> Filter
-          </Button>
           <Stack style={{ flex: 1 }} />
           {!all && (
             <Button variant="bare" className="dd-tool">

@@ -12,14 +12,12 @@ export const freshStartWords = 'Make a fresh start…';
 /** Hide amounts' words, in the account's menu: ticked while the figures are hidden, as YNAB's toggles. */
 export const amountsWords = 'Hide amounts';
 
-/** The budget's words, the same in its buttons and the categories' menus. */
+/** The budget's words, the same in its buttons and its menus. */
 export const budgetWords = {
   /** The panel beside the months with a category's figures and target (Inspector.tsx). */
   inspector: 'Inspector',
   /** Opens the new group's field: "…" as a command that asks for more does. */
   addGroup: 'Add group…',
-  /** The group menu's way to the new category's field, worded as Add group is. */
-  addCategory: 'Add category…',
   /** The ⊕ after a group's name, named for the group so a screen reader and its tooltip say where the category goes. */
   addCategoryTo: (group: string) => `Add category to ${group}`,
 };

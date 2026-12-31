@@ -1490,8 +1490,21 @@ table.dd-budget tr.dd-empty-row > :is(td, th) {
   background: var(--d-page);
 }
 
-/* A name's chevron and a group's +: Actual's bare buttons, hidden until the row is hovered (or the button has keyboard
-   focus, or its menu is open), then the kit's state layer under the pointer so each reads as a button: the quiet
+/* A name that opens its card (CategoryNames EditName): underlined under the pointer, as YNAB's. */
+.dd-name-edit {
+  cursor: pointer;
+}
+.dd-name-edit:is(:hover, [aria-expanded='true']) {
+  text-decoration: underline;
+}
+.dd-name-edit:focus-visible {
+  outline: 2px solid var(--d-focus);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* A name's note and a group's +: Actual's bare buttons, hidden until the row is hovered (or the button has keyboard
+   focus, or what it opened is showing), then the kit's state layer under the pointer so each reads as a button: the quiet
    text colour seen through, so it shows on a group's band and on a category's white row, light or dark. */
 table.dd-budget .k-btn-bare.dd-name-btn {
   flex-shrink: 0;
@@ -1505,8 +1518,8 @@ table.dd-budget .k-btn-bare.dd-name-btn[data-focus-visible],
 table.dd-budget .k-btn-bare.dd-name-btn[aria-expanded='true'] {
   opacity: 1;
 }
-/* A name's note (CategoryNames NameNote): shown for good once there is one, as YNAB 4's note icon is; the chevron after
-   it still waits for the hover. */
+/* A name's note (CategoryNames NameNote): shown for good once there is one, as YNAB 4's note icon is; a group's + still
+   waits for the hover. */
 table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   opacity: 1;
 }
@@ -2005,18 +2018,6 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: var(--d-accent);
-}
-/* In light an empty box is a soft grey outline, so it does not compete with the name beside it. High contrast keeps the
-   system's own box. */
-@media not (forced-colors: active) {
-  :root:not([data-theme='dark']) .dd-pick:not(:checked, :indeterminate) {
-    appearance: none;
-    box-sizing: border-box;
-    border: 1px solid color-mix(in oklab, var(--d-chip-line) 80%, var(--d-text));
-    border-radius: 3px;
-    background: var(--d-card);
-  }
 }
 /* The picked categories' names in the inspector, over what they add up to. */
 .dd-insp-names {

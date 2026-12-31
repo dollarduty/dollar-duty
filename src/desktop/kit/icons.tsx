@@ -1,5 +1,6 @@
 // The desktop's icons: simple line glyphs on a 24-unit grid, drawn in currentColor so they take the text's colour (and
-// the system's in forced colours). Our own drawings, so nothing here is borrowed.
+// the system's in forced colours). Our own drawings, so nothing here is borrowed. A part with an `i-` class is one that
+// moves while the icon plays (ui/play-icon.ts; kit.css, [data-play]).
 import type { CSSProperties, ReactNode } from 'react';
 
 const GLYPHS = {
@@ -26,7 +27,7 @@ const GLYPHS = {
   ),
   search: (
     <>
-      <circle cx="11" cy="11" r="7" />
+      <circle className="i-lens" cx="11" cy="11" r="7" />
       <path d="M20.5 20.5l-4.5-4.5" />
     </>
   ),
@@ -44,7 +45,9 @@ const GLYPHS = {
   budget: (
     <>
       <rect x="3" y="6" width="18" height="14" rx="2.5" />
-      <path d="M3 10h18M16 15h2M7 3.5h10" />
+      <path d="M3 10h18" />
+      <path className="i-clasp" d="M16 15h2" />
+      <path className="i-note" d="M7 3.5h10" />
     </>
   ),
   // A folder and a tick: Open a budget's folders, and the budget that is open.
@@ -54,15 +57,17 @@ const GLYPHS = {
   check: <path d="M5 12.5l4.5 4.5L19 7.5" />,
   payees: (
     <>
-      <circle cx="9" cy="8" r="3.5" />
-      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M16 4.6a3.5 3.5 0 010 6.8M18 14.4c2.1.7 3.5 2.6 3.5 5.6" />
+      <circle className="i-head" cx="9" cy="8" r="3.5" />
+      <path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6M18 14.4c2.1.7 3.5 2.6 3.5 5.6" />
+      <path className="i-head i-second" d="M16 4.6a3.5 3.5 0 010 6.8" />
     </>
   ),
   // A bank card: All accounts, in the sidebar.
   accounts: (
     <>
       <rect x="2.5" y="5" width="19" height="14" rx="2.5" />
-      <path d="M2.5 9.5h19M6.5 15h4" />
+      <path d="M2.5 9.5h19" />
+      <path className="i-number" d="M6.5 15h4" />
     </>
   ),
   trash: <path d="M4 7h16M9.5 7V4h5v3M6 7l1 13h10l1-13M10 11v5M14 11v5" />,
@@ -72,7 +77,14 @@ const GLYPHS = {
       <path d="M11 18.5h2" />
     </>
   ),
-  reports: <path d="M4 20h16M7 16v-5M12 16V5M17 16V9" />,
+  reports: (
+    <>
+      <path d="M4 20h16" />
+      <path className="i-bar" d="M7 16v-5" />
+      <path className="i-bar i-second" d="M12 16V5" />
+      <path className="i-bar i-third" d="M17 16V9" />
+    </>
+  ),
   filter: <path d="M4 5h16l-6 7.5V19l-4 1.5v-8z" />,
   // The funnel with a plus: the budget's views menu, which makes views as well as choosing them.
   'filter-plus': <path d="M12.5 5H3l6 7.5V19l4-1.5v-5l2-2.5M18.5 3v7M15 6.5h7" />,
@@ -103,7 +115,8 @@ const GLYPHS = {
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2.5" />
-      <path d="M3 10h18M8 3v4M16 3v4" />
+      <path className="i-page" d="M3 10h18" />
+      <path className="i-rings" d="M8 3v4M16 3v4" />
     </>
   ),
   // An eye, and the same eye struck through: the figures' show and hide (Titlebar's amounts button).

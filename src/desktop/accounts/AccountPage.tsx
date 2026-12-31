@@ -3,7 +3,7 @@
 // A cell is typed into in place (one field, one change: model/register.ts); Add New opens Actual's new-transaction row.
 // An account's register, or with 'all' every open account's. Rows are read a page at a time (OpenBudget.olderRows), the next
 // as the end comes near (ReadAhead), so the register scrolls as one list, as YNAB 4's does.
-// Search and Filter (YNAB 4's date filter: a range of months) read every transaction (OpenBudget.search); a
+// Search and View's dates (YNAB 4's date filter: a range of months) read every transaction (OpenBudget.search); a
 // category's Activity on the budget opens here with both set.
 import { type ComponentProps, type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
 import type { Change } from '../../engine/budget/changes';
@@ -63,7 +63,7 @@ export function AccountPage({ accountId, search = '', months, txn, loanChart, sc
   // A loan's payoff (LoanPanel.tsx), docked beside the register as the budget's inspector is. Offered on a loan's account type, or any account with loan details.
   const isLoan = !!account && isLoanAccount(account, view.loans);
   const [loanAsked, setLoanAsked] = useState(0);
-  const filter = useRegisterFilter(accountId, search, months);
+  const filter = useRegisterFilter(accountId, search, months, txn);
   const newRow = useNewRow(accountId);
   const [sort, setSort] = useRegisterSort(accountId);
   const columnChoice = useRegisterColumns(accountId);

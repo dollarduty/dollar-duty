@@ -1,9 +1,9 @@
 // New YNAB's inspector, in the side panel at the budget page's reading end (ui/SidePanel.tsx): with a category
 // selected, what its Available is made of and its Target card, to create, edit, snooze or remove the target; with none,
 // the month's targets, those still short listed to pick from. Its width comes out of the page's, so the months that fit
-// are counted without it (BudgetPage measures the page beside it). Opened from the inspector button over the names, by clicking a category's
-// name, or from a category's menu (Target…); ✕ or Escape shuts it. Targets are kept beside the budget, never in YNAB 4's
-// files (engine/sync/entries-file.ts), so YNAB 4 shows none of this.
+// are counted without it (BudgetPage measures the page beside it). Opened from the inspector button over the names, or by
+// clicking a category's name; ✕ or Escape shuts it. Targets are kept beside the budget, never in YNAB 4's files
+// (engine/sync/entries-file.ts), so YNAB 4 shows none of this.
 import { createContext, type ReactNode, useContext, useRef, useState } from 'react';
 import {
   addMonths,
@@ -63,25 +63,24 @@ import { Button, Confirm, MoneyField, Select, Stack, Text } from '../kit';
 import { SidePanel } from '../ui/SidePanel';
 import { failureWords } from '../model/sync-note';
 import { UNCATEGORIZED_GROUP_NAME } from './uncategorized';
+import { slidePressed } from '../ui/sliding';
 
 /**
- * The categories picked, in the order picked (model/selection.ts), and how a row picks: `inspect` one alone (a click on
- * its name, its menu's Target…), `pick` adds or takes away some (the checkboxes) (CategoryTable, CategoryNames).
+ * The categories picked, in the order picked (model/selection.ts), and how a row picks: `select` one alone (a click on
+ * its name), `pick` adds or takes away some (the checkboxes) (CategoryTable, CategoryNames).
  */
 export const InspectContext = createContext<{
-  /** Picks one alone and takes the focus to the inspector (its menu's Target…). */
-  inspect: (categoryId: string) => void;
   /** Picks one alone and leaves the focus where it is: a click on its name, its Budgeted figure or its Available. Only
    * a name's click opens a shut inspector (picksOpenInspector). */
   select: (categoryId: string, from: PickedFrom) => void;
   pick: (categoryIds: readonly string[], on: boolean) => void;
   /** What to ask before hiding a category or group that still holds money in the month the inspector reads; null when nothing. */
   asksHide: (what: Parameters<typeof hideOffer>[2]) => HideOffer | null;
-}>({ inspect: () => {}, select: () => {}, pick: () => {}, asksHide: () => null });
+}>({ select: () => {}, pick: () => {}, asksHide: () => null });
 export const useInspect = () => useContext(InspectContext);
 /**
- * What is picked, and the month the inspector reads, whose Budgeted field a click on a name opens. Apart from the ways to
- * pick, which never change: every cell has those, and a pick would redraw them all. The groups read this one, and tell
+ * What is picked, and the month the inspector reads, whose Budgeted field a click beside a name opens. Apart from the ways
+ * to pick, which never change: every cell has those, and a pick would redraw them all. The groups read this one, and tell
  * each row its own part of it.
  */
 export const PickedContext = createContext<{ selected: readonly string[]; month?: string }>({ selected: [] });
@@ -800,7 +799,12 @@ function TargetEditor({
     >
       <CardTitle icon="target">{target ? 'Edit target' : 'Create target'}</CardTitle>
       {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, not a form's fieldset */}
-      <div className="dd-rows-control dd-rows-tray dd-target-often" role="group" aria-label="How often">
+      <div
+        className="dd-rows-control dd-rows-tray dd-target-often"
+        ref={slidePressed}
+        role="group"
+        aria-label="How often"
+      >
         {OFTEN.map(([every, label]) => (
           <button
             key={every}

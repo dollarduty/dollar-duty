@@ -233,6 +233,81 @@ describe('what it asks about', () => {
   });
 });
 
+describe('the filters', () => {
+  const view = () => click(button(/^\s*View\s*$/));
+  const chips = (group: string) => [
+    ...document.querySelectorAll<HTMLButtonElement>(`[role="group"][aria-label="${group}"] button`),
+  ];
+  const panel = () => document.querySelector('[role="dialog"][aria-label="View"]');
+
+  it('are chosen in View: each state saying how many it finds, and each flag, on and off', async () => {
+    await open(FEW.map((e) => (e.entityId === 'T2' ? { ...e, flag: 'Red' } : e)));
+    await view();
+    expect(chips('Show only').map((c) => c.textContent)).toEqual([
+      'Uncleared3',
+      'Cleared1',
+      'Reconciled0',
+      'To approve1',
+      'Needs a category0',
+    ]);
+    await click(chips('Show only')[1]);
+    expect(ids()).toEqual(['T3']);
+    expect(chips('Show only')[1].getAttribute('aria-pressed')).toBe('true');
+    await click(chips('Show only')[1]);
+    expect(ids()).toHaveLength(4);
+    await click(chips('Flag').find((c) => c.textContent?.startsWith('Red')));
+    expect(ids()).toEqual(['T2']);
+  });
+
+  it('open View from the date’s chip, to change the dates there', async () => {
+    host = await openPage(
+      FEW,
+      createElement(AccountPage, {
+        accountId: 'CHK',
+        months: { from: '2026-10', to: '2026-10' },
+        loanChart: () => null,
+        scheduleEditor: () => null,
+      }),
+    );
+    expect(panel()).toBeNull();
+    await click(host.querySelector('button[title^="Change the filter: Date"]'));
+    expect(panel()).not.toBeNull();
+    // Its From and To.
+    expect(panel()?.querySelectorAll('.k-select')).toHaveLength(2);
+  });
+
+  it('are still on after another screen, while a link shows only what it asks for', async () => {
+    let go: (to: { search?: string } | null) => void = () => {};
+    function Screens() {
+      const [at, setAt] = useState<{ search?: string } | null>({});
+      go = setAt;
+      return (
+        at &&
+        createElement(AccountPage, {
+          key: at.search ?? '',
+          accountId: 'CHK',
+          search: at.search,
+          loanChart: () => null,
+          scheduleEditor: () => null,
+        })
+      );
+    }
+    const goTo = async (to: { search?: string } | null) => {
+      await act(() => go(to));
+      await settle();
+    };
+    host = await openPage(FEW, createElement(Screens));
+    await click(button(/to approve/));
+    expect(ids()).toEqual(['T1']);
+    await goTo(null);
+    expect(ids()).toEqual([]);
+    await goTo({});
+    expect(ids()).toEqual(['T1']);
+    await goTo({ search: 'Is:Cleared' });
+    expect(ids()).toEqual(['T3']);
+  });
+});
+
 describe('its schedules', () => {
   it('follow the date’s sort', async () => {
     await open([...FEW, schedule('S1', '2026-11-01'), schedule('S2', '2026-12-01')]);

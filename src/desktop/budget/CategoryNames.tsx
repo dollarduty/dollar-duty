@@ -1,8 +1,8 @@
-// The category column of Actual's budget (budget/SidebarCategory, SidebarGroup): a name with a chevron on hover that
-// opens its menu (rename in place, hide or show, delete; a master category also adds a category), and the field a new
+// The category column of Actual's budget (budget/SidebarCategory, SidebarGroup): a name that opens its card when
+// clicked (rename, hide or show, delete; a master category also has a ⊕ to add a category), and the field a new
 // name is typed into. What each sends is the engine's CategoryChange; a name the budget won't take comes back as a
 // notification. Pre-YNAB Debt's names are its accounts', so they are not renamed here.
-import { Fragment, memo, type ReactNode, useContext, useEffect, useId, useRef, useState } from 'react';
+import { Fragment, memo, useContext, useEffect, useId, useRef, useState } from 'react';
 import { css } from '@emotion/css';
 import type { Category, CategoryGroup } from '../../engine/budget/model';
 import {
@@ -14,105 +14,13 @@ import {
 } from '../../engine/budget/changes';
 import { useChange } from '../data/context';
 import type { HideOffer } from '../../engine/edit';
-import { Button, Confirm, Icon, IconButton, Menu, Popover, Tooltip } from '../kit';
+import { Button, Confirm, Icon, IconButton, Popover, Stack, TextField, Tooltip } from '../kit';
 import { NoteEditor } from '../ui/NoteEditor';
 import { matchPieces } from '../model/category-search';
 import { budgetWords } from '../model/menubar';
 import { type NewKind, newNameAfterAdd, newNameCheck, newNameOnLeave, takesCategories } from '../model/new-group';
 import { useInspect } from './Inspector';
 import { SearchFind } from './search-find';
-
-type Item = { name: string; text: string };
-
-/** The chevron and its menu; shown while the row is hovered, as Actual's are (budget.css .dd-name-btn). */
-function NameMenu({
-  label,
-  items,
-  onSelect,
-  children,
-}: {
-  label: string;
-  items: Item[];
-  onSelect: (name: string, at: HTMLElement | null) => void;
-  children?: ReactNode;
-}) {
-  const trigger = useRef<HTMLButtonElement>(null);
-  const [open, setOpen] = useState(false);
-  if (!items.length) return null;
-  return (
-    <>
-      <IconButton
-        ref={trigger}
-        icon="chevron-down"
-        size={10}
-        label={label}
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onPress={() => setOpen(true)}
-        className="dd-name-btn"
-      />
-      <Popover triggerRef={trigger} isOpen={open} onOpenChange={setOpen} placement="bottom start">
-        <Menu
-          items={items}
-          onMenuSelect={(name) => {
-            setOpen(false);
-            // After the menu has closed and handed focus back to the chevron, so a name field can take it.
-            setTimeout(() => onSelect(name, trigger.current), 0);
-          }}
-        />
-      </Popover>
-      {children}
-    </>
-  );
-}
-
-/** A name typed in place: Enter or leaving the field keeps it, Escape gives up. */
-export function NameInput({
-  initial,
-  label,
-  onDone,
-}: {
-  initial: string;
-  label: string;
-  onDone: (name: string | null) => void;
-}) {
-  const done = useRef(false);
-  const end = (name: string | null) => {
-    if (done.current) return;
-    done.current = true;
-    onDone(name);
-  };
-  return (
-    <input
-      // biome-ignore lint/a11y/noAutofocus: the field opens to type the name
-      autoFocus
-      aria-label={label}
-      defaultValue={initial}
-      onFocus={(e) => e.currentTarget.select()}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter') end(e.currentTarget.value);
-        else if (e.key === 'Escape') end(null);
-        else return;
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-      onBlur={(e) => end(e.currentTarget.value)}
-      className={css({
-        font: 'inherit',
-        fontWeight: 'inherit',
-        minWidth: 0,
-        flex: 1,
-        margin: '0 4px',
-        padding: '3px 6px',
-        border: `1px solid var(--d-focus)`,
-        borderRadius: 4,
-        outline: 0,
-        background: 'var(--d-card)',
-        color: 'var(--d-text)',
-      })}
-    />
-  );
-}
 
 /**
  * The field a new group or category is named in, where it will appear: a prompt in it, and Add and Cancel beside it.
@@ -259,6 +167,108 @@ function Found({ name }: { name: string }) {
   ));
 }
 
+/**
+ * A name that opens its card when clicked, as YNAB's does: the name to type over, Hide and Delete, Cancel and OK. Without
+ * `onRename` the name is only shown. A span, not a button, so the row can still be dragged by its name.
+ */
+function EditName({
+  name,
+  note,
+  label,
+  onRename,
+  hideText,
+  onHide,
+  onDelete,
+}: {
+  name: string;
+  note?: string;
+  label: string;
+  onRename?: (name: string) => void;
+  hideText: string;
+  onHide: (at: HTMLElement | null) => void;
+  onDelete?: (at: HTMLElement | null) => void;
+}) {
+  const trigger = useRef<HTMLSpanElement>(null);
+  const [text, setText] = useState<string | null>(null);
+  const close = () => setText(null);
+  const save = () => {
+    if (!text?.trim()) return;
+    close();
+    onRename?.(text);
+  };
+  // After the card has closed and handed focus back to the name, so what comes next can take it.
+  const then = (act: (at: HTMLElement | null) => void) => {
+    close();
+    setTimeout(() => act(trigger.current), 0);
+  };
+  return (
+    <>
+      {/* biome-ignore lint/a11y/useSemanticElements: a button would keep the row from being dragged by its name */}
+      <span
+        ref={trigger}
+        role="button"
+        tabIndex={0}
+        data-name-edit=""
+        aria-haspopup="dialog"
+        aria-expanded={text !== null}
+        className={`${nameText} dd-name-edit`}
+        title={nameTip(name, note)}
+        onClick={(e) => {
+          if (!(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) setText(name);
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          e.preventDefault();
+          if (!e.repeat) e.currentTarget.click();
+        }}
+      >
+        <Found name={name} />
+      </span>
+      {text !== null && (
+        <Popover
+          modal
+          triggerRef={trigger}
+          isOpen
+          onOpenChange={(open) => !open && close()}
+          placement="bottom start"
+          aria-label={`Edit ${name}`}
+          style={{ padding: 12, width: 340 }}
+        >
+          <TextField
+            autoFocus={!!onRename}
+            disabled={!onRename}
+            aria-label={label}
+            autoComplete="off"
+            value={text}
+            onChange={setText}
+            onFocus={(e) => e.currentTarget.select()}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              e.preventDefault();
+              save();
+            }}
+          />
+          <Stack row gap={8} style={{ marginTop: 12 }}>
+            <Button onPress={() => then(onHide)}>{hideText}</Button>
+            {onDelete && (
+              <Button variant="danger" onPress={() => then(onDelete)}>
+                Delete
+              </Button>
+            )}
+            <span style={{ flex: 1 }} />
+            <Button onPress={close}>Cancel</Button>
+            {onRename && (
+              <Button variant="primary" isDisabled={!text.trim()} onPress={save}>
+                OK
+              </Button>
+            )}
+          </Stack>
+        </Popover>
+      )}
+    </>
+  );
+}
+
 /** A hide that waits for an answer about its money, and what it was asked from. */
 type Hiding = { offer: HideOffer; at: HTMLElement };
 
@@ -285,7 +295,7 @@ function HideMoney({
   );
 }
 
-/** Drawn again only for its own category: its note and menu buttons were most of a row's redraw on a step to another month. */
+/** Drawn again only for its own category: its name's buttons were most of a row's redraw on a step to another month. */
 export const CategoryName = memo(function CategoryName({
   category,
   debt,
@@ -296,8 +306,7 @@ export const CategoryName = memo(function CategoryName({
   hidden: boolean;
 }) {
   const change = useChange();
-  const { inspect, asksHide } = useInspect();
-  const [renaming, setRenaming] = useState(false);
+  const { asksHide } = useInspect();
   const [deleting, setDeleting] = useState<HTMLElement | null>(null);
   const [hiding, setHiding] = useState<Hiding | null>(null);
   const hide = (at: HTMLElement | null) => {
@@ -305,40 +314,23 @@ export const CategoryName = memo(function CategoryName({
     if (offer && at) setHiding({ offer, at });
     else change({ editCategory: category.id, set: { hidden: true } });
   };
-  if (renaming)
-    return (
-      <NameInput
-        initial={category.name}
-        label="Category name"
-        onDone={(n) => {
-          setRenaming(false);
-          named(change, category.name, n, (name) => ({ editCategory: category.id, set: { name } }));
-        }}
-      />
-    );
-  const items: Item[] = [
-    // Desktop renames neither a hidden category nor one of Pre-YNAB Debt's.
-    ...(hidden || debt ? [] : [{ name: 'rename', text: 'Rename' }]),
-    { name: 'target', text: 'Target…' },
-    { name: 'hide', text: hidden ? 'Show' : 'Hide' },
-    ...(debt ? [] : [{ name: 'delete', text: 'Delete' }]),
-  ];
   return (
     <>
-      <span className={nameText} title={nameTip(category.name, category.note)}>
-        <Found name={category.name} />
-      </span>
-      {!category.income && <NameNote id={category.id} name={category.name} note={category.note} />}
-      <NameMenu
-        label={`${category.name} menu`}
-        items={items}
-        onSelect={(name, at) => {
-          if (name === 'rename') setRenaming(true);
-          else if (name === 'target') inspect(category.id);
-          else if (name === 'hide') hidden ? change({ editCategory: category.id, set: { hidden: false } }) : hide(at);
-          else if (name === 'delete') setDeleting(at);
-        }}
+      <EditName
+        name={category.name}
+        note={category.note}
+        label="Category name"
+        // Desktop renames neither a hidden category nor one of Pre-YNAB Debt's.
+        onRename={
+          hidden || debt
+            ? undefined
+            : (n) => named(change, category.name, n, (name) => ({ editCategory: category.id, set: { name } }))
+        }
+        hideText={hidden ? 'Show' : 'Hide'}
+        onHide={(at) => (hidden ? change({ editCategory: category.id, set: { hidden: false } }) : hide(at))}
+        onDelete={debt ? undefined : setDeleting}
       />
+      {!category.income && <NameNote id={category.id} name={category.name} note={category.note} />}
       {hiding && <HideMoney {...hiding} onChange={change} onClose={() => setHiding(null)} />}
       {deleting && (
         <Confirm
@@ -367,7 +359,7 @@ export const CategoryName = memo(function CategoryName({
   );
 });
 
-/** A group's name, its menu and its ⊕ (Add category). `onAddCategory` gets what was used, for focus to go back to. */
+/** A group's name and its ⊕ (Add category). `onAddCategory` gets what was used, for focus to go back to. */
 export function GroupName({
   group,
   onAddCategory,
@@ -377,7 +369,6 @@ export function GroupName({
 }) {
   const change = useChange();
   const { asksHide } = useInspect();
-  const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState<HTMLElement | null>(null);
   const [hiding, setHiding] = useState<Hiding | null>(null);
   const hide = (at: HTMLElement | null) => {
@@ -385,44 +376,22 @@ export function GroupName({
     if (offer && at) setHiding({ offer, at });
     else change({ editGroup: group.id, set: { hidden: true } });
   };
-  if (renaming)
-    return (
-      <NameInput
-        initial={group.name}
-        label="Group name"
-        onDone={(n) => {
-          setRenaming(false);
-          named(change, group.name, n, (name) => ({ editGroup: group.id, set: { name } }));
-        }}
-      />
-    );
   const adds = takesCategories(group);
-  const items: Item[] = !adds
-    ? [{ name: 'hide', text: 'Hide' }]
-    : [
-        { name: 'add', text: budgetWords.addCategory },
-        { name: 'rename', text: 'Rename' },
-        { name: 'hide', text: 'Hide' },
-        { name: 'delete', text: 'Delete' },
-      ];
   return (
     <>
-      <span className={nameText} title={nameTip(group.name, group.note)}>
-        <Found name={group.name} />
-      </span>
-      {adds && <NameNote id={group.id} name={group.name} note={group.note} />}
-      <NameMenu
-        label={`${group.name} menu`}
-        items={items}
-        onSelect={(name, at) => {
-          if (name === 'add') onAddCategory(at);
-          else if (name === 'rename') setRenaming(true);
-          else if (name === 'hide') hide(at);
-          else if (name === 'delete') setDeleting(at);
-        }}
+      <EditName
+        name={group.name}
+        note={group.note}
+        label="Group name"
+        onRename={
+          adds ? (n) => named(change, group.name, n, (name) => ({ editGroup: group.id, set: { name } })) : undefined
+        }
+        hideText="Hide"
+        onHide={hide}
+        onDelete={adds ? setDeleting : undefined}
       />
+      {adds && <NameNote id={group.id} name={group.name} note={group.note} />}
       {adds && (
-        // After the menu's chevron, as Actual's (SidebarGroup).
         <IconButton
           icon="add"
           size={12}

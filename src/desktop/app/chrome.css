@@ -292,6 +292,12 @@ textarea,
 /* Everything clickable in the sidebar takes the hand, as YNAB's does. */
 .dd-side a {
   text-decoration: none;
+  /* The state layer's (kit.css), and the chosen page's fill: at once on the link clicked, as it is under the pointer, and
+     fading off the one left. */
+  transition:
+    --d-layer var(--d-dur-quick) var(--d-ease-out),
+    color var(--d-dur-quick) var(--d-ease-out),
+    background-color var(--d-dur-quick) var(--d-ease-out);
 }
 .dd-nav {
   display: flex;

@@ -62,7 +62,8 @@ describe('with a budget already in use', () => {
     await run('accounts');
     expect(await run('import', PLAN, '--name', 'Second')).toMatch(/^Imported to /);
     await run('accounts');
-    await run('create-budget', 'Third');
+    // Second came from nYNAB, so a new one is on nYNAB’s numbers too.
+    expect(await run('create-budget', 'Third')).toContain('nYNAB’s numbers');
     expect(
       budgets()
         .map((n) => n.split('~')[0])

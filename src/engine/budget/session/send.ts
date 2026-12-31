@@ -91,6 +91,7 @@ export async function send(
       friendlyName: ports.deviceName(),
       ask: devices.asks(at),
       claim: devices.claim(at),
+      reached: devices.reached(at),
     };
     // Once per sync, in its first round: a later round only sends what was entered meanwhile.
     const full = round === 0 && ports.fullFiles() ? fullFileStep(read(at), ports.clock()) : null;
@@ -152,8 +153,8 @@ export async function send(
     }
     if (result.published) sent = result;
     for (const { stamp } of result.lost) lost.add(stamp);
-    // Which device this browser is stays known after signing out (E2).
-    devices.remember(at, result.device, result.claim);
+    // Which device this browser is, and how far it got (I4), stay known after signing out (E2).
+    devices.remember(at, result.device, result.claim, result.reached);
     await ports.snapshot(at, [...result.entities.values()]).catch(() => undefined);
     // The backup that comes before the first full file. One that fails is tried again by the next sync; no full file until then.
     const backedUp =

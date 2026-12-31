@@ -20,6 +20,7 @@ import { REPORT_ENTER_EASE, useOpeningEntrance } from './motion';
 import { ReportShell } from './ReportShell';
 import { ReportBar } from './SpendingReport';
 import { useRtl } from './TrendsReport';
+import { TraySwitch } from './TraySwitch';
 
 export interface OutflowOverTimeProps {
   choices: ReportChoices;
@@ -30,6 +31,10 @@ export interface OutflowOverTimeProps {
 }
 
 type ChartPoint = { day: number } & Record<string, number | null>;
+const MODES = [
+  { id: 'daily', label: 'Daily' },
+  { id: 'cumulative', label: 'Cumulative' },
+] as const;
 const MONTH_OPTIONS = Array.from({ length: 12 }, (_, i) => [i + 1, String(i + 1)] as const);
 // Spelt out, not built from the slot, so each name can be checked against reports.css (test/desktop/theme-contrast.test.ts).
 const LINE_COLOURS = [
@@ -200,15 +205,12 @@ export function OutflowOverTimeReport({ choices, filter, filters, go }: OutflowO
                 </div>
               </div>
               <div className="dd-oot-controls">
-                {/* biome-ignore lint/a11y/useSemanticElements: a segmented control, as the budget's rows control, not a form's fieldset */}
-                <div className="dd-rows-control dd-rows-tray dd-spend-lens" role="group" aria-label="Outflow mode">
-                  <button type="button" aria-pressed={!cumulative} onClick={() => setCumulative(false)}>
-                    Daily
-                  </button>
-                  <button type="button" aria-pressed={cumulative} onClick={() => setCumulative(true)}>
-                    Cumulative
-                  </button>
-                </div>
+                <TraySwitch
+                  label="Outflow mode"
+                  options={MODES}
+                  value={cumulative ? 'cumulative' : 'daily'}
+                  onChange={(id) => setCumulative(id === 'cumulative')}
+                />
                 <label className="dd-oot-average">
                   <input type="checkbox" checked={averageOn} onChange={(e) => setAverageOn(e.currentTarget.checked)} />{' '}
                   Average

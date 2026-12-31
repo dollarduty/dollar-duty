@@ -73,7 +73,7 @@ export function SidePanel({
   const w = usePanelWidth();
   const head = useRef<HTMLHeadingElement>(null);
   // Only an ask brings focus here: a category picked by a click on its row, or by its checkbox, leaves the focus in the
-  // table (without this, a name's click took it, so the Budgeted field it opens lost it).
+  // table (without this, a row's click took it, so the Budgeted field it opens lost it).
   useEffect(() => {
     if (asked) head.current?.focus();
   }, [asked]);

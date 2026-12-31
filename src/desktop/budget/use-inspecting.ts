@@ -14,7 +14,7 @@ let keptPicked: readonly string[] = [];
 
 export function useInspecting(view: BudgetView, inspected: Month | undefined, thisMonth: string) {
   // The inspector beside the months (Inspector.tsx): open or shut as chosen in this browser; a category picked opens it.
-  // Each ask counts up, so picking again while it is open brings focus back to it.
+  // Each time its button opens it counts up, which brings focus to it.
   const [inspecting, setInspectingState] = useState(() => recalled(INSPECTOR_KEY));
   const setInspecting = (on: boolean) => {
     setInspectingState(on);
@@ -37,14 +37,6 @@ export function useInspecting(view: BudgetView, inspected: Month | undefined, th
     setInspectingState(true);
     remember(INSPECTOR_KEY, true);
   }, []);
-  const inspect = useCallback(
-    (id: string) => {
-      setPicked([id]);
-      showPicked();
-      setAsked((n) => n + 1);
-    },
-    [showPicked, setPicked],
-  );
   // As YNAB's row click: picked alone and shown in the inspector, the focus left where the click put it.
   // Picked from a figure or the Available pill, a shut inspector stays shut (picksOpenInspector).
   const select = useCallback(
@@ -62,7 +54,7 @@ export function useInspecting(view: BudgetView, inspected: Month | undefined, th
     },
     [setPicked],
   );
-  // Read when a name's menu asks, so the names aren't drawn again for each change of month or figure.
+  // Read when a name's card asks to hide, so the names aren't drawn again for each change of month or figure.
   const hiding = useRef({ view, month: inspected?.month ?? thisMonth });
   hiding.current = { view, month: inspected?.month ?? thisMonth };
   const asksHide = useCallback(
@@ -75,7 +67,7 @@ export function useInspecting(view: BudgetView, inspected: Month | undefined, th
       ),
     [],
   );
-  const inspectContext = useMemo(() => ({ inspect, select, pick, asksHide }), [inspect, select, pick, asksHide]);
+  const inspectContext = useMemo(() => ({ select, pick, asksHide }), [select, pick, asksHide]);
   const pickedContext = useMemo(() => ({ selected: picked, month: inspected?.month }), [picked, inspected?.month]);
   // Shows or hides the inspector: the panel button over the names.
   const toggleInspector = () => {

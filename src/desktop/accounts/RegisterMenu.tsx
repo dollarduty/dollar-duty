@@ -1,4 +1,4 @@
-// The end of the register's toolbar: Reconcile, Import, View (the dates, columns and transactions shown), and the account's menu.
+// The end of the register's toolbar: Reconcile, Import, View (the dates, columns, transactions and filters shown), and the account's menu.
 import { useRef, useState } from 'react';
 import type { Account } from '../../engine/budget/model';
 import type { Change } from '../../engine/budget/changes';
@@ -9,6 +9,7 @@ import { monthOptions, quickDates } from '../model/months';
 import { navigate } from '../ui/router';
 import { Button, Chips, Icon, Menu, Popover, PopoverDialog, Select, Stack, Text } from '../kit';
 import { EditAccount } from './AccountDialogs';
+import { ViewFilters } from './FilterBar';
 import { ReconcileMenu } from './Reconcile';
 import { CHOOSABLE, type useRegisterColumns } from './columns';
 import type { useImport } from './use-import';
@@ -83,6 +84,12 @@ export function RegisterMenu({
   const look = useRef<HTMLButtonElement>(null);
   const more = useRef<HTMLButtonElement>(null);
   const [popup, setPopup] = useState<'reconcile' | 'import' | 'view' | 'menu' | 'edit' | null>(null);
+  // The date filter's chip opens the View panel too.
+  const viewing = popup === 'view' || filter.dateOpen;
+  const closeView = () => {
+    setPopup(null);
+    filter.setDateOpen(false);
+  };
   return (
     <>
       {account && !account.hidden && (
@@ -127,7 +134,7 @@ export function RegisterMenu({
         variant="bare"
         className="dd-tool"
         aria-haspopup="dialog"
-        aria-expanded={popup === 'view'}
+        aria-expanded={viewing}
         style={{ marginInlineEnd: account ? undefined : 6 }}
         onPress={() => setPopup('view')}
       >
@@ -135,8 +142,8 @@ export function RegisterMenu({
       </Button>
       <Popover
         triggerRef={look}
-        isOpen={popup === 'view'}
-        onOpenChange={(o) => !o && setPopup(null)}
+        isOpen={viewing}
+        onOpenChange={(o) => !o && closeView()}
         placement="bottom end"
         style={{ padding: 14, width: 480 }}
       >
@@ -161,7 +168,7 @@ export function RegisterMenu({
             <Button
               style={{ alignSelf: 'flex-start' }}
               onPress={() => {
-                setPopup(null);
+                closeView();
                 everyRegister();
               }}
             >
@@ -182,6 +189,7 @@ export function RegisterMenu({
               />
               Show reconciled transactions
             </label>
+            <ViewFilters accountId={account?.id ?? 'all'} isOn={filter.isOn} onTerm={filter.toggle} />
           </Stack>
         </PopoverDialog>
       </Popover>

@@ -1,4 +1,4 @@
-// A name's click opens a Budgeted figure in a month in view, never one scrolled out of sight (2026-12-04: with three
+// A click beside a name opens a Budgeted figure in a month in view, never one scrolled out of sight (2026-12-04: with three
 // months shown and October scrolled to, a click opened December's figure, this month's, and carried the page there).
 import { describe, expect, test } from 'vitest';
 import { openedMonth } from '../../src/desktop/model/budget-grid';
@@ -11,7 +11,7 @@ const at = (offset: number) => [
 ];
 const view = { start: 260, end: 944 };
 
-describe('the month a name’s click opens', () => {
+describe('the month a click beside a name opens', () => {
   test('the inspected month while its figure is in view', () => {
     expect(openedMonth(at(400), view, '2026-12')).toBe('2026-12');
   });

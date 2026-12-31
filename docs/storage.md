@@ -47,7 +47,7 @@ read is still right.
 | Storage | Where | Who uses it | `write` | `create` |
 |---|---|---|---|---|
 | Dropbox | `src/adapters/dropbox` | the phone (`src/adapters/browser`) and the command line | an overwriting upload | an upload in Dropbox's `add` mode, which Dropbox refuses with `409 path/conflict/file` |
-| a folder on this computer | `src/adapters/local` | the command line, `status --folder <dir>` | a temp file beside the target, synced and renamed over it | a temp file beside the target, synced and hard-linked to its name; `link` fails with `EEXIST` if the name is taken |
+| a folder on this computer | `src/adapters/local` | the command line, after `setup --folder`, or with `--folder <dir>` | a temp file beside the target, synced and renamed over it | a temp file beside the target, synced and hard-linked to its name; `link` fails with `EEXIST` if the name is taken |
 | the self-hosted server | `server/` and `src/adapters/browser/server.ts` | the phone and the desktop, in a build it serves (`docs/self-hosting.md`) | the local folder's, asked for over HTTP | the local folder's: one server process is every device's way to the folder, so its file system decides |
 
 All are held to the contract in this repository: `test/storage/dropbox.contract.test.ts` runs it through the real Dropbox
@@ -56,6 +56,10 @@ needed. `test/storage/local.contract.test.ts` runs it on a real temp folder, and
 temp files stay out of listings, a path that climbs out of the folder is refused, no temp file is left behind, and two
 **processes** creating the same 50 paths — not two promises, which cannot really race on `link` — get exactly one winner
 each.
+
+The command line signs in to Dropbox unless told otherwise, and that is the recommended way. `setup --folder [<dir>]`
+(without `<dir>`, the folder the Dropbox desktop app reports) makes it remember a folder in `settings.json`, beside its
+state file, until a `sign-in`. A folder that is not there is refused, never made.
 
 ## `create`'s guarantee holds on one machine only
 
@@ -92,4 +96,4 @@ self-hosted server keeps it too, among the devices that go through it.
    overwrite each other's device file is worse than Dropbox alone.
 5. **Wire it where the storage is chosen**, which is the host and nowhere else: `Env.folder` in `src/engine/budget/session/types.ts`
    is the only seam. The phone wires Dropbox in `src/adapters/browser`; the command line picks Dropbox or a folder in
-   `src/adapters/node/index.ts` (`--folder`).
+   `src/adapters/node/index.ts` (`--folder`, or the folder setup remembered).

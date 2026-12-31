@@ -88,8 +88,7 @@ describe('Add category on a group', () => {
     expect(takesCategories({ debt: false })).toBe(true);
     expect(takesCategories({ debt: true })).toBe(false);
   });
-  test('the menu’s words end in "…" as Add group’s do, and the ⊕ names the group it adds to', () => {
-    expect(budgetWords.addCategory).toBe('Add category…');
+  test('the ⊕ names the group it adds to', () => {
     expect(budgetWords.addCategoryTo('Bills')).toBe('Add category to Bills');
   });
 });

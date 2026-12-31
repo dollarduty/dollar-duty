@@ -22,6 +22,18 @@ duty setup
 
 To update, run the same command again (both of them, if you installed it): your assistant stays on the version that last ran setup until you do. Version 1.0 also kept a copy at `~/.dollar-duty/duty.mjs`; nothing uses it now, and you can delete that file. To remove it, delete `~/.dollar-duty` and the `dollar-duty` skill folders, and run `npm uninstall -g dollar-duty` if you installed it.
 
+## A folder instead of signing in
+
+Signing in is the recommended way. If this computer already syncs the budget's folder (with the Dropbox app, say), the command line can work on the folder itself, with no sign-in:
+
+```sh
+npx -y dollar-duty@latest setup --folder
+```
+
+That takes the folder the Dropbox app reports. For another one, `setup --folder <dir>`: the folder that contains `YNAB/`. Setup remembers it, so later commands need no `--folder`. `sign-in` switches back to Dropbox.
+
+The limit: let the folder finish syncing before you first use the budget from another computer. The command line can't tell whether the upload has finished.
+
 ## What it can do
 
 Import a budget from nYNAB or Actual Budget, open a YNAB4 budget, add and categorize transactions, assign money, reconcile, and report on spending. Every change is backed up first and can be undone with `undo`.

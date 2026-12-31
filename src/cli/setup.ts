@@ -68,7 +68,8 @@ at a time, never joined with \`&&\`. Start with
 \`${RUN} guide\`: it is the full playbook (how to import a budget or a statement, budget, reconcile and undo).
 \`${RUN} help\` lists every command and its options.
 
-- \`${RUN} budgets\` lists the person's budgets; \`create-budget "<name>" --currency <ISO>\` makes a new one, and
+- \`${RUN} budgets\` lists the person's budgets; \`create-budget "<name>" --currency <ISO>\` makes a new one (ask
+  first whether they are used to budgeting in nYNAB: if so, add \`--rules new-ynab\`, as it can't be changed later), and
   \`use <name>\` picks which one commands work on. Commands then need no budget argument.
 - Coming from another app? \`import <file>\` takes an Actual Budget export (.zip) or an nYNAB plan (.json), and
   \`import --ynab --token-clipboard\` reads a plan straight from nYNAB. It needs an access token: the guide has the steps
@@ -76,6 +77,10 @@ at a time, never joined with \`&&\`. Start with
   A YNAB4 budget needs no import: it opens from their Dropbox. Read the guide's part on it first.
 - Not signed in? \`${RUN} sign-in\` opens Dropbox in the browser; the person clicks Allow. If their browser is on
   another computer, \`sign-in --start\` prints a page for them to open; when they give you its one-time code, \`sign-in --finish <code>\`.
+- Signing in is the recommended way. Without it, \`setup --folder\` works on the Dropbox app's folder on this computer, and
+  \`setup --folder <dir>\` on another folder that contains \`YNAB/\`. It is remembered: then there is no sign-in to ask for,
+  and \`sign-in\` switches back to Dropbox. The folder has to finish syncing before the budget is first used from another
+  computer.
 - Several things to look up? Ask for them together: \`${RUN} read "accounts" "budget 2026-12"\`, each command in
   quotes. It syncs once, so it is far faster than one command each.
 - Several changes at once go in one JSON plan, \`${RUN} apply <plan.json>\`: far faster than one command each.
