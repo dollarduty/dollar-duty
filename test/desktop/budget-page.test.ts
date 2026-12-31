@@ -218,8 +218,10 @@ describe('a name', () => {
   const field = (label: string) => document.querySelector<HTMLInputElement>(`input[aria-label="${label}"]`);
   const inCard = (words: string) =>
     [
-      ...(document.querySelector('input[aria-label$=" name"]')?.closest('[role="dialog"]')?.querySelectorAll('button') ??
-        []),
+      ...(document
+        .querySelector('input[aria-label$=" name"]')
+        ?.closest('[role="dialog"]')
+        ?.querySelectorAll('button') ?? []),
     ].find((b) => b.textContent === words);
 
   it('opens its card when clicked, to type a new name over, and opens no figure', async () => {

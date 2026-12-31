@@ -55,6 +55,7 @@ export function ViewFilters({
       <Text className="dd-view-label" style={{ marginTop: 6 }}>
         Show only
       </Text>
+      {/* biome-ignore lint/a11y/useSemanticElements: a row of buttons, not a form's fields */}
       <div className="k-chips" role="group" aria-label="Show only" style={{ flexWrap: 'wrap' }}>
         {STATES.map(([text, term], i) =>
           chip(
@@ -68,6 +69,7 @@ export function ViewFilters({
           ),
         )}
       </div>
+      {/* biome-ignore lint/a11y/useSemanticElements: a row of buttons, not a form's fields */}
       <div className="k-chips" role="group" aria-label="Flag" style={{ flexWrap: 'wrap' }}>
         {FLAGS.map((f) =>
           chip(

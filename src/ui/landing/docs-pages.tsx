@@ -201,8 +201,8 @@ export const DOC_GROUPS: DocGroup[] = [
             body: (
               <p>
                 Add transactions by hand, or import a CSV, QIF, OFX or QFX file from your bank. On a computer, open the
-                account and choose Import transactions… under Import. On a phone, open the account’s menu and choose Import
-                Transactions.
+                account and choose Import transactions… under Import. On a phone, open the account’s menu and choose
+                Import Transactions.
               </p>
             ),
           },
