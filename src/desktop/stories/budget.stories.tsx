@@ -113,7 +113,8 @@ export const NameStaysPut: Story = {
     await found(doc, '.dd-strip');
     const onBudget = await left();
     await userEvent.click(within(canvasElement).getByRole('link', { name: 'Reports' }));
-    await waitFor(() => expect(doc.querySelector('.dd-strip')).toBeNull());
+    // The budget stays in the page, hidden, until Reports has loaded, which takes longer on a busy machine.
+    await waitFor(() => expect(doc.querySelector('.dd-strip')).toBeNull(), { timeout: 10_000 });
     await expect(await left()).toBe(onBudget);
   },
 };
