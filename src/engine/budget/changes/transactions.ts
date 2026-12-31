@@ -14,6 +14,7 @@ import {
   scheduled,
   splitHasTransfer,
   transaction,
+  transferTakesCategory,
 } from './records';
 import type { Ctx, Done, Draft, Fact, Field, Line, ScheduleDraft, Values } from '../model';
 import { withOwn } from './line-payees';
@@ -23,7 +24,8 @@ import { scheduleFacts } from './scheduling';
 export interface TransactionChanges {
   add: { add: Draft };
   /**
-   * Only the fields given change, and only where they differ; a transfer keeps its payee and category. Its account
+   * Only the fields given change, and only where they differ; a transfer keeps its payee, and has a
+   * category only in or out of the budget, kept on the budget's side whichever side is edited. Its account
    * changes only with `moveTo`, as the `moveTo` change moves it, in the same act (one Undo).
    */
   edit: { edit: string; set: Partial<Draft>; moveTo?: string };
@@ -33,7 +35,7 @@ export interface TransactionChanges {
   /**
    * Desktop's register actions on the transactions selected, as one change undone at once (Register's bulk
    * modification): Mark as Cleared or Uncleared (setClear: reconciled ones are left), Categorize As (bulkCategorize:
-   * splits and transfers are left), a flag (setFlagForSelectedItems) and Approve (approveSelectedTransactions).
+   * splits and transfers are left, but for the budget's side of one in or out of the budget), a flag (setFlagForSelectedItems) and Approve (approveSelectedTransactions).
    */
   selection: { selection: string[]; set: Selected };
   /** The web's Duplicate: a copy of each, dated `today` and uncleared, its flag kept, a check number not (a split's lines and a transfer's other account come with it). One change, undone at once. */
@@ -67,6 +69,19 @@ function matchApproval(c: Ctx, id: string): Fact[] {
     { key: id, field: 'accepted', before: false, after: true },
     { key: id, field: 'matchedCopies', before: copies, after: [] },
   ];
+}
+
+/**
+ * The category picked for a transfer in or out of the budget, as a fact of its budget side. From the other side, which
+ * shows none, no category isn't a choice to clear it.
+ */
+function transferCategory(c: Ctx, e: Entity, after: string | null | undefined): Fact[] {
+  if (after === undefined || !draftOf(c, e).transferAccountId) return [];
+  const here = transferTakesCategory(c, e);
+  const side = here ? e : after === null ? undefined : transaction(c, String(e.transferTransactionId));
+  if (!side || !transferTakesCategory(c, side)) return [];
+  const before = FIELDS.categoryId.read(c, side.entityId) ?? null;
+  return before === after ? [] : [{ key: side.entityId, field: 'categoryId', before, after }];
 }
 
 const total = (c: Ctx, lines: Line[]) => c.round(lines.reduce((sum, l) => sum + l.amount, 0));
@@ -209,6 +224,7 @@ export const transactionChanges: Handlers<TransactionChanges> = {
         ? []
         : [{ key: id, field, before, after } as Fact];
     });
+    facts.push(...transferCategory(c, e, set.categoryId));
     // Lines come last as a transaction becomes a split, and first as a split becomes plain, so an undo (last first)
     // finds each fact as the one after it left it.
     const lineFact =
@@ -321,11 +337,12 @@ export const transactionChanges: Handlers<TransactionChanges> = {
         const was = FIELDS.flag.read(c, id) ?? null;
         if (was !== (set.flag || null)) add([{ key: id, field: 'flag', before: was, after: set.flag || null }]);
       } else {
-        // Splits keep their lines' categories, a transfer has the category its accounts give it, and a tracking account has none.
+        // Splits keep their lines' categories; a transfer has one only on the budget's side of money leaving or entering
+        // the budget, and a tracking account has none.
         const was = FIELDS.categoryId.read(c, id) ?? null;
         if (
           e.categoryId === SPLIT ||
-          draftOf(c, e).transferAccountId ||
+          (draftOf(c, e).transferAccountId && !transferTakesCategory(c, e)) ||
           c.live(String(e.accountId))?.onBudget === false ||
           was === set.categoryId
         )

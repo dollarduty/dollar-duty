@@ -1,10 +1,17 @@
 // Writing transactions through the same Change path the screens use: validated with engine/edit, applied as this device,
 // backed up before the first write, recorded in the sidecar undo log with reversing Changes.
-import { type Category, type Draft, UNCATEGORIZED, roundAmount } from '../budget/model';
+import { type Account, type Category, type Draft, UNCATEGORIZED, roundAmount } from '../budget/model';
 import type { BudgetView } from '../budget/session';
 import type { Change } from '../budget/changes';
 import type { Ledger, LedgerTransaction } from '../budget/view';
-import { asksReconciled, type TransactionInput, saveTransaction, transactionDraft, unitsOf } from '../edit';
+import {
+  asksReconciled,
+  needsCategory,
+  type TransactionInput,
+  saveTransaction,
+  transactionDraft,
+  unitsOf,
+} from '../edit';
 import type { AgentContext, UndoAction } from './types';
 import { importsOfOtherDevices, readSidecar } from './sidecar';
 import { allOrNone, beginWrite, finishWrite, madeSince, makeBatch, writeReport } from './write-common';
@@ -521,6 +528,8 @@ const unchanged = (id: string, dryRun: boolean, summary: string): EditTransactio
   changes: [],
 });
 
+const isOffBudget = (accounts: Account[], id: string) => accounts.find((a) => a.id === id)?.onBudget === false;
+
 export async function editTransaction(ctx: AgentContext, input: EditTransactionInput): Promise<EditTransactionResult> {
   const view = requireView(ctx);
   const ledger = ctx.budget.ledger();
@@ -535,6 +544,8 @@ export async function editTransaction(ctx: AgentContext, input: EditTransactionI
     throw new Error(
       'No fields to change (use --date, --payee, --category, --memo, --amount, --cleared, --account, --transfer-to or --splits).',
     );
+  if (fields.category !== undefined && old.transferAccountId && isOffBudget(accounts, old.accountId))
+    throw new Error(`Transaction ${id} is off budget: ${OFF_BUDGET_SIDE}.`);
   const after = editedDraft(before, fields, view, ledger, editLists(view, categories, accounts));
   const changes = draftChanges(before, after);
   if (!changes.length) return unchanged(id, Boolean(input.dryRun), `Nothing changed on transaction ${id}.`);
@@ -629,6 +640,9 @@ function restoring(id: string, before: Draft, after: Draft, view: BudgetView): U
   };
 }
 
+/** Why the off-budget side of a transfer in or out of the budget is not categorized. */
+const OFF_BUDGET_SIDE = 'its category goes on the transfer’s other side, in the budget account';
+
 export interface CategorizeInput {
   ids: string[];
   category: string;
@@ -669,11 +683,13 @@ export async function categorize(ctx: AgentContext, input: CategorizeInput): Pro
     if (!row) throw new Error(`Transaction not found: ${id}`);
     const account = accounts.find((a) => a.id === row.accountId);
     if (row.split) skipped.push({ id, reason: 'split transactions are categorized line by line (use edit --splits)' });
-    else if (row.transferAccountId || (account && !account.onBudget))
+    else if (account && !account.onBudget)
       skipped.push({
         id,
-        reason: row.transferAccountId ? 'transfers take no category' : 'off-budget accounts have no category',
+        reason: row.transferAccountId ? OFF_BUDGET_SIDE : 'off-budget accounts have no category',
       });
+    else if (row.transferAccountId && !needsCategory(row.accountId, row.transferAccountId, { accounts }))
+      skipped.push({ id, reason: 'transfers between budget accounts take no category' });
     else if ((row.categoryId ?? null) === targetId) skipped.push({ id, reason: 'already in that category' });
     else chosen.push(row);
   }

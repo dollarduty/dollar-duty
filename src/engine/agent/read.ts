@@ -62,6 +62,23 @@ export function accounts(ctx: AgentContext): AccountsResult {
   };
 }
 
+/**
+ * Whether a transaction, or a split's line, in `accountId` is missing a category, as the app's own Needs a category
+ * counts it: a transfer in or out of the budget has its category on the budget's side only, and nothing needs one for 0.
+ */
+function lacksCategory(
+  accountId: string,
+  x: { categoryId: string | null; amount: number; transferAccountId: string | null },
+  accounts: Account[],
+): boolean {
+  return (
+    x.categoryId === null &&
+    x.amount !== 0 &&
+    accounts.find((a) => a.id === accountId)?.onBudget !== false &&
+    needsCategory(accountId, x.transferAccountId, { accounts })
+  );
+}
+
 export interface TransactionsQuery {
   account?: string;
   category?: string;
@@ -117,8 +134,7 @@ export function transactions(ctx: AgentContext, query: TransactionsQuery = {}): 
   let rows = [...ledger.transactions];
   if (account) rows = rows.filter((r) => r.accountId === account.id);
   if (category) {
-    if (category.id === UNCATEGORIZED)
-      rows = rows.filter((r) => r.categoryId === null && needsCategory(r.accountId, r.transferAccountId, { accounts }));
+    if (category.id === UNCATEGORIZED) rows = rows.filter((r) => lacksCategory(r.accountId, r, accounts));
     else rows = rows.filter((r) => r.categoryId === category.id || r.lines.some((l) => l.categoryId === category.id));
   }
   if (payee) rows = rows.filter((r) => r.payeeId === payee.id || r.payee.toLowerCase() === payee.name.toLowerCase());
@@ -135,9 +151,8 @@ export function transactions(ctx: AgentContext, query: TransactionsQuery = {}): 
   if (query.uncategorized) {
     rows = rows.filter(
       (r) =>
-        (r.categoryId === null && needsCategory(r.accountId, r.transferAccountId, { accounts })) ||
-        (r.split &&
-          r.lines.some((l) => l.categoryId === null && needsCategory(r.accountId, l.transferAccountId, { accounts }))),
+        lacksCategory(r.accountId, r, accounts) ||
+        (r.split && r.lines.some((l) => lacksCategory(r.accountId, l, accounts))),
     );
   }
   const out = rows.map((r) => ({
@@ -496,7 +511,7 @@ export function needsCategoryCommand(ctx: AgentContext): NeedsCategoryResult {
   for (const r of ledger.transactions) {
     if (r.split) {
       for (const l of r.lines) {
-        if (l.categoryId === null && needsCategory(r.accountId, l.transferAccountId, { accounts })) {
+        if (lacksCategory(r.accountId, l, accounts)) {
           rows.push({
             id: r.id,
             lineId: l.id,
@@ -510,7 +525,7 @@ export function needsCategoryCommand(ctx: AgentContext): NeedsCategoryResult {
           });
         }
       }
-    } else if (r.categoryId === null && needsCategory(r.accountId, r.transferAccountId, { accounts })) {
+    } else if (lacksCategory(r.accountId, r, accounts)) {
       rows.push({
         id: r.id,
         accountId: r.accountId,

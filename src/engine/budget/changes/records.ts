@@ -117,6 +117,20 @@ export function cell(c: Ctx, id: string, patch: Partial<Entity>) {
   });
 }
 
+/**
+ * Whether a transfer's category is kept on this side of it: on the budget's side of money leaving or entering the
+ * budget. The other side of a split's transfer line has its category from the line.
+ */
+export function transferTakesCategory(c: Ctx, e: Entity): boolean {
+  const to = draftOf(c, e).transferAccountId;
+  return Boolean(
+    to &&
+      c.live(String(e.accountId))?.onBudget !== false &&
+      c.live(to)?.onBudget === false &&
+      !isSplitLineTransfer(c, e),
+  );
+}
+
 /** A transaction as the phone would enter it again. */
 export function draftOf(c: Ctx, e: Entity): Draft {
   const transfer = e.transferTransactionId ? ((e.targetAccountId as string | null) ?? null) : null;

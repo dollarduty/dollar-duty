@@ -214,7 +214,8 @@ Safe order for a bank statement:
    file both stay. When the statement gives each row a bank reference, pass it as "importId": it tells identical rows
    apart across statements. Without one, give whole days: a later file holding only a day's second identical row
    would be taken for the first.
-3. \`needs-category\` for anything uncategorized, then \`categorize <id...> --category <category>\`.
+3. \`needs-category\` for anything uncategorized, then \`categorize <id...> --category <category>\`. A transfer to or from
+   an off-budget account takes a category too, on the budget account's side; one between budget accounts takes none.
 4. \`reconcile <account> --balance <statement balance> --date <YYYY-MM-DD>\`. Read the difference, uncleared rows and
    likely causes. Only when it balances are rows marked reconciled. Use --adjust only when the person has agreed to a
    reconciliation adjustment row; it is never put in a spending category.
