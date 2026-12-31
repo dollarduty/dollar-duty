@@ -1,13 +1,17 @@
 // @vitest-environment happy-dom
-// The setup prompt for an AI assistant: the home page's button copies it, says so, and still
-// gets the person to the prompt when the browser won't copy. llms.txt tells an assistant the same steps.
+// The setup prompt for an AI assistant: the home page's button and the desktop's Help menu copy it, say so, and still
+// get the person to the prompt when the browser won't copy. llms.txt tells an assistant the same steps.
 import '../support/dom';
 import { act, render } from '../support/render';
-import { createElement } from 'react';
+import { click, closePage, openPage } from '../support/desktop-page';
+import { createElement, Fragment } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import llms from '../../public/llms.txt?raw';
+import promptPage from '../../public/setup-prompt.txt?raw';
+import { HelpMenu } from '../../src/desktop/app/HelpMenu';
+import { Notifications } from '../../src/desktop/app/Notifications';
 import { CopyPrompt } from '../../src/ui/landing/copy-prompt';
-import { SETUP_PROMPT } from '../../src/ui/landing/setup-prompt';
+import { COPIED_LABEL, COPY_LABEL, SETUP_PROMPT } from '../../src/ui/landing/setup-prompt';
 
 let host: HTMLElement | undefined;
 afterEach(async () => {
@@ -68,5 +72,57 @@ describe('the setup prompt', () => {
 
   it('runs setup, then the guide', () => {
     expect(SETUP_PROMPT).toMatch(/npx -y dollar-duty@latest setup`[\s\S]*npx -y dollar-duty@latest guide`/);
+  });
+});
+
+describe('the setup prompt, from the desktop’s Help menu', () => {
+  afterEach(async () => {
+    await closePage();
+    Reflect.deleteProperty(navigator, 'clipboard');
+    vi.restoreAllMocks();
+  });
+
+  /** Help's "Copy setup prompt" pressed, the site answering for its prompt with `served`. */
+  async function copiedFromHelp(served: Response) {
+    const page = await openPage(
+      [],
+      createElement(
+        Fragment,
+        null,
+        createElement(HelpMenu, { page: 'budget' }),
+        createElement(Notifications, { onSwitch: () => {} }),
+      ),
+    );
+    const copied: string[] = [];
+    class Item {
+      parts: Record<string, Promise<Blob>>;
+      constructor(parts: Record<string, Promise<Blob>>) {
+        this.parts = parts;
+      }
+    }
+    vi.stubGlobal('ClipboardItem', Item);
+    vi.stubGlobal('fetch', async () => served);
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { write: async ([item]: Item[]) => void copied.push(await (await item.parts['text/plain']).text()) },
+    });
+    await click(page.querySelector('button[aria-label="Help"]'));
+    await click([...document.querySelectorAll('[role="menuitem"]')].find((i) => i.textContent === COPY_LABEL));
+    return { page, copied };
+  }
+
+  it('is copied as the home page copies it, and says so', async () => {
+    const { page, copied } = await copiedFromHelp(new Response(promptPage));
+    await vi.waitFor(() => expect(page.textContent).toContain(COPIED_LABEL));
+    expect(copied).toEqual([SETUP_PROMPT]);
+  });
+
+  it('says when it could not be copied, and opens it to read', async () => {
+    const opened = vi.spyOn(window, 'open').mockReturnValue(null);
+    const { page, copied } = await copiedFromHelp(new Response('Not found', { status: 404 }));
+    await vi.waitFor(() => expect(page.textContent).toContain('The setup prompt could not be copied.'));
+    expect(copied).toEqual([]);
+    await click([...page.querySelectorAll('button')].find((b) => b.textContent === 'Open it'));
+    expect(opened).toHaveBeenCalledWith('/setup-prompt.txt', '_blank', 'noopener');
   });
 });

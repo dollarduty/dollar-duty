@@ -50,16 +50,20 @@ export function startLeast(start: Element): number {
   return Math.ceil(sum);
 }
 
-/** What a row of controls holds: each child's width and margins, skipping the unseen and the taken out of the flow. */
+/** What a row of controls holds: each child's width and margins and the gaps between them, skipping the unseen and the
+ *  taken out of the flow. */
 export function heldWidth(row: Element): number {
+  const gap = px(getComputedStyle(row).columnGap);
   let sum = 0;
+  let held = 0;
   for (const el of row.children) {
     const box = el.getBoundingClientRect();
     const s = getComputedStyle(el);
     if (!box.width || s.position === 'absolute' || s.position === 'fixed') continue;
     sum += box.width + px(s.marginInlineStart) + px(s.marginInlineEnd);
+    held++;
   }
-  return Math.ceil(sum);
+  return Math.ceil(sum + gap * Math.max(0, held - 1));
 }
 
 /** What the middle holds at its least: each control's least width where it sets one (the month strip), else its width. */

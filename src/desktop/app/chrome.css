@@ -719,6 +719,7 @@ button.dd-side-add:focus-visible {
   align-items: center;
 }
 .dd-titlebar-end {
+  gap: 2px;
   justify-content: flex-end;
 }
 /* The start may shrink to its column's least (.dd-titlebar): the name stays whole up to its cap. */

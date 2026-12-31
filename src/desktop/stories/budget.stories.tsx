@@ -118,6 +118,22 @@ export const NameStaysPut: Story = {
   },
 };
 
+/** The icons at the title bar's end stand the same small gap from each other, as the sidebar's rail does. */
+export const TitleBarIconsStandApart: Story = {
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    await found(doc, '.dd-titlebar .dd-months-btn');
+    const boxes = [...doc.querySelectorAll('.dd-titlebar-end > button')]
+      .map((el) => el.getBoundingClientRect())
+      .filter((box) => box.width > 0)
+      .sort((a, b) => a.left - b.left);
+    const gaps = boxes.slice(1).map((box, i) => Math.round(box.left - boxes[i].right));
+    await expect(boxes.length).toBeGreaterThanOrEqual(4);
+    await expect(gaps[0]).toBeGreaterThan(0);
+    await expect(new Set(gaps).size).toBe(1);
+  },
+};
+
 /** As the months go by, every date is as wide as the next and a figure as tall whatever its sign, so nothing shifts; a
  *  month gone by keeps a box at rest; and Today stands clear of the next month's arrow. */
 export const MonthCardsHoldStill: Story = {

@@ -1,11 +1,12 @@
 // Help, at the title bar's end, as Actual's (desktop-client/src/components/HelpMenu.tsx): the help topics, opened at the
-// docs page about this one, the keys, what each release changed, and the two ways to write to us. "?" opens it too.
+// docs page about this one, the keys, what each release changed, the AI assistant's setup prompt to copy, and the two
+// ways to write to us. "?" opens it too.
 import { useEffect, useRef, useState } from 'react';
 import { HELP_WORDS, helpHref } from '../../views/help';
 import { grouped, releases, releaseTitle, WHATS_NEW } from '../../views/whats-new';
 import { Dialog, IconButton, Menu, Popover, Stack, Text, Tooltip } from '../kit';
 import { isHelpKey } from '../model/menubar';
-import { type HelpCommand, helpItems } from './help-items';
+import { copySetupPrompt, type HelpCommand, helpItems } from './help-items';
 import { FeedbackDialog, ReportDialog } from './ReportProblem';
 import { ShortcutsDialog } from './Shortcuts';
 
@@ -36,7 +37,7 @@ function WhatsNewDialog({ onClose }: { onClose: () => void }) {
 export function HelpMenu({ page }: { page: string }) {
   const trigger = useRef<HTMLButtonElement>(null);
   const [open, setOpen] = useState(false);
-  const [dialog, setDialog] = useState<Exclude<HelpCommand, 'topics'> | null>(null);
+  const [dialog, setDialog] = useState<Exclude<HelpCommand, 'topics' | 'copy-prompt'> | null>(null);
   const close = () => setDialog(null);
 
   // Not in a field, where "?" is typed, nor under a dialog or another menu.
@@ -85,6 +86,7 @@ export function HelpMenu({ page }: { page: string }) {
           onMenuSelect={(n) => {
             setOpen(false);
             if (n === 'topics') window.open(helpHref(page), '_blank', 'noopener');
+            else if (n === 'copy-prompt') void copySetupPrompt();
             else setDialog(n);
           }}
         />

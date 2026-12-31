@@ -13,7 +13,7 @@ const names = (items: ReturnType<typeof helpItems> | ReturnType<typeof accountIt
 
 describe('the Help menu', () => {
   it('holds what to read, then the ways to write', () => {
-    expect(names(helpItems(true))).toEqual(['topics', 'shortcuts', 'whats-new', 'feedback', 'report']);
+    expect(names(helpItems(true))).toEqual(['topics', 'shortcuts', 'whats-new', 'copy-prompt', 'feedback', 'report']);
     expect(names(helpItems(false))).not.toContain('whats-new');
   });
 

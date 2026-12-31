@@ -24,6 +24,7 @@ import { keyLabel } from '../model/menubar';
 import { Icon } from '../kit';
 import { Money } from '../ui/Money';
 import { STUCK_MS, stuckWords } from '../model/sync-note';
+import { onPromptCopied, PROMPT_PAGE } from './help-items';
 import { onShowProblem, useProblem, useWaitingSince } from './problem-note';
 
 type Tone = ReturnType<typeof receiptTone>;
@@ -93,6 +94,24 @@ function fixFor(p: Problem, sync: () => void): Note['offer'] {
     default:
       return undefined;
   }
+}
+
+/** Says whether Help's "Copy setup prompt" copied it (help-items.ts), and where to read it when it didn't. */
+function useCopiedPromptNote(push: (note: Omit<Note, 'id' | 'out'>) => void) {
+  useEffect(
+    () =>
+      onPromptCopied((copied) =>
+        copied
+          ? push({ tone: 'positive', words: 'Copied to clipboard', lasts: lastsFor('positive', false) })
+          : push({
+              tone: 'warning',
+              words: 'The setup prompt could not be copied.',
+              offer: { label: 'Open it', run: () => window.open(PROMPT_PAGE, '_blank', 'noopener') },
+              lasts: lastsFor('warning', true),
+            }),
+      ),
+    [push],
+  );
 }
 
 export function Notifications({ onSwitch }: { onSwitch: () => void }) {
@@ -190,7 +209,7 @@ export function Notifications({ onSwitch }: { onSwitch: () => void }) {
         lasts: CHARGE_MS,
       });
   }, [view, open, push]);
-
+  useCopiedPromptNote(push);
   const updateReady = useUpdateReady();
   useEffect(() => {
     if (!updateReady) return;
