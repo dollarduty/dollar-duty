@@ -2,6 +2,16 @@
   "next": [],
   "releases": [
     {
+      "version": "2026.12.31-4",
+      "changes": [
+        { "kind": "new", "text": "The add button now sits beside the menu bar, on the same line." },
+        { "kind": "new", "text": "Messages stay short, at most two lines. Tap one to read the rest." },
+        { "kind": "new", "text": "On desktop, Help can copy the setup prompt for an AI assistant." },
+        { "kind": "fixed", "text": "On iPhone, sheets keep their rounded top corners." },
+        { "kind": "fixed", "text": "A quick flick to the top of the budget no longer leaves the search bar misshapen." }
+      ]
+    },
+    {
       "version": "2026.12.31-3",
       "changes": [
         { "kind": "fixed", "text": "A category you pick later for a transfer to or from an off-budget account is now kept." }
