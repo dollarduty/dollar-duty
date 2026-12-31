@@ -204,7 +204,11 @@ export const PLANNED: readonly Command[] = [
   writes(
     'cover-spending',
     'budgets what brings each overspent category to 0',
-    { from: { ...needed('from', 'YYYY-MM'), need: '--from (YYYY-MM)' }, to: option('to', 'YYYY-MM') },
+    {
+      from: { ...needed('from', 'YYYY-MM'), need: '--from (YYYY-MM)' },
+      to: option('to', 'YYYY-MM'),
+      leftovers: flag('leftovers'),
+    },
     coverSpending,
   ),
 ];

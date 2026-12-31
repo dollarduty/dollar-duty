@@ -3,16 +3,20 @@
 // importing past months, whose spending had nothing budgeted for it.
 import { preYnabDebtCategoryId } from '../core';
 import { roundAmount } from '../budget/model';
+import type { BudgetView } from '../budget/session';
 import { assign } from './budget-write';
+import { coverFromLeftovers, type LeftoverMove, type OtherLeftover, type Uncovered } from './cover-leftovers';
 import type { AgentContext, WriteReport } from './types';
 import { allCategories, parseMonth, requireView } from './util';
 import { writeGroup } from './write-group';
 
 export interface CoverSpendingInput {
   from: string;
-  /** The last month covered; this month by default. */
+  /** The last month covered; this month by default. With `leftovers`, one month only: `from`, which this may name too. */
   to?: string;
   dryRun?: boolean;
+  /** Cover from other categories' leftovers in that month, not from Available to Budget (cover-leftovers.ts). */
+  leftovers?: boolean;
 }
 
 export interface CoverSpendingResult extends WriteReport {
@@ -21,6 +25,7 @@ export interface CoverSpendingResult extends WriteReport {
   changed: boolean;
   from: string;
   to: string;
+  /** Per overspent category covered. Without `leftovers`, all it was short by; with it, what the moves covered. */
   covered: {
     month: string;
     categoryId: string;
@@ -29,26 +34,58 @@ export interface CoverSpendingResult extends WriteReport {
     budgetedBefore: number;
     budgetedAfter: number;
   }[];
+  /** What was actually covered: the sum of `covered`. */
   total: number;
   /** Overspent categories left alone: what an account already owed when it was added is a debt, not spending. */
   skippedDebt: { month: string; category: string; available: number }[];
   /** Available to Budget in the last month covered, afterwards. */
   availableToBudget: number;
+  /** With `leftovers`: the moves made, in order. */
+  moves?: LeftoverMove[];
+  /** With `leftovers`: overspending that no leftover covered. */
+  uncovered?: Uncovered[];
+  /** With `leftovers`: positive Available left alone, and why; not moved by this command. */
+  otherLeftovers?: OtherLeftover[];
 }
+
+/** The months covered. With `leftovers` that is one: `from`, which `to` may only repeat or leave out. */
+function monthsOf(view: BudgetView, input: CoverSpendingInput): { from: string; to: string } {
+  const from = parseMonth(input.from);
+  if (input.leftovers) {
+    const to = input.to === undefined ? from : parseMonth(input.to);
+    if (to !== from)
+      throw new Error(
+        `--leftovers covers one month, --from ${from}: --to ${to} is another. Leave out --to, or give ${from}.`,
+      );
+    return { from, to };
+  }
+  const to = input.to === undefined ? view.today.slice(0, 7) : parseMonth(input.to);
+  if (from > to) throw new Error(`--from ${from} is after --to ${to}.`);
+  return { from, to };
+}
+
+/** The debt an account came with has a category per account (Pre-YNAB Debt; on new YNAB's rules, the card payments). */
+const accountDebt = (view: BudgetView) =>
+  new Set([...view.accounts, ...view.hiddenAccounts].map((a) => preYnabDebtCategoryId(a.id)));
 
 export async function coverSpending(ctx: AgentContext, input: CoverSpendingInput): Promise<CoverSpendingResult> {
   const view = requireView(ctx);
-  const from = parseMonth(input.from);
-  const to = input.to === undefined ? view.today.slice(0, 7) : parseMonth(input.to);
-  if (from > to) throw new Error(`--from ${from} is after --to ${to}.`);
+  const { from, to } = monthsOf(view, input);
+  if (input.leftovers) {
+    if (!view.months.some((m) => m.month === from))
+      throw new Error(
+        `The budget does not show ${from} (shown: ${view.months[0]?.month} to ${view.months[view.months.length - 1]?.month}).`,
+      );
+    const run = await coverFromLeftovers(ctx, from, accountDebt(view), input.dryRun);
+    return { ...run, dryRun: Boolean(input.dryRun), from, to };
+  }
   const months = view.months.map((m) => m.month).filter((m) => m >= from && m <= to);
   if (!view.months.some((m) => m.month === from) || !view.months.some((m) => m.month === to))
     throw new Error(
       `The budget does not show every month from ${from} to ${to} (shown: ${view.months[0]?.month} to ${view.months[view.months.length - 1]?.month}).`,
     );
   const { digits, format } = view.currency;
-  // The debt an account came with has a category per account (Pre-YNAB Debt; on new YNAB's rules, the card payments).
-  const debt = new Set([...view.accounts, ...view.hiddenAccounts].map((a) => preYnabDebtCategoryId(a.id)));
+  const debt = accountDebt(view);
   const categories = allCategories(view).filter((c) => !c.income);
   const skippedDebt: CoverSpendingResult['skippedDebt'] = [];
 

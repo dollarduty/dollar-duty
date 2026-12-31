@@ -7,7 +7,7 @@ import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { createNodeEnv } from '../../src/adapters/node';
 import type { AgentContext } from '../../src/engine/agent';
-import { assign } from '../../src/engine/agent/budget-write';
+import { assign, moveMoney } from '../../src/engine/agent/budget-write';
 import { readSidecar } from '../../src/engine/agent/sidecar';
 import { categorize, editTransaction } from '../../src/engine/agent/transactions-write';
 import { undo } from '../../src/engine/agent/undo';
@@ -23,13 +23,18 @@ const MINE = ['Fuel', 'Restaurants'];
 const THEIRS = ['Groceries', 'none'];
 const MONTH = '2025-11';
 
-type Op = { t: 'amount' | 'memo'; tx: number } | { t: 'category'; tx: number; to: number } | { t: 'assign'; c: number };
+type Op =
+  | { t: 'amount' | 'memo'; tx: number }
+  | { t: 'category'; tx: number; to: number }
+  | { t: 'assign'; c: number }
+  | { t: 'move'; c: number; to: number };
 const tx = fc.nat(TRANSACTIONS.length - 1);
 const c = fc.nat(CATEGORIES.length - 1);
 const opArb: fc.Arbitrary<Op> = fc.oneof(
   fc.record({ t: fc.constantFrom('amount' as const, 'memo' as const), tx }),
   fc.record({ t: fc.constant('category' as const), tx, to: fc.nat(1) }),
   fc.record({ t: fc.constant('assign' as const), c }),
+  fc.record({ t: fc.constant('move' as const), c, to: fc.nat(CATEGORIES.length - 2) }),
 );
 
 async function otherDevice(root: string, work: string): Promise<AgentContext> {
@@ -61,6 +66,14 @@ async function write(ctx: AgentContext, op: Op, n: number, categoriesTo = MINE):
   await ctx.budget.sync();
   const before = cells(ctx);
   if (op.t === 'assign') await assign(ctx, { month: MONTH, category: CATEGORIES[op.c], amount: String(n) });
+  else if (op.t === 'move')
+    // Never to itself: the target is one of the other categories.
+    await moveMoney(ctx, {
+      month: MONTH,
+      from: CATEGORIES[op.c],
+      to: CATEGORIES[(op.c + 1 + op.to) % CATEGORIES.length],
+      amount: String(n),
+    });
   else if (op.t === 'category') await categorize(ctx, { ids: [TRANSACTIONS[op.tx]], category: categoriesTo[op.to] });
   else
     await editTransaction(ctx, {

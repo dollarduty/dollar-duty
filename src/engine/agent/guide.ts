@@ -174,6 +174,9 @@ missing part rather than guess an amount.
    In plans that is two: accounts and rows in the first, the set-opening-balance steps in the second.
    After importing past months, \`cover-spending --from <first month> --to <last month>\` budgets what they spent, so
    no category starts overspent. It takes that money from Available to Budget, so say what is left.
+   To cover one month's overspending from what other categories have left over instead, run
+   \`cover-spending --from <month> --leftovers --dry-run\` first: it moves money only from categories with spending that
+   month and no target, never from debt, and lists the other leftovers as not touched.
 3. Add each statement's rows as below, make the categories the spending needs (create-group, create-category, hide the
    starting ones nobody uses), categorize, then assign this month's money and set targets (a loan's monthly payment
    is a target on its payment category).
