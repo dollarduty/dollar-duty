@@ -245,7 +245,8 @@ Checking your work:
   or rewrites .ydiff files.
 - Use \`budget <YYYY-MM>\`, \`accounts\`, \`transactions\`, \`categories\`, \`payee-history\`, \`spending\`, \`runway\`,
   \`upcoming\` and \`goals\` to check what the budget says. Backup files are kept beside the budget; every write reports
-  the backup's file and folder.
+  the backup's file and folder. What \`upcoming\` guesses from past years is not a scheduled transaction: don't call it
+  one or try to delete it; \`upcoming --scheduled\` leaves the guesses out.
 
 When no command does what the person wants (a report of their own, a rule they follow every month), write a plugin:
 \`plugins\` prints how. It is one small file that adds a command, kept on this computer for the next time.`;

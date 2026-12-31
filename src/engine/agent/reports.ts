@@ -240,6 +240,11 @@ export function runway(ctx: AgentContext): RunwayResult {
   };
 }
 
+export interface UpcomingInput {
+  /** Leaves out what is only guessed from past years. */
+  scheduled?: boolean;
+}
+
 export interface UpcomingItem {
   kind: 'scheduled' | 'yearly-looking';
   id: string;
@@ -272,7 +277,24 @@ function firstOnOrAfter(r: Recurrence, today: string): string | null {
   return at;
 }
 
-export function upcoming(ctx: AgentContext): UpcomingResult {
+function upcomingLine(item: UpcomingItem, today: string, f: (amount: number) => string): string {
+  const repeats =
+    item.kind === 'yearly-looking'
+      ? ' looks yearly'
+      : item.frequency !== 'Once'
+        ? ` ${item.frequency.toLowerCase()} ×${item.occurrencesNext12Months}`
+        : '';
+  const category = item.category ? ` [${item.category}]` : '';
+  const reminder = item.remind
+    ? item.nextDate <= today
+      ? ' (due, a reminder: not entered yet)'
+      : ' (a reminder)'
+    : '';
+  const aside = item.setAside === null ? '' : ` — set aside ${f(item.setAside)}`;
+  return `  ${item.nextDate} ${item.payee || '(no payee)'} ${f(item.amount)}${repeats}${category}${reminder}${aside}`;
+}
+
+export function upcoming(ctx: AgentContext, input: UpcomingInput = {}): UpcomingResult {
   const view = requireView(ctx);
   const ledger = ctx.budget.ledger();
   const f = view.currency.format;
@@ -385,17 +407,24 @@ export function upcoming(ctx: AgentContext): UpcomingResult {
       scheduledNext12Months: amount,
       setAside: currentMonth?.categories[categoryId]?.[2] ?? 0,
     }));
-  const items = [...scheduled, ...yearlyLooking];
-  const lines = [`Upcoming bills, ${today} to ${end}: ${items.length}`];
-  for (const item of items) {
+  const guesses = input.scheduled ? [] : yearlyLooking;
+  const line = (item: UpcomingItem) => upcomingLine(item, today, f);
+  const lines = [`Scheduled transactions, ${today} to ${end}: ${scheduled.length}`, ...scheduled.map(line)];
+  if (!scheduled.length) lines.push('  none');
+  if (guesses.length)
     lines.push(
-      `  ${item.nextDate} ${item.payee || '(no payee)'} ${f(item.amount)}${item.frequency !== 'Once' ? ` ${item.frequency.toLowerCase()} ×${item.occurrencesNext12Months}` : ''}${
-        item.category ? ` [${item.category}]` : ''
-      }${item.remind ? (item.nextDate <= today ? ' (due, a reminder: not entered yet)' : ' (a reminder)') : ''}${item.setAside === null ? '' : ` — set aside ${f(item.setAside)}`}`,
+      `Not scheduled, only guessed from the same month in past years: ${guesses.length}`,
+      ...guesses.map(line),
     );
-  }
-  if (!items.length) lines.push('  none');
-  return { summary: lines.join('\n'), from: today, to: end, items, scheduled, yearlyLooking, categories };
+  return {
+    summary: lines.join('\n'),
+    from: today,
+    to: end,
+    items: [...scheduled, ...guesses],
+    scheduled,
+    yearlyLooking: guesses,
+    categories,
+  };
 }
 
 export interface GoalsResult {

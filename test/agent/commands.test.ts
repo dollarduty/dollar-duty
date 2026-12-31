@@ -511,7 +511,7 @@ describe('agent reports and guide', () => {
     expect(Array.isArray(result.items)).toBe(true);
     expect(Array.isArray(result.scheduled)).toBe(true);
     expect(Array.isArray(result.yearlyLooking)).toBe(true);
-    expect(result.summary).toContain('Upcoming bills');
+    expect(result.summary).toContain('Scheduled transactions, ');
   });
 
   it('guide prints the agent playbook', () => {

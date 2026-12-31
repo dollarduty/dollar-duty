@@ -72,7 +72,12 @@ const READ: readonly Command[] = [
 const REPORTS: readonly Command[] = [
   reports('spending', 'spending by category over the last months', { months: option('months', 'N') }, spending),
   reports('runway', 'how long the money lasts', {}, runway),
-  reports('upcoming', 'the scheduled transactions to come', {}, upcoming),
+  reports(
+    'upcoming',
+    'the scheduled transactions to come, and yearly bills guessed from past years',
+    { scheduled: flag('scheduled') },
+    upcoming,
+  ),
   reports('goals', 'how each target is going', {}, goals),
 ];
 
