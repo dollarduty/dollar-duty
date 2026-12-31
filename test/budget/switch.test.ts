@@ -31,7 +31,9 @@ describe('switching budgets', () => {
     budget.open(OTHER);
     await vi.advanceTimersByTimeAsync(2000);
     // The clock stays at two seconds: only work already started (a backup takes many steps) is let finish.
-    for (let i = 0; i < 50 && stepsWaiting(origin, BUDGET); i++) await vi.advanceTimersByTimeAsync(0);
+    // The backup's compression runs outside the test's clock, so the wait is in real time: a busy machine takes longer.
+    const until = vi.getRealSystemTime() + 4000;
+    while (stepsWaiting(origin, BUDGET) && vi.getRealSystemTime() < until) await vi.advanceTimersByTimeAsync(0);
 
     expect(stepsWaiting(origin, BUDGET)).toBe(0);
   });

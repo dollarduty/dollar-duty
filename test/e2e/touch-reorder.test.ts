@@ -149,11 +149,11 @@ it('a held account in the sidebar dragged down moves down, and its register does
   expect(page.url()).toBe(url);
 });
 
-it('a finger held and let go without moving opens the category menu, as a right-click does', async () => {
+it('a finger held and let go without moving opens the name’s card, as a right-click does', async () => {
   const name = await page.locator('tr.dd-cat [data-name-row]').first().boundingBox();
   if (!name) throw new Error('no category name');
   await touch('touchStart', name.x + name.width / 2, name.y + name.height / 2);
   await page.waitForTimeout(800);
   await touch('touchEnd');
-  await expect.poll(() => page.getByRole('menu').count()).toBeGreaterThan(0);
+  await page.getByRole('dialog').getByLabel('Category name').waitFor({ timeout: 5000 });
 });
