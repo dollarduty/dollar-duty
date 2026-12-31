@@ -108,7 +108,7 @@ export function callsOf(run: Run, pageSize = PAGE) {
     let page = await tool(what, 'list_folder', { path, recursive, max_results: size });
     for (;;) {
       if (!Array.isArray(page.entries) || typeof page.has_more !== 'boolean')
-        throw refused(what, 'its listing can’t be read');
+        throw refused(what, `its listing can’t be read: it has ${Object.keys(page).join(', ') || 'nothing'}`);
       found.push(...(page.entries as Json[]));
       if (!page.has_more) return found;
       const cursor = page.cursor;

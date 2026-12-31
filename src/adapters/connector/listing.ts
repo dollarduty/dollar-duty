@@ -23,6 +23,15 @@ export interface Tree {
 export const parentOf = (path: string) => path.slice(0, path.lastIndexOf('/')) || '/';
 export const sha = (text: string) => createHash('sha256').update(text).digest('hex');
 
+/**
+ * Where an entry is. A listing of all below a folder has no path_display, only a path that starts with the id of the
+ * Dropbox it is in: "ns:123//YNAB/…".
+ */
+function pathOf({ path_display: shown, path }: Json): string | null {
+  if (typeof shown === 'string') return shown;
+  return typeof path === 'string' ? (/^ns:\d+\/(\/.+)$/s.exec(path)?.[1] ?? null) : null;
+}
+
 /** A folder as Dropbox lists it, or it and all below it. One that isn't there is empty. */
 export async function readTree({ listAll }: Calls, root: string, recursive: boolean): Promise<Tree> {
   const tree: Tree = { folders: new Map(), files: new Map() };
@@ -35,9 +44,10 @@ export async function readTree({ listAll }: Calls, root: string, recursive: bool
   }
   const top = key(root);
   for (const e of entries) {
-    const { name, path_display: path, object_type: type } = e;
-    if (typeof name !== 'string' || typeof path !== 'string' || (type !== 'file' && type !== 'folder'))
-      throw refused(`list ${root}`, 'its listing can’t be read');
+    const { name, object_type: type } = e;
+    const path = pathOf(e);
+    if (typeof name !== 'string' || path === null || (type !== 'file' && type !== 'folder'))
+      throw refused(`list ${root}`, `it listed something that can’t be read: ${JSON.stringify(e)}`);
     const at = key(path);
     if (at === top) continue;
     if (!at.startsWith(top === '/' ? '/' : `${top}/`)) throw refused(`list ${root}`, `it listed ${path}`);

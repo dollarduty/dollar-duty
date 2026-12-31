@@ -1,6 +1,6 @@
 // An assistant's Dropbox connector as a program, over a folder on disk in place of Dropbox. Its answers have the shapes
 // Muse's /opt/hatch/bin/dropbox gave when tried on 2026-12-31: listings, uploads, downloads, moves and their jobs, and a
-// folder that isn't there. Assumed, not yet seen: `delete` answering as `move` does, and a listing going on by its cursor.
+// folder that isn't there. Assumed, not yet seen: `delete` answering as `move` does.
 //
 // It also runs by itself (node fake-connector.ts <root> <words...>), so the real client can be tried on a real program.
 import { createHash, randomUUID } from 'node:crypto';
@@ -92,7 +92,13 @@ export function fakeConnector(root: string, args: readonly string[]): Said {
         const here = `${folder.replace(/\/$/, '')}/${name}`;
         const info = statSync(at(here), { throwIfNoEntry: false });
         if (!info) continue;
-        const both = { modified_time: seconds(info.mtime), name, path: `ns:1/${here}`, path_display: here };
+        // Listing all below a folder, it leaves out path_display.
+        const both = {
+          modified_time: seconds(info.mtime),
+          name,
+          path: `ns:1/${here}`,
+          ...(!recursive && { path_display: here }),
+        };
         if (info.isDirectory()) {
           found.push({ ...both, folder: {}, object_type: 'folder' });
           if (recursive) walk(here);
