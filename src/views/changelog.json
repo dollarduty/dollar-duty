@@ -2,6 +2,16 @@
   "next": [],
   "releases": [
     {
+      "version": "2026.12.31",
+      "changes": [
+        { "kind": "fixed", "text": "If the budget’s folder in Dropbox is an older copy, syncing now stops and says why, and your changes wait." },
+        { "kind": "new", "text": "New Budget lets you choose YNAB4’s or nYNAB’s numbers." },
+        { "kind": "new", "text": "On desktop, click a category or group name to rename, hide or delete it." },
+        { "kind": "new", "text": "On desktop, the register has an Import button and a View panel for dates, columns and filters, and each account keeps its filters until you reload." },
+        { "kind": "new", "text": "On desktop, icons, choices, buttons and tooltips have small motions, unless your computer reduces motion." }
+      ]
+    },
+    {
       "version": "2026.12.30",
       "changes": [
         { "kind": "fixed", "text": "On desktop, All accounts lists a transaction as soon as you add it, not only once it has synced." },
