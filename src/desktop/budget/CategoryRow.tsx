@@ -55,6 +55,15 @@ export const CategoryRow = memo(function CategoryRow({
       data-selected={picked || undefined}
       {...(hidden ? {} : drop)}
       className="dd-cat"
+      // Activity and Available pick the row too, beside their figures; a popover's clicks bubble here but are not in the row.
+      onClick={(e) => {
+        const at = e.target as HTMLElement;
+        if (!e.currentTarget.contains(at) || !at.closest('td.num:not(.m-start)') || at.closest('a,button')) return;
+        if (e.shiftKey) return pickFrom(e.currentTarget, true);
+        if (e.metaKey || e.ctrlKey) return pickFrom(e.currentTarget, false);
+        setPickAnchor(e.currentTarget, category.id);
+        select(category.id, 'available');
+      }}
     >
       {/* A click here picks the category and opens the inspector on it. On the name it also opens the name's card; beside
           the name, its Budgeted figure to type in, as YNAB's does. ⌘ or Shift with it adds it to those picked, as its box
@@ -159,7 +168,7 @@ function CategoryMonthCells({ month, category }: { month: Month; category: Categ
           name={category.name}
           amount={activity}
         >
-          <Money amount={activity} style={cellText} symbol zero="subdued" />
+          <Money amount={activity} style={{ ...cellText, lineHeight: '24px' }} symbol zero="subdued" />
         </ActivityPopover>
       </td>
       <td className="num m-end">

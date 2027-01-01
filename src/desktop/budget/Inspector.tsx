@@ -36,6 +36,7 @@ import { CardTitle, FoldCard, Line } from './insp-parts';
 import { useChange, useOpenBudget, useView } from '../data/context';
 import type { PickedFrom } from '../model/selection';
 import { monthName, monthOf } from '../model/months';
+import { dueFormToSave, dueMonthChoices } from '../model/target-due';
 import {
   autoAssignChange,
   budgetTo,
@@ -769,21 +770,21 @@ function TargetEditor({
     setForm((x) => ({ ...x, ...f }));
   };
   const due = dueAsked(form.every);
-  // Due months from this month, three years on; "No date" first where a date is optional.
-  const months = Array.from({ length: 37 }, (_, i) =>
-    addMonths(monthOf(view.today) > month.month ? monthOf(view.today) : month.month, i),
+  const saved = formOf(target, currency);
+  const from = monthOf(view.today) > month.month ? monthOf(view.today) : month.month;
+  const { asked: monthAsked, options: dueOptions } = dueMonthChoices(
+    form,
+    saved,
+    from,
+    currency.dates,
+    'Choose a month',
   );
-  const dueOptions: (readonly [string, string])[] = [
-    ...(due === 'optional' || !form.due ? [['', due === 'optional' ? 'No date' : 'Choose a month'] as const] : []),
-    ...months.map((m) => [m, monthName(m, currency.dates)] as const),
-  ];
-  if (form.due && !months.includes(form.due)) dueOptions.push([form.due, monthName(form.due, currency.dates)]);
   const customs = everyFor(target).filter(([every]) => !OFTEN.some(([often]) => often === every));
   const custom = customs.some(([every]) => every === form.every);
   const typed = typedAmount(form.amount, currency);
   const figure = typed ? ` ${currency.format(typed)}` : '';
   const nextTime = `Next ${form.every === 'months' ? 'time' : form.every} I want to`;
-  const draft = targetOf(form, target, view.today, currency);
+  const draft = targetOf(dueFormToSave(form, saved), target, view.today, currency);
   const submit = () => {
     if ('problem' in draft) return setMissing(draft.problem);
     onSave(draft);
@@ -880,15 +881,17 @@ function TargetEditor({
               />
             </div>
           )}
-          <div className="dd-insp-field">
-            <span>{form.every === 'months' || form.every === 'year' ? 'Next due' : 'Due month'}</span>
-            <Select
-              aria-label="Due month"
-              options={dueOptions}
-              value={form.due}
-              onChange={(d: string) => set({ due: d })}
-            />
-          </div>
+          {monthAsked && (
+            <div className="dd-insp-field">
+              <span>{form.every === 'months' ? 'Next due' : 'Due month'}</span>
+              <Select
+                aria-label="Due month"
+                options={dueOptions}
+                value={form.due}
+                onChange={(d: string) => set({ due: d })}
+              />
+            </div>
+          )}
         </div>
       )}
       {wholeAsked(form.every) && (

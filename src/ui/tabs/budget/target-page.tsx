@@ -189,17 +189,24 @@ export function TargetPage({
   const money = useMoneyWords((n) => currency.format(n));
   const customs = everyFor(target).filter(([every]) => !OFTEN.some(([often]) => often === every));
   const custom = customs.some(([every]) => every === form.every);
-  const draft = targetOf(form, target, today, currency);
+  const saved = formOf(target, currency);
+  const monthAsked = form.every !== 'month' || (saved.every === 'month' && !!saved.due);
+  const draft = targetOf(monthAsked ? form : { ...form, due: '' }, target, today, currency);
   const submit = () => {
     if ('problem' in draft) return setProblem(draft.problem);
     void save(draft);
   };
   const due = dueAsked(form.every);
+  // Due months from this month, three years on; "No date" first where a date is optional. A yearly one asks only which
+  // month of the year: the next of each, or the one already set where that has gone by.
+  const yearly = form.every === 'year';
   const from = today.slice(0, 7) > month ? today.slice(0, 7) : month;
-  const months = Array.from({ length: 37 }, (_, i) => addMonths(from, i));
+  const months = Array.from({ length: yearly ? 12 : 37 }, (_, i) => addMonths(from, i)).map((m) =>
+    yearly && form.due && form.due < m && form.due.slice(5) === m.slice(5) ? form.due : m,
+  );
   const dueOptions: (readonly [string, string])[] = [
     ...(due === 'optional' || !form.due ? [['', due === 'optional' ? 'No date' : 'Choose'] as const] : []),
-    ...months.map((m) => [m, formatMonth(m, currency.dates)] as const),
+    ...months.map((m) => [m, formatMonth(m, currency.dates, !yearly)] as const),
   ];
   if (form.due && !months.includes(form.due)) dueOptions.push([form.due, formatMonth(form.due, currency.dates)]);
   const snoozed = target?.snoozed === month;
@@ -276,9 +283,9 @@ export function TargetPage({
           {dayAsked(form.every) && (
             <Choice label="By" value={form.day} options={DAYS} onChange={(day: number | null) => set({ day })} />
           )}
-          {due && (
+          {monthAsked && due && (
             <Choice
-              label={form.every === 'months' || form.every === 'year' ? 'Next Due' : 'Due Month'}
+              label={form.every === 'months' ? 'Next Due' : 'Due Month'}
               value={form.due}
               options={dueOptions}
               onChange={(d: string) => set({ due: d })}

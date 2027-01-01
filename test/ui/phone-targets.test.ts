@@ -183,7 +183,7 @@ describe('a category’s screen', () => {
     const asked = () => [...page.querySelectorAll('.ios-row-label')].map(text);
     const sum = () => text(page.querySelector('.target-sum'));
     expect(often()).toEqual(['Weekly false', 'Monthly true', 'Yearly false', 'Custom false']);
-    expect(asked()).toEqual(['I Need', 'By', 'Due Month', 'Next Month']);
+    expect(asked()).toEqual(['I Need', 'By', 'Next Month']);
     expect(sum()).toBeUndefined();
     const field = page.querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
     await act(async () => {
@@ -199,6 +199,84 @@ describe('a category’s screen', () => {
     expect(often()).toEqual(['Weekly false', 'Monthly false', 'Yearly false', 'Custom true']);
     expect(asked()).toEqual(['Kind', 'I Need', 'Every', 'By', 'Next Due', 'Next Time']);
     expect(sum()).toBeUndefined();
+  });
+
+  it('asks a yearly target only which month, and saves the next one', async () => {
+    const { el, setTarget } = screen(undefined, true);
+    const page = () => el.querySelector('ios-page[heading="Create Target"]')!;
+    await act(async () => button(page(), 'Yearly').click());
+    expect([...page().querySelectorAll('.ios-row-label')].map(text)).toEqual([
+      'I Need',
+      'By',
+      'Due Month',
+      'Next Year',
+    ]);
+    const field = page().querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
+    await act(async () => {
+      field.value = '1200';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const select = page().querySelector<HTMLSelectElement>('select[aria-label="Due Month"]')!;
+    expect([...select.options].map((o) => o.textContent)).toEqual([
+      'Choose',
+      'October',
+      'November',
+      'December',
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+    ]);
+    const march = [...select.options].findIndex((o) => o.textContent === 'March');
+    expect(march).toBeGreaterThan(-1);
+    await act(async () => {
+      select.value = String(march);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    expect(text(page().querySelector('.target-sum'))).toBe('Set aside another $1,200.00 each year, next by March 2027');
+    await act(async () => button(page(), 'Save Target').click());
+    expect(setTarget).toHaveBeenCalledWith(
+      'C1',
+      expect.objectContaining({ cadence: 13, targetMonth: '2027-03', amount: 1200 }),
+    );
+  });
+
+  it('leaves a due month that was shown for a yearly target behind when switched back to monthly', async () => {
+    const { el, setTarget } = screen(undefined, true);
+    const page = () => el.querySelector('ios-page[heading="Create Target"]')!;
+    await act(async () => button(page(), 'Yearly').click());
+    const field = page().querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
+    await act(async () => {
+      field.value = '60';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    const select = page().querySelector<HTMLSelectElement>('select[aria-label="Due Month"]')!;
+    const march = [...select.options].findIndex((o) => o.textContent === 'March');
+    await act(async () => {
+      select.value = String(march);
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await act(async () => button(page(), 'Monthly').click());
+    expect([...page().querySelectorAll('.ios-row-label')].map(text)).toEqual(['I Need', 'By', 'Next Month']);
+    await act(async () => button(page(), 'Save Target').click());
+    expect(setTarget).toHaveBeenCalledWith(
+      'C1',
+      expect.objectContaining({ cadence: 1, targetMonth: null, amount: 60 }),
+    );
+  });
+
+  it('keeps a monthly target’s due month shown when it already has one', () => {
+    const withDue: Target = { ...monthly, targetMonth: '2027-02' };
+    const { el } = screen(withDue, true);
+    const page = el.querySelector('ios-page[heading="Edit Target"]')!;
+    expect([...page.querySelectorAll('.ios-row-label')].map(text)).toEqual(['I Need', 'By', 'Due Month', 'Next Month']);
+    const select = page.querySelector<HTMLSelectElement>('select[aria-label="Due Month"]')!;
+    expect(select.options[Number(select.value)]?.textContent).toBe('February 2027');
   });
 
   it('says what is missing instead of saving half a target', async () => {

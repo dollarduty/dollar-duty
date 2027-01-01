@@ -10,7 +10,7 @@ import { act, render } from '../support/render';
 import { Inspector } from '../../src/desktop/budget/Inspector';
 import { DesktopProvider } from '../../src/desktop/data/context';
 import type { Budgets, BudgetView } from '../../src/engine/budget/session';
-import type { Month } from '../../src/engine/budget/model';
+import type { Month, Target } from '../../src/engine/budget/model';
 import { currencyOf } from '../../src/engine/core/currency';
 import type { Device } from '../../src/engine/prefs/device';
 
@@ -238,7 +238,7 @@ describe('the target editor', () => {
     const asked = () => [...form.querySelectorAll('.dd-insp-field > span')].map((s) => s.textContent);
     const sum = () => form.querySelector('.dd-target-sum')?.textContent;
     expect(often()).toEqual(['Weekly false', 'Monthly true', 'Yearly false', 'Custom false']);
-    expect(asked()).toEqual(['I need', 'By', 'Due month', 'Next month I want to']);
+    expect(asked()).toEqual(['I need', 'By', 'Next month I want to']);
     expect(sum()).toBeUndefined();
     const field = form.querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
     await act(() => {
@@ -257,6 +257,55 @@ describe('the target editor', () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });
     expect(setTarget).toHaveBeenCalledWith('food', expect.objectContaining({ type: 'NEED', amount: 150, cadence: 2 }));
+  });
+
+  it('still shows a monthly target’s due month when it already has one', async () => {
+    const monthlyDue: Target = {
+      type: 'NEED',
+      amount: 45,
+      cadence: 1,
+      cadenceFrequency: 1,
+      day: null,
+      wholeAmount: true,
+      targetMonth: '2027-02',
+      created: '2026-01-01',
+      snoozed: null,
+    };
+    await show(['food'], { shown: month('2026-12', 27), targets: { food: monthlyDue } });
+    await act(() => buttonSaying('Edit target')!.click());
+    const form = host!.querySelector<HTMLFormElement>('form')!;
+    expect([...form.querySelectorAll('.dd-insp-field > span')].map((s) => s.textContent)).toEqual([
+      'I need',
+      'By',
+      'Due month',
+      'Next month I want to',
+    ]);
+  });
+
+  it('asks a yearly target only for its month, and saves no hidden month when switched to monthly', async () => {
+    const yearly: Target = {
+      type: 'NEED',
+      amount: 45,
+      cadence: 13,
+      cadenceFrequency: 1,
+      day: null,
+      wholeAmount: true,
+      targetMonth: '2027-03',
+      created: '2026-01-01',
+      snoozed: null,
+    };
+    const { setTarget } = await show(['food'], { shown: month('2026-12', 27), targets: { food: yearly } });
+    await act(() => buttonSaying('Edit target')!.click());
+    const asked = () =>
+      [...host!.querySelector('form')!.querySelectorAll('.dd-insp-field > span')].map((s) => s.textContent);
+    expect(asked()).toEqual(['I need', 'By', 'Due month', 'Next year I want to']);
+    await act(() => buttonSaying('Monthly')!.click());
+    expect(asked()).toEqual(['I need', 'By', 'Next month I want to']);
+    const form = host!.querySelector<HTMLFormElement>('form')!;
+    await act(async () => {
+      form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+    });
+    expect(setTarget).toHaveBeenCalledWith('food', expect.objectContaining({ cadence: 1, targetMonth: null }));
   });
 });
 

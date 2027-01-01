@@ -262,6 +262,23 @@ describe('a name', () => {
   });
 });
 
+describe('the figures', () => {
+  it('pick a row when clicked in its Available or Activity cell, while the figure itself opens its card', async () => {
+    const row = (id: string) => $<HTMLElement>(`tr[data-category-row="${id}"]`)!;
+    const cells = (id: string) => row(id).querySelectorAll<HTMLElement>('td.num');
+    await press(cells('C1')[2]);
+    expect(row('C1').dataset.selected).toBe('true');
+    await press(cells('C2')[1]);
+    expect(row('C2').dataset.selected).toBe('true');
+    expect(row('C1').dataset.selected).toBeUndefined();
+    expect(document.querySelector('.dd-activity')).toBeNull();
+    await press(cells('C1')[1].querySelector('a'));
+    expect(document.querySelector('.dd-activity')).not.toBeNull();
+    expect(row('C1').dataset.selected).toBeUndefined();
+    expect(row('C2').dataset.selected).toBe('true');
+  });
+});
+
 describe('the keys', () => {
   it('⇧⌘. opens and shuts the hidden categories', async () => {
     const toggle = () => key({ key: '.', code: 'Period', shiftKey: true, metaKey: mac, ctrlKey: !mac });

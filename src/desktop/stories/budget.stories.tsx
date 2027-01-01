@@ -223,3 +223,35 @@ export const InspectorCreatesATarget: Story = {
 /** The inspector with a target, in right-to-left: the panel docks at the reading end, the start of the line. */
 export const InspectorRightToLeft: Story = { ...InspectorCreatesATarget, globals: { dir: 'rtl' } };
 export const InspectorDark: Story = { ...InspectorCreatesATarget, globals: { theme: 'dark' } };
+
+/** Only each Activity figure opens its popup; the rest of its cell picks the row, as the Available cell does. */
+export const ActivityFigureOnlyOpensItsOwn: Story = {
+  play: async ({ canvasElement }) => {
+    const doc = canvasElement.ownerDocument;
+    const row = (await found(doc, 'tr[data-category-row]')) as HTMLTableRowElement;
+    const cell = row.querySelectorAll<HTMLElement>('td.num')[1];
+    const link = await found(cell, 'a');
+    await waitFor(() => expect(link.getBoundingClientRect().width).toBeGreaterThan(0));
+    const cellBox = cell.getBoundingClientRect();
+    const linkBox = link.getBoundingClientRect();
+    const rtl = getComputedStyle(cell).direction === 'rtl';
+    const x = rtl ? cellBox.right - cellBox.width * 0.25 : cellBox.left + cellBox.width * 0.25;
+    const free = doc.elementFromPoint(x, cellBox.top + cellBox.height / 2);
+    const above = doc.elementFromPoint(x, cellBox.top + 2);
+    for (const at of [free, above]) {
+      await expect(at).not.toBeNull();
+      await expect(cell.contains(at)).toBe(true);
+      await expect(link.contains(at)).toBe(false);
+    }
+    const onFigure = doc.elementFromPoint(linkBox.left + linkBox.width / 2, linkBox.top + linkBox.height / 2);
+    await expect(onFigure).not.toBeNull();
+    await expect(link.contains(onFigure)).toBe(true);
+    await userEvent.click(free as Element);
+    await expect(row).toHaveAttribute('data-selected');
+    await expect(doc.querySelector('.dd-activity')).toBeNull();
+  },
+};
+export const ActivityFigureOnlyOpensItsOwnRightToLeft: Story = {
+  ...ActivityFigureOnlyOpensItsOwn,
+  globals: { dir: 'rtl' },
+};

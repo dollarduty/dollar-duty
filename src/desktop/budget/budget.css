@@ -909,6 +909,12 @@ table.dd-budget thead.dd-head :is(th, td).dd-corner-actions {
 .dd-budget-page :is(td.num, td.dd-month-head) > a {
   display: block;
 }
+/* Only the figure opens its activity: the rest of the cell picks the row (CategoryRow). */
+.dd-budget-page tr.dd-cat > td.num > a {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline-start: auto;
+}
 /* A column's word is kept inside its column (overflow, below), which would cut it off as it slides out of its own cell. */
 .dd-budget-page[data-step-slide] table.dd-budget thead.dd-head :is(th, td).dd-col-head {
   overflow: visible;
