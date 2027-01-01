@@ -186,7 +186,6 @@ export function TargetPage({
       setBusy(false);
     }
   };
-  const money = useMoneyWords((n) => currency.format(n));
   const customs = everyFor(target).filter(([every]) => !OFTEN.some(([often]) => often === every));
   const custom = customs.some(([every]) => every === form.every);
   const saved = formOf(target, currency);
@@ -311,11 +310,6 @@ export function TargetPage({
             />
           )}
         </Section>
-        {!('problem' in draft) && (
-          <p className="ios-section-footer target-sum">
-            {describeTarget(draft, money, (m) => formatMonth(m, currency.dates))}
-          </p>
-        )}
         {(problem ?? removeProblem) && (
           <p className="ios-section-footer" role="alert">
             {problem ?? removeProblem}

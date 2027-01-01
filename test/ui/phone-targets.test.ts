@@ -173,7 +173,7 @@ describe('a category’s screen', () => {
     expect(setTarget).toHaveBeenCalledWith('C1', { ...monthly, amount: 60, created: '2026-10-15' });
   });
 
-  it('asks how often on a switch, then how much, by when and what next, and says the target it would save', async () => {
+  it('asks how often on a switch, then how much, by when and what next', async () => {
     const { el } = screen(undefined, true);
     const page = el.querySelector('ios-page[heading="Create Target"]')!;
     const often = () =>
@@ -181,24 +181,23 @@ describe('a category’s screen', () => {
         (b) => `${text(b)} ${b.getAttribute('aria-checked')}`,
       );
     const asked = () => [...page.querySelectorAll('.ios-row-label')].map(text);
-    const sum = () => text(page.querySelector('.target-sum'));
     expect(often()).toEqual(['Weekly false', 'Monthly true', 'Yearly false', 'Custom false']);
     expect(asked()).toEqual(['I Need', 'By', 'Next Month']);
-    expect(sum()).toBeUndefined();
+    expect(page.querySelector('.target-sum')).toBeNull();
     const field = page.querySelector<HTMLInputElement>('input[aria-label="Amount"]')!;
     await act(async () => {
       field.value = '60';
       field.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(sum()).toBe('Set aside another $60.00 each month');
+    expect(page.querySelector('.target-sum')).toBeNull();
     await act(async () => button(page, 'Weekly').click());
     expect(asked()).toEqual(['I Need', 'By', 'Next Week']);
-    expect(sum()).toBe('Set aside another $60.00 each week, by Sunday');
-    // The rarer kinds are under Custom, whose first still needs its due month: nothing to save yet, so nothing said.
+    expect(page.querySelector('.target-sum')).toBeNull();
+    // The rarer kinds are under Custom, whose first still needs its due month.
     await act(async () => button(page, 'Custom').click());
     expect(often()).toEqual(['Weekly false', 'Monthly false', 'Yearly false', 'Custom true']);
     expect(asked()).toEqual(['Kind', 'I Need', 'Every', 'By', 'Next Due', 'Next Time']);
-    expect(sum()).toBeUndefined();
+    expect(page.querySelector('.target-sum')).toBeNull();
   });
 
   it('asks a yearly target only which month, and saves the next one', async () => {
@@ -238,7 +237,7 @@ describe('a category’s screen', () => {
       select.value = String(march);
       select.dispatchEvent(new Event('change', { bubbles: true }));
     });
-    expect(text(page().querySelector('.target-sum'))).toBe('Set aside another $1,200.00 each year, next by March 2027');
+    expect(page().querySelector('.target-sum')).toBeNull();
     await act(async () => button(page(), 'Save Target').click());
     expect(setTarget).toHaveBeenCalledWith(
       'C1',

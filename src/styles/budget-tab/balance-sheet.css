@@ -363,10 +363,6 @@
 [dir='rtl'] .target-ring svg {
   transform: rotate(-90deg) scaleY(-1);
 }
-.ios-section-footer.target-sum {
-  padding-top: 0;
-  color: var(--ios-label);
-}
 .target-assign {
   justify-content: center;
   font-weight: 600;
