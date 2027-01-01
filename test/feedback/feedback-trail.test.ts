@@ -1,8 +1,9 @@
 // @vitest-environment happy-dom
-// What a problem report gathers (src/feedback/trail.ts): the app's own fixed words, and never anything from a budget.
+// What a problem report gathers (src/feedback/trail.ts): the app's own fixed words, the error and where it happened,
+// and never anything from a budget other than what an error's own message may quote.
 import { expect, it } from 'vitest';
-import { readFeedback, RECENT } from '../../src/feedback/message';
-import { contextNow, errorCode, followForReports, noteScreen } from '../../src/feedback/trail';
+import { MAX_ERROR_FRAMES, MAX_ERROR_MESSAGE, readFeedback, RECENT } from '../../src/feedback/message';
+import { contextNow, errorCode, errorMessage, followForReports, noteScreen } from '../../src/feedback/trail';
 
 type Listener = Parameters<Parameters<typeof followForReports>[1]['watch']>[0];
 
@@ -30,10 +31,16 @@ it('gathers screens, kinds of change, the sync and the last error, and the Worke
       { kind: 'not-sent', label: 'Acme', reason: '$40' },
     ] as never,
   });
-  window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('Acme $40') }));
+  window.dispatchEvent(new ErrorEvent('error', { error: new TypeError('Cannot change the id of an item') }));
   const context = contextNow();
   stop();
-  expect(context).toMatchObject({ view: 'desktop', screen: 'accounts', rules: 'nynab', sync: 'error-failed' });
+  expect(context).toMatchObject({
+    view: 'desktop',
+    screen: 'accounts',
+    rules: 'nynab',
+    sync: 'error-failed',
+    errorMessage: 'Cannot change the id of an item',
+  });
   expect(context.recent.map((r) => r.what)).toEqual([
     'screen-accounts',
     'money-moved',
@@ -42,7 +49,7 @@ it('gathers screens, kinds of change, the sync and the last error, and the Worke
     'error',
   ]);
   expect(context.error).toMatch(/^TypeError/);
-  expect(JSON.stringify(context)).not.toMatch(/Secret|Acme|40\b(?!:)/);
+  expect(JSON.stringify(context)).not.toMatch(/Secret|Acme/);
   expect(
     readFeedback({
       text: 'x',
@@ -61,7 +68,7 @@ it('keeps only the newest entries', () => {
   expect(contextNow().recent).toHaveLength(RECENT);
 });
 
-it('reads an error’s place from each browser’s stack, never its message', () => {
+it('reads an error’s kind, message and place from each browser’s stack', () => {
   const error = (stack: string) => Object.assign(new RangeError('Groceries'), { stack });
   expect(
     errorCode(
@@ -77,4 +84,30 @@ it('reads an error’s place from each browser’s stack, never its message', ()
   ).toBe('RangeError at index-ab12.js:1:234 at react-9.js:2:5');
   expect(errorCode(error('RangeError: Groceries'))).toBe('RangeError');
   expect(errorCode('Groceries')).toBe('Error');
+  expect(errorMessage(new RangeError('Cannot change the id of an item'))).toBe('Cannot change the id of an item');
+  expect(errorMessage(new Error(' line one\n line two '))).toBe('line one line two');
+  const long = 'x'.repeat(MAX_ERROR_MESSAGE + 10);
+  expect(errorMessage(new Error(long))).toBe(`${'x'.repeat(MAX_ERROR_MESSAGE - 1)}…`);
+  expect(errorMessage(new Error('   '))).toBeUndefined();
+  expect(errorMessage('Groceries')).toBe('Groceries');
+});
+
+it('puts the app’s own frames before library frames and keeps the last few', () => {
+  const vendor = Array.from(
+    { length: MAX_ERROR_FRAMES + 2 },
+    (_, i) => `    at fn (https://dollarduty.org/assets/react-aria-${i}.js:1:${i + 1})`,
+  );
+  const error = Object.assign(new RangeError('Groceries'), {
+    stack: [
+      'RangeError: Groceries',
+      ...vendor,
+      '    at TargetEditor (https://dollarduty.org/assets/desktop-ab12.js:7:89)',
+      '    at https://dollarduty.org/assets/index-cd34.js:2:5',
+    ].join('\n'),
+  });
+  const code = errorCode(error);
+  expect(code).toBe(
+    'RangeError at desktop-ab12.js:7:89 at index-cd34.js:2:5 at react-aria-0.js:1:1 at react-aria-1.js:1:2 at react-aria-2.js:1:3 at react-aria-3.js:1:4 at react-aria-4.js:1:5 at react-aria-5.js:1:6',
+  );
+  expect(code.split(' at ')).toHaveLength(MAX_ERROR_FRAMES + 1);
 });

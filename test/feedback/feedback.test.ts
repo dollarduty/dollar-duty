@@ -1,6 +1,6 @@
 // Feedback (src/feedback, worker/index.ts): what the Worker takes and stores, and how the app reads its answers.
 import { describe, expect, it } from 'vitest';
-import { type Context, deviceKind, type Feedback, readFeedback } from '../../src/feedback/message';
+import { type Context, deviceKind, type Feedback, MAX_ERROR_MESSAGE, readFeedback } from '../../src/feedback/message';
 import { reportDetails, sendFeedback } from '../../src/feedback/send';
 import { type D1, storeFeedback } from '../../worker/index';
 
@@ -20,6 +20,7 @@ const context: Context = {
   rules: 'nynab',
   sync: 'error-offline',
   error: 'TypeError at index-ab12.js:1:2345',
+  errorMessage: 'Cannot change the id of an item',
   recent: [{ what: 'money-moved', ago: 12 }],
 };
 
@@ -48,11 +49,19 @@ describe('a problem report’s context', () => {
     expect(readFeedback({ ...good, context: { ...context, budget: 'My Budget' } })?.context).toEqual(context);
   });
 
-  it('is refused when anything in it could be someone’s words', () => {
+  it('still takes a report from a build before error messages were carried', () => {
+    const { errorMessage: _, ...older } = context;
+    expect(readFeedback({ ...good, context: older })?.context).toEqual(older);
+  });
+
+  it('is refused when anything in it is of the wrong shape or kind', () => {
     for (const bad of [
       { screen: 'My Budget' },
       { sync: 'Can’t read Groceries' },
       { error: 'TypeError: Groceries is not a function' },
+      { error: `TypeError${' at index-ab12.js:1:1'.repeat(9)}` },
+      { errorMessage: 'two\nlines' },
+      { errorMessage: 'x'.repeat(MAX_ERROR_MESSAGE + 1) },
       { recent: [{ what: 'Paid Acme $40', ago: 1 }] },
       { recent: Array.from({ length: 21 }, () => ({ what: 'undone', ago: 1 })) },
     ])
@@ -75,6 +84,7 @@ describe('a problem report’s context', () => {
       'nYNAB',
       'error offline',
       'TypeError at index-ab12.js:1:2345',
+      'Cannot change the id of an item',
       'money moved (12s)',
     ])
       expect(shown).toContain(part);

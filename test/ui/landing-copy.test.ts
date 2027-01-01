@@ -312,6 +312,7 @@ describe('the privacy page', () => {
     expect(privacyHtml).toMatch(/no analytics, trackers, ads/i);
     expect(privacyHtml).toMatch(/Feedback link at the foot of the homepage/i);
     expect(privacyHtml).toMatch(/stores no name, email or IP address/i);
+    expect(privacyHtml).toMatch(/the last error: its kind, its own message/i);
     expect(privacyHtml).not.toMatch(/google|plausible|posthog|sentry|analytics\.js/i);
   });
 });

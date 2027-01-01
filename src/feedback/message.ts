@@ -31,21 +31,41 @@ export interface Context {
   rules?: 'ynab4' | 'nynab';
   /** How the sync stood: "idle", "error-offline". */
   sync: string;
-  /** An error's kind and its place in the app's code, never its message. */
+  /** An error's kind and up to eight places in the app's code, its own frames first. */
   error?: string;
+  /** The error's own message, shortened and on one line; it may quote something that was on screen. */
+  errorMessage?: string;
   /** The last screens and kinds of change, oldest first, each with how many seconds before the report. */
   recent: { what: string; ago: number }[];
 }
 
 /** How many of the last screens and changes a report carries. */
 export const RECENT = 20;
+/** How many places in the code an error carries. */
+export const MAX_ERROR_FRAMES = 8;
+/** How long an error's message may be. */
+export const MAX_ERROR_MESSAGE = 300;
 
 /** One of the app's own fixed words ("money-moved"), or null for anything that could be something else. */
 export const readWord = (v: unknown): string | null =>
   typeof v === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(v) && v.length <= 48 ? v : null;
-/** An error's kind and up to three places in the code, or null. */
-export const readError = (v: unknown): string | null =>
-  typeof v === 'string' && /^[A-Za-z]{1,40}( at [\w.-]{1,80}:\d{1,7}:\d{1,7}){0,3}$/.test(v) ? v : null;
+
+const ERROR_CODE = new RegExp(
+  `^[A-Za-z][A-Za-z0-9_]{0,39}( at [\\w.-]{1,80}:\\d{1,7}:\\d{1,7}){0,${MAX_ERROR_FRAMES}}$`,
+);
+/** An error's kind and up to MAX_ERROR_FRAMES places in the code, or null. */
+export const readError = (v: unknown): string | null => (typeof v === 'string' && ERROR_CODE.test(v) ? v : null);
+/** An error's message as the app sent it, or null when empty, too long or not one line. */
+export const readErrorMessage = (v: unknown): string | null =>
+  typeof v === 'string' && v.length > 0 && v.length <= MAX_ERROR_MESSAGE && isOneLine(v) ? v : null;
+
+function isOneLine(text: string): boolean {
+  for (let i = 0; i < text.length; i++) {
+    const code = text.charCodeAt(i);
+    if (code < 0x20 || code === 0x7f) return false;
+  }
+  return true;
+}
 
 function readContext(v: unknown): Context | null {
   if (typeof v !== 'object' || v === null) return null;
@@ -53,9 +73,17 @@ function readContext(v: unknown): Context | null {
   const screen = readWord(c.screen);
   const sync = readWord(c.sync);
   const error = c.error === undefined ? undefined : readError(c.error);
+  const errorMessage = c.errorMessage === undefined ? undefined : readErrorMessage(c.errorMessage);
   if (c.view !== 'phone' && c.view !== 'desktop') return null;
   if (c.rules !== undefined && c.rules !== 'ynab4' && c.rules !== 'nynab') return null;
-  if (!screen || !sync || error === null || typeof c.window !== 'string' || !/^\d{1,5}x\d{1,5}$/.test(c.window))
+  if (
+    !screen ||
+    !sync ||
+    error === null ||
+    errorMessage === null ||
+    typeof c.window !== 'string' ||
+    !/^\d{1,5}x\d{1,5}$/.test(c.window)
+  )
     return null;
   if (!Array.isArray(c.recent) || c.recent.length > RECENT) return null;
   const recent: Context['recent'] = [];
@@ -71,6 +99,7 @@ function readContext(v: unknown): Context | null {
     ...(c.rules && { rules: c.rules }),
     sync,
     ...(error && { error }),
+    ...(errorMessage && { errorMessage }),
     recent,
   };
 }

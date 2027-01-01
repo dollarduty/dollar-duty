@@ -27,7 +27,7 @@ export const REPORT_SEND = 'Send Report';
 export const REPORT_DESKTOP = 'Report a problem';
 export const REPORT_SEND_DESKTOP = 'Send report';
 export const REPORT_ABOUT =
-  'The details below go with your words, and nothing else: never your budget, names, amounts or notes.';
+  'The details below go with your words: the build and device, what was on screen, and the last error’s own message and where it happened. An error’s message can quote what was on screen; the app adds nothing from your budget.';
 
 const DEVICE_WORDS: Record<DeviceKind, string> = {
   iphone: 'iPhone',
@@ -50,6 +50,7 @@ export function reportDetails(f: Feedback): { label: string; value: string }[] {
           ...(c.rules ? [{ label: 'Budget rules', value: c.rules === 'ynab4' ? 'YNAB4' : 'nYNAB' }] : []),
           { label: 'Sync', value: words(c.sync) },
           ...(c.error ? [{ label: 'Error', value: c.error }] : []),
+          ...(c.errorMessage ? [{ label: 'Error message', value: c.errorMessage }] : []),
           ...(c.recent.length
             ? [{ label: 'Just before', value: c.recent.map((r) => `${words(r.what)} (${ago(r.ago)})`).join(', ') }]
             : []),
