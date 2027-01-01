@@ -1671,7 +1671,7 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   font-size: var(--fs-caption);
   color: var(--d-muted);
 }
-/* The target's editor: a switch for how often, then its questions in the order they are thought of, and what they make. */
+/* The target's editor: a switch for how often, then its questions in the order they are thought of. */
 .dd-target-form {
   gap: 12px;
   padding: 12px;
@@ -1703,7 +1703,7 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   min-height: 32px;
 }
 /* What the target holds, in the type of the table's assigned figures: the accent is for the buttons. */
-.dd-target-form :is(.k-select-button, .k-money-field, .dd-target-sum) {
+.dd-target-form :is(.k-select-button, .k-money-field) {
   color: var(--d-text);
   font-size: var(--fs-body);
   font-weight: var(--fw-medium);
@@ -1721,11 +1721,6 @@ table.dd-budget .k-btn-bare.dd-name-btn.dd-name-note[data-note] {
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
   gap: 8px;
-}
-.dd-target-sum {
-  margin: 0;
-  padding-top: 10px;
-  border-top: 1px solid var(--d-card-line);
 }
 .dd-target-form .dd-insp-actions {
   margin-top: 0;

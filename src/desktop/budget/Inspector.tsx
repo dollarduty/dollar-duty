@@ -913,15 +913,6 @@ function TargetEditor({
           </small>
         </div>
       )}
-      {!('problem' in draft) && (
-        <p className="dd-target-sum">
-          {describeTarget(
-            draft,
-            (n) => currency.format(n),
-            (m) => monthName(m, currency.dates),
-          )}
-        </p>
-      )}
       {(missing || problem) && (
         <Text role="alert" style={{ color: 'var(--d-warn-fg)' }}>
           {missing ?? problem}

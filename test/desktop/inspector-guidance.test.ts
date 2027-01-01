@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 // The inspector's guidance on new YNAB's rules: percent funded beside a short target's figures, the button that assigns
 // what Auto-Assign's Underfunded would, Available after upcoming, and later months' assignments with nothing picked. And
-// its target editor's questions, in order, and the sentence that says what they make.
+// its target editor's questions, in order.
 // Made-up fixture figures only.
 import '../support/dom';
 import { createElement } from 'react';
@@ -227,7 +227,7 @@ describe('the cards', () => {
 });
 
 describe('the target editor', () => {
-  it('asks how often on a switch, then how much, by when and what next, and says the target it saves', async () => {
+  it('asks how often on a switch, then how much, by when and what next', async () => {
     const { setTarget } = await show(['food'], { shown: month('2026-12', 27), targets: {} });
     await act(() => buttonSaying('Create target')!.click());
     const form = host!.querySelector<HTMLFormElement>('form')!;
@@ -237,6 +237,7 @@ describe('the target editor', () => {
       );
     const asked = () => [...form.querySelectorAll('.dd-insp-field > span')].map((s) => s.textContent);
     const sum = () => form.querySelector('.dd-target-sum')?.textContent;
+    const words = () => form.textContent ?? '';
     expect(often()).toEqual(['Weekly false', 'Monthly true', 'Yearly false', 'Custom false']);
     expect(asked()).toEqual(['I need', 'By', 'Next month I want to']);
     expect(sum()).toBeUndefined();
@@ -245,14 +246,16 @@ describe('the target editor', () => {
       Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(field, '150');
       field.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    expect(sum()).toBe('Set aside another $150.00 each month');
-    // The rarer kinds are under Custom, whose first still needs its due month: nothing to save yet, so nothing said.
+    expect(sum()).toBeUndefined();
+    expect(words()).not.toContain('Set aside another $150.00 each month');
+    // The rarer kinds are under Custom, whose first still needs its due month.
     await act(() => buttonSaying('Custom')!.click());
     expect(often()).toEqual(['Weekly false', 'Monthly false', 'Yearly false', 'Custom true']);
     expect(asked()).toEqual(['Kind of target', 'I need', 'Every', 'By', 'Next due', 'Next time I want to']);
     expect(sum()).toBeUndefined();
     await act(() => buttonSaying('Weekly')!.click());
-    expect(sum()).toBe('Set aside another $150.00 each week, by Sunday');
+    expect(sum()).toBeUndefined();
+    expect(words()).not.toContain('Set aside another $150.00 each week');
     await act(async () => {
       form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
     });

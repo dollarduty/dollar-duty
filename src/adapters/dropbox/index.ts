@@ -547,6 +547,23 @@ function dropboxFolder(
     },
   });
   const key = (path: string) => path.toLowerCase();
+  /** Keeps `text` as the file's `rev`, in memory and between launches; trims the store once. */
+  const remember = async (path: string, rev: string, text: string) => {
+    kept.set(key(path), { rev, text });
+    await safe(async (a) => {
+      await store.put(a, key(path), { rev, text });
+      if (!trimmed) {
+        trimmed = true;
+        await store.trim(a, KEEP_LIMIT);
+      }
+    });
+  };
+  /** After an upload: keeps the text at its new revision so the next read skips its download; without one, drops it. */
+  const keepUpload = async (path: string, text: string, rev: string | null) => {
+    if (rev) return remember(path, rev, text);
+    kept.delete(key(path));
+    await safe((a) => store.drop(a, [key(path)]));
+  };
   const io: BrowseIO = {
     async list(path) {
       return (await io.entries(path)).map((e) => e.name);
@@ -590,30 +607,19 @@ function dropboxFolder(
       const text = await res.text();
       // The revision downloaded, as Dropbox says it; the one listed if it doesn't.
       const got = revOf(res.headers.get('Dropbox-API-Result')) ?? rev;
-      if (got) {
-        kept.set(key(path), { rev: got, text });
-        await safe(async (a) => {
-          await store.put(a, key(path), { rev: got, text });
-          if (!trimmed) {
-            trimmed = true;
-            await store.trim(a, KEEP_LIMIT);
-          }
-        });
-      }
+      if (got) await remember(path, got, text);
       return text;
     },
 
     async write(path, content) {
-      kept.delete(key(path));
-      await safe((a) => store.drop(a, [key(path)]));
-      return upload(fetch, session, path, new TextEncoder().encode(content), 'overwrite');
+      const rev = await upload(fetch, session, path, new TextEncoder().encode(content), 'overwrite');
+      await keepUpload(path, content, rev);
     },
 
     /** Dropbox's "add" mode without renaming: fails if the file is already there. */
     async create(path, content) {
-      kept.delete(key(path));
-      await safe((a) => store.drop(a, [key(path)]));
-      return upload(timed, session, path, new TextEncoder().encode(content), 'add');
+      const rev = await upload(timed, session, path, new TextEncoder().encode(content), 'add');
+      await keepUpload(path, content, rev);
     },
 
     /** Not kept on the phone: backups are read rarely, and are large. */
@@ -628,7 +634,7 @@ function dropboxFolder(
     },
 
     async createBytes(path, content) {
-      return upload(timed, session, path, content, 'add');
+      await upload(timed, session, path, content, 'add');
     },
 
     async remove(path) {
@@ -680,7 +686,13 @@ function revOf(result: string | null): string | null {
   }
 }
 
-async function upload(fetch: Fetch, session: Session, path: string, content: Uint8Array, mode: 'overwrite' | 'add') {
+async function upload(
+  fetch: Fetch,
+  session: Session,
+  path: string,
+  content: Uint8Array,
+  mode: 'overwrite' | 'add',
+): Promise<string | null> {
   const token = await session.accessToken();
   const res = await fetch('https://content.dropboxapi.com/2/files/upload', {
     method: 'POST',
@@ -692,6 +704,8 @@ async function upload(fetch: Fetch, session: Session, path: string, content: Uin
     body: content as BodyInit,
   });
   if (!res.ok) throw refused(session, res.status, await res.text(), token);
+  // Dropbox answers with the new file's metadata, including its revision, which the next listing will give too.
+  return revOf(await res.text().catch(() => null));
 }
 
 /** Downloads kept only while this process runs: a host with nowhere to keep them between runs. */

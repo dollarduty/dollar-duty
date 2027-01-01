@@ -191,6 +191,65 @@ describe('downloads kept between launches', () => {
   });
 });
 
+describe('files this device just uploaded', () => {
+  const DIR = '/YNAB/b.ynab4/data/X';
+  const FILE = `${DIR}/targets.json`;
+  /** A Dropbox with files on its side, whose uploads answer with the new revision, as Dropbox does; counts downloads. */
+  function server(initial: Record<string, string> = {}, store?: KeptStore) {
+    let rev = 0;
+    const files = new Map<string, { text: string; rev: string }>();
+    for (const [name, text] of Object.entries(initial)) files.set(name, { text, rev: `r${++rev}` });
+    const downloads: string[] = [];
+    const fetch = (async (url: string, init?: RequestInit) => {
+      if (url.endsWith('/files/list_folder')) {
+        const entries = [...files.entries()].map(([name, f]) => ({
+          '.tag': 'file',
+          name,
+          path_display: `${DIR}/${name}`,
+          rev: f.rev,
+        }));
+        return new Response(JSON.stringify({ entries, cursor: 'c', has_more: false }), { status: 200 });
+      }
+      const arg = JSON.parse(new Headers(init?.headers).get('Dropbox-API-Arg')!) as { path: string };
+      const name = arg.path.split('/').pop()!;
+      if (url.endsWith('/files/download')) {
+        downloads.push(arg.path);
+        const f = files.get(name);
+        if (!f) return new Response('{"error_summary":"path/not_found/"}', { status: 409 });
+        return new Response(f.text, {
+          status: 200,
+          headers: { 'Dropbox-API-Result': JSON.stringify({ rev: f.rev }) },
+        });
+      }
+      if (url.endsWith('/files/upload')) {
+        const next = `r${++rev}`;
+        files.set(name, { text: new TextDecoder().decode(init?.body as Uint8Array), rev: next });
+        return new Response(JSON.stringify({ rev: next }), { status: 200 });
+      }
+      return new Response('unexpected request', { status: 400 });
+    }) as unknown as typeof globalThis.fetch;
+    return { io: dropboxFolder({ fetch, store }), downloads };
+  }
+
+  it('reads back a file it wrote without downloading it again', async () => {
+    const d = server({ 'targets.json': 'old' });
+    await d.io.list(DIR);
+    expect(await d.io.read(FILE)).toBe('old');
+    await d.io.write(FILE, 'new');
+    await d.io.list(DIR);
+    expect(await d.io.read(FILE)).toBe('new');
+    expect(d.downloads).toEqual([FILE]);
+  });
+
+  it('reads back a file it created without downloading it again', async () => {
+    const d = server();
+    await d.io.create(FILE, 'fresh');
+    await d.io.list(DIR);
+    expect(await d.io.read(FILE)).toBe('fresh');
+    expect(d.downloads).toEqual([]);
+  });
+});
+
 describe('the IndexedDB store', () => {
   const A = 'key:one';
   const B = 'key:two';
