@@ -39,6 +39,11 @@ const LISTING_AGE = 5_000;
  * the same time and size; one older than this when it was downloaded gets another time if it ever changes again.
  */
 const SETTLED = 60_000;
+/**
+ * Or this much older than the newest file in the listing it was downloaded after: by Dropbox's own clock, its second is
+ * over. Two seconds, not one, as Dropbox's servers may differ by a little.
+ */
+const OVERTAKEN = 2_000;
 
 interface Listing {
   at: number;
@@ -135,13 +140,15 @@ export function connectorFolder(options: ConnectorOptions): BrowseIO {
 
     async read(path) {
       const budget = budgetOf(path);
-      const listed = budget ? (await listing(budget)).files.get(key(path)) : undefined;
-      if (!budget || !listed) return (await download(path)).toString('utf8');
+      const files = budget ? (await listing(budget)).files : undefined;
+      const listed = files?.get(key(path));
+      if (!budget || !files || !listed) return (await download(path)).toString('utf8');
       const folder = copiesOf(budget);
       const copy = onDisk(folder, listed.key);
       const have = await readFile(copy).catch(() => null);
       if (have?.length === listed.size) return have.toString('utf8');
-      const settled = now() - listed.modified > SETTLED;
+      const newest = [...files.values()].reduce((latest, f) => Math.max(latest, f.modified), 0);
+      const settled = now() - listed.modified > SETTLED || newest - listed.modified >= OVERTAKEN;
       const bytes = await download(path);
       // Keeping it only saves time, so failing to is no failure.
       if (settled && bytes.length === listed.size)

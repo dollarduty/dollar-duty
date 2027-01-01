@@ -157,6 +157,33 @@ describe('an assistant’s Dropbox connector', () => {
     expect(await open().read(`${DEVICES}/A.ydevice`)).toBe('two');
   });
 
+  it('keeps a file changed a moment ago once Dropbox lists another changed two seconds later', async () => {
+    plant(`${DEVICES}/A.ydevice`, 'one', 10_000);
+    plant(`${DEVICES}/B.ydevice`, 'newest', 5_000);
+    const io = open();
+    expect(await io.read(`${DEVICES}/A.ydevice`)).toBe('one');
+    expect(await io.read(`${DEVICES}/B.ydevice`)).toBe('newest');
+    calls.length = 0;
+    expect(await open().read(`${DEVICES}/A.ydevice`)).toBe('one');
+    expect(calls).toEqual(['list_folder']);
+    // The newest may still change within its second.
+    await open().read(`${DEVICES}/B.ydevice`);
+    expect(calls).toContain('download');
+    // Written again, it has another time.
+    plant(`${DEVICES}/A.ydevice`, 'two', 1_000);
+    expect(await open().read(`${DEVICES}/A.ydevice`)).toBe('two');
+  });
+
+  it('reads back what it just wrote from Dropbox, not from a copy', async () => {
+    plant(`${DEVICES}/A.ydevice`, 'one');
+    const io = open();
+    await io.read(`${DEVICES}/A.ydevice`);
+    await io.write(`${DEVICES}/A.ydevice`, 'two');
+    calls.length = 0;
+    expect(await io.read(`${DEVICES}/A.ydevice`)).toBe('two');
+    expect(calls).toEqual(['list_folder', 'download']);
+  });
+
   it('runs a real program, handing over names a shell would trip on', async () => {
     const program = join(work, 'dropbox-program');
     const script = join(__dirname, '..', 'support', 'fake-connector.ts');
