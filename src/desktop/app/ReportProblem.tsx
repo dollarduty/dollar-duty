@@ -46,7 +46,7 @@ function MessageDialog({
   const failed = state !== null && state !== 'sending' && state !== 'sent';
   if (state === 'sent')
     return (
-      <Dialog title={title} width={520} onClose={onClose}>
+      <Dialog title={title} width={560} className="dd-report-dialog" onClose={onClose}>
         <Stack style={{ gap: 12 }}>
           <Paragraph role="status" style={{ margin: 0 }}>
             {FEEDBACK_SENT}
@@ -60,7 +60,7 @@ function MessageDialog({
       </Dialog>
     );
   return (
-    <Dialog title={title} width={520} onClose={onClose}>
+    <Dialog title={title} width={560} className="dd-report-dialog" onClose={onClose}>
       <Stack style={{ gap: 12 }}>
         <textarea
           className="dd-report-text"
@@ -82,9 +82,9 @@ function MessageDialog({
           {failed ? FEEDBACK_WORDS[state] : about}
         </Paragraph>
         {context && (
-          <dl className="dd-report-details">
+          <dl className="dd-report-details" aria-label="Included with this report">
             {reportDetails(buildFeedback(text, context)).map((d) => (
-              <div key={d.label}>
+              <div key={d.label} data-detail={d.label}>
                 <dt>{d.label}</dt>
                 <dd>{d.value}</dd>
               </div>

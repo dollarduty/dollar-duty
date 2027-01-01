@@ -1233,6 +1233,9 @@ button.dd-side-add:focus-visible {
 
 /* Help → Keyboard shortcuts. */
 /* Report a problem: what to say, and everything that goes with it. */
+.dd-report-dialog {
+  max-height: calc(100vh - 40px);
+}
 .dd-report-text {
   font: inherit;
   padding: 8px 10px;
@@ -1245,10 +1248,15 @@ button.dd-side-add:focus-visible {
 .dd-report-details {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  max-height: 180px;
+  gap: 6px;
+  max-height: 220px;
   margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--d-card-line);
+  border-radius: 8px;
+  background: var(--d-page);
   overflow-y: auto;
+  scrollbar-width: thin;
   color: var(--d-muted);
   font-size: var(--fs-small);
 }
@@ -1257,12 +1265,27 @@ button.dd-side-add:focus-visible {
   gap: 10px;
 }
 .dd-report-details dt {
-  flex: 0 0 90px;
+  flex: 0 0 104px;
+  color: var(--d-text-2);
 }
 .dd-report-details dd {
   min-width: 0;
   margin: 0;
   overflow-wrap: anywhere;
+}
+.dd-report-details > div[data-detail='Error message'] dd {
+  color: var(--d-text);
+  font-weight: var(--fw-medium);
+}
+
+/* A crashed screen's still backdrop (app/ErrorBoundary.tsx): the last good app behind the crash dialog. */
+.dd-crash-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
 }
 
 /* Keyboard shortcuts (Shortcuts.tsx): the title and the search stay, the list scrolls under them. */

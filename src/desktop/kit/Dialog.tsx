@@ -18,16 +18,23 @@ export function Dialog({
   width?: number;
   /** For a dialog laid out by its own rules: a head that stays, a body that scrolls. */
   className?: string;
-  onClose: () => void;
+  /** Without it the dialog stays open: for a crash, which waits for Reload or a report. */
+  onClose?: () => void;
   children: ReactNode;
 }) {
   return (
-    <ModalOverlay isOpen isDismissable onOpenChange={(open) => !open && onClose()} className="k-overlay">
+    <ModalOverlay
+      isOpen
+      isDismissable={!!onClose}
+      isKeyboardDismissDisabled={!onClose}
+      onOpenChange={(open) => !open && onClose?.()}
+      className="k-overlay"
+    >
       <Modal className="k-modal" style={{ width }}>
         <AriaDialog aria-label={title} className={className ? `k-dialog ${className}` : 'k-dialog'}>
           <Stack row align="center" className="k-dialog-head">
             <h2 className="k-dialog-title">{title}</h2>
-            <IconButton icon="close" label="Close" size={12} onPress={onClose} />
+            {onClose && <IconButton icon="close" label="Close" size={12} onPress={onClose} />}
           </Stack>
           {children}
         </AriaDialog>

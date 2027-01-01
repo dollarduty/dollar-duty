@@ -105,12 +105,44 @@ describe('the error boundary', () => {
   it('desktop boundary says the same words with the desktop primary button', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const host = document.createElement('div');
-    await act(() => render(createElement(DesktopErrorBoundary, null, createElement(Boom)), host));
-    expect(host.textContent).toContain('Something went wrong');
-    expect(host.textContent).toContain('boom');
-    const reload = [...host.querySelectorAll('button')].find((button) => button.textContent === 'Reload');
-    expect(reload?.className).toContain('k-btn k-btn-primary');
-    expect(host.textContent).not.toMatch(/restore|reset/i);
+    document.body.append(host);
+    try {
+      await act(() => render(createElement(DesktopErrorBoundary, null, createElement(Boom)), host));
+      expect(document.body.textContent).toContain('Something went wrong');
+      expect(document.body.textContent).toContain('boom');
+      const reload = [...document.querySelectorAll('button')].find((button) => button.textContent === 'Reload');
+      expect(reload?.className).toContain('k-btn k-btn-primary');
+      expect(document.body.textContent).not.toMatch(/restore|reset/i);
+    } finally {
+      await act(() => render(null, host));
+      host.remove();
+    }
+  });
+
+  it('desktop boundary keeps the last screen behind the crash dialog', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const host = document.createElement('div');
+    host.id = 'root';
+    document.body.append(host);
+    const Screen = ({ crash }: { crash: boolean }) =>
+      createElement(
+        'div',
+        { className: 'app-screen' },
+        crash ? createElement(Boom) : createElement('div', { className: 'budget-table' }, 'Groceries'),
+      );
+    try {
+      await act(() => render(createElement(DesktopErrorBoundary, null, createElement(Screen, { crash: false })), host));
+      expect(host.querySelector('.budget-table')?.textContent).toBe('Groceries');
+      await act(() => render(createElement(DesktopErrorBoundary, null, createElement(Screen, { crash: true })), host));
+      expect(host.querySelector('.dd-crash-bg .budget-table')?.textContent).toBe('Groceries');
+      const dialog = document.querySelector('[role="dialog"]');
+      expect(dialog?.textContent).toContain('Something went wrong');
+      expect(dialog?.textContent).toContain('boom');
+      expect(dialog?.querySelector('[aria-label="Close"]')).toBeNull();
+    } finally {
+      await act(() => render(null, host));
+      host.remove();
+    }
   });
 });
 
